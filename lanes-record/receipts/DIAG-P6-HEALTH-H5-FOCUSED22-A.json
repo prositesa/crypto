@@ -1,0 +1,47 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-health-h5-focused22-a",
+ "label": "DIAG-P6-HEALTH-H5-FOCUSED22-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HEALTH-H5-FOCUSED22-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+  "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed",
+  "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch",
+  "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift",
+  "tests/architecture/test_tripwires.py::test_health_resumed_delegate_guard_refuses_same_raw_origin_mutants",
+  "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+  "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup"
+ ],
+ "before": {
+  "utc": "2026-11-14T09:32:28Z",
+  "head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+  "tree": "11a86e379d84a9110a21c40de7ddfae55d3376ce",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "e5295cc8f71206baa40f4ed5ede1392755cc9b2ff881eb2518ec6bbc9ed5d215"
+ },
+ "after": {
+  "utc": "2026-11-14T09:33:24Z",
+  "head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+  "tree": "11a86e379d84a9110a21c40de7ddfae55d3376ce",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "e5295cc8f71206baa40f4ed5ede1392755cc9b2ff881eb2518ec6bbc9ed5d215"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+  "  - failed: tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+  "  - failed: tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+  "  - failed: tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]",
+  "RED DIAG-P6-HEALTH-H5-FOCUSED22-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

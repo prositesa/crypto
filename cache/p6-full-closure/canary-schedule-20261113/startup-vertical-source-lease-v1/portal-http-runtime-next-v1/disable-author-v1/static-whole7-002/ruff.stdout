@@ -1,0 +1,60 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:5147:13
+     |
+5145 |           (
+5146 |               security,
+5147 | /             "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
+5148 | |             'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))',
+     | |_________________________________________________________________________________________________________________^
+5149 |           ),
+5150 |       ):
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (114 > 100)
+    --> tests\architecture\test_tripwires.py:5148:101
+     |
+5146 |             security,
+5147 |             "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
+5148 |             'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))',
+     |                                                                                                     ^^^^^^^^^^^^^^
+5149 |         ),
+5150 |     ):
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> tests\architecture\test_tripwires.py:5166:101
+     |
+5164 |     _portal_core_statements(
+5165 |         checker.body,
+5166 |         "_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])",
+     |                                                                                                     ^^^^^^^^^^^^^^
+5167 |     )
+5168 |     declarations = _portal_core_function(security, "http_source_declarations")
+     |
+
+line-too-long: Line too long (121 > 100)
+    --> tests\architecture\test_tripwires.py:5271:101
+     |
+5269 |         "await": (
+5270 |             "                        frame = aw.encode_request(message)",
+5271 |             "                        await asyncio.sleep(0)\n                        frame = aw.encode_request(message)",
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+5272 |         ),
+5273 |         "frame": (
+     |
+
+line-too-long: Line too long (122 > 100)
+    --> tests\architecture\test_tripwires.py:5275:101
+     |
+5273 |         "frame": (
+5274 |             "                        frame = aw.encode_request(message)",
+5275 |             '                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN_DATA"',
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+5276 |         ),
+5277 |         "correlation": (
+     |
+
+Found 5 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

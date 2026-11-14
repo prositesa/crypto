@@ -1,0 +1,9 @@
+--- original
++++ projected
+@@ -1133,5 +1133,6 @@
+         original_max_age = cast('Callable[[UniverseTracker], int]', universe.listing_max_age_ns)
+         return binder(hub, tracker, cast('Clock', storage.__get__(hub, kind)['_clock']), current, (original_listing, original_wait, original_admission, original_age, original_max_age))
+     return (original, require)
++del (_build_quote_statistics_create, _build_quote_statistics_require, _build_quote_statistics_fingerprint, _build_quote_statistics_quote_statistics_24h_snapshot, _build_quote_statistics_quote_statistics_24h_metadata, _build_quote_statistics_validate_quote_statistics_24h_read, _complete_quote_statistics_origins)
+ _NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = _complete_native_paper_hub_reads()
+ _paper_hub_origin('_declare_native_paper_hub_read_origin')

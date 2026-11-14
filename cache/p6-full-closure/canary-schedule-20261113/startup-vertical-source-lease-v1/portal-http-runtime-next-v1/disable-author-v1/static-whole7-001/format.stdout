@@ -1,0 +1,382 @@
+unformatted: File would be reformatted
+    --> tests\architecture\test_tripwires.py:4586:23
+     |
+4585 |             assert replaced.replace(after, before, 1) == span
+     -             changed = "".join(lines[: read.lineno - 1]) + replaced + "".join(lines[read.end_lineno :])
+4586 +             changed = (
+4587 +                 "".join(lines[: read.lineno - 1]) + replaced + "".join(lines[read.end_lineno :])
+4588 +             )
+4589 |     assert changed != source
+--------------------------------------------------------------------------------
+4935 |     assert [arg.arg for arg in disable.args.args] == [
+     -         "self", "security", "facts", "cookie", "provider", "settings_sha256"
+4936 +         "self",
+4937 +         "security",
+4938 +         "facts",
+4939 +         "cookie",
+4940 +         "provider",
+4941 +         "settings_sha256",
+4942 |     ]
+--------------------------------------------------------------------------------
+4970 |     expected = ast.parse(
+     -         'with security.paired_write(facts, cookie, WriteMethod.POST):\n'
+     -         '    token = security._cookie(cookie)\n'
+4971 +         "with security.paired_write(facts, cookie, WriteMethod.POST):\n"
+4972 +         "    token = security._cookie(cookie)\n"
+4973 |         '    device = security._call("lookup", token)\n'
+     -         '    if type(device) is not DeviceRecord:\n'
+     -         '        raise PortalCoreRefusedError\n'
+     -         '    message = aw.AdminWriteV2(v=2, request_id=os.urandom(16).hex(), '
+     -         'verb=AdminVerb.PROVIDER_DISABLE, device_id=device.token_digest, provider_id=provider, '
+     -         'if_settings_sha256=settings_sha256, changes=())\n'
+     -         '    frame = aw.encode_request(message)\n'
+     -         '    _disable_sources()\n'
+     -         '    http_source_check(security)\n'
+     -         '    _require(condition=not self._closed and _peer(writer, endpoint) == original)\n'
+     -         '    writer.write(frame)\n'
+4974 +         "    if type(device) is not DeviceRecord:\n"
+4975 +         "        raise PortalCoreRefusedError\n"
+4976 +         "    message = aw.AdminWriteV2(v=2, request_id=os.urandom(16).hex(), "
+4977 +         "verb=AdminVerb.PROVIDER_DISABLE, device_id=device.token_digest, provider_id=provider, "
+4978 +         "if_settings_sha256=settings_sha256, changes=())\n"
+4979 +         "    frame = aw.encode_request(message)\n"
+4980 +         "    _disable_sources()\n"
+4981 +         "    http_source_check(security)\n"
+4982 +         "    _require(condition=not self._closed and _peer(writer, endpoint) == original)\n"
+4983 +         "    writer.write(frame)\n"
+4984 |     ).body[0]
+--------------------------------------------------------------------------------
+4988 |     _portal_core_single_local_binding(
+     -         tree, disable, "message",
+4989 +         tree,
+4990 +         disable,
+4991 +         "message",
+4992 |         "message = aw.AdminWriteV2(v=2, request_id=os.urandom(16).hex(), "
+--------------------------------------------------------------------------------
+5006 |     assert positions[-1] < effects[0].lineno
+     -     assert body[body.index(effects[0]) + 1] is _portal_core_statements(body, "await writer.drain()")[0]
+5007 +     assert (
+5008 +         body[body.index(effects[0]) + 1] is _portal_core_statements(body, "await writer.drain()")[0]
+5009 +     )
+5010 |     _portal_core_statements(
+--------------------------------------------------------------------------------
+5021 |     eof = _portal_core_statements(body, '_require(condition=await reader.read(1) == b"")')[0]
+     -     peers = _portal_core_statements(body, "_require(condition=_peer(writer, endpoint) == original)", 2)
+5022 +     peers = _portal_core_statements(
+5023 +         body, "_require(condition=_peer(writer, endpoint) == original)", 2
+5024 +     )
+5025 |     assert peers[0].lineno < eof.lineno < peers[1].lineno
+--------------------------------------------------------------------------------
+5031 |     )
+     -     assert not any(isinstance(node, (ast.For, ast.While, ast.AsyncFor)) for node in ast.walk(disable))
+5032 +     assert not any(
+5033 +         isinstance(node, (ast.For, ast.While, ast.AsyncFor)) for node in ast.walk(disable)
+5034 +     )
+5035 |     _portal_core_statements(disable.body, "endpoint = _Endpoint(self._path)")
+--------------------------------------------------------------------------------
+5040 |     """Only the owned channel may consume the closed frame; no foreign handoff."""
+     -     parents = {child: parent for parent in ast.walk(disable) for child in ast.iter_child_nodes(parent)}
+5041 +     parents = {
+5042 +         child: parent for parent in ast.walk(disable) for child in ast.iter_child_nodes(parent)
+5043 +     }
+5044 |     templates = {
+     -         "writer": (("writer.write(frame)", 1), ("writer.drain()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoint)", 2)),
+     -         "reader": (("reader.readexactly(FRAME_HEADER_BYTES)", 1), ("reader.readexactly(frame_length(header))", 1), ('reader.read(1)', 1)),
+5045 +         "writer": (
+5046 +             ("writer.write(frame)", 1),
+5047 +             ("writer.drain()", 1),
+5048 +             ("_peer(writer, endpoint)", 4),
+5049 +             ("self._finish(writer, endpoint)", 2),
+5050 +         ),
+5051 +         "reader": (
+5052 +             ("reader.readexactly(FRAME_HEADER_BYTES)", 1),
+5053 +             ("reader.readexactly(frame_length(header))", 1),
+5054 +             ("reader.read(1)", 1),
+5055 +         ),
+5056 |     }
+5057 |     for name, calls in templates.items():
+     -         allowed = [call for source, count in calls for call in _portal_core_calls(disable, source, count)]
+     -         loads = [node for node in ast.walk(disable) if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load)]
+5058 +         allowed = [
+5059 +             call for source, count in calls for call in _portal_core_calls(disable, source, count)
+5060 +         ]
+5061 +         loads = [
+5062 +             node
+5063 +             for node in ast.walk(disable)
+5064 +             if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load)
+5065 +         ]
+5066 |         assert len(loads) == len(allowed)
+--------------------------------------------------------------------------------
+5070 |             assert any(call is owned for owned in allowed)
+     -         stores = [node for node in ast.walk(disable) if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, (ast.Store, ast.Del))]
+5071 +         stores = [
+5072 +             node
+5073 +             for node in ast.walk(disable)
+5074 +             if isinstance(node, ast.Name)
+5075 +             and node.id == name
+5076 +             and isinstance(node.ctx, (ast.Store, ast.Del))
+5077 +         ]
+5078 |         assert len(stores) == (2 if name == "writer" else 1)
+--------------------------------------------------------------------------------
+5083 |     route = _portal_core_function(tree, "_disable_route")
+     -     assert ast.dump(route.body[0]) == ast.dump(ast.parse(
+     -         'return path.startswith("/api/v1/brains/") and path.endswith("/disable") '
+     -         'and "/" not in path[len("/api/v1/brains/") : -len("/disable")]'
+     -     ).body[0])
+5084 +     assert ast.dump(route.body[0]) == ast.dump(
+5085 +         ast.parse(
+5086 +             'return path.startswith("/api/v1/brains/") and path.endswith("/disable") '
+5087 +             'and "/" not in path[len("/api/v1/brains/") : -len("/disable")]'
+5088 +         ).body[0]
+5089 +     )
+5090 |     http = _portal_core_class(tree, "_HTTP")
+5091 |     dispatch = _portal_core_function(http, "_request")
+5092 |     _portal_core_statements(
+5093 |         dispatch.body,
+     -         'if _disable_route(value.path):\n    return await self._disable(value, receive)',
+5094 +         "if _disable_route(value.path):\n    return await self._disable(value, receive)",
+5095 |     )
+5096 |     disable = _portal_core_function(http, "_disable")
+5097 |     assert isinstance(disable, ast.AsyncFunctionDef)
+     -     _portal_core_calls(disable, 'self._client.disable(self._security, value.facts, value.cookie, provider, digest)')
+5098 +     _portal_core_calls(
+5099 +         disable, "self._client.disable(self._security, value.facts, value.cookie, provider, digest)"
+5100 +     )
+5101 |     _portal_core_calls(disable, '_security_operation("_read_body")')
+5102 |     _portal_core_calls(disable, 'frozenset({"if_settings_sha256"})')
+5103 |     _portal_core_calls(disable, 'ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])')
+     -     _portal_core_calls(disable, '_SETTINGS_SHA.fullmatch(digest)')
+     -     _portal_core_calls(disable, 'core_source._disable_sources()')
+5104 +     _portal_core_calls(disable, "_SETTINGS_SHA.fullmatch(digest)")
+5105 +     _portal_core_calls(disable, "core_source._disable_sources()")
+5106 |     statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
+     -     refusal = [node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"]
+5107 +     refusal = [
+5108 +         node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"
+5109 +     ]
+5110 |     assert len(refusal) == 1
+     -     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse('return _Reply(_SAFE_BODY, status=409)').body[0])
+5111 +     assert ast.dump(refusal[0].body[0]) == ast.dump(
+5112 +         ast.parse("return _Reply(_SAFE_BODY, status=409)").body[0]
+5113 +     )
+5114 |     _portal_core_calls(disable, 'canonical_bytes(reply.model_dump(mode="json"))')
+5115 |     for name in ("_disable", "_send", "_admit"):
+5116 |         function = _portal_core_function(http, name)
+     -         call = _portal_core_calls(function, 'self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)')[0]
+     -         scopes = [node for node in ast.walk(function) if isinstance(node, ast.With) and node.items[0].context_expr is call]
+5117 +         call = _portal_core_calls(
+5118 +             function, "self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)"
+5119 +         )[0]
+5120 +         scopes = [
+5121 +             node
+5122 +             for node in ast.walk(function)
+5123 +             if isinstance(node, ast.With) and node.items[0].context_expr is call
+5124 +         ]
+5125 |         assert len(scopes) == 1
+5126 |         if name == "_send":
+     -             assert ast.dump(scopes[0].body[0]) == ast.dump(ast.parse('await send(cast("Message", message))').body[0])
+5127 +             assert ast.dump(scopes[0].body[0]) == ast.dump(
+5128 +                 ast.parse('await send(cast("Message", message))').body[0]
+5129 +             )
+5130 |         elif name == "_disable":
+--------------------------------------------------------------------------------
+5137 |     for tree, statement in (
+     -         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+     -         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+     -         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+     -         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+     -         (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+     -          'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'),
+5138 +         (core, "_DISABLE_REQUEST: Final = aw.AdminWriteV2"),
+5139 +         (core, "_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)"),
+5140 +         (
+5141 +             security,
+5142 +             '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")',
+5143 +         ),
+5144 +         (security, "_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__"),
+5145 +         (
+5146 +             security,
+5147 +             "_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) "
+5148 +             'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))',
+5149 +         ),
+5150 |     ):
+5151 |         assignment = _portal_core_statements(tree.body, statement)[0]
+5152 |         assert isinstance(assignment, ast.AnnAssign)
+5153 |         assert isinstance(assignment.target, ast.Name)
+     -         stores = [node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == assignment.target.id and isinstance(node.ctx, (ast.Store, ast.Del))]
+5154 +         stores = [
+5155 +             node
+5156 +             for node in ast.walk(tree)
+5157 +             if isinstance(node, ast.Name)
+5158 +             and node.id == assignment.target.id
+5159 +             and isinstance(node.ctx, (ast.Store, ast.Del))
+5160 +         ]
+5161 |         assert stores == [assignment.target]
+5162 |     checker = _portal_core_function(core, "_disable_sources")
+     -     _portal_core_statements(checker.body, '_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+     -     _portal_core_statements(checker.body, '_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])')
+5163 +     _portal_core_statements(checker.body, "_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)")
+5164 +     _portal_core_statements(
+5165 +         checker.body,
+5166 +         "_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])",
+5167 +     )
+5168 |     declarations = _portal_core_function(security, "http_source_declarations")
+5169 |     guards = [node for node in declarations.body if isinstance(node, ast.Try)]
+5170 |     assert len(guards) == 1
+5171 |     guarded = guards[0]
+     -     _portal_core_statements(guarded.body, '_HTTP_WRITE_BODY.check()')
+5172 +     _portal_core_statements(guarded.body, "_HTTP_WRITE_BODY.check()")
+5173 |     _portal_core_statements(
+5174 |         guarded.body,
+     -         'if PortalSecurity.paired_write.__closure__ is not _HTTP_WRITE_CLOSURE '
+     -         'or _HTTP_WRITE_CLOSURE is None or len(_HTTP_WRITE_CLOSURE) != 1:\n'
+5175 +         "if PortalSecurity.paired_write.__closure__ is not _HTTP_WRITE_CLOSURE "
+5176 +         "or _HTTP_WRITE_CLOSURE is None or len(_HTTP_WRITE_CLOSURE) != 1:\n"
+5177 |         '    raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")',
+5178 |     )
+5179 |     _portal_core_statements(
+5180 |         guarded.body,
+     -         'try:\n    write_body = _HTTP_WRITE_CLOSURE[0].cell_contents\n'
+     -         'except ValueError as error:\n'
+5181 +         "try:\n    write_body = _HTTP_WRITE_CLOSURE[0].cell_contents\n"
+5182 +         "except ValueError as error:\n"
+5183 |         '    raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error',
+5184 |     )
+5185 |     _portal_core_statements(
+5186 |         guarded.body,
+     -         'if write_body is not _HTTP_WRITE_BODY.function:\n'
+5187 +         "if write_body is not _HTTP_WRITE_BODY.function:\n"
+5188 |         '    raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")',
+--------------------------------------------------------------------------------
+5199 |     assert all(sum(row is owned for row in ALL_GRANTS) == 1 for owned in table)
+     -     assert all(all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason for row in table)
+5200 +     assert all(
+5201 +         all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason for row in table
+5202 +     )
+5203 |
+--------------------------------------------------------------------------------
+5209 |     _assert_portal_disable_methods(app_source, core_source)
+     -     _assert_portal_disable_methods(ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source)))
+5210 +     _assert_portal_disable_methods(
+5211 +         ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source))
+5212 +     )
+5213 |     _assert_portal_disable_app(app_source)
+--------------------------------------------------------------------------------
+5222 |     assert len(findings) == 12
+     -     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [3, 1]
+     -     assert apply_grants(findings, PORTAL_APP_GRANTS + PORTAL_CORE_GRANTS + PORTAL_HTTP_GRANTS + PORTAL_DISABLE_GRANTS) == []
+5223 +     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [
+5224 +         3,
+5225 +         1,
+5226 +     ]
+5227 +     assert (
+5228 +         apply_grants(
+5229 +             findings,
+5230 +             PORTAL_APP_GRANTS + PORTAL_CORE_GRANTS + PORTAL_HTTP_GRANTS + PORTAL_DISABLE_GRANTS,
+5231 +         )
+5232 +         == []
+5233 +     )
+5234 |
+--------------------------------------------------------------------------------
+5240 |         original = rows[0]
+     -         rows = (Grant(original.path, original.rule, original.detail, original.document, original.reason), rows[1])
+5241 +         rows = (
+5242 +             Grant(
+5243 +                 original.path, original.rule, original.detail, original.document, original.reason
+5244 +             ),
+5245 +             rows[1],
+5246 +         )
+5247 |     elif fault == "missing":
+--------------------------------------------------------------------------------
+5254 |
+     - @pytest.mark.parametrize("fault", ["device", "verb", "changes", "lookup", "scope", "await", "frame", "correlation"])
+5255 + @pytest.mark.parametrize(
+5256 +     "fault", ["device", "verb", "changes", "lookup", "scope", "await", "frame", "correlation"]
+5257 + )
+5258 | def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: str) -> None:
+--------------------------------------------------------------------------------
+5264 |         "lookup": ('security._call("lookup", token)', 'security._call("records", token)'),
+     -         "scope": ("security.paired_write(facts, cookie, WriteMethod.POST)", "security.paired_read(facts, cookie, WriteMethod.POST)"),
+     -         "await": ("                        frame = aw.encode_request(message)", "                        await asyncio.sleep(0)\n                        frame = aw.encode_request(message)"),
+     -         "frame": ("                        frame = aw.encode_request(message)", '                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN_DATA"'),
+     -         "correlation": ("reply.request_id == message.request_id", "reply.request_id == reply.request_id"),
+5265 +         "scope": (
+5266 +             "security.paired_write(facts, cookie, WriteMethod.POST)",
+5267 +             "security.paired_read(facts, cookie, WriteMethod.POST)",
+5268 +         ),
+5269 +         "await": (
+5270 +             "                        frame = aw.encode_request(message)",
+5271 +             "                        await asyncio.sleep(0)\n                        frame = aw.encode_request(message)",
+5272 +         ),
+5273 +         "frame": (
+5274 +             "                        frame = aw.encode_request(message)",
+5275 +             '                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN_DATA"',
+5276 +         ),
+5277 +         "correlation": (
+5278 +             "reply.request_id == message.request_id",
+5279 +             "reply.request_id == reply.request_id",
+5280 +         ),
+5281 |     }
+     |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_http_disable.py:518:1
+    |
+517 |             with monkeypatch.context() as mutation:
+518 +
+519 |                 def during_cleanup(frame: FrameType, event: str, _result: object) -> None:
+520 |                     native = frame.f_locals.get("request")
+    -                     if frame.f_code is admin_code and event == "call" and type(native) is aw.AdminWriteV2:
+521 +                     if (
+522 +                         frame.f_code is admin_code
+523 +                         and event == "call"
+524 +                         and type(native) is aw.AdminWriteV2
+525 +                     ):
+526 |                         writes.append(native)
+--------------------------------------------------------------------------------
+530 |
+    -                 body = disable_body(value) if outcome == "applied" else json.dumps({"if_settings_sha256": "0" * 64}).encode()
+531 +                 body = (
+532 +                     disable_body(value)
+533 +                     if outcome == "applied"
+534 +                     else json.dumps({"if_settings_sha256": "0" * 64}).encode()
+535 +                 )
+536 |                 sys.setprofile(during_cleanup)
+--------------------------------------------------------------------------------
+545 |             assert reply.body == PUBLIC_REFUSAL
+    -             assert len(value.native.journal.replay()) == len(before) + (1 if outcome == "applied" else 0)
+546 +             assert len(value.native.journal.replay()) == len(before) + (
+547 +                 1 if outcome == "applied" else 0
+548 +             )
+549 |             assert value.native.runtime.budget.view(P) == budget
+--------------------------------------------------------------------------------
+584 |                     response: aw.AdminReply = aw.AdminPortalStateV2(
+    -                         v=2, request_id=message.request_id, verb="brain.reply",
+    -                         projection="private-portal/v1", query=query, view=view,
+585 +                         v=2,
+586 +                         request_id=message.request_id,
+587 +                         verb="brain.reply",
+588 +                         projection="private-portal/v1",
+589 +                         query=query,
+590 +                         view=view,
+591 |                     )
+592 |                 elif fault == "version":
+593 |                     response = aw.AdminRefused(
+    -                         v=1, request_id=message.request_id, verb="brain.refused", code="STALE_SETTINGS"
+594 +                         v=1,
+595 +                         request_id=message.request_id,
+596 +                         verb="brain.refused",
+597 +                         code="STALE_SETTINGS",
+598 |                     )
+599 |                 else:
+600 |                     response = aw.AdminRefusedV2(
+    -                         v=2, request_id="wrong" if fault == "correlation" else message.request_id,
+    -                         verb="brain.refused", code="STALE_SETTINGS",
+601 +                         v=2,
+602 +                         request_id="wrong" if fault == "correlation" else message.request_id,
+603 +                         verb="brain.refused",
+604 +                         code="STALE_SETTINGS",
+605 |                     )
+    |
+
+2 files would be reformatted, 5 files already formatted

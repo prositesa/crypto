@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-disable-healthy1-a",
+ "label": "DIAG-P6-DISABLE-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-DISABLE-HEALTHY1-A",
+  "--",
+  "tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop"
+ ],
+ "before": {
+  "utc": "2026-11-14T02:54:07Z",
+  "head": "666535529600c3b90718638ba22c14b59cd53d60",
+  "tree": "b2caec98f996309613076fee7ad20febec41bdb3",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "71d03c5a74c5ff45c130bbeeac81abe8b33563145c8a83c92475f6e514760c19"
+ },
+ "after": {
+  "utc": "2026-11-14T02:54:47Z",
+  "head": "666535529600c3b90718638ba22c14b59cd53d60",
+  "tree": "b2caec98f996309613076fee7ad20febec41bdb3",
+  "status_porcelain": [],
+  "tracked_files": 2543,
+  "tracked_index_sha256": "71d03c5a74c5ff45c130bbeeac81abe8b33563145c8a83c92475f6e514760c19"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-DISABLE-HEALTHY1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

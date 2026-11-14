@@ -20,6 +20,7 @@ heads['DIAG-HYG-QUERY-COLD1-R13-A'] = '117157fb2ac02ef88d999a6b20093fa15ca0dec1'
 heads['DIAG-HYG-FLAT-DECL5-R15-A'] = 'bb201aedb2722921c89fa2ae0bf2198f3717fe28'
 heads['DIAG-VEN-EARLY-GUARD-R14-A'] = '854012fc2269cab7b53f28026c89f1a183287d77'
 heads['DIAG-VEN-FAILED-PROFILES-R14B-A'] = 'da0a4b1bb46ed6ae2e2a880580afc3fd1549b672'
+heads['DIAG-VEN-EXACT21-R14C-A'] = 'b0c8c5aafe8a1e7ee3b1cdc68d3aab8ef3f91b7e'
 assert label in heads
 N = C / label
 sha = lambda b: hashlib.sha256(b).hexdigest()

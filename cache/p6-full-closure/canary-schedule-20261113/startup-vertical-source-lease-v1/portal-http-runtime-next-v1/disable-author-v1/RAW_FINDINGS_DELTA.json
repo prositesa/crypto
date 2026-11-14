@@ -1,0 +1,92 @@
+{
+  "status": "QUALIFIED_AST_DELTA_NOT_NEW_SCANNER_EXECUTION",
+  "original_actual_sha256": "c6f04d4a799b79677e85f951ef1390447645050c3d525b3cb4541d512d730732",
+  "original_actual_result": "9a268ed43615d0b3ae81950b6cf958a66d32499c3d552bbb033eeebb0ff241d9",
+  "original_targets": {
+    "src/trader_dash/app.py": "461208be658b1e57df8e9f03ad71a51ef34120a752722fd8764d1c9c38865186",
+    "src/trader_dash/core.py": "ca8efe2994cf6eb0696bddb60ef575a5064b085adb1ec0323d73857866bb94ba",
+    "src/trader_dash/security.py": "3982fe16bc658063b06f4b13ba210958bf348245aae1c9cc97757b246828747a"
+  },
+  "current_targets": {
+    "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793"
+  },
+  "exact12_reported_operand_AST_before_after_held": true,
+  "operands": [
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-NET",
+      "imports fastapi",
+      "ImportFrom(module='fastapi', names=[alias(name='FastAPI')], level=0)"
+    ],
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-NET",
+      "imports starlette",
+      "ImportFrom(module='starlette.types', names=[alias(name='Message'), alias(name='Receive'), alias(name='Scope'), alias(name='Send')], level=0)"
+    ],
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/app.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-NET",
+      "calls open_unix_connection",
+      "Call(func=Attribute(value=Name(id='asyncio', ctx=Load()), attr='open_unix_connection', ctx=Load()), args=[Attribute(value=Name(id='self', ctx=Load()), attr='_path', ctx=Load())])"
+    ],
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-NET",
+      "calls open_unix_connection",
+      "Call(func=Attribute(value=Name(id='asyncio', ctx=Load()), attr='open_unix_connection', ctx=Load()), args=[Attribute(value=Name(id='self', ctx=Load()), attr='_path', ctx=Load())])"
+    ],
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-NET",
+      "imports socket",
+      "Import(names=[alias(name='socket')])"
+    ],
+    [
+      "src/trader_dash/core.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/security.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/security.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ],
+    [
+      "src/trader_dash/security.py",
+      "SCOPE-STREAM",
+      "identifier POST",
+      "Attribute(value=Name(id='WriteMethod', ctx=Load()), attr='POST', ctx=Load())"
+    ]
+  ],
+  "scope": "Only original measured12 operands, not a scanner fork or a claim of complete new scan. Full source inverses/closed approved delta and original scanner/conftest pins support Parent reuse decision.",
+  "runtime": "No scanner/test/helper/product module import/execution here."
+}

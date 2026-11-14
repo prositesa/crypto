@@ -1,0 +1,284 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 54,
+      "row": 164
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport math\nfrom collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence\nfrom dataclasses import dataclass, field, replace\nfrom types import (\n    CellType,\n    CodeType,\n    FunctionType,\n    GetSetDescriptorType,\n    MappingProxyType,\n    MemberDescriptorType,\n    MethodType,\n    ModuleType,\n)\nfrom typing import TYPE_CHECKING, Any, Final, Self, cast\nfrom weakref import ReferenceType, WeakKeyDictionary, ref\n\nfrom trader.marketdata.book_sync import (\n    BookHealth,\n    BookSynchroniser,\n    SnapshotRequest,\n    SyncCounters,\n    book_targets,\n)\nfrom trader.marketdata.candle_keeper import CandleKeeper, KeeperCounters\nfrom trader.marketdata.candle_store import (\n    CandleCounters,\n    CandleSettings,\n    CandleStore,\n    ExchangeNow,\n)\nfrom trader.marketdata.clock_sync import ClockSync, ClockSyncCounters\nfrom trader.marketdata.events import (\n    EventBroker,\n    EventSubscription,\n    MarketEvent,\n    MarketEventKind,\n    SnapshotWatcher,\n)\nfrom trader.marketdata.feeds import FeedPolicy\nfrom trader.marketdata.health import (\n    HubHealth,\n    RestPoolHealth,\n    SampleTally,\n    resync_table,\n)\nfrom trader.marketdata.history import HistorySettings\nfrom trader.marketdata.link import HealthFlag, Jitter, LinkFailure\nfrom trader.marketdata.loopmon import LagMonitor, LoopLagMonitor\nfrom trader.marketdata.publisher import (\n    PUBLISH_PERIOD_NS,\n    UNIVERSE_MARK_LINK,\n    CandleFactsSource,\n    PassResult,\n    PublisherParts,\n    ResumeTracker,\n    VerdictPublisher,\n)\nfrom trader.marketdata.reconcile import ReconcileCounters, Reconciler, ReconcileSettings\nfrom trader.marketdata.refresh import (\n    FallbackCounters,\n    MarkFallback,\n    ScheduleCounters,\n    ScheduleKeeper,\n    UniverseCounters,\n    UniverseRefresher,\n)\nfrom trader.marketdata.restmeter import MeteredRest\nfrom trader.marketdata.settings import DEPTH_SNAPSHOT_LIMITS, MarketSettings\nfrom trader.marketdata.snapshots import BookGenerationHook, SchedulerCounters, SnapshotScheduler\nfrom trader.marketdata.state import KlineHandler, ListingApplied, MarketStateStore, MarketViewImpl\nfrom trader.marketdata.subscriptions import ConnectionKey, SubscriptionManager\nfrom trader.marketdata.supervisor import (\n    ConnectionSupervisor,\n    LinkListener,\n    LinkStatus,\n    SupervisorConfig,\n    SupervisorParts,\n)\nfrom trader.marketdata.universe import (\n    ReferenceSymbols,\n    UniverseTracker,\n    UniverseUpdate,\n    WatchResult,\n)\nfrom trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate\nfrom trader_domain.clock_service import OwnedClockService\nfrom trader_domain.contract_family import ContractRecord, ContractVenue, parse_symbol_status\nfrom trader_domain.exchange_models import SymbolStatus\nfrom trader_domain.market_models import (\n    HubQuoteStatistics24hRead,\n    Listing,\n    QuoteStatistics24hObservation,\n    StreamHost,\n    StreamKind,\n    UsdMQuoteStatistics24h,\n    stream_host_for,\n)\nfrom trader_domain.market_ports import (\n    DEPTH_SNAPSHOT_WEIGHTS,\n    MarketRestError,\n    MarketRestFault,\n    QuoteStatistics24hRest,\n    RateLimitSink,\n    StreamCatalog,\n    StreamDecoder,\n    Waiter,\n    urgent_weight_reserve,\n)\nfrom trader_domain.market_quality import (\n    BookFacts,\n    ConnectionFacts,\n    LinkPhase,\n    QualityPolicy,\n)\nfrom trader_domain.market_source import (\n    MarketControlKind,\n    MarketSourceWriter,\n    _SourceFamily,\n    _SourceOperations,\n)\nfrom trader_domain.order_book import BookState, DepthSnapshot\nfrom trader_domain.stream_seam import StreamTransport\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 166
+          },
+          "location": {
+            "column": 1,
+            "row": 42
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 42
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 42,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "SIM105",
+    "end_location": {
+      "column": 25,
+      "row": 1742
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import contextlib\n",
+          "end_location": {
+            "column": 1,
+            "row": 1374
+          },
+          "location": {
+            "column": 1,
+            "row": 1374
+          }
+        },
+        {
+          "content": "with contextlib.suppress(AttributeError)",
+          "end_location": {
+            "column": 20,
+            "row": 1739
+          },
+          "location": {
+            "column": 17,
+            "row": 1739
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1743
+          },
+          "location": {
+            "column": 1,
+            "row": 1741
+          }
+        }
+      ],
+      "message": "Replace `try`-`except`-`pass` with `with contextlib.suppress(AttributeError): ...`"
+    },
+    "location": {
+      "column": 17,
+      "row": 1739
+    },
+    "message": "Use `contextlib.suppress(AttributeError)` instead of `try`-`except`-`pass`",
+    "name": "suppressible-exception",
+    "noqa_row": 1739,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+  },
+  {
+    "cell": null,
+    "code": "SIM113",
+    "end_location": {
+      "column": 23,
+      "row": 1972
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1972
+    },
+    "message": "Use `enumerate()` for index variable `index` in `for` loop",
+    "name": "enumerate-for-loop",
+    "noqa_row": 1972,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/enumerate-for-loop"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 36,
+      "row": 2071
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2071
+    },
+    "message": "`_build_quote_statistics_require` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 2071,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 50,
+      "row": 2269
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 2269
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 2269,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 50,
+      "row": 2374
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 2374
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 2374,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 57,
+      "row": 2522
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 2522
+    },
+    "message": "Undefined name `_build_quote_statistics_create`",
+    "name": "undefined-name",
+    "noqa_row": 2522,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 60,
+      "row": 2523
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 29,
+      "row": 2523
+    },
+    "message": "Undefined name `_build_quote_statistics_require`",
+    "name": "undefined-name",
+    "noqa_row": 2523,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 54,
+      "row": 2524
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 2524
+    },
+    "message": "Undefined name `_build_quote_statistics_fingerprint`",
+    "name": "undefined-name",
+    "noqa_row": 2524,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 62,
+      "row": 2526
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 2526
+    },
+    "message": "Undefined name `_build_quote_statistics_quote_statistics_24h_snapshot`",
+    "name": "undefined-name",
+    "noqa_row": 2526,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 62,
+      "row": 2529
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 2529
+    },
+    "message": "Undefined name `_build_quote_statistics_quote_statistics_24h_metadata`",
+    "name": "undefined-name",
+    "noqa_row": 2529,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  },
+  {
+    "cell": null,
+    "code": "F821",
+    "end_location": {
+      "column": 67,
+      "row": 2532
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 2532
+    },
+    "message": "Undefined name `_build_quote_statistics_validate_quote_statistics_24h_read`",
+    "name": "undefined-name",
+    "noqa_row": 2532,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undefined-name"
+  }
+]

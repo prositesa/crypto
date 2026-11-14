@@ -1,0 +1,64 @@
+{
+  "sources": {
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "3ee085e4e78f6ee121ea1e1bb5c6a085118954ed1180a9b5103b28a0b99df25b"
+  },
+  "source_before_after_held": true,
+  "fixed_dependencies": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\mypy",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "sources": {
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "b344fa25537b339f8202b0fa67d4049df7a5c31bf894008de4e94eddcd6ed9a1"
+  },
+  "source_before_after_held": true,
+  "fixed_dependencies": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "9394e2e14393c586297df1905d28810b54ce44a6c5bbf7393758219537c3bdfe",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unused-import: [*] `trader_dash.security.AdmissionRefusedError` imported but unused\n  --> tests\\unit\\dash\\test_http_disable.py:22:34\n   |\n20 | from trader_dash import app\n21 | from trader_dash import core as core_source\n22 | from trader_dash.security import AdmissionRefusedError, PortalSecurity\n   |                                  ^^^^^^^^^^^^^^^^^^^^^\n23 | from trader_domain import brain_adminwire as aw\n24 | from trader_domain.brain_records import AdminVerb, BrainAdminRecord\n   |\nhelp: Remove unused import: `trader_dash.security.AdmissionRefusedError`\n   |\n21 | from trader_dash import core as core_source\n   - from trader_dash.security import AdmissionRefusedError, PortalSecurity\n22 + from trader_dash.security import PortalSecurity\n23 | from trader_domain import brain_adminwire as aw\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_http_disable.py:134:13\n    |\n132 |             assert reply.headers[b\"cache-control\"] == b\"no-store\"\n133 |             assert b\"set-cookie\" not in reply.headers\n134 |             assert csrf.encode() not in reply.body and token.encode() not in reply.body\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n135 |             assert value.native.client._cleanup is None\n136 |             assert not value.native.client._busy\n    |\nhelp: Break down assertion into multiple parts\n    |\n133 |             assert b\"set-cookie\" not in reply.headers\n    -             assert csrf.encode() not in reply.body and token.encode() not in reply.body\n134 +             assert csrf.encode() not in reply.body\n135 +             assert token.encode() not in reply.body\n136 |             assert value.native.client._cleanup is None\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\dash\\test_http_disable.py:198:101\n    |\n196 |                 value.clock.advance_ns(value.custody._policy.device_idle_ms * NS_PER_MS)\n197 |             if fault != \"missing_csrf\":\n198 |                 headers.append((b\"x-trader-csrf\", (\"wrong\" if fault == \"wrong_csrf\" else csrf).encode()))\n    |                                                                                                     ^^^^^\n199 |             if fault == \"host\":\n200 |                 headers.append((b\"host\", b\"foreign.invalid:8443\"))\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\dash\\test_http_disable.py:309:101\n    |\n308 |             def after_effect(frame: FrameType, event: str, result: object) -> None:\n309 |                 if event != \"return\" or frame.f_code is not code or type(result) is not aw.AdminStateV2:\n    |                                                                                                     ^^^^\n310 |                     return\n311 |                 if result.state != \"APPLIED\" or observed:\n    |\n\nFound 4 errors.\n[*] 2 fixable with the `--fix` option.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "169578ab8252725726de47fbdcc0b75cb7d8312e7cb35aa066a724033c5b5ad2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unformatted: File would be reformatted\n   --> tests\\unit\\dash\\test_http_disable.py:198:32\n    |\n197 |             if fault != \"missing_csrf\":\n    -                 headers.append((b\"x-trader-csrf\", (\"wrong\" if fault == \"wrong_csrf\" else csrf).encode()))\n198 +                 headers.append(\n199 +                     (b\"x-trader-csrf\", (\"wrong\" if fault == \"wrong_csrf\" else csrf).encode())\n200 +                 )\n201 |             if fault == \"host\":\n--------------------------------------------------------------------------------\n310 |             def after_effect(frame: FrameType, event: str, result: object) -> None:\n    -                 if event != \"return\" or frame.f_code is not code or type(result) is not aw.AdminStateV2:\n311 +                 if (\n312 +                     event != \"return\"\n313 +                     or frame.f_code is not code\n314 +                     or type(result) is not aw.AdminStateV2\n315 +                 ):\n316 |                     return\n    |\n\n1 file would be reformatted, 1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\mypy",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "bebeb9f351ad8c779cbfea62cd4058b95d96e1175eb4e7695bd5fdf6521bce87",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "tests\\unit\\dash\\test_http_disable.py:54: error: \"Callable[[AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2 | AdminActionV2 | AdminSignInCodeV2 | AdminPortalReadV2], AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2 | AdminActionStateV2 | AdminPortalStateV2]\" has no attribute \"__func__\"  [attr-defined]\r\ntests\\unit\\dash\\test_http_disable.py:217: error: Non-overlapping equality check (left operand type: \"list[AdminWriteV2]\", right operand type: \"list[AdminStateV2 | AdminRefusedV2]\")  [comparison-overlap]\r\ntests\\unit\\dash\\test_http_disable.py:304: error: \"Callable[[AdminRead | AdminWrite | AdminReadV2 | AdminWriteV2 | AdminActionV2 | AdminSignInCodeV2 | AdminPortalReadV2], AdminState | AdminRefused | AdminStateV2 | AdminRefusedV2 | AdminActionStateV2 | AdminPortalStateV2]\" has no attribute \"__func__\"  [attr-defined]\r\ntests\\unit\\dash\\test_http_disable.py:339: error: \"JournalRecord\" has no attribute \"verb\"  [attr-defined]\r\nFound 4 errors in 1 file (checked 2 source files)\r\n"
+    }
+  }
+}

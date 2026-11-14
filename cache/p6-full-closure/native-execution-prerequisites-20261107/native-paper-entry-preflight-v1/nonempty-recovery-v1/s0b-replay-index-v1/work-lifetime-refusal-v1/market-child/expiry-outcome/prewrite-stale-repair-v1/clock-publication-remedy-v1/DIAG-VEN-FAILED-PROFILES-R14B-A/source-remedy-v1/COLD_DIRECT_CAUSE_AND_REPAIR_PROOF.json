@@ -1,0 +1,42 @@
+{
+  "status": "AST_PARSE_COMPILE_ONLY_NO_SCRIPT_EXECUTION",
+  "actual_failure": "c98162b8/15coldprecondition rows no guardclaim",
+  "causal_unconditional_import_edges": [
+    {
+      "file": "tests/unit/service/test_app.py",
+      "line": 63,
+      "import_AST": "from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap",
+      "sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1"
+    },
+    {
+      "file": "src/trader/sys/service/execution_bootstrap.py",
+      "line": 61,
+      "import_AST": "from trader.sys.service import paper_service",
+      "sha256": "be2a7ec8619252243c30d66ef4df94644981b44fa10f3fa82e488bbd5b34f1b8"
+    },
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "line": 33,
+      "import_AST": "from trader.sys.service import paper_clock, paper_financial_source, paper_runtime",
+      "sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7"
+    },
+    {
+      "file": "src/trader/sys/service/paper_financial_source.py",
+      "line": 117,
+      "import_AST": "from trader.sys.service.paper_profiles import _CHECK as _CHECK_PROFILE",
+      "sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94"
+    }
+  ],
+  "cold_assertions_both_verbatim": true,
+  "import_consumer_whole_AST_exact": true,
+  "ALL_old_base_script_assertions_retained": true,
+  "genuine_donor_installed_before_actual_first_consumer_import": true,
+  "genuine_original_producer_restored_before_heavyfixtureimports": true,
+  "old_scenario_guard_restore_healthy_oracles_retained": true,
+  "new_arm_count": 3,
+  "new_segment_restore_count": 5,
+  "no_unload_plugin_or_assertion_weakening": true,
+  "base_source_sha256": "e9f4f88305efe3442a8b54507446460b7901bdbf841d88b3f6334bb6d0c943be",
+  "segment_source_sha256": "44d549498d092dc7da9c1247763b9f100793781b4e5c58a6f1af7b0e68c98250",
+  "no_runtime_qualification": true
+}

@@ -1,0 +1,3631 @@
+--- a/src/trader_domain/market_models.py
++++ b/src/trader_domain/market_models.py
+@@ -767,3 +767,89 @@
+             raise ValueError("the top belongs to another symbol")
+         if self.mark is not None and self.mark.symbol != self.record.symbol:
+             raise ValueError("the mark price belongs to another symbol")
++
++
++_QUOTE_STATISTICS_SHA256_HEX_LENGTH = 64
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class UsdMQuoteStatistics24h:
++    """Actual USD-M rolling-window statistics; close_ms is not a local receipt time."""
++
++    symbol: str
++    venue: ContractVenue
++    quote_volume: Decimal
++    last_price: Decimal
++    open_ms: int
++    close_ms: int
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _symbol_fault(self.symbol),
++                _decimal_fault("quote_volume", self.quote_volume),
++                _decimal_fault("last_price", self.last_price),
++                _int_fault("open_ms", self.open_ms),
++                _int_fault("close_ms", self.close_ms),
++            )
++        )
++        if self.venue is not ContractVenue.USD_M:
++            raise ValueError("24h statistics require the original USD-M segment")
++        if self.last_price <= 0 or self.open_ms > self.close_ms:
++            raise ValueError("24h statistics have an invalid price or window")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class QuoteStatistics24hObservation:
++    """Original body and parsing samples; DATA without owned UTC or caller authority."""
++
++    statistics: UsdMQuoteStatistics24h
++    body_available_mono_ns: int
++    page_accepted_mono_ns: int
++    body_sha256: str
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _int_fault("body_available_mono_ns", self.body_available_mono_ns),
++                _int_fault("page_accepted_mono_ns", self.page_accepted_mono_ns),
++            )
++        )
++        if type(self.statistics) is not UsdMQuoteStatistics24h:
++            raise ValueError("24h observation requires exact statistics DATA")
++        if self.body_available_mono_ns > self.page_accepted_mono_ns:
++            raise ValueError("24h observation body and parsing samples are reversed")
++        if (
++            type(self.body_sha256) is not str
++            or len(self.body_sha256) != _QUOTE_STATISTICS_SHA256_HEX_LENGTH
++            or any(char not in "0123456789abcdef" for char in self.body_sha256)
++        ):
++            raise ValueError("24h observation requires the original body SHA256")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True, eq=False, weakref_slot=True)
++class HubQuoteStatistics24hRead:
++    """One actual selected Hub read; its measured close time is never freshly stamped."""
++
++    symbol: str
++    venue: ContractVenue
++    observation: QuoteStatistics24hObservation
++    completed_mono_ns: int
++
++    def __post_init__(self) -> None:
++        _raise_on(
++            _first_fault(
++                _symbol_fault(self.symbol),
++                _int_fault("completed_mono_ns", self.completed_mono_ns),
++            )
++        )
++        if type(self.observation) is not QuoteStatistics24hObservation:
++            raise ValueError("Hub 24h read requires exact observed DATA")
++        statistics = self.observation.statistics
++        if (
++            self.venue is not ContractVenue.USD_M
++            or statistics.venue is not self.venue
++            or statistics.symbol != self.symbol
++            or self.observation.page_accepted_mono_ns > self.completed_mono_ns
++        ):
++            raise ValueError("Hub 24h read changed its selected symbol, segment or samples")
+--- a/src/trader_domain/market_ports.py
++++ b/src/trader_domain/market_ports.py
+@@ -56,6 +56,7 @@
+     Listing,
+     MarkPriceBatch,
+     MarkPriceTick,
++    QuoteStatistics24hObservation,
+     SessionState,
+     StreamHost,
+     StreamKind,
+@@ -668,3 +669,11 @@
+     def global_verdict(self) -> GlobalVerdict:
+         """The data-quality verdict of the feed as a whole (OK, DEGRADED, NO_TRADE or UNKNOWN)."""
+         ...
++
++
++class QuoteStatistics24hRest(Protocol):
++    """Optional selected USD-M read; the original seven-method MarketRest is unchanged."""
++
++    async def fetch_usdm_quote_statistics_24h_observed(
++        self, *, symbol: str
++    ) -> QuoteStatistics24hObservation: ...
+--- a/src/trader/adapters/binance/market_endpoints.py
++++ b/src/trader/adapters/binance/market_endpoints.py
+@@ -270,6 +270,20 @@
+ )
+ 
+ 
++USD_M_QUOTE_STATISTICS_24H: Final = _row(
++    "usdm_quote_statistics_24h",
++    "/fapi/v1/ticker/24hr",
++    host=HostKind.FUTURES,
++    weight=1,
++    weight_without_symbol=40,
++    source=(
++        "Binance USD-M 24hr Ticker Price Change Statistics, official DOC 2026-11-14: "
++        "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/"
++        "rest-api/24hr-Ticker-Price-Change-Statistics; single symbol1/all symbols40"
++    ),
++)
++
++
+ MARKET_ENDPOINTS: Final = MappingProxyType(
+     {
+         endpoint.name: endpoint
+@@ -287,6 +301,7 @@
+             TRADING_SCHEDULE,
+             COIN_M_FUNDING_HISTORY,
+             USD_M_FUNDING_HISTORY,
++            USD_M_QUOTE_STATISTICS_24H,
+         )
+     }
+ )
+@@ -394,6 +409,7 @@
+     "SYMBOL_PARAM",
+     "TRADING_SCHEDULE",
+     "USD_M_FUNDING_HISTORY",
++    "USD_M_QUOTE_STATISTICS_24H",
+     "book_ticker_endpoint",
+     "depth_endpoint",
+     "depth_weight",
+--- a/src/trader/adapters/binance/parse_market_rest.py
++++ b/src/trader/adapters/binance/parse_market_rest.py
+@@ -89,6 +89,7 @@
+     MarkPriceTick,
+     SessionState,
+     TradingSchedule,
++    UsdMQuoteStatistics24h,
+     parse_session_type,
+     safe_sample,
+ )
+@@ -714,3 +715,26 @@
+         return UsdFundingHistoryPage(request=request, rows=rows)
+     except ValueError:
+         raise ParseFailure("usdm_funding_history", "rows differ from request") from None
++
++
++def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteStatistics24h:
++    """One requested USD-M rolling-window object, with original exchange times only."""
++    where = "usdm_quote_statistics_24h"
++    if type(body) is not dict or any(type(key) is not str for key in body):
++        raise ParseFailure(where, "expected native object and text keys")
++    row = cast("dict[str, object]", body)
++    requested = _text(symbol, where + ".requested_symbol")
++    named = _field_text(row, "symbol", where)
++    if named != requested:
++        raise ParseFailure(where + ".symbol", "is_not_the_requested_symbol")
++    try:
++        return UsdMQuoteStatistics24h(
++            symbol=named,
++            venue=ContractVenue.USD_M,
++            quote_volume=_field_decimal(row, "quoteVolume", where),
++            last_price=_field_decimal(row, "lastPrice", where),
++            open_ms=_field_integer(row, "openTime", where),
++            close_ms=_field_integer(row, "closeTime", where),
++        )
++    except ValueError:
++        raise ParseFailure(where, "invalid_statistics") from None
+--- a/src/trader/adapters/binance/market_client.py
++++ b/src/trader/adapters/binance/market_client.py
+@@ -62,8 +62,8 @@
+ 
+ from collections.abc import Callable, Mapping
+ from dataclasses import dataclass
+-from types import MappingProxyType
+-from typing import Final
++from types import FunctionType, MappingProxyType, MemberDescriptorType, MethodType, ModuleType
++from typing import Any, Final
+ 
+ from pydantic import TypeAdapter, ValidationError
+ 
+@@ -83,6 +83,7 @@
+     SYMBOL_PARAM,
+     TRADING_SCHEDULE,
+     USD_M_FUNDING_HISTORY,
++    USD_M_QUOTE_STATISTICS_24H,
+     book_ticker_endpoint,
+     depth_endpoint,
+     exchange_info_endpoint,
+@@ -103,6 +104,7 @@
+     parse_mark_prices,
+     parse_trading_schedule,
+     parse_usdm_funding_history,
++    parse_usdm_quote_statistics_24h,
+ )
+ from trader.adapters.binance.parsing import ParseFailure
+ from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
+@@ -128,7 +130,9 @@
+     KlinePage,
+     Listing,
+     MarkPriceBatch,
++    QuoteStatistics24hObservation,
+     TradingSchedule,
++    UsdMQuoteStatistics24h,
+     safe_sample,
+ )
+ from trader_domain.market_ports import MarketRestError, MarketRestFault
+@@ -497,6 +501,51 @@
+         """The exchange clock in milliseconds (``GET /fapi/v1/time``, weight 1)."""
+         payload = await self._get(SERVER_TIME)
+         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
++
++    async def fetch_usdm_quote_statistics_24h_observed(
++        self, *, symbol: str
++    ) -> QuoteStatistics24hObservation:
++        """One public symbol read with original exchange-window/body/page facts only."""
++        endpoint = USD_M_QUOTE_STATISTICS_24H
++        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
++        parser = parse_usdm_quote_statistics_24h
++        observation_kind = QuoteStatistics24hObservation
++        verify, mono, whole, refusal = _quote_statistics_boundary(self, self._clock, self._whole)
++        code, namespace, closure = verify.__code__, verify.__globals__, verify.__closure__
++        cells = tuple(cell.cell_contents for cell in closure or ())
++        defaults, keywords, any_true, paired = verify.__defaults__, verify.__kwdefaults__, any, zip
++        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
++        results: list[Any] = []
++        operations = (
++            lambda: whole(endpoint, lambda: parser(observed.payload, symbol=name)),
++            mono,
++            lambda: whole(
++                endpoint,
++                lambda: observation_kind(
++                    statistics=results[0],
++                    body_available_mono_ns=observed.body_available_mono_ns,
++                    page_accepted_mono_ns=results[1],
++                    body_sha256=observed.body_sha256,
++                ),
++            ),
++        )
++        for operation in operations:
++            if (
++                verify.__code__ is not code
++                or verify.__globals__ is not namespace
++                or verify.__closure__ is not closure
++                or verify.__defaults__ is not defaults
++                or verify.__kwdefaults__ is not keywords
++                or any_true(
++                    cell.cell_contents is not original
++                    for cell, original in paired(closure or (), cells, strict=True)
++                )
++            ):
++                raise refusal
++            verify()
++            results.append(operation())
++        result: QuoteStatistics24hObservation = results[2]
++        return result
+ 
+     # -- the risk engine's read (Phase 4, not part of the MarketRest port) --------------------
+ 
+@@ -892,6 +941,290 @@
+     "exchange_now_from_owned",
+ ]
+ 
++
++def _quote_statistics_callback_functions(values: tuple[object, ...]) -> tuple[FunctionType, ...]:
++    """Definition metadata DATA only; it never registers a producer or publication."""
++    functions: list[FunctionType] = []
++    for original_value in values:
++        value = original_value
++        if type(value) is MethodType or type(value) is staticmethod or type(value) is classmethod:
++            value = value.__func__
++        if type(value) is FunctionType:
++            functions.append(value)
++        elif type(value) is property:
++            functions.extend(
++                fn for fn in (value.fget, value.fset, value.fdel) if type(fn) is FunctionType
++            )
++        else:
++            for base in type.__getattribute__(type(value), "__mro__"):
++                namespace = type.__getattribute__(base, "__dict__")
++                functions.extend(
++                    fn
++                    for name in ("__call__", "__get__")
++                    if type(fn := namespace.get(name)) is FunctionType
++                )
++    pending = list(functions)
++    seen: set[FunctionType] = set()
++    ordered: list[FunctionType] = []
++    while pending:
++        operation = pending.pop()
++        if operation in seen:
++            continue
++        seen.add(operation)
++        ordered.append(operation)
++        candidates = tuple(operation.__globals__.get(name) for name in operation.__code__.co_names)
++        candidates += tuple(cell.cell_contents for cell in operation.__closure__ or ())
++        pending.extend(value for value in candidates if type(value) is FunctionType)
++    return tuple(ordered)
++
++
++def _capture_quote_statistics_callbacks(value: object, names: tuple[str, ...]) -> tuple[Any, ...]:
++    """Capture fixed injected callback lookup; ordinary mutable clock DATA stays free.
++
++    This tuple has no issuance authority. It is retained only for one existing
++    read and never issues a producer, native origin or publication.
++    """
++    kind = type(value)
++    mro = (
++        type.__getattribute__(kind, "__mro__"),
++        type.__getattribute__(value, "__mro__") if isinstance(value, type) else None,
++    )
++    lookup = (*names, "__getattribute__", "__getattr__", "__dict__")
++    roots = tuple(
++        (base, tuple((name, name in scope, scope.get(name)) for name in lookup))
++        for base in (*mro[0], *(mro[1] or ()))
++        for scope in (type.__getattribute__(base, "__dict__"),)
++    )
++    descriptor = next(
++        (
++            entry
++            for _base, entries in roots
++            for name, present, entry in entries
++            if name == "__dict__" and present
++        ),
++        None,
++    )
++    storage = None if descriptor is None else descriptor.__get__(value, kind)
++    if storage is not None and (
++        type(storage) not in (dict, MappingProxyType)
++        or any(type(key) is not str for key in storage)
++    ):
++        raise ValueError("quote statistics exact supplier storage required")
++    own = tuple(
++        (
++            name,
++            storage is not None and name in storage,
++            None if storage is None else storage.get(name),
++        )
++        for name in names
++    )
++    slots = tuple(
++        (name, entry, entry.__get__(value, kind))
++        for _base, entries in roots
++        for name, present, entry in entries
++        if name in names and present and type(entry) is MemberDescriptorType
++    )
++    callbacks = (
++        ((value,) if type(value) in (FunctionType, MethodType) else ())
++        + tuple(original for _name, present, original in own if present)
++        + tuple(original for _name, _slot, original in slots)
++    )
++    declarations = tuple(
++        entry for _base, entries in roots for _name, present, entry in entries if present
++    )
++    functions = _quote_statistics_callback_functions((*callbacks, *declarations))
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++    operands = tuple(
++        (
++            fn.__globals__,
++            object.__getattribute__(fn, "__builtins__"),
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name)
++            if name in fn.__globals__
++            else object.__getattribute__(fn, "__builtins__").get(name),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++    )
++    modules = tuple(
++        (
++            module,
++            type(module),
++            vars(module),
++            tuple(
++                (name, name in vars(module), vars(module).get(name))
++                for name in fn.__code__.co_names
++            ),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++        for module in (fn.__globals__.get(name),)
++        if type(module) is ModuleType
++    )
++    return value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules
++
++
++def _require_quote_statistics_callbacks(snapshot: tuple[Any, ...]) -> None:
++    """Read callback metadata only; no getter is invoked before its definition fence."""
++    value, kind, mro, roots, descriptor, storage, own, slots, roles, operands, modules = snapshot
++    if (
++        type(value) is not kind
++        or type.__getattribute__(kind, "__mro__") is not mro[0]
++        or (mro[1] is not None and type.__getattribute__(value, "__mro__") is not mro[1])
++        or any(
++            (name in scope) is not present or scope.get(name) is not original
++            for base, entries in roots
++            for scope in (type.__getattribute__(base, "__dict__"),)
++            for name, present, original in entries
++        )
++        or any(
++            fn.__code__ is not code
++            or fn.__globals__ is not namespace
++            or fn.__closure__ is not closure
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or any(
++                cell.cell_contents is not original
++                for cell, original in zip(closure or (), cells, strict=True)
++            )
++            for fn, code, namespace, closure, cells, defaults, keywords in roles
++        )
++        or any(
++            (name in namespace) is not present
++            or (
++                namespace.get(name) is not original
++                if present
++                else builtin.get(name) is not original
++            )
++            for namespace, builtin, name, present, original in operands
++        )
++        or any(
++            type(module) is not expected
++            or vars(module) is not namespace
++            or any(
++                (name in namespace) is not present or namespace.get(name) is not original
++                for name, present, original in entries
++            )
++            for module, expected, namespace, entries in modules
++        )
++    ):
++        raise ValueError("quote statistics original supplier callbacks required")
++    current = None if descriptor is None else descriptor.__get__(value, kind)
++    if type(current) is not type(storage) or (type(storage) is dict and current is not storage):
++        raise ValueError("quote statistics original supplier storage changed")
++    storage = current
++    if (
++        (storage is not None and any(type(key) is not str for key in storage))
++        or any(
++            (storage is not None and name in storage) is not present
++            or (storage is not None and storage.get(name) is not original)
++            for name, present, original in own
++        )
++        or any(slot.__get__(value, kind) is not original for _name, slot, original in slots)
++    ):
++        raise ValueError("quote statistics original supplier operation shadowed")
++
++
++def _build_quote_statistics_verify(
++    snapshots: tuple[tuple[Any, ...], ...], refusal: MarketRestError
++) -> FunctionType:
++    require = _require_quote_statistics_callbacks
++    shape = (
++        require.__code__,
++        require.__globals__,
++        require.__closure__,
++        tuple(cell.cell_contents for cell in require.__closure__ or ()),
++        require.__defaults__,
++        require.__kwdefaults__,
++    )
++    scope, builtins_scope = require.__globals__, object.__getattribute__(require, "__builtins__")
++    operands = tuple(
++        (name, name in scope, scope.get(name) if name in scope else builtins_scope.get(name))
++        for name in require.__code__.co_names
++    )
++    any_true, paired, value_error = any, zip, ValueError
++
++    def verify() -> None:
++        if (
++            require.__code__ is not shape[0]
++            or require.__globals__ is not shape[1]
++            or require.__closure__ is not shape[2]
++            or require.__defaults__ is not shape[4]
++            or require.__kwdefaults__ is not shape[5]
++            or any_true(
++                cell.cell_contents is not value
++                for cell, value in paired(require.__closure__ or (), shape[3], strict=True)
++            )
++            or any_true(
++                (name in scope) is not present
++                or (scope.get(name) if present else builtins_scope.get(name)) is not value
++                for name, present, value in operands
++            )
++        ):
++            raise refusal
++        try:
++            for snapshot in snapshots:
++                require(snapshot)
++        except value_error:
++            raise refusal from None
++
++    if not isinstance(verify, FunctionType):
++        raise TypeError("quote statistics definition metadata required")
++    return verify
++
++
++def _quote_statistics_boundary(
++    client: BinanceMarketClient, clock: Clock, whole: Callable[..., Any]
++) -> tuple[FunctionType, Callable[[], int], Callable[..., Any], MarketRestError]:
++    """One transient callback witness, never Clock/Source/financial authority."""
++    capture = _capture_quote_statistics_callbacks
++    venue = ContractVenue.USD_M
++    clock_snapshot = capture(clock, ("monotonic_ns",))
++    mono = clock.monotonic_ns
++    snapshots = (
++        capture(
++            client,
++            (
++                "_clock",
++                "_client",
++                "fetch_usdm_quote_statistics_24h_observed",
++                "_get_observed",
++                "_whole",
++                "_fail",
++                "_note_sample",
++            ),
++        ),
++        clock_snapshot,
++        capture(mono, ("__call__",)),
++        capture(UsdMQuoteStatistics24h, ("__init__", "__post_init__")),
++        capture(QuoteStatistics24hObservation, ("__init__", "__post_init__")),
++        capture(ParseFailure, ("__init__", "__str__", "location", "reason")),
++        capture(MarketRestError, ("__init__", "__str__")),
++        capture(MarketRestFault, ("UNREADABLE",)),
++        capture(MarketRestFault.UNREADABLE, ("_value_", "_name_", "__objclass__")),
++        capture(ContractVenue, ("USD_M",)),
++        capture(venue, ("_value_", "_name_", "__objclass__")),
++    )
++    refusal = MarketRestError(
++        MarketRestFault.UNREADABLE,
++        "usdm_quote_statistics_24h: original callback metadata changed",
++    )
++    verify = _build_quote_statistics_verify(snapshots, refusal)
++    return verify, mono, whole, refusal
++
++
+ # Defining-module originals for the concrete native funding owner. A later
+ # consumer never authenticates a replacement against its current class slot.
+ _USDM_FUNDING_NATIVE_METHODS = (
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -42,9 +42,19 @@
+ import asyncio
+ import math
+ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
+-from dataclasses import dataclass, replace
+-from types import MappingProxyType
+-from typing import Any, Final, Self
++from dataclasses import dataclass, field, replace
++from types import (
++    CellType,
++    CodeType,
++    FunctionType,
++    GetSetDescriptorType,
++    MappingProxyType,
++    MemberDescriptorType,
++    MethodType,
++    ModuleType,
++)
++from typing import TYPE_CHECKING, Any, Final, Self, cast
++from weakref import ReferenceType, WeakKeyDictionary, ref
+ 
+ from trader.marketdata.book_sync import (
+     BookHealth,
+@@ -116,12 +126,22 @@
+ )
+ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
+ from trader_domain.clock_service import OwnedClockService
+-from trader_domain.contract_family import ContractVenue
+-from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
++from trader_domain.contract_family import ContractRecord, ContractVenue, parse_symbol_status
++from trader_domain.exchange_models import SymbolStatus
++from trader_domain.market_models import (
++    HubQuoteStatistics24hRead,
++    Listing,
++    QuoteStatistics24hObservation,
++    StreamHost,
++    StreamKind,
++    UsdMQuoteStatistics24h,
++    stream_host_for,
++)
+ from trader_domain.market_ports import (
+     DEPTH_SNAPSHOT_WEIGHTS,
+     MarketRestError,
+     MarketRestFault,
++    QuoteStatistics24hRest,
+     RateLimitSink,
+     StreamCatalog,
+     StreamDecoder,
+@@ -210,6 +230,7 @@
+     rate_sink: RateLimitSink
+     rest_pool: Callable[[], RestPoolHealth | None] = _no_rest_pool
+     candles: CandleFactsSource | None = None
++    stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -568,7 +589,13 @@
+         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
+         self._manager = SubscriptionManager(parts.catalog, settings)
+         self._rtt = parts.rest.window
+-        self._rest = parts.rest
++        self._rest, self._stats, self._statistics_origin = (
++            parts.rest,
++            parts.stats,
++            None
++            if parts.stats is None
++            else _new_quote_statistics_origin(self, parts.stats, parts.clock),
++        )
+         catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
+         self._sync = BookSynchroniser(
+             parts.clock,
+@@ -924,6 +951,20 @@
+     def set_kline_handler(self, handler: KlineHandler | None) -> None:
+         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""
+         self._store.set_kline_handler(handler)
++
++    if TYPE_CHECKING:
++
++        async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead: ...
++
++    if TYPE_CHECKING:
++
++        def _quote_statistics_24h_metadata(self) -> tuple[object, ...] | None: ...
++
++    if TYPE_CHECKING:
++
++        def _validate_quote_statistics_24h_read(
++            self, reading: HubQuoteStatistics24hRead
++        ) -> None: ...
+ 
+     async def depth_snapshot(self, symbol: str, limit: int) -> DepthRead:
+         """A REST depth snapshot of a TRADING symbol, for an entry on a symbol without a local book.
+@@ -1664,6 +1705,946 @@
+     return original, require
+ 
+ 
++_StatisticsFunction = tuple[
++    FunctionType, CodeType, object, tuple[CellType, ...] | None, tuple[object, ...], object, object
++]
++_StatisticsLinks = tuple[tuple[str, bool, object], ...]
++_StatisticsCompanion = tuple[object, type, tuple[type, ...], _StatisticsLinks]
++_StatisticsObject = tuple[
++    object,
++    type,
++    tuple[type, ...],
++    tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
++    tuple[_StatisticsFunction, ...],
++    _StatisticsLinks,
++    tuple[tuple[dict[str, object], dict[str, object], str, bool, object], ...],
++    tuple[_StatisticsCompanion, ...],
++]
++
++
++def _quote_statistics_storage(value: object) -> dict[str, Any]:
++    """Read only native instance storage, including a valid slots-only supplier."""
++    kind = type(value)
++    own: dict[str, Any] = {}
++    for base in kind.__mro__:
++        for name, descriptor in vars(base).items():
++            if name == "__dict__" and type(descriptor) is GetSetDescriptorType:
++                actual = descriptor.__get__(value, kind)
++                if type(actual) is not dict:
++                    raise MarketRestError(
++                        MarketRestFault.UNREADABLE, "24h statistics storage changed"
++                    )
++                own.update(actual)
++            elif type(descriptor) is MemberDescriptorType:
++                try:
++                    own.setdefault(name, descriptor.__get__(value, kind))
++                except AttributeError:
++                    continue
++    return own
++
++
++def _quote_statistics_links(own: dict[str, Any]) -> _StatisticsLinks:
++    names = {
++        "_client",
++        "_clock",
++        "_budgets",
++        "_exchange_now",
++        "_source_operations",
++        *(name for name, value in own.items() if callable(value)),
++    }
++    return tuple((name, name in own, own.get(name)) for name in sorted(names))
++
++
++def _quote_statistics_functions(
++    value: object,
++    layouts: tuple[tuple[type, tuple[tuple[str, object], ...]], ...],
++    own: dict[str, Any],
++) -> tuple[FunctionType, ...]:
++    found: list[FunctionType] = []
++    for candidate in (
++        value,
++        *own.values(),
++        *(item for _base, rows in layouts for _name, item in rows),
++    ):
++        if type(candidate) is FunctionType:
++            found.append(candidate)
++        elif type(candidate) is MethodType:
++            underlying = candidate.__func__
++            if type(underlying) is FunctionType:
++                found.append(underlying)
++        elif type(candidate) is property:
++            found.extend(
++                fn
++                for fn in (candidate.fget, candidate.fset, candidate.fdel)
++                if type(fn) is FunctionType
++            )
++        elif type(candidate) in (staticmethod, classmethod):
++            function = candidate.__func__
++            if type(function) is FunctionType:
++                found.append(function)
++    return tuple(found)
++
++
++def _quote_statistics_function_images(
++    functions: tuple[FunctionType, ...],
++) -> tuple[_StatisticsFunction, ...]:
++    return tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in functions
++    )
++
++
++def _quote_statistics_operands(
++    functions: tuple[FunctionType, ...],
++) -> tuple[tuple[dict[str, object], dict[str, object], str, bool, object], ...]:
++    return tuple(
++        (
++            fn.__globals__,
++            fn.__builtins__,
++            name,
++            name in fn.__globals__,
++            fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++        )
++        for fn in functions
++        for name in fn.__code__.co_names
++    ) + tuple(
++        (vars(module), fn.__builtins__, name, True, vars(module)[name])
++        for fn in functions
++        for module in (fn.__globals__.get(alias) for alias in fn.__code__.co_names)
++        if type(module) is ModuleType
++        for name in fn.__code__.co_names
++        if name in vars(module)
++    )
++
++
++def _quote_statistics_object_current(snapshot: _StatisticsObject) -> None:
++    value, kind, lineage, layouts, functions, links, operands, companions = snapshot
++    if type(value) is not kind or kind.__mro__ is not lineage:
++        raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics supplier kind changed")
++    for base, layout in layouts:
++        current = vars(base)
++        if len(current) != len(layout) or any(
++            current.get(name) is not item for name, item in layout
++        ):
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics supplier layout changed"
++            )
++    for fn, code, scope, closure, cells, defaults, keywords in functions:
++        if (
++            fn.__code__ is not code
++            or fn.__globals__ is not scope
++            or fn.__closure__ is not closure
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or any(
++                cell.cell_contents is not item
++                for cell, item in zip(closure or (), cells, strict=True)
++            )
++        ):
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics supplier Code changed"
++            )
++    if any(
++        (name in home) is not present
++        or (home.get(name) is not item if present else builtin.get(name) is not item)
++        for home, builtin, name, present, item in operands
++    ):
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics callback operands changed"
++        )
++    for subject, subject_kind, subject_mro, fixed_links in (
++        (value, kind, lineage, links),
++        *companions,
++    ):
++        if type(subject) is not subject_kind or subject_kind.__mro__ is not subject_mro:
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics retained callback changed"
++            )
++        own = _quote_statistics_storage(subject)
++        actual_links = _quote_statistics_links(own)
++        if len(actual_links) != len(fixed_links) or any(
++            name != expected_name or present is not expected_present or item is not expected_item
++            for (name, present, item), (expected_name, expected_present, expected_item) in zip(
++                actual_links, fixed_links, strict=True
++            )
++        ):
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics supplier links changed"
++            )
++
++
++def _quote_statistics_capture(
++    value: object, method: str, *, bound: bool
++) -> tuple[_StatisticsObject, object]:
++    kind, lineage = type(value), type(value).__mro__
++    layouts = tuple((base, tuple(vars(base).items())) for base in lineage)
++    own = _quote_statistics_storage(value)
++    functions = _quote_statistics_functions(value, layouts, own)
++    snapshot: _StatisticsObject = (
++        value,
++        kind,
++        lineage,
++        layouts,
++        _quote_statistics_function_images(functions),
++        _quote_statistics_links(own),
++        _quote_statistics_operands(functions),
++        (),
++    )
++    _quote_statistics_object_current(snapshot)
++    if not bound:
++        operation = next(
++            (dict(rows)[method] for _base, rows in layouts if method in dict(rows)), None
++        )
++        if type(operation) is not FunctionType or method in own:
++            raise MarketRestError(
++                MarketRestFault.UNREADABLE, "24h statistics original callback required"
++            )
++        return snapshot, operation
++    # Getter/class/slot metadata has been checked before this one configured lookup.
++    callback = getattr(value, method)
++    if not callable(callback):
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics Clock callback unavailable"
++        )
++    callback_kind, callback_mro = type(callback), type(callback).__mro__
++    callback_layouts = tuple((base, tuple(vars(base).items())) for base in callback_mro)
++    callback_own = _quote_statistics_storage(callback)
++    callback_functions = _quote_statistics_functions(callback, callback_layouts, callback_own)
++    all_functions = (*functions, *callback_functions)
++    snapshot = (
++        value,
++        kind,
++        lineage,
++        (*layouts, *callback_layouts),
++        _quote_statistics_function_images(all_functions),
++        _quote_statistics_links(own),
++        _quote_statistics_operands(all_functions),
++        ((callback, callback_kind, callback_mro, _quote_statistics_links(callback_own)),),
++    )
++    _quote_statistics_object_current(snapshot)
++    return snapshot, callback
++
++
++def _quote_statistics_object(value: object, method: str) -> tuple[_StatisticsObject, FunctionType]:
++    snapshot, operation = _quote_statistics_capture(value, method, bound=False)
++    if type(operation) is not FunctionType:
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics original callback required"
++        )
++    return snapshot, operation
++
++
++def _quote_statistics_clock(value: Clock) -> tuple[_StatisticsObject, Callable[[], int]]:
++    snapshot, operation = _quote_statistics_capture(value, "monotonic_ns", bound=True)
++    if not callable(operation):
++        raise MarketRestError(
++            MarketRestFault.UNREADABLE, "24h statistics Clock callback unavailable"
++        )
++    monotonic: Callable[[], int] = operation
++    return snapshot, monotonic
++
++
++def _quote_statistics_function_current(
++    function: FunctionType, expected: _StatisticsFunction
++) -> bool:
++    """Finite function metadata only: no global names, closures or delegated callbacks."""
++    if (
++        function is not expected[0]
++        or function.__code__ is not expected[1]
++        or function.__globals__ is not expected[2]
++        or (function.__closure__ is not expected[3])
++        or (function.__defaults__ is not expected[5])
++        or (function.__kwdefaults__ is not expected[6])
++    ):
++        return False
++    closure, contents = (function.__closure__, expected[4])
++    if closure is not None:
++        while closure:
++            if closure[0].cell_contents is not contents[0]:
++                return False
++            closure, contents = (closure[1:], contents[1:])
++    return True
++
++
++_declared_quote_statistics_verifier = _quote_statistics_function_current
++if type(_declared_quote_statistics_verifier) is not FunctionType:
++    raise RuntimeError("24h statistics defining Python verifier required")
++_quote_statistics_verifier: FunctionType = _declared_quote_statistics_verifier
++
++
++@dataclass(frozen=True, slots=True, weakref_slot=True)
++class _QuoteStatisticsOrigin:
++    port: QuoteStatistics24hRest
++    clock: Clock
++    operation: FunctionType
++    monotonic: Callable[[], int]
++    suppliers: MethodType
++    measurements: WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]
++
++
++_StatisticsRegistry = WeakKeyDictionary[
++    object,
++    tuple[
++        ReferenceType[_QuoteStatisticsOrigin],
++        ReferenceType[WeakKeyDictionary[HubQuoteStatistics24hRead, tuple[object, ...]]],
++        ReferenceType[FunctionType],
++        ReferenceType[MethodType],
++    ],
++]
++
++
++_StatisticsCompletion = tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]
++_StatisticsBuilders = tuple[
++    Callable[[FunctionType, _StatisticsRegistry], _StatisticsCompletion],
++    Callable[[FunctionType, _StatisticsRegistry], _StatisticsCompletion],
++    Callable[[], FunctionType],
++    Callable[[FunctionType, FunctionType], _StatisticsCompletion],
++    Callable[[FunctionType], _StatisticsCompletion],
++    Callable[[FunctionType, FunctionType], _StatisticsCompletion],
++]
++
++
++def _quote_statistics_complete_seal(
++    previous: tuple[_StatisticsFunction, ...] | None,
++    values: tuple[_StatisticsFunction, ...],
++    count: int,
++) -> tuple[_StatisticsFunction, ...]:
++    if previous is not None or len(values) != count:
++        raise RuntimeError("24h statistics defining completion already sealed")
++    return values
++
++
++def _build_quote_statistics_create(
++    originals: FunctionType,
++    records: _StatisticsRegistry,
++    *,
++    complete_seal: Callable[
++        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
++        tuple[_StatisticsFunction, ...],
++    ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
++) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
++    kind, raw_type = (MarketHub, type)
++    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
++    snapshot, origin_kind = (_quote_statistics_object, _QuoteStatisticsOrigin)
++    supplier_guard = _quote_statistics_object_current
++    weak_map_kind, raw_ref, method_kind, raw_get = (
++        WeakKeyDictionary,
++        ref,
++        MethodType,
++        object.__getattribute__,
++    )
++    verifier_shape: _StatisticsFunction = (
++        verifier,
++        verifier.__code__,
++        verifier.__globals__,
++        verifier.__closure__,
++        (),
++        verifier.__defaults__,
++        verifier.__kwdefaults__,
++    )
++    sealed: tuple[_StatisticsFunction, ...] | None = None
++
++    def create(
++        hub: object, port: QuoteStatistics24hRest | None, clock: Clock
++    ) -> _QuoteStatisticsOrigin | None:
++        check, check_shape, family = (verifier, verifier_shape, sealed)
++        fail, unavailable = (error, fault_unreadable)
++        if (
++            check is not check_shape[0]
++            or check.__code__ is not check_shape[1]
++            or check.__globals__ is not check_shape[2]
++            or (check.__closure__ is not None)
++            or (check.__defaults__ is not None)
++            or (check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if family is None or not check(originals, family[0]):
++            raise fail(unavailable, "24h statistics original definitions guard changed")
++        originals()
++        if raw_type(hub) is not kind:
++            raise error(fault_unreadable, "24h statistics original Hub class required")
++        if hub in records:
++            raise error(fault_unreadable, "24h statistics origin already issued")
++        if port is None:
++            return None
++        supplier, operation = snapshot(port, "fetch_usdm_quote_statistics_24h_observed")
++        clock_supplier, monotonic = _quote_statistics_clock(clock)
++        tracker = raw_get(hub, "__dict__")["_tracker"]
++        tracker_supplier, record_operation = snapshot(tracker, "record")
++        carrier = method_kind(
++            supplier_guard,
++            (supplier, clock_supplier, tracker_supplier, record_operation, monotonic),
++        )
++        origin = origin_kind(port, clock, operation, monotonic, carrier, weak_map_kind())
++        records[hub] = (
++            raw_ref(origin),
++            raw_ref(origin.measurements),
++            raw_ref(operation),
++            raw_ref(carrier),
++        )
++        return origin
++
++    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
++        nonlocal sealed
++        sealed = complete_seal(sealed, values, 1)
++
++    return (cast("FunctionType", create), seal)
++
++
++def _build_quote_statistics_require(
++    originals: FunctionType,
++    records: _StatisticsRegistry,
++    *,
++    complete_seal: Callable[
++        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
++        tuple[_StatisticsFunction, ...],
++    ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
++) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
++    kind, raw_type, method_kind = (MarketHub, type, MethodType)
++    tuple_kind, tuple_length, supplier_arity = (tuple, len, 5)
++    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
++    (origin_kind,) = (_QuoteStatisticsOrigin,)
++    raw_get, raw_type, weak_map_kind, current = (
++        object.__getattribute__,
++        type,
++        WeakKeyDictionary,
++        _quote_statistics_object_current,
++    )
++    verifier_shape: _StatisticsFunction = (
++        verifier,
++        verifier.__code__,
++        verifier.__globals__,
++        verifier.__closure__,
++        (),
++        verifier.__defaults__,
++        verifier.__kwdefaults__,
++    )
++    sealed: tuple[_StatisticsFunction, ...] | None = None
++
++    def require(
++        hub: object, *, expected: _QuoteStatisticsOrigin | None = None
++    ) -> _QuoteStatisticsOrigin:
++        check, check_shape, family = (verifier, verifier_shape, sealed)
++        fail, unavailable = (error, fault_unreadable)
++        if (
++            check is not check_shape[0]
++            or check.__code__ is not check_shape[1]
++            or check.__globals__ is not check_shape[2]
++            or (check.__closure__ is not None)
++            or (check.__defaults__ is not None)
++            or (check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if family is None or not check(originals, family[0]):
++            raise fail(unavailable, "24h statistics original definitions guard changed")
++        originals()
++        if raw_type(hub) is not kind:
++            raise error(fault_unreadable, "24h statistics original Hub class required")
++        reference = records.get(hub)
++        if reference is None or (origin := reference[0]()) is None:
++            raise error(fault_unreadable, "24h statistics original Hub origin required")
++        own = raw_get(hub, "__dict__")
++        if (
++            raw_type(origin) is not origin_kind
++            or own.get("_statistics_origin") is not origin
++            or (expected is not None and origin is not expected)
++            or (own.get("_stats") is not origin.port)
++            or (own.get("_clock") is not origin.clock)
++            or (reference[1]() is not origin.measurements or reference[2]() is not origin.operation)
++            or (raw_type(origin.measurements) is not weak_map_kind)
++        ):
++            raise error(fault_unreadable, "24h statistics original Hub origin required")
++        registered_carrier = reference[3]()
++        if (
++            registered_carrier is None
++            or raw_type(origin.suppliers) is not method_kind
++            or registered_carrier is not origin.suppliers
++        ):
++            raise error(fault_unreadable, "24h statistics original readonly suppliers required")
++        carrier = registered_carrier
++        raw_payload = raw_get(carrier, "__self__")
++        if raw_type(raw_payload) is not tuple_kind or tuple_length(raw_payload) != supplier_arity:
++            raise error(fault_unreadable, "24h statistics original supplier tuple required")
++        payload: tuple[
++            _StatisticsObject, _StatisticsObject, _StatisticsObject, FunctionType, Callable[[], int]
++        ] = raw_payload
++        if (
++            carrier.__func__ is not current
++            or own.get("_tracker") is not payload[2][0]
++            or origin.monotonic is not payload[4]
++        ):
++            raise error(fault_unreadable, "24h statistics original tracker required")
++        for supplier in payload[:3]:
++            current(supplier)
++        original_origin: _QuoteStatisticsOrigin = origin
++        return original_origin
++
++    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
++        nonlocal sealed
++        sealed = complete_seal(sealed, values, 1)
++
++    return (cast("FunctionType", require), seal)
++
++
++def _build_quote_statistics_fingerprint() -> FunctionType:
++    raw_type, error, fault_unreadable = (type, MarketRestError, MarketRestFault.UNREADABLE)
++    read_kind, observed_kind, statistics_kind = (
++        HubQuoteStatistics24hRead,
++        QuoteStatistics24hObservation,
++        UsdMQuoteStatistics24h,
++    )
++
++    def fingerprint(reading: HubQuoteStatistics24hRead) -> tuple[object, ...]:
++        if raw_type(reading) is not read_kind or raw_type(reading.observation) is not observed_kind:
++            raise error(fault_unreadable, "24h statistics original measured DATA required")
++        observed = reading.observation
++        statistics = observed.statistics
++        if raw_type(statistics) is not statistics_kind:
++            raise error(fault_unreadable, "24h statistics original payload DATA required")
++        return (
++            reading.symbol,
++            reading.venue,
++            observed,
++            reading.completed_mono_ns,
++            observed.body_available_mono_ns,
++            observed.page_accepted_mono_ns,
++            observed.body_sha256,
++            statistics,
++            statistics.symbol,
++            statistics.venue,
++            statistics.quote_volume,
++            statistics.last_price,
++            statistics.open_ms,
++            statistics.close_ms,
++        )
++
++    return cast("FunctionType", fingerprint)
++
++
++def _build_quote_statistics_quote_statistics_24h_snapshot(
++    require: FunctionType,
++    fingerprint: FunctionType,
++    *,
++    complete_seal: Callable[
++        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
++        tuple[_StatisticsFunction, ...],
++    ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
++) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
++    record_kind = ContractRecord
++    error, fault_unreadable, fault_rejected = (
++        MarketRestError,
++        MarketRestFault.UNREADABLE,
++        MarketRestFault.REJECTED,
++    )
++    raw_type, venue_usdm = (type, ContractVenue.USD_M)
++    read_kind, observed_kind = (HubQuoteStatistics24hRead, QuoteStatistics24hObservation)
++    verifier_shape: _StatisticsFunction = (
++        verifier,
++        verifier.__code__,
++        verifier.__globals__,
++        verifier.__closure__,
++        (),
++        verifier.__defaults__,
++        verifier.__kwdefaults__,
++    )
++    sealed: tuple[_StatisticsFunction, ...] | None = None
++
++    async def quote_statistics_24h_snapshot(
++        self: MarketHub, symbol: str
++    ) -> HubQuoteStatistics24hRead:
++        check, check_shape, family = (verifier, verifier_shape, sealed)
++        fail, unavailable, rejected = (error, fault_unreadable, fault_rejected)
++        kind_of, allowed, record_type = (raw_type, venue_usdm, record_kind)
++        observed_type, result_type = (observed_kind, read_kind)
++        issue, draw = (require, fingerprint)
++        current_check: FunctionType = check
++        if (
++            current_check is not check_shape[0]
++            or current_check.__code__ is not check_shape[1]
++            or current_check.__globals__ is not check_shape[2]
++            or (current_check.__closure__ is not None)
++            or (current_check.__defaults__ is not None)
++            or (current_check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if family is None or not check(issue, family[0]) or (not check(draw, family[1])):
++            raise fail(unavailable, "24h statistics original Hub functions required")
++        origin = issue(self)
++        tracker, record_operation = (origin.suppliers.__self__[2][0], origin.suppliers.__self__[3])
++        record = record_operation(tracker, symbol)
++        if (
++            kind_of(record) is not record_type
++            or not record.is_trading
++            or record.venue is not allowed
++        ):
++            raise fail(rejected, "24h statistics require a listed TRADING USD-M symbol")
++        selected_symbol, selected_venue = (record.symbol, record.venue)
++        observation: QuoteStatistics24hObservation = await origin.operation(
++            origin.port, symbol=selected_symbol
++        )
++        if (
++            check is not check_shape[0]
++            or check.__code__ is not check_shape[1]
++            or check.__globals__ is not check_shape[2]
++            or (check.__closure__ is not None)
++            or (check.__defaults__ is not None)
++            or (check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if not current_check(issue, family[0]) or not current_check(draw, family[1]):
++            raise fail(unavailable, "24h statistics original Hub functions changed during read")
++        issue(self, expected=origin)
++        if kind_of(observation) is not observed_type:
++            raise fail(unavailable, "24h statistics returned another type")
++        completed: int = origin.monotonic()
++        result: HubQuoteStatistics24hRead = result_type(
++            symbol=selected_symbol,
++            venue=selected_venue,
++            observation=observation,
++            completed_mono_ns=completed,
++        )
++        origin.measurements[result] = draw(result)
++        return result
++
++    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
++        nonlocal sealed
++        sealed = complete_seal(sealed, values, 2)
++
++    return (cast("FunctionType", quote_statistics_24h_snapshot), seal)
++
++
++def _build_quote_statistics_quote_statistics_24h_metadata(
++    require: FunctionType,
++    *,
++    complete_seal: Callable[
++        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
++        tuple[_StatisticsFunction, ...],
++    ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
++) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
++    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
++    verifier_shape: _StatisticsFunction = (
++        verifier,
++        verifier.__code__,
++        verifier.__globals__,
++        verifier.__closure__,
++        (),
++        verifier.__defaults__,
++        verifier.__kwdefaults__,
++    )
++    sealed: tuple[_StatisticsFunction, ...] | None = None
++
++    def _quote_statistics_24h_metadata(self: MarketHub) -> tuple[object, ...] | None:
++        check, check_shape, family = (verifier, verifier_shape, sealed)
++        fail, unavailable = (error, fault_unreadable)
++        if (
++            check is not check_shape[0]
++            or check.__code__ is not check_shape[1]
++            or check.__globals__ is not check_shape[2]
++            or (check.__closure__ is not None)
++            or (check.__defaults__ is not None)
++            or (check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if family is None or not check(require, family[0]):
++            raise fail(unavailable, "24h statistics original origin guard changed")
++        if self._stats is None:
++            if self._statistics_origin is not None:
++                raise fail(unavailable, "24h statistics origin changed")
++            return None
++        origin = require(self)
++        return (
++            None,
++            origin.port,
++            origin.operation,
++            origin.operation.__code__,
++            origin.operation.__globals__,
++            origin.operation.__closure__,
++            origin.operation.__defaults__,
++            origin.operation.__kwdefaults__,
++        )
++
++    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
++        nonlocal sealed
++        sealed = complete_seal(sealed, values, 1)
++
++    return (cast("FunctionType", _quote_statistics_24h_metadata), seal)
++
++
++def _build_quote_statistics_validate_quote_statistics_24h_read(
++    require: FunctionType,
++    fingerprint: FunctionType,
++    *,
++    complete_seal: Callable[
++        [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
++        tuple[_StatisticsFunction, ...],
++    ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
++) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
++    error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
++    raw_any, raw_zip = (any, zip)
++    verifier_shape: _StatisticsFunction = (
++        verifier,
++        verifier.__code__,
++        verifier.__globals__,
++        verifier.__closure__,
++        (),
++        verifier.__defaults__,
++        verifier.__kwdefaults__,
++    )
++    sealed: tuple[_StatisticsFunction, ...] | None = None
++
++    def _validate_quote_statistics_24h_read(
++        self: MarketHub, reading: HubQuoteStatistics24hRead
++    ) -> None:
++        check, check_shape, family = (verifier, verifier_shape, sealed)
++        fail, unavailable = (error, fault_unreadable)
++        if (
++            check is not check_shape[0]
++            or check.__code__ is not check_shape[1]
++            or check.__globals__ is not check_shape[2]
++            or (check.__closure__ is not None)
++            or (check.__defaults__ is not None)
++            or (check.__kwdefaults__ is not None)
++        ):
++            raise fail(unavailable, "24h statistics original function verifier required")
++        if family is None or not check(require, family[0]) or (not check(fingerprint, family[1])):
++            raise fail(unavailable, "24h statistics original read guards changed")
++        origin = require(self)
++        values = fingerprint(reading)
++        original = origin.measurements.get(reading)
++        if original is None or raw_any(
++            (first is not second for first, second in raw_zip(values, original, strict=True))
++        ):
++            raise fail(unavailable, "24h statistics actual same-Hub read required")
++
++    def seal(values: tuple[_StatisticsFunction, ...]) -> None:
++        nonlocal sealed
++        sealed = complete_seal(sealed, values, 2)
++
++    return (cast("FunctionType", _validate_quote_statistics_24h_read), seal)
++
++
++def _complete_quote_statistics_origins(
++    builders: _StatisticsBuilders = (
++        _build_quote_statistics_create,
++        _build_quote_statistics_require,
++        _build_quote_statistics_fingerprint,
++        _build_quote_statistics_quote_statistics_24h_snapshot,
++        _build_quote_statistics_quote_statistics_24h_metadata,
++        _build_quote_statistics_validate_quote_statistics_24h_read,
++    ),
++) -> tuple[
++    Callable[[object, QuoteStatistics24hRest | None, Clock], _QuoteStatisticsOrigin | None],
++    Callable[..., _QuoteStatisticsOrigin],
++]:
++    """Weak values authenticate original Hub-owned carriers without owner cycles."""
++    (
++        build_create,
++        build_require,
++        build_fingerprint,
++        build_reader,
++        build_metadata,
++        build_validator,
++    ) = builders
++    records: _StatisticsRegistry = WeakKeyDictionary()
++    scope, kind = (globals(), MarketHub)
++    origin_kind, read_kind, observed_kind = (
++        _QuoteStatisticsOrigin,
++        HubQuoteStatistics24hRead,
++        QuoteStatistics24hObservation,
++    )
++    read_hash, read_equal = (object.__hash__, object.__eq__)
++    snapshot, current = (_quote_statistics_object, _quote_statistics_object_current)
++    raw_type, error, fault_kind = (type, MarketRestError, MarketRestFault)
++    raw_any, raw_vars, raw_len, raw_zip = (any, vars, len, zip)
++    raw_dict, raw_list, raw_tuple = (dict, list, tuple)
++    (fault_unreadable,) = (fault_kind.UNREADABLE,)
++    classes = (
++        origin_kind,
++        read_kind,
++        observed_kind,
++        observed_kind.__post_init__.__globals__["UsdMQuoteStatistics24h"],
++        WeakKeyDictionary,
++        MethodType,
++        ContractRecord,
++        SymbolStatus,
++    )
++    model_scope = observed_kind.__post_init__.__globals__
++    helpers = (
++        snapshot,
++        current,
++        _quote_statistics_storage,
++        _quote_statistics_links,
++        _quote_statistics_functions,
++        _quote_statistics_function_images,
++        _quote_statistics_operands,
++        _quote_statistics_capture,
++        _quote_statistics_clock,
++        _quote_statistics_function_current,
++        parse_symbol_status,
++        *(
++            model_scope[name]
++            for name in (
++                "_raise_on",
++                "_first_fault",
++                "_symbol_fault",
++                "_int_fault",
++                "_decimal_fault",
++            )
++        ),
++    )
++    layouts = tuple((owner, tuple(vars(owner).items()), owner.__mro__) for owner in classes)
++    functions = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++        for fn in (
++            *helpers,
++            *(
++                fn
++                for owner in classes
++                for fn in _quote_statistics_functions(
++                    None, ((owner, tuple(vars(owner).items())),), {}
++                )
++            ),
++        )
++    )
++    operands = tuple(
++        (
++            (
++                fn.__globals__,
++                fn.__builtins__,
++                name,
++                name in fn.__globals__,
++                fn.__globals__.get(name) if name in fn.__globals__ else fn.__builtins__.get(name),
++            )
++            for fn, *_ in functions
++            for name in fn.__code__.co_names
++        )
++    )
++
++    def originals() -> None:
++        if read_kind.__hash__ is not read_hash or read_kind.__eq__ is not read_equal:
++            raise error(fault_unreadable, "24h statistics measured DATA identity slots changed")
++        if (
++            scope.get("MarketHub") is not kind
++            or scope.get("_QuoteStatisticsOrigin") is not origin_kind
++            or scope.get("_quote_statistics_object") is not snapshot
++            or (scope.get("_quote_statistics_object_current") is not current)
++        ):
++            raise error(fault_unreadable, "24h statistics defining aliases changed")
++        for owner, layout, mro in layouts:
++            actual, fixed = (raw_dict(raw_vars(owner)), raw_dict(layout))
++            cache = actual.pop("__slotnames__", None) if "__slotnames__" not in fixed else None
++            slots = raw_tuple(
++                name
++                for name in fixed.get("__slots__", ())
++                if name not in ("__dict__", "__weakref__")
++            )
++            if (
++                owner.__mro__ is not mro
++                or raw_len(actual) != raw_len(layout)
++                or (
++                    cache is not None
++                    and (raw_type(cache) is not raw_list or cache != raw_list(slots))
++                )
++                or raw_any((actual.get(name) is not value for name, value in layout))
++            ):
++                raise error(fault_unreadable, "24h statistics defining DATA changed")
++        for fn, code, home, closure, cells, defaults, keywords in functions:
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not closure
++                or (fn.__defaults__ is not defaults)
++                or (fn.__kwdefaults__ is not keywords)
++                or raw_any(
++                    (
++                        cell.cell_contents is not value
++                        for cell, value in raw_zip(closure or (), cells, strict=True)
++                    )
++                )
++            ):
++                raise error(fault_unreadable, "24h statistics defining Code changed")
++        if raw_any(
++            (
++                (name in home) is not present
++                or (home.get(name) is not value if present else builtin.get(name) is not value)
++                for home, builtin, name, present, value in operands
++            )
++        ):
++            raise error(fault_unreadable, "24h statistics defining operands changed")
++
++    original_guard = cast("FunctionType", originals)
++    create, seal_create = build_create(original_guard, records)
++    require, seal_require = build_require(original_guard, records)
++    fingerprint = build_fingerprint()
++    quote_statistics_24h_snapshot, seal_reader = build_reader(require, fingerprint)
++    _quote_statistics_24h_metadata, seal_metadata = build_metadata(require)
++    _validate_quote_statistics_24h_read, seal_validator = build_validator(require, fingerprint)
++    type.__setattr__(kind, "quote_statistics_24h_snapshot", quote_statistics_24h_snapshot)
++    type.__setattr__(kind, "_quote_statistics_24h_metadata", _quote_statistics_24h_metadata)
++    type.__setattr__(
++        kind, "_validate_quote_statistics_24h_read", _validate_quote_statistics_24h_read
++    )
++    layouts = (*layouts, (kind, tuple(vars(kind).items()), kind.__mro__))
++
++    def image(fn: FunctionType) -> _StatisticsFunction:
++        return (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++        )
++
++    original_shape = image(original_guard)
++    seal_create((original_shape,))
++    seal_require((original_shape,))
++    require_shape, fingerprint_shape = (image(require), image(fingerprint))
++    seal_reader((require_shape, fingerprint_shape))
++    seal_metadata((require_shape,))
++    seal_validator((require_shape, fingerprint_shape))
++    return (create, require)
++
++
++_new_quote_statistics_origin, _require_quote_statistics_origin = (
++    _complete_quote_statistics_origins()
++)
++del (
++    _build_quote_statistics_create,
++    _build_quote_statistics_require,
++    _build_quote_statistics_fingerprint,
++    _build_quote_statistics_quote_statistics_24h_snapshot,
++    _build_quote_statistics_quote_statistics_24h_metadata,
++    _build_quote_statistics_validate_quote_statistics_24h_read,
++    _complete_quote_statistics_origins,
++    _quote_statistics_complete_seal,
++    _declared_quote_statistics_verifier,
++    _quote_statistics_verifier,
++)
++
++
+ _NATIVE_PAPER_HUB_READ_COMPLETION, _require_native_paper_hub_reads = (
+     _complete_native_paper_hub_reads()
+ )
+--- a/src/trader/admin/ctl/market_real_wiring.py
++++ b/src/trader/admin/ctl/market_real_wiring.py
+@@ -303,6 +303,7 @@
+                     catalog=BinanceStreamCatalog(),
+                     decoder=BinanceStreamDecoder(),
+                     rest=bundle.metered_rest,
++                    stats=bundle.market,
+                     clock_service=bundle.service,
+                     source_writer=source.writer,
+                     clock=clock,
+@@ -381,6 +382,7 @@
+                 catalog=BinanceStreamCatalog(),
+                 decoder=BinanceStreamDecoder(),
+                 rest=bundle.metered_rest,
++                stats=bundle.market,
+                 clock_service=bundle.service,
+                 source_writer=source.writer,
+                 clock=clock,
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -24,8 +24,10 @@
+ from pydantic import BaseModel
+ 
+ import trader_domain as _quality_parent
++from trader.adapters.binance import market_client as _quote_statistics_client_module
+ from trader.adapters.binance.client import ReadClient
+ from trader.adapters.binance.market_client import BinanceMarketClient
++from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
+ from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle
+ from trader.admin.ctl.paper_clock_binding import (
+     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,
+@@ -41,6 +43,7 @@
+ )
+ from trader.config import keys
+ from trader.config.settings import Settings
++from trader.marketdata import session as _quote_statistics_hub_module
+ from trader.marketdata.book_sync import BookSynchroniser
+ from trader.marketdata.book_sync import (
+     BookTarget as _NQTarget,
+@@ -127,7 +130,12 @@
+ )
+ from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map
+ from trader_domain.contract_family import ContractRecord, ContractVenue
+-from trader_domain.market_models import BookTop, DataSource, SymbolSnapshot
++from trader_domain.market_models import (
++    BookTop,
++    DataSource,
++    HubQuoteStatistics24hRead,
++    SymbolSnapshot,
++)
+ from trader_domain.market_models import StreamHost as _NQHost
+ from trader_domain.market_quality import (
+     BASELINE_STEP_NS,
+@@ -543,8 +551,46 @@
+         terminal = self._risk_validation_slots.get(invocation)
+         self._check_risk_terminal(invocation, terminal)
+ 
++    async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
++        """The actual bound Hub measures this optional public read; DATA grants no entry."""
++        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if (
++            operation is not _CONTRACT_SOURCE_CONTEXT
++            or operation.__code__ is not code
++            or operation.__globals__ is not home
++        ):
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
++        operation(self)
++        _repository, hub, _clock, _operations = _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        result = await _QUOTE_STATISTICS_HUB_READ(hub, symbol)
++        operation(self)
++        _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        if type(result) is not HubQuoteStatistics24hRead:
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_RESULT_REQUIRED")
++        return result
++
++    def _validate_quote_statistics_24h_read(self, reading: HubQuoteStatistics24hRead) -> None:
++        """Validate original read ownership and DATA only; no ENTRY/READY is issued."""
++        operation, code, home = _CONTRACT_SOURCE_CONTEXT_ROLE
++        if (
++            operation is not _CONTRACT_SOURCE_CONTEXT
++            or operation.__code__ is not code
++            or operation.__globals__ is not home
++        ):
++            raise ValueError("PAPER_QUOTE_STATISTICS_ORIGINAL_SOURCE_REQUIRED")
++        operation(self)
++        _repository, hub, _clock, _operations = _native_graph(self)
++        _quote_statistics_source_check(self, hub)
++        _QUOTE_STATISTICS_RISK_CHECK(self)
++        _QUOTE_STATISTICS_HUB_VALIDATE(hub, reading)
++
+     def _check_links(self, hub: MarketHub) -> None:
+         """Validate native collaborator identities, never a copied equality/token."""
++        _quote_statistics_source_check(self, hub)
+         store, tracker, sync = hub._store, hub._tracker, hub._sync  # noqa: SLF001 - fixed native producer/controller private protocol
+         refresher, schedule, reconciler = hub._universe, hub._schedule, hub._reconciler  # noqa: SLF001 - fixed native producer/controller private protocol
+         publisher, parts = hub._publisher, hub._supervisor._parts  # noqa: SLF001 - fixed native producer/controller private protocol
+@@ -2339,6 +2385,8 @@
+                 "_complete_native_quality",
+                 "_validate_native_quality_update",
+                 "_check_links",
++                "quote_statistics_24h_snapshot",
++                "_validate_quote_statistics_24h_read",
+                 "_hub_required",
+                 "_registered",
+                 "_source_begin",
+@@ -2916,6 +2964,126 @@
+     fields: Callable[[object, type[object]], dict[str, Any]]
+ 
+ 
++_QUOTE_STATISTICS_HUB_READ = vars(MarketHub)["quote_statistics_24h_snapshot"]
++_QUOTE_STATISTICS_HUB_METADATA = vars(MarketHub)["_quote_statistics_24h_metadata"]
++_QUOTE_STATISTICS_HUB_VALIDATE = vars(MarketHub)["_validate_quote_statistics_24h_read"]
++_QUOTE_STATISTICS_RISK_CHECK = vars(BinanceMarketSource)["_check_risk_client"]
++_QUOTE_STATISTICS_ROLES = tuple(
++    (
++        owner,
++        name,
++        fn,
++        fn.__code__,
++        fn.__globals__,
++        fn.__closure__,
++        tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++        fn.__defaults__,
++        fn.__kwdefaults__,
++    )
++    for owner, names in (
++        (
++            vars(MarketHub),
++            (
++                "quote_statistics_24h_snapshot",
++                "_quote_statistics_24h_metadata",
++                "_validate_quote_statistics_24h_read",
++            ),
++        ),
++        (
++            vars(BinanceMarketClient),
++            ("fetch_usdm_quote_statistics_24h_observed", "_get_observed", "_whole"),
++        ),
++        (vars(BinanceMarketSource), ("_check_risk_client",)),
++        (
++            vars(_quote_statistics_hub_module),
++            (
++                "_quote_statistics_object",
++                "_quote_statistics_object_current",
++                "_quote_statistics_storage",
++                "_quote_statistics_links",
++                "_quote_statistics_functions",
++                "_quote_statistics_function_images",
++                "_quote_statistics_operands",
++                "_quote_statistics_capture",
++                "_quote_statistics_clock",
++                "_quote_statistics_function_current",
++                "_new_quote_statistics_origin",
++                "_require_quote_statistics_origin",
++            ),
++        ),
++        (
++            vars(_quote_statistics_client_module),
++            (
++                "_quote_statistics_callback_functions",
++                "_capture_quote_statistics_callbacks",
++                "_require_quote_statistics_callbacks",
++                "_build_quote_statistics_verify",
++                "_quote_statistics_boundary",
++            ),
++        ),
++        (globals(), ("parse_usdm_quote_statistics_24h",)),
++    )
++    for name in names
++    for fn in (cast("FunctionType", owner[name]),)
++)
++
++
++def _build_quote_statistics_source_check() -> FunctionType:
++    roles, metadata_reader, client_kind = (
++        _QUOTE_STATISTICS_ROLES,
++        _QUOTE_STATISTICS_HUB_METADATA,
++        BinanceMarketClient,
++    )
++    raw_type, raw_vars, raw_any, raw_zip, raw_len, raw_get = (
++        type,
++        vars,
++        any,
++        zip,
++        len,
++        object.__getattribute__,
++    )
++    function_kind, error, width = FunctionType, ValueError, 8
++
++    def _quote_statistics_source_check(source: BinanceMarketSource, hub: MarketHub) -> None:
++        for owner, name, fn, code, home, closure, cells, defaults, keywords in roles:
++            if (
++                raw_type(fn) is not function_kind
++                or owner.get(name) is not fn
++                or fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not closure
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                or raw_any(
++                    cell.cell_contents is not value
++                    for cell, value in raw_zip(closure or (), cells, strict=True)
++                )
++            ):
++                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_OPERATION_REQUIRED")
++        metadata = metadata_reader(hub)
++        if metadata is not None:
++            source_fields, hub_fields = raw_get(source, "__dict__"), raw_get(hub, "__dict__")
++            operation = raw_vars(client_kind)["fetch_usdm_quote_statistics_24h_observed"]
++            if (
++                raw_type(metadata) is not tuple
++                or raw_len(metadata) != width
++                or metadata[1] is not source_fields["_risk_client"]
++                or hub_fields["_stats"] is not source_fields["_risk_client"]
++                or metadata[2] is not operation
++                or metadata[3] is not operation.__code__
++                or metadata[4] is not operation.__globals__
++                or metadata[5] is not operation.__closure__
++                or metadata[6] is not operation.__defaults__
++                or metadata[7] is not operation.__kwdefaults__
++            ):
++                raise error("PAPER_QUOTE_STATISTICS_ORIGINAL_SUPPLIER_REQUIRED")
++
++    return cast("FunctionType", _quote_statistics_source_check)
++
++
++_quote_statistics_source_check = _build_quote_statistics_source_check()
++
++
+ def _make_contract_source_context() -> Callable[  # noqa: C901, PLR0915 -- One finite defining closure validates its fixed graph before binding; original source bodies remain intact.
+     [BinanceMarketSource], _ContractSourceContext | None
+ ]:
+@@ -2929,6 +3097,7 @@
+                 "_controller",
+                 "_operations",
+                 "_risk_operations",
++                "_risk_client",
+                 "_ready",
+                 "_attempted",
+             ),
+@@ -2946,6 +3115,8 @@
+                 "_candle_links",
+                 "_supervisor",
+                 "_rest",
++                "_stats",
++                "_statistics_origin",
+             ),
+         ),
+         (
+@@ -3005,6 +3176,9 @@
+         "_series_updates",
+         "_consume",
+         "_check_links",
++        "quote_statistics_24h_snapshot",
++        "_validate_quote_statistics_24h_read",
++        "_check_risk_client",
+     )
+     methods = tuple(
+         (name, cast("FunctionType", vars(BinanceMarketSource)[name])) for name in source_names
+@@ -3031,9 +3205,33 @@
+             "_native_bundle_values",
+             "_scope_valid",
+             "_bound",
++            "_native_graph",
+         )
+     )
+     namespace = globals()
++    quote_roles = _QUOTE_STATISTICS_ROLES
++    quote_bindings = (
++        ("_QUOTE_STATISTICS_ROLES", quote_roles),
++        ("_QUOTE_STATISTICS_HUB_READ", _QUOTE_STATISTICS_HUB_READ),
++        ("_QUOTE_STATISTICS_HUB_METADATA", _QUOTE_STATISTICS_HUB_METADATA),
++        ("_QUOTE_STATISTICS_HUB_VALIDATE", _QUOTE_STATISTICS_HUB_VALIDATE),
++        ("_QUOTE_STATISTICS_RISK_CHECK", _QUOTE_STATISTICS_RISK_CHECK),
++        ("BinanceMarketSource", BinanceMarketSource),
++        ("BinanceMarketClient", BinanceMarketClient),
++        ("MarketHub", MarketHub),
++        ("HubQuoteStatistics24hRead", HubQuoteStatistics24hRead),
++        ("_quote_statistics_source_check", _quote_statistics_source_check),
++        ("parse_usdm_quote_statistics_24h", parse_usdm_quote_statistics_24h),
++    )
++    quote_checker = _quote_statistics_source_check
++    quote_code, quote_home, quote_closure, quote_defaults, quote_keywords = (
++        quote_checker.__code__,
++        quote_checker.__globals__,
++        quote_checker.__closure__,
++        quote_checker.__defaults__,
++        quote_checker.__kwdefaults__,
++    )
++    quote_cells = tuple(cell.cell_contents for cell in quote_closure or ())
+ 
+     native_values = next(
+         operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
+@@ -3073,7 +3271,40 @@
+ 
+     def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
+         if (
+-            any(
++            any(namespace.get(name) is not value for name, value in quote_bindings)
++            or quote_checker.__code__ is not quote_code
++            or quote_checker.__globals__ is not quote_home
++            or quote_checker.__closure__ is not quote_closure
++            or quote_checker.__defaults__ is not quote_defaults
++            or quote_checker.__kwdefaults__ is not quote_keywords
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(quote_closure or (), quote_cells, strict=True)
++            )
++            or any(
++                owner.get(name) is not operation
++                or operation.__code__ is not code
++                or operation.__globals__ is not home
++                or operation.__closure__ is not closure
++                or operation.__defaults__ is not defaults
++                or operation.__kwdefaults__ is not keywords
++                or any(
++                    cell.cell_contents is not value
++                    for cell, value in zip(closure or (), cells, strict=True)
++                )
++                for (
++                    owner,
++                    name,
++                    operation,
++                    code,
++                    home,
++                    closure,
++                    cells,
++                    defaults,
++                    keywords,
++                ) in quote_roles
++            )
++            or any(
+                 owner.get(name) is not operation
+                 or operation.__code__ is not code
+                 or operation.__globals__ is not owner
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -52,6 +52,7 @@
+ from trader.risk.engine import RiskEngine
+ from trader.risk.inputs import (
+     GuardSources,
++    MarketQuote,
+     NativeStageAUnavailable,
+     OwnedInstruments,
+     RepositoryClock,
+@@ -79,7 +80,7 @@
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderState
+-from trader_domain.market_models import BookTop, KlineBar, KlinePage
++from trader_domain.market_models import BookTop, HubQuoteStatistics24hRead, KlineBar, KlinePage
+ from trader_domain.market_ports import (
+     BookTopEvent,
+     MarketRestError,
+@@ -102,6 +103,7 @@
+     OperatingFacts,
+     ReconciliationStatus,
+     VenueOperatingFacts,
++    VolumeSample,
+     depth_sample,
+ )
+ from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+@@ -694,6 +696,39 @@
+     assert {(row.top.symbol, row.top.venue_tag) for row in tops} == expected
+     assert {(row.symbol, row.venue_tag) for row in arrays[0].ticks} == expected
+     assert len(arrays[0].ticks) == 61
++
++
++@contextmanager
++def _declared_quote_statistics_peer(initial: InitialInputs) -> Iterator[None]:
++    """Declared statistics of the same peer price/quote-volume path, not a Source DTO."""
++    rig = initial[0]
++    path = "/fapi/v1/ticker/24hr"
++    previous = rig.futures.routes.get(path)
++
++    def statistics(message: Recorded) -> Reply:
++        assert message.method == "GET"
++        assert message.query == {"symbol": "BTCUSDT"}
++        closed = rig.futures.server_time_ms()
++        return json_reply(
++            {
++                "symbol": "BTCUSDT",
++                "quoteVolume": str(827800 * 24 * 60),
++                "lastPrice": str(82750 + closed // 60_000 % 71),
++                "openTime": closed - 24 * 60 * 60 * 1000,
++                "closeTime": closed,
++            }
++        )
++
++    rig.futures.route(path, statistics)
++    try:
++        yield
++    finally:
++        if previous is None:
++            rig.futures.routes.pop(path)
++            assert path not in rig.futures.routes
++        else:
++            rig.futures.route(path, previous)
++            assert rig.futures.routes[path] is previous
+ 
+ 
+ @contextmanager
+@@ -1665,6 +1700,15 @@
+         self.depths = {}
+         self.public_read_gaps = []
+         self.native_funding = funding
++        statistics_source = hub._store._source_writer
++        assert type(statistics_source) is original_market_source.BinanceMarketSource
++        assert isinstance(statistics_source, original_market_source.BinanceMarketSource)
++        self.statistics_source = statistics_source
++        assert self.statistics_source._hub_required() is hub
++        self.statistics: dict[InstrumentKey, HubQuoteStatistics24hRead] = {}
++        self.statistics_max_age_ns = policy_terms_from_settings(
++            active.case.runtime._settings
++        ).book_terms.max_price_age_ns
+ 
+     def funding(self, key: InstrumentKey) -> FundingSample | None:
+         cut = self.native_funding.capture(max_age_ns=3 * NS_PER_S)
+@@ -1678,6 +1722,38 @@
+             predicted_rate=row.predicted_rate,
+             last_rate=row.last_rate,
+             as_of_utc_ns=row.utc_ns,
++        )
++
++    async def refresh_statistics(self, key: InstrumentKey) -> None:
++        reading = await self.statistics_source.quote_statistics_24h_snapshot(key.symbol)
++        self.statistics_source._validate_quote_statistics_24h_read(reading)
++        assert reading.symbol == key.symbol
++        assert reading.venue is key.segment
++        self.statistics[key] = reading
++
++    def quote(self, key: InstrumentKey) -> MarketQuote | None:
++        observed = super().quote(key)
++        reading = self.statistics.get(key)
++        if observed is None or reading is None:
++            return observed
++        self.statistics_source._validate_quote_statistics_24h_read(reading)
++        assert reading.symbol == key.symbol
++        assert reading.venue is key.segment
++        statistics = reading.observation.statistics
++        now, mono = self.now(), self.clock.monotonic_ns()
++        if not (
++            0 <= now - statistics.close_ms * NS_PER_MS <= self.statistics_max_age_ns
++            and 0 <= mono - reading.observation.body_available_mono_ns <= self.statistics_max_age_ns
++        ):
++            return observed
++        return replace(
++            observed,
++            last_price=statistics.last_price,
++            last_price_as_of_utc_ns=statistics.close_ms * NS_PER_MS,
++            volume=VolumeSample(
++                quote_volume_24h=statistics.quote_volume,
++                as_of_utc_ns=statistics.close_ms * NS_PER_MS,
++            ),
+         )
+ 
+ 
+@@ -1782,6 +1858,24 @@
+     )
+ 
+ 
++async def _refresh_actual_manual_depth(reads: _NativeHubReads, key: InstrumentKey) -> None:
++    snapshot = reads.hub.view.symbol(key.symbol)
++    assert snapshot is not None
++    assert snapshot.record.venue is key.segment
++    depth = await reads.hub.depth_snapshot(key.symbol, 1000)
++    reads.depths[key] = depth_sample(
++        key.symbol,
++        reads.moment(depth.taken_mono_ns),
++        depth.snapshot.bids,
++        depth.snapshot.asks,
++        bids_whole=len(depth.snapshot.bids) < depth.limit,
++        asks_whole=len(depth.snapshot.asks) < depth.limit,
++        band_fraction=DEPTH_BAND_FRACTION,
++        contract_size=snapshot.record.contract_size,
++        contract_value=None,
++    )
++
++
+ @dataclass
+ class _ControlledManualChain:
+     active: read_cases._Active
+@@ -1814,9 +1908,8 @@
+     )
+     assert case.owner.machine_snapshot().dispatches == ()
+     cycle = _ScriptedM78Cycle()
+-    intent = cycle.parse(canonical_bytes(plain_object(on_book(entry_case(), RiskBook.PAPER)[0])))
+-    assert intent.origin is IntentOrigin.MANUAL
+-    cycle.begin()
++    selection = on_book(entry_case(), RiskBook.PAPER)[0]
++    assert selection.origin is IntentOrigin.MANUAL
+     db_ok, audit_ok = await _actual_scripted_health(active)
+     assert db_ok
+     assert audit_ok
+@@ -1827,6 +1920,7 @@
+     with (
+         _declared_history_peer(initial) as pages,
+         _declared_native_streams(active, initial),
++        _declared_quote_statistics_peer(initial),
+         _observe_original_http(
+             http_owner, observe_cost=observe_cost, observe_pages=observe_pages
+         ) as http_trace,
+@@ -1847,30 +1941,32 @@
+             try:
+                 await case.clock.metered_rest.fetch_server_time()
+                 cutoff = market.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+-                while market.hub.view.symbol(intent.symbol) is None:
++                while market.hub.view.symbol(selection.symbol) is None:
+                     assert market.clock.monotonic_ns() < cutoff, (
+                         "actual native listing unavailable before watch admission"
+                     )
+                     await asyncio.sleep(0.002)
+-                watch_result = market.hub.watch((intent.symbol,))
+-                assert intent.symbol in (*watch_result.added, *watch_result.already)
++                watch_result = market.hub.watch((selection.symbol,))
++                assert selection.symbol in (*watch_result.added, *watch_result.already)
+                 assert not watch_result.unknown
+                 assert not watch_result.not_trading
+                 assert not watch_result.over_limit
+                 while True:
+                     candles = market.hub.candles
+                     coverage = (
+-                        None if candles is None else candles.coverage(intent.symbol, Timeframe.D1)
++                        None
++                        if candles is None
++                        else candles.coverage(selection.symbol, Timeframe.D1)
+                     )
+                     if (
+                         coverage is not None
+                         and coverage.count >= case.wiring.market_settings().history.min_days
+                         and not coverage.incomplete
+-                        and market.hub.view.verdict(intent.symbol).gate_open
++                        and market.hub.view.verdict(selection.symbol).gate_open
+                     ):
+                         break
+                     if market.clock.monotonic_ns() >= cutoff:
+-                        verdict = market.hub.view.verdict(intent.symbol)
++                        verdict = market.hub.view.verdict(selection.symbol)
+                         quality_data: dict[str, object] = {"grade": "UNKNOWN"}
+                         try:
+                             paired_quality = market.hub._store._published_quality_values()
+@@ -1910,7 +2006,7 @@
+                                 "waited_ms",
+                             }
+                             quality_supported = (
+-                                paired_symbols.get(intent.symbol) is verdict
++                                paired_symbols.get(selection.symbol) is verdict
+                                 and paired_global.as_of_mono_ns == verdict.as_of_mono_ns
+                                 and len(paired_global.inputs) == 6
+                                 and len(verdict.inputs) <= 6
+@@ -1969,7 +2065,7 @@
+                                 frame.value,
+                                 None
+                                 if candles is None
+-                                or (covered := candles.coverage(intent.symbol, frame)) is None
++                                or (covered := candles.coverage(selection.symbol, frame)) is None
+                                 else (covered.count, covered.incomplete, len(covered.gaps)),
+                             )
+                             for frame in (Timeframe.M15, Timeframe.H1, Timeframe.H4)
+@@ -1982,7 +2078,7 @@
+                                 book.building,
+                             )
+                             for book in diagnostics.books
+-                            if book.symbol == intent.symbol
++                            if book.symbol == selection.symbol
+                         )
+                         peers = tuple(
+                             peer
+@@ -2059,19 +2155,19 @@
+                         )
+                     await asyncio.sleep(0.002)
+                 assert pages, "history must have crossed the real HTTP peer"
+-                funding = NativePaperFunding(source, (intent.instrument_key,))
++                funding = NativePaperFunding(source, (selection.instrument_key,))
+                 try:
+                     await funding.refresh(
+-                        intent.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
++                        selection.instrument_key, deadline_ns=cutoff, max_age_ns=3 * NS_PER_S
+                     )
+                     reads = _NativeHubReads(active, market.hub, funding)
+                     instruments = OwnedInstruments(case.owner.market_source())
+                     brackets = SyntheticBrackets(instruments)
+-                    snapshot = market.hub.view.symbol(intent.symbol)
++                    snapshot = market.hub.view.symbol(selection.symbol)
+                     assert snapshot is not None
+-                    depth = await market.hub.depth_snapshot(intent.symbol, 1000)
+-                    reads.depths[intent.instrument_key] = depth_sample(
+-                        intent.symbol,
++                    depth = await market.hub.depth_snapshot(selection.symbol, 1000)
++                    reads.depths[selection.instrument_key] = depth_sample(
++                        selection.symbol,
+                         reads.moment(depth.taken_mono_ns),
+                         depth.snapshot.bids,
+                         depth.snapshot.asks,
+@@ -2099,6 +2195,15 @@
+                         brackets=brackets,
+                         clock=RepositoryClock(case.owner),
+                     )
++                    await reads.refresh_statistics(selection.instrument_key)
++                    await _refresh_actual_manual_depth(reads, selection.instrument_key)
++                    market.hub._publisher.run_pass()
++                    document = plain_object(selection)
++                    document["created_utc_ns"] = reads.now()
++                    intent = cycle.parse(canonical_bytes(document))
++                    assert intent.origin is IntentOrigin.MANUAL
++                    assert intent.instrument_key == selection.instrument_key
++                    cycle.begin()
+                     collector = RiskCollector(
+                         case.owner,
+                         venues={
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -118,6 +118,7 @@
+     from trader.store.connection import WriterConnection
+     from trader.store.repos.paper_risk import PaperRiskPublication, PaperRiskRepository
+     from trader_domain.risk_ports import GateAnswer
++    from trader_domain.venues import InstrumentKey
+ 
+ initial_inputs = system_cases.initial_inputs
+ __all__ = ["initial_inputs"]
+@@ -2577,6 +2578,15 @@
+     timeline.observer_retired = True
+ 
+ 
++async def _refresh_actual_manual_statistics(
++    reads: actor_cases._NativeHubReads, key: InstrumentKey, case: InitialCase
++) -> None:
++    await reads.refresh_statistics(key)
++    await actor_cases._refresh_actual_manual_depth(reads, key)
++    reads.hub._publisher.run_pass()
++    assert not case.owner._works
++
++
+ async def _fresh_actual_manual_funding(
+     actual: system_cases._ActualSettingChain,
+     case: InitialCase,
+@@ -2632,6 +2642,7 @@
+     cut = funding.capture(max_age_ns=3 * domain_clock.NS_PER_S)
+     funding.validate(cut, max_age_ns=3 * domain_clock.NS_PER_S)
+     assert not case.owner._works
++    await _refresh_actual_manual_statistics(reads, key, case)
+     _mark_preparation(timeline, "fresh_validation_return")
+ 
+ 
+--- /dev/null
++++ b/tests/unit/binance_market/test_quote_statistics_24h_observation.py
+@@ -0,0 +1,547 @@
++"""Strict USD-M 24h statistics DATA over the original real loopback HTTP pipeline.
++
++The synthetic peer owns no exchange/Clock/Source/financial authority. The real
++stdlib transport supplies body receipt and SHA; the client samples page acceptance.
++"""
++
++import asyncio
++import gc
++import sys
++from collections.abc import Awaitable, Callable, Iterator
++from contextlib import contextmanager
++from datetime import datetime
++from decimal import Decimal
++from hashlib import sha256
++from types import CodeType, FunctionType
++from typing import Any
++
++import pytest
++
++from tests.unit.binance_market.rest_support import (
++    START_MONO_NS,
++    LoopbackMarket,
++    loopback_market,
++    scripted_market,
++)
++from tests.unit.binance_read.fake_exchange import Reply, error_reply
++from tests.unit.binance_read.rig import loopback_rig
++from trader.adapters.base.transport import HttpRequest, HttpResponse
++from trader.adapters.binance import market_client as client_module
++from trader.adapters.binance.endpoints import HostKind
++from trader.adapters.binance.market_client import BinanceMarketClient
++from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS, USD_M_QUOTE_STATISTICS_24H
++from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h
++from trader.adapters.binance.parsing import ParseFailure
++from trader_domain.clock import NS_PER_S, Clock
++from trader_domain.contract_family import ContractVenue
++from trader_domain.market_models import QuoteStatistics24hObservation
++from trader_domain.market_ports import MarketRestError, MarketRestFault
++
++PATH = "/fapi/v1/ticker/24hr"
++SYMBOL = "BTCUSDT"
++BODY = (
++    b'{ "symbol":"BTCUSDT", "quoteVolume":"123456.2500", "lastPrice":"42.1250",'
++    b' "openTime":1700000000000, "closeTime":1700086399999, "ignored":"new field" }'
++)
++_POST_INIT_DONOR_CALLS: list[str] = []
++
++
++def _payload(**changes: object) -> dict[str, object]:
++    values: dict[str, object] = {
++        "symbol": SYMBOL,
++        "quoteVolume": "123456.2500",
++        "lastPrice": "42.1250",
++        "openTime": 1_700_000_000_000,
++        "closeTime": 1_700_086_399_999,
++    }
++    values.update(changes)
++    return values
++
++
++def _scenario(body: Callable[[LoopbackMarket], Awaitable[None]]) -> None:
++    async def main() -> None:
++        with loopback_rig() as rig:
++            market = loopback_market(rig)
++            try:
++                await body(market)
++            finally:
++                await market.transport.aclose()
++                await market.adapter.close()
++                gc.collect()
++
++    asyncio.run(main())
++
++
++@contextmanager
++def _on_original_return(code: CodeType, action: Callable[[], None]) -> Iterator[list[int]]:
++    """One bounded original-code return event; restore the exact local monitor scope."""
++    tool = next(
++        (value for value in range(5, -1, -1) if sys.monitoring.get_tool(value) is None), None
++    )
++    assert tool is not None
++    hits = [0]
++
++    def returned(actual: CodeType, _offset: int, _result: object) -> None:
++        if actual is code and hits[0] == 0:
++            hits[0] += 1
++            action()
++
++    sys.monitoring.use_tool_id(tool, "quote statistics callback boundary")
++    try:
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, returned)
++        sys.monitoring.set_local_events(tool, code, sys.monitoring.events.PY_RETURN)
++        yield hits
++    finally:
++        sys.monitoring.set_local_events(tool, code, 0)
++        sys.monitoring.register_callback(tool, sys.monitoring.events.PY_RETURN, None)
++        sys.monitoring.free_tool_id(tool)
++
++
++def _post_init_donor(self: object) -> None:
++    _POST_INIT_DONOR_CALLS.append(type(self).__name__)
++
++
++def test_quote_statistics_parser_retains_exact_exchange_window_and_decimals() -> None:
++    row = parse_usdm_quote_statistics_24h(_payload(ignored="new field"), symbol=SYMBOL)
++    assert row.symbol == SYMBOL
++    assert row.venue is ContractVenue.USD_M
++    assert row.quote_volume.as_tuple() == Decimal("123456.2500").as_tuple()
++    assert row.last_price.as_tuple() == Decimal("42.1250").as_tuple()
++    assert (row.open_ms, row.close_ms) == (1_700_000_000_000, 1_700_086_399_999)
++    assert (
++        parse_usdm_quote_statistics_24h(_payload(quoteVolume="0"), symbol=SYMBOL).quote_volume == 0
++    )
++
++
++@pytest.mark.parametrize("field", ["symbol", "quoteVolume", "lastPrice", "openTime", "closeTime"])
++def test_quote_statistics_parser_requires_every_field(field: str) -> None:
++    row = _payload()
++    del row[field]
++    with pytest.raises(ParseFailure):
++        parse_usdm_quote_statistics_24h(row, symbol=SYMBOL)
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("symbol", "OTHERUSDT"),
++        ("symbol", ""),
++        ("quoteVolume", -1),
++        ("quoteVolume", Decimal(1)),
++        ("quoteVolume", "-1"),
++        ("quoteVolume", "+1"),
++        ("quoteVolume", " 1"),
++        ("quoteVolume", "1e2"),
++        ("quoteVolume", "NaN"),
++        ("quoteVolume", "Infinity"),
++        ("quoteVolume", "\u0661"),
++        ("quoteVolume", "1" * 65),
++        ("lastPrice", "0"),
++        ("lastPrice", "-1"),
++        ("lastPrice", 1.25),
++        ("openTime", True),
++        ("openTime", -1),
++        ("openTime", "1700000000000"),
++        ("closeTime", 1.0),
++        ("closeTime", 2**63),
++        ("closeTime", 1_699_999_999_999),
++    ],
++)
++def test_quote_statistics_parser_refuses_malformed_field(field: str, value: object) -> None:
++    with pytest.raises(ParseFailure):
++        parse_usdm_quote_statistics_24h(_payload(**{field: value}), symbol=SYMBOL)
++
++
++@pytest.mark.parametrize("payload", [None, [], [_payload()], "data", 1, {1: "data"}])
++def test_quote_statistics_parser_refuses_non_single_native_object(payload: object) -> None:
++    with pytest.raises(ParseFailure):
++        parse_usdm_quote_statistics_24h(payload, symbol=SYMBOL)
++
++
++def test_quote_statistics_loopback_is_one_unsigned_usdm_get_with_original_receipts() -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        before = market.rig.clock.monotonic_ns()
++        observed = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        after = market.rig.clock.monotonic_ns()
++        assert observed.statistics == parse_usdm_quote_statistics_24h(_payload(), symbol=SYMBOL)
++        assert before <= observed.body_available_mono_ns <= observed.page_accepted_mono_ns <= after
++        assert observed.body_sha256 == sha256(BODY).hexdigest()
++        (sent,) = market.futures.requests
++        assert (sent.method, sent.path, sent.query) == ("GET", PATH, {"symbol": SYMBOL})
++        assert not sent.has_api_key_header
++        assert market.coin_m.requests == []
++        assert market.rig.spot.requests == []
++        assert market.used() == 1
++        assert market.client.diagnostics().faults == {}
++        assert MARKET_ENDPOINTS[USD_M_QUOTE_STATISTICS_24H.name] is USD_M_QUOTE_STATISTICS_24H
++        assert USD_M_QUOTE_STATISTICS_24H.weight(symbol_given=False) == 40
++        assert USD_M_QUOTE_STATISTICS_24H.signed is False
++
++    _scenario(body)
++
++
++@pytest.mark.parametrize(
++    "payload", [[_payload()], _payload(symbol="OTHERUSDT"), _payload(lastPrice="0")]
++)
++def test_quote_statistics_loopback_bad_answer_stays_charged(payload: object) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.respond(PATH, payload)
++        with pytest.raises(MarketRestError) as caught:
++            await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert caught.value.fault is MarketRestFault.UNREADABLE
++        assert market.used() == 1
++        assert len(market.futures.requests) == 1
++        assert market.coin_m.requests == []
++        assert market.client.diagnostics().unreadable_answers == 1
++
++    _scenario(body)
++
++
++@pytest.mark.parametrize("symbol", ["", "BTC USDT", "BTC/USDT"])
++def test_quote_statistics_loopback_local_symbol_refusal_sends_nothing(symbol: str) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        with pytest.raises(MarketRestError) as caught:
++            await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=symbol)
++        assert caught.value.fault is MarketRestFault.REJECTED
++        assert market.futures.requests == []
++        assert market.coin_m.requests == []
++        assert market.used() == 0
++
++    _scenario(body)
++
++
++@pytest.mark.parametrize(
++    ("status", "fault"), [(429, MarketRestFault.THROTTLED), (418, MarketRestFault.BANNED)]
++)
++def test_quote_statistics_loopback_original_cooldown_is_shared_and_never_retried(
++    status: int, fault: MarketRestFault
++) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.fail(PATH, error_reply(status, -1003, headers=(("Retry-After", "5"),)))
++        with pytest.raises(MarketRestError) as caught:
++            await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert caught.value.fault is fault
++        assert caught.value.http_status == status
++        assert 4 * NS_PER_S < (caught.value.retry_after_ns or 0) <= 5 * NS_PER_S
++        with pytest.raises(MarketRestError) as refused:
++            await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert refused.value.fault is fault
++        assert refused.value.http_status is None
++        assert len(market.futures.requests) == 1
++        assert market.used() == 1
++        assert market.budgets[HostKind.FUTURES] is market.budgets[HostKind.COIN_M]
++
++    _scenario(body)
++
++
++def test_quote_statistics_parser_alias_donor_is_not_called_after_http(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        calls: list[str] = []
++
++        def donor(payload: object, *, symbol: str) -> Any:
++            calls.append(symbol)
++            return parse_usdm_quote_statistics_24h(payload, symbol=symbol)
++
++        with monkeypatch.context() as patch:
++
++            def replace() -> None:
++                patch.setattr(client_module, "parse_usdm_quote_statistics_24h", donor)
++
++            with (
++                _on_original_return(BinanceMarketClient._get_observed.__code__, replace) as hits,
++                pytest.raises(MarketRestError, match="original callback metadata changed"),
++            ):
++                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert hits == [1]
++        assert calls == []
++        assert len(market.futures.requests) == 1
++        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert restored.statistics.symbol == SYMBOL
++        assert market.used() == 2
++
++    _scenario(body)
++
++
++def test_quote_statistics_clock_donor_is_not_called_after_original_parser(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        calls: list[str] = []
++        original = market.rig.clock.monotonic_ns
++
++        def donor(_self: object) -> int:
++            calls.append("mono")
++            return original()
++
++        with monkeypatch.context() as patch:
++
++            def replace() -> None:
++                patch.setattr(type(market.rig.clock), "monotonic_ns", donor)
++
++            with (
++                _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits,
++                pytest.raises(MarketRestError, match="original callback metadata changed"),
++            ):
++                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert hits == [1]
++        assert calls == []
++        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert restored.page_accepted_mono_ns >= restored.body_available_mono_ns
++        assert market.used() == 2
++
++    _scenario(body)
++
++
++def test_quote_statistics_observation_validator_code_donor_is_not_called(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        _POST_INIT_DONOR_CALLS.clear()
++        with monkeypatch.context() as patch:
++
++            def replace() -> None:
++                patch.setattr(
++                    QuoteStatistics24hObservation.__post_init__,
++                    "__code__",
++                    _post_init_donor.__code__,
++                )
++
++            with (
++                _on_original_return(parse_usdm_quote_statistics_24h.__code__, replace) as hits,
++                pytest.raises(MarketRestError, match="original callback metadata changed"),
++            ):
++                await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert hits == [1]
++        assert _POST_INIT_DONOR_CALLS == []
++        restored = await market.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert restored.body_sha256 == sha256(BODY).hexdigest()
++        assert market.used() == 2
++
++    _scenario(body)
++
++
++def _supplied_reply(mono: int | None) -> HttpResponse:
++    """Mechanical negative/ordering DATA only; never an actual transport origin."""
++    return HttpResponse(
++        status=200,
++        reason="SYNTHETIC",
++        http_version="HTTP/1.1",
++        headers=(),
++        body=BODY,
++        elapsed_ms=0,
++        body_available_mono_ns=mono,
++    )
++
++
++@pytest.mark.parametrize("mono", [None, START_MONO_NS + 1])
++def test_quote_statistics_supplied_missing_or_late_receipt_is_not_late_stamped(
++    mono: int | None,
++) -> None:
++    async def body() -> None:
++        rig = scripted_market()
++        rig.scripted.on(PATH, _supplied_reply(mono))
++        try:
++            with pytest.raises(MarketRestError) as caught:
++                await rig.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++            assert caught.value.fault is MarketRestFault.UNREADABLE
++            assert len(rig.scripted.requests) == 1
++            assert rig.used() == 1
++        finally:
++            await rig.transport.aclose()
++            await rig.adapter.close()
++
++    asyncio.run(body())
++
++
++def test_quote_statistics_page_acceptance_samples_after_original_parser() -> None:
++    async def body() -> None:
++        rig = scripted_market()
++        rig.scripted.on(PATH, _supplied_reply(START_MONO_NS))
++        try:
++            with _on_original_return(
++                parse_usdm_quote_statistics_24h.__code__, lambda: rig.clock.advance_ns(NS_PER_S)
++            ) as hits:
++                observed = await rig.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++            assert hits == [1]
++            assert observed.body_available_mono_ns == START_MONO_NS
++            assert observed.page_accepted_mono_ns == START_MONO_NS + NS_PER_S
++            assert observed.body_sha256 == sha256(BODY).hexdigest()
++            assert len(rig.scripted.requests) == 1
++            assert rig.used() == 1
++        finally:
++            await rig.transport.aclose()
++            await rig.adapter.close()
++
++    asyncio.run(body())
++
++
++def test_quote_statistics_original_interruption_identity_is_preserved() -> None:
++    async def body() -> None:
++        rig = scripted_market()
++        primary = asyncio.CancelledError("SYNTHETIC interruption")
++        tasks: list[asyncio.Task[Any] | None] = []
++
++        def interrupt(_sent: HttpRequest) -> HttpResponse:
++            tasks.append(asyncio.current_task())
++            raise primary
++
++        rig.scripted.on(PATH, interrupt)
++        original_task = asyncio.current_task()
++        try:
++            with pytest.raises(asyncio.CancelledError) as caught:
++                await rig.client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++            assert caught.value is primary
++            assert tasks == [original_task]
++            assert len(rig.scripted.requests) == 1
++            assert rig.used() == 1
++        finally:
++            await rig.transport.aclose()
++            await rig.adapter.close()
++
++    asyncio.run(body())
++
++
++_PROPERTY_DONOR_CALLS: list[str] = []
++
++
++class _PropertyClock:
++    """Actual injected protocol Clock; its one getter returns original fixed callback DATA."""
++
++    def __init__(self, original: Clock, mode: str) -> None:
++        self._original = original
++        self.mode = mode
++        self.getter_calls = 0
++        self.callback_calls = 0
++
++        def read() -> int:
++            self.callback_calls += 1
++            return self._original.monotonic_ns()
++
++        self._function = read
++
++    @property
++    def monotonic_ns(self) -> Callable[[], int]:
++        self.getter_calls += 1
++        return self._read if self.mode == "method" else self._function
++
++    def _read(self) -> int:
++        self.callback_calls += 1
++        return self._original.monotonic_ns()
++
++    def now_utc_ns(self) -> int:
++        raise AssertionError("observed page must not read UTC")
++
++    def now_utc(self) -> datetime:
++        raise AssertionError("observed page must not read UTC")
++
++
++def _property_client(market: LoopbackMarket, clock: Clock) -> BinanceMarketClient:
++    """Use the SAME real original ReadClient/transport and budgets; no source origin is issued."""
++    return BinanceMarketClient(
++        market.client._client,
++        budgets=market.budgets,
++        clock=clock,
++        exchange_now=market.client._exchange_now,
++    )
++
++
++def _property_method_donor(self: _PropertyClock) -> int:
++    _PROPERTY_DONOR_CALLS.append("method")
++    return self._original.monotonic_ns()
++
++
++def _property_getter_donor(self: _PropertyClock) -> Callable[[], int]:
++    _PROPERTY_DONOR_CALLS.append("getter")
++    return self._read
++
++
++def _property_function_donor_code(held: _PropertyClock) -> CodeType:
++    def read() -> int:
++        _PROPERTY_DONOR_CALLS.append("function")
++        return held._original.monotonic_ns()
++
++    return read.__code__
++
++
++def _property_clock_subject(clock: _PropertyClock, mutation: str) -> tuple[FunctionType, CodeType]:
++    original: object
++    if mutation == "getter":
++        slot = vars(_PropertyClock)["monotonic_ns"]
++        assert isinstance(slot, property)
++        original = slot.fget
++        donor = _property_getter_donor.__code__
++    elif mutation == "method":
++        original = vars(_PropertyClock)["_read"]
++        donor = _property_method_donor.__code__
++    else:
++        original = clock._function
++        donor = _property_function_donor_code(clock)
++    assert isinstance(original, FunctionType)
++    assert len(original.__code__.co_freevars) == len(donor.co_freevars)
++    return original, donor
++
++
++@pytest.mark.parametrize("mode", ["method", "function"])
++def test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once(mode: str) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        clock = _PropertyClock(market.rig.clock, mode)
++        client = _property_client(market, clock)
++        before = market.rig.clock.monotonic_ns()
++        observed = await client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        after = market.rig.clock.monotonic_ns()
++        assert clock.getter_calls == 1
++        assert clock.callback_calls == 1
++        assert before <= observed.body_available_mono_ns <= observed.page_accepted_mono_ns <= after
++        assert observed.body_sha256 == sha256(BODY).hexdigest()
++        assert observed.statistics.symbol == SYMBOL
++        assert len(market.futures.requests) == 1
++        assert market.used() == 1
++        assert market.coin_m.requests == []
++
++    _scenario(body)
++
++
++@pytest.mark.parametrize("mutation", ["getter", "method", "function"])
++def test_quote_statistics_property_clock_callback_code_donor_is_not_called(
++    mutation: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def body(market: LoopbackMarket) -> None:
++        market.futures.route(PATH, lambda _: Reply(body=BODY))
++        clock = _PropertyClock(market.rig.clock, "function" if mutation == "function" else "method")
++        client = _property_client(market, clock)
++        original, donor = _property_clock_subject(clock, mutation)
++        _PROPERTY_DONOR_CALLS.clear()
++        with monkeypatch.context() as patch:
++
++            def replace() -> None:
++                patch.setattr(original, "__code__", donor)
++
++            with (
++                _on_original_return(BinanceMarketClient._get_observed.__code__, replace) as hits,
++                pytest.raises(MarketRestError, match="original callback metadata changed"),
++            ):
++                await client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert hits == [1]
++        assert _PROPERTY_DONOR_CALLS == []
++        assert clock.getter_calls == 1
++        assert clock.callback_calls == 0
++        assert len(market.futures.requests) == 1
++        restored = await client.fetch_usdm_quote_statistics_24h_observed(symbol=SYMBOL)
++        assert clock.getter_calls == 2
++        assert clock.callback_calls == 1
++        assert restored.statistics.symbol == SYMBOL
++        assert restored.page_accepted_mono_ns >= restored.body_available_mono_ns
++        assert restored.body_sha256 == sha256(BODY).hexdigest()
++        assert len(market.futures.requests) == 2
++        assert market.used() == 2
++        assert market.coin_m.requests == []
++
++    _scenario(body)
+--- /dev/null
++++ b/tests/unit/marketdata/test_hub_quote_statistics_24h.py
+@@ -0,0 +1,778 @@
++"""Real Hub/Source statistics custody; old seven-read ports remain optional.
++
++The peer's declared statistics pass through the actual unsigned HTTP adapter,
++original Hub constructor and Source. These are DATA measurements, not financial
++issuance, a full risk approval or default consumer readiness.
++"""
++
++import asyncio
++import gc
++import sys
++from collections.abc import AsyncIterator, Callable, Iterable, Iterator
++from contextlib import asynccontextmanager, contextmanager
++from copy import copy
++from dataclasses import replace
++from datetime import datetime
++from types import CellType, CodeType, FunctionType, MethodType
++from weakref import ReferenceType, ref
++
++import pytest
++
++from tests.unit.binance_market.rest_support import loopback_market
++from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
++from tests.unit.binance_read.rig import loopback_rig
++from tests.unit.marketdata.hubrig import drive, make_hub
++from tests.unit.service import test_native_paper_order_records as actor_cases
++from tests.unit.service import test_native_paper_read_data as read_cases
++from tests.unit.service.test_native_paper_initial_state import (
++    InitialInputs,
++    initial_inputs,
++    physical_census,
++)
++from trader.adapters.binance.market_client import BinanceMarketClient
++from trader.marketdata import session as hub_module
++from trader.marketdata.session import MarketHub
++from trader.risk.inputs import RiskCollector
++from trader_domain.clock import Clock
++from trader_domain.contract_family import ContractRecord, ContractVenue
++from trader_domain.market_models import HubQuoteStatistics24hRead
++from trader_domain.market_ports import MarketRestError, MarketRestFault
++from trader_domain.venues import VenueId
++
++__all__ = ["initial_inputs"]
++
++
++@asynccontextmanager
++async def _actual_statistics(
++    initial: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[tuple[actor_cases._ControlledManualChain, actor_cases._NativeHubReads]]:
++    async with (
++        read_cases._active_case(initial, monkeypatch) as active,
++        actor_cases._controlled_manual_chain(active, initial, observe_cost=False) as original,
++    ):
++        collector = original.risk._source
++        assert isinstance(collector, RiskCollector)
++        reads = collector._venues[VenueId.BINANCE].funding
++        assert type(reads) is actor_cases._NativeHubReads
++        assert reads.statistics_source is original.plans._owned().market
++        assert reads.statistics_source._hub_required() is reads.hub
++        assert reads.statistics_source._controller is active.case.owner.market_source()
++        yield (original, reads)
++
++
++def _healthy(reads: actor_cases._NativeHubReads, reading: HubQuoteStatistics24hRead) -> None:
++    reads.statistics_source._validate_quote_statistics_24h_read(reading)
++    reads.hub._validate_quote_statistics_24h_read(reading)
++
++
++def test_actual_http_statistics_reach_same_hub_quote_without_financial_publication(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            case, key = (original.active.case, original.intent.instrument_key)
++            before = await physical_census(case)
++            reading = reads.statistics[key]
++            _healthy(reads, reading)
++            statistics, observation = (reading.observation.statistics, reading.observation)
++            assert reading.symbol == key.symbol == statistics.symbol
++            assert reading.venue is statistics.venue is ContractVenue.USD_M
++            assert statistics.close_ms - statistics.open_ms == 24 * 60 * 60 * 1000
++            assert statistics.quote_volume > 0
++            assert statistics.last_price > 0
++            assert (
++                observation.body_available_mono_ns
++                <= observation.page_accepted_mono_ns
++                <= reading.completed_mono_ns
++            )
++            assert len(observation.body_sha256) == 64
++            quote = reads.quote(key)
++            assert quote is not None
++            assert quote.volume is not None
++            assert quote.volume.quote_volume_24h == statistics.quote_volume
++            assert quote.volume.as_of_utc_ns == statistics.close_ms * 1000000
++            assert quote.last_price == statistics.last_price
++            assert quote.last_price_as_of_utc_ns == statistics.close_ms * 1000000
++            assert not case.owner._works
++            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
++            assert await physical_census(case) == before
++
++    asyncio.run(scenario())
++
++
++def test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            _healthy(reads, reading)
++            with pytest.raises(MarketRestError):
++                reads.statistics_source._validate_quote_statistics_24h_read(copy(reading))
++            rig = make_hub()
++            foreign = MarketHub(
++                replace(rig.parts, stats=reads.statistics_source._risk_client), rig.config
++            )
++            with pytest.raises(MarketRestError, match="actual same-Hub"):
++                foreign._validate_quote_statistics_24h_read(reading)
++            calls = 0
++
++            class Unissued:
++                def __hash__(self) -> int:
++                    nonlocal calls
++                    calls += 1
++                    raise AssertionError("unissued receiver hash must not execute")
++
++            with pytest.raises(MarketRestError):
++                vars(MarketHub)["_validate_quote_statistics_24h_read"](Unissued(), reading)
++            assert calls == 0
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++def _field_targets(reading: HubQuoteStatistics24hRead) -> tuple[tuple[object, str], ...]:
++    observation, statistics = (reading.observation, reading.observation.statistics)
++    return (
++        *((reading, name) for name in ("symbol", "venue", "observation", "completed_mono_ns")),
++        *(
++            (observation, name)
++            for name in (
++                "statistics",
++                "body_available_mono_ns",
++                "page_accepted_mono_ns",
++                "body_sha256",
++            )
++        ),
++        *(
++            (statistics, name)
++            for name in ("symbol", "venue", "quote_volume", "last_price", "open_ms", "close_ms")
++        ),
++    )
++
++
++def test_issued_read_and_nested_payload_field_changes_refuse_before_quote_consumer(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            key = original.intent.instrument_key
++            reading = reads.statistics[key]
++            for owner, name in _field_targets(reading):
++                value = object.__getattribute__(owner, name)
++                try:
++                    object.__setattr__(owner, name, object())
++                    with pytest.raises(MarketRestError):
++                        reads.quote(key)
++                finally:
++                    object.__setattr__(owner, name, value)
++                _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("method", ["__hash__", "__eq__", "__getattribute__"])
++def test_actual_read_definition_is_checked_before_weak_lookup_or_payload_getter(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, method: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            calls = 0
++
++            def donor(*_args: object) -> object:
++                nonlocal calls
++                calls += 1
++                raise AssertionError("donated DATA lookup must not execute")
++
++            with monkeypatch.context() as change:
++                change.setattr(HubQuoteStatistics24hRead, method, donor)
++                with pytest.raises(MarketRestError):
++                    reads.hub._validate_quote_statistics_24h_read(reading)
++                assert calls == 0
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++@contextmanager
++def _at_actual_return(
++    function: FunctionType, expected: object, action: Callable[[], None]
++) -> Iterator[list[bool]]:
++    monitor, code = (sys.monitoring, function.__code__)
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next((index for index, name in enumerate(tools) if name is None))
++    seen: list[bool] = []
++
++    def returned(actual: CodeType, _offset: int, _value: object) -> None:
++        if actual is code and sys._getframe(1).f_locals.get("self") is expected:
++            assert not seen
++            seen.append(True)
++            action()
++
++    monitor.use_tool_id(tool, "actual-hub-statistics-return")
++    try:
++        assert monitor.get_events(tool) == monitor.get_local_events(tool, code) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield seen
++    finally:
++        monitor.set_local_events(tool, code, 0)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++def test_original_supplier_clock_donation_after_http_await_refuses_before_callback(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            case, key = (original.active.case, original.intent.instrument_key)
++            reading = reads.statistics[key]
++            client = reads.statistics_source._risk_client
++            assert type(client) is BinanceMarketClient
++            calls = 0
++
++            def donor() -> int:
++                nonlocal calls
++                calls += 1
++                raise AssertionError("donated Clock callback must not execute")
++
++            own = object.__getattribute__(reads.clock, "__dict__")
++            assert "monotonic_ns" not in own
++            with monkeypatch.context() as change:
++
++                def donate() -> None:
++                    change.setitem(own, "monotonic_ns", donor)
++
++                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
++                assert type(operation) is FunctionType
++                with _at_actual_return(operation, client, donate) as seen:
++                    with pytest.raises((MarketRestError, RuntimeError)):
++                        await reads.statistics_source.quote_statistics_24h_snapshot(key.symbol)
++                    assert seen == [True]
++                    assert calls == 0
++            assert "monotonic_ns" not in own
++            _healthy(reads, reading)
++            assert not case.owner._works
++            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
++
++    asyncio.run(scenario())
++
++
++def test_completed_measurement_weak_witness_does_not_keep_discarded_read_alive(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            key = original.intent.instrument_key
++            reading = reads.statistics.pop(key)
++            _healthy(reads, reading)
++            witness = ref(reading)
++            del reading
++            gc.collect()
++            assert witness() is None
++            assert not original.active.case.owner._works
++
++    asyncio.run(scenario())
++
++
++def test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable() -> None:
++    rig = make_hub()
++    assert not hasattr(rig.rest, "fetch_usdm_quote_statistics_24h_observed")
++    assert rig.parts.stats is None
++
++    async def scenario() -> None:
++        with pytest.raises(MarketRestError) as caught:
++            await rig.hub.quote_statistics_24h_snapshot("BTCUSDT")
++        assert caught.value.fault is MarketRestFault.UNREADABLE
++        assert rig.rest.calls == []
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("field", ["operation", "monotonic"])
++def test_original_issued_origin_callback_change_refuses_before_dispatch(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
++            original_callback = object.__getattribute__(origin, field)
++            calls = 0
++
++            def donor(*_args: object, **_kwargs: object) -> object:
++                nonlocal calls
++                calls += 1
++                raise AssertionError("changed issued-Origin callback must not execute")
++
++            try:
++                object.__setattr__(origin, field, donor)
++                with pytest.raises(MarketRestError):
++                    await reads.statistics_source.quote_statistics_24h_snapshot(reading.symbol)
++                assert calls == 0
++            finally:
++                object.__setattr__(origin, field, original_callback)
++            _healthy(reads, reading)
++            assert not original.active.case.owner._works
++
++    asyncio.run(scenario())
++
++
++def _supplier_code_donor(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("donated actual supplier Code must not execute")
++
++
++@contextmanager
++def _code_entries(code: CodeType) -> Iterator[list[bool]]:
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next((index for index, name in enumerate(tools) if name is None))
++    hits: list[bool] = []
++
++    def entered(actual: CodeType, _offset: int) -> None:
++        if actual is code:
++            hits.append(True)
++
++    monitor.use_tool_id(tool, "actual-statistics-callee-entry")
++    try:
++        assert monitor.get_events(tool) == monitor.get_local_events(tool, code) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        monitor.set_local_events(tool, code, monitor.events.PY_START)
++        yield hits
++    finally:
++        monitor.set_local_events(tool, code, 0)
++        monitor.register_callback(tool, monitor.events.PY_START, None)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++def _actual_cell(function: FunctionType, name: str) -> CellType:
++    assert function.__closure__ is not None
++    return function.__closure__[function.__code__.co_freevars.index(name)]
++
++
++@pytest.mark.parametrize("field", ["operation", "monotonic"])
++@pytest.mark.parametrize("replacement", ["tuple", "native_method"])
++def test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field: str, replacement: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            origin = object.__getattribute__(reads.hub, "__dict__")["_statistics_origin"]
++            carrier = origin.suppliers
++            assert type(carrier) is MethodType
++            assert carrier.__func__ is hub_module._quote_statistics_object_current
++            snapshots = carrier.__self__
++            assert type(snapshots) is tuple
++            with pytest.raises(AttributeError):
++                object.__setattr__(carrier, "__self__", ())
++            with pytest.raises(AttributeError):
++                object.__setattr__(carrier, "__func__", _supplier_code_donor)
++            assert carrier.__self__ is snapshots
++            require_function = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require_function) is FunctionType
++            registry = _actual_cell(require_function, "records").cell_contents
++            witness = registry[reads.hub]
++            assert all(type(value) is ReferenceType for value in witness)
++            assert witness[-1]() is carrier
++            selected = object.__getattribute__(origin, field)
++            operation = selected.__func__ if type(selected) is MethodType else selected
++            assert type(operation) is FunctionType
++            assert operation.__closure__ is None
++            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
++            replacement_value = () if replacement == "tuple" else MethodType(carrier.__func__, ())
++            try:
++                object.__setattr__(origin, "suppliers", replacement_value)
++                with monkeypatch.context() as change:
++                    change.setattr(operation, "__code__", _supplier_code_donor.__code__)
++                    with _code_entries(_supplier_code_donor.__code__) as hits:
++                        with pytest.raises(MarketRestError):
++                            await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
++                        assert hits == []
++            finally:
++                object.__setattr__(origin, "suppliers", carrier)
++            assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
++            assert origin.suppliers is carrier
++            _healthy(reads, reading)
++            assert not original.active.case.owner._works
++
++    asyncio.run(scenario())
++
++
++def test_actual_original_guard_primitive_cell_is_checked_before_guard_dispatch(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            require = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require) is FunctionType
++            guard = _actual_cell(require, "originals").cell_contents
++            assert type(guard) is FunctionType
++            cell = _actual_cell(guard, "raw_any")
++            calls = 0
++            original_any: Callable[[Iterable[object]], bool] = cell.cell_contents
++
++            def donor(values: Iterable[object]) -> bool:
++                nonlocal calls
++                calls += 1
++                return original_any(values)
++
++            with monkeypatch.context() as change:
++                change.setattr(cell, "cell_contents", donor)
++                with pytest.raises(MarketRestError):
++                    reads.hub._validate_quote_statistics_24h_read(reading)
++                assert calls == 0
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++def test_actual_require_primitive_cell_during_port_await_is_not_called_after_return(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            client = reads.statistics_source._risk_client
++            require = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require) is FunctionType
++            cell = _actual_cell(require, "raw_type")
++            calls = 0
++
++            def donor(value: object) -> type:
++                nonlocal calls
++                calls += 1
++                return type(value)
++
++            with monkeypatch.context() as change:
++
++                def donate() -> None:
++                    change.setattr(cell, "cell_contents", donor)
++
++                operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
++                assert type(operation) is FunctionType
++                with _at_actual_return(operation, client, donate) as seen:
++                    with pytest.raises(MarketRestError):
++                        await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
++                    assert seen == [True]
++                    assert calls == 0
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++def test_actual_tracker_proxy_returning_original_data_is_refused_before_getter_or_get(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            tracker = reads.hub._tracker
++            record = tracker.record(reading.symbol)
++            assert record is not None
++            assert record.is_trading
++            calls = 0
++
++            class Proxy:
++                def record(self, _symbol: str) -> object:
++                    nonlocal calls
++                    calls += 1
++                    return record
++
++            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
++            with monkeypatch.context() as change:
++                change.setattr(reads.hub, "_tracker", Proxy())
++                with pytest.raises(MarketRestError):
++                    await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
++                assert calls == 0
++            assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
++            assert reads.hub._tracker is tracker
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++def test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
++            for symbol in ("NOT_LISTED", "BTCUSD_PERP", "OMGUSDT"):
++                record = reads.hub._tracker.record(symbol)
++                assert (
++                    record is None
++                    or record.venue is not ContractVenue.USD_M
++                    or (not record.is_trading)
++                )
++                with pytest.raises(MarketRestError) as refused:
++                    await reads.hub.quote_statistics_24h_snapshot(symbol)
++                assert refused.value.fault is MarketRestFault.REJECTED
++                assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("getter", ["is_trading", "status"])
++def test_actual_record_property_code_is_checked_before_selected_admission(
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, getter: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
++            reading = reads.statistics[original.intent.instrument_key]
++            descriptor = vars(ContractRecord)[getter]
++            assert type(descriptor) is property
++            operation = descriptor.fget
++            assert type(operation) is FunctionType
++            assert operation.__closure__ is None
++            before = len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr"))
++            with monkeypatch.context() as change:
++                change.setattr(operation, "__code__", _supplier_code_donor.__code__)
++                with _code_entries(_supplier_code_donor.__code__) as hits:
++                    with pytest.raises(MarketRestError):
++                        await reads.hub.quote_statistics_24h_snapshot(reading.symbol)
++                    assert hits == []
++            assert len(initial_inputs[0].futures.requests_for("/fapi/v1/ticker/24hr")) == before
++            _healthy(reads, reading)
++
++    asyncio.run(scenario())
++
++
++class _HubClockData:
++    __slots__ = ("_function", "_original", "callback_calls", "getter_calls", "mode")
++
++    def __init__(self, original: Clock, mode: str) -> None:
++        self._original = original
++        self.mode = mode
++        self.getter_calls = self.callback_calls = 0
++
++        def read() -> int:
++            self.callback_calls += 1
++            return self._original.monotonic_ns()
++
++        self._function = read
++
++    def _read(self) -> int:
++        self.callback_calls += 1
++        return self._original.monotonic_ns()
++
++    def now_utc_ns(self) -> int:
++        return self._original.now_utc_ns()
++
++    def now_utc(self) -> datetime:
++        return self._original.now_utc()
++
++
++class _SlotHubClock(_HubClockData):
++    __slots__ = ()
++
++    def monotonic_ns(self) -> int:
++        return self._read()
++
++
++class _PropertyHubClock(_HubClockData):
++    __slots__ = ()
++
++    @property
++    def monotonic_ns(self) -> Callable[[], int]:
++        self.getter_calls += 1
++        return self._function if self.mode == "property_function" else self._read
++
++
++@contextmanager
++def _original_clock_capture_count(clock: _HubClockData) -> Iterator[list[int]]:
++    monitor, code = (sys.monitoring, hub_module._quote_statistics_clock.__code__)
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next((index for index, name in enumerate(tools) if name is None))
++    starts: list[int] = []
++    counts: list[int] = []
++
++    def entered(actual: CodeType, _offset: int) -> None:
++        if actual is code and sys._getframe(1).f_locals.get("value") is clock:
++            starts.append(clock.getter_calls)
++
++    def returned(actual: CodeType, _offset: int, _value: object) -> None:
++        if actual is code and sys._getframe(1).f_locals.get("value") is clock:
++            counts.append(clock.getter_calls - starts.pop())
++
++    monitor.use_tool_id(tool, "actual-clock-metadata-getter-count")
++    try:
++        assert monitor.get_events(tool) == monitor.get_local_events(tool, code) == 0
++        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
++        assert monitor.register_callback(tool, monitor.events.PY_RETURN, returned) is None
++        monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
++        yield counts
++    finally:
++        monitor.set_local_events(tool, code, 0)
++        monitor.register_callback(tool, monitor.events.PY_START, None)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, None)
++        monitor.free_tool_id(tool)
++        assert not starts
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++@asynccontextmanager
++async def _clock_protocol_hub(
++    mode: str,
++) -> AsyncIterator[tuple[MarketHub, BinanceMarketClient, _SlotHubClock | _PropertyHubClock]]:
++    with loopback_rig() as peer:
++        market = loopback_market(peer)
++        try:
++            clock = (
++                _SlotHubClock(peer.clock, mode)
++                if mode == "slots"
++                else _PropertyHubClock(peer.clock, mode)
++            )
++            client = BinanceMarketClient(
++                market.client._client,
++                budgets=market.budgets,
++                clock=clock,
++                exchange_now=market.client._exchange_now,
++            )
++
++            def declared(message: Recorded) -> Reply:
++                assert message.method == "GET"
++                assert message.query == {"symbol": "BTCUSDT"}
++                closed = peer.futures.server_time_ms()
++                return json_reply(
++                    {
++                        "symbol": "BTCUSDT",
++                        "quoteVolume": "123456.25",
++                        "lastPrice": "42.125",
++                        "openTime": closed - 86400000,
++                        "closeTime": closed,
++                    }
++                )
++
++            peer.futures.route("/fapi/v1/ticker/24hr", declared)
++            virtual = make_hub()
++            with _original_clock_capture_count(clock) as counts:
++                hub = MarketHub(replace(virtual.parts, clock=clock, stats=client), virtual.config)
++            assert counts == ([0] if mode == "slots" else [1])
++            assert await drive(virtual.driver, hub._universe.read_once(ContractVenue.USD_M), 2)
++            yield (hub, client, clock)
++            assert not hub.running
++            assert hub.live_tasks == 0
++            assert virtual.transport.live_sessions == ()
++        finally:
++            await market.transport.aclose()
++            await market.adapter.close()
++            gc.collect()
++
++
++@pytest.mark.parametrize("mode", ["slots", "property_method", "property_function"])
++def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
++    mode: str,
++) -> None:
++
++    async def scenario() -> None:
++        async with _clock_protocol_hub(mode) as (hub, client, clock):
++            at_return: list[int] = []
++            operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
++            assert type(operation) is FunctionType
++            with _at_actual_return(
++                operation, client, lambda: at_return.append(clock.getter_calls)
++            ) as seen:
++                reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
++            assert seen == [True]
++            assert at_return == [clock.getter_calls]
++            assert clock.callback_calls > 0
++            hub._validate_quote_statistics_24h_read(reading)
++            assert (
++                reading.observation.body_available_mono_ns
++                <= reading.observation.page_accepted_mono_ns
++                <= reading.completed_mono_ns
++            )
++
++    asyncio.run(scenario())
++
++
++def _one_cell_clock_donor() -> CodeType:
++    actual = object()
++
++    def donor() -> int:
++        if actual is not None:
++            raise AssertionError("retained property Clock Code must not execute")
++        raise AssertionError("retained property Clock Code must not execute")
++
++    return donor.__code__
++
++
++@pytest.mark.parametrize("mode", ["slots", "property_method", "property_function"])
++def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
++    monkeypatch: pytest.MonkeyPatch, mode: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _clock_protocol_hub(mode) as (hub, client, _clock):
++            reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
++            origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
++            selected = origin.monotonic
++            callback = selected.__func__ if type(selected) is MethodType else selected
++            assert type(callback) is FunctionType
++            donor = (
++                _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
++            )
++            operation = vars(BinanceMarketClient)["fetch_usdm_quote_statistics_24h_observed"]
++            assert type(operation) is FunctionType
++            with monkeypatch.context() as change:
++
++                def donate() -> None:
++                    change.setattr(callback, "__code__", donor)
++
++                with (
++                    _code_entries(donor) as hits,
++                    _at_actual_return(operation, client, donate) as seen,
++                ):
++                    with pytest.raises(MarketRestError):
++                        await hub.quote_statistics_24h_snapshot("BTCUSDT")
++                    assert seen == [True]
++                    assert hits == []
++            hub._validate_quote_statistics_24h_read(reading)
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("mode", ["property_method", "property_function"])
++def test_clock_property_definition_change_is_refused_without_getter_redispatch(
++    monkeypatch: pytest.MonkeyPatch, mode: str
++) -> None:
++
++    async def scenario() -> None:
++        async with _clock_protocol_hub(mode) as (hub, _client, clock):
++            reading = await hub.quote_statistics_24h_snapshot("BTCUSDT")
++            descriptor = vars(_PropertyHubClock)["monotonic_ns"]
++            assert type(descriptor) is property
++            getter = descriptor.fget
++            assert type(getter) is FunctionType
++            previous = clock.getter_calls
++            with monkeypatch.context() as change:
++                change.setattr(getter, "__code__", _supplier_code_donor.__code__)
++                with _code_entries(_supplier_code_donor.__code__) as hits:
++                    with pytest.raises(MarketRestError):
++                        await hub.quote_statistics_24h_snapshot("BTCUSDT")
++                    assert hits == []
++                    assert clock.getter_calls == previous
++            hub._validate_quote_statistics_24h_read(reading)
++
++    asyncio.run(scenario())
+--- a/tests/unit/marketdata/hubrig.py
++++ b/tests/unit/marketdata/hubrig.py
+@@ -15,7 +15,7 @@
+ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable
+ from dataclasses import dataclass
+ from decimal import Decimal
+-from typing import TYPE_CHECKING, Any, Final
++from typing import TYPE_CHECKING, Any, Final, TypedDict
+ 
+ from tests.contract.stream.fakes import FakeEndpoint, FakePeer
+ from tests.unit.domain.market_support import FETCHED_UTC_NS, captured_listing
+@@ -592,6 +592,10 @@
+         await self.hold(seconds)
+ 
+ 
++class _RestPoolArguments(TypedDict, total=False):
++    rest_pool: Callable[[], Any]
++
++
+ def make_hub(
+     *,
+     settings_overrides: dict[str, Any] | None = None,
+@@ -619,6 +623,7 @@
+     rest = FakeMarketRest(clock, waiter, round_trip_ns=round(round_trip_s * S), universe=universe)
+     owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+     sink = RecordingSink()
++    rest_pool_arguments: _RestPoolArguments = {} if rest_pool is None else {"rest_pool": rest_pool}
+     parts = HubParts(
+         transport=transport,
+         catalog=BinanceStreamCatalog(),
+@@ -630,7 +635,7 @@
+         jitter=FixedJitter(1.0),
+         rate_sink=sink,
+         candles=candles,
+-        **({} if rest_pool is None else {"rest_pool": rest_pool}),
++        **rest_pool_arguments,
+         source_writer=RecordingMarketSourceWriter(),
+     )
+     config = HubConfig(settings=settings, policy=policy, origins=ORIGINS, history=history)

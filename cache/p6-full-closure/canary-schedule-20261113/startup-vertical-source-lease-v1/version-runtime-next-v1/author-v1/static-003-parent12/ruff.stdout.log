@@ -1,0 +1,115 @@
+complex-structure: `check_binding` is too complex (15 > 12)
+   --> src\trader\sys\service\brain_installation_history.py:204:9
+    |
+202 |             raise
+203 |
+204 |     def check_binding(self) -> None:
+    |         ^^^^^^^^^^^^^
+205 |         from trader.sys.service.brain import (  # noqa: PLC0415 -- Read original declaring capsules after the private service cycle i…
+206 |             _INSTALLATION_DEFINITIONS,
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\sys\service\brain_installation_history.py:204:9
+    |
+202 |             raise
+203 |
+204 |     def check_binding(self) -> None:
+    |         ^^^^^^^^^^^^^
+205 |         from trader.sys.service.brain import (  # noqa: PLC0415 -- Read original declaring capsules after the private service cycle i…
+206 |             _INSTALLATION_DEFINITIONS,
+    |
+
+typing-only-first-party-import: Move application import `trader.agent.brain.journal.BrainJournal` into a type-checking block
+  --> tests\unit\service\test_brain_current_status_version.py:29:40
+   |
+27 |     native_history_service,
+28 | )
+29 | from trader.agent.brain.journal import BrainJournal
+   |                                        ^^^^^^^^^^^^
+30 | from trader.agent.brain.runtime import Session
+31 | from trader.sys.service import server as native
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.agent.brain.runtime.Session` into a type-checking block
+  --> tests\unit\service\test_brain_current_status_version.py:30:40
+   |
+28 | )
+29 | from trader.agent.brain.journal import BrainJournal
+30 | from trader.agent.brain.runtime import Session
+   |                                        ^^^^^^^
+31 | from trader.sys.service import server as native
+32 | from trader.sys.service.brain_account_context import AccountContextPublisher
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_brain_current_status_version.py:109:101
+    |
+107 | ) -> AccountStatusReportV2:
+108 |     # Conditional output/terminal DATA, not a fabricated physical helper receipt.
+109 |     # The original parser emits the exact V2 report; native helper custody remains a separate cohort.
+    |                                                                                                     ^
+110 |     stdout = b'{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}'
+111 |     parser_data: dict[str, object] = {
+    |
+
+async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop
+   --> tests\unit\service\test_brain_current_status_version.py:128:9
+    |
+126 |   async def wait_completed(value: HistoryData, account: str) -> None:
+127 |       async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+128 | /         while (P, account) not in value.service.runtime._status_completed:
+129 | |             await asyncio.sleep(0.001)
+    | |______________________________________^
+
+unused-import: [*] `trader_domain.brain_records.VersionStatusConsumptionRecordV1` imported but unused
+  --> tests\unit\service\test_brain_installation_history.py:38:5
+   |
+36 |     InstallationObservationRecordV1,
+37 |     JournalEntry,
+38 |     VersionStatusConsumptionRecordV1,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+39 | )
+40 | from trader_domain.canonical_json import canonical_bytes
+   |
+help: Remove unused import: `trader_domain.brain_records.VersionStatusConsumptionRecordV1`
+   |
+37 |     JournalEntry,
+   -     VersionStatusConsumptionRecordV1,
+38 | )
+   |
+
+eq-without-hash: Object does not implement `__hash__` method
+   --> tests\unit\service\test_brain_installation_history.py:325:7
+    |
+325 | class _EqualClockData:
+    |       ^^^^^^^^^^^^^^^
+326 |     """An equal-looking foreign Clock that must never be consumed as the owner."""
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\service\test_brain_installation_history.py:377:5
+    |
+376 | @pytest.mark.parametrize(
+377 |     "module_name,helper",
+    |     ^^^^^^^^^^^^^^^^^^^^
+378 |     [
+379 |         ("history", "_replay"),
+    |
+help: Use a `tuple` for the first argument
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\unit\service\test_brain_installation_history.py:413:17
+    |
+412 |               def observe(frame: FrameType, event: str, _arg: object) -> None:
+413 | /                 if event == "call" and frame.f_code is donor.__code__:
+414 | |                     if frame.f_globals is original.__globals__:
+    | |_______________________________________________________________^
+415 |                           calls.append("same-function-foreign-code")
+    |
+help: Combine `if` statements using `and`
+
+Found 10 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

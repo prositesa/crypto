@@ -1,0 +1,8 @@
+{
+  "status": "ROOT_ACCEPTED_BEFORE_EDIT_SECURITY_EMPTY_CELL_DELTA",
+  "path": "src/trader_dash/security.py",
+  "before_sha256": "3982fe16bc658063b06f4b13ba210958bf348245aae1c9cc97757b246828747a",
+  "scope": "Only convert ValueError from exact original closure-cell contents read to original CustodyHeldError; retain original closure/code/definition identities and cause. Add empty/replaced-cell negative controls in owned newtest. No app/core source changes.",
+  "evidence": "c906 original closure tuple/code exists but empty cell raises ValueError before original source-held mapping. This is a source inspection finding, not a fabricated runtime RED.",
+  "native_raw_findings": "No NET/POST operand/call/import changes allowed. Existing9a268 remains tied to old source; Root requalifies changed source exact raw findings only before acceptance."
+}

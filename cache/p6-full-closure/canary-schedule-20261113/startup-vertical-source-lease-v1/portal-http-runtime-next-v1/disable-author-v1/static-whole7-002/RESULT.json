@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/architecture/test_tripwires.py": "0b28388c192b2a3af89bfec48105d652ac843345fdd69a4c1b63f24c0b133abe"
+  },
+  "source_before_after_held": true,
+  "fixed_dependencies": {
+    "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+    "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf",
+    "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+    "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+    "src/trader_domain/brain_portal_view.py": "7bb3742e8c32c7443bc44f388ce56158002d5d061b12943967e4ead8f8bb9ea0",
+    "src/trader_domain/portal_devices.py": "4e085192ba7751b51683f0356b8634f689e150b37383035c9de17afd65acf05b",
+    "src/trader_domain/portal_http_prelude.py": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+    "src/trader_domain/brain_records.py": "f51a7365b8486fe050541d2c803cc4f8ecd98bdfe487ab28d314874ffac51a75",
+    "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+    "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6",
+    "tests/unit/brain/test_admin.py": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03"
+  },
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "b91acea3554d133413380a7471ce3bc8e762ed4ea7d1799be2c1b870a79a5dac",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n    --> tests\\architecture\\test_tripwires.py:5147:13\n     |\n5145 |           (\n5146 |               security,\n5147 | /             \"_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) \"\n5148 | |             'for name in (\"_check\", \"_metadata\", \"_read_body\", \"_ordinary\", \"_cookie\", \"_call\", \"paired_write\"))',\n     | |_________________________________________________________________________________________________________________^\n5149 |           ),\n5150 |       ):\n     |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nline-too-long: Line too long (114 > 100)\n    --> tests\\architecture\\test_tripwires.py:5148:101\n     |\n5146 |             security,\n5147 |             \"_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) \"\n5148 |             'for name in (\"_check\", \"_metadata\", \"_read_body\", \"_ordinary\", \"_cookie\", \"_call\", \"paired_write\"))',\n     |                                                                                                     ^^^^^^^^^^^^^^\n5149 |         ),\n5150 |     ):\n     |\n\nline-too-long: Line too long (114 > 100)\n    --> tests\\architecture\\test_tripwires.py:5166:101\n     |\n5164 |     _portal_core_statements(\n5165 |         checker.body,\n5166 |         \"_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])\",\n     |                                                                                                     ^^^^^^^^^^^^^^\n5167 |     )\n5168 |     declarations = _portal_core_function(security, \"http_source_declarations\")\n     |\n\nline-too-long: Line too long (121 > 100)\n    --> tests\\architecture\\test_tripwires.py:5271:101\n     |\n5269 |         \"await\": (\n5270 |             \"                        frame = aw.encode_request(message)\",\n5271 |             \"                        await asyncio.sleep(0)\\n                        frame = aw.encode_request(message)\",\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^\n5272 |         ),\n5273 |         \"frame\": (\n     |\n\nline-too-long: Line too long (122 > 100)\n    --> tests\\architecture\\test_tripwires.py:5275:101\n     |\n5273 |         \"frame\": (\n5274 |             \"                        frame = aw.encode_request(message)\",\n5275 |             '                        frame = aw.encode_request(message)\\n                        frame = b\"FOREIGN_DATA\"',\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^\n5276 |         ),\n5277 |         \"correlation\": (\n     |\n\nFound 5 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "7 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\mypy",
+        "src/trader_dash/app.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 7 source files\r\n"
+    }
+  }
+}

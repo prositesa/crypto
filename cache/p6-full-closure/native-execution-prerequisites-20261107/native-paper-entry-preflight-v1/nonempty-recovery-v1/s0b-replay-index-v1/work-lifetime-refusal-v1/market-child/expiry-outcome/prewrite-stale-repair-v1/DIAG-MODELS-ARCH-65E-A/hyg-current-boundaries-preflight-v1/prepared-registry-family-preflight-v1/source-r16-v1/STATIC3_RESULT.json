@@ -1,0 +1,148 @@
+{
+  "status": "CONFIGURED_STATIC_ONLY_NOT_RUNTIME_OR_READY",
+  "results": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "before": "c26a9e4c04e1ed7d924ca95846ce1deae2cef0764bf17847df19729df567af8e",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/paper_prepared.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "d6d3c6bdd527947443901787dfd256124f854bec3bb8fc61f144a9e2e0e095fe",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/paper_prepared.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": "d6d3c6bdd527947443901787dfd256124f854bec3bb8fc61f144a9e2e0e095fe"
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "before": "151b61de9f25a8b629e1bdca201e70c00369ded77d3a07c47306e1ebaa2bc941",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/native_paper.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "702307dcd19e97d32f4e28e5ccd82936d7f8f2de54b92faec291a74b3abed091",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/risk/native_paper.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": "702307dcd19e97d32f4e28e5ccd82936d7f8f2de54b92faec291a74b3abed091"
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "before": "13b0235d7dba7b85e9f2e5c18127cf371fbdba1f2b7306e54cda49288a1d777d",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/risk/test_native_paper_prepared_entry.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "13b0235d7dba7b85e9f2e5c18127cf371fbdba1f2b7306e54cda49288a1d777d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/risk/test_native_paper_prepared_entry.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": "13b0235d7dba7b85e9f2e5c18127cf371fbdba1f2b7306e54cda49288a1d777d"
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "before": "19d9f5ab8344fac44bf0df7d845989eb6f350ea5ae4afa9be9eb9b6016070678",
+      "commands": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/risk/test_native_paper_entry_kernel.py",
+            "-"
+          ],
+          "exit_code": 0,
+          "stdout_sha256": "fe553d2ae8c71729b8ccb3e901500ca7926c587b1c371e92c87f0977ba83fd63",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/risk/test_native_paper_entry_kernel.py",
+            "-"
+          ],
+          "exit_code": 1,
+          "stdout_sha256": "e78a4b1f81e63a7d786ab8fe20bfc48dd4338497a3a7de81108331152905b2ee",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "after": "fe553d2ae8c71729b8ccb3e901500ca7926c587b1c371e92c87f0977ba83fd63"
+    }
+  ],
+  "all_pass": false,
+  "mypy": "HOLD",
+  "runtime": "UNRUN"
+}

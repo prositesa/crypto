@@ -1,0 +1,21 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_http_disable.py:198:32
+    |
+197 |             if fault != "missing_csrf":
+    -                 headers.append((b"x-trader-csrf", ("wrong" if fault == "wrong_csrf" else csrf).encode()))
+198 +                 headers.append(
+199 +                     (b"x-trader-csrf", ("wrong" if fault == "wrong_csrf" else csrf).encode())
+200 +                 )
+201 |             if fault == "host":
+--------------------------------------------------------------------------------
+310 |             def after_effect(frame: FrameType, event: str, result: object) -> None:
+    -                 if event != "return" or frame.f_code is not code or type(result) is not aw.AdminStateV2:
+311 +                 if (
+312 +                     event != "return"
+313 +                     or frame.f_code is not code
+314 +                     or type(result) is not aw.AdminStateV2
+315 +                 ):
+316 |                     return
+    |
+
+1 file would be reformatted, 1 file already formatted

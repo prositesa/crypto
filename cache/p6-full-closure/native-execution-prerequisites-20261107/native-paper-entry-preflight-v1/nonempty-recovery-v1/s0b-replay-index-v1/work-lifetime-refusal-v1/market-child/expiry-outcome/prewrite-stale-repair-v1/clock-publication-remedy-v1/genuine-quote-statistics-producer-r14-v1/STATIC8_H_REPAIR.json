@@ -1,0 +1,198 @@
+{
+  "files": [
+    {
+      "logical": "src/trader_domain/market_models.py",
+      "before": "3f11cfe22344bc3cacb053b4f2d8e4981263f913ba4bc26f74e450152bb5960a",
+      "sha256": "3f11cfe22344bc3cacb053b4f2d8e4981263f913ba4bc26f74e450152bb5960a",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "src/trader_domain/market_ports.py",
+      "before": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "src/trader/marketdata/session.py",
+      "before": "b45e6e8d6edc443dc7d6342eef747888f5fe806e2037e1238966bd6da6836af2",
+      "sha256": "bcbcec9dd4760188c1e0baa35426db79fb210e694fa1f69c23eee5635c3d3dff",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "F821",
+          {
+            "column": 21,
+            "row": 2020
+          },
+          "Undefined name `_quote_statistics_complete_seal`"
+        ],
+        [
+          "F821",
+          {
+            "column": 21,
+            "row": 2093
+          },
+          "Undefined name `_quote_statistics_complete_seal`"
+        ],
+        [
+          "F821",
+          {
+            "column": 21,
+            "row": 2210
+          },
+          "Undefined name `_quote_statistics_complete_seal`"
+        ],
+        [
+          "F821",
+          {
+            "column": 21,
+            "row": 2296
+          },
+          "Undefined name `_quote_statistics_complete_seal`"
+        ],
+        [
+          "F821",
+          {
+            "column": 21,
+            "row": 2350
+          },
+          "Undefined name `_quote_statistics_complete_seal`"
+        ],
+        [
+          "UP034",
+          {
+            "column": 21,
+            "row": 2465
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 9,
+            "row": 2467
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 17,
+            "row": 2517
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 19,
+            "row": 2577
+          },
+          "Avoid extraneous parentheses"
+        ]
+      ]
+    },
+    {
+      "logical": "src/trader/admin/ctl/market_real_wiring.py",
+      "before": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "src/trader/admin/ctl/market_source.py",
+      "before": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_order_records.py",
+      "before": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+      "sha256": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "before": "d5ffda2551920b68f015e24228635c1453f22a0160c392caab3f2f9f6ddfc0c1",
+      "sha256": "d5ffda2551920b68f015e24228635c1453f22a0160c392caab3f2f9f6ddfc0c1",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "logical": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "before": "9884663a086e00077bf93ae5d416bccec765695bf805f6165b85a0a2d0042b18",
+      "sha256": "a9beb04eb36190509227915ce045d83b91a770f21344a9d47b8230ef87ec4326",
+      "ruff_exit": 1,
+      "errors": [
+        [
+          "UP034",
+          {
+            "column": 19,
+            "row": 207
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 22,
+            "row": 227
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 19,
+            "row": 338
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 22,
+            "row": 356
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 24,
+            "row": 388
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 19,
+            "row": 603
+          },
+          "Avoid extraneous parentheses"
+        ],
+        [
+          "UP034",
+          {
+            "column": 22,
+            "row": 629
+          },
+          "Avoid extraneous parentheses"
+        ]
+      ]
+    },
+    {
+      "logical": "tests/unit/marketdata/hubrig.py",
+      "before": "8ec91d3502f723c5e1c930f7d7bbf2fe7a76cb7f43ae60e5830c5df60e4ec984",
+      "sha256": "8ec91d3502f723c5e1c930f7d7bbf2fe7a76cb7f43ae60e5830c5df60e4ec984",
+      "ruff_exit": 0,
+      "errors": []
+    }
+  ],
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "ROOT_ACCEPTED_BEFORE_EDIT_ARCHITECTURE2_AMENDMENT",
+  "original_before_sha256": {
+    "scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "actual_scanner": "9a268ed43615d0b3ae81950b6cf958a66d32499c3d552bbb033eeebb0ff241d9",
+  "accepted_changes": [
+    "Core positive existing2 row identity paths retained; filter its findings toNET, len3 and matches1/2; new POST finite4 table/context/count tests cover all12 original raw findings via correct tables.",
+    "Exact2 connection callsites owned by original read and one disable only; keep original read production AST.",
+    "Original19 read mutants keep exact fault literals/refusal branches; apply replacements to unique validated original read AST span, validate before/after/inverse, no countwaiver/global replace.",
+    "The old single-local-binding helper searched wholemodule because it had one exchange; scope its Store/Del/arg/global/nonlocal checks to each explicitlyowned method and apply the SAME check to both read and disable. This rejects local rebinding in either frame while admitting two closed lexical locals; no unowned connection/caller permitted."
+  ],
+  "fixed": "ExistingHTTP7/Pair4/APP2 tables/contexts and all unrelated old definition bodies fixed; source3HOLD; no originalscanner/conftest edit or broadnewgrant."
+}

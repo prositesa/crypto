@@ -1,0 +1,205 @@
+[
+  {
+    "file": "tests/unit/recon/test_account_reader.py",
+    "hunks": [
+      {
+        "a": [
+          327,
+          327
+        ],
+        "b": [
+          327,
+          339
+        ],
+        "old": [],
+        "new": [
+          "    if scope.venue_id is not read.venue_id:\n",
+          "        # A partial MODEL read, not a native FULL or an account permission grant.\n",
+          "        local = replace(local, venue_id=scope.venue_id)\n",
+          "        read = replace(\n",
+          "            read,\n",
+          "            venue_id=scope.venue_id,\n",
+          "            full=False,\n",
+          "            segments=(model.SegmentReads(scope, positions=comparison.capture((changed,), scope)),),\n",
+          "            sbox_sent_cids=frozenset(),\n",
+          "            modes=None,\n",
+          "            permissions=None,\n",
+          "        )\n"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "tests/unit/service/test_paper_profiles.py",
+    "hunks": [
+      {
+        "a": [
+          576,
+          582
+        ],
+        "b": [
+          576,
+          576
+        ],
+        "old": [
+          "from tests.unit.service.test_app import settings_at\n",
+          "from tests.unit.service.test_paper_runtime import (\n",
+          "    _existing_financial_store,\n",
+          "    _functional_native_configuration_settings,\n",
+          "    _started,\n",
+          ")\n"
+        ],
+        "new": []
+      },
+      {
+        "a": [
+          592,
+          593
+        ],
+        "b": [
+          586,
+          586
+        ],
+        "old": [
+          "from trader.sys.service.paper_runtime import NativePaperRuntime\n"
+        ],
+        "new": []
+      },
+      {
+        "a": [
+          634,
+          634
+        ],
+        "b": [
+          627,
+          646
+        ],
+        "old": [],
+        "new": [
+          "# Original producers are already defined; the consumer is genuinely absent.\n",
+          "setattr(owner, name, donated)\n",
+          "try:\n",
+          "    profiles = import_consumer()\n",
+          "    assert calls == []\n",
+          "    assert getattr(profiles, alias) is original\n",
+          "finally:\n",
+          "    setattr(owner, name, original)\n",
+          "\n",
+          "# These original fixture helpers import the real default service composition.\n",
+          "# Load them only after the one genuine cold import, with producers restored.\n",
+          "from tests.unit.service.test_app import settings_at\n",
+          "from tests.unit.service.test_paper_runtime import (\n",
+          "    _existing_financial_store,\n",
+          "    _functional_native_configuration_settings,\n",
+          "    _started,\n",
+          ")\n",
+          "from trader.sys.service.paper_runtime import NativePaperRuntime\n",
+          "\n"
+        ]
+      },
+      {
+        "a": [
+          652,
+          653
+        ],
+        "b": [
+          664,
+          665
+        ],
+        "old": [
+          "                    profiles = import_consumer()\n"
+        ],
+        "new": [
+          "                    assert sys.modules[\"trader.sys.service.paper_profiles\"] is profiles\n"
+        ]
+      },
+      {
+        "a": [
+          696,
+          697
+        ],
+        "b": [
+          708,
+          709
+        ],
+        "old": [
+          "            profiles = import_consumer()\n"
+        ],
+        "new": [
+          "            assert sys.modules[\"trader.sys.service.paper_profiles\"] is profiles\n"
+        ]
+      },
+      {
+        "a": [
+          972,
+          995
+        ],
+        "b": [
+          984,
+          1002
+        ],
+        "old": [
+          "    assert program.count(arm) == 2\n",
+          "    armed = (\n",
+          "        \"setattr(owner, name, donated)\\n          \"\n",
+          "        \"      if replacement == 'segment_pair':\\n\"\n",
+          "        \"                    venues_module._NATIV\"\n",
+          "        \"E_SEGMENT_SUPPLIER = (donated, donated._\"\n",
+          "        \"_code__, donated.__globals__, donated.__\"\n",
+          "        \"closure__, tuple(cell.cell_contents for \"\n",
+          "        \"cell in donated.__closure__ or ()), dona\"\n",
+          "        \"ted.__defaults__, donated.__kwdefaults__\"\n",
+          "        \")\"\n",
+          "    )\n",
+          "    # The original accessor branch uses 16 spaces, the ordinary branch 8.\n",
+          "    program = program.replace(arm, armed, 1)\n",
+          "    program = program.replace(\n",
+          "        \"        \" + arm + \"\\n        try:\",\n",
+          "        \"        \"\n",
+          "        + armed.replace(\"                if\", \"        if\").replace(\n",
+          "            \"                    venues\", \"            venues\"\n",
+          "        )\n",
+          "        + \"\\n        try:\",\n",
+          "        1,\n",
+          "    )\n"
+        ],
+        "new": [
+          "    assert program.count(arm) == 3\n",
+          "    lines = program.splitlines(keepends=True)\n",
+          "    armed = []\n",
+          "    for line in lines:\n",
+          "        armed.append(line)\n",
+          "        if line.strip() == arm:\n",
+          "            prefix = line[: len(line) - len(line.lstrip())]\n",
+          "            armed.extend(\n",
+          "                (\n",
+          "                    prefix + \"if replacement == 'segment_pair':\\n\",\n",
+          "                    prefix + \"    venues_module._NATIVE_SEGMENT_SUPPLIER = (\\n\",\n",
+          "                    prefix + \"        donated, donated.__code__, donated.__globals__,\\n\",\n",
+          "                    prefix + \"        donated.__closure__, tuple(cell.cell_contents for cell\\n\",\n",
+          "                    prefix + \"        in donated.__closure__ or ()), donated.__defaults__,\\n\",\n",
+          "                    prefix + \"        donated.__kwdefaults__)\\n\",\n",
+          "                )\n",
+          "            )\n",
+          "    program = \"\".join(armed)\n"
+        ]
+      },
+      {
+        "a": [
+          1011,
+          1012
+        ],
+        "b": [
+          1018,
+          1019
+        ],
+        "old": [
+          "    assert program.count(alias_assertion) == 2\n"
+        ],
+        "new": [
+          "    assert program.count(alias_assertion) == 3\n"
+        ]
+      }
+    ]
+  }
+]

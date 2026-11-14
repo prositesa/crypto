@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-14T02:45:26.082633+00:00",
+  "reviewer": "RootCodex01a1d35d-6f16/win-naji",
+  "status": "CLOSED0_SOURCE_ONLY_RUNTIME_AND_NATIVE_UNRUN",
+  "checkpoint_sha256": "024f5344e53fce142e7e060ec13bbc70e3077facb7ed0ed886499d199981bceb",
+  "source_pins": {
+    "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/architecture/test_tripwires.py": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad"
+  },
+  "dependencies_and_effective_plans_match": true,
+  "independent_AST_preservation": [
+    "all old52 business definitions/params/payloads except authorized finite2 fixture",
+    "all original Core methods",
+    "whole original PortalSecurity class",
+    "original HTTP _get"
+  ],
+  "original_mutant_payloads_and_oracles": {
+    "test_portal_core_import_grant_cannot_admit_a_changed_native_context": {
+      "literal_cases": 19,
+      "parameter_payload_AST_exact": true,
+      "replacement_dictionary_AST_exact": true,
+      "expected_assertion_refusal_AST_exact": true
+    },
+    "test_portal_app_framework_imports_cannot_admit_a_changed_context": {
+      "literal_cases": 13,
+      "parameter_payload_AST_exact": true,
+      "replacement_dictionary_AST_exact": true,
+      "expected_assertion_refusal_AST_exact": true
+    }
+  },
+  "findings_closed_source_only": {
+    "DISABLE-IR-01": "Exact original closure/code, isolated cell ValueError converted to original Held; empty/replaced causal controls new2 UNRUN",
+    "DISABLE-IR-02": "Original two replyclass tuple checked after actual _finish and again before App classification; actual cleanup-await mutation applied/refused controls new2 UNRUN"
+  },
+  "architecture_review": "HTTP7/Pair4/APP2 held; only approved method-local old-core checks/two-connection predicate and four NET-filter tests amended with same19/13 mutants. Separate original identity POST4 table matches3app+1core and full12 union. Consumed exact HUMAN/device/frame/no-await/EOF/peer/cleanup contexts reject causal mutations, not count-only network grants.",
+  "counts_UNRUN": {
+    "new": 54,
+    "affected_old_HTTP": 52,
+    "affected_old_architecture": 34
+  },
+  "healthy_first": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-healthy1-preparation-v1\\SELECTORS.json",
+    "sha256": "253c60c6ebc2599ecc4f80b9622835015c5ce5eb0b34f6471649fc36a08e8449",
+    "cases": 1
+  },
+  "raw_findings_reuse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\RAW_FINDINGS_DELTA.json",
+    "sha256": "9cdf63734b21c117343c695b45781485d1ab6a7512692493670c53603f9d457d"
+  },
+  "initial_preparation_refusal": {
+    "tool_chunk": "dfc8e3",
+    "reason": "Read guessed checkpoint-local PROOF.json absent; actual CP proof pointer read subsequently. Read-only, no dependent mutation/gate.",
+    "product_effect": false
+  },
+  "preparation_refusal_002": {
+    "tool_chunk": "0b5dae",
+    "reason": "Old52 selectors also include unchanged fixed-dependency test_app; loader corrected to read its already hash-qualified source separately, not widen source7.",
+    "product_effect": false
+  },
+  "not_credit": [
+    "actual native1001/1002/1003",
+    "pristine production source closure from adapted DATA",
+    "TLS/launcher/default/cohort",
+    "required authoritative gates or final integrated phase review",
+    "merge/release/deploy/full6"
+  ]
+}

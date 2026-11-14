@@ -1,0 +1,22 @@
+{
+  "status": "AST_PREPARATION_ONLY_NOT_EXECUTED",
+  "source": "b0c8c5aafe8a1e7ee3b1cdc68d3aab8ef3f91b7e",
+  "selectors_sha256": "2e76f0eca3ab0041e1eb3eeb3a1e2ec7a551d9d782930c78671587bf759a13b4",
+  "selectors": [
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]",
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]",
+    "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]",
+    "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import",
+    "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs"
+  ],
+  "files": {
+    "tests/unit/recon/test_account_reader.py": "84564823f0719cb7121945f182aae8c3f8571de0d38cc3bfc05a90b7c90bc203",
+    "tests/unit/service/test_paper_profiles.py": "8eaed937befd762059bdff54bfecd1d3da87c8613add40713ed416c5e2acc372"
+  },
+  "expected_runtime_cases": "6 foreign recon IDs +13 original cold producer cases +2 defining-guard cases=21, actual pytest collection remains authoritative",
+  "affected": "3 earlierFailed +3 True with changedforeignMODELinputs +all15 earlierFailed cold; other41 and470 not selected",
+  "wrapper_sha256": "70a4312a08654075f2743dedb9e7e6d51aeb8d083c13baae87737520345cd1e4"
+}

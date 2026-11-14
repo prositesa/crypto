@@ -1,0 +1,33 @@
+{
+  "observed_at": "2026-11-14T02:26:30.652196+00:00",
+  "source_head": "c90671ac776ef1ad3c1ca499fb8d1644b1bb098c",
+  "origin": "Author source findings independently checked against frozen source3 by Root; no runtime test",
+  "status": "OPEN_OWNER_SOURCE7_CORRECTIONS_AUTHORIZED_BEFORE_EDIT",
+  "findings": [
+    {
+      "id": "DISABLE-IR-01",
+      "severity": "error-mapping",
+      "source": "security.http_source_declarations",
+      "reason": "Empty contextmanager closure cell raises ValueError; generic malformed classification can replace the required held-source classification.",
+      "bounded_correction": "Catch only cell-read ValueError into original CustodyHeldError; preserve original closure/code/bindings and add empty/replaced-cell controls."
+    },
+    {
+      "id": "DISABLE-IR-02",
+      "severity": "incorrect-success",
+      "source": "core.disable after _finish / app._disable after await",
+      "reason": "The original refused reply can survive cleanup await while aw.AdminRefusedV2 binding changes; the App identity branch can then fall through into HTTP200 encoding.",
+      "bounded_correction": "Capture original two replyclasses, require identity in original source helper and recheck after cleanup plus before App classification; actual cleanup-await mutation must prove503/no200 and one original HUMAN effect without retry."
+    }
+  ],
+  "unchanged_requirements": [
+    "old read/pair/business bodies and payloads",
+    "one fixed disable command",
+    "original custody/current-CSRF checks",
+    "owned cleanup/first primary",
+    "no new generic network grant"
+  ],
+  "owner": "p6_safebox_failure on codex/p6-portal-disable source7",
+  "review_closed": false,
+  "runtime_credit": false,
+  "native_credit": false
+}

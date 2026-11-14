@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T02:45:59.795502+00:00",
+  "source_head": "b0c8c5aafe8a1e7ee3b1cdc68d3aab8ef3f91b7e",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-VEN-EXACT21-R14C-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 21
+  },
+  "seconds": 67.7,
+  "pins": {
+    "receipt.json": {
+      "sha256": "8198f8f77941c53f132942b8b391feb8d038d30e44fe37ef14e5b21879bd529d",
+      "bytes": 2162
+    },
+    "summary.json": {
+      "sha256": "6ca3514febe65caacfd595bdbe4f3f3177651f644a8e3a7237d53c4b624758b2",
+      "bytes": 753
+    },
+    "pytest-A.log": {
+      "sha256": "d7705c2e03b9ee08371bba83a45d82c0b98a613709b8c6fe51b2cbd077fa41a5",
+      "bytes": 2080
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-VEN-EXACT21-R14C-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

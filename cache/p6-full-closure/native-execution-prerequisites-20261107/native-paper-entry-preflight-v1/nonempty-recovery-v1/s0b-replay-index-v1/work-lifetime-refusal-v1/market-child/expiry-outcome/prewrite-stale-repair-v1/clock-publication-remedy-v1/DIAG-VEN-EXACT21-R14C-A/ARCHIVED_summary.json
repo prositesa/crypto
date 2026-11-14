@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-VEN-EXACT21-R14C-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-14T02:42:41.710524+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 222732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.3,
+   "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}",
+   "files": 2589,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 67.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

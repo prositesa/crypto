@@ -1,0 +1,328 @@
+{
+  "totals": {
+    "tests/unit/binance_market/test_quote_statistics_24h_observation.py": 54,
+    "tests/unit/marketdata/test_hub_quote_statistics_24h.py": 32
+  },
+  "cases": 86,
+  "selectors": [
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_retains_exact_exchange_window_and_decimals",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_requires_every_field",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "field"
+          ],
+          "values_source": "['symbol', 'quoteVolume', 'lastPrice', 'openTime', 'closeTime']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_malformed_field",
+      "cases": 21,
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "values_source": "[('symbol', 'OTHERUSDT'), ('symbol', ''), ('quoteVolume', -1), ('quoteVolume', Decimal(1)), ('quoteVolume', '-1'), ('quoteVolume', '+1'), ('quoteVolume', ' 1'), ('quoteVolume', '1e2'), ('quoteVolume', 'NaN'), ('quoteVolume', 'Infinity'), ('quoteVolume', '\u0661'), ('quoteVolume', '1' * 65), ('lastPrice', '0'), ('lastPrice', '-1'), ('lastPrice', 1.25), ('openTime', True), ('openTime', -1), ('openTime', '1700000000000'), ('closeTime', 1.0), ('closeTime', 2 ** 63), ('closeTime', 1699999999999)]"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_refuses_non_single_native_object",
+      "cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "payload"
+          ],
+          "values_source": "[None, [], [_payload()], 'data', 1, {1: 'data'}]"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_is_one_unsigned_usdm_get_with_original_receipts",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_bad_answer_stays_charged",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "payload"
+          ],
+          "values_source": "[[_payload()], _payload(symbol='OTHERUSDT'), _payload(lastPrice='0')]"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_local_symbol_refusal_sends_nothing",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "symbol"
+          ],
+          "values_source": "['', 'BTC USDT', 'BTC/USDT']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_loopback_original_cooldown_is_shared_and_never_retried",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "status",
+            "fault"
+          ],
+          "values_source": "[(429, MarketRestFault.THROTTLED), (418, MarketRestFault.BANNED)]"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_parser_alias_donor_is_not_called_after_http",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_clock_donor_is_not_called_after_original_parser",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_observation_validator_code_donor_is_not_called",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_supplied_missing_or_late_receipt_is_not_late_stamped",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "mono"
+          ],
+          "values_source": "[None, START_MONO_NS + 1]"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_page_acceptance_samples_after_original_parser",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_original_interruption_identity_is_preserved",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_keeps_same_epoch_and_reads_getter_once",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_source": "['method', 'function']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/binance_market/test_quote_statistics_24h_observation.py::test_quote_statistics_property_clock_callback_code_donor_is_not_called",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "mutation"
+          ],
+          "values_source": "['getter', 'method', 'function']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_http_statistics_reach_same_hub_quote_without_financial_publication",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_issued_read_and_nested_payload_field_changes_refuse_before_quote_consumer",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_read_definition_is_checked_before_weak_lookup_or_payload_getter",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "method"
+          ],
+          "values_source": "['__hash__', '__eq__', '__getattribute__']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_supplier_clock_donation_after_http_await_refuses_before_callback",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_completed_measurement_weak_witness_does_not_keep_discarded_read_alive",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_issued_origin_callback_change_refuses_before_dispatch",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "field"
+          ],
+          "values_source": "['operation', 'monotonic']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "field"
+          ],
+          "values_source": "['operation', 'monotonic']"
+        },
+        {
+          "names": [
+            "replacement"
+          ],
+          "values_source": "['tuple', 'native_method']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_original_guard_primitive_cell_is_checked_before_guard_dispatch",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_require_primitive_cell_during_port_await_is_not_called_after_return",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_tracker_proxy_returning_original_data_is_refused_before_getter_or_get",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get",
+      "cases": 1,
+      "parameters": [],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_record_property_code_is_checked_before_selected_admission",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "getter"
+          ],
+          "values_source": "['is_trading', 'status']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_source": "['slots', 'property_method', 'property_function', 'property_functor_method']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_source": "['slots', 'property_method', 'property_function', 'property_functor_method']"
+        }
+      ],
+      "runtime": "UNRUN"
+    },
+    {
+      "selector": "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_source": "['property_method', 'property_function', 'property_functor_method']"
+        }
+      ],
+      "runtime": "UNRUN"
+    }
+  ],
+  "runtime": "UNRUN"
+}

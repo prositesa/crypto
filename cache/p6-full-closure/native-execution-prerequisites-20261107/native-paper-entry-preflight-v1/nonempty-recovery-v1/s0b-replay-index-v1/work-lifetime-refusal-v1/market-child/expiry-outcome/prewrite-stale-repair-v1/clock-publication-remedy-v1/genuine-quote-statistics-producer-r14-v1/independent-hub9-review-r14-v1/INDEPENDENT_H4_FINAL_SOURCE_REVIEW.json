@@ -1,0 +1,179 @@
+{
+  "status": "INDEPENDENT_HUB_OTHER9_PLUS_ROOT_KEYWORD_SOURCE_REVIEW_CLOSED4_OPEN0_RUNTIME_UNRUN",
+  "reviewer": "/root/postcommit_controls",
+  "scope": "ONE integrated review continuation. Reuse complete other9 fe81 review; read ONLY H01-H04 repair delta and actual added controls, plus original deferred Root bootstrap keyword. Own adapter4 excluded from independent source review; Root independently owns those.",
+  "freeze": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\SOURCE_FREEZE_H4_PRETYPE_R1.json",
+    "sha256": "1f8824f112ccf879d3f342297cfb14ccc3bf9aa97bbbc13d03a0745c3bb03561"
+  },
+  "files": [
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "3f11cfe22344bc3cacb053b4f2d8e4981263f913ba4bc26f74e450152bb5960a",
+      "bytes": 35756,
+      "reviewed_source": true
+    },
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "bytes": 27451,
+      "reviewed_source": true
+    },
+    {
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "d4de27b8d593e71a76f1a8c5a0f80cb95f34fd391ebb05c29e0bf68bb76affa0",
+      "bytes": 15565,
+      "reviewed_source": false
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "bytes": 32015,
+      "reviewed_source": false
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+      "bytes": 54183,
+      "reviewed_source": false
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "0fac9c02af71480ac5898055a9a55ff1d0d8bd6b30659e8b211b1933b3f6761c",
+      "bytes": 107835,
+      "reviewed_source": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_real_wiring.py",
+      "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "bytes": 18544,
+      "reviewed_source": true
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "bytes": 166396,
+      "reviewed_source": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+      "bytes": 117495,
+      "reviewed_source": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "d5ffda2551920b68f015e24228635c1453f22a0160c392caab3f2f9f6ddfc0c1",
+      "bytes": 139415,
+      "reviewed_source": true
+    },
+    {
+      "path": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+      "sha256": "aeb9944822d5088c2612f220b615359ce7e8af08998e7883a33c20c541c68e9d",
+      "bytes": 21249,
+      "reviewed_source": false
+    },
+    {
+      "path": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "sha256": "059425cbe2da008357bfd0fe4e9489f638cce1fb5207994d52914279b040cbce",
+      "bytes": 32842,
+      "reviewed_source": true
+    },
+    {
+      "path": "tests/unit/marketdata/hubrig.py",
+      "sha256": "8ec91d3502f723c5e1c930f7d7bbf2fe7a76cb7f43ae60e5830c5df60e4ec984",
+      "bytes": 25626,
+      "reviewed_source": true
+    }
+  ],
+  "prior_review": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\independent-hub9-review-r14-v1\\INDEPENDENT_INTEGRATED_SOURCE_REVIEW_OPEN4.json",
+    "sha256": "61907ad1f899eecfed304de716d00ab47b43522a59562ac67019337b8fee955e",
+    "status": "OPEN4_HISTORICAL_PRESERVED"
+  },
+  "reused_artifacts": {
+    "H4_REPAIR_ONLY.patch": "c47962a53523c7ed19fc03800d3f476d961c254b3ef2bd77f4fbc726688c77f0",
+    "H4_SCOPE_SEAL_AND_CONTROLS_PROOF.json": "fdacf0f6b7f9ecda5686776cc1d4a86f99e5e601a53b94e94982895b42f3ccc0",
+    "STATIC10_H_REPAIR.json": "aa4f34d0cce2c10f4b407fe6478e097ee31e5c62b1aee74bdf7f289c35799fcf"
+  },
+  "findings": [
+    {
+      "id": "H-R14-01",
+      "status": "CLOSED_SOURCE",
+      "source": "src/trader/marketdata/session.py:_build_quote_statistics_create/_build_quote_statistics_require",
+      "actual_fix": "Original MethodType carrier owns the immutable supplier/tracker/mono tuple; same weak issued carrier identity and exact native type are authenticated before __self__/__func__. Original fn carrier is never invoked. Replacing mutable Origin.suppliers cannot remove the checks; callback/maps/origin class and field provenance remain checked. Registry keeps only weak values; origin holds strong carrier locally, no global owner cycle.",
+      "controls": [
+        "test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[4cases]"
+      ],
+      "limits": "Author controls and restoration source reviewed; no execution credit."
+    },
+    {
+      "id": "H-R14-02",
+      "status": "CLOSED_SOURCE",
+      "source": "src/trader/marketdata/session.py:_quote_statistics_storage/_quote_statistics_capture/_quote_statistics_clock/_quote_statistics_object_current",
+      "actual_fix": "Native getset/member storage handles slots without requiring __dict__. Snapshot includes property/getter defining Fn7 before one configured lookup; actual returned Fn/Method/functor callback metadata is retained and checked after await without redispatching getter. Ordinary Clock DATA can advance. No concrete Clock allowlist, adapter import or epoch resampling.",
+      "controls": [
+        "test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http[3cases]",
+        "test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use[3cases]",
+        "test_clock_property_definition_change_is_refused_without_getter_redispatch[2cases]"
+      ],
+      "limits": "Loopback uses the same peer Clock epoch for original HTTP client/budgets, configured wrapper adapter and Hub; synthetic listing metadata only prepares the original tracker. No financial/Source readiness is supplied by this DI test."
+    },
+    {
+      "id": "H-R14-03",
+      "status": "CLOSED_SOURCE",
+      "source": "src/trader/marketdata/session.py:_quote_statistics_function_current and defining builders/seals",
+      "actual_fix": "Actual Fn7 verifier has no GLOBAL/NAME/CALL/freevar loads and its own identity/Code/globals/no-closure/defaults are checked before invocation. Original guard full7 is sealed after final Hub class installation/layout; require/fingerprint full7 are sealed next. Reader retains verifier/scalar/constructor/callee references before await and rechecks actual require/fingerprint full7 at continuation before dispatch. One-shot seal functions/builders are erased after defining completion, with no new issuance/registration port.",
+      "controls": [
+        "test_actual_original_guard_primitive_cell_is_checked_before_guard_dispatch",
+        "test_actual_require_primitive_cell_during_port_await_is_not_called_after_return"
+      ],
+      "limits": "Original caller metadata is fixed at defining completion; this review adds no before-first-defining-import protection claim."
+    },
+    {
+      "id": "H-R14-04",
+      "status": "CLOSED_SOURCE",
+      "source": "src/trader/marketdata/session.py:_build_quote_statistics_create/_build_quote_statistics_require/_build_quote_statistics_quote_statistics_24h_snapshot",
+      "actual_fix": "Original actual tracker, its record operation and metadata enter the same readonly carrier. Require checks Hub tracker identity; reader calls retained original record operation. ContractRecord exact type precedes property reads; defining class/property getter/status parser/SymbolStatus metadata are in originals. Unsupported/unlisted/nontrading records refuse before unsigned GET.",
+      "controls": [
+        "test_actual_tracker_proxy_returning_original_data_is_refused_before_getter_or_get",
+        "test_actual_record_admission_keeps_unsupported_symbols_and_segments_at_zero_get",
+        "test_actual_record_property_code_is_checked_before_selected_admission[2cases]"
+      ],
+      "limits": "No arbitrary HTTP internals/unknown DI dependency graph, actor/DB capability or financial authority is introduced."
+    }
+  ],
+  "closed": 4,
+  "open": 0,
+  "actual_runtime": "UNRUN_THIS_FREEZE",
+  "typing": "PENDING_ROOT_FRESH_CONTEXT_RELEASE; no type job/check executed by reviewer",
+  "static": "Author STATIC10 PASS9/source proof reused exact hashes; no reviewer rerun. Own adapter3 STATIC R3 reused only for identity, not self-review credit.",
+  "tests_scope": {
+    "hub_literal_cases": 29,
+    "adapter_cases": 54,
+    "combined_literal_cases": 83,
+    "runtime_status": "UNRUN; literal AST is not pytest collection/execution acceptance",
+    "original_assertions": "Prior strongest no-financial-publication/census/old7-unavailable/copy/foreign/read-field/weak-ref/Source-custody assertions retained; new controls restore exact mutated values and authenticate original prior reading. Added loopback DI controls do not claim full Source/Core acceptance."
+  },
+  "root_deferred_bootstrap_keyword": {
+    "evidence_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\root-bootstrap-wiring-v1\\ROOT_BOOTSTRAP_STATS_WIRING_R14.json",
+    "sha256": "960f80a500859a4ffd51418024bbc757369059e025f682e7148fe7154cd6a3b9",
+    "logical_path": "src/trader/sys/service/execution_bootstrap.py",
+    "delta": "Only stats=bundle.market on existing original HubParts; same actual bundle.market identity joins risk client/Source. Original AST/rawinverse reviewed previously and reused.",
+    "disposition": "SOURCE_CLOSED_BOUNDED; actual integration/current source identity/gates/deployment remain Root obligations."
+  },
+  "remaining": [
+    "Root exact fresh-context typing of changed3 with all13 and actual bootstrap integration context; no result inferred from old failed jobs.",
+    "Root authoritative PG, focused new/affected Linux runtime and current complete train acceptance/review before merge; original failures preserved.",
+    "Default generic HubRiskInputs volume/last remain fail-closed None without an owned async prefetch/cache. No default consumer readiness/whole P5 acceptance.",
+    "close_ms is an exchange statistics-window endpoint used as lastPrice snapshot as-of/receipt; it is not evidence of an actual trade occurrence time. Root must retain this interpretation/debt; no market-event-time claim.",
+    "Original E2/genuine funding-age failures and actual financial/horizon/currentness guards remain; source repair is not a measured latency/freshness cure."
+  ],
+  "forbidden_actions_taken": {
+    "product_imports": 0,
+    "runtime_or_tests": 0,
+    "mypy_or_static_reruns": 0,
+    "physical_source_or_git_writes": 0
+  },
+  "next": "Return exact bounded closure to Root and source author; resume preserved R16 WIP under its committed narrow Native4/task-helper lease."
+}

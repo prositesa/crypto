@@ -1,0 +1,60 @@
+unused-import: [*] `trader_dash.security.AdmissionRefusedError` imported but unused
+  --> tests\unit\dash\test_http_disable.py:22:34
+   |
+20 | from trader_dash import app
+21 | from trader_dash import core as core_source
+22 | from trader_dash.security import AdmissionRefusedError, PortalSecurity
+   |                                  ^^^^^^^^^^^^^^^^^^^^^
+23 | from trader_domain import brain_adminwire as aw
+24 | from trader_domain.brain_records import AdminVerb, BrainAdminRecord
+   |
+help: Remove unused import: `trader_dash.security.AdmissionRefusedError`
+   |
+21 | from trader_dash import core as core_source
+   - from trader_dash.security import AdmissionRefusedError, PortalSecurity
+22 + from trader_dash.security import PortalSecurity
+23 | from trader_domain import brain_adminwire as aw
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_http_disable.py:134:13
+    |
+132 |             assert reply.headers[b"cache-control"] == b"no-store"
+133 |             assert b"set-cookie" not in reply.headers
+134 |             assert csrf.encode() not in reply.body and token.encode() not in reply.body
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |             assert value.native.client._cleanup is None
+136 |             assert not value.native.client._busy
+    |
+help: Break down assertion into multiple parts
+    |
+133 |             assert b"set-cookie" not in reply.headers
+    -             assert csrf.encode() not in reply.body and token.encode() not in reply.body
+134 +             assert csrf.encode() not in reply.body
+135 +             assert token.encode() not in reply.body
+136 |             assert value.native.client._cleanup is None
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_http_disable.py:198:101
+    |
+196 |                 value.clock.advance_ns(value.custody._policy.device_idle_ms * NS_PER_MS)
+197 |             if fault != "missing_csrf":
+198 |                 headers.append((b"x-trader-csrf", ("wrong" if fault == "wrong_csrf" else csrf).encode()))
+    |                                                                                                     ^^^^^
+199 |             if fault == "host":
+200 |                 headers.append((b"host", b"foreign.invalid:8443"))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\dash\test_http_disable.py:309:101
+    |
+308 |             def after_effect(frame: FrameType, event: str, result: object) -> None:
+309 |                 if event != "return" or frame.f_code is not code or type(result) is not aw.AdminStateV2:
+    |                                                                                                     ^^^^
+310 |                     return
+311 |                 if result.state != "APPLIED" or observed:
+    |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

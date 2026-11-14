@@ -1,0 +1,742 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\architecture\test_tripwires.py:9:1
+    |
+  7 |   """
+  8 |
+  9 | / import ast
+ 10 | | import re
+ 11 | | from copy import deepcopy
+ 12 | | from pathlib import Path
+ 13 | |
+ 14 | | import pytest
+ 15 | |
+ 16 | | from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
+ 17 | | from tests.architecture.rules.encoding import open_call_count, scan_encodings
+ 18 | | from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+ 19 | | from tests.architecture.rules.money import scan_money_floats
+ 20 | | from tests.architecture.rules.scope import (
+ 21 | |     LINUX_PORT_GRANTS,
+ 22 | |     LINUX_RUNTIME_PACKAGES,
+ 23 | |     PHASE_2_GRANTS,
+ 24 | |     PHASE_2_PACKAGES,
+ 25 | |     PHASE_3_GRANTS,
+ 26 | |     PHASE_3_PACKAGES,
+ 27 | |     PHASE_4_GRANTS,
+ 28 | |     PHASE_4_PACKAGES,
+ 29 | |     PHASE_5_GRANTS,
+ 30 | |     PHASE_5_PACKAGES,
+ 31 | |     PHASE_10_GRANTS,
+ 32 | |     PHASE_10_PACKAGES,
+ 33 | |     PHASE_11_GRANTS,
+ 34 | |     PHASE_11_PACKAGES,
+ 35 | |     PHASE_19_GRANTS,
+ 36 | |     PHASE_19_PACKAGES,
+ 37 | |     RUNTIME_GRANTS,
+ 38 | |     Grant,
+ 39 | |     apply_grants,
+ 40 | |     names_phase,
+ 41 | |     new_restricted_grants,
+ 42 | |     package_content_findings,
+ 43 | |     scan_scope_law,
+ 44 | |     unused_grants,
+ 45 | | )
+ 46 | | from tests.architecture.rules.scope_brain import (
+ 47 | |     BRAIN_PLAN,
+ 48 | |     EARLY_BRAIN_GRANTS,
+ 49 | |     EARLY_BRAIN_PACKAGES,
+ 50 | |     PINNED_BRAIN_RESTRICTED,
+ 51 | | )
+ 52 | | from tests.architecture.rules.scope_kr import (
+ 53 | |     KR_GRANTS,
+ 54 | |     KR_PACKAGES,
+ 55 | |     KR_PLAN,
+ 56 | |     PINNED_KR_RESTRICTED,
+ 57 | |     PINNED_KR_STREAM,
+ 58 | |     pinned_kraken_stream_grants,
+ 59 | | )
+ 60 | | from tests.architecture.rules.scope_mv import (
+ 61 | |     MV_GRANTS,
+ 62 | |     MV_PACKAGES,
+ 63 | |     MV_PLAN,
+ 64 | |     PINNED_MV_RESTRICTED,
+ 65 | |     pinned_mv_stream_grants,
+ 66 | | )
+ 67 | | from tests.architecture.rules.scope_portal import (
+ 68 | |     PINNED_PORTAL_DISABLE_METHODS,
+ 69 | |     EARLY_PORTAL_GRANTS,
+ 70 | |     EARLY_PORTAL_PACKAGES,
+ 71 | |     EARLY_PORTAL_PLANS,
+ 72 | |     PINNED_PORTAL_HTTP_STREAM,
+ 73 | |     PORTAL_APP_GRANTS,
+ 74 | |     PORTAL_CORE_GRANTS,
+ 75 | |     PORTAL_DISABLE_GRANTS,
+ 76 | |     PORTAL_HTTP_GRANTS,
+ 77 | |     pinned_portal_http_stream_grants,
+ 78 | | )
+ 79 | | from tests.architecture.rules.scope_sb import (
+ 80 | |     PINNED_SB_CONSENT_STREAM,
+ 81 | |     PINNED_SB_GATE_STREAM,
+ 82 | |     PINNED_SB_GUARD_STREAM,
+ 83 | |     PINNED_SB_PAGE_STREAM,
+ 84 | |     PINNED_SB_RESTRICTED,
+ 85 | |     PINNED_SB_SIGNING_STREAM,
+ 86 | |     SB_GRANTS,
+ 87 | |     SB_PACKAGES,
+ 88 | |     SB_PLAN,
+ 89 | |     pinned_safe_box_consent_stream_grants,
+ 90 | |     pinned_safe_box_gate_stream_grants,
+ 91 | |     pinned_safe_box_guard_stream_grants,
+ 92 | |     pinned_safe_box_page_stream_grants,
+ 93 | |     pinned_safe_box_signing_stream_grants,
+ 94 | | )
+ 95 | | from tests.architecture.rules.sources import (
+ 96 | |     CODE_ROOTS,
+ 97 | |     SRC_ROOT,
+ 98 | |     Violation,
+ 99 | |     label_of,
+100 | |     parse_source,
+101 | |     python_files,
+102 | |     scan_files,
+103 | | )
+104 | | from tests.conftest import PROJECT_ROOT
+    | |_______________________________________^
+105 |
+106 |   ALL_CODE = python_files(*CODE_ROOTS)
+    |
+help: Organize imports
+   |
+67 | from tests.architecture.rules.scope_portal import (
+   -     PINNED_PORTAL_DISABLE_METHODS,
+68 |     EARLY_PORTAL_GRANTS,
+69 |     EARLY_PORTAL_PACKAGES,
+70 |     EARLY_PORTAL_PLANS,
+71 +     PINNED_PORTAL_DISABLE_METHODS,
+72 |     PINNED_PORTAL_HTTP_STREAM,
+   |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_tripwires.py:4586:101
+     |
+4584 |             ast.parse("class Owned:\n" + replaced)
+4585 |             assert replaced.replace(after, before, 1) == span
+4586 |             changed = "".join(lines[: read.lineno - 1]) + replaced + "".join(lines[read.end_lineno :])
+     |                                                                                                     ^^
+4587 |     assert changed != source
+4588 |     # The original scanner and these two rows alone cannot enforce native context.
+     |
+
+manual-list-comprehension: Use a list comprehension to create a transformed list
+    --> tests\architecture\test_tripwires.py:4884:13
+     |
+4882 |             child is node for child in ast.walk(candidate)
+4883 |         ):
+4884 |             owners.append(candidate.name)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4885 |     return ".".join(owners)
+     |
+help: Replace for loop with list comprehension
+
+line-too-long: Line too long (103 > 100)
+    --> tests\architecture\test_tripwires.py:4998:101
+     |
+4996 |     assert positions == sorted(positions)
+4997 |     assert positions[-1] < effects[0].lineno
+4998 |     assert body[body.index(effects[0]) + 1] is _portal_core_statements(body, "await writer.drain()")[0]
+     |                                                                                                     ^^^
+4999 |     _portal_core_statements(
+5000 |         body, "_require(condition=reply.request_id == message.request_id and reply.v == _VERSION)"
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\architecture\test_tripwires.py:5011:101
+     |
+5009 |     )
+5010 |     eof = _portal_core_statements(body, '_require(condition=await reader.read(1) == b"")')[0]
+5011 |     peers = _portal_core_statements(body, "_require(condition=_peer(writer, endpoint) == original)", 2)
+     |                                                                                                     ^^^
+5012 |     assert peers[0].lineno < eof.lineno < peers[1].lineno
+5013 |     _portal_core_calls(disable, "_peer(writer, endpoint)", 4)
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_tripwires.py:5019:101
+     |
+5017 |         for call in closing
+5018 |     )
+5019 |     assert not any(isinstance(node, (ast.For, ast.While, ast.AsyncFor)) for node in ast.walk(disable))
+     |                                                                                                     ^^
+5020 |     _portal_core_statements(disable.body, "endpoint = _Endpoint(self._path)")
+5021 |     _assert_portal_disable_channel_uses(disable)
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\architecture\test_tripwires.py:5026:101
+     |
+5024 | def _assert_portal_disable_channel_uses(disable: ast.AsyncFunctionDef) -> None:
+5025 |     """Only the owned channel may consume the closed frame; no foreign handoff."""
+5026 |     parents = {child: parent for parent in ast.walk(disable) for child in ast.iter_child_nodes(parent)}
+     |                                                                                                     ^^^
+5027 |     templates = {
+5028 |         "writer": (("writer.write(frame)", 1), ("writer.drain()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoin…
+     |
+
+line-too-long: Line too long (141 > 100)
+    --> tests\architecture\test_tripwires.py:5028:101
+     |
+5026 | …able) for child in ast.iter_child_nodes(parent)}
+5027 | …
+5028 | ….drain()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoint)", 2)),
+     |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5029 | …TES)", 1), ("reader.readexactly(frame_length(header))", 1), ('reader.read(1)', 1)),
+5030 | …
+     |
+
+line-too-long: Line too long (138 > 100)
+    --> tests\architecture\test_tripwires.py:5029:101
+     |
+5027 | …
+5028 | …r.drain()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoint)", 2)),
+5029 | …YTES)", 1), ("reader.readexactly(frame_length(header))", 1), ('reader.read(1)', 1)),
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5030 | …
+5031 | …
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5029:117
+     |
+5027 | …
+5028 | …in()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoint)", 2)),
+5029 | …", 1), ("reader.readexactly(frame_length(header))", 1), ('reader.read(1)', 1)),
+     |                                                           ^^^^^^^^^^^^^^^^
+5030 | …
+5031 | …
+     |
+help: Replace single quotes with double quotes
+     |
+5028 |         "writer": (("writer.write(frame)", 1), ("writer.drain()", 1), ("_peer(writer, endpoint)", 4), ("self._finish(writer, endpoint)", 2)),
+     -         "reader": (("reader.readexactly(FRAME_HEADER_BYTES)", 1), ("reader.readexactly(frame_length(header))", 1), ('reader.read(1)', 1)),
+5029 +         "reader": (("reader.readexactly(FRAME_HEADER_BYTES)", 1), ("reader.readexactly(frame_length(header))", 1), ("reader.read(1)", 1)),
+5030 |     }
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\architecture\test_tripwires.py:5032:101
+     |
+5030 |     }
+5031 |     for name, calls in templates.items():
+5032 |         allowed = [call for source, count in calls for call in _portal_core_calls(disable, source, count)]
+     |                                                                                                     ^^^^^^
+5033 |         loads = [node for node in ast.walk(disable) if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.L…
+5034 |         assert len(loads) == len(allowed)
+     |
+
+line-too-long: Line too long (137 > 100)
+    --> tests\architecture\test_tripwires.py:5033:101
+     |
+5031 | …
+5032 | …r call in _portal_core_calls(disable, source, count)]
+5033 | …f isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load)]
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5034 | …
+5035 | …
+     |
+
+line-too-long: Line too long (150 > 100)
+    --> tests\architecture\test_tripwires.py:5039:101
+     |
+5037 | ….Attribute) else parent
+5038 | …
+5039 | …stance(node, ast.Name) and node.id == name and isinstance(node.ctx, (ast.Store, ast.Del))]
+     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5040 | …
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5054:9
+     |
+5052 |     _portal_core_statements(
+5053 |         dispatch.body,
+5054 |         'if _disable_route(value.path):\n    return await self._disable(value, receive)',
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5055 |     )
+5056 |     disable = _portal_core_function(http, "_disable")
+     |
+help: Replace single quotes with double quotes
+     |
+5053 |         dispatch.body,
+     -         'if _disable_route(value.path):\n    return await self._disable(value, receive)',
+5054 +         "if _disable_route(value.path):\n    return await self._disable(value, receive)",
+5055 |     )
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5058:33
+     |
+5056 |     disable = _portal_core_function(http, "_disable")
+5057 |     assert isinstance(disable, ast.AsyncFunctionDef)
+5058 |     _portal_core_calls(disable, 'self._client.disable(self._security, value.facts, value.cookie, provider, digest)')
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5059 |     _portal_core_calls(disable, '_security_operation("_read_body")')
+5060 |     _portal_core_calls(disable, 'frozenset({"if_settings_sha256"})')
+     |
+help: Replace single quotes with double quotes
+     |
+5057 |     assert isinstance(disable, ast.AsyncFunctionDef)
+     -     _portal_core_calls(disable, 'self._client.disable(self._security, value.facts, value.cookie, provider, digest)')
+5058 +     _portal_core_calls(disable, "self._client.disable(self._security, value.facts, value.cookie, provider, digest)")
+5059 |     _portal_core_calls(disable, '_security_operation("_read_body")')
+     |
+
+line-too-long: Line too long (116 > 100)
+    --> tests\architecture\test_tripwires.py:5058:101
+     |
+5056 |     disable = _portal_core_function(http, "_disable")
+5057 |     assert isinstance(disable, ast.AsyncFunctionDef)
+5058 |     _portal_core_calls(disable, 'self._client.disable(self._security, value.facts, value.cookie, provider, digest)')
+     |                                                                                                     ^^^^^^^^^^^^^^^^
+5059 |     _portal_core_calls(disable, '_security_operation("_read_body")')
+5060 |     _portal_core_calls(disable, 'frozenset({"if_settings_sha256"})')
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5062:33
+     |
+5060 |     _portal_core_calls(disable, 'frozenset({"if_settings_sha256"})')
+5061 |     _portal_core_calls(disable, 'ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])')
+5062 |     _portal_core_calls(disable, '_SETTINGS_SHA.fullmatch(digest)')
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5063 |     _portal_core_calls(disable, 'core_source._disable_sources()')
+5064 |     statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
+     |
+help: Replace single quotes with double quotes
+     |
+5061 |     _portal_core_calls(disable, 'ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])')
+     -     _portal_core_calls(disable, '_SETTINGS_SHA.fullmatch(digest)')
+5062 +     _portal_core_calls(disable, "_SETTINGS_SHA.fullmatch(digest)")
+5063 |     _portal_core_calls(disable, 'core_source._disable_sources()')
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5063:33
+     |
+5061 |     _portal_core_calls(disable, 'ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])')
+5062 |     _portal_core_calls(disable, '_SETTINGS_SHA.fullmatch(digest)')
+5063 |     _portal_core_calls(disable, 'core_source._disable_sources()')
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5064 |     statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
+5065 |     refusal = [node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"]
+     |
+help: Replace single quotes with double quotes
+     |
+5062 |     _portal_core_calls(disable, '_SETTINGS_SHA.fullmatch(digest)')
+     -     _portal_core_calls(disable, 'core_source._disable_sources()')
+5063 +     _portal_core_calls(disable, "core_source._disable_sources()")
+5064 |     statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\architecture\test_tripwires.py:5065:101
+     |
+5063 |     _portal_core_calls(disable, 'core_source._disable_sources()')
+5064 |     statements = [node for node in ast.walk(disable) if isinstance(node, ast.If)]
+5065 |     refusal = [node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"]
+     |                                                                                                     ^^^^^^^
+5066 |     assert len(refusal) == 1
+5067 |     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse('return _Reply(_SAFE_BODY, status=409)').body[0])
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5067:63
+     |
+5065 |     refusal = [node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"]
+5066 |     assert len(refusal) == 1
+5067 |     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse('return _Reply(_SAFE_BODY, status=409)').body[0])
+     |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5068 |     _portal_core_calls(disable, 'canonical_bytes(reply.model_dump(mode="json"))')
+5069 |     for name in ("_disable", "_send", "_admit"):
+     |
+help: Replace single quotes with double quotes
+     |
+5066 |     assert len(refusal) == 1
+     -     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse('return _Reply(_SAFE_BODY, status=409)').body[0])
+5067 +     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse("return _Reply(_SAFE_BODY, status=409)").body[0])
+5068 |     _portal_core_calls(disable, 'canonical_bytes(reply.model_dump(mode="json"))')
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> tests\architecture\test_tripwires.py:5067:101
+     |
+5065 |     refusal = [node for node in statements if ast.unparse(node.test) == "type(reply) is aw.AdminRefusedV2"]
+5066 |     assert len(refusal) == 1
+5067 |     assert ast.dump(refusal[0].body[0]) == ast.dump(ast.parse('return _Reply(_SAFE_BODY, status=409)').body[0])
+     |                                                                                                     ^^^^^^^^^^^
+5068 |     _portal_core_calls(disable, 'canonical_bytes(reply.model_dump(mode="json"))')
+5069 |     for name in ("_disable", "_send", "_admit"):
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5071:45
+     |
+5069 |     for name in ("_disable", "_send", "_admit"):
+5070 |         function = _portal_core_function(http, name)
+5071 |         call = _portal_core_calls(function, 'self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)')[0]
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5072 |         scopes = [node for node in ast.walk(function) if isinstance(node, ast.With) and node.items[0].context_expr is call]
+5073 |         assert len(scopes) == 1
+     |
+help: Replace single quotes with double quotes
+     |
+5070 |         function = _portal_core_function(http, name)
+     -         call = _portal_core_calls(function, 'self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)')[0]
+5071 +         call = _portal_core_calls(function, "self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)")[0]
+5072 |         scopes = [node for node in ast.walk(function) if isinstance(node, ast.With) and node.items[0].context_expr is call]
+     |
+
+line-too-long: Line too long (122 > 100)
+    --> tests\architecture\test_tripwires.py:5071:101
+     |
+5069 |     for name in ("_disable", "_send", "_admit"):
+5070 |         function = _portal_core_function(http, name)
+5071 |         call = _portal_core_calls(function, 'self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)')[0]
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+5072 |         scopes = [node for node in ast.walk(function) if isinstance(node, ast.With) and node.items[0].context_expr is call]
+5073 |         assert len(scopes) == 1
+     |
+
+line-too-long: Line too long (123 > 100)
+    --> tests\architecture\test_tripwires.py:5072:101
+     |
+5070 |         function = _portal_core_function(http, name)
+5071 |         call = _portal_core_calls(function, 'self._security.paired_write(value.facts, value.cookie, WriteMethod.POST)')[0]
+5072 |         scopes = [node for node in ast.walk(function) if isinstance(node, ast.With) and node.items[0].context_expr is call]
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+5073 |         assert len(scopes) == 1
+5074 |         if name == "_send":
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> tests\architecture\test_tripwires.py:5075:101
+     |
+5073 |         assert len(scopes) == 1
+5074 |         if name == "_send":
+5075 |             assert ast.dump(scopes[0].body[0]) == ast.dump(ast.parse('await send(cast("Message", message))').body[0])
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+5076 |         elif name == "_disable":
+5077 |             assert scopes[0] in disable.body
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5084:16
+     |
+5082 |     security = ast.parse(security_source)
+5083 |     for tree, statement in (
+5084 |         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5085 |         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+     |
+help: Replace single quotes with double quotes
+     |
+5083 |     for tree, statement in (
+     -         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+5084 +         (core, "_DISABLE_REQUEST: Final = aw.AdminWriteV2"),
+5085 |         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5085:16
+     |
+5083 |     for tree, statement in (
+5084 |         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+5085 |         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+5087 |         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+     |
+help: Replace single quotes with double quotes
+     |
+5084 |         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+     -         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+5085 +         (core, "_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)"),
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\architecture\test_tripwires.py:5086:101
+     |
+5084 |         (core, '_DISABLE_REQUEST: Final = aw.AdminWriteV2'),
+5085 |         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+     |                                                                                                     ^^^^^^^
+5087 |         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+5088 |         (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5087:20
+     |
+5085 |         (core, '_DISABLE_REPLIES: Final = (aw.AdminStateV2, aw.AdminRefusedV2)'),
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+5087 |         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5088 |         (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+5089 |          'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'),
+     |
+help: Replace single quotes with double quotes
+     |
+5086 |         (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+     -         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+5087 +         (security, "_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__"),
+5088 |         (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+     |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:5088:20
+     |
+5086 |           (security, '_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")'),
+5087 |           (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+5088 |           (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+     |  ____________________^
+5089 | |          'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'),
+     | |______________________________________________________________________________________________________________^
+5090 |       ):
+5091 |           assignment = _portal_core_statements(tree.body, statement)[0]
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (112 > 100)
+    --> tests\architecture\test_tripwires.py:5089:101
+     |
+5087 |         (security, '_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__'),
+5088 |         (security, '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) '
+5089 |          'for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'),
+     |                                                                                                     ^^^^^^^^^^^^
+5090 |     ):
+5091 |         assignment = _portal_core_statements(tree.body, statement)[0]
+     |
+
+line-too-long: Line too long (163 > 100)
+    --> tests\architecture\test_tripwires.py:5094:101
+     |
+5092 | …
+5093 | …
+5094 | …de, ast.Name) and node.id == assignment.target.id and isinstance(node.ctx, (ast.Store, ast.Del))]
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5095 | …
+5096 | …
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5097:43
+     |
+5095 |         assert stores == [assignment.target]
+5096 |     checker = _portal_core_function(core, "_disable_sources")
+5097 |     _portal_core_statements(checker.body, '_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5098 |     _portal_core_statements(checker.body, '_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISAB…
+5099 |     declarations = _portal_core_function(security, "http_source_declarations")
+     |
+help: Replace single quotes with double quotes
+     |
+5096 |     checker = _portal_core_function(core, "_disable_sources")
+     -     _portal_core_statements(checker.body, '_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+5097 +     _portal_core_statements(checker.body, "_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)")
+5098 |     _portal_core_statements(checker.body, '_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])')
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5098:43
+     |
+5096 | …nction(core, "_disable_sources")
+5097 | …hecker.body, '_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+5098 | …hecker.body, '_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])')
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5099 | …re_function(security, "http_source_declarations")
+5100 | …n declarations.body if isinstance(node, ast.Try)]
+     |
+help: Replace single quotes with double quotes
+     |
+5097 |     _portal_core_statements(checker.body, '_require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+     -     _portal_core_statements(checker.body, '_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])')
+5098 +     _portal_core_statements(checker.body, "_require(condition=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])")
+5099 |     declarations = _portal_core_function(security, "http_source_declarations")
+     |
+
+line-too-long: Line too long (148 > 100)
+    --> tests\architecture\test_tripwires.py:5098:101
+     |
+5096 | …")
+5097 | …on=aw.AdminWriteV2 is _DISABLE_REQUEST)')
+5098 | …on=aw.AdminStateV2 is _DISABLE_REPLIES[0] and aw.AdminRefusedV2 is _DISABLE_REPLIES[1])')
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5099 | …urce_declarations")
+5100 | …nce(node, ast.Try)]
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> tests\architecture\test_tripwires.py:5103:43
+     |
+5101 |     assert len(guards) == 1
+5102 |     guarded = guards[0]
+5103 |     _portal_core_statements(guarded.body, '_HTTP_WRITE_BODY.check()')
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+5104 |     _portal_core_statements(
+5105 |         guarded.body,
+     |
+help: Replace single quotes with double quotes
+     |
+5102 |     guarded = guards[0]
+     -     _portal_core_statements(guarded.body, '_HTTP_WRITE_BODY.check()')
+5103 +     _portal_core_statements(guarded.body, "_HTTP_WRITE_BODY.check()")
+5104 |     _portal_core_statements(
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_tripwires.py:5131:101
+     |
+5129 |     ]
+5130 |     assert all(sum(row is owned for row in ALL_GRANTS) == 1 for owned in table)
+5131 |     assert all(all(plan in row.document for plan in EARLY_PORTAL_PLANS) and row.reason for row in table)
+     |                                                                                                     ^^^^
+
+line-too-long: Line too long (107 > 100)
+    --> tests\architecture\test_tripwires.py:5139:101
+     |
+5137 |     _assert_portal_disable_owned_table(PORTAL_DISABLE_GRANTS)
+5138 |     _assert_portal_disable_methods(app_source, core_source)
+5139 |     _assert_portal_disable_methods(ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source)))
+     |                                                                                                     ^^^^^^^
+5140 |     _assert_portal_disable_app(app_source)
+5141 |     _assert_portal_disable_app(ast.unparse(ast.parse(app_source)))
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\architecture\test_tripwires.py:5150:101
+     |
+5148 |         findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
+5149 |     assert len(findings) == 12
+5150 |     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [3, 1]
+     |                                                                                                     ^^^^^
+5151 |     assert apply_grants(findings, PORTAL_APP_GRANTS + PORTAL_CORE_GRANTS + PORTAL_HTTP_GRANTS + PORTAL_DISABLE_GRANTS) == []
+     |
+
+line-too-long: Line too long (124 > 100)
+    --> tests\architecture\test_tripwires.py:5151:101
+     |
+5149 |     assert len(findings) == 12
+5150 |     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [3, 1]
+5151 |     assert apply_grants(findings, PORTAL_APP_GRANTS + PORTAL_CORE_GRANTS + PORTAL_HTTP_GRANTS + PORTAL_DISABLE_GRANTS) == []
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (114 > 100)
+    --> tests\architecture\test_tripwires.py:5159:101
+     |
+5157 |     if fault == "foreign":
+5158 |         original = rows[0]
+5159 |         rows = (Grant(original.path, original.rule, original.detail, original.document, original.reason), rows[1])
+     |                                                                                                     ^^^^^^^^^^^^^^
+5160 |     elif fault == "missing":
+5161 |         rows = rows[:1]
+     |
+
+line-too-long: Line too long (116 > 100)
+    --> tests\architecture\test_tripwires.py:5168:101
+     |
+5168 | @pytest.mark.parametrize("fault", ["device", "verb", "changes", "lookup", "scope", "await", "frame", "correlation"])
+     |                                                                                                     ^^^^^^^^^^^^^^^^
+5169 | def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: str) -> None:
+5170 |     source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+     |
+
+line-too-long: Line too long (133 > 100)
+    --> tests\architecture\test_tripwires.py:5176:101
+     |
+5174 | …n_change,),"),
+5175 | …', 'security._call("records", token)'),
+5176 | …kie, WriteMethod.POST)", "security.paired_read(facts, cookie, WriteMethod.POST)"),
+     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5177 | …aw.encode_request(message)", "                        await asyncio.sleep(0)\n                        frame = aw.encode_request(mes…
+5178 | …aw.encode_request(message)", '                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN…
+     |
+
+line-too-long: Line too long (190 > 100)
+    --> tests\architecture\test_tripwires.py:5177:101
+     |
+5175 | … token)'),
+5176 | …urity.paired_read(facts, cookie, WriteMethod.POST)"),
+5177 | …"                        await asyncio.sleep(0)\n                        frame = aw.encode_request(message)"),
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5178 | …'                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN_DATA"'),
+5179 | …_id == reply.request_id"),
+     |
+
+line-too-long: Line too long (191 > 100)
+    --> tests\architecture\test_tripwires.py:5178:101
+     |
+5176 | …urity.paired_read(facts, cookie, WriteMethod.POST)"),
+5177 | …"                        await asyncio.sleep(0)\n                        frame = aw.encode_request(message)"),
+5178 | …'                        frame = aw.encode_request(message)\n                        frame = b"FOREIGN_DATA"'),
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5179 | …_id == reply.request_id"),
+5180 | …
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> tests\architecture\test_tripwires.py:5179:101
+     |
+5177 |         "await": ("                        frame = aw.encode_request(message)", "                        await asyncio.sleep(0)\n   …
+5178 |         "frame": ("                        frame = aw.encode_request(message)", '                        frame = aw.encode_request(m…
+5179 |         "correlation": ("reply.request_id == message.request_id", "reply.request_id == reply.request_id"),
+     |                                                                                                     ^^^^^^
+5180 |     }
+5181 |     before, after = replacements[fault]
+     |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\dash\test_http_disable.py:520:101
+    |
+518 |                 def during_cleanup(frame: FrameType, event: str, _result: object) -> None:
+519 |                     native = frame.f_locals.get("request")
+520 |                     if frame.f_code is admin_code and event == "call" and type(native) is aw.AdminWriteV2:
+    |                                                                                                     ^^^^^^
+521 |                         writes.append(native)
+522 |                     if event == "call" and frame.f_code is close_code and not observed:
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\dash\test_http_disable.py:526:101
+    |
+524 |                         mutation.setattr(aw, "AdminRefusedV2", ForeignReply)
+525 |
+526 |                 body = disable_body(value) if outcome == "applied" else json.dumps({"if_settings_sha256": "0" * 64}).encode()
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+527 |                 sys.setprofile(during_cleanup)
+528 |                 try:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_http_disable.py:537:101
+    |
+535 |             assert reply.status == 503
+536 |             assert reply.body == PUBLIC_REFUSAL
+537 |             assert len(value.native.journal.replay()) == len(before) + (1 if outcome == "applied" else 0)
+    |                                                                                                     ^^^^^
+538 |             assert value.native.runtime.budget.view(P) == budget
+539 |             assert value.native.client._cleanup is None
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\dash\test_http_disable.py:579:101
+    |
+577 |                 elif fault == "version":
+578 |                     response = aw.AdminRefused(
+579 |                         v=1, request_id=message.request_id, verb="brain.refused", code="STALE_SETTINGS"
+    |                                                                                                     ^^^
+580 |                     )
+581 |                 else:
+    |
+
+Found 50 errors.
+[*] 14 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

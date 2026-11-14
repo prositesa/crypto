@@ -1,0 +1,13 @@
+src\trader\sys\service\brain_installation_history.py:244: error: Incompatible types in assignment (expression has type "_InstallationOwner", variable has type "type[InstallationSourceData] | type[InstallationObservationRecordV1] | type[VersionTransitionData] | type[VersionStatusConsumptionRecordV1]")  [assignment]
+src\trader\sys\service\brain_installation_history.py:249: error: Non-overlapping identity check (left operand type: "type[type[InstallationSourceData]] | type[type[InstallationObservationRecordV1]] | type[type[VersionTransitionData]] | type[type[VersionStatusConsumptionRecordV1]]", right operand type: "type[_InstallationOwner]")  [comparison-overlap]
+src\trader\sys\service\brain_installation_history.py:250: error: Right operand of "or" is never evaluated  [unreachable]
+src\trader\sys\service\brain_installation_history.py:289: error: Module "trader.sys.service.brain" does not explicitly export attribute "AccountOperationOwner"  [attr-defined]
+tests\unit\service\test_brain_installation_history.py:293: error: Module "trader.sys.service.brain" does not explicitly export attribute "installed_snapshot"  [attr-defined]
+tests\unit\service\test_brain_installation_history.py:359: error: Incompatible types in assignment (expression has type "_EqualClockData", variable has type "Clock")  [assignment]
+tests\unit\service\test_brain_installation_history.py:359: note: "_EqualClockData" is missing following "Clock" protocol member:
+tests\unit\service\test_brain_installation_history.py:359: note:     now_utc
+tests\unit\service\test_brain_current_status_version.py:89: error: Missing named argument "accept" for "decode_frame"  [call-arg]
+tests\unit\service\test_brain_current_status_version.py:89: note: "decode_frame" defined in "trader_domain.brain_wire"
+tests\unit\service\test_brain_current_status_version.py:168: error: Missing named argument "accept" for "decode_frame"  [call-arg]
+tests\unit\service\test_brain_current_status_version.py:168: note: "decode_frame" defined in "trader_domain.brain_wire"
+Found 8 errors in 3 files (checked 12 source files)

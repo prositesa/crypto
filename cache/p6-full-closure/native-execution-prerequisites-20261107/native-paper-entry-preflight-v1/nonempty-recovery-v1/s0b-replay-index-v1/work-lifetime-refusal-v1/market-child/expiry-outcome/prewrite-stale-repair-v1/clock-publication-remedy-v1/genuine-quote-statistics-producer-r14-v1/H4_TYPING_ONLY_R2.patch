@@ -1,0 +1,228 @@
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -1769,7 +1769,9 @@
+         if type(candidate) is FunctionType:
+             found.append(candidate)
+         elif type(candidate) is MethodType:
+-            found.append(candidate.__func__)
++            underlying = candidate.__func__
++            if type(underlying) is FunctionType:
++                found.append(underlying)
+         elif type(candidate) is property:
+             found.extend(
+                 fn
+@@ -1972,6 +1974,12 @@
+     return True
+ 
+ 
++_declared_quote_statistics_verifier = _quote_statistics_function_current
++if type(_declared_quote_statistics_verifier) is not FunctionType:
++    raise RuntimeError("24h statistics defining Python verifier required")
++_quote_statistics_verifier: FunctionType = _declared_quote_statistics_verifier
++
++
+ @dataclass(frozen=True, slots=True, weakref_slot=True)
+ class _QuoteStatisticsOrigin:
+     port: QuoteStatistics24hRest
+@@ -2022,6 +2030,7 @@
+         [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+         tuple[_StatisticsFunction, ...],
+     ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
+ ) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+     kind, raw_type = (MarketHub, type)
+     error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+@@ -2033,7 +2042,6 @@
+         MethodType,
+         object.__getattribute__,
+     )
+-    verifier = _quote_statistics_function_current
+     verifier_shape: _StatisticsFunction = (
+         verifier,
+         verifier.__code__,
+@@ -2100,8 +2108,10 @@
+         [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+         tuple[_StatisticsFunction, ...],
+     ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
+ ) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+     kind, raw_type, method_kind = (MarketHub, type, MethodType)
++    tuple_kind, tuple_length, supplier_arity = (tuple, len, 5)
+     error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+     (origin_kind,) = (_QuoteStatisticsOrigin,)
+     raw_get, raw_type, weak_map_kind, current = (
+@@ -2110,7 +2120,6 @@
+         WeakKeyDictionary,
+         _quote_statistics_object_current,
+     )
+-    verifier = _quote_statistics_function_current
+     verifier_shape: _StatisticsFunction = (
+         verifier,
+         verifier.__code__,
+@@ -2142,10 +2151,7 @@
+         if raw_type(hub) is not kind:
+             raise error(fault_unreadable, "24h statistics original Hub class required")
+         reference = records.get(hub)
+-        if reference is None:
+-            raise error(fault_unreadable, "24h statistics original Hub origin required")
+-        origin = reference[0]()
+-        if origin is None:
++        if reference is None or (origin := reference[0]()) is None:
+             raise error(fault_unreadable, "24h statistics original Hub origin required")
+         own = raw_get(hub, "__dict__")
+         if (
+@@ -2158,16 +2164,27 @@
+             or (raw_type(origin.measurements) is not weak_map_kind)
+         ):
+             raise error(fault_unreadable, "24h statistics original Hub origin required")
+-        carrier = origin.suppliers
+-        if raw_type(carrier) is not method_kind or reference[3]() is not carrier:
++        registered_carrier = reference[3]()
++        if (
++            registered_carrier is None
++            or raw_type(origin.suppliers) is not method_kind
++            or registered_carrier is not origin.suppliers
++        ):
+             raise error(fault_unreadable, "24h statistics original readonly suppliers required")
++        carrier = registered_carrier
++        raw_payload = raw_get(carrier, "__self__")
++        if raw_type(raw_payload) is not tuple_kind or tuple_length(raw_payload) != supplier_arity:
++            raise error(fault_unreadable, "24h statistics original supplier tuple required")
++        payload: tuple[
++            _StatisticsObject, _StatisticsObject, _StatisticsObject, FunctionType, Callable[[], int]
++        ] = raw_payload
+         if (
+             carrier.__func__ is not current
+-            or own.get("_tracker") is not carrier.__self__[2][0]
+-            or origin.monotonic is not carrier.__self__[4]
++            or own.get("_tracker") is not payload[2][0]
++            or origin.monotonic is not payload[4]
+         ):
+             raise error(fault_unreadable, "24h statistics original tracker required")
+-        for supplier in carrier.__self__[:3]:
++        for supplier in payload[:3]:
+             current(supplier)
+         original_origin: _QuoteStatisticsOrigin = origin
+         return original_origin
+@@ -2222,6 +2239,7 @@
+         [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+         tuple[_StatisticsFunction, ...],
+     ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
+ ) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+     record_kind = ContractRecord
+     error, fault_unreadable, fault_rejected = (
+@@ -2231,7 +2249,6 @@
+     )
+     raw_type, venue_usdm = (type, ContractVenue.USD_M)
+     read_kind, observed_kind = (HubQuoteStatistics24hRead, QuoteStatistics24hObservation)
+-    verifier = _quote_statistics_function_current
+     verifier_shape: _StatisticsFunction = (
+         verifier,
+         verifier.__code__,
+@@ -2251,13 +2268,14 @@
+         kind_of, allowed, record_type = (raw_type, venue_usdm, record_kind)
+         observed_type, result_type = (observed_kind, read_kind)
+         issue, draw = (require, fingerprint)
++        current_check: FunctionType = check
+         if (
+-            check is not check_shape[0]
+-            or check.__code__ is not check_shape[1]
+-            or check.__globals__ is not check_shape[2]
+-            or (check.__closure__ is not None)
+-            or (check.__defaults__ is not None)
+-            or (check.__kwdefaults__ is not None)
++            current_check is not check_shape[0]
++            or current_check.__code__ is not check_shape[1]
++            or current_check.__globals__ is not check_shape[2]
++            or (current_check.__closure__ is not None)
++            or (current_check.__defaults__ is not None)
++            or (current_check.__kwdefaults__ is not None)
+         ):
+             raise fail(unavailable, "24h statistics original function verifier required")
+         if family is None or not check(issue, family[0]) or (not check(draw, family[1])):
+@@ -2271,7 +2289,7 @@
+             or record.venue is not allowed
+         ):
+             raise fail(rejected, "24h statistics require a listed TRADING USD-M symbol")
+-        selected_symbol, selected_venue = record.symbol, record.venue
++        selected_symbol, selected_venue = (record.symbol, record.venue)
+         observation: QuoteStatistics24hObservation = await origin.operation(
+             origin.port, symbol=selected_symbol
+         )
+@@ -2284,7 +2302,7 @@
+             or (check.__kwdefaults__ is not None)
+         ):
+             raise fail(unavailable, "24h statistics original function verifier required")
+-        if not check(issue, family[0]) or not check(draw, family[1]):
++        if not current_check(issue, family[0]) or not current_check(draw, family[1]):
+             raise fail(unavailable, "24h statistics original Hub functions changed during read")
+         issue(self, expected=origin)
+         if kind_of(observation) is not observed_type:
+@@ -2313,9 +2331,9 @@
+         [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+         tuple[_StatisticsFunction, ...],
+     ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
+ ) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+     error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+-    verifier = _quote_statistics_function_current
+     verifier_shape: _StatisticsFunction = (
+         verifier,
+         verifier.__code__,
+@@ -2372,10 +2390,10 @@
+         [tuple[_StatisticsFunction, ...] | None, tuple[_StatisticsFunction, ...], int],
+         tuple[_StatisticsFunction, ...],
+     ] = _quote_statistics_complete_seal,
++    verifier: FunctionType = _quote_statistics_verifier,
+ ) -> tuple[FunctionType, Callable[[tuple[_StatisticsFunction, ...]], None]]:
+     error, fault_unreadable = (MarketRestError, MarketRestFault.UNREADABLE)
+     raw_any, raw_zip = (any, zip)
+-    verifier = _quote_statistics_function_current
+     verifier_shape: _StatisticsFunction = (
+         verifier,
+         verifier.__code__,
+@@ -2622,6 +2640,8 @@
+     _build_quote_statistics_validate_quote_statistics_24h_read,
+     _complete_quote_statistics_origins,
+     _quote_statistics_complete_seal,
++    _declared_quote_statistics_verifier,
++    _quote_statistics_verifier,
+ )
+ 
+ 
+--- a/tests/unit/marketdata/test_hub_quote_statistics_24h.py
++++ b/tests/unit/marketdata/test_hub_quote_statistics_24h.py
+@@ -381,9 +381,9 @@
+             with pytest.raises(AttributeError):
+                 object.__setattr__(carrier, "__func__", _supplier_code_donor)
+             assert carrier.__self__ is snapshots
+-            registry = _actual_cell(
+-                hub_module._require_quote_statistics_origin, "records"
+-            ).cell_contents
++            require_function = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require_function) is FunctionType
++            registry = _actual_cell(require_function, "records").cell_contents
+             witness = registry[reads.hub]
+             assert all(type(value) is ReferenceType for value in witness)
+             assert witness[-1]() is carrier
+@@ -418,7 +418,8 @@
+     async def scenario() -> None:
+         async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+             reading = reads.statistics[original.intent.instrument_key]
+-            require = hub_module._require_quote_statistics_origin
++            require = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require) is FunctionType
+             guard = _actual_cell(require, "originals").cell_contents
+             assert type(guard) is FunctionType
+             cell = _actual_cell(guard, "raw_any")
+@@ -448,7 +449,8 @@
+         async with _actual_statistics(initial_inputs, monkeypatch) as (original, reads):
+             reading = reads.statistics[original.intent.instrument_key]
+             client = reads.statistics_source._risk_client
+-            require = hub_module._require_quote_statistics_origin
++            require = vars(hub_module)["_require_quote_statistics_origin"]
++            assert type(require) is FunctionType
+             cell = _actual_cell(require, "raw_type")
+             calls = 0
+ 

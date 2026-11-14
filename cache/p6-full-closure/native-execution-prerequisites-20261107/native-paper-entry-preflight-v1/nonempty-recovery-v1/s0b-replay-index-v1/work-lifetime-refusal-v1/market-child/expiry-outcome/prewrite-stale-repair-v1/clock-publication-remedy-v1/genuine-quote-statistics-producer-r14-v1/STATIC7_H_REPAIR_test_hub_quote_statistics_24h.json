@@ -1,0 +1,126 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 41,
+      "row": 40
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport gc\nimport sys\nfrom collections.abc import AsyncIterator, Callable, Iterable, Iterator\nfrom contextlib import asynccontextmanager, contextmanager\nfrom copy import copy\nfrom dataclasses import replace\nfrom datetime import datetime\nfrom types import CellType, CodeType, FunctionType, MethodType\nfrom weakref import ReferenceType, ref\n\nimport pytest\n\nfrom tests.unit.binance_market.rest_support import loopback_market\nfrom tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply\nfrom tests.unit.binance_read.rig import loopback_rig\nfrom tests.unit.marketdata.hubrig import drive, make_hub\nfrom tests.unit.service import test_native_paper_order_records as actor_cases\nfrom tests.unit.service import test_native_paper_read_data as read_cases\nfrom tests.unit.service.test_native_paper_initial_state import (\n    InitialInputs,\n    initial_inputs,\n    physical_census,\n)\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.marketdata import session as hub_module\nfrom trader.marketdata.session import MarketHub\nfrom trader.risk.inputs import RiskCollector\nfrom trader_domain.clock import Clock\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import HubQuoteStatistics24hRead\nfrom trader_domain.market_ports import MarketRestError, MarketRestFault\nfrom trader_domain.venues import VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 42
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 60,
+      "row": 479
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert record is not None\n            assert record.is_trading\n",
+          "end_location": {
+            "column": 1,
+            "row": 480
+          },
+          "location": {
+            "column": 1,
+            "row": 479
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 479
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 479,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "RUF023",
+    "end_location": {
+      "column": 85,
+      "row": 550
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "(\"_function\", \"_original\", \"callback_calls\", \"getter_calls\", \"mode\")",
+          "end_location": {
+            "column": 85,
+            "row": 550
+          },
+          "location": {
+            "column": 17,
+            "row": 550
+          }
+        }
+      ],
+      "message": "Apply a natural sort to `_HubClockData.__slots__`"
+    },
+    "location": {
+      "column": 17,
+      "row": 550
+    },
+    "message": "`_HubClockData.__slots__` is not sorted",
+    "name": "unsorted-dunder-slots",
+    "noqa_row": 550,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-slots"
+  },
+  {
+    "cell": null,
+    "code": "SIM117",
+    "end_location": {
+      "column": 79,
+      "row": 733
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 732
+    },
+    "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+    "name": "multiple-with-statements",
+    "noqa_row": 732,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+  }
+]

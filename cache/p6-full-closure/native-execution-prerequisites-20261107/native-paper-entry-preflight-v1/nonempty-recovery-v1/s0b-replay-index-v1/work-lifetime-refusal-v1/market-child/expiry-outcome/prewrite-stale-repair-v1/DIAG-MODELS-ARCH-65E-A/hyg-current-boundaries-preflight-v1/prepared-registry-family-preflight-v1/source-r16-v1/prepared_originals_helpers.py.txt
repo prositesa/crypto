@@ -1,0 +1,62 @@
+def _prepared_original_task() -> asyncio.Task[Any]:
+    task = asyncio.current_task()
+    if task is None:
+        raise InvalidCommit("PAPER_PREPARATION_ACTUAL_TASK_REQUIRED")
+    return task
+
+
+def _make_prepared_registry_current(
+    origin: tuple[Any, ...],
+) -> tuple[FunctionType, tuple[Any, ...]]:
+    namespace, token, roles = origin[1], origin[2], origin[3]
+    original_current = roles[1][0](token, "_operating_preparation_current")
+    names = ("_system_execution_originals", "_require_native_paper_system_execution")
+    kind_of, function_kind, any_of, pairs = type, FunctionType, any, zip
+    error = InvalidCommit
+
+    def current() -> None:
+        # The actual parent-issued Native origin was authenticated before capture.
+        # Authenticate BOTH retained original callbacks before invoking either.
+        if namespace.get("_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION") is not token:
+            raise error("PAPER_SYSTEM_UNISSUED_EXECUTION_COMPLETION")
+        for name, role in pairs(names, roles, strict=True):
+            function = role[0]
+            if (
+                kind_of(function) is not function_kind
+                or namespace.get(name) is not function
+                or function.__code__ is not role[1]
+                or function.__globals__ is not role[2]
+                or function.__closure__ is not role[3]
+                or any_of(
+                    cell.cell_contents is not value
+                    for cell, value in pairs(role[3] or (), role[4], strict=True)
+                )
+                or function.__defaults__ is not role[5]
+                or function.__kwdefaults__ is not role[6]
+                or len(function.__kwdefaults__ or {}) != len(role[7])
+                or any_of(
+                    (function.__kwdefaults__ or {}).get(key) is not value
+                    for key, value in role[7]
+                )
+            ):
+                raise error("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
+        roles[0][0]()
+        actual_current = roles[1][0](token, "_operating_preparation_current")
+        if actual_current is not original_current:
+            raise error("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        actual_current()
+
+    actual: object = current
+    if type(actual) is not FunctionType:
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    return actual, (
+        actual,
+        actual.__code__,
+        actual.__globals__,
+        actual.__closure__,
+        tuple(cell.cell_contents for cell in actual.__closure__ or ()),
+        actual.__defaults__,
+        actual.__kwdefaults__,
+    )
+
+

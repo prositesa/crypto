@@ -1,1 +1,24 @@
 CURRENT_FULL_AFFECTED_RUNNING PRE-P6-PORTAL-HTTP66-A 47520
+CURRENT_FULL_AFFECTED_TERMINAL {"head": "eac16910fcc11937737b91b04b05c3be77bc7161", "label": "PRE-P6-PORTAL-HTTP66-A", "exit": 1, "included_RAW_and_all_metadata_before_after_exact": true, "scope": "FULL_CURRENT_IMPORT_GRAPH_AFFECTED", "stdout_sha256": "12613cfe88e9ab4d9ed0d507e7662175a6f52995de137f7a192bc9f506a9f504", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "status": "TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY"}
+t import'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_dash/app.py:422 [HYG-1] statement runs at import',
+E         + ]
+
+tests/architecture/test_tripwires.py:1300: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+2 failed, 12608 passed in 2866.18s (0:47:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T02:04:57.356809+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 682148, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2543, \"directories\": 204, \"skipped\": 0}", "files": 2543, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2870.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 12608}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans", "kind": "failed", "fingerprint": "8fbf02a25b5529782f120b0a4e973a5cb2fbc160e6dddb67d8f1a4aae3dc9cd9", "lines": ["E       assert False", "E        +  where False = all(<generator object test_the_early_portal_opens_only_its_own_package_and_names_both_plans.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "01cbd584e992ec073c94bad97b637581f87cf875630b384ba1b16b80987411e8", "lines": ["E       AssertionError: assert ['src/trader_dash/app.py:N [HYG-1] statement runs at import'] == []", "E", "E         Left contains one more item: 'src/trader_dash/app.py:N [HYG-1] statement runs at import'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_dash/app.py:N [HYG-1] statement runs at import',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_the_early_portal_opens_only_its_own_package_and_names_both_plans
+  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+RED PRE-P6-PORTAL-HTTP66-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED eac16910f PRE-P6-PORTAL-HTTP66-A 
+
+

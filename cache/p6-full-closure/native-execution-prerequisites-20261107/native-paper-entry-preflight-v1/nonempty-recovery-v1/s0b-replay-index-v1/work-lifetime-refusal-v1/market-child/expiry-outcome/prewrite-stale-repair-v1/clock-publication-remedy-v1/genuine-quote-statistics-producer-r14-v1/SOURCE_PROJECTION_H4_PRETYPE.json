@@ -1,0 +1,96 @@
+{
+  "status": "WHOLE_SOURCE_PROJECTION_ONLY",
+  "files": [
+    {
+      "file": "src/trader_domain/market_models.py",
+      "sha256": "3f11cfe22344bc3cacb053b4f2d8e4981263f913ba4bc26f74e450152bb5960a",
+      "original_sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "src/trader_domain/market_ports.py",
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+      "original_sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "d4de27b8d593e71a76f1a8c5a0f80cb95f34fd391ebb05c29e0bf68bb76affa0",
+      "child_exact": true,
+      "projection": "reused child5d7979de+R3typedonly5cce890f wholeRAW/AST inverse"
+    },
+    {
+      "file": "src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "84b3daea03f0e95a6f55b936b153213550d971d63907e7c7239a9579b462cfde",
+      "child_exact": true,
+      "projection": "reused child5d7979de+R3typedonly5cce890f wholeRAW/AST inverse"
+    },
+    {
+      "file": "src/trader/adapters/binance/market_client.py",
+      "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+      "child_exact": true,
+      "projection": "reused child5d7979de+R3typedonly5cce890f wholeRAW/AST inverse"
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "sha256": "0fac9c02af71480ac5898055a9a55ff1d0d8bd6b30659e8b211b1933b3f6761c",
+      "original_sha256": "3be5930e475f67b1ce85393365cb98ee04ce7083a868c02e5785d6675de9efa3",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "src/trader/admin/ctl/market_real_wiring.py",
+      "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "original_sha256": "38596f340b5c77d76efa32e13494c0dd203c367455882af128654c078ba47f76",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "original_sha256": "58db097fac2271a4ede62c99efae12033698cadad22d4eb8f0e2455be8dd2f30",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "73dff9faa282d018fdf5c7672ac0400ba687ee6b78a6fd2aef4ca9397c5d0925",
+      "original_sha256": "c3b6b27250ceaac595ee20650c0871a48b337366f352990cbd5f928892b1f314",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "d5ffda2551920b68f015e24228635c1453f22a0160c392caab3f2f9f6ddfc0c1",
+      "original_sha256": "44e3f756e01572c7ee4d973cfb993feba8b65f1677fe190c5a1668964b00ef3f",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    },
+    {
+      "file": "tests/unit/binance_market/test_quote_statistics_24h_observation.py",
+      "new_file": true,
+      "sha256": "aeb9944822d5088c2612f220b615359ce7e8af08998e7883a33c20c541c68e9d"
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "new_file": true,
+      "sha256": "059425cbe2da008357bfd0fe4e9489f638cce1fb5207994d52914279b040cbce"
+    },
+    {
+      "file": "tests/unit/marketdata/hubrig.py",
+      "sha256": "8ec91d3502f723c5e1c930f7d7bbf2fe7a76cb7f43ae60e5830c5df60e4ec984",
+      "original_sha256": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "whole_ast_projected_exact": true,
+      "whole_raw_inverse_exact": true
+    }
+  ],
+  "runtime": "UNRUN",
+  "notes": [
+    "original MarketRest seven members unchanged",
+    "native Hub defining completion runs after new method installation; original guard bodies exact",
+    "original fixture intent only selected before preparation; original validated parse called once at new issuance after real inputs",
+    "all original2fixture test/driver/helper/oracles restored by exact authorized insertions projection"
+  ]
+}

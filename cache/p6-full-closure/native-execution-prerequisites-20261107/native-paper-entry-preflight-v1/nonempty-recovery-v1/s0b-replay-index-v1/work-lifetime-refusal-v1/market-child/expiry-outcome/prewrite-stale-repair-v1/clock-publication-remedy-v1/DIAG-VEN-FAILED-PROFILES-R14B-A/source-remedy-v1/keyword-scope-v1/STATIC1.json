@@ -1,0 +1,47 @@
+[
+  {
+    "logical": "tests/unit/recon/test_account_reader.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/recon/test_account_reader.py",
+      "-"
+    ],
+    "exit": 1,
+    "input_sha256": "e49c3d172f6bd17da9fc230c7e88d73cf57e1fe61944ca7ae17c1a41cd5e17bc",
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 106,\n      \"row\": 335\n    },\n    \"filename\": \"\\\\\\\\?\\\\C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\recon\\\\test_account_reader.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 335\n    },\n    \"message\": \"Line too long (105 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 335,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/recon/test_account_reader.py",
+    "action": "format_check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/recon/test_account_reader.py",
+      "-"
+    ],
+    "exit": 1,
+    "input_sha256": "e49c3d172f6bd17da9fc230c7e88d73cf57e1fe61944ca7ae17c1a41cd5e17bc",
+    "stdout": "",
+    "stderr": ""
+  }
+]

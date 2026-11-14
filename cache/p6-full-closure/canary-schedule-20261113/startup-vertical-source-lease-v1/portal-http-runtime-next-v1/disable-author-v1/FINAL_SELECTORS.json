@@ -1,0 +1,624 @@
+{
+  "status": "AST_ONLY_ALL_NEW54_RUNTIME_UNRUN",
+  "old52": [
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 298
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "attack"
+          ],
+          "rows": 5,
+          "literal_values_AST": [
+            "Constant(value='missing')",
+            "Constant(value='malformed')",
+            "Constant(value='duplicate')",
+            "Constant(value='revoked')",
+            "Constant(value='idle')"
+          ]
+        }
+      ],
+      "line": 325
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "headers",
+            "method",
+            "expected"
+          ],
+          "rows": 4,
+          "literal_values_AST": [
+            "Tuple(elts=[Tuple(elts=[Tuple(elts=[Constant(value=b'host'), Constant(value=b'foreign-DATA')], ctx=Load())], ctx=Load()), Constant(value='GET'), Constant(value=400)], ctx=Load())",
+            "Tuple(elts=[Tuple(elts=[Tuple(elts=[Constant(value=b'sec-fetch-site'), Constant(value=b'cross-site')], ctx=Load())], ctx=Load()), Constant(value='GET'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Tuple(ctx=Load()), Constant(value='HEAD'), Constant(value=405)], ctx=Load())",
+            "Tuple(elts=[Tuple(ctx=Load()), Constant(value='POST'), Constant(value=405)], ctx=Load())"
+          ]
+        }
+      ],
+      "line": 365
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "query"
+          ],
+          "rows": 5,
+          "literal_values_AST": [
+            "Constant(value=b'unknown=x')",
+            "Constant(value=b'page_size=1&page_size=2')",
+            "Constant(value=b'page_size=true')",
+            "Constant(value=b'provider_id=CODEX_CLI')",
+            "Constant(value=b'page_size=9999999')"
+          ]
+        }
+      ],
+      "line": 395
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='security')",
+            "Constant(value='client')"
+          ]
+        }
+      ],
+      "line": 415
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 444
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 474
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "attack"
+          ],
+          "rows": 4,
+          "literal_values_AST": [
+            "Constant(value='origin')",
+            "Constant(value='media')",
+            "Constant(value='oversize')",
+            "Constant(value='replay')"
+          ]
+        }
+      ],
+      "line": 500
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 548
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 587
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='_metadata')",
+            "Constant(value='_read_body')"
+          ]
+        }
+      ],
+      "line": 651
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 682
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 713
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 751
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 52
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 87
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 112
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 154
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 187
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 253
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "boundary"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='body')",
+            "Constant(value='send')"
+          ]
+        }
+      ],
+      "line": 330
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 396
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "field_name"
+          ],
+          "rows": 4,
+          "literal_values_AST": [
+            "Constant(value='_http')",
+            "Constant(value='_client')",
+            "Constant(value='_pair')",
+            "Constant(value='_custody')"
+          ]
+        }
+      ],
+      "line": 422
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "field_name"
+          ],
+          "rows": 4,
+          "literal_values_AST": [
+            "Constant(value='_http')",
+            "Constant(value='_client')",
+            "Constant(value='_pair')",
+            "Constant(value='_custody')"
+          ]
+        }
+      ],
+      "line": 458
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "rows": 3,
+          "literal_values_AST": [
+            "Constant(value='client')",
+            "Constant(value='error')",
+            "Constant(value='headers')"
+          ]
+        }
+      ],
+      "line": 502
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "operand"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='headers')",
+            "Constant(value='body')"
+          ]
+        }
+      ],
+      "line": 556
+    }
+  ],
+  "new": [
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 95
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_stale_precondition_is_original_refusal409_without_retry_or_effect",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 145
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata",
+      "literal_cases": 11,
+      "parameters": [
+        {
+          "names": [
+            "fault",
+            "status"
+          ],
+          "rows": 11,
+          "literal_values_AST": [
+            "Tuple(elts=[Constant(value='missing_cookie'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='missing_csrf'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='wrong_csrf'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='revoked'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='rotated'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='idle'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='host'), Constant(value=400)], ctx=Load())",
+            "Tuple(elts=[Constant(value='origin'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='fetch'), Constant(value=403)], ctx=Load())",
+            "Tuple(elts=[Constant(value='media'), Constant(value=415)], ctx=Load())",
+            "Tuple(elts=[Constant(value='method'), Constant(value=405)], ctx=Load())"
+          ]
+        }
+      ],
+      "line": 187
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_body_is_one_strict_precondition_without_caller_authority",
+      "literal_cases": 8,
+      "parameters": [
+        {
+          "names": [
+            "body"
+          ],
+          "rows": 8,
+          "literal_values_AST": [
+            "Constant(value=b'')",
+            "Constant(value=b'{}')",
+            "Constant(value=b'{\"if_settings_sha256\":null}')",
+            "Constant(value=b'{\"if_settings_sha256\":123}')",
+            "Constant(value=b'{\"if_settings_sha256\":\"UPPERCASE\"}')",
+            "Constant(value=b'{\"if_settings_sha256\":\"bad\",\"if_settings_sha256\":\"bad\"}')",
+            "Constant(value=b'{\"if_settings_sha256\":\"bad\",\"device_id\":\"caller\"}')",
+            "Constant(value=b'{\"if_settings_sha256\":\"bad\",\"changes\":[]}')"
+          ]
+        }
+      ],
+      "line": 243
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_actual_connection_return_rechecks_device_before_first_native_write",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "change"
+          ],
+          "rows": 3,
+          "literal_values_AST": [
+            "Constant(value='revoke')",
+            "Constant(value='rotate')",
+            "Constant(value='expire')"
+          ]
+        }
+      ],
+      "line": 261
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_lost_reply_after_actual_human_effect_never_retries_or_refunds",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='disconnect')",
+            "Constant(value='cancel')"
+          ]
+        }
+      ],
+      "line": 313
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_send_primary_survives_current_write_refusal_after_real_effect",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 376
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_changed_write_source_has_zero_foreign_calls_and_no_native_effect",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "target"
+          ],
+          "rows": 5,
+          "literal_values_AST": [
+            "Constant(value='_ordinary')",
+            "Constant(value='_cookie')",
+            "Constant(value='_call')",
+            "Constant(value='paired_write')",
+            "Constant(value='wire')"
+          ]
+        }
+      ],
+      "line": 409
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 436
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='empty')",
+            "Constant(value='replaced')"
+          ]
+        }
+      ],
+      "line": 464
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_reply_origin_changed_during_real_cleanup_never_serializes_success",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "outcome"
+          ],
+          "rows": 2,
+          "literal_values_AST": [
+            "Constant(value='applied')",
+            "Constant(value='refused')"
+          ]
+        }
+      ],
+      "line": 499
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_native_reply_family_correlation_and_eof_are_required_before_http_success",
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 5,
+          "literal_values_AST": [
+            "Constant(value='correlation')",
+            "Constant(value='version')",
+            "Constant(value='family')",
+            "Constant(value='extra')",
+            "Constant(value='truncated')"
+          ]
+        }
+      ],
+      "line": 562
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 5212
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_grants_require_owned_identity",
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 3,
+          "literal_values_AST": [
+            "Constant(value='foreign')",
+            "Constant(value='missing')",
+            "Constant(value='duplicate')"
+          ]
+        }
+      ],
+      "line": 5244
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+      "literal_cases": 8,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 8,
+          "literal_values_AST": [
+            "Constant(value='device')",
+            "Constant(value='verb')",
+            "Constant(value='changes')",
+            "Constant(value='lookup')",
+            "Constant(value='scope')",
+            "Constant(value='await')",
+            "Constant(value='frame')",
+            "Constant(value='correlation')"
+          ]
+        }
+      ],
+      "line": 5265
+    }
+  ],
+  "new_functions": 15,
+  "new_cases": 54,
+  "affected_original_architecture": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 4462
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context",
+      "literal_cases": 19,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 19,
+          "literal_values_AST": [
+            "Constant(value='inet')",
+            "Constant(value='extra_socket')",
+            "Constant(value='other_path')",
+            "Constant(value='portal_role')",
+            "Constant(value='core_role')",
+            "Constant(value='peer_option')",
+            "Constant(value='peer_uid')",
+            "Constant(value='no_first_peer')",
+            "Constant(value='write_verb')",
+            "Constant(value='mixed_tag')",
+            "Constant(value='skip_eof')",
+            "Constant(value='correlation')",
+            "Constant(value='unsafe_parent_flags')",
+            "Constant(value='unsafe_parent_mode')",
+            "Constant(value='follow_socket')",
+            "Constant(value='unowned_cleanup')",
+            "Constant(value='condition_neutralized')",
+            "Constant(value='frame_replaced')",
+            "Constant(value='cleanup_unawaited')"
+          ]
+        }
+      ],
+      "line": 4517
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_framework_grants_are_exact_live_and_context_bounded",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 4737
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_app_framework_imports_cannot_admit_a_changed_context",
+      "literal_cases": 13,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "rows": 13,
+          "literal_values_AST": [
+            "Constant(value='framework_target')",
+            "Constant(value='runtime_types')",
+            "Constant(value='debug')",
+            "Constant(value='docs')",
+            "Constant(value='lifespan')",
+            "Constant(value='root_mount')",
+            "Constant(value='foreign_mount_owner')",
+            "Constant(value='extra_constructor')",
+            "Constant(value='rebind_application')",
+            "Constant(value='default_path')",
+            "Constant(value='caller_auth_flag')",
+            "Constant(value='caller_callback')",
+            "Constant(value='framework_rebind')"
+          ]
+        }
+      ],
+      "line": 4803
+    }
+  ],
+  "reserved_request_absent": true,
+  "mutants": {
+    "test_portal_core_import_grant_cannot_admit_a_changed_native_context": {
+      "literal_cases": 19,
+      "parameter_payload_AST_exact": true,
+      "replacement_dictionary_AST_exact": true,
+      "expected_assertion_refusal_AST_exact": true
+    },
+    "test_portal_app_framework_imports_cannot_admit_a_changed_context": {
+      "literal_cases": 13,
+      "parameter_payload_AST_exact": true,
+      "replacement_dictionary_AST_exact": true,
+      "expected_assertion_refusal_AST_exact": true
+    }
+  }
+}

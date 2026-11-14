@@ -1,0 +1,282 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 41,
+      "row": 38
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import asyncio\nimport gc\nimport sys\nfrom collections.abc import AsyncIterator, Callable, Iterable, Iterator\nfrom contextlib import asynccontextmanager, contextmanager\nfrom copy import copy\nfrom dataclasses import replace\nfrom datetime import datetime\nfrom types import CellType, CodeType, FunctionType, MethodType\nfrom weakref import ReferenceType, ref\n\nimport pytest\n\nfrom tests.unit.binance_market.rest_support import loopback_market\nfrom tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply\nfrom tests.unit.binance_read.rig import loopback_rig\nfrom tests.unit.marketdata.hubrig import drive, make_hub\nfrom tests.unit.service import test_native_paper_order_records as actor_cases\nfrom tests.unit.service import test_native_paper_read_data as read_cases\nfrom tests.unit.service.test_native_paper_initial_state import (\n    InitialInputs,\n    initial_inputs,\n    physical_census,\n)\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.marketdata import session as hub_module\nfrom trader.marketdata.session import MarketHub\nfrom trader.risk.inputs import RiskCollector\nfrom trader_domain.clock import Clock\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import HubQuoteStatistics24hRead\nfrom trader_domain.market_ports import MarketRestError, MarketRestFault\nfrom trader_domain.venues import VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 40
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 66,
+      "row": 205
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 66,
+            "row": 205
+          },
+          "location": {
+            "column": 19,
+            "row": 205
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 19,
+      "row": 205
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 205,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 69,
+      "row": 225
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 69,
+            "row": 225
+          },
+          "location": {
+            "column": 22,
+            "row": 225
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 22,
+      "row": 225
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 225,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 66,
+      "row": 336
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 66,
+            "row": 336
+          },
+          "location": {
+            "column": 19,
+            "row": 336
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 19,
+      "row": 336
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 336,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 69,
+      "row": 354
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 69,
+            "row": 354
+          },
+          "location": {
+            "column": 22,
+            "row": 354
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 22,
+      "row": 354
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 354,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 75,
+      "row": 386
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "type(value) is ReferenceType for value in witness",
+          "end_location": {
+            "column": 75,
+            "row": 386
+          },
+          "location": {
+            "column": 24,
+            "row": 386
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 24,
+      "row": 386
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 386,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 66,
+      "row": 603
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 66,
+            "row": 603
+          },
+          "location": {
+            "column": 19,
+            "row": 603
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 19,
+      "row": 603
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 603,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  },
+  {
+    "cell": null,
+    "code": "UP034",
+    "end_location": {
+      "column": 69,
+      "row": 629
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "monitor.get_tool(index) for index in range(6)",
+          "end_location": {
+            "column": 69,
+            "row": 629
+          },
+          "location": {
+            "column": 22,
+            "row": 629
+          }
+        }
+      ],
+      "message": "Remove extraneous parentheses"
+    },
+    "location": {
+      "column": 22,
+      "row": 629
+    },
+    "message": "Avoid extraneous parentheses",
+    "name": "extraneous-parentheses",
+    "noqa_row": 629,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+  }
+]

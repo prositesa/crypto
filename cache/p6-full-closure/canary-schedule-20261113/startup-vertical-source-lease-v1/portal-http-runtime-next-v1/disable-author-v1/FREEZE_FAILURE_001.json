@@ -1,0 +1,9 @@
+{
+  "status": "ACTUAL_PROOF_HELPER_ASSERTION_FAILURE_EXIT1",
+  "raw_tool_chunk": "d39ab2",
+  "site": "freeze_portal_disable_source7_20261114.py:121",
+  "assertion": "src/trader_dash/core.py module AST inverse",
+  "cause": "New import-only TYPE_CHECKING block was not excluded by proof normalization; no source defect inferred.",
+  "repair": "Whitelist only the claimed import-only TYPE_CHECKING block, enforce exact new-definition allowlists; byte inversion uses line spans instead of expensive character matcher.",
+  "dependent_effects": "No final checkpoint/proof/selector artifacts, commit or push occurred from failing helper."
+}

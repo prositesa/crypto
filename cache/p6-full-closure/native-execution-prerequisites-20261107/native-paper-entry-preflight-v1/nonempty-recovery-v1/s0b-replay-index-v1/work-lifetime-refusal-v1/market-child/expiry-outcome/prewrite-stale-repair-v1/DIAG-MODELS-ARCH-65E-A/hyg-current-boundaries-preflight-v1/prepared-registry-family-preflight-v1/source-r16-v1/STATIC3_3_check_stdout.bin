@@ -1,0 +1,70 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\risk\test_native_paper_entry_kernel.py:3:1
+   |
+ 1 |   """Pure retained ENTRY DATA/kernel controls; no owner, FULL or approval issuance."""
+ 2 |
+ 3 | / from dataclasses import replace
+ 4 | | from types import FunctionType
+ 5 | | from hashlib import sha256
+ 6 | |
+ 7 | | import pytest
+ 8 | | from pydantic import TypeAdapter
+ 9 | |
+10 | | from tests.unit.execution.test_journal_model import make_record
+11 | | from tests.unit.risk.support import TRADE_ID
+12 | | from tests.unit.risk.test_paper_native_issuer import (
+13 | |     _native_decision_calculation_data,
+14 | |     _paper_dispatch_record,
+15 | | )
+16 | | from tests.unit.risk.test_reservations import _reserved, _spec
+17 | | from trader.risk.memory_store import (
+18 | |     Committed,
+19 | |     DecisionReceipt,
+20 | |     InvalidCommit,
+21 | |     MemoryRiskRepository,
+22 | |     _lifecycle,
+23 | |     _lifecycle_unit,
+24 | |     _Root,
+25 | |     _transition,
+26 | | )
+27 | | from trader.risk import paper_prepared as prepared_module
+28 | | from trader.risk.native_paper import (
+29 | |     encode_paper_root,
+30 | |     prepare_native_paper_decision,
+31 | |     prepare_native_paper_entry,
+32 | |     replay_paper_step,
+33 | | )
+34 | | from trader.risk.reservations import Dispatch
+35 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+36 | | from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+37 | | from trader_domain.exec_journal import DispatchRecord
+38 | | from trader_domain.risk_inputs import NativePaperSourceV2
+39 | | from trader_domain.risk_intent import RiskBook
+40 | | from trader_domain.risk_records import content_hash
+41 | | from trader_domain.risk_reservations import (
+42 | |     OrderBinding,
+43 | |     ReservationEvent,
+44 | |     ReservationEventKind,
+45 | |     ReservationLedger,
+46 | | )
+47 | | from trader_domain.venue_models import VenueScope
+   | |_________________________________________________^
+help: Organize imports
+   |
+3  | from dataclasses import replace
+4  + from hashlib import sha256
+5  | from types import FunctionType
+   - from hashlib import sha256
+6  |
+--------------------------------------------------------------------------------
+16 | from tests.unit.risk.test_reservations import _reserved, _spec
+17 + from trader.risk import paper_prepared as prepared_module
+18 | from trader.risk.memory_store import (
+--------------------------------------------------------------------------------
+27 | )
+   - from trader.risk import paper_prepared as prepared_module
+28 | from trader.risk.native_paper import (
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

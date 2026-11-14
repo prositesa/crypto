@@ -1,0 +1,135 @@
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -1914,10 +1914,27 @@
+         raise MarketRestError(
+             MarketRestFault.UNREADABLE, "24h statistics Clock callback unavailable"
+         )
+-    callback_kind, callback_mro = type(callback), type(callback).__mro__
+-    callback_layouts = tuple((base, tuple(vars(base).items())) for base in callback_mro)
+-    callback_own = _quote_statistics_storage(callback)
+-    callback_functions = _quote_statistics_functions(callback, callback_layouts, callback_own)
++    # Native method objects may bind an arbitrary callable, not only a Python function.
++    # Follow only their readonly __func__ chain and use the same finite supplier snapshot.
++    subjects: list[object] = [callback]
++    subject: object = callback
++    while type(subject) is MethodType:
++        subject = subject.__func__
++        subjects.append(subject)
++    callback_layouts = []
++    callback_functions = []
++    companions: list[_StatisticsCompanion] = []
++    for subject in subjects:
++        subject_kind, subject_mro = type(subject), type(subject).__mro__
++        subject_layouts = tuple((base, tuple(vars(base).items())) for base in subject_mro)
++        subject_own = _quote_statistics_storage(subject)
++        callback_layouts.extend(subject_layouts)
++        callback_functions.extend(
++            _quote_statistics_functions(subject, subject_layouts, subject_own)
++        )
++        companions.append(
++            (subject, subject_kind, subject_mro, _quote_statistics_links(subject_own))
++        )
+     all_functions = (*functions, *callback_functions)
+     snapshot = (
+         value,
+@@ -1927,7 +1944,7 @@
+         _quote_statistics_function_images(all_functions),
+         _quote_statistics_links(own),
+         _quote_statistics_operands(all_functions),
+-        ((callback, callback_kind, callback_mro, _quote_statistics_links(callback_own)),),
++        tuple(companions),
+     )
+     _quote_statistics_object_current(snapshot)
+     return snapshot, callback
+--- a/tests/unit/marketdata/test_hub_quote_statistics_24h.py
++++ b/tests/unit/marketdata/test_hub_quote_statistics_24h.py
+@@ -559,7 +559,14 @@
+ 
+ 
+ class _HubClockData:
+-    __slots__ = ("_function", "_original", "callback_calls", "getter_calls", "mode")
++    __slots__ = (
++        "_function",
++        "_method_function",
++        "_original",
++        "callback_calls",
++        "getter_calls",
++        "mode",
++    )
+ 
+     def __init__(self, original: Clock, mode: str) -> None:
+         self._original = original
+@@ -571,6 +578,7 @@
+             return self._original.monotonic_ns()
+ 
+         self._function = read
++        self._method_function = _MethodHubClockFunctor()
+ 
+     def _read(self) -> int:
+         self.callback_calls += 1
+@@ -583,6 +591,13 @@
+         return self._original.now_utc()
+ 
+ 
++class _MethodHubClockFunctor:
++    __slots__ = ()
++
++    def __call__(self, clock: _HubClockData) -> int:
++        return clock._read()
++
++
+ class _SlotHubClock(_HubClockData):
+     __slots__ = ()
+ 
+@@ -596,6 +611,8 @@
+     @property
+     def monotonic_ns(self) -> Callable[[], int]:
+         self.getter_calls += 1
++        if self.mode == "property_functor_method":
++            return MethodType(self._method_function, self)
+         return self._function if self.mode == "property_function" else self._read
+ 
+ 
+@@ -680,7 +697,9 @@
+             gc.collect()
+ 
+ 
+-@pytest.mark.parametrize("mode", ["slots", "property_method", "property_function"])
++@pytest.mark.parametrize(
++    "mode", ["slots", "property_method", "property_function", "property_functor_method"]
++)
+ def test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http(
+     mode: str,
+ ) -> None:
+@@ -718,7 +737,9 @@
+     return donor.__code__
+ 
+ 
+-@pytest.mark.parametrize("mode", ["slots", "property_method", "property_function"])
++@pytest.mark.parametrize(
++    "mode", ["slots", "property_method", "property_function", "property_functor_method"]
++)
+ def test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use(
+     monkeypatch: pytest.MonkeyPatch, mode: str
+ ) -> None:
+@@ -729,6 +750,9 @@
+             origin = object.__getattribute__(hub, "__dict__")["_statistics_origin"]
+             selected = origin.monotonic
+             callback = selected.__func__ if type(selected) is MethodType else selected
++            if mode == "property_functor_method":
++                assert type(callback) is _MethodHubClockFunctor
++                callback = vars(_MethodHubClockFunctor)["__call__"]
+             assert type(callback) is FunctionType
+             donor = (
+                 _one_cell_clock_donor() if callback.__closure__ else _supplier_code_donor.__code__
+@@ -753,7 +777,9 @@
+     asyncio.run(scenario())
+ 
+ 
+-@pytest.mark.parametrize("mode", ["property_method", "property_function"])
++@pytest.mark.parametrize(
++    "mode", ["property_method", "property_function", "property_functor_method"]
++)
+ def test_clock_property_definition_change_is_refused_without_getter_redispatch(
+     monkeypatch: pytest.MonkeyPatch, mode: str
+ ) -> None:

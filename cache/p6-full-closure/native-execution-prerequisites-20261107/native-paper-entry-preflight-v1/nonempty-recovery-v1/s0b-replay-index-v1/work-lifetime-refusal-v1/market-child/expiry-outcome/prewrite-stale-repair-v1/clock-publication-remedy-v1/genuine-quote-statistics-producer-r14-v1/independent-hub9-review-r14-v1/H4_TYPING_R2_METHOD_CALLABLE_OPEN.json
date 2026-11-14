@@ -1,0 +1,52 @@
+{
+  "status": "NARROW_NEW_TYPING_DELTA_OPEN1_SOURCE_ONLY_RUNTIME_UNRUN",
+  "reviewer": "/root/postcommit_controls",
+  "freeze_sha256": "7d168c660e4a513d9033cf0968147f44559b910cc9838ab8763582c682df2bdc",
+  "reviewed_delta_sha256": "c64c49114d001412d17ae94b56e8db520788abdb1ff6944193644ac937d2b889",
+  "files": [
+    {
+      "path": "src/trader/marketdata/session.py",
+      "sha256": "0d3466248459c4185deb269bd81136934c2107ad668aec5c7bc4740ea9fa1338"
+    },
+    {
+      "path": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "sha256": "805741a7aa8f4da339edf6956ca35c65695c06fdc34173ba21cd8409bc9d41e5"
+    }
+  ],
+  "reused_source_review": {
+    "sha256": "354ed92dbe8f8ba0b0a784625bf123e3c33dc3a65c008561bcd8e1416c5db19e",
+    "status": "Original1f882 four accepted repairs remain historical bounded source review; do not upgrade newR2 edge to CLOSED."
+  },
+  "finding": {
+    "id": "H-R14-02B",
+    "status": "OPEN",
+    "file": "src/trader/marketdata/session.py",
+    "function": "_quote_statistics_functions, MethodType branch; _quote_statistics_capture callback companion",
+    "actual_new_delta": "R2 adds `if type(underlying) is FunctionType: found.append(underlying)` and silently skips a callable non-FunctionType __func__.",
+    "accepted_DI_shape": "A configured Clock property can return MethodType(actual_callable_object, actual_clock). This is callable as the zero-argument monotonic_ns protocol; the callable object implements __call__(self, clock)->int and may return genuine clock DATA.",
+    "causal_chain": [
+      "CPython MethodType constructor checks callable, not exact FunctionType, and the native method __func__ slot explicitly holds a function or other callable. Native method call dispatches that object with the bound self prepended.",
+      "Capture snapshots the returned callback class MethodType/MRO and native own __func__ identity. Callback function collector sees the callable object in MethodType own storage but neither captures that object's class/layout nor __call__ Fn7; the new branch now skips it.",
+      "_quote_statistics_links pins original callable object identity only; the actual mutable Functor.__call__ defining function Code is absent from all supplier functions/layouts.",
+      "After actual original port returns, same-object Code donation on that actual __call__ can pass current supplier checks and execute at origin.monotonic(). This is a source-trace inference, not an executed probe."
+    ],
+    "minimum_correction": "In the existing returned-callback collector/capture only, include the actual native MethodType.__func__ callable object companion class/MRO/layout/own storage and consumed __call__ function7 before delegation; retain existing readonly method identity. Reuse existing finite snapshot routines; no generic DI graph framework, new authority, getter redispatch or concrete type allowlist. Do not silently drop this callable branch.",
+    "meaningful_control": "Extend the existing real-loopback property Clock fixture with a method whose __func__ is a callable object; healthy original read, then donate the actual callable-object __call__.__code__ at original port PY_RETURN, assert donor0/refusal, restore and validate authentic original read. No runtime is requested from reviewer."
+  },
+  "primary_semantic_source": {
+    "url": "https://raw.githubusercontent.com/python/cpython/3.14/Objects/classobject.c",
+    "functions": [
+      "method_new_impl checks PyCallable_Check",
+      "method_vectorcall delegates to PyMethod_GET_FUNCTION with bound self",
+      "method_memberlist __func__ readonly slot holds function or other callable"
+    ],
+    "use": "Read-only official primary source; no Python MethodType constructor/probe or product/test import was executed."
+  },
+  "other_R2_deltas": "Real FunctionType guards and retained defining verifier binding/deletion, same-object current_check alias, actual registered carrier weakidentity before native payload exacttuple/arity, and concrete test FunctionType narrowing introduce no other finding in this bounded delta.",
+  "closed": 0,
+  "open": 1,
+  "runtime": "UNRUN",
+  "mypy": "No reviewer job; author failed2 qualification remains separate.",
+  "source_edits": 0,
+  "next": "Root/author decide exact same-boundary correction; resume R16 source now, no further Hub audit."
+}

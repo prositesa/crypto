@@ -1,0 +1,316 @@
+{
+  "format": "p6.portal.early-health.next-preflight.v1",
+  "utc": "2026-11-14T02:55:59.108613+00:00",
+  "status": "READONLY_SOURCE_QUALIFIED_NARROW_PUBLIC_HEALTHZ_CANDIDATE_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "baseline": {
+    "source_checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-author-v1\\checkpoint-003-final-source7\\CHECKPOINT.json",
+    "sha256": "024f5344e53fce142e7e060ec13bbc70e3077facb7ed0ed886499d199981bceb",
+    "source_PR": "https://github.com/prositesa/crypto/pull/197",
+    "parent_control": "Source7/HANDOFF/Git/index transferred to Root. No current runtime/gate result is inferred from this read-only task; originalPG/healthy dispatch belongs Root.",
+    "prior_owner_mapping": "956b502b/e9b04/1a1fed effective-owner qualification reused with the same six plan/amendment hashes."
+  },
+  "recommended_one_goal": {
+    "scope": "Public GET/HEAD /healthz only: one fresh original HealthRequest v1 over the same protected selected native core.sock, no cookie/CSRF/pair possession/client allow-list requirement, original Host/malformed/method policy retained. Return no-detail liveness status with existing no-store/security headers. No full paired /api/v1/health in this source claim.",
+    "why_narrower": "Both HTTP routes are owned by L12, but only Core health and coarse public liveness have an available original closed producer. The full paired health route explicitly requires supervisor facts/disk/memory and full health page facts absent from the current closed reply. Do not quietly deliver a partial Core-only /api/v1/health as its complete producer or move this required dependency to P17.",
+    "predicate": "For a valid authorized internal health exchange, HTTP200 iff the strict correlated original HealthReply has health.service_state exactly RUNNING; STARTING/STOPPING or unavailable/invalid/unknown transport/source/cleanup ->503. This is current coarse liveness/responsiveness of the original owner, not full READY/trading/inference/preflight acceptance. Do not require a fabricated preflight READY: actual producer emits UNVERIFIED, and held safety composition may emit SAFETY_HELD while honest public health remains available.",
+    "public_body": "Proposed empty body for both200/503 (no Core/market/state/path/process/error/account/provider details). GET and HEAD therefore have no private detail. Valid probes are200/503; original protocol-integrity refusals remain malformed/Host400 and unsupported method405, using the existing bounded public refusal path if needed.",
+    "method_basis": "L12 names GET /healthz; current L0 healthz policy explicitly accepts the closed SAFE_METHODS GET/HEAD and has an original router-watchdog no-CSRF/no-allow-list control. Root must name GET/HEAD explicitly in the claim; this does not create a state-changing GET or general unpaired-read flag.",
+    "no_other_scope": "No listener/TLS/launcher/assets/SSE/market subscription/P9 metrics/other route, device activity, provider request, root report reader, file chmod, endpoint environment knob, cached true, new lock/book/schema/authDTO or imported Root service module in Dash."
+  },
+  "available_original_producers": {
+    "wire": "health_wire.py has HealthRequest(v=1,request_id,verb=health) and strict HealthReply(v=1,same request_id,verb=health,health=CoreHealth,market=MarketHealth), original ErrorReply codes BAD_REQUEST/UNAVAILABLE/LIMIT. Frozen/strict/extra-forbid/native version, canonical framing, size256KiB/header4, bounded existing strings. No new healthz wire verb or status boolean is needed.",
+    "Core_source": "HealthState.read in service/app.py reads original Clock/store.grade/vault.state and optional protection source; service lifecycle sets STARTING then RUNNING after original hub/server/brain startup and STOPPING before disposal. preflight_state is literally UNVERIFIED; unknown protection fields remain None. Admin composition can project SAFETY_HELD; no code here authorizes READY.",
+    "Core_dispatch": "CoreServer._serve validates actual kernel peer against fixed CORE_PEER_UIDS {0,1002,1003} before bytes, enforces original bounded request read, then _public_request HealthRequest reads same actual Hub.health and _health callable into HealthReply. No HUMAN/journal/effect/runner path. Portal1002 is already an allowed public Core peer; client must still authenticate actual Core1001 and original held endpoint/FD/ancestry.",
+    "coarse_vs_detail": "Available health fields: UTC+monotonic timestamps, STARTING/RUNNING/STOPPING, store/vault/preflight state, optional non_flat/last protection time. Available market fields are aggregate counts/as-of only, not per-family/link readiness, release, uptime, disk free or memory."
+  },
+  "full_paired_health_STOP": {
+    "required_original": "L12:600-602 requires paired /api/v1/health containing Core plus supervisor status.json, disk/memory, and page release/uptime/family/link readiness.",
+    "actual_Root_fact": "supervisor.status3278 has schema1, monotonic stamp, clock timeout/mark, maintenance/log persistence/PID receipt/stopping and service state/PID/retry. _persist writes status.json using root SafeDirectory and default0600 atomic owned write. supervisor_image.liveness requires_root, reads private PID/status, checks kernel process identity/staleness/sshd and returns native root-private liveness. No portal-readable redacted original bridge exists in the inspected source.",
+    "not_actually_produced": "Current status.json itself has no release/uptime/disk/memory/per-family/link fields. Reading/chmodding it would neither authenticate a new reader nor supply missing fields. HealthReply is closed and has no such slots; do not invent unknown origin fields or raw arbitrary dict passthrough.",
+    "lease_needed": "Separate Root/IMAGE/Core owned productive closed redacted health-facts/reader-cohort contract, original Clock/process/source identities and bounded freshness/UNKNOWN semantics; native provisioning/deployment gates before claiming full paired health. The current consumer may not create a new Root socket/API/authority reader or relax0600. Keep this full L12 dependency OPEN, not deferred solely due React/P17."
+  },
+  "future_controlflow": [
+    "Classify only exact /healthz as existing RequestKind.HEALTHZ from actual ASGI scope; no query/body/duplicate headers. Use original immutable policy and fresh metadata-only current-source check. Existing paired_read explicitly requires READ/cookie and cannot be reused as a fake unpaired gate; a narrowly owned metadata-only healthz consumer may yield None, never a cached auth verdict.",
+    "Retain same actual _HTTP/_Runtime/client/security/custody lifetimes. Public means no paired browser requirement, not bypass of original source/lifetime/role/native binding. Current Runtime still requires its original bound owners; startup/closing/failure/custody/cleanup hold ->503. Zero paired devices is not a failure and requires no cookie lookup/CSRF/seen.",
+    "One new closed PortalCoreClient.health() without caller verb/symbol/endpoint/callback/authflag. Validate actual portal1002, client busy/closed/cleanup; same constructor-selected absolute core.sock; original _Endpoint and Core1001 SO_PEERCRED/FD/ancestry checks before first HealthRequest bytes.",
+    "Use retained original health-wire declaring identities and codec/code/binding sources, v1 fresh original correlation, exact HealthReply/ErrorReply family, strict cap/header/body/EOF and peer rechecks; repeat reply-source checks after cleanup await before HTTP consumes type/state. No cached HealthReply, optimistic fallback or retry.",
+    "Keep original bounded5s transport/body/close ownership and cancellation/shield/primary/debt behavior. Each valid new probe performs its own native exchange; no worker thread/poll task/cache/queue/lock or longer deadline. Busy/unconfirmed cleanup remains503.",
+    "Before actual status/body sends recheck original source/runtime plus original healthz metadata gate; never enter paired_read/paired_write for public healthz. All other private/read/write routes keep their current exact scopes. A prior observed RUNNING is not a promise of future readiness after network/send suspension."
+  ],
+  "future_exact_lease_7": [
+    {
+      "path": "src/trader_dash/app.py",
+      "exists_before": true,
+      "before_sha256": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "exists_before": true,
+      "before_sha256": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "exists_before": true,
+      "before_sha256": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793"
+    },
+    {
+      "path": "tests/unit/dash/test_http_reads.py",
+      "exists_before": true,
+      "before_sha256": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc"
+    },
+    {
+      "path": "tests/unit/dash/test_http_healthz.py",
+      "exists_before": false,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "exists_before": true,
+      "before_sha256": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "exists_before": true,
+      "before_sha256": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad"
+    }
+  ],
+  "lease_semantics": {
+    "production3": "app.py exact route/kind/metadata/status/no-detail sends and source capsule; core.py one original public health-wire native exchange and source closure; security.py narrowly owned HEALTHZ metadata/source consumer using unchanged policy, without cookie/CSRF/activity or generic unpaired flag.",
+    "fixture1": "Current canonical role DATA helper explicitly owns only read+disable. A new direct health method uses _PORTAL_UID, so finite3 read/disable/health adapter needs an explicit new claim preserving raw/function/code/all other binding identities, actual native geteuid DATA and nested restoration. Existing52 accepted plus42 disable-authored HTTP bodies/params fixed; no native role credit.",
+    "Root_architecture2": "Current Core grant purpose covers exactly read+disable/two Unix callsites. Adding one HealthRequest callsite needs explicit read+disable+health purpose and exact3 closed owners/frames/limits/peer/cleanup, not count-only increase. Old HTTP7/Pair4/APP2/POST4 tables and consumed write/read controls stay fixed; no general public wire/market/STREAM/listener grant.",
+    "new_test": "tests/unit/dash/test_http_healthz.py only, currently absent. Existing domain/healthwire/CoreServer/service HealthState/supervisor and their readers unchanged. Any missing producer requires separate owner claim, not hidden expansion inside these7."
+  },
+  "future_meaningful_controls": [
+    "Original real Unix/Core HealthRequest source -> public200 emptybody without pairing cookie/CSRF, including actual watchdog request DATA172.31.0.1 outside ordinary client allow-list. Fresh second probe observes original changed lifecycle STARTING/STOPPING->503, proving no cached true; Core state change is producer DATA only, no Ready/native acceptance claim.",
+    "RUNNING with actual locked-vault/UNVERIFIED/safety-held fields still coarse liveness200/no detail (existing public Core contract); never rewrite those source fields toREADY. Full paired health remains absent/explicit debt.",
+    "Bad Host/duplicate header/query/body/unsupported method -> original fixed refusal/status and no health bytes; healthz exemption never admits an unpaired provider GET, private payload, disable/write, SSE or alternate path.",
+    "Wrong actual local UID/native peer/selected socket ancestry/mode/FD/replacement/response version/correlation/family/cap/extra/truncated/no EOF/ErrorReply/timeout ->503 and no details. Original native guard controls retained; expected-role DATA only in unit fixtures, no kernel getter/peer spoofing.",
+    "Cancel/close during real exchange, initial primary plus secondary close failure, cleanup debt and closing owner -> original owned resources/first exception retained, no later cached success or automatic reconnect. No tests intentionally hang beyond original bounds.",
+    "Changed codec/reply-class/helper code/global binding across actual cleanup/send suspension ->sourceHOLD503/no200, no late resealing. Finite3 fixture restores exact canonical/parent tuples and refuses any fourth entry/unrelated binding.",
+    "Prove original HealthState/Hub invocation per probe; zero HUMAN/admin/write/runner/provider calls, no custody revision/activity, no Core/settings/journal/budget mutation. New selector AST/reserved request names validated before native run."
+  ],
+  "reusable_existing_controls": [
+    {
+      "selector": "tests/unit/service/test_server.py::test_authorized_unit_seam_reads_only_actual_public_native_values",
+      "case": "health",
+      "meaning": "Actual closed public HealthReply through real socket; existing expected-role unit seam is not production UID proof."
+    },
+    {
+      "selector": "tests/unit/service/test_server.py::test_refused_peer_never_reads_a_body_or_calls_health_or_market",
+      "meaning": "Native peer-before-bytes refusal, retained contract not replayed here."
+    },
+    {
+      "selector": "tests/unit/service/test_health_wire.py::test_health_round_trip_preserves_locked_vault_and_unverified_store",
+      "meaning": "Honest partial grades remain unchanged."
+    },
+    {
+      "selector": "tests/unit/service/test_health_wire.py::test_health_schema_refuses_secret_extra_fields_and_boolean_clocks",
+      "meaning": "Closed strict secret-free fields."
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+      "meaning": "Health remains available independently of vault/account readiness."
+    },
+    {
+      "selector": "tests/unit/domain/test_portal_security.py::test_healthz_from_the_router_watchdog_needs_no_csrf_and_no_allow_list",
+      "meaning": "Existing GET/HEAD public policy, Host/malformed/method checks retained."
+    }
+  ],
+  "effective_owner": {
+    "current": "L8 original health producer +L12 early HTTP health consumer, existing shared antecedent to B11/B12/B13 under prior qualified956b502b. This is required early scope, not a new UI framework or a P9 metrics engine.",
+    "not_P17_rewrite": "P17 keeps full shell/React/later migration; original early health/publichealthz stays required. Full supervisor producer debt is not silently moved to P17.",
+    "headers": "Current original portal policy/FN2 retains API/HEALTHZ no-store+security headers and no CORS/HSTS; P17 C20:413 resolves old L12 HSTS listing for IP-literal host. This goal adds no TLS/HTTP listener or header policy revision.",
+    "native_acceptance": "Router/default portal service declaration/protected native path/cohort/TLS/fingerprint/laptop-off operation/physical acceptance remain open independent deployment requirements. Source/API mechanics do not qualify them. Real signins/Kimi/captures/account probes remain blocked P7/P8."
+  },
+  "blockers_and_next": {
+    "public_healthz": "No new Core producer blocker for the narrow available HealthRequest liveness consumer. Needs exact Root beforeedit claim/serialized source7 lease AFTER current PR197 source hold/gates/review disposition; no edits authorized by this artifact.",
+    "paired_health": "Full paired health producer/schema/native Root redacted-reader/freshness/cohort absent; Root productive owner prerequisite must be explicit before that separate consumer is called complete.",
+    "final_phase": "This preparation gives no gate/merge/release/deployment/fullphase6 credit."
+  },
+  "activity": {
+    "performed": "Read named source/plans/evidence; stdlib AST/hash only; wrote exactly this requested ignored artifact. No source/HANDOFF/Git/index/import/runtime/test/native/router/network operation.",
+    "locator_errors_retained": [
+      "First read-only rg named absent service/health.py; located actual service/app.py HealthState via rg.",
+      "First read-only rg named absent tests/unit/domain/test_health_wire.py; rg --files located actual tests/unit/service/test_health_wire.py. No source/test execution or qualification arose from either lookup."
+    ]
+  },
+  "source_pins_before": {
+    "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/architecture/test_tripwires.py": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "src/trader/sys/service/admin_composition.py": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "tests/unit/service/test_server.py": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f",
+    "tests/unit/service/test_health_wire.py": "b4c0dd5784672f181d5e1e7140eab582b8be98148581b9539c7fba994a30fcc2",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130"
+  },
+  "plan_pins_before": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "source_refs": {
+    "src/trader_dash/app.py": [
+      {
+        "name": "_binding",
+        "line": 593,
+        "end": 599
+      },
+      {
+        "name": "_prepare",
+        "line": 601,
+        "end": 609
+      }
+    ],
+    "src/trader_dash/core.py": [
+      {
+        "name": "read",
+        "line": 245,
+        "end": 305
+      }
+    ],
+    "src/trader_dash/security.py": [
+      {
+        "name": "http_source_check",
+        "line": 602,
+        "end": 613
+      }
+    ],
+    "tests/unit/dash/test_http_reads.py": [
+      {
+        "name": "status",
+        "line": 118,
+        "end": 123
+      }
+    ],
+    "src/trader_domain/health_wire.py": [
+      {
+        "name": "CoreHealth",
+        "line": 62,
+        "end": 79
+      },
+      {
+        "name": "HealthRequest",
+        "line": 82,
+        "end": 85
+      },
+      {
+        "name": "MarketHealth",
+        "line": 108,
+        "end": 115
+      },
+      {
+        "name": "HealthReply",
+        "line": 132,
+        "end": 137
+      },
+      {
+        "name": "ErrorReply",
+        "line": 180,
+        "end": 184
+      }
+    ],
+    "src/trader_domain/portal_security.py": [
+      {
+        "name": "_first_refusal",
+        "line": 352,
+        "end": 365
+      },
+      {
+        "name": "status",
+        "line": 279,
+        "end": 281
+      }
+    ],
+    "src/trader/sys/service/server.py": [
+      {
+        "name": "_public_request",
+        "line": 502,
+        "end": 542
+      }
+    ],
+    "src/trader/sys/service/app.py": [
+      {
+        "name": "HealthState",
+        "line": 313,
+        "end": 342
+      },
+      {
+        "name": "read",
+        "line": 331,
+        "end": 342
+      }
+    ],
+    "deploy/router/supervisor.py": [
+      {
+        "name": "read",
+        "line": 486,
+        "end": 514
+      },
+      {
+        "name": "status",
+        "line": 2228,
+        "end": 2235
+      },
+      {
+        "name": "status",
+        "line": 3278,
+        "end": 3304
+      },
+      {
+        "name": "_persist",
+        "line": 3743,
+        "end": 3769
+      }
+    ],
+    "deploy/router/supervisor_image.py": [
+      {
+        "name": "liveness",
+        "line": 376,
+        "end": 414
+      }
+    ]
+  },
+  "source_pins_after": {
+    "src/trader_dash/app.py": "d9571b702ccdc52c7f30a96841d72e4d780c92b4898bc934ca7b61f931ea59ab",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/architecture/test_tripwires.py": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "src/trader/sys/service/admin_composition.py": "5e17e8784c53358ea205f0fe20f323075b79f189ab6069aa52307986520da95d",
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "tests/unit/service/test_server.py": "bdd170b277ef06fd1cda3758a9cc1487adf193510a28ff2d3437488f7181023f",
+    "tests/unit/service/test_health_wire.py": "b4c0dd5784672f181d5e1e7140eab582b8be98148581b9539c7fba994a30fcc2",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566",
+    "tests/unit/domain/test_portal_security.py": "cb641cdf86e91e04a77767ed2af96accb0d668a353c53378bf9430c3adf01130"
+  },
+  "plan_pins_after": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "all_named_source_plan_before_after_held": true
+}

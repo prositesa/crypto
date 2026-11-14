@@ -5266,7 +5266,7 @@ def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -
     for path in ("trader_dash/app.py", "trader_dash/core.py", "trader_dash/security.py"):
         source = (SRC_ROOT / path).read_text(encoding="utf-8")
         findings.extend(scan_scope_law(ast.parse(source), "src/" + path))
-    assert len(findings) == 13
+    assert len(findings) == 14
     assert [sum(row.matches(finding) for finding in findings) for row in PORTAL_DISABLE_GRANTS] == [
         3,
         1,
@@ -5342,7 +5342,7 @@ def test_portal_disable_same_raw_method_rows_refuse_changed_consumption(fault: s
         changed = source.replace(before, after, 1)
     assert changed != source
     findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
-    assert len(findings) == 5
+    assert len(findings) == 6
     assert apply_grants(findings, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
     with pytest.raises(AssertionError):
         _assert_portal_core_network_context(changed)
@@ -5364,7 +5364,7 @@ def test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings(fa
     _assert_portal_core_network_context(source)
     _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
     original = scan_scope_law(ast.parse(source), "src/trader_dash/core.py")
-    assert len(original) == 5
+    assert len(original) == 6
     assert apply_grants(original, PORTAL_CORE_GRANTS + PORTAL_DISABLE_GRANTS) == []
 
     tree = ast.parse(source)

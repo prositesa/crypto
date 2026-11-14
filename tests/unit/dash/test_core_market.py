@@ -48,7 +48,7 @@ _FRAME_READ_CODE = core._MarketChannel._frame_read.__code__
 _STREAM_FOREIGN_CALLS: list[str] = []
 
 
-def _role_rows(uid: int) -> tuple[tuple[Any, ...], ...]:
+def _role_rows(roles: tuple[int, int]) -> tuple[tuple[Any, ...], ...]:
     rows = []
     for function, code, namespace, bindings, closure, contents in _NATIVE_ROWS:
         derived = []
@@ -56,7 +56,8 @@ def _role_rows(uid: int) -> tuple[tuple[Any, ...], ...]:
             if key in ("_CORE_UID", "_PORTAL_UID"):
                 assert type(value) is int
                 assert value == {"_CORE_UID": 1001, "_PORTAL_UID": 1002}[key]
-                derived.append((key, uid))
+                # Borrow the installed role object; equal integers need not share identity.
+                derived.append((key, roles[0] if key == "_CORE_UID" else roles[1]))
             else:
                 derived.append((key, value))
         rows.append((function, code, namespace, tuple(derived), closure, contents))
@@ -87,14 +88,14 @@ def _role_guard(
 def _role_companion(patch: pytest.MonkeyPatch) -> Iterator[None]:
     uid = _NATIVE_GETEUID()
     assert type(uid) is int
-    roles: tuple[object, ...] = (core._CORE_UID, core._PORTAL_UID)
+    roles: tuple[int, int] = (core._CORE_UID, core._PORTAL_UID)
     assert all(type(value) is int and value == uid for value in roles)
     assert core._MARKET_NATIVE_FUNCTIONS is _NATIVE_ROWS
     assert core._MARKET_CLEANUP_FUNCTIONS is _CLEANUP_ROWS
     assert core._MARKET_NATIVE_GUARD is _NATIVE_GUARD
     assert core._MARKET_CLEANUP_GUARD is _CLEANUP_GUARD
     assert core._MARKET_CLOSE_FACTORY is _CLOSE_FACTORY
-    native_rows = _role_rows(uid)
+    native_rows = _role_rows(roles)
     cleanup_rows = tuple(
         native_rows[next(index for index, row in enumerate(_NATIVE_ROWS) if row is original)]
         for original in _CLEANUP_ROWS
@@ -119,12 +120,16 @@ def _role_companion(patch: pytest.MonkeyPatch) -> Iterator[None]:
             cleanup_guard,
         )
         companion.setattr(core, "_MARKET_CLOSE_FACTORY", close_factory)
+        assert core._CORE_UID is roles[0]
+        assert core._PORTAL_UID is roles[1]
         yield
     assert core._MARKET_NATIVE_FUNCTIONS is _NATIVE_ROWS
     assert core._MARKET_CLEANUP_FUNCTIONS is _CLEANUP_ROWS
     assert core._MARKET_NATIVE_GUARD is _NATIVE_GUARD
     assert core._MARKET_CLEANUP_GUARD is _CLEANUP_GUARD
     assert core._MARKET_CLOSE_FACTORY is _CLOSE_FACTORY
+    assert core._CORE_UID is roles[0]
+    assert core._PORTAL_UID is roles[1]
 
 
 @contextmanager

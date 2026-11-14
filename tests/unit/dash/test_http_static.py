@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
+from types import FunctionType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -30,7 +31,7 @@ from trader_domain import portal_security as policy
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from types import FrameType
+    from types import CodeType, FrameType
     from typing import Literal
 
     from fastapi import FastAPI
@@ -677,6 +678,13 @@ class HeldErrors:
     created: list[CustodyHeldError] = field(default_factory=list)
     refused: list[CustodyHeldError] = field(default_factory=list)
 
+    def check_handled(self, outcome: reads.Result | BaseException, *, typed: bool) -> None:
+        assert type(outcome) is reads.Result
+        fixed_api_refusal(outcome.messages)
+        if typed:
+            assert len(self.refused) == 1
+            assert any(error is self.refused[0] for error in self.created)
+
     def check_result(
         self, outcome: reads.Result | BaseException, transport: HeldProbe, runtime: app._Runtime
     ) -> None:
@@ -1138,6 +1146,44 @@ def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tr
     asyncio.run(run())
 
 
+_HTTP4_SOURCE_CALLS: list[str] = []
+
+
+def static_scope_code_donor(_owner: object, _facts: object, _error: object) -> None:
+    _HTTP4_SOURCE_CALLS.append("foreign-static-source")
+
+
+def static_body_code_donor(_owner: object, _facts: object) -> Iterator[None]:
+    _HTTP4_SOURCE_CALLS.append("foreign-static-source")
+    yield None
+
+
+def definition_check_code_donor(_definition: object) -> None:
+    _HTTP4_SOURCE_CALLS.append("foreign-definition-check")
+
+
+def compatible_native_code(target: object, donor: object) -> CodeType:
+    assert type(target) is FunctionType
+    assert type(donor) is FunctionType
+    assert target.__closure__ is None
+    assert donor.__closure__ is None
+    assert target.__code__.co_freevars == donor.__code__.co_freevars == ()
+    assert target.__code__.co_flags == donor.__code__.co_flags
+    return donor.__code__
+
+
+@contextmanager
+def source_code_data(
+    patch: pytest.MonkeyPatch, namespace: dict[str, object], foreign: list[str]
+) -> Iterator[None]:
+    absent = object()
+    prior = namespace.get("_HTTP4_SOURCE_CALLS", absent)
+    with patch.context() as mutation:
+        mutation.setitem(namespace, "_HTTP4_SOURCE_CALLS", foreign)
+        yield
+    assert namespace.get("_HTTP4_SOURCE_CALLS", absent) is prior
+
+
 @pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
 def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -1166,24 +1212,34 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
                 security._static_scope.__code__,
             )
 
-            def donor(*_arguments: object) -> None:
-                foreign.append("foreign-static-source")
-
             def generator_donor(*_arguments: object) -> Iterator[None]:
                 foreign.append("foreign-static-body")
                 yield None
 
             try:
-                with monkeypatch.context() as mutation, calls_to_original_io() as calls:
+                with (
+                    monkeypatch.context() as mutation,
+                    calls_to_original_io() as calls,
+                    source_code_data(monkeypatch, vars(security), foreign),
+                    original_held_errors(value.security, runtime) as held_observed,
+                ):
                     if fault == "guard-alias":
                         replacement = [*original_guard]
                         mutation.setattr(security, "_HTTP_STATIC_GUARD", tuple(replacement))
                     elif fault == "body-code":
-                        mutation.setattr(original_body, "__code__", donor.__code__)
+                        mutation.setattr(
+                            original_body,
+                            "__code__",
+                            compatible_native_code(original_body, static_body_code_donor),
+                        )
                     elif fault == "wrapper-closure":
                         mutation.setattr(closure[0], "cell_contents", generator_donor)
                     else:
-                        mutation.setattr(security._static_scope, "__code__", donor.__code__)
+                        mutation.setattr(
+                            security._static_scope,
+                            "__code__",
+                            compatible_native_code(security._static_scope, static_scope_code_donor),
+                        )
                     task = asyncio.create_task(
                         probe(application, receiver=transport.receive, delivery=transport.send)
                     )
@@ -1202,11 +1258,7 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
                 assert observed == ((), (), before, fds, None, None, True, False)
                 assert not transport.entered.is_set()
                 fixed_api_refusal(transport.sent)
-                if fault == "guard-code":
-                    assert type(outcomes[0]) is CustodyHeldError
-                else:
-                    assert type(outcomes[0]) is reads.Result
-                    fixed_api_refusal(outcomes[0].messages)
+                held_observed.check_handled(outcomes[0], typed=fault == "guard-code")
                 assert (
                     security._HTTP_STATIC_GUARD is original_guard,
                     wrapper.__closure__ is closure,
@@ -1216,6 +1268,143 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
                 ) == (True,) * 5
                 exact_asset(await probe(application), "/", "GET")
             finally:
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+@contextmanager
+def definition_verifier_drift(
+    patch: pytest.MonkeyPatch, fault: str, foreign: list[str]
+) -> Iterator[None]:
+    owner = security._Definition
+    original = owner.check
+    original_code, original_closure = original.__code__, original.__closure__
+    namespace = type.__getattribute__(owner, "__dict__")
+    before = dict(namespace)
+
+    def alias(definition: security._Definition) -> None:
+        foreign.append("foreign-definition-check")
+        original(definition)
+
+    with patch.context() as mutation, source_code_data(patch, vars(security), foreign):
+        if fault == "alias":
+            mutation.setattr(owner, "check", alias)
+        else:
+            mutation.setattr(
+                original, "__code__", compatible_native_code(original, definition_check_code_donor)
+            )
+        yield
+    current = type.__getattribute__(owner, "__dict__")
+    assert current.keys() == before.keys()
+    assert all(current[key] is value for key, value in before.items())
+    assert owner.check is original
+    assert original.__code__ is original_code
+    assert original.__closure__ is original_closure
+
+
+@contextmanager
+def original_verifier_errors(runtime: app._Runtime) -> Iterator[HeldErrors]:
+    previous = sys.getprofile()
+    checker_code = security.http_source_check.__code__
+    refused_code = app._Runtime._refused.__code__
+    observed = HeldErrors()
+
+    def observe(
+        frame: FrameType,
+        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+        argument: object,
+    ) -> None:
+        if event == "return" and frame.f_code is checker_code:
+            error = frame.f_locals.get("held_error")
+            if type(error) is CustodyHeldError:
+                observed.created.append(error)
+        if (
+            event == "call"
+            and frame.f_code is refused_code
+            and frame.f_locals.get("self") is runtime
+        ):
+            error = frame.f_locals.get("error")
+            if type(error) is CustodyHeldError:
+                observed.refused.append(error)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        yield observed
+    finally:
+        sys.setprofile(previous)
+    assert sys.getprofile() is previous
+
+
+@pytest.mark.parametrize("fault", ["alias", "code"])
+@pytest.mark.parametrize(
+    ("placement", "body_primary"),
+    [("pre-entry", False), ("body", False), ("body", True), ("send", False), ("send", True)],
+)
+def test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+    placement: str,
+    *,
+    body_primary: bool,
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            exact_asset(await probe(application), "/", "GET")
+            before, fds = value.observation(), descriptors()
+            foreign: list[str] = []
+            transport = HeldProbe(
+                placement=placement,
+                body_primary=body_primary,
+                primary=LookupError("actual verifier await primary DATA"),
+            )
+            task: asyncio.Task[reads.Result] | None = None
+            try:
+                if placement != "pre-entry":
+                    task = asyncio.create_task(
+                        probe(application, receiver=transport.receive, delivery=transport.send)
+                    )
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        await transport.entered.wait()
+                with (
+                    definition_verifier_drift(monkeypatch, fault, foreign),
+                    calls_to_original_io() as calls,
+                    original_verifier_errors(runtime) as held_observed,
+                ):
+                    if task is None:
+                        task = asyncio.create_task(
+                            probe(application, receiver=transport.receive, delivery=transport.send)
+                        )
+                    transport.release.set()
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        outcomes = await asyncio.gather(task, return_exceptions=True)
+                    observed = (
+                        tuple(foreign),
+                        tuple(calls),
+                        value.observation(),
+                        descriptors(),
+                        runtime._operation,
+                        runtime._failure,
+                        task.done(),
+                        runtime._http is not None and runtime._http._busy,
+                    )
+                assert observed == ((), (), before, fds, None, None, True, False)
+                held_observed.check_result(outcomes[0], transport, runtime)
+                if placement == "send":
+                    assert [row["type"] for row in transport.sent] == ["http.response.start"]
+                else:
+                    fixed_api_refusal(transport.sent)
+                exact_asset(await probe(application), "/", "GET")
+            finally:
+                transport.release.set()
+                if task is not None:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
                 await runtime.close()
 
     asyncio.run(run())

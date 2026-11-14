@@ -6299,13 +6299,10 @@ def _assert_static_native_held_error(source: str) -> None:
         for node in ast.walk(scope)
     )
     checker = _portal_core_function(tree, "http_source_check")
-    assert ast.dump(checker.body[1]) == ast.dump(
-        ast.parse("_HTTP_STATIC_ERROR_CURRENT.check()").body[0]
-    )
-    assert ast.dump(checker.body[2]) == ast.dump(
-        ast.parse("_HTTP_STATIC_ERROR_CURRENT.function(security)").body[0]
-    )
-    assert ast.dump(checker.body[3]) == ast.dump(ast.parse("http_source_declarations()").body[0])
+    entry = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
+    selected_allocation = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.function(security)")[0]
+    declarations = _portal_core_calls(checker, "http_source_declarations()")[0]
+    assert entry.lineno < selected_allocation.lineno < declarations.lineno
 
 
 def test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin() -> None:
@@ -6542,3 +6539,180 @@ def test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants(fault:
             changed if fault == "importer-origin" else app_source,
             security_source if fault == "importer-origin" else changed,
         )
+
+
+def _assert_definition_verifier_first_call(app_source: str, security_source: str) -> None:
+    tree = ast.parse(security_source)
+    owner = _portal_core_class(tree, "_Definition")
+    checker = _portal_core_function(tree, "http_source_check")
+    origins = _portal_core_statements(
+        tree.body,
+        "_HTTP_DEFINITION_ORIGIN: Final = (_Definition, "
+        'type.__getattribute__(_Definition, "__mro__"), '
+        'tuple(type.__getattribute__(_Definition, "__dict__").items()), '
+        "_Definition.check, _Definition.check.__code__, _Definition.check.__globals__, "
+        "tuple((key, _Definition.check.__globals__.get(key, _ABSENT)) "
+        "for key in _Definition.check.__code__.co_names), _Definition.check.__closure__)",
+    )
+    assert owner.end_lineno is not None
+    assert owner.end_lineno < origins[0].lineno
+    operations = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id == "_OPERATIONS"
+    )
+    assert origins[0].lineno < operations.lineno
+    _portal_core_statements(
+        checker.body,
+        (
+            'owner, mro, class_bindings, verifier, code, namespace, bindings, closure ='
+            ' _HTTP_DEFINITION_ORIGIN'
+        ),
+    )
+    guards = [
+        node
+        for node in checker.body
+        if isinstance(node, ast.If) and "_Definition is not owner" in ast.unparse(node.test)
+    ]
+    assert len(guards) == 1
+    guard = guards[0]
+    first = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
+    assert guard.end_lineno is not None
+    assert guard.end_lineno < first.lineno
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "check"
+        and node.lineno < first.lineno
+        for node in ast.walk(checker)
+    )
+    for expression in [
+        "_Definition is not owner",
+        "type(owner) is not type",
+        "type(verifier) is not FunctionType",
+        'type.__getattribute__(owner, "__mro__") is not mro',
+        'len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)',
+        (
+            'any(type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not valu'
+            'e for key, value in class_bindings)'
+        ),
+        'inspect.getattr_static(owner, "check", _ABSENT) is not verifier',
+        "verifier.__code__ is not code",
+        "verifier.__globals__ is not namespace",
+        "verifier.__closure__ is not closure",
+        "any(namespace.get(key, _ABSENT) is not value for key, value in bindings)",
+        (
+            'any(type(definition) is not owner or inspect.getattr_static(definition, "c'
+            'heck", _ABSENT) is not verifier for definition in (_HTTP_STATIC_ERROR_CURR'
+            'ENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STA'
+            'TIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values('
+            ')))'
+        ),
+    ]:
+        assert any(
+            ast.dump(node) == ast.dump(ast.parse(expression, mode="eval").body)
+            for node in ast.walk(guard.test)
+        )
+    _portal_core_calls(
+        guard,
+        (
+            '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTT'
+            'P_VERIFIER_SOURCE_HELD")'
+        ),
+    )
+    _portal_core_calls(guard, '_NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")')
+    _portal_core_statements(guard.body, "raise held_error")
+    assert not any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"CustodyHeldError", "verifier"}
+        for node in ast.walk(guard)
+    )
+    _assert_static_import_capture_order(app_source, security_source)
+
+
+def test_selected_definition_verifier_has_raw_origin_before_first_asgi_check() -> None:
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    _assert_definition_verifier_first_call(app_source, security_source)
+    _assert_definition_verifier_first_call(
+        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(security_source))
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "late-guard",
+        "class-binding",
+        "verifier-code",
+        "verifier-closure",
+        "receiver-origin",
+        "native-fallback",
+        "declaring-origin",
+    ],
+)
+def test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants(fault: str) -> None:
+    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+    _assert_definition_verifier_first_call(app_source, security_source)
+    tree = ast.parse(security_source)
+    original = scan_scope_law(tree, "src/trader_dash/security.py")
+    checker = _portal_core_function(tree, "http_source_check")
+    guard = next(
+        node
+        for node in checker.body
+        if isinstance(node, ast.If) and "_Definition is not owner" in ast.unparse(node.test)
+    )
+    if fault == "late-guard":
+        statement = _portal_core_statements(checker.body, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
+        checker.body.remove(guard)
+        checker.body.insert(checker.body.index(statement) + 1, guard)
+    elif fault in {"class-binding", "verifier-code", "verifier-closure", "receiver-origin"}:
+        assert isinstance(guard.test, ast.BoolOp)
+        expected = {
+            "class-binding": "_Definition is not owner",
+            "verifier-code": "verifier.__code__ is not code",
+            "verifier-closure": "verifier.__closure__ is not closure",
+        }
+        selected = next(
+            node
+            for node in guard.test.values
+            if (
+                fault == "receiver-origin"
+                and isinstance(node, ast.Call)
+                and ast.unparse(node).startswith("any(type(definition)")
+            )
+            or (fault != "receiver-origin" and ast.unparse(node) == expected[fault])
+        )
+        guard.test.values[guard.test.values.index(selected)] = ast.Constant(value=False)
+    elif fault == "native-fallback":
+        call = _portal_core_calls(
+            guard,
+            (
+                '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTT'
+                'P_VERIFIER_SOURCE_HELD")'
+            ),
+        )[0]
+        call.func = ast.Name("CustodyHeldError", ast.Load())
+        call.args = call.args[1:]
+    else:
+        origin = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "_HTTP_DEFINITION_ORIGIN"
+        )
+        assert isinstance(origin.value, ast.Tuple)
+        origin.value.elts[0] = ast.Name("PortalSecurity", ast.Load())
+    changed = ast.unparse(ast.fix_missing_locations(tree))
+    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/security.py")
+    assert [(row.rule, row.detail) for row in findings] == [
+        (row.rule, row.detail) for row in original
+    ]
+    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+    with pytest.raises(AssertionError):
+        _assert_definition_verifier_first_call(app_source, changed)

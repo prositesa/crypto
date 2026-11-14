@@ -139,6 +139,23 @@ class _Definition:
             raise _SourceHeldError
 
 
+# This raw declaring capsule never calls the verifier it authenticates. The
+# ASGI importer retains this table binding only after this module is complete.
+_HTTP_DEFINITION_ORIGIN: Final = (
+    _Definition,
+    type.__getattribute__(_Definition, "__mro__"),
+    tuple(type.__getattribute__(_Definition, "__dict__").items()),
+    _Definition.check,
+    _Definition.check.__code__,
+    _Definition.check.__globals__,
+    tuple(
+        (key, _Definition.check.__globals__.get(key, _ABSENT))
+        for key in _Definition.check.__code__.co_names
+    ),
+    _Definition.check.__closure__,
+)
+
+
 _OPERATIONS: Final = MappingProxyType(
     {
         name: _Definition.of(_CUSTODY, name)
@@ -1012,6 +1029,63 @@ def http_source_declarations() -> None:
 
 def http_source_check(security: PortalSecurity) -> None:
     """Same actual owner/delegates, not a cached paired or metadata verdict."""
+    owner: object
+    verifier: object
+    owner, mro, class_bindings, verifier, code, namespace, bindings, closure = (
+        _HTTP_DEFINITION_ORIGIN
+    )
+    # Native/raw inspection precedes every dynamic _Definition.check lookup.
+    # Complete class storage also retains native instance method lookup, while
+    # the finite actual receivers reject instance-level check shadows.
+    if (
+        _Definition is not owner
+        or type(owner) is not type
+        or type(verifier) is not FunctionType
+        or type.__getattribute__(owner, "__mro__") is not mro
+        or len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)
+        or any(
+            type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not value
+            for key, value in class_bindings
+        )
+        or inspect.getattr_static(owner, "check", _ABSENT) is not verifier
+        or verifier.__code__ is not code
+        or verifier.__globals__ is not namespace
+        or verifier.__closure__ is not closure
+        or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        or any(
+            type(definition) is not owner
+            or inspect.getattr_static(definition, "check", _ABSENT) is not verifier
+            for definition in (
+                _HTTP_STATIC_ERROR_CURRENT,
+                *_HTTP_METHOD_SOURCES,
+                _HTTP_WRITE_BODY,
+                _HTTP_HEALTH_BODY,
+                _HTTP_STATIC_BODY,
+                _HTTP_JSON_LOADS,
+                _HTTP_HEADERS,
+                *_GRAMMAR,
+                *_OPERATIONS.values(),
+            )
+        )
+    ):
+        # A verifier cannot attest to its own first invocation. This source-only
+        # refusal uses the independent native error boundary, never that verifier
+        # or a mutable error constructor/header callback.
+        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
+        if (
+            type(error_class) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(error_class, "__mro__")
+            != (error_class, RuntimeError, Exception, BaseException, object)
+        ):
+            raise _SourceHeldError
+        held_error = _NATIVE_ERROR_NEW(
+            cast("type[CustodyHeldError]", error_class), "PORTAL_HTTP_VERIFIER_SOURCE_HELD"
+        )
+        _NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")
+        raise held_error
     _HTTP_STATIC_ERROR_CURRENT.check()
     _HTTP_STATIC_ERROR_CURRENT.function(security)
     http_source_declarations()

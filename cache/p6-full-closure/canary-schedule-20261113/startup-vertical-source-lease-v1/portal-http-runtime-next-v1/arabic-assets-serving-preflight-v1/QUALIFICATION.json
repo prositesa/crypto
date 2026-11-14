@@ -1,0 +1,164 @@
+{
+  "at": "2026-11-14T08:50:56.715355+00:00",
+  "status": "READ_ONLY_MINIMAL_STAGE1_SOURCE6_PRECLAIM_READY_NOT_A_RELEASE",
+  "task": "SAME Draft199 real packaged verified Arabic assets + deterministic contenthash links; actual HTTP serving remains same-goal laterHOLD",
+  "source199": {
+    "head": "ed40b355f68e6dbd86b16f9f6e8aed76d2ab042b",
+    "tree": "dd569beec25cb0d03b8ece06106ae683cfdacbff",
+    "count": 2549,
+    "docs_only_carrier_from_Root": "03ddd4a441f4b77ec73faab3d4031ef43b422ba1",
+    "all_existing6_raw_match_frozen": true
+  },
+  "exact_initial_source6_lease_proposal": {
+    "src/trader_dash/assets.py": null,
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "src/trader_dash/static/index.html": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+    "src/trader_dash/static/app.css": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+    "src/trader_dash/static/PROVENANCE.json": "75b83113d55bcc0d8e1f34056cb3cc71fe438174e4fc647b62d2302cbe0a2bc9",
+    "tests/unit/dash/test_assets.py": null
+  },
+  "fixed_existing_asset3": {
+    "src/trader_dash/static/app.js": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+    "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+    "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+  },
+  "actual_existing_asset6_bytes": {
+    "src/trader_dash/static/index.html": {
+      "sha256": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+      "bytes": 11347
+    },
+    "src/trader_dash/static/app.css": {
+      "sha256": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+      "bytes": 11880
+    },
+    "src/trader_dash/static/app.js": {
+      "sha256": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+      "bytes": 18611
+    },
+    "src/trader_dash/static/fonts/ArabicSans.woff2": {
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "bytes": 165960
+    },
+    "src/trader_dash/static/fonts/OFL.txt": {
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "bytes": 4382
+    },
+    "src/trader_dash/static/PROVENANCE.json": {
+      "sha256": "75b83113d55bcc0d8e1f34056cb3cc71fe438174e4fc647b62d2302cbe0a2bc9",
+      "bytes": 6899
+    }
+  },
+  "existing_policy_pin": {
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de"
+  },
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "authority_line_refs": {
+    "L12_files_and_behavior": ".cache/linux-design/PLAN.md:586-617",
+    "selected_style": ".cache/linux-design/PLAN.md:749-760; docs/spec/readme-answers.md:209",
+    "later_P17_boundary_and_continuity": ".cache/linux-design/PLAN.md:930-952 (earlyL12 interface preserved; fullReact/P17 remainslater)",
+    "shared_original_headers_cache": ".cache/p17-design/PLAN.md:857-880; C20:413 (current FN2 policy shared; no wholeFN2/P17 ownership moved)",
+    "existing_STATIC_policy": "src/trader_domain/portal_security.py:159-166,310-313,352-365",
+    "existing_response_kinds": "src/trader_domain/portal_security.py:126-153 (_CACHE_CONTROL lines138-146)",
+    "original_distribution": "pyproject.toml:18-20,92-112 (setuptools84 pinned; no trader_dash asset rows)",
+    "existing_package_asset_pattern_reference_only": "src/trader_safebox/approve/static/__init__.py:1-6; approve/web.py:1013-1014 (do NOT import/change SafeBox)"
+  },
+  "goal": "Implement an actual producer-owned package loader of these six files, declared contenthash URL table and packaging with meaningful loader/distribution controls. It returns only verified public asset DATA; it grants no HTTP or device authority. Source shell/hash refs are completed in the same source goal before later original ASGI integration, not a DTO-only delivery.",
+  "API_proposal": {
+    "module": "src/trader_dash/assets.py",
+    "PortalAssets.__init__": "No path/root/opener/table/callback/authflag arguments. Retain original declaring operations/code/selectednamespace operands before first package IO; read exact own packaged static directory only, not caller paths. No import-time file IO/validation side effects.",
+    "PortalAssets.select": "select(path: str) -> PortalAsset | None; native string first, exact declared fixed route lookup only. Return same original producer-owned immutable entry. No path join/glob/directory serving from request text.",
+    "PortalAssets.check": "check(asset: PortalAsset) -> None; finite current source/owner/table/payload identity recheck for later actual send consumption, no reusable auth grant.",
+    "PortalAsset": "Original immutable body bytes/MIME/size/contentSHA/original ResponseKind and exact route; caller-copied DTO is never admitted as this bundle owner entry.",
+    "error": "Known invalid source/package/files -> typed redacted HOLD; close every own FD on all paths, preserve actual primary and distinct cleanup secondary. Never adopt a changed file by recomputing its expected hash from current bytes."
+  },
+  "finite_loader_caps": {
+    "file_set": "Exactly six declared own-package resources; expected size+SHA are generated/frozen from candidate bytes before runtime, not incoming manifest approval",
+    "before_sizes": "See actual_existing_asset6_bytes; candidate HTML/CSS/PROV sizes change only after deterministic ref rewrite and must be rebound exactly",
+    "IO": "Linux read-only anchored package/static/fonts directory descriptors; nofollow regular singlelink files; read bound at each exact declared size+one overflow detection byte; exact expected size/SHA and actual FD/path identity before/after read; close own handles before returning immutable bundle",
+    "authority": "No hardcoded fake portalUID approval for package ownership. Production factory/installed code-owner/profile/native1002 custody qualification stays existing Root provision/native responsibility; ordinaryUID FS tests DATA only.",
+    "no_unbounded_work": "No network/process/listener/poll/reload/cacheadoption/queue, no writes/chmod/bootstrap; no new framework or dependency",
+    "source_guard": "Finite original constructor/read/select/check and actually consumed table/helpers/operands declaring-origin checks before first effect and later consumption; not all-heap scanning/current mutable reseal"
+  },
+  "deterministic_hash_graph": {
+    "unchanged": [
+      "app.js",
+      "fonts/ArabicSans.woff2",
+      "fonts/OFL.txt"
+    ],
+    "order": [
+      "Use unchanged fontSHA ce85091f… and JS ade5dd00…",
+      "Rewrite ONLY CSS font URL to ./fonts/ArabicSans.<fontSHA>.woff2, compute actualCSS SHA",
+      "Rewrite ONLY index stylesheet/script URLs to /static/app.<cssSHA>.css and /static/app.<jsSHA>.js, compute actualindex SHA",
+      "Update required CSS/index hash/size/ref facts in PROVENANCE, compute actualPROVENANCE SHA",
+      "Declare six exact physicalresource -> route/SHA/size/MIME/kind records in assets.py from these frozen candidatebytes. PROVENANCE does not hash itself; loader source is outside asset manifest, so no circular expected-hash adoption."
+    ],
+    "routes": {
+      "/": "index.html / text/html; charset=utf-8 / ResponseKind.SHELL no-store",
+      "/static/app.<CSS_SHA>.css": "app.css / text/css; charset=utf-8 / HASHED_STATIC immutable",
+      "/static/app.<JS_SHA>.js": "app.js / text/javascript; charset=utf-8 / HASHED_STATIC immutable",
+      "/static/fonts/ArabicSans.<FONT_SHA>.woff2": "fonts/ArabicSans.woff2 / font/woff2 / HASHED_STATIC immutable",
+      "/static/fonts/OFL.<OFL_SHA>.txt": "fonts/OFL.txt / text/plain; charset=utf-8 / HASHED_STATIC immutable",
+      "/static/PROVENANCE.<PROVENANCE_SHA>.json": "PROVENANCE.json / application/json / HASHED_STATIC immutable"
+    },
+    "not_allowed": "No unhashed JS/CSS/font public alias, self-declared livehash, unknown file/path/extension fallback or generic static mount. Keep original six physical filenames/package resources; only browser-facing references change."
+  },
+  "pyproject_exact_contract": {
+    "package_data": "Add trader_dash six literal static paths to existing tool.setuptools.package-data. Keep all old package data rows/locks/pins unchanged.",
+    "find": "If needed under actual current namespace discovery, narrowly exclude ONLY trader_dash.static and trader_dash.static.* from Python package discovery; resource directory is data, not a new implicit package. No global find/namespace relaxation or extra __init__ source needed.",
+    "distribution_test": "New test_assets verifies actual built wheel/distribution includes the six exact asset bytes and loader works from installed/unpacked package location. Future Linux pinned original build tools only, isolated scratch/no network; no toy replacement config accepted as complete distribution."
+  },
+  "new_test_module_intended_subjects": [
+    "Actual original loader produces exact known hashed route/body/MIME/kind entries from packaged source; no path/callback/authflag constructor seam",
+    "Real synthetic Linux FS nofollow/regular/singlelink/bounds/hash/pathidentity refusal and all-ownFD cleanup; identical source restored healthy; no ownership/nativeapproval credit",
+    "Changed original helper/code/table/namespace before first IO and before later asset consumption refuses without foreign callback/adoption; genuine restoration positive",
+    "Deterministic HTML->CSS/JS->font reference closure and absence of unknown/unhashed runtime asset loads; no visual/layout changes",
+    "Actual distribution asset bytes/cardinality/license included, original old package rows retained; candidate descriptors independently match file bytes, not merely duplicate implementation constants"
+  ],
+  "tests_not_yet_qualified": "Names/counts/selectors must be authored then frozen AST validated before any future run; this preflight runs no tests and invents no positive nodes/count.",
+  "198_dependency_bridge": {
+    "published_head": "9d15801f467a0a412b4c9cbc2e61e6728f39bdcb",
+    "tree": "30177717b3f4e9503917367cb6cf1bf158656293",
+    "count": 2544,
+    "identity_receipt_sha256": "7adf5b6635899e349ef9e952f57e50077459d4c8494ad71617d47cd53e158ec6",
+    "source10_checkpoint_sha256": "c43acb1b3e2a5a38ce6d1e5ff4b22915652191dcf877cdf46e04345062f2a370",
+    "non_doc_source6_vs_source10_overlap": [],
+    "comparison_method": "Saved published path-set intersection and exact named source input hashes, NOT Git merge-tree or actual merge. No Git operation performed.",
+    "integration_sequence": "Stage1 loader/package/hashlinks disjoint can be claimed now on199 without app/security/Core edits. Later Root ordinary-merges exact qualified198 H5 repair/source into SAME199, resolves sharedHANDOFF/currentNow docs and verifies actual union before serving edits. Published9d source API reference only; H5 security._check postyield sourcefinding repair/new pins and productionIR/actualaffected qualification are pending Root, not bypassed.",
+    "later_before_pins_from_immutable9d": {
+      "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+      "src/trader_dash/security.py": "a6ae1c9e65fbbdb20cd766df90a84aae7840087289bb1d48d3bf3af9cc1a63f4",
+      "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+      "tests/architecture/test_tripwires.py": "af75cd8c63fe0b740c81bb375ea09ee5c71a21aed9af582d6c683f40c2c45f99"
+    },
+    "later_paths_HOLD": [
+      "src/trader_dash/app.py",
+      "src/trader_dash/security.py",
+      "tests/unit/dash/test_http_static.py (new)",
+      "tests/architecture/rules/scope_portal.py (Root serialized only if exact context delta needed)",
+      "tests/architecture/test_tripwires.py (Root finite controls)"
+    ],
+    "no_gratuitous_Core_edits": "core.py/health_wire/canonical_json/Root producer/current brain/private API all held; same Core client/read+disable+health channels and native Pair lifetime unchanged"
+  },
+  "later_original_HTTP_contract_HOLD": {
+    "static_request": "Exact known route -> genuine RequestKind.STATIC, not HEALTHZ. GET/HEAD, native TLS/Host+client allowlist original check_request, body0/queryempty/duplicate header rules before resource lookup and before/after actual sends. No cookie/CSRF/activity or fake paired flag. Original READ/WRITE Origin/CSRF/auth semantics unmodified; STATIC does not inherit HEALTHZ client allowlist exemption.",
+    "cache_headers": "Existing SHELL no-store only entryHTML; HASHED_STATIC immutable only actual contenthash-named URLs. Retain exact original CSP/nosniff/CORP/COOP/noCORS/noHSTS policy, fixed MIME/length; HEAD headers match resource length and bodyempty.",
+    "ownership": "Same original _HTTP/_Runtime owns each accepted ASGI task before firstawait to physicalfinish, checks original bundle/security/custody/client joins, stops/joins original request before closing custody, preserves primary/no second response start. Assets immutable in-memory with no held file handles afterconstructor; no new lifecycle task/queue/server.",
+    "availability": "Static shell does not invoke Core health/read/disable or fabricate readiness. Core unavailable does not make staticbytes a fake health response; production native runtime/custody binding and failure/closing still hold.",
+    "existing_tests": "Existing resource_runtime test_app.py40-49 calls original _HTTP constructor (no __new__ adoption); keep signatures and bodies initially. Old app/reads/disable/health are concretely affected inputs to qualify later, not automatically source edits or blanket replays."
+  },
+  "read_boundary": {
+    "no_source_edits": true,
+    "no_Git_HF_main": true,
+    "no_imports_tests_gates_runtime_server_browser_native": true,
+    "no_newagents": "Single bounded proposal from saved originals/current frozen metadata; no repeated source review/gate/visual QA.",
+    "workflow_refusal": "First readonly inline Python had unmatched parenthesis and failed parse before execution/IO; corrected read script only, no product/test result."
+  },
+  "source_goal_and_phase": "Stage1 component/whole SAME199 goal OPEN until actual HTTP/package/ASGI/browser/native/gates/review/verifiedmerge/release; no fullFN2/P17 or Phase6 completion."
+}

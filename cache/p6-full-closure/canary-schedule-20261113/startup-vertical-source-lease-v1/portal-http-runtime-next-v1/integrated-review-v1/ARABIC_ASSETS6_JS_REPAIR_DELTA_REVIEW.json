@@ -1,0 +1,201 @@
+{
+  "format": "p6.arabic-assets6.js-repair.delta-review.v1",
+  "at": "2026-11-14T08:21:47.972025+00:00",
+  "reviewer": "/root/p6_disable_role_review",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "open_findings": 0,
+  "source_head": "ed40b355f68e6dbd86b16f9f6e8aed76d2ab042b",
+  "source_tree": "dd569beec25cb0d03b8ece06106ae683cfdacbff",
+  "before_source_head": "ab4aa0b4cbd7330c8d07394f1815677dd1399a17",
+  "checkpoint_sha256": "24707206fb62f435e9a69e949c1cbe2418db4267b62c755c16bd7c2ab0d5d849",
+  "original_review_sha256": "a7e3635af9e56e8d593e726d75c814eb4e90bc34b54f8562a7163a1da02bb6be",
+  "original_OPEN2_preserved_unchanged": true,
+  "findings_closed": [
+    {
+      "id": "ARABIC_ASSETS_01",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "why": "Exact original CURRENT|APPLIED successful union andv2 remain; both branches call unchanged original fresh loadView exactly once. CURRENT notice explicitly states no new change was recorded, and neither branch claims physical stop/READY. Target provider/SHA/caller-CSRF/body checks and no-retry behavior unchanged."
+    },
+    {
+      "id": "ARABIC_ASSETS_02",
+      "status": "RESOLVED_SOURCE_ONLY_WITH_NATIVE_ACCOUNTID_REFINEMENT",
+      "why": "Finite sha256/accountId helpers short-circuit on primitive string before regex consumption or retention; SHA guard only journal/settings, native acc_26 Crockford guard for account row/active/cursor, native provider string before Object.hasOwn/fixed route composition. No conversion/hash/alias/new ID/backend grammar change.",
+      "owner_refinement": "The owner actual native ABI trace expanded AccountId after the initial review, which had not expanded that alias. Original ab4 SHA guards also rejected genuine account-bearing views. Current accountId pattern independently matches original brain_ids/canonical_json definitions. Original review remains as recorded.",
+      "no_CSFR_or_newline_finding": "CSRF original typeof/alphabet/code unchanged; withdrawn newline allegation not promoted into defect/cure."
+    }
+  ],
+  "independent_proofs": {
+    "sources6_before_after_current_exact": {
+      "src/trader_dash/static/index.html": "9d48f9955267361b7d43747d7a96b7b5a74e4b60145c2a81d5b764c39f4bd2b0",
+      "src/trader_dash/static/app.css": "6f3fd81b7a8235e41b01eba657d27e5314e634693b6b9c1acb1a6e4c4d3a1d4f",
+      "src/trader_dash/static/app.js": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+      "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "src/trader_dash/static/PROVENANCE.json": "75b83113d55bcc0d8e1f34056cb3cc71fe438174e4fc647b62d2302cbe0a2bc9"
+    },
+    "only_Git_paths_changed": [
+      "docs/HANDOFF.md",
+      "src/trader_dash/static/PROVENANCE.json",
+      "src/trader_dash/static/app.js"
+    ],
+    "beforeedit_own_claim_HF_only_verified": "ec9346b0072af48d877a257ecf53f2a83932874f",
+    "other4_bytefixed": true,
+    "held11_original_function_bytes": {
+      "text": "22477a435d45b0a469f15dfc7ce25b71d1acab7bbbae998cf1b98a5a6d8df027",
+      "node": "af872695c0a6ca3de766801c71b5e50808f6a1071d5e21d3f4d71a62eebe676a",
+      "notice": "40fc1f672da6b7a74b73c4171fef2148878cf23e877a84ef4a70fb728b00f1d0",
+      "controls": "5546bbf2f17c7961b0860905e81fb63c030a5c807f0365e670519effec39905c",
+      "clearPrivate": "0fee4f06b922e3edd0733588daac2eecdc6982e88fac5a41ed0c22ce76ca330d",
+      "jsonRequest": "09903f04d5cbe8de1be7859c82f7078435eb0c64b5990635bf829134a2a1125d",
+      "count": "dd269c5a9f7434ec3f6361c8fefb540f494936de8b2f364ae69ca3870742b230",
+      "timeLabel": "d73c2a0fb11d0ee616d42984a6e9dcb9270f0a6825c381cdd5304b0b255cec2c",
+      "render": "9a0dfa1411245f23bcb758d270c32394659e13dc75f38da31eec5028a4ffbb9e",
+      "loadView": "081226e08dce0025f0063798a41dca37f646cc61243686cd52a75049b19a883a",
+      "perform": "45bbd64cdd99627614b1b9fd6d83f72c7f18a246b089a67e58beb3c455893fe7"
+    },
+    "JS_complete_byte_inverse": true,
+    "JS_exact9_delta_slices": [
+      {
+        "tag": "insert",
+        "old_range": [
+          14,
+          14
+        ],
+        "new_range": [
+          14,
+          15
+        ],
+        "old_slice_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "new_slice_sha256": "ea1ea22a61852cd6a2b0bbe63ee106672cb8fe1ca5ec21b1d98497f73308961e"
+      },
+      {
+        "tag": "insert",
+        "old_range": [
+          35,
+          35
+        ],
+        "new_range": [
+          36,
+          44
+        ],
+        "old_slice_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "new_slice_sha256": "31a8a08df3b1ee22386ff19d5f9d657b7dd1e40d1419db577d371a16a935cd70"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          87,
+          88
+        ],
+        "new_range": [
+          96,
+          97
+        ],
+        "old_slice_sha256": "f93957413eb85e5fe7ebac4f2044cb51340ac25bb395fa0926a8e3c8e60405f6",
+        "new_slice_sha256": "b4072b10a2c2ebe00dc6816fbc2a728c2b1f88414fac6006f0e022df34336941"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          140,
+          142
+        ],
+        "new_range": [
+          149,
+          151
+        ],
+        "old_slice_sha256": "0e5850f6225dfaf74e16760f0e96a2698ce42522522a170d4c5217d0a206b1aa",
+        "new_slice_sha256": "0478e212f0ddeac7e841040885b3a3e8438b0a3bebc579d172b3172598737d58"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          144,
+          145
+        ],
+        "new_range": [
+          153,
+          154
+        ],
+        "old_slice_sha256": "297ef63c0e40d2edbc959b9bf34ee26b6764be33618265ec13ca6ec0fac8a852",
+        "new_slice_sha256": "077602e541df73b3713c1f10f906d2c68de572732186c7efee02f8fee6132e3c"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          147,
+          148
+        ],
+        "new_range": [
+          156,
+          157
+        ],
+        "old_slice_sha256": "da2441dc08403a102bde7b8f80fefcd8dd4887335472d827ef5e7b1dd55413e6",
+        "new_slice_sha256": "574370202ea80639e999f48cb1ce845bfc21a5b40bc099ee75403c2be33710f9"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          152,
+          153
+        ],
+        "new_range": [
+          161,
+          162
+        ],
+        "old_slice_sha256": "3612009c5a9e481fbcbe81a8abfa2c1bfecbe02087e4d38d471e0e8cf901863d",
+        "new_slice_sha256": "1d041eec373a289924c6aa5ed397137134de9c56944039da9f52094949664eff"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          324,
+          325
+        ],
+        "new_range": [
+          333,
+          336
+        ],
+        "old_slice_sha256": "eb85cd8f4ff96605069fba09e37bd6a89d55a08a4f089ba7b6de9783715b6249",
+        "new_slice_sha256": "19aff020a95584805c080e4b02893b39a71c2b7c8cc5edaf8d7604d3311918b9"
+      },
+      {
+        "tag": "replace",
+        "old_range": [
+          326,
+          327
+        ],
+        "new_range": [
+          337,
+          340
+        ],
+        "old_slice_sha256": "35953b9a753938b336292a265939612821d26f46c939ed893ba05239bf1ac713",
+        "new_slice_sha256": "ea4f5b08ad85f0edf401dba9c448c6aa74d7cb41400df1a3ad24b09baf10e60b"
+      }
+    ],
+    "PROVENANCE_only_JS_hash_and_bytes_deep_and_byte_inverse": true,
+    "native_ABI_pins": {
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "src/trader_domain/brain_adminwire.py": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d",
+      "src/trader/sys/service/brain_admin.py": "4caae3c8664655e5049ca45062d219f513e2b4ac6c3d7b1c21e5af875fad7511"
+    },
+    "account_pattern": "^acc_[0-9A-HJKMNP-TV-Z]{26}$",
+    "native_Crockford_alphabet_exact": true,
+    "native_id_chars": 26,
+    "original_nonce_payload_async_cursor_abort_helpers_unchanged": true
+  },
+  "reused_evidence": {
+    "static_sha256": "b016d80daf75492c92444239732755bb4e7414c176b84e3994955578bcec728b",
+    "source_proof_sha256": "ad73a391e517fb22cbd207fd9a263cb672b19321152cbff68475f566149c5a4e",
+    "isolated_controls_sha256": "d2aae8fd36d6cb91bacea9760b28ebf493f0d60f714f1525d7e9083c22022bdc",
+    "controls": "47 isolated selected original JS DATA controls:4 prior-source +43 current-source. Reviewed qualification only, not rerun, not full IIFE/DOM/browser/HTTP/native acceptance.",
+    "original_font_HTML_CSS_review": "Unchanged4 reuse original a7e3635 bounded findings-free observations; exact bytes verified. No old static/font/parser/browser checks replayed."
+  },
+  "limits": [
+    "No source/Git/index/HF/runtime/browser edits by reviewer; only delta/joined JSON evidence. No JS/data controls or prior checks rerun.",
+    "Same source goal is still UNHOOKED: actual HTTP/static loader/package-data/CSP/bounds/contenttypes/ASGI/native Core/browser/RTL/mobile/keyboard/visual integration remain OPEN.",
+    "No actual shaping/display face/contrast/browser/render/native role/default/TLS acceptance.",
+    "No final PR readiness/merge/release/deploy/wholePhase6 acceptance from source delta. Protected bootstrap NAME never constructed/statted/read/hashed."
+  ]
+}

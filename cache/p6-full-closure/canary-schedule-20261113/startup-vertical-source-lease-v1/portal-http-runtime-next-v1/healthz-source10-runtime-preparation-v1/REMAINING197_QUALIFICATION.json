@@ -1,0 +1,433 @@
+{
+  "at": "2026-11-14T08:39:32.579497+00:00",
+  "status": "AST_ONLY_ALL197_UNRUN_PENDING_FIRST2",
+  "head": "9d15801f467a0a412b4c9cbc2e61e6728f39bdcb",
+  "groups": {
+    "remaining_new65": 65,
+    "affected_arch35": 35,
+    "affected_http72": 72,
+    "affected_app25": 25
+  },
+  "rows": [
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_each_probe_rereads_original_lifecycle_without_caching_running",
+      "literal_cases": 1,
+      "AST_sha256": "1f3ed9c8ef6b1feac47e421b22ef459813dde2b6a29baf6a902b94b0596f9a1d"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable",
+      "literal_cases": 2,
+      "AST_sha256": "5d03b6e41376ca10b2879dbf1e283d84ce0611cc69f4073a5f6bd1979c9c4046"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation",
+      "literal_cases": 12,
+      "AST_sha256": "b36808b5962ede33b0f1df62990df15ef50bba3a91c23731f4703e44b2bf6186"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success",
+      "literal_cases": 8,
+      "AST_sha256": "af8ea6c4392475ea2d3a4a6db3a9f0de8e363d582b641958f9fd3dff9b915687"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+      "literal_cases": 1,
+      "AST_sha256": "0877ad1ad1da253d717236ef31036816378145f4f2fd15455282e284fb53b27a"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores",
+      "literal_cases": 3,
+      "AST_sha256": "b2587921d2f1385d297fa3acb324b1ce2cf4c2ae172f60ac75d37406b2a76ee5"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal",
+      "literal_cases": 2,
+      "AST_sha256": "fac7f4d804fce282f56490e10ae1105457ba3d6da8f1ccc2fc81ebc1d8c61bee"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original",
+      "literal_cases": 3,
+      "AST_sha256": "4d0c30253f66ba03d88a844c7deff26c484a4f888e0b6525568c03b5d85adbf4"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder",
+      "literal_cases": 1,
+      "AST_sha256": "970650145fb76913665a012228e686638cf7e507a404a9e88faef900115550a0"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+      "literal_cases": 2,
+      "AST_sha256": "a42d90901c4e591afd9be6982b2f3503df49033bc036c1aec03dcb4017668d8e"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup",
+      "literal_cases": 1,
+      "AST_sha256": "ffc2f4dec72901db24b7fc87ef969dc7848a0ce6c6adcfc339755d0ecad9cf81"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+      "literal_cases": 1,
+      "AST_sha256": "92242735bf64f23d336de3a6ca3ca9cd8adeb471484de96f867409c8b70b2f6f"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_closed_health_owner_never_reuses_previous_running_result",
+      "literal_cases": 1,
+      "AST_sha256": "23ee00fa4377ec0425eed69caab1615ee23df152f0379c95618ac473680c16f4"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+      "literal_cases": 1,
+      "AST_sha256": "8639ec5902d3d42744a3cf62ffea071b48dd85ad9084e81ef622ede1e357c0fd"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_disconnect_before_empty_body_finishes_never_reaches_core",
+      "literal_cases": 1,
+      "AST_sha256": "b3d48f4dab91b1d2dcd418dca5c8d1c14d709cfa5312bb3d5ec6de5b2d0e5d26"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+      "literal_cases": 1,
+      "AST_sha256": "54b802fb3b7bc09a476ca2a3227a48a701ec68e87cae11e9a549fbef26585e45"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor",
+      "literal_cases": 3,
+      "AST_sha256": "5c3241f9cf4daf57f49f575a93aa05be44b1f0cf268a780eecf4d73ba59bcd45"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch",
+      "literal_cases": 1,
+      "AST_sha256": "4ee8914d8795bb915c60bad7c3d99cc14a4ce50ad6688c9d183685d77db614d9"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed",
+      "literal_cases": 1,
+      "AST_sha256": "fcfd0dae5810637a2b55059f063f420ac548d8f3f040bb7b7a63654744251ecb"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_health_third_owned_channel_refuses_same_raw_mutants",
+      "literal_cases": 12,
+      "AST_sha256": "61889429f65716e423cd0ad4c02919d320b35d3a31256489963bae7bef18188c"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health",
+      "literal_cases": 2,
+      "AST_sha256": "2855cb65705c3afe3892269e56a0f8952f818c241fc41c1c3fa9f82297f402d6"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch",
+      "literal_cases": 1,
+      "AST_sha256": "90f3995350c275ceb4b58062ef855d5430f0ee5499cb81b0b6ce846cc4eb4f62"
+    },
+    {
+      "group": "remaining_new65",
+      "selector": "tests/unit/dash/test_http_healthz.py::test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore",
+      "literal_cases": 4,
+      "AST_sha256": "ff3872b55e9ab93d592e32ec645ac30d1a87f341a0bc471afda78283570d39c8"
+    },
+    {
+      "group": "affected_arch35",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "literal_cases": 1,
+      "AST_sha256": "4471cd16f669816583587327c8740e967d9ad4121fcdcbbaa9d4b2bc9b991c04"
+    },
+    {
+      "group": "affected_arch35",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context",
+      "literal_cases": 19,
+      "AST_sha256": "6fbe83567af05c18ccf12048490a9456ebd9c897508dd88983931ab10b51508c"
+    },
+    {
+      "group": "affected_arch35",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "literal_cases": 1,
+      "AST_sha256": "0235552819b9c44fe0d662cfbfdae5000e3225ab228b29e0d8931e963c842d1d"
+    },
+    {
+      "group": "affected_arch35",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+      "literal_cases": 8,
+      "AST_sha256": "6e9ce3d0a385933581c2bd86b2477962507af9cfa665da0ed82c6cc86f0ab375"
+    },
+    {
+      "group": "affected_arch35",
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings",
+      "literal_cases": 6,
+      "AST_sha256": "589c59e9607a9cea15dd3012a23db78c8a5cf853e19aa580dd3be0c9be15e81c"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+      "literal_cases": 1,
+      "AST_sha256": "7eccbc86d2b7abaff0c0624735fd5592367df19ef2abe5698999e3a691d240fe"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+      "literal_cases": 5,
+      "AST_sha256": "c0eb28c5e7a14311d0d24601e3b0a1ad592d1a34850047870dd36a44f3a9eff0"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+      "literal_cases": 4,
+      "AST_sha256": "08a119ae58daff28734e1bdd9e29fb7672d700b81743401b31e0689143549a90"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+      "literal_cases": 5,
+      "AST_sha256": "8fb0e32461d49d6c9da14831f7bf4abbad00b859331cdce75f471541c3029e6e"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+      "literal_cases": 2,
+      "AST_sha256": "691299cf8b9504849af1c79ffa03ca0f07c88e120e7c491945047d65145a2820"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+      "literal_cases": 1,
+      "AST_sha256": "0caec402f779009c6a6f8f6b70b975a2304794580c1bea0c1bfd524e3bddcfae"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+      "literal_cases": 1,
+      "AST_sha256": "9ef33bdf859b888552969451095dac5bd9e2712c90aa4461a9760c431b6474c2"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+      "literal_cases": 4,
+      "AST_sha256": "75e88e1467ba755025499b445a812a02e9f430df17c0fa80558f524ae2bd78f1"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+      "literal_cases": 1,
+      "AST_sha256": "d6ec035c0eafde7abebe2910cfdd8baeb9f2130eceb40f928aca7698425975ee"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+      "literal_cases": 1,
+      "AST_sha256": "926b05d8e4191174160f03d67581cae499e26f3c4ae9b4a3657b63ec2a891f6f"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+      "literal_cases": 2,
+      "AST_sha256": "8266ad258857baf1c4cfdf35c92bce2edcdcf9436568c4cf8c82f2829ff49fc2"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+      "literal_cases": 1,
+      "AST_sha256": "4d49c19c01816e60d28e984062ff908f4b64a14e0ac492c0b5b54dd3ce530252"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+      "literal_cases": 1,
+      "AST_sha256": "3b5f4f3669d08f75f308ecbc83a37e584918c22803ee940a76e7375a9cdbb0a2"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair",
+      "literal_cases": 1,
+      "AST_sha256": "03fb41f0fdbf5efd9c2f3a0c5494ea4412ea471bfe1e78d5014b9bfc3584af0e"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop",
+      "literal_cases": 1,
+      "AST_sha256": "adafb9fe6a0ad346c0e5f00165566d0a54381d341bf44e27f19922934f1fa552"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_stale_precondition_is_original_refusal409_without_retry_or_effect",
+      "literal_cases": 1,
+      "AST_sha256": "b099e2591610767b3e53f090f7940aa2b970d31f845c9262480f90a2a56a42eb"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata",
+      "literal_cases": 11,
+      "AST_sha256": "1eb479cd67f9b3ef09b4eee4a73fee959632ab422d97bbcc44750bbfe484879e"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_body_is_one_strict_precondition_without_caller_authority",
+      "literal_cases": 8,
+      "AST_sha256": "1fb4bd6fac1471dede9cb91cbf26e1c75109ddcd945413aed38659cb55dd5357"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_actual_connection_return_rechecks_device_before_first_native_write",
+      "literal_cases": 3,
+      "AST_sha256": "cb818a224c8add0c46ad6494129d57cd3e290ec814879638deab5ae2cf9932fe"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_lost_reply_after_actual_human_effect_never_retries_or_refunds",
+      "literal_cases": 2,
+      "AST_sha256": "621fd8d8cf6d49de8ff42720414965f7bae2e5fdf31b4b1fc28fb7df3d25b41e"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_send_primary_survives_current_write_refusal_after_real_effect",
+      "literal_cases": 1,
+      "AST_sha256": "edc43896783a415ee44cc0aa0b94eee60066de532045885ce88516558868f6c6"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_changed_write_source_has_zero_foreign_calls_and_no_native_effect",
+      "literal_cases": 5,
+      "AST_sha256": "048f10a365e5770071834c9597d316d0932276cd0e08b0884324dd1d0ab60003"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners",
+      "literal_cases": 1,
+      "AST_sha256": "4d464250c300734df88d841fb668d04e5106eceb2c83d8fe95cb4413c36ebc16"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body",
+      "literal_cases": 2,
+      "AST_sha256": "101d738705fd1c71e92130ae1c1ce3ca4ab949fea66d18c499bd526d83311e99"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_reply_origin_changed_during_real_cleanup_never_serializes_success",
+      "literal_cases": 2,
+      "AST_sha256": "812bacfdf9d7f5165094bdea6aed8e5d87de56578206ab1bd164104396a3ba9f"
+    },
+    {
+      "group": "affected_http72",
+      "selector": "tests/unit/dash/test_http_disable.py::test_native_reply_family_correlation_and_eof_are_required_before_http_success",
+      "literal_cases": 5,
+      "AST_sha256": "e4c6c7157840ea8d786f48334bb627317f4d47e6f4badfc6750e249d71a5a6dc"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+      "literal_cases": 1,
+      "AST_sha256": "77d57e47008918a9e5219ab05d3c40f30e0935917d34f10b2a16d9c40c5a08d3"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+      "literal_cases": 1,
+      "AST_sha256": "4dd1fbff8c642e7ee6a80bbaee82fad3d5d8ceb7745dc7cef5ebe180753c9208"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+      "literal_cases": 1,
+      "AST_sha256": "2f22011b1c16259024c6ae00c5d43073271294ea2af27bc46d655d207a3be738"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+      "literal_cases": 1,
+      "AST_sha256": "4a1683c720aeb59232b4311547fcb8cb4ab613b75320006aaf505032a231e063"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+      "literal_cases": 1,
+      "AST_sha256": "db868be8afed832553e89e9a77f800f9e14c57d2054ca0641d778cf01c1243bb"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+      "literal_cases": 1,
+      "AST_sha256": "552364a6b4cc6a5bc38df85f9b9a746fb143da2a69d8a6b03dea0f0211e1602c"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close",
+      "literal_cases": 2,
+      "AST_sha256": "f5553618ff8161ede771b0a3c89f5dbbdb7f1485329cdf3cc0e722192b3f335b"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation",
+      "literal_cases": 1,
+      "AST_sha256": "121e4ae14029ed7e6e15d791faa5ecae3e5455f08dad6bbe2ddf416c47aebfcd"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+      "literal_cases": 4,
+      "AST_sha256": "3a9067ae1c8558530a041b719955c6490a570876dad237bd61b950d87b44b1c7"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+      "literal_cases": 4,
+      "AST_sha256": "259f803e5280d1143adeb98e63547c4e4ed7dbd772f68754f74339f9130605f2"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+      "literal_cases": 3,
+      "AST_sha256": "ca50439d8230addcbc4b4518a7c22db4d0ecfe9834c83ce6730f4dbfe6695ece"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+      "literal_cases": 2,
+      "AST_sha256": "a520b105dc5018e26b670ebe0e1911dcc7a818ac6d1f467e43dab9a44ec4c1c2"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+      "literal_cases": 1,
+      "AST_sha256": "8d07cfb7e15fa37a099f1617f4418676bb45503504992a51f2ef8d6360455b2a"
+    },
+    {
+      "group": "affected_app25",
+      "selector": "tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return",
+      "literal_cases": 2,
+      "AST_sha256": "5df67a47df9aab93710a74f0eb1c3dee73c652627906be9c5bf454b2bb773b68"
+    }
+  ],
+  "functions": 68,
+  "literal_cases": 197,
+  "selectors_sha256": "6b55a575969fbf8334497d579f8733031e99f02ecbaa500ddfeca315f39a44e3",
+  "why_affected": {
+    "arch35": "Actual addedhealthchannel/input import+7finite context/counter changes and call to _assert_portal_health_exchange inside original wholeCore guard; allpayloads/oracles unchanged. Earlier35 on76b source predicate different, not repeatedunchanged.",
+    "http72": "Same finite3-role fixture changed toactualread/disable/health; originalHTTP _SOURCES includesnewhealth/security/Healthwire origins; previousoldHTTP66RED kept original, this exactoriginal14+12functions concretelyaffected.",
+    "app25": "Original retainedfactory/resource/_Runtime class method set and response/fixedheader initialization now includeoriginalhealth clauses; these14originalfunctions directly exercisechangedinputs includingretirement/cancel/cleanup/send/sourcehold; no otheroldapp replay.",
+    "new65": "All authorednewhealth/architecturecontrols minusactualfirstGETHEAD2, which willnot be repeated."
+  },
+  "new_canonical_prefix": "Whole old algorithms unchanged and all oldprefixbytes held; this append supplies declaringmetadataonly. No fresh acceptance oforiginaldomain/Phase1-4 inferred. CurrentPGactual88affected staysrequired beforewholegates; bounded197 diagnostic not substitute.",
+  "qualification": "Literalselectors/reservedrequest/casecensus before Linux; actual pytest IDs/reports authoritative; no mocks replacinggenuinehealthproducer ornativeUIDcredit.",
+  "release": "STOP ifFIRST2RED; otherwise original845diagnosticA with fullsourcebeforeafter proof. Full6OPEN."
+}

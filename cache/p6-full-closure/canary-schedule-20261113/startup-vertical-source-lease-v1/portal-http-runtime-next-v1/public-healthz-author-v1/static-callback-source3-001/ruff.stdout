@@ -1,0 +1,12 @@
+too-many-statements: Too many statements (54 > 50)
+    --> tests\unit\dash\test_http_healthz.py:1108:5
+     |
+1106 |     "fault", ["base_code", "meta_code", "base_cell_replaced", "base_cell_empty"]
+1107 | )
+1108 | def test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1109 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+1110 | ) -> None:
+     |
+
+Found 1 error.

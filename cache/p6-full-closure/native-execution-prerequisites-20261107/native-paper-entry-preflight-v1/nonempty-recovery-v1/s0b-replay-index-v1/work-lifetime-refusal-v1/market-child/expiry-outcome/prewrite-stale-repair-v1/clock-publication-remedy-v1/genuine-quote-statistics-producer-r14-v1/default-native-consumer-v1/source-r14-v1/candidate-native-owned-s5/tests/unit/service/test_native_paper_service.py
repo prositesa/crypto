@@ -228,6 +228,73 @@ def _original_starts(calls: _Calls, *, closing: bool = False) -> Iterator[None]:
         assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
 
+@contextmanager
+def _quote_construction_returns() -> Iterator[list[tuple[CodeType, object]]]:
+    getter = paper_service._source_operation("_native_quote_operation")
+    constructor = getter("_native_market_quotes")
+    helper = vars(paper_service)["_service_quote_inputs"]
+    _store, _parts, wiring = paper_service._providers()
+    codes = (
+        wiring.operations["native_source"].__code__,
+        NativePaperRuntime.bind_native_protection.__code__,
+        constructor.__code__,
+        helper.__code__,
+    )
+    rows: list[tuple[CodeType, object]] = []
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, owner in enumerate(before) if owner is None)
+    monitor.use_tool_id(tool, "original-paper-quote-construction")
+    previous_global = monitor.get_events(tool)
+    previous_local = tuple(monitor.get_local_events(tool, code) for code in codes)
+
+    def returned(code: CodeType, _offset: int, value: object) -> None:
+        rows.append((code, value))
+
+    previous_callback = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    try:
+        for code in codes:
+            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield rows
+    finally:
+        for code, events in zip(codes, previous_local, strict=True):
+            monitor.set_local_events(tool, code, events)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, previous_callback)
+        monitor.set_events(tool, previous_global)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+def _assert_quote_construction_returns(
+    rows: list[tuple[CodeType, object]],
+    service: NativePaperService,
+    runtime: NativePaperRuntime,
+    repository: NativePaperRiskRepository,
+) -> None:
+    getter = paper_service._source_operation("_native_quote_operation")
+    constructor = getter("_native_market_quotes")
+    helper = vars(paper_service)["_service_quote_inputs"]
+    _store, _parts, wiring = paper_service._providers()
+    assert [code for code, _value in rows] == [
+        wiring.operations["native_source"].__code__,
+        NativePaperRuntime.bind_native_protection.__code__,
+        constructor.__code__,
+        helper.__code__,
+    ]
+    market = service.market_runtime
+    assert market is not None
+    assert rows[0][1] is market.native_source
+    assert rows[2][1] is service.quote_inputs
+    assert rows[3][1] is runtime
+    # Wrong runtime is rejected before another constructor; no nominated
+    # adapter/expected metadata pair can make the helper return another owner.
+    with pytest.raises(
+        NativePaperServiceUnavailableError, match=r"^PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED$"
+    ):
+        helper(service, repository, market.native_source, object())
+    assert service.quote_inputs is rows[2][1]
+
+
 def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph(  # noqa: PLR0915 -- One fresh Core/public/actual native startup, persisted GENESIS/S9/config and physical retirement lifecycle.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -257,7 +324,10 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                     assert initial_clock is None
                     assert vars(store)["_paper"] is None
                     try:
-                        with _original_starts(calls):
+                        with (
+                            _original_starts(calls),
+                            _quote_construction_returns() as quote_returns,
+                        ):
                             with (
                                 _note_original_funding_pair_failure(),
                                 observe_original_setup_failure(),
@@ -306,7 +376,9 @@ def test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_
                         assert quotes._repository is repository
                         assert quotes._clock is rig.clock
                         assert quotes._cache == {}
-                        assert quotes._pending == {}
+                        _assert_quote_construction_returns(
+                            quote_returns, service, runtime, repository
+                        )
                         # DATA construction grants no market read, account or readiness.
                         assert quotes.quote(BTC) is None
                         assert quotes._cache == {}

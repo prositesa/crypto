@@ -1,0 +1,188 @@
+{
+  "format": "crypto.sync-lock-owner.readonly-diagnostic.v1",
+  "at": "2026-11-14T09:00:31.896Z",
+  "status": "LEGITIMATE_ACTIVE_ORIGINAL_WATCHER_PROGRESS_OBSERVED",
+  "scope": "Only current canonical synchronizer source, exact known lock metadata and its recorded PID queried. No source/config/Git/HF/lock/process/service actions.",
+  "synchronizer": {
+    "path": "C:/Users/NSDAA/CRYPTO/scripts/sync_state.py",
+    "sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "mtime_utc": "2026-10-29T15:11:53.357391+00:00",
+    "semantics": [
+      {
+        "lines": [
+          642,
+          645
+        ],
+        "meaning": "Lock/state lives under git common directory/sync-state."
+      },
+      {
+        "lines": [
+          697,
+          718
+        ],
+        "meaning": "Linked worktrees resolve to original canonical checkout before selecting state/cache/memory, so same repository sessions legitimately share one lock."
+      },
+      {
+        "lines": [
+          737,
+          793
+        ],
+        "meaning": "Windows pid_alive uses filtered tasklist PID+expected image; unreadable query is fail-safe alive. process_start provides Linux boot/start ticks only; Windows start is empty and holder_alive does not compare creation time. No lock-age expiry exists."
+      },
+      {
+        "lines": [
+          838,
+          874
+        ],
+        "meaning": "Ordinary acquisition is exclusive create, waits60s polling1s; stale takeover only for disappeared/corrupt3polls/dead-or-image-mismatched holder/self PID; at most5 takeover attempts. Existing atomic rename/re-read recovery preserves changed holders."
+      },
+      {
+        "lines": [
+          877,
+          905
+        ],
+        "meaning": "Normal release requires same ownership token and retries PermissionError; held_lock releases in finally. break-lock blindly unlinks and is not authorized by this audit."
+      },
+      {
+        "lines": [
+          3379,
+          3405
+        ],
+        "meaning": "A full round holds the lock through fetch/integration/publication/router/state sync; no total round deadline is imposed. Individual subprocesses have their own timeouts, and large local scanning is not cut by a lock lease."
+      },
+      {
+        "lines": [
+          3510,
+          3531
+        ],
+        "meaning": "Original watch acquires one lock around its entire round, releases it before default120s stop.wait. Long rounds can reject manual60s contenders repeatedly; sleeping watch should not retain the round lock."
+      },
+      {
+        "lines": [
+          3690,
+          3723
+        ],
+        "meaning": "Even status acquires the same lock and then fetches/scans. It is not a separate lock-owner-only diagnostic or a bypass."
+      }
+    ]
+  },
+  "known_lock_path": "C:/Users/NSDAA/CRYPTO/.git/sync-state/lock",
+  "lock_observation_anchor_1_utc": "2026-11-14T08:54:23.244409+00:00",
+  "lock_observation_2": {
+    "at": "2026-11-14T08:56:53.741121+00:00",
+    "present": true,
+    "lock": {
+      "pid": 4920,
+      "machine": "win-naji",
+      "token": "e319d5757f791f84",
+      "start": "",
+      "image": "pythonw.exe"
+    },
+    "sha256": "1a4dc0aa1c8553f63d616718a7663658b363bf44a445981644107b107fc5ff87",
+    "bytes": 102,
+    "mtime_utc": "2026-11-14T08:26:28.537863+00:00",
+    "ctime_utc_PLATFORM_FIELD_ONLY": "2026-11-14T07:36:29.937553+00:00",
+    "birthtime_utc": "2026-11-14T07:36:29.937553+00:00",
+    "sync_source_mtime_utc": "2026-10-29T15:11:53.357391+00:00"
+  },
+  "owner_sample_1": {
+    "pid": 4920,
+    "live": true,
+    "image": "pythonw.exe",
+    "executable_path": "C:\\Python314\\pythonw.exe",
+    "parent_pid": 3600,
+    "created_utc": "2026-11-12T09:48:03.9051340Z",
+    "canonical_original_sync_script": true,
+    "sync_script_name_seen": true,
+    "command_mode": "watch",
+    "explicit_interval_seconds": null,
+    "cpu_kernel_100ns": "77754218750",
+    "cpu_user_100ns": "112644218750",
+    "read_operations": "6462009",
+    "write_operations": "3066",
+    "read_bytes": "62347633194",
+    "write_bytes": "41205882977",
+    "working_set_bytes": "37019648",
+    "raw_command_line_emitted": false,
+    "observation_time_note": "CIM query immediately preceded lock read anchor08:54:23; no exact CIM timestamp field was captured."
+  },
+  "owner_sample_2": {
+    "observed_utc": "2026-11-14T08:56:53.2301073Z",
+    "pid": 4920,
+    "live": true,
+    "image": "pythonw.exe",
+    "executable_path": "C:\\Python314\\pythonw.exe",
+    "parent_pid": 3600,
+    "created_utc": "2026-11-12T09:48:03.9051340Z",
+    "canonical_original_sync_script": true,
+    "command_mode": "watch",
+    "cpu_kernel_100ns": "77952968750",
+    "cpu_user_100ns": "113271562500",
+    "read_operations": "6562151",
+    "write_operations": "3066",
+    "read_bytes": "64661124359",
+    "write_bytes": "41205882977",
+    "working_set_bytes": "3764281344",
+    "raw_command_line_emitted": false
+  },
+  "counter_delta": {
+    "cpu_kernel_100ns": "198750000",
+    "cpu_user_100ns": "627343750",
+    "read_operations": "100142",
+    "write_operations": "0",
+    "read_bytes": "2313491165",
+    "write_bytes": "0",
+    "working_set_bytes": "3727261696",
+    "cpu_seconds": 82.609375
+  },
+  "conclusions": [
+    "Recorded PID4920 is the live original C:/Python314/pythonw.exe running canonical scripts/sync_state.py watch, with same process creation identity in both samples. Raw command line was classified in memory and never emitted or saved.",
+    "Owner created2026-11-12T09:48:03Z, predating current lock payload's2026-11-14T08:26:28 last write. No evidence of PID reuse/current stale owner. Source mtimeOct29 also predates process start; loaded code bytes are not independently attested from process memory.",
+    "Same lock SHA/token in both samples, with positive82.609375CPU-seconds and100142read operations/2313491165read bytes. This is ongoing local work, not merely an idle retained PID. Exact internal sync phase/child operation is not observed.",
+    "Current manual LOCK_HELD results are consistent with contention against a long legitimate original watcher round. Prior observations overhours cannot establish that this same token held continuously for all those hours.",
+    "Windows source identity limitation (PID/image only) is real but is not shown to be this incident's cause. Age or RAM/CPU alone never permits stale takeover or process termination.",
+    "Active watcher progress is NOT proof of completed/full ignored-cache/shared-memory mirror. Prior partial mirror/skipped/refused deletion debt remains; ordinary code pushes are separate."
+  ],
+  "safe_action_proposal": [
+    {
+      "action": "Allow this already-running original watcher to finish/release naturally.",
+      "authorized": true,
+      "performed": false,
+      "reason": "It is live canonical synchronizer with observed work progress; no stale condition established."
+    },
+    {
+      "action": "Avoid flooding sync/status contenders while this same active lock remains; continue independent source work. Passively observe the exact lock metadata/absence, then issue at most one already-authorized ordinary sync through the original script after natural release if still needed.",
+      "authorized": "Existing user start/end sync scope; this audit does not execute it.",
+      "performed": false
+    },
+    {
+      "action": "If a future owner really disappears or image no longer matches, use normal original acquire_lock automatic stale recovery rather than manual mutation.",
+      "authorized": "Existing synchronizer semantics, only under actual stale predicate.",
+      "performed": false
+    },
+    {
+      "action": "After a completed original round, inspect its actual original result and byte-verify selected named public evidence/shared-memory state before claiming mirrored/complete.",
+      "authorized": "Root next read-only verification under existing scope; no content scan performed here.",
+      "performed": false
+    },
+    {
+      "action": "Do not use --break-lock, deletion bypass, process kill, service/task changes or another mirror path for this active holder.",
+      "authorized": false,
+      "performed": false
+    }
+  ],
+  "preserved_boundaries": {
+    "raw_commandlines_or_credentials_saved": false,
+    "unrelated_process_cmdlines_queried": false,
+    "owner_pid_only": 4920,
+    "private_or_credential_files_opened": false,
+    "home_scan_or_protected_bootstrap_access": false,
+    "lock_deleted_renamed_or_written": false,
+    "process_terminated_or_signaled": false,
+    "service_or_task_changed": false,
+    "synchronizer_imported_or_invoked": false,
+    "cache_scan_sync_or_deletion_rebuild": false,
+    "Git_HF_main_source_config_HOME_mutation": false,
+    "health_source_review_preserved": "HEALTH198_PRODUCTION_SOURCE10_REVIEW_OPEN1.json db74a53c remains unchanged."
+  }
+}

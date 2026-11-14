@@ -1,0 +1,138 @@
+[
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "7cd27e61e2b450122bd5103b38718f82cfa0fe00dbf2d3e90d15589af91a7830",
+    "exit": 0,
+    "stdout": null,
+    "stderr": "Found 1 error (1 fixed, 0 remaining).\n"
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "7b3ecdd922d2958ff77959a9804dfb50af4d2390058eb2d3273bdea9a9561bff",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "5544ea239c2541b994a9e3a9c6ec0b6d998875615112f1095f6ffffcf8663611",
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"SIM117\",\n    \"end_location\": {\n      \"column\": 33,\n      \"row\": 999\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 17,\n      \"row\": 996\n    },\n    \"message\": \"Use a single `with` statement with multiple contexts instead of nested `with` statements\",\n    \"name\": \"multiple-with-statements\",\n    \"noqa_row\": 996,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/multiple-with-statements\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "action": "imports",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_service.py",
+      "-"
+    ],
+    "sha256": "147767c652bf89e67aa2909b35a0480af4c104ca8a4c61e553bc4ca1080c7588",
+    "exit": 0,
+    "stdout": null,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_service.py",
+      "-"
+    ],
+    "sha256": "147767c652bf89e67aa2909b35a0480af4c104ca8a4c61e553bc4ca1080c7588",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_service.py",
+      "-"
+    ],
+    "sha256": "bbecc36bc1375f131c437f8d79393603912666f749faa1ab6f14d62346a48835",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

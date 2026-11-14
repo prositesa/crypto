@@ -106,6 +106,7 @@ from trader.risk.paper_config import (
 from trader.risk.prepared import EntryCommitted
 from trader.risk.replay_scope import _snapshot_replay_scope
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
+from trader_domain import venues as native_quote_segments
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
@@ -2788,6 +2789,7 @@ def _make_system_execution_originals() -> tuple[
             "_native_paper_economic_access",
             "_native_quote_consumer_operation",
             "_native_quote_class_functions",
+            "_native_quote_segment_guard",
             "_native_market_quotes",
             "_native_market_quote_operation",
             "_bind_system_execution",
@@ -2825,6 +2827,7 @@ def _make_system_execution_originals() -> tuple[
             "_require_owned_clock_publication",
             "_native_quote_consumer_operation",
             "_native_quote_class_functions",
+            "_native_quote_segment_guard",
             "_native_market_quotes",
             "_native_market_quote_operation",
         }
@@ -5935,6 +5938,110 @@ _native_quote_consumer_operation = _make_native_quote_consumer_gateway()
 del _make_native_quote_consumer_gateway
 
 
+def _native_quote_segment_definition() -> tuple[FunctionType, FunctionType]:
+    """Only defining import DATA from the existing Domain completion."""
+    raw_type, function_kind, size, paired, every = type, FunctionType, len, zip, all
+    error = ValueError
+    if raw_type(native_quote_segments) is not ModuleType:
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    namespace = vars(native_quote_segments)
+    original = namespace.get("_native_segment_operations")
+    declaration = namespace.get("_NATIVE_SEGMENT_SUPPLIER")
+    if (
+        raw_type(original) is not function_kind
+        or raw_type(declaration) is not tuple
+        or size(declaration)
+        != size(("function", "code", "scope", "cells", "values", "defaults", "keywords"))
+    ):
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    if (
+        declaration[0] is not original
+        or original.__code__ is not declaration[1]
+        or original.__globals__ is not namespace
+        or original.__globals__ is not declaration[2]
+        or original.__closure__ is not declaration[3]
+        or original.__defaults__ is not declaration[5]
+        or original.__kwdefaults__ is not declaration[6]
+        or size(original.__closure__ or ()) != size(declaration[4])
+        or not every(
+            cell.cell_contents is value
+            for cell, value in paired(original.__closure__ or (), declaration[4], strict=True)
+        )
+    ):
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    produced = original()
+    if raw_type(produced) is not tuple or size(produced) != size(("guard", "model")):
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    guard = produced[0]
+    if raw_type(guard) is not function_kind or guard.__globals__ is not namespace:
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    if namespace.get(guard.__name__) is not guard:
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    return original, guard
+
+
+def _make_native_quote_segment_guard(
+    capture: Callable[[], tuple[FunctionType, FunctionType]] = _native_quote_segment_definition,
+) -> FunctionType:
+    """Earlier Native custody of the EXISTING Domain guard; DATA confinement only."""
+    original, guard = capture()
+    namespace, guard_name = original.__globals__, guard.__name__
+    declaration = namespace["_NATIVE_SEGMENT_SUPPLIER"]
+    raw_type, function_kind, size, paired, every = type, FunctionType, len, zip, all
+    error = ValueError
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+            tuple((fn.__kwdefaults__ or {}).items()),
+        )
+        for fn in (original, guard)
+    )
+
+    def segment_guard() -> FunctionType:
+        if (
+            namespace.get("_native_segment_operations") is not original
+            or namespace.get(guard_name) is not guard
+            or namespace.get("_NATIVE_SEGMENT_SUPPLIER") is not declaration
+        ):
+            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        for fn, code, home, cells, values, defaults, keywords, contents in roles:
+            if (
+                raw_type(fn) is not function_kind
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or size(fn.__closure__ or ()) != size(values)
+                or not every(
+                    cell.cell_contents is value
+                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
+                )
+                or size(fn.__kwdefaults__ or {}) != size(contents)
+                or not every((fn.__kwdefaults__ or {}).get(key) is value for key, value in contents)
+            ):
+                raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        selected, _model = original()
+        if selected is not guard:
+            raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+        return guard
+
+    candidate: object = segment_guard
+    if raw_type(candidate) is not function_kind:
+        raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+    return candidate
+
+
+_native_quote_segment_guard = _make_native_quote_segment_guard()
+del _make_native_quote_segment_guard, _native_quote_segment_definition
+
+
 class NativeQuoteUnavailableError(RuntimeError):
     """An original native public quote dependency is unavailable or changed."""
 
@@ -6024,9 +6131,11 @@ def _native_quote_refresher(
     originals: FunctionType,
     pending: dict[asyncio.Future[None], tuple[object, asyncio.Task[object]]],
     defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+    segment_supplier: FunctionType = _native_quote_segment_guard,
 ) -> FunctionType:
     raw_type, every, paired = type, all, zip
-    key_kind, segment = InstrumentKey, ContractVenue.USD_M
+    key_kind = InstrumentKey
+    native_usdm = ContractVenue.USD_M
     error, loop, active_task = (
         NativeQuoteUnavailableError,
         asyncio.get_running_loop,
@@ -6038,7 +6147,9 @@ def _native_quote_refresher(
             raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
         if raw_type(key) is not key_kind:
             raise error("NATIVE_QUOTES_INSTRUMENT_REQUIRED")
-        if key.segment is not segment:
+        require_binance_segment = segment_supplier()
+        require_binance_segment(key.segment)
+        if key.segment is not native_usdm:
             return
         name = key.symbol
         tickets, cache = self._tickets, self._cache

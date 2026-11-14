@@ -1,0 +1,38 @@
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_tripwires.py:5636:101
+     |
+5634 |         authentic.body,
+5635 |         "try:\n    return len(actual_closure) == len(contents) and all("
+5636 |         "cell.cell_contents is value for cell, value in zip(actual_closure, contents, strict=True))\n"
+     |                                                                                                     ^^
+5637 |         "except ValueError:\n    return False",
+5638 |     )
+     |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+    --> tests\unit\dash\test_http_healthz.py:1221:17
+     |
+1219 |                           )
+1220 |
+1221 | /                 with callback_dispatch_trace(changed_health_delegate.__code__) as calls:
+1222 | |                     with pytest.raises((AdmissionRefusedError, CustodyHeldError)):
+     | |__________________________________________________________________________________^
+1223 |                           await probe(value, delivery=drift)
+1224 |               assert calls == []
+     |
+help: Combine `with` statements
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+    --> tests\unit\dash\test_http_healthz.py:1256:17
+     |
+1254 |                       raise primary
+1255 |
+1256 | /                 with callback_dispatch_trace(changed_health_delegate.__code__) as calls:
+1257 | |                     with pytest.raises(LookupError) as caught:
+     | |______________________________________________________________^
+1258 |                           await probe(value, delivery=failed_send)
+1259 |               assert caught.value is primary
+     |
+help: Combine `with` statements
+
+Found 3 errors.

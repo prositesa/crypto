@@ -1,0 +1,57 @@
+[
+  {
+    "label": "lexical-path-only stdlib import",
+    "old": "import ast, hashlib, json, re, subprocess, sys, tomllib\n",
+    "new": "import ast, hashlib, json, posixpath, re, subprocess, sys, tomllib\n"
+  },
+  {
+    "label": "exact protected NAME and metadata OID",
+    "old": "MANIFEST = \"src/trader_safebox/data/MANIFEST.toml\"\n",
+    "new": "MANIFEST = \"src/trader_safebox/data/MANIFEST.toml\"\nPROTECTED = \"deploy/router/bootstrap.toml\"\nPROTECTED_OID = \"007735c8c2f6a76bc7e5788597dbf8b32228b47f\"\n"
+  },
+  {
+    "label": "fail-fast lexical read-boundary helper",
+    "old": "\n\ndef git(wt, *args, binary=False):\n",
+    "new": "\n\ndef require_public_name(name):\n    \"\"\"Refuse the protected logical NAME using strings only, before any path or content API.\"\"\"\n    lexical = posixpath.normpath(str(name).replace(\"\\\\\", \"/\"))\n    if sys.platform == \"win32\":\n        lexical = lexical.casefold()\n    if lexical == PROTECTED or lexical.endswith(\"/\" + PROTECTED):\n        raise ValueError(\"protected NAME content is excluded: \" + PROTECTED)\n\n\ndef git(wt, *args, binary=False):\n"
+  },
+  {
+    "label": "check-controls before open",
+    "old": "        for name in sys.argv[2:]:\n            source = open(name, encoding=\"utf-8\").read()\n",
+    "new": "        for name in sys.argv[2:]:\n            require_public_name(name)\n            source = open(name, encoding=\"utf-8\").read()\n"
+  },
+  {
+    "label": "status protected pathspec",
+    "old": "    status = git(wt, \"status\", \"--porcelain\")\n",
+    "new": "    status = git(wt, \"status\", \"--porcelain\", \"--\", \".\", \":(exclude)\" + PROTECTED)\n"
+  },
+  {
+    "label": "public tracked source set and protected OID metadata-only refusal",
+    "old": "    changed = [p for p in git(wt, \"diff\", \"--name-only\", \"--diff-filter=AMR\", merge_base, \"HEAD\").splitlines() if p]\n    tracked = set(git(wt, \"ls-files\").splitlines())\n",
+    "new": "    changed = [p for p in git(wt, \"diff\", \"--name-only\", \"--diff-filter=AMR\", merge_base, \"HEAD\", \"--\", \".\", \":(exclude)\" + PROTECTED).splitlines() if p and p != PROTECTED]\n    original_tracked = set(git(wt, \"ls-files\").splitlines())\n    if PROTECTED in original_tracked:\n        protected_oid = git(wt, \"rev-parse\", \"HEAD:\" + PROTECTED).strip()\n        if protected_oid != PROTECTED_OID:\n            raise SystemExit(\"protected NAME/OID metadata changed; protected content was not read\")\n        notes.append(\"PUBLIC-SOURCE-ONLY: protected NAME \" + PROTECTED + \" git_blob \" + protected_oid + \"; physical/base/history content UNREAD_UNQUALIFIED_NO_HASH_CREDIT\")\n    tracked = original_tracked - {PROTECTED}\n"
+  },
+  {
+    "label": "blob before physical or Git content",
+    "old": "        \"\"\"Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git.\"\"\"\n        if clean:\n",
+    "new": "        \"\"\"Committed public bytes; the protected NAME is refused before Path or git show.\"\"\"\n        require_public_name(path)\n        if clean:\n"
+  },
+  {
+    "label": "text before blob",
+    "old": "    def text(path):\n        return blob(path).decode(\"utf-8\", errors=\"replace\")\n",
+    "new": "    def text(path):\n        require_public_name(path)\n        return blob(path).decode(\"utf-8\", errors=\"replace\")\n"
+  },
+  {
+    "label": "sha before content/hash",
+    "old": "    def sha(path):\n        return hashlib.sha256(blob(path)).hexdigest()\n",
+    "new": "    def sha(path):\n        require_public_name(path)\n        return hashlib.sha256(blob(path)).hexdigest()\n"
+  },
+  {
+    "label": "merge-base before Git content",
+    "old": "    def base_bytes(path):\n        r = subprocess.run([\"git\", \"-C\", wt, \"show\", f\"{merge_base}:{path}\"], capture_output=True)\n",
+    "new": "    def base_bytes(path):\n        require_public_name(path)\n        r = subprocess.run([\"git\", \"-C\", wt, \"show\", f\"{merge_base}:{path}\"], capture_output=True)\n"
+  },
+  {
+    "label": "history content/rename boundary pathspec",
+    "old": "    raw = git(wt, \"log\", \"--raw\", \"--no-abbrev\", \"--format=\", f\"{merge_base}..HEAD\")\n",
+    "new": "    raw = git(wt, \"log\", \"--raw\", \"--no-abbrev\", \"--format=\", f\"{merge_base}..HEAD\", \"--\", \".\", \":(exclude)\" + PROTECTED)\n"
+  }
+]

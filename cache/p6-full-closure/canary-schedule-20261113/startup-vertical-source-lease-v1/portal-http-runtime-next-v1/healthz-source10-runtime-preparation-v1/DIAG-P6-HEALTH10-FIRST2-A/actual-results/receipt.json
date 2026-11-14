@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-health10-first2-a",
+ "label": "DIAG-P6-HEALTH10-FIRST2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HEALTH10-FIRST2-A",
+  "--",
+  "tests/unit/dash/test_http_healthz.py::test_unpaired_watchdog_health_reaches_real_current_core_without_effects"
+ ],
+ "before": {
+  "utc": "2026-11-14T08:38:56Z",
+  "head": "9d15801f467a0a412b4c9cbc2e61e6728f39bdcb",
+  "tree": "30177717b3f4e9503917367cb6cf1bf158656293",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "f1f45ed9619fc21fc486e6bdae4ae63d6ea3e008668e9a1b6133c3c34220353d"
+ },
+ "after": {
+  "utc": "2026-11-14T08:39:48Z",
+  "head": "9d15801f467a0a412b4c9cbc2e61e6728f39bdcb",
+  "tree": "30177717b3f4e9503917367cb6cf1bf158656293",
+  "status_porcelain": [],
+  "tracked_files": 2544,
+  "tracked_index_sha256": "f1f45ed9619fc21fc486e6bdae4ae63d6ea3e008668e9a1b6133c3c34220353d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HEALTH10-FIRST2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

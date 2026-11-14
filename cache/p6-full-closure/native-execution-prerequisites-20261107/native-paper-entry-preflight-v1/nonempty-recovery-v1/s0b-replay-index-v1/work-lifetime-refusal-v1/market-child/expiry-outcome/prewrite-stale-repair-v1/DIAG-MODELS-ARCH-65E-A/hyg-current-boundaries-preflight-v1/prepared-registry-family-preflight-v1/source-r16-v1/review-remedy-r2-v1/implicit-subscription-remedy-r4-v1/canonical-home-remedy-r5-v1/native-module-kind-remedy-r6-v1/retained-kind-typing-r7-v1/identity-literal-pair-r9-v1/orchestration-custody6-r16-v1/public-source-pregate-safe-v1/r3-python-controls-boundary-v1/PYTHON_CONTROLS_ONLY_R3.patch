@@ -1,0 +1,14 @@
+--- safe-r2-43ee.py
++++ pregate_public_source_safe_r3_candidate_20261114.py
+@@ -231,6 +231,11 @@
+     if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
+         bad = []
+         for name in sys.argv[2:]:
++            control_name = name.replace("\\", "/")
++            control_tail = control_name[2:] if re.match(r"^[A-Za-z]:/", control_name) else control_name
++            if (not control_name.endswith(".py") or control_name.startswith(("//?/", "//./"))
++                    or ":" in control_tail or any(re.fullmatch(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])", part.rstrip(" .").split(".", 1)[0], re.IGNORECASE) for part in control_name.split("/"))):
++                raise ValueError("controls input must be an ordinary public .py NAME")
+             require_public_name(name)
+             source = open(name, encoding="utf-8").read()
+             bad += literal_pass_findings(ast.parse(source), source.splitlines(), name)

@@ -1,0 +1,46 @@
+[
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_service.py",
+      "-"
+    ],
+    "sha256": "e3b4a767f7c189df3e5a08202261ec04a25aae8da7f360907354725f7af35c58",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_service.py",
+      "-"
+    ],
+    "sha256": "e3b4a767f7c189df3e5a08202261ec04a25aae8da7f360907354725f7af35c58",
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 21,\n      \"row\": 561\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p8-gemini\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\paper_service.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 15,\n      \"row\": 561\n    },\n    \"message\": \"Too many statements (55 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 561,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,38 @@
+--- original_archive_0780.py
++++ archive_primary_custody62_first_calc_r16g_collection_candidate_2591_20261114.py
+@@ -53,7 +53,26 @@
+ summary = json.loads(runs[0].read_bytes())
+ step = summary['steps']['pytest-A']
+ report = step['report']
+-assert receipt['exit'] == outer['exit'] == step['exit']
++# Wrapper/gate exit and pytest exit are distinct original result domains.
++assert receipt['exit'] == outer['exit']
++assert step['exit'] == report['exit_status']
++assert receipt['exit'] == 1 and step['exit'] == 4 and summary['verdict'] == 'RED'
++assert report['outcomes'] == {'collect': 1}
++assert len(report['failures']) == 1 and report['failures'][0]['kind'] == 'collect'
++exit_domains = {
++    'outer_wrapper_exit': outer['exit'], 'original_receipt_exit': receipt['exit'],
++    'original_pytest_step_exit': step['exit'], 'original_pytest_report_exit_status': report['exit_status'],
++    'same_domain_equalities_checked': True, 'cross_domain_equality_required': False,
++}
++execution_classification = {
++    'status': 'COLLECTION_IMPORT_ERROR_BEFORE_ANY_TEST_EXECUTED',
++    'actual_test_execution_count': 0, 'actual_outcomes': report['outcomes'],
++    'planned_selected_cases': 63, 'planned_uncollected_cases': 63,
++    'planned_count_source': 'ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION',
++    'selector_packet_sha256': start['selector_packet_sha256'],
++    'actual_collection_error_id': report['failures'][0]['id'],
++    'phase_limit': 'No custody control, first calculation, approval, Writer or FULL assertion ran.',
++}
+ assert summary['steps']['snapshot']['files'] == 2591
+ assert summary['steps']['snapshot']['skipped'] == 1
+ # Validate producer-owned labels from this exact frozen source, then use .label.
+@@ -156,6 +175,7 @@
+     'pregate_tool_kind': start['pregate_tool_kind'], 'original_pregate_tool_sha256': start['original_pregate_tool_sha256'],
+     'selector_packet_sha256': start['selector_packet_sha256'], 'required_architecture_status': start['required_architecture_status'],
+     'outcomes': report['outcomes'], 'seconds': step['seconds'], 'pins': pins,
++    'exit_domains': exit_domains, 'execution_classification': execution_classification,
+     'source2591meta2590RAWexact': True, 'correct_producer_label_absent': True,
+     'cleanup_probe': {'command': command, 'stdout': done.stdout, 'exit': done.returncode,
+         'frozen_labels_function_AST_sha256': sha(ast.dump(fn, include_attributes=False).encode('utf-8'))},

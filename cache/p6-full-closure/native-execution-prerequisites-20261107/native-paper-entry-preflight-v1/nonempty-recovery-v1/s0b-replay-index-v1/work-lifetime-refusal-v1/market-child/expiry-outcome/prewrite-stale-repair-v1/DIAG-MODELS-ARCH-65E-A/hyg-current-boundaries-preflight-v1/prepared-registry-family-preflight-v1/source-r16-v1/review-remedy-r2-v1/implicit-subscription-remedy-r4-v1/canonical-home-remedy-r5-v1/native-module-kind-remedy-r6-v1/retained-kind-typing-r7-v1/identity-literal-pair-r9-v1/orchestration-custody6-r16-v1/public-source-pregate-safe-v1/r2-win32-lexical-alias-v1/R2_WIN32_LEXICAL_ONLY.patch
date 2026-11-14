@@ -1,0 +1,11 @@
+--- safe-r1-a960.py
++++ pregate_public_source_safe_r2_candidate_20261114.py
+@@ -34,7 +34,7 @@
+     """Refuse the protected logical NAME using strings only, before any path or content API."""
+     lexical = posixpath.normpath(str(name).replace("\\", "/"))
+     if sys.platform == "win32":
+-        lexical = lexical.casefold()
++        lexical = "/".join(part.rstrip(" .") for part in lexical.split("/")).casefold()
+     if lexical == PROTECTED or lexical.endswith("/" + PROTECTED):
+         raise ValueError("protected NAME content is excluded: " + PROTECTED)
+ 

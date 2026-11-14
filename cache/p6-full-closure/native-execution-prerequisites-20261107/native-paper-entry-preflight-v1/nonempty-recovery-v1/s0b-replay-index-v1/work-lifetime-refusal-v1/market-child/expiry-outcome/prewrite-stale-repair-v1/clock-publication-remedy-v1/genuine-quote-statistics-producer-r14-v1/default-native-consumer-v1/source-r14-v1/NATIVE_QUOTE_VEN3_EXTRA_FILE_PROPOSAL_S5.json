@@ -1,0 +1,38 @@
+{
+  "status": "EXACT_ARCHITECTURE_EXTRA_FILE_PROPOSAL_NO_SOURCE_EDITS",
+  "file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\architecture\\test_venue_static.py",
+  "logical": "tests/architecture/test_venue_static.py",
+  "sha256": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+  "rows": [
+    [
+      "src/trader/risk/native_paper.py",
+      "_native_quote_refresher.refresh"
+    ],
+    [
+      "src/trader/sys/service/paper_financial_source.py",
+      "_native_quote_refresh_adapter.refresh"
+    ],
+    [
+      "src/trader/sys/service/paper_financial_source.py",
+      "_native_quote_quote_adapter.quote"
+    ]
+  ],
+  "same_operand": "key.segment",
+  "registrations": "Add exactly these3 to existing NATIVE_PAPER_GUARDED_BRANCHES, _NATIVE_PAPER_GUARD_OPERANDS (value key.segment), exact expected set/count11->14; old20 and all old11 rows unchanged. Existing missing/late/wrong-operand mutations extend via existing parametrized rows. Scanner algorithms untouched.",
+  "source_guard_sites": "After exact InstrumentKey type guard and genuine current Source/Native owner check, before each NEW segment comparison: retained local require_binance_segment(key.segment), then original USD_M identity test. No bool(guardReturn), no alias hiding.",
+  "retained_original_route": {
+    "Domain_file": "src/trader_domain/venues.py",
+    "Domain_sha256": "fc2611f61d3ce1a91b042e911655890aa20e86ca11eb21ec86e082cd5504d8d2",
+    "existing_original_guard": "require_binance_segment151; defining _native_segment_operations647 returns original guard/model, with existing metadata716 and consumed enum/maps/builtin operands589-698",
+    "Native": "At defining Native import capture actual existing Domain getter AND guard full Fn7 + namespace aliases before consumer/PFS import. New private Native quote segment operation authenticates those EARLIER held originals BEFORE getter invocation and asserts returned guard IS the held original. SAME existing Native system completion censes this metadata helper Code/globals/cells/defaults, no issuer/table.",
+    "PFS": "Capture actual new Native segment operation through original Native system require during existing Source completion; adapter Fn7/dependency rows hold it. Each runtime obtains local require_binance_segment from this already authenticated original operation immediately before direct same-operand guard call. No Admin/VA dependency.",
+    "guard_debt": "Pre-Native-import global interpreter/module replacement is not newly claimed solved; this is earlier Native authority already owning the new cache. No late first-PFS matching metadata is accepted as origin."
+  },
+  "unsupported": "COIN_M is accepted by original Binance guard then original USD_M filter returns None/0refresh exactly. No new venue support, FX/parity or policy permission. Other foreign venue is refused by original guard.",
+  "unmodified": [
+    "Domain original guard/model bodies and metadata",
+    "Native financial Source5/journal4/economic5/Native9-10-4-8 and R16 classifier4",
+    "All scanner algorithms/global thresholds/noqa policy"
+  ],
+  "remaining": "Root extra-file lease must precede architecture edits; source tuple-alias blind spot is not qualification."
+}

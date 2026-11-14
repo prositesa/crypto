@@ -1,0 +1,5 @@
+Public GET/HEAD `/healthz` uses one fresh original HealthRequest over the selected protected Core socket. It returns an empty 200 only for RUNNING and empty 503 for other lifecycle or unavailable states, preserving original Host/method/no-store policy and native lifetime/cleanup checks.
+
+Finite defining-source checks cover wire adapters, owned JSON callbacks, actual constructor/getter code and closures, and resumed security dispatch. Original JSON algorithms, wire schemas and private read/disable behavior remain unchanged. The native ModelMetaclass descriptor and actual Mapping/ABC Python path are qualified separately.
+
+Validation: exact ten-file Ruff, format and strict Mypy passed; source inverses and selector checks passed. Original 60 test bodies are preserved and seven callback controls added (54 HTTP +13 architecture, all 67 runtime cases unrun). Earlier scanner/current-pregate results remain tied to their original source; final integrated review, new authoritative qualification, native roles/TLS/provisioning and phase acceptance remain open.

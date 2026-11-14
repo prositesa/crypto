@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "utc": "2026-11-14T08:59:48.050623+00:00",
+  "source_only": true,
+  "rows": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "original_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "candidate_sha256": "2a844fd4807e36e7aed6c6b73570699717eb98146657dfbb5a463dae1b31a78b",
+      "old_function_count": 89,
+      "old_functions_RAW_AST_exact": 88,
+      "explicit_changed_old_functions": [
+        "RiskCollector._instrument"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 94800,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "original_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "candidate_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "old_function_count": 40,
+      "old_functions_RAW_AST_exact": 40,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 67608,
+      "changed": false
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "original_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "candidate_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+      "old_function_count": 38,
+      "old_functions_RAW_AST_exact": 32,
+      "explicit_changed_old_functions": [
+        "NativePaperService.__init__",
+        "NativePaperService._start",
+        "NativePaperService._close",
+        "_complete_service_lifetime",
+        "_complete_service_lifetime.original",
+        "_complete_native_paper_service"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 60555,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "original_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "candidate_sha256": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+      "old_function_count": 142,
+      "old_functions_RAW_AST_exact": 142,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 105574,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "original_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "candidate_sha256": "e43f5b81b6c9d37d642718c5ce868e1164b7fda4aa13a73e6eb57b5c8c607e30",
+      "old_function_count": 13,
+      "old_functions_RAW_AST_exact": 13,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 44374,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "original_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "candidate_sha256": "bbecc36bc1375f131c437f8d79393603912666f749faa1ab6f14d62346a48835",
+      "old_function_count": 29,
+      "old_functions_RAW_AST_exact": 27,
+      "explicit_changed_old_functions": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph.scenario"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 51240,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "original_sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+      "candidate_sha256": "bb96289abb33357656f9ecec70d70e577bcec24c59b7db5c8e5c7fa297db2be9",
+      "old_function_count": 218,
+      "old_functions_RAW_AST_exact": 218,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 340091,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "original_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "candidate_sha256": "9699228567ea74f71eb85cf4063e00172f7c26fddfed3531cc2a0de02217cd1a",
+      "old_function_count": 182,
+      "old_functions_RAW_AST_exact": 181,
+      "explicit_changed_old_functions": [
+        "_make_system_execution_originals"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 316909,
+      "changed": true
+    },
+    {
+      "logical": "tests/architecture/test_venue_static.py",
+      "original_sha256": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "candidate_sha256": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584",
+      "old_function_count": 80,
+      "old_functions_RAW_AST_exact": 79,
+      "explicit_changed_old_functions": [
+        "test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 70433,
+      "changed": true
+    }
+  ],
+  "old_functions_RAW_AST_exact": 820,
+  "Service_original_start_AST_projection": true,
+  "Service_new_temp_absent_from_original": true,
+  "Service_order": "original callee auth -> original runtime -> original clock -> same Source getter once -> unchanged bind -> old _current -> new cache -> exact runtime identity return",
+  "Native_original_census_AST_projection": true,
+  "pending_map_count": 1,
+  "pending_map_authority": "Physical scope debt only, never authenticity/financial admission; same original map rehomed, no new issuer/registry",
+  "Scope_retirement": "Original scope marker with actual owner+caller Task; created/stored/removed/completed only original refresh finally; observer shield/repeated cancel drain; no whole-caller Task join or child Task",
+  "Durable_RuntimeInputs_entire_original_bytes": true,
+  "failures": [],
+  "no_product_imports_tests_Mypy_runtime": true
+}

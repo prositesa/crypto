@@ -1,0 +1,89 @@
+{
+  "status": "PASS_SOURCE_INVERSE_AND_PURE_MOCKS_ONLY",
+  "candidate": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\pregate_public_source_safe_r3_candidate_20261114.py",
+  "candidate_sha256": "8c6ff00bde9f8059eaf5806725433d9d02d1cf862634bf95fce0b58686f111bc",
+  "bytes": 25893,
+  "original_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "r3_to_r2_raw_inverse": true,
+  "r3_to_original_raw_inverse": true,
+  "r3_to_original_ast_inverse": true,
+  "public_default_main_algorithms_and_options_unchanged": true,
+  "new_boundary": "Optional check-controls accepts ordinary public .py lexical names; rejects non-.py/obvious ADS/device/trailing protected aliases before open; no filesystem resolution",
+  "control_count": 14,
+  "controls": [
+    {
+      "name": "src/public.py",
+      "public_py_positive": true,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "C:/MOCK/src/public.py",
+      "public_py_positive": true,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "C:\\MOCK\\src\\public.py",
+      "public_py_positive": true,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "deploy/router/bootstrap.toml",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "deploy/router/bootstrap.toml.",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "deploy/router/bootstrap.toml ",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "deploy/router/bootstrap.toml:stream.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "//?/C:/MOCK/src/public.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "//./C:/MOCK/src/public.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "CON.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "MOCK/NUL.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "LPT1.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "MOCK/public.txt",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    },
+    {
+      "name": "C:public.py",
+      "public_py_positive": false,
+      "same_original_public_algorithm_or_refusal_before_open": true
+    }
+  ],
+  "reused_exact_r2_read_boundary_mock_receipt_sha256": "79acb0f03fba390889bb9bf508b2d997b71a584f6a678a08abd4574cb13ddd31",
+  "unclaimed": "No arbitrary hardlink/symlink/unknown filesystem alias guarantee; default PG6 uses canonical tracked public NAMEs after guarded capture",
+  "execution": "Actual controls branch extracted AST on synthetic public DATA and mocked open/exit only; no full tool run, actual file Path/read/Git/subprocess/product/native invocation",
+  "runtime_acceptance": false
+}

@@ -1,0 +1,27 @@
+{
+  "status": "PREPARATION_SOURCE_ONLY_UNEXECUTED",
+  "original": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "bytes": 24020
+  },
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\pregate_public_source_safe_candidate_20261114.py",
+    "sha256": "a96096ab8db44e1af460dac7efde88c1c69cb537881da8edfd4f2dcfa688c0cf",
+    "bytes": 25311
+  },
+  "whole_raw_inverse": true,
+  "whole_ast_inverse": true,
+  "unchanged_original_top_functions": [
+    "git",
+    "imports_any",
+    "_scoped_calls",
+    "async_loop_findings",
+    "literal_pass_findings"
+  ],
+  "new_helper": "require_public_name",
+  "change_count": 11,
+  "protected_scope": "NAME/OID metadata only; content/base/history/status excluded; no protected Path was constructed, statted, read or hashed by preparation",
+  "public_checks": "All original public check algorithms, CLI/default options, affected graph, async loops and AST/control logic retained; tracked and changed sets exclude only protected logical NAME",
+  "execution": "compile/AST only; original/candidate main not called; no product import/Git/tool/runtime/native execution"
+}

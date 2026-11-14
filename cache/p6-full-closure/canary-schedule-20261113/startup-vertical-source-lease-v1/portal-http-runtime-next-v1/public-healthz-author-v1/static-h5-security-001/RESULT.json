@@ -1,0 +1,50 @@
+{
+  "sources": {
+    "src/trader_dash/security.py": "db4feb571797307f1cacd7a3eeda443e33befe87269dc0c042bb544c846017c7"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 142756,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 137440,
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_dash/security.py"
+      ],
+      "pid": 130132,
+      "exit": 1,
+      "stdout_sha256": "b5a70507dc6f6abc616652b25f2a9c4dd37920ccd1de33413ba3584da9e467cd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "src\\trader_dash\\security.py:665: error: Argument 3 to \"_Definition\" has incompatible type \"Callable[[RequestRefusal | AdmissionReason], int]\"; expected \"FunctionType\"  [arg-type]\r\nFound 1 error in 1 file (checked 1 source file)\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

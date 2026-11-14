@@ -1,0 +1,24 @@
+e HTTP/TLS/Core.\n\nOnly actual origina...ame=None)], level=0), ImportFrom(module='contextlib', names=[alias(name='contextmanager', asname=None)], level=0), ...]
+source = '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'
+count = 1
+
+    def _portal_core_statements(body: list[ast.stmt], source: str, count: int = 1) -> list[ast.stmt]:
+        expected = ast.parse(source).body
+        assert len(expected) == 1
+        rows = [node for node in body if ast.dump(node) == ast.dump(expected[0])]
+>       assert len(rows) == count
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/architecture/test_tripwires.py:4062: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed
+FAILED tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+2 failed, 195 passed in 122.53s (0:02:02)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T08:43:56.036256+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 235488, "steps": {"snapshot": {"exit": 0, "seconds": 24.9, "tail": "{\"files\": 2545, \"directories\": 204, \"skipped\": 0}", "files": 2545, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 124.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 195}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed", "kind": "failed", "fingerprint": "a86cd10e8de510e0ad40a5861abcb299ce3e8752d21ad17cd52310aac51ddf5b", "lines": ["E       AssertionError: assert not [Name(id='contextmanager', ctx=Load())]", "E        +  where [Name(id='contextmanager', ctx=Load())] = FunctionDef(name='healthz', args=arguments(posonlyargs=[], args=[arg(arg='self', annotation=None, type_comment=None), arg(arg='facts', annotation=Attribute(...), type_comment=None)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(value='Fresh public watchdog metadata only; no cookie, CSRF o"]}, {"id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed", "kind": "failed", "fingerprint": "673b34e6e8694d053db98e131594d70becebe5459bb1d6e4e57f568e0623fba4", "lines": ["E       assert 0 == 1", "E        +  where 0 = len([])"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+RED DIAG-P6-HEALTH10-REMAINING197-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 9d15801f4 DIAG-P6-HEALTH10-REMAINING197-A (DIAGNOSTIC, not qualifying)

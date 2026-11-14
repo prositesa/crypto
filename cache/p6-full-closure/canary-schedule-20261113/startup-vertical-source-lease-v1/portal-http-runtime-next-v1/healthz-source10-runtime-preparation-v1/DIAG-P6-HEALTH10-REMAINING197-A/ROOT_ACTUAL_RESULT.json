@@ -1,0 +1,81 @@
+{
+  "head": "9d15801f467a0a412b4c9cbc2e61e6728f39bdcb",
+  "tree": "30177717b3f4e9503917367cb6cf1bf158656293",
+  "label": "DIAG-P6-HEALTH10-REMAINING197-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 195
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed",
+      "kind": "failed",
+      "fingerprint": "a86cd10e8de510e0ad40a5861abcb299ce3e8752d21ad17cd52310aac51ddf5b",
+      "lines": [
+        "E       AssertionError: assert not [Name(id='contextmanager', ctx=Load())]",
+        "E        +  where [Name(id='contextmanager', ctx=Load())] = FunctionDef(name='healthz', args=arguments(posonlyargs=[], args=[arg(arg='self', annotation=None, type_comment=None), arg(arg='facts', annotation=Attribute(...), type_comment=None)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(value='Fresh public watchdog metadata only; no cookie, CSRF o"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "kind": "failed",
+      "fingerprint": "673b34e6e8694d053db98e131594d70becebe5459bb1d6e4e57f568e0623fba4",
+      "lines": [
+        "E       assert 0 == 1",
+        "E        +  where 0 = len([])"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 124.5,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 14895,
+      "sha256": "a0929d03c913ab25132361777fcc8d377264f13348370c8ced5535e10132d546"
+    },
+    "summary.json": {
+      "bytes": 2208,
+      "sha256": "258a2f2197da577093647bb8484da0bf43bfeeef46a7d4a9840be81043380f0c"
+    },
+    "receipt.json": {
+      "bytes": 9152,
+      "sha256": "6e1edec75babb6da730336b6b0b233bfb89a82840bc88b91112038e9553466a7"
+    },
+    "ROOT_START.json": {
+      "bytes": 8696,
+      "sha256": "885661e795cd55384a968b454bb4167e53969d51276b036f55974c36e5920f2a"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 771744,
+      "sha256": "5771d4269a7593253fa0486311e9ed1ce6f8f3f2a39af179b24b9b9526a53f54"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 771744,
+      "sha256": "5771d4269a7593253fa0486311e9ed1ce6f8f3f2a39af179b24b9b9526a53f54"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 463,
+      "sha256": "df4ac06dd92b39a5392c04d58b8ab7bae49801f486767fdbaf665076f63a9f55"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3130,
+      "sha256": "bdc4f91070f4a2ba1aefd83615d456224d87761834736afa199bb8d88f4dd079"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

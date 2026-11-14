@@ -1,0 +1,69 @@
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -4163,13 +4163,4 @@
+ _NATIVE_OPERATING_PREPARATION_COMPLETION = _operating_origin[3][1][0](
+     _operating_origin[2], "_declare_operating_preparation"
+ )()
+-del (
+-    _operating_parent,
+-    _operating_home,
+-    _operating_metadata,
+-    _operating_name,
+-    _operating_role,
+-    _operating_function,
+-    _operating_native_module,
+-    _operating_origin,
+-)
++del _operating_name, _operating_role, _operating_function
+--- a/tests/unit/risk/test_native_paper_prepared_entry.py
++++ b/tests/unit/risk/test_native_paper_prepared_entry.py
+@@ -1292,3 +1292,49 @@
+             assert repository._capture_root() is before
+ 
+     asyncio.run(scenario())
++
++
++def test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation(
++    financial_case: _FinancialCase,
++) -> None:
++    async def scenario() -> None:
++        async with _native_case(financial_case) as (_, repository, engine, intent):
++            answer = await engine.evaluate(intent)
++            before = repository._capture_root()
++            parent = sys.modules["trader.risk"]
++            native = sys.modules["trader.risk.native_paper"]
++            names = (
++                "_operating_parent",
++                "_operating_home",
++                "_operating_metadata",
++                "_operating_native_module",
++                "_operating_origin",
++            )
++            originals = (
++                parent,
++                parent.__dict__,
++                native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"],
++                native,
++                native.__dict__["_NATIVE_OPERATING_EXECUTION_ORIGIN"],
++            )
++            donor = FunctionType(_prepared_verifier_code_donor.__code__, prepared_module.__dict__)
++            for name, original in zip(names, originals, strict=True):
++                assert prepared_module.__dict__[name] is original
++                with pytest.MonkeyPatch.context() as change:
++                    change.setitem(prepared_module.__dict__, name, donor)
++                    with _prepared_code_entries(donor.__code__) as hits:
++                        with pytest.raises(
++                            InvalidCommit,
++                            match=r"^PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED$",
++                        ):
++                            async with engine.prepare_paper_entry(intent):
++                                pytest.fail("donated defining witness acquired a preparation")
++                        assert hits == []
++                    assert repository._capture_root() is before
++                assert prepared_module.__dict__[name] is original
++            async with engine.prepare_paper_entry(intent) as prepared:
++                assert prepared.answer == answer
++                prepared.check_current()
++            assert repository._capture_root() is before
++
++    asyncio.run(scenario())

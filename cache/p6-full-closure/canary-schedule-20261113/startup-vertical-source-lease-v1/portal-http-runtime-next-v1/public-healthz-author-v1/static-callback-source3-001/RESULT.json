@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_domain/canonical_json.py": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+    "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+    "tests/unit/dash/test_http_healthz.py": "f523001938a43d76e259031ca15f7ec596e88a7bb791dccc273cf4c0f96a74f8"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "pid": 133528,
+      "exit": 1,
+      "stdout_sha256": "3a31bf093814a26bd4a3d7b2ed3d2c9a1b90a1959e06cf3682caee3208772123",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "too-many-statements: Too many statements (54 > 50)\n    --> tests\\unit\\dash\\test_http_healthz.py:1108:5\n     |\n1106 |     \"fault\", [\"base_code\", \"meta_code\", \"base_cell_replaced\", \"base_cell_empty\"]\n1107 | )\n1108 | def test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1109 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str\n1110 | ) -> None:\n     |\n\nFound 1 error.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "pid": 138680,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "tests/unit/dash/test_http_healthz.py"
+      ],
+      "pid": 138620,
+      "exit": 1,
+      "stdout_sha256": "d3355337aa59378e6ed00f7e9065876ce3d438a2e4bf889553b20511391bcbbc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "tests\\unit\\dash\\test_http_healthz.py:1079: error: Module \"trader_domain.canonical_json\" does not explicitly export attribute \"Mapping\"  [attr-defined]\r\nFound 1 error in 1 file (checked 3 source files)\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

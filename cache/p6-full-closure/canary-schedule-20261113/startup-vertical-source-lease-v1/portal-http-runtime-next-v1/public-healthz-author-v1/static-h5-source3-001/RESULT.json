@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_dash/security.py": "23bafa1242483dd31b93c33a13ff203494a3e884dc7598d9d08d3e0efa069724",
+    "tests/unit/dash/test_http_healthz.py": "447ea95d7faf72ba07034438639b38bf4568cdf4075d3913a7ebefbe81a83fb5",
+    "tests/architecture/test_tripwires.py": "0c093ea8878c4930acdce5d4f30204fa65ca6fe726d9cbcd120f2f7496f15e60"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 142904,
+      "exit": 1,
+      "stdout_sha256": "073d69395b7a23a50418b04bbca1e238ef27d5c412a566f80341a01f69adfaf5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "line-too-long: Line too long (102 > 100)\n    --> tests\\architecture\\test_tripwires.py:5636:101\n     |\n5634 |         authentic.body,\n5635 |         \"try:\\n    return len(actual_closure) == len(contents) and all(\"\n5636 |         \"cell.cell_contents is value for cell, value in zip(actual_closure, contents, strict=True))\\n\"\n     |                                                                                                     ^^\n5637 |         \"except ValueError:\\n    return False\",\n5638 |     )\n     |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n    --> tests\\unit\\dash\\test_http_healthz.py:1221:17\n     |\n1219 |                           )\n1220 |\n1221 | /                 with callback_dispatch_trace(changed_health_delegate.__code__) as calls:\n1222 | |                     with pytest.raises((AdmissionRefusedError, CustodyHeldError)):\n     | |__________________________________________________________________________________^\n1223 |                           await probe(value, delivery=drift)\n1224 |               assert calls == []\n     |\nhelp: Combine `with` statements\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n    --> tests\\unit\\dash\\test_http_healthz.py:1256:17\n     |\n1254 |                       raise primary\n1255 |\n1256 | /                 with callback_dispatch_trace(changed_health_delegate.__code__) as calls:\n1257 | |                     with pytest.raises(LookupError) as caught:\n     | |______________________________________________________________^\n1258 |                           await probe(value, delivery=failed_send)\n1259 |               assert caught.value is primary\n     |\nhelp: Combine `with` statements\n\nFound 3 errors.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 113404,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 141412,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

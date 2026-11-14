@@ -1,0 +1,15 @@
+--- b267/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ R2/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2492,6 +2492,12 @@
+         }
+ 
+     def _packet_calc(self, frame: FrameType, value: object) -> dict[str, object]:
++        try:
++            return self._packet_calc_data(frame, value)
++        except Exception:  # noqa: BLE001 -- New DATA must preserve the original row and exception.
++            return {"packet_calc_unknown": True}
++
++    def _packet_calc_data(self, frame: FrameType, value: object) -> dict[str, object]:
+         result = self._calc_gate_data(value)
+         packet = frame.f_locals.get("packet")
+         if type(packet) is not risk_engine.PreviewPacket:

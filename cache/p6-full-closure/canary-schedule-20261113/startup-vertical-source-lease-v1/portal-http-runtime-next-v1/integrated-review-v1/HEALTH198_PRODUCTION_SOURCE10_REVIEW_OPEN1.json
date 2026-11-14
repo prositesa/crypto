@@ -1,0 +1,153 @@
+{
+  "format": "p6.health198.production-scope.source10.review.v1",
+  "at": "2026-11-14T08:45:21.461504+00:00",
+  "reviewer": "/root/p6_disable_role_review",
+  "status": "OPEN1_PRODUCTION_SCOPE_SOURCE_ONLY",
+  "checkpoint_sha256": "c43acb1b3e2a5a38ce6d1e5ff4b22915652191dcf877cdf46e04345062f2a370",
+  "before_source45": "45f38151829b4a396786ed35335e3d9bf422bf7c",
+  "production_snapshot5": {
+    "src/trader_dash/app.py": {
+      "sha256": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+      "snapshot_bytes": 42437,
+      "unchanged_from_original45": true
+    },
+    "src/trader_dash/core.py": {
+      "sha256": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "snapshot_bytes": 19403,
+      "unchanged_from_original45": true
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "a6ae1c9e65fbbdb20cd766df90a84aae7840087289bb1d48d3bf3af9cc1a63f4",
+      "snapshot_bytes": 25344,
+      "unchanged_from_original45": true
+    },
+    "src/trader_domain/health_wire.py": {
+      "sha256": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+      "snapshot_bytes": 20472
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+      "snapshot_bytes": 14964
+    }
+  },
+  "observed_committed_production_identity": {
+    "observed_head_METADATA_ONLY": "6fefb60ddbebc649622bab6b03a00cd9a9b45daa",
+    "five_production_blobs_match": true,
+    "matching_paths": [
+      "src/trader_dash/app.py",
+      "src/trader_dash/core.py",
+      "src/trader_dash/security.py",
+      "src/trader_domain/health_wire.py",
+      "src/trader_domain/canonical_json.py"
+    ],
+    "limit": "No whole source10/test/integration identity acceptance; Root supplies final frozen run companion."
+  },
+  "open_findings": 1,
+  "findings": [
+    {
+      "id": "HEALTH198_PROD_01_POSTYIELD_NESTED_SECURITY_DISPATCH",
+      "severity": "HIGH",
+      "path": "src/trader_dash/security.py",
+      "lines": {
+        "healthz": [
+          376,
+          404
+        ],
+        "held_current_dispatches": [
+          381,
+          402,
+          391
+        ],
+        "definition_checks": [
+          380,
+          401,
+          390
+        ],
+        "first_dynamic_check": 363,
+        "dynamic_refusal_error_paths": [
+          383,
+          404,
+          396
+        ]
+      },
+      "source_proof": "healthz retains/checks only _HTTP_HEALTH_CURRENT, then invokes its original function after yield. _health_current first dynamically resolves self._check(). _Definition.check validates the named _health_current descriptor/function/code/globals, not its nested _check class/instance delegate. Replacing PortalSecurity._check during the actual awaited response.start delivery thus leaves current.check successful and executes foreign _check before app._health_check can reauthenticate it.",
+      "concrete_mutation": "Single substitution of PortalSecurity._check at response.start after a genuine healthy subject; require zero foreign calls, preserve truthful no second status/body and genuine restoration. No runtime failure measured by this reviewer.",
+      "refusal_refinement": "The same finite scope error handlers still call self._refuse dynamically at the listed lines; _health_current also calls it for malformed/declined metadata. Authenticate/retain its actual defining delegate before the source-failure/error-path call; do not expand to arbitrary methods/crawlers.",
+      "required_delta": "Within existing owned health security path, verify actual original _check and relevant _refuse delegates before invoking retained _health_current after each yield/await; use retained original dispatch/finite declaring proof and preserve primary/secondary behavior. No recapture, fake owner, relaxed policy or permission. Root owns regression/test integration because this reviewer authored first health tests."
+    }
+  ],
+  "independently_qualified_production": {
+    "canonical_original_full_prefix_byte_exact": true,
+    "canonical_old_algorithms_IDs_money_JSON_limits_unchanged": true,
+    "wire_exact_two_added_import_names_inverse": true,
+    "wire_old_schemas_codecs_storage_request_state_AST_exact": [
+      "WireError",
+      "_Wire",
+      "CoreHealth",
+      "HealthRequest",
+      "_SymbolsRequest",
+      "SnapshotRequest",
+      "SubscribeRequest",
+      "MarketHealth",
+      "MarketRow",
+      "HealthReply",
+      "SnapshotReply",
+      "Subscribed",
+      "MarketUpdate",
+      "ErrorReply",
+      "frame_length",
+      "_pack",
+      "_decode",
+      "encode_request",
+      "decode_request",
+      "encode_reply",
+      "decode_reply",
+      "_health_http_storage_check",
+      "health_http_request",
+      "health_http_state"
+    ],
+    "production_two_file_whole_inverse": {
+      "src/trader_domain/canonical_json.py": {
+        "before_sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+        "after_sha256": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+        "whole_byte_inverse_exact": true
+      },
+      "src/trader_domain/health_wire.py": {
+        "before_sha256": "66cce0217905e6acfe8483784ea4ae363c1f4c2bcf8159ac852a585d833813a6",
+        "after_sha256": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+        "whole_byte_inverse_exact": true
+      }
+    },
+    "app_core_security_unchanged_from_original45": true,
+    "original_grant_declaration_artifact_identity": {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "sha256": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+      "unchanged_from_before45": true,
+      "qualification": "Artifact identity only, no test/grant-check review; Root owns integration/gates."
+    },
+    "canonical_callback_scope": "Finite original project JSON callbacks plus actual Mapping ABCMeta.__instancecheck__ Python dispatch are held by defining producer: descriptor/function, CodeType, globals and closure/cell identity are checked before invocation. Guard function itself is held/validated by the wire consumer before calling it. No second serializer or changed canonical algorithm.",
+    "H1_adapter_storage": "Full original adapter __dict__ field identity and finite original class/MRO/descriptor namespace are checked before original validate_python/validate_json dispatch; same-object validator/serializer replacement is denied at raw storage.",
+    "H2_inherited_paths": "Original BaseModel.__init__/__getattr__/model_dump, actual ModelMetaclass.__getattr__ and TypeAdapter methods retain CodeType/globals/closure cells. Actual ModelMeta __instancecheck__/__subclasscheck__ are native type descriptors, authenticated by held finite class namespace/MRO; no invented Python code/cell path.",
+    "actual_declaring_source_trace_sha256": "6704aa34e5f6259320c14d8dbf165da2b409979b3dae323699539beb82dcd6e7",
+    "trusted_boundary": "Standard interpreter/library implementations trusted except finite actual retained callback path; no package crawler, generic registration framework or speculative metaclass graph.",
+    "wire_protocol": "Original v1 health/error tag prefilter, strict canonical bytes, unknown/extra/version/correlation/frame/EOF rules and256KiB cap unchanged; health returns only original service_state after native raw storage checks. Unrelated market validators are not dispatched for health.",
+    "core_lifetime": "One fresh native request ID, protected endpoint/peer observations, original5s transport/cleanup, final EOF+peer then awaited original cleanup before original decoder/state. First error/secondary cleanup and unknown debt remain held; close/cancel cannot reuse stale RUNNING. No cached readiness or native role grant.",
+    "HTTP_public_boundary": "Exact public health path, original Host andGET/HEAD policy, query/body/duplicate-header envelopes, empty200 only for originalRUNNING else503/no-store; unpaired private/disable paths remain original. Security fresh-post-await dispatch has the single finding above. After actual response.start, source drift must stop without fabricated second status.",
+    "fallback": "Retained original fixed health response helpers are used for source-held/error paths; original error remains primary and no private body/detail/cookie response is substituted."
+  },
+  "excluded_from_review": [
+    "ALL tests, including authored test_http_healthz.py; no test body oracles/controls independently reviewed or accepted",
+    "Full source10/integration/phase C0 and actual runtime/gates; Root owns those",
+    "Unrelated stdlib/library dispatch graphs and speculative future paths"
+  ],
+  "evidence_limits": {
+    "tests_runtime_JS_browser_product_imports_gates_native_executed": false,
+    "source_Git_HF_mutations": false,
+    "only_write": "This unique production-review JSON artifact",
+    "root_reported_FIRST2": "Parent reported2PASS/CLEAN520a8 on original9d; separate runtime evidence not re-certified or upgraded here. Remaining197 unrun and source repair separate.",
+    "static10": "Existing2f92 static pass remains source-specific author evidence; not rerun and does not close this source finding.",
+    "phase6": "OPEN; source repair and Root integrated test/review/gates/verified merge/release/deploy remain required.",
+    "protected_name": "deploy/router/bootstrap.toml was never constructed/statted/read/hashed; only explicit production5 and named evidence/library files read, plus Git metadata for grant artifact."
+  },
+  "next": "Root claims/fixes bounded nested health-security dispatch and its actual refusal delegate, adds/tests independently, then requests finite production delta. Preserve this original OPEN1 and original first2 receipt; no whole-gate/phase acceptance."
+}

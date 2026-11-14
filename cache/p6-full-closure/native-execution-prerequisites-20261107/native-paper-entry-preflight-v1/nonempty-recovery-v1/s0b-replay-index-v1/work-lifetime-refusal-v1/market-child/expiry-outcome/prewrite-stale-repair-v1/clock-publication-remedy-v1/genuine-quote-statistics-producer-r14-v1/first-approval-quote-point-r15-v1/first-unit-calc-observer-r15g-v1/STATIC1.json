@@ -1,0 +1,26 @@
+{
+  "before_sha256": "94aa9d9b1e33fefb9cfb5bb9ce8b621e122ac4c9171380cae4845fcadcb529d8",
+  "candidate_sha256": "30d729ad5347ec537b052bdf3d067105903e301e286a43c4189b8d8c656ab6fa",
+  "ast_compile": true,
+  "steps": [
+    {
+      "tool": "format",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "tool": "ruff",
+      "exit_code": 1,
+      "stdout": "if-with-same-arms: [*] Combine `if` branches using logical `or` operator\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:2427:9\n     |\n2425 |       @staticmethod\n2426 |       def _calc_gate_data(value: object) -> dict[str, object]:\n2427 | /         if type(value) is risk_engine._Unit:\n2428 | |             answer = value.answer\n2429 | |         elif type(value) is risk_engine._Plain:\n2430 | |             answer = value.answer\n     | |_________________________________^\n2431 |           else:\n2432 |               return {\"decision_data_unknown\": True}\n     |\nhelp: Combine `if` branches\n     |\n2426 |     def _calc_gate_data(value: object) -> dict[str, object]:\n     -         if type(value) is risk_engine._Unit:\n     -             answer = value.answer\n     -         elif type(value) is risk_engine._Plain:\n2427 +         if type(value) is risk_engine._Unit or type(value) is risk_engine._Plain:\n2428 |             answer = value.answer\n     |\n\nline-too-long: Line too long (103 > 100)\n    --> tests\\unit\\service\\test_native_paper_primary_effect_receiver.py:2451:101\n     |\n2449 |             return {**result, \"decision_data_unknown\": True}\n2450 |         note_codes = {\n2451 |             \"INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid\": \"INVALID_RISK_INPUTS\",\n     |                                                                                                     ^^^\n2452 |             \"gate policy: UNKNOWN\": \"GATE_POLICY_UNKNOWN\",\n2453 |             \"gate inputs or policy: INVALID\": \"GATE_INPUTS_OR_POLICY_INVALID\",\n     |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "tool": "format_check",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "status": "RED",
+  "runtime": "UNRUN"
+}

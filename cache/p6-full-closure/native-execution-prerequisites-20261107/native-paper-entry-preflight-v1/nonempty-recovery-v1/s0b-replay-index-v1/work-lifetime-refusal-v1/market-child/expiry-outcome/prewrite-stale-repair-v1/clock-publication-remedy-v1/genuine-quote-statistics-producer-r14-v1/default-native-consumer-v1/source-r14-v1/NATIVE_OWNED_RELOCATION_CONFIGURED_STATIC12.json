@@ -1,0 +1,26 @@
+[
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "action": "new_scope_with",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--select",
+      "SIM117",
+      "--fix",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "sha256": "5544ea239c2541b994a9e3a9c6ec0b6d998875615112f1095f6ffffcf8663611",
+    "exit": 1,
+    "stdout": null,
+    "stderr": "multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n    --> tests\\unit\\service\\test_runtime_inputs.py:996:17\n     |\n 994 |                       )\n 995 |\n 996 | /                 with _native_quote_guard_entry(refresh, inject) as hits:\n 997 | |                     with pytest.raises(\n 998 | |                         ValueError, match=r\"^VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED$\"\n 999 | |                     ) as caught:\n     | |________________________________^\n1000 |                           await quotes.refresh(original.intent.instrument_key)\n1001 |                   assert len(hits) == 1\n     |\nhelp: Combine `with` statements\n\nFound 1 error.\n"
+  }
+]

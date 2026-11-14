@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "operation": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7"
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "operation": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7"
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "operation": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "source_sha256": "adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561"
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "operation": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/risk/test_native_paper_prepared_entry.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "source_sha256": "adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "identity": true,
+  "scope": "configured canonical Ruff/format stdin changed2 only; no product imports/runtime/Mypy"
+}

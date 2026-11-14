@@ -1,0 +1,48 @@
+load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_native_tx1.py:16: in <module>
+    from tests.unit.execution.test_reservations_handoff import (
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_reservations_handoff.py:25: in <module>
+    from tests.unit.risk.test_engine_evaluate import RELEASE, World
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/risk/test_engine_evaluate.py:29: in <module>
+    from tests.unit.risk.fakes import (
+tests/unit/risk/fakes.py:30: in <module>
+    from trader.risk.engine import DerivedReservationIds
+src/trader/risk/engine.py:2485: in <module>
+    _NATIVE_PAPER_ENTRY_PREPARATION = _complete_native_paper_entry_engine()
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_prepared.py:920: in complete
+    raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+E   trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED
+=========================== short test summary info ============================
+ERROR tests/unit/store/test_paper_primary_effect_completion_v2_full.py - trad...
+1 error in 4.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T08:45:32.072623+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 209684, "steps": {"snapshot": {"exit": 0, "seconds": 27.3, "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}", "files": 2591, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 4, "seconds": 6.7, "tail": "", "report": {"exit_status": 4, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py", "kind": "collect", "fingerprint": "e708e5e123ccc911eba0119f6279742f519b79c161f4e491bc5769e71d4cf3e0", "lines": ["E   trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 4
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - collect: tests/unit/store/test_paper_primary_effect_completion_v2_full.py
+RED DIAG-CUSTODY62-FIRST-CALC-R16G-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED a618140d2 DIAG-CUSTODY62-FIRST-CALC-R16G-A (DIAGNOSTIC, not qualifying)

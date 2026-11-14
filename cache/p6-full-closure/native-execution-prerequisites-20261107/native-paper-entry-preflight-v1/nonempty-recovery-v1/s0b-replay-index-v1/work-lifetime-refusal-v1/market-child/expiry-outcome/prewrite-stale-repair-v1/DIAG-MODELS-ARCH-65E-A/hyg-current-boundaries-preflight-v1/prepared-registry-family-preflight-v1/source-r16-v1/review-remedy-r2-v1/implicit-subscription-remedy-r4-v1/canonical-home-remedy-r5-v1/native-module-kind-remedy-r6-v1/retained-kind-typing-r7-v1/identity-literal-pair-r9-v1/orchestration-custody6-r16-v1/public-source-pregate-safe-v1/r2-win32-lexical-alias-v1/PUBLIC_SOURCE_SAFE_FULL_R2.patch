@@ -1,0 +1,97 @@
+--- pregate-original-3da9.py
++++ pregate_public_source_safe_r2_candidate_20261114.py
+@@ -16,7 +16,7 @@
+ Exit 0 only when 1-5 and 7 pass; it then prints the focused-leg command for the affected tests (run it with
+ _wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
+ """
+-import ast, hashlib, json, re, subprocess, sys, tomllib
++import ast, hashlib, json, posixpath, re, subprocess, sys, tomllib
+ from pathlib import Path
+ 
+ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+@@ -24,8 +24,19 @@
+ SAFEBOX_TREES = ("src/trader_safebox/", "tests/safebox/", "tests/invariants/")
+ SAFEBOX_SINGLE = ("deps/locks/safebox.lock",)
+ MANIFEST = "src/trader_safebox/data/MANIFEST.toml"
++PROTECTED = "deploy/router/bootstrap.toml"
++PROTECTED_OID = "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+ NL, TAB = chr(10), chr(9)
+ PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|yml))["']\s*[:,]\s*\(?\s*["']([0-9a-f]{64})["']""")
++
++
++def require_public_name(name):
++    """Refuse the protected logical NAME using strings only, before any path or content API."""
++    lexical = posixpath.normpath(str(name).replace("\\", "/"))
++    if sys.platform == "win32":
++        lexical = "/".join(part.rstrip(" .") for part in lexical.split("/")).casefold()
++    if lexical == PROTECTED or lexical.endswith("/" + PROTECTED):
++        raise ValueError("protected NAME content is excluded: " + PROTECTED)
+ 
+ 
+ def git(wt, *args, binary=False):
+@@ -220,6 +231,7 @@
+     if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
+         bad = []
+         for name in sys.argv[2:]:
++            require_public_name(name)
+             source = open(name, encoding="utf-8").read()
+             bad += literal_pass_findings(ast.parse(source), source.splitlines(), name)
+         for b in bad:
+@@ -230,27 +242,36 @@
+     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "origin/main"
+     failures, notes = [], []
+     # 1 clean tree
+-    status = git(wt, "status", "--porcelain")
++    status = git(wt, "status", "--porcelain", "--", ".", ":(exclude)" + PROTECTED)
+     if status.strip():
+         failures.append("tree not clean:\n  " + "\n  ".join(status.splitlines()[:10]))
+     merge_base = git(wt, "merge-base", base, "HEAD").strip()
+-    changed = [p for p in git(wt, "diff", "--name-only", "--diff-filter=AMR", merge_base, "HEAD").splitlines() if p]
+-    tracked = set(git(wt, "ls-files").splitlines())
++    changed = [p for p in git(wt, "diff", "--name-only", "--diff-filter=AMR", merge_base, "HEAD", "--", ".", ":(exclude)" + PROTECTED).splitlines() if p and p != PROTECTED]
++    original_tracked = set(git(wt, "ls-files").splitlines())
++    if PROTECTED in original_tracked:
++        protected_oid = git(wt, "rev-parse", "HEAD:" + PROTECTED).strip()
++        if protected_oid != PROTECTED_OID:
++            raise SystemExit("protected NAME/OID metadata changed; protected content was not read")
++        notes.append("PUBLIC-SOURCE-ONLY: protected NAME " + PROTECTED + " git_blob " + protected_oid + "; physical/base/history content UNREAD_UNQUALIFIED_NO_HASH_CREDIT")
++    tracked = original_tracked - {PROTECTED}
+     py = [p for p in changed if p.endswith(".py") and p in tracked]
+     print(f"base {base} merge-base {merge_base[:9]}, HEAD {git(wt, 'rev-parse', '--short=9', 'HEAD').strip()}, {len(changed)} changed files ({len(py)} .py)")
+ 
+     clean = not status.strip()
+ 
+     def blob(path):
+-        """Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git."""
++        """Committed public bytes; the protected NAME is refused before Path or git show."""
++        require_public_name(path)
+         if clean:
+             return (Path(wt) / path).read_bytes()
+         return git(wt, "show", f"HEAD:{path}", binary=True)
+ 
+     def text(path):
++        require_public_name(path)
+         return blob(path).decode("utf-8", errors="replace")
+ 
+     def sha(path):
++        require_public_name(path)
+         return hashlib.sha256(blob(path)).hexdigest()
+ 
+     # 2/3 ruff + mypy on changed .py
+@@ -272,6 +293,7 @@
+         if missing or extra or wrong:
+             failures.append(f"safe-box MANIFEST (TW1): missing rows {missing[:5]}, rows without file {extra[:5]}, wrong sha256 {wrong}")
+     def base_bytes(path):
++        require_public_name(path)
+         r = subprocess.run(["git", "-C", wt, "show", f"{merge_base}:{path}"], capture_output=True)
+         return r.stdout if r.returncode == 0 else None
+ 
+@@ -307,7 +329,7 @@
+     # 5b format-free stale pins: any 64-hex literal that equals the sha256 of an EARLIER version of a changed
+     # file (a blob of that path inside merge-base..HEAD) but not its committed version is a stale pin,
+     # whatever the syntax (dict, tuple, named constant, product-side _SHA constant).
+-    raw = git(wt, "log", "--raw", "--no-abbrev", "--format=", f"{merge_base}..HEAD")
++    raw = git(wt, "log", "--raw", "--no-abbrev", "--format=", f"{merge_base}..HEAD", "--", ".", ":(exclude)" + PROTECTED)
+     blobs_by_path = {}
+     for line in raw.splitlines():
+         if not line.startswith(":"):

@@ -1,0 +1,84 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_http_healthz.py::test_each_probe_rereads_original_lifecycle_without_caching_running tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success tests/unit/dash/test_http_healthz.py::test_real_health_producer_error_is_empty503_and_genuine_producer_restores tests/unit/dash/test_http_healthz.py::test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores tests/unit/dash/test_http_healthz.py::test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal tests/unit/dash/test_http_healthz.py::test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original tests/unit/dash/test_http_healthz.py::test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup tests/unit/dash/test_http_healthz.py::test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores tests/unit/dash/test_http_healthz.py::test_closed_health_owner_never_reuses_previous_running_result tests/unit/dash/test_http_healthz.py::test_transport_primary_retains_cleanup_secondary_and_unknown_debt tests/unit/dash/test_http_healthz.py::test_disconnect_before_empty_body_finishes_never_reaches_core tests/unit/dash/test_http_healthz.py::test_health_role_expectation_refuses_before_native_path_without_uid_credit tests/unit/dash/test_http_healthz.py::test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor tests/unit/dash/test_http_healthz.py::test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed tests/architecture/test_tripwires.py::test_portal_health_third_owned_channel_refuses_same_raw_mutants tests/unit/dash/test_http_healthz.py::test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health tests/unit/dash/test_http_healthz.py::test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch tests/unit/dash/test_http_healthz.py::test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop tests/unit/dash/test_http_disable.py::test_stale_precondition_is_original_refusal409_without_retry_or_effect tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata tests/unit/dash/test_http_disable.py::test_disable_body_is_one_strict_precondition_without_caller_authority tests/unit/dash/test_http_disable.py::test_actual_connection_return_rechecks_device_before_first_native_write tests/unit/dash/test_http_disable.py::test_lost_reply_after_actual_human_effect_never_retries_or_refunds tests/unit/dash/test_http_disable.py::test_send_primary_survives_current_write_refusal_after_real_effect tests/unit/dash/test_http_disable.py::test_changed_write_source_has_zero_foreign_calls_and_no_native_effect tests/unit/dash/test_http_disable.py::test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners tests/unit/dash/test_http_disable.py::test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body tests/unit/dash/test_http_disable.py::test_reply_origin_changed_during_real_cleanup_never_serializes_success tests/unit/dash/test_http_disable.py::test_native_reply_family_correlation_and_eof_are_required_before_http_success tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return
+.............................................F.......................... [ 36%]
+.............F.......................................................... [ 73%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+_____ test_portal_health_transport_and_public_watchdog_context_are_closed ______
+
+    def test_portal_health_transport_and_public_watchdog_context_are_closed() -> None:
+        source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        for text in (source, ast.unparse(ast.parse(source))):
+            tree = ast.parse(text)
+            _assert_portal_health_exchange(tree, _portal_core_class(tree, "PortalCoreClient"))
+        app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+        security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+>       _assert_portal_health_app(app_source, security_source)
+
+tests/architecture/test_tripwires.py:5546: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/architecture/test_tripwires.py:5514: in _assert_portal_health_app
+    context = _portal_core_function(_portal_core_class(security, "PortalSecurity"), "healthz")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+owner = ClassDef(name='PortalSecurity', bases=[], keywords=[], body=[Expr(value=Constant(value='One original owned consumer, n...ist=[], returns=Name(id='bool', ctx=Load(...)), type_comment=None, type_params=[])], decorator_list=[], type_params=[])
+name = 'healthz'
+
+    def _portal_core_function(
+        owner: ast.Module | ast.ClassDef, name: str
+    ) -> ast.FunctionDef | ast.AsyncFunctionDef:
+        rows = [
+            node
+            for node in owner.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+        ]
+        assert len(rows) == 1
+>       assert not rows[0].decorator_list
+E       AssertionError: assert not [Name(id='contextmanager', ctx=Load())]
+E        +  where [Name(id='contextmanager', ctx=Load())] = FunctionDef(name='healthz', args=arguments(posonlyargs=[], args=[arg(arg='self', annotation=None, type_comment=None), arg(arg='facts', annotation=Attribute(...), type_comment=None)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(value='Fresh public watchdog metadata only; no cookie, CSRF or activity.', kind=None)), ..., Try(body=[Expr(value=Call(...)), Expr(value=Call(...))], handlers=[ExceptHandler(type=Name(...), name=None, body=[Expr(...)])], orelse=[], finalbody=[])], decorator_list=[Name(id='contextmanager', ctx=Load())], returns=Subscript(value=Name(id='Iterator', ctx=Load(...)), slice=Constant(value=None, kind=None), ctx=Load()), type_comment=None, type_params=[]).decorator_list
+
+tests/architecture/test_tripwires.py:4053: AssertionError
+___ test_portal_disable_method_rows_and_all_original_raw_findings_are_closed ___
+
+    def test_portal_disable_method_rows_and_all_original_raw_findings_are_closed() -> None:
+        app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
+        core_source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
+        _assert_portal_disable_owned_table(PORTAL_DISABLE_GRANTS)
+        _assert_portal_disable_methods(app_source, core_source)
+        _assert_portal_disable_methods(
+            ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(core_source))
+        )
+        _assert_portal_disable_app(app_source)
+        _assert_portal_disable_app(ast.unparse(ast.parse(app_source)))
+        _assert_portal_core_network_context(core_source)
+        security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
+>       _assert_portal_disable_origins(core_source, security_source)
+
+tests/architecture/test_tripwires.py:5244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/architecture/test_tripwires.py:5177: in _assert_portal_disable_origins
+    assignment = _portal_core_statements(tree.body, statement)[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+body = [Expr(value=Constant(value='Current-device WRITE admission, unhooked from native HTTP/TLS/Core.\n\nOnly actual origina...ame=None)], level=0), ImportFrom(module='contextlib', names=[alias(name='contextmanager', asname=None)], level=0), ...]
+source = '_HTTP_METHOD_SOURCES: Final = tuple(_Definition.of(PortalSecurity, name) for name in ("_check", "_metadata", "_read_body", "_ordinary", "_cookie", "_call", "paired_write"))'
+count = 1
+
+    def _portal_core_statements(body: list[ast.stmt], source: str, count: int = 1) -> list[ast.stmt]:
+        expected = ast.parse(source).body
+        assert len(expected) == 1
+        rows = [node for node in body if ast.dump(node) == ast.dump(expected[0])]
+>       assert len(rows) == count
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/architecture/test_tripwires.py:4062: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed
+FAILED tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+2 failed, 195 passed in 122.53s (0:02:02)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T08:43:56.036256+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 235488, "steps": {"snapshot": {"exit": 0, "seconds": 24.9, "tail": "{\"files\": 2545, \"directories\": 204, \"skipped\": 0}", "files": 2545, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 124.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 195}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed", "kind": "failed", "fingerprint": "a86cd10e8de510e0ad40a5861abcb299ce3e8752d21ad17cd52310aac51ddf5b", "lines": ["E       AssertionError: assert not [Name(id='contextmanager', ctx=Load())]", "E        +  where [Name(id='contextmanager', ctx=Load())] = FunctionDef(name='healthz', args=arguments(posonlyargs=[], args=[arg(arg='self', annotation=None, type_comment=None), arg(arg='facts', annotation=Attribute(...), type_comment=None)], vararg=None, kwonlyargs=[], kw_defaults=[], kwarg=None, defaults=[]), body=[Expr(value=Constant(value='Fresh public watchdog metadata only; no cookie, CSRF o"]}, {"id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed", "kind": "failed", "fingerprint": "673b34e6e8694d053db98e131594d70becebe5459bb1d6e4e57f568e0623fba4", "lines": ["E       assert 0 == 1", "E        +  where 0 = len([])"]}], "skips": {}, "skip_ids": {}}}}}

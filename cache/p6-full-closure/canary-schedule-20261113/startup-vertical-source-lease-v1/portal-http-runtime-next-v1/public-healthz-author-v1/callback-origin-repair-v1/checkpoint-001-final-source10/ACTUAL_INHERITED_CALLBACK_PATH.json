@@ -1,0 +1,41 @@
+{
+  "status": "SOURCE_AST_COMPILE_ONLY_NO_PACKAGE_IMPORT_NO_RUNTIME",
+  "source_pins": {
+    "pydantic_model": {
+      "path": "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/pydantic/_internal/_model_construction.py",
+      "sha256": "2682a663826b0c1bb79c6fed088ac982d249135baaeafdbd4ef4f3e449471398"
+    },
+    "pydantic_base": {
+      "path": "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/pydantic/main.py",
+      "sha256": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554"
+    },
+    "abc": {
+      "path": "C:/Python314/Lib/abc.py",
+      "sha256": "d51c54428495cd62a5da4360315fa84f692b5aa9db21be986b3e14a83f7cf288"
+    },
+    "version": {
+      "path": "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/pydantic/version.py",
+      "sha256": "b8a3b18742e3899919d0a7cb9a5a4f611018fbf369217f228f138b0cd856f26f"
+    }
+  },
+  "ModelMeta_native_aliases": {
+    "__instancecheck__": {
+      "line": 308,
+      "value": "type.__instancecheck__"
+    },
+    "__subclasscheck__": {
+      "line": 309,
+      "value": "type.__subclasscheck__"
+    }
+  },
+  "compiled_freevars": {
+    "BaseModel.__init__": [],
+    "BaseModel.model_dump": [],
+    "BaseModel.__getattr__": [
+      "__class__"
+    ],
+    "ModelMetaclass.__getattr__": [],
+    "ABCMeta.__instancecheck__": []
+  },
+  "correction": "ModelMeta shadowing uses native type descriptors; only Mapping actualABCMeta Python path retained. No fabricated native CodeType/cell test; sharedABC fault onlysynchronousguard thenrestored beforeASGI. ModelMeta.__new__ class-creation graph intentionallynotcrawled."
+}

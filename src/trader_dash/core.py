@@ -1,4 +1,4 @@
-"""One private read over protected native core.sock; no HTTP authentication here.
+"""Closed private read and one paired HUMAN disable over native core.sock.
 
 Only the actual portal process and Core peer can exchange the closed display
 family. A query is DATA, not caller authentication. The future HTTP owner still
@@ -9,18 +9,29 @@ No credentials, direct provider calls, generic admin verbs or retries exist.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import os
 import socket
 import stat
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final, cast
 
+from trader_dash.security import PortalSecurity, http_source_check
 from trader_domain import brain_adminwire as aw
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import BrainPortalView, PortalRead
+from trader_domain.brain_records import AdminVerb
 from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError, frame_length
+from trader_domain.portal_devices import DeviceRecord
+from trader_domain.portal_http_prelude import WriteMethod
+from trader_domain.portal_security import RequestFacts
 
+if TYPE_CHECKING:
+    from types import FunctionType
+
+_ABSENT: Final = object()
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
 _SOCKET_MODE: Final = 0o660
@@ -28,6 +39,17 @@ _VERSION: Final = 2
 _TIMEOUT_S: Final = 5.0
 _DIRECTORY: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _PEER: Final = struct.Struct("3i")
+_DISABLE_REQUEST: Final = aw.AdminWriteV2
+_DISABLE_WIRE: Final = tuple(
+    (
+        name,
+        function,
+        function.__code__,
+        tuple((key, function.__globals__.get(key, _ABSENT)) for key in function.__code__.co_names),
+    )
+    for name in ("encode_request", "decode_reply")
+    for function in (cast("FunctionType", inspect.getattr_static(aw, name)),)
+)
 
 
 class PortalCoreRefusedError(ValueError):
@@ -40,6 +62,16 @@ class PortalCoreRefusedError(ValueError):
 def _require(*, condition: bool) -> None:
     if not condition:
         raise PortalCoreRefusedError
+
+
+def _disable_sources() -> None:
+    _require(condition=aw.AdminWriteV2 is _DISABLE_REQUEST)
+    for name, function, code, bindings in _DISABLE_WIRE:
+        _require(
+            condition=inspect.getattr_static(aw, name) is function
+            and function.__code__ is code
+            and all(function.__globals__.get(key, _ABSENT) is value for key, value in bindings)
+        )
 
 
 def _identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
@@ -263,6 +295,83 @@ class PortalCoreClient:
         else:
             await self._finish(writer, endpoint)
             return result
+        finally:
+            self._busy = False
+            self._operation = None
+
+    async def disable(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        provider: ProviderId,
+        settings_sha256: str,
+    ) -> aw.AdminStateV2 | aw.AdminRefusedV2:
+        """One original HUMAN disable; no grant survives a connection await."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+            and type(security) is PortalSecurity
+            and type(facts) is RequestFacts
+            and type(provider) is ProviderId
+        )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    _disable_sources()
+                    http_source_check(security)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        token = security._cookie(cookie)  # noqa: SLF001 -- Original same-owner cookie delegate, freshly source-checked above.
+                        device = security._call("lookup", token)  # noqa: SLF001 -- Original held custody lookup; only its record digest reaches this frame.
+                        if type(device) is not DeviceRecord:
+                            raise PortalCoreRefusedError
+                        message = aw.AdminWriteV2(
+                            v=2,
+                            request_id=os.urandom(16).hex(),
+                            verb=AdminVerb.PROVIDER_DISABLE,
+                            device_id=device.token_digest,
+                            provider_id=provider,
+                            if_settings_sha256=settings_sha256,
+                            changes=(),
+                        )
+                        frame = aw.encode_request(message)
+                        _disable_sources()
+                        http_source_check(security)
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        writer.write(frame)
+                    await writer.drain()
+                    _require(condition=_peer(writer, endpoint) == original)
+                    header = await reader.readexactly(FRAME_HEADER_BYTES)
+                    body = await reader.readexactly(frame_length(header))
+                    _disable_sources()
+                    reply = aw.decode_reply(header + body)
+                    _require(
+                        condition=reply.request_id == message.request_id and reply.v == _VERSION
+                    )
+                    if not isinstance(reply, (aw.AdminStateV2, aw.AdminRefusedV2)):
+                        raise PortalCoreRefusedError
+                    _require(condition=type(reply) in (aw.AdminStateV2, aw.AdminRefusedV2))
+                    _require(condition=await reader.read(1) == b"")
+                    _require(condition=_peer(writer, endpoint) == original)
+            except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            return reply
         finally:
             self._busy = False
             self._operation = None

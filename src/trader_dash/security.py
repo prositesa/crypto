@@ -539,8 +539,19 @@ _READ_SOURCES: Final = tuple(
 # Finite directly consumed HTTP parser/delegate origins. Old WRITE/bootstrap
 # methods stay byte-exact; the native adapter checks these before consuming them.
 _HTTP_METHOD_SOURCES: Final = tuple(
-    _Definition.of(PortalSecurity, name) for name in ("_check", "_metadata", "_read_body")
+    _Definition.of(PortalSecurity, name)
+    for name in (
+        "_check",
+        "_metadata",
+        "_read_body",
+        "_ordinary",
+        "_cookie",
+        "_call",
+        "paired_write",
+    )
 )
+_HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")
+_HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__
 _HTTP_JSON_SOURCES: Final = tuple(
     (
         name,
@@ -560,6 +571,14 @@ def http_source_declarations() -> None:
     try:
         for definition in _HTTP_METHOD_SOURCES:
             definition.check()
+        _HTTP_WRITE_BODY.check()
+        if (
+            PortalSecurity.paired_write.__closure__ is not _HTTP_WRITE_CLOSURE
+            or _HTTP_WRITE_CLOSURE is None
+            or len(_HTTP_WRITE_CLOSURE) != 1
+            or _HTTP_WRITE_CLOSURE[0].cell_contents is not _HTTP_WRITE_BODY.function
+        ):
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
         for name, function, code, bindings in _HTTP_JSON_SOURCES:
             if (
                 function.__globals__.get(name, _ABSENT) is not function

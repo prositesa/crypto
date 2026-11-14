@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-market-schema-failed2-runtime",
+ "label": "DIAG-P6-MARKET-SCHEMA-FAILED2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-MARKET-SCHEMA-FAILED2-A",
+  "--",
+  "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+  "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection"
+ ],
+ "before": {
+  "utc": "2026-11-14T16:14:58Z",
+  "head": "e557f36fce496a8794a92ed7bc369de6d5edb917",
+  "tree": "129a321a53ff64934104daab421cb70b5e95a3f1",
+  "status_porcelain": [],
+  "tracked_files": 2490,
+  "tracked_index_sha256": "dc0bd08096dfacf166453296aba495edd09f41f4a592617410d6c5834a023602"
+ },
+ "after": {
+  "utc": "2026-11-14T16:15:43Z",
+  "head": "e557f36fce496a8794a92ed7bc369de6d5edb917",
+  "tree": "129a321a53ff64934104daab421cb70b5e95a3f1",
+  "status_porcelain": [],
+  "tracked_files": 2490,
+  "tracked_index_sha256": "dc0bd08096dfacf166453296aba495edd09f41f4a592617410d6c5834a023602"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-MARKET-SCHEMA-FAILED2-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

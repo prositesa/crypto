@@ -21,6 +21,7 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
+import sys
 from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, replace
@@ -1884,6 +1885,7 @@ def _build_native_paper_preparation_body(
             or (module_kind.__mro__[1] is not ().__class__.__base__)
             or (
                 (sys_module := defining_home.get("sys")) is None
+                or sys_module is not sys
                 or native_type(sys_module) is not module_kind
             )
             or (
@@ -2133,12 +2135,14 @@ def _build_native_paper_preparation_body(
                 or native_type(actual_native_current) is not native_function
             )
             or (actual_native_current(), False)[1]
-            or (
-                preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None
-            )
-            or (check is not check_record[0])
-            or (check.__code__ is not check_record[1])
-            or (check.__globals__ is not check_record[2])
+        ):
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        if preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None:
+            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+        if (
+            check is not check_record[0]
+            or check.__code__ is not check_record[1]
+            or check.__globals__ is not check_record[2]
             or (check.__closure__ is not None)
             or (check.__defaults__ is not None)
             or (check.__kwdefaults__ is not None)
@@ -2205,6 +2209,7 @@ def _build_native_paper_preparation_entry(
             or (module_kind.__mro__[1] is not ().__class__.__base__)
             or (
                 (sys_module := defining_home.get("sys")) is None
+                or sys_module is not sys
                 or native_type(sys_module) is not module_kind
             )
             or (
@@ -2454,12 +2459,14 @@ def _build_native_paper_preparation_entry(
                 or native_type(actual_native_current) is not native_function
             )
             or (actual_native_current(), False)[1]
-            or (
-                preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None
-            )
-            or (check is not check_record[0])
-            or (check.__code__ is not check_record[1])
-            or (check.__globals__ is not check_record[2])
+        ):
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        if preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None:
+            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+        if (
+            check is not check_record[0]
+            or check.__code__ is not check_record[1]
+            or check.__globals__ is not check_record[2]
             or (check.__closure__ is not None)
             or (check.__defaults__ is not None)
             or (check.__kwdefaults__ is not None)

@@ -807,6 +807,8 @@ def _service_quote_inputs(
     Return the SAME original runtime; cache DATA grants no readiness or financial authority.
     """
     inputs = _service_inputs(owner)
+    if inputs is None:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
     if _raw_storage(owner).get("_runtime") is not runtime:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_RUNTIME_REQUIRED")
     constructor = _source_operation("_native_quote_operation")("_native_market_quotes")

@@ -427,7 +427,7 @@ def test_native_projection_bridge_refuses_unbound_pass_and_foreign_result(tmp_pa
 
 if TYPE_CHECKING:
     from tests.unit.binance_read.fake_exchange import Recorded, Reply
-    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs
     from tests.unit.service.test_native_paper_order_records import (
         _ControlledManualChain,
         _NativeHubReads,
@@ -449,11 +449,20 @@ async def _native_quote_case(
     producer = import_module("tests.unit.marketdata.test_hub_quote_statistics_24h")
     async with producer._actual_statistics(initial, monkeypatch) as (original, reads):
         case = original.active.case
-        quotes = _native_market_quotes(reads.statistics_source, reads.hub, case.owner, case.clock)
+        quotes = _native_market_quotes(
+            reads.statistics_source, reads.hub, case.owner, case.clock._clock
+        )
         try:
             yield original, reads, quotes
         finally:
             await quotes.quiesce()
+
+
+def _native_quote_financial_record(case: "InitialCase") -> bytes:
+    """Detached actual native finance only; market/quality Root metadata may move."""
+    cut = case.paper._financial_cut
+    assert cut is not None
+    return canonical_bytes(cut.model_dump(mode="json"))
 
 
 def _native_quote_collector(
@@ -494,7 +503,7 @@ def test_original_hub_snapshot_reaches_native_cache_and_original_collector_witho
         ):
             case, key = original.active.case, original.intent.instrument_key
             before = await state.physical_census(case)
-            financial = case.owner.financial_snapshot()
+            financial = _native_quote_financial_record(case)
             collector = _native_quote_collector(original, quotes)
             with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
                 await quotes.refresh(key)
@@ -511,10 +520,12 @@ def test_original_hub_snapshot_reaches_native_cache_and_original_collector_witho
             assert market.last_price_as_of_utc_ns == statistics.close_ms * NS_PER_MS
             # Raw quote units, never USDT/USD parity or an invented last-trade timestamp.
             assert facts[0] is not None
-            assert facts[0].quote_asset == reads.hub.view.symbol(key.symbol).record.quote_asset
+            published = reads.hub.view.symbol(key.symbol)
+            assert published is not None
+            assert facts[0].quote_asset == published.record.quote_asset
             assert not case.owner._works
             assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
-            assert case.owner.financial_snapshot() == financial
+            assert _native_quote_financial_record(case) == financial
             assert await state.physical_census(case) == before
 
     asyncio.run(scenario())
@@ -585,7 +596,7 @@ def test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_no
                     reads.statistics_source,
                     foreign.hub,
                     original.active.case.owner,
-                    original.active.case.clock,
+                    original.active.case.clock._clock,
                 )
             before = dict(quotes._cache)
             with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
@@ -1031,7 +1042,7 @@ def test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores(
             case, key = original.active.case, original.intent.instrument_key
             collector = _native_quote_collector(original, quotes)
             before = await state.physical_census(case)
-            financial = case.owner.financial_snapshot()
+            financial = _native_quote_financial_record(case)
             calls: list[object] = []
 
             def donor(*args: object) -> None:
@@ -1056,7 +1067,7 @@ def test_genuine_native_quote_dispatch_refuses_gateway_alias_donor_and_restores(
                 refresh = original_selector(case.owner, quotes, "refresh")
                 await refresh(quotes, key)
                 assert (await collector._instrument(key))[3] is not None
-            assert case.owner.financial_snapshot() == financial
+            assert _native_quote_financial_record(case) == financial
             assert await state.physical_census(case) == before
             assert not case.owner._works
 

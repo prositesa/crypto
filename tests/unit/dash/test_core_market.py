@@ -608,6 +608,8 @@ def test_changed_real_update_frames_refuse_and_close_before_healthy_restoration(
             await _healthy(value, rig)
             before = _effects(value)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
 
             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
                 if type(reply) is not hw.MarketUpdate:
@@ -639,7 +641,7 @@ def test_changed_real_update_frames_refuse_and_close_before_healthy_restoration(
                 await writer.wait_closed()
 
             with monkeypatch.context() as mutation, _subscriptions() as subscriptions:
-                mutation.setattr(value.service, "_send", changed)
+                mutation.setitem(service_namespace, "_send", changed)
                 channel = value.client.subscribe(("BTCUSDT",))
                 await channel.__aenter__()
                 descriptors = _descriptors(channel)
@@ -649,6 +651,8 @@ def test_changed_real_update_frames_refuse_and_close_before_healthy_restoration(
                         await channel.next()
                 _closed(channel, descriptors)
                 assert len(subscriptions) == 1
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
             assert _effects(value) == before
             await _healthy(value, rig)
 
@@ -665,6 +669,8 @@ def test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap(
             await _healthy(value, rig)
             before = _effects(value)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
             async def pause(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -674,7 +680,7 @@ def test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap(
                 await original_send(writer, reply)
 
             with monkeypatch.context() as mutation, _subscriptions() as subscriptions:
-                mutation.setattr(value.service, "_send", pause)
+                mutation.setitem(service_namespace, "_send", pause)
                 async with value.client.subscribe(("BTCUSDT",)) as channel:
                     descriptors = _descriptors(channel)
                     try:
@@ -698,6 +704,8 @@ def test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap(
                     finally:
                         release.set()
                 _closed(channel, descriptors)
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
             assert _effects(value) == before
 
     hubrig.run_hub(rig, scenario)
@@ -805,6 +813,8 @@ def test_real_ack_is_required_once_before_any_stream_update_is_consumed(
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
 
             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
                 if type(reply) is not hw.Subscribed:
@@ -834,13 +844,15 @@ def test_real_ack_is_required_once_before_any_stream_update_is_consumed(
                 await writer.wait_closed()
 
             with monkeypatch.context() as mutation, _subscriptions() as subscriptions:
-                mutation.setattr(value.service, "_send", changed)
+                mutation.setitem(service_namespace, "_send", changed)
                 channel = value.client.subscribe(("BTCUSDT",))
                 with pytest.raises(ValueError, match=r"invalid message|PORTAL_CORE_READ_REFUSED"):
                     async with asyncio.timeout(3):
                         await channel.__aenter__()
                 _closed(channel, ())
                 assert len(subscriptions) == 1
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
             await _healthy(value, rig)
 
     hubrig.run_hub(rig, scenario)
@@ -855,6 +867,8 @@ def test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanu
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
             async def pause(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -864,7 +878,7 @@ def test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanu
                 await original_send(writer, reply)
 
             with monkeypatch.context() as mutation, _subscriptions() as subscriptions:
-                mutation.setattr(value.service, "_send", pause)
+                mutation.setitem(service_namespace, "_send", pause)
                 channel = value.client.subscribe(("BTCUSDT",))
                 pending = asyncio.create_task(channel.__aenter__())
                 descriptors: tuple[int, ...] = ()
@@ -885,6 +899,8 @@ def test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanu
                 await value.service.close()
                 assert subscriptions[0].closed
                 assert value.service.active_clients == 0
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
 
     hubrig.run_hub(rig, scenario)
 
@@ -930,6 +946,8 @@ def test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
             entered, release = asyncio.Event(), asyncio.Event()
 
             async def partial(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -942,7 +960,7 @@ def test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_
                 await release.wait()
 
             with monkeypatch.context() as mutation:
-                mutation.setattr(value.service, "_send", partial)
+                mutation.setitem(service_namespace, "_send", partial)
                 channel = value.client.subscribe(("BTCUSDT",))
                 await channel.__aenter__()
                 descriptors = _descriptors(channel)
@@ -957,6 +975,8 @@ def test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_
                 finally:
                     release.set()
                     await channel.close()
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
             await _healthy(value, rig)
 
     hubrig.run_hub(rig, scenario)
@@ -976,21 +996,24 @@ def test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_d
             secondary = OSError("after real native wait_closed DATA")
             attempts: list[None] = []
             descriptors: tuple[int, ...] = ()
+            writer_namespace: dict[str, object] | None = None
 
             async def consume(mutation: pytest.MonkeyPatch) -> None:
-                nonlocal descriptors
+                nonlocal descriptors, writer_namespace
                 async with channel:
                     descriptors = _descriptors(channel)
                     writer = channel._writer
                     assert writer is not None
                     original_wait = writer.wait_closed
+                    writer_namespace = vars(writer)
+                    assert "wait_closed" not in writer_namespace
 
                     async def fail_after_actual_close() -> None:
                         await original_wait()
                         attempts.append(None)
                         raise secondary
 
-                    mutation.setattr(writer, "wait_closed", fail_after_actual_close)
+                    mutation.setitem(writer_namespace, "wait_closed", fail_after_actual_close)
                     raise primary
 
             with monkeypatch.context() as mutation:
@@ -1011,6 +1034,9 @@ def test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_d
                 for descriptor in descriptors:
                     with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]"):
                         os.fstat(descriptor)
+            assert writer_namespace is not None
+            assert vars(writer) is writer_namespace
+            assert "wait_closed" not in writer_namespace
             # Restoring a callable does not erase an already failed cleanup task.
             with pytest.raises(OSError, match="after real native wait_closed DATA") as debt:
                 await extra.close()
@@ -1032,6 +1058,8 @@ def test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss(
         async with _market_case(rig, tmp_path, monkeypatch) as value:
             await _healthy(value, rig)
             original_send = value.service._send
+            service_namespace = vars(value.service)
+            assert "_send" not in service_namespace
             seen = 0
 
             async def changed(writer: asyncio.StreamWriter, reply: hw.CoreReply) -> None:
@@ -1050,7 +1078,7 @@ def test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss(
                 await writer.drain()
 
             with monkeypatch.context() as mutation:
-                mutation.setattr(value.service, "_send", changed)
+                mutation.setitem(service_namespace, "_send", changed)
                 channel = value.client.subscribe(("BTCUSDT",))
                 await channel.__aenter__()
                 descriptors = _descriptors(channel)
@@ -1064,6 +1092,8 @@ def test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss(
                     async with asyncio.timeout(3):
                         await channel.next()
                 _closed(channel, descriptors)
+            assert vars(value.service) is service_namespace
+            assert "_send" not in service_namespace
             await _healthy(value, rig)
 
     hubrig.run_hub(rig, scenario)

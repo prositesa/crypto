@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-VERSION-OLD81-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "exit": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_bytes": 0,
+  "stderr_bytes": 0,
+  "owned_label_absent": true,
+  "scope": "read-only exact owned label; no other enumeration or cleanup"
+}

@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-14T05:16:40.572955+00:00",
+  "status": "SOURCE_WIP_UNRUN_EXPECTED_REFUSAL_CLASS_PENDING_PRODUCER_CONFIRMATION",
+  "logical": "tests/unit/service/test_runtime_inputs.py",
+  "before_sha256": "6649a1a23ac429f998af6345f16e25cec64d9398e2a088b4aaa5927574eb9721",
+  "after_sha256": "7b31ac1b361598ec7188b9d39ecebbfbd87f69a27bce297f60fd445dee72dfdd",
+  "new_cases": [
+    "view",
+    "symbol",
+    "verdict"
+  ],
+  "counterpart": "Root-owned earlier Hub/View completion3, no producer edits here",
+  "runtime": "UNRUN",
+  "mypy": "UNRUN_HOLD",
+  "dependency": "Actual Hub metadata bridge must refuse the donor through original error class; confirm narrow MarketRestError contract before final test freeze"
+}

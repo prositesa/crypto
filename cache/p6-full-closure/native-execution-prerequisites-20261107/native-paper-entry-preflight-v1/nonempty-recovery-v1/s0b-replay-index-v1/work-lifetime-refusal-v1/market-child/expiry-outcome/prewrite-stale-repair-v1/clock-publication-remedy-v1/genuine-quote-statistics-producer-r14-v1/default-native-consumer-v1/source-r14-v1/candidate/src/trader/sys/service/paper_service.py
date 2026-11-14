@@ -21,6 +21,11 @@ from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.config.keys import EXEC_REPORT_WAIT_MS, RUNTIME_DB_BUSY_TIMEOUT_MS
+from trader.risk.inputs import (
+    NativeQuoteInputs,
+    _native_market_quote_operation,
+    _native_market_quotes,
+)
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_prepared import _RuntimeMetadata
@@ -36,11 +41,6 @@ from trader.sys.service.paper_financial_source import (
     NativePaperFinancialUnavailableError,
 )
 from trader.sys.service.retained_job import RetainedJob
-from trader.sys.service.runtime_inputs import (
-    NativeQuoteInputs,
-    _native_market_quote_operation,
-    _native_market_quotes,
-)
 from trader_domain.clock import NS_PER_MS, SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
@@ -703,7 +703,10 @@ class NativePaperService:
         self._current()
         quotes = self._quote_inputs
         if quotes is not None:
-            _native_market_quote_operation(quotes, "refresh")
+            runtime = self._runtime
+            if runtime is None:
+                raise NativePaperFinancialUnavailableError("PAPER_QUOTE_ACTUAL_RUNTIME_REQUIRED")
+            _native_market_quote_operation(runtime.repository, quotes, "refresh")
         return quotes
 
     async def _close_runtime(self, errors: list[BaseException]) -> None:
@@ -747,7 +750,10 @@ class NativePaperService:
             _service_inputs(self)
             quotes = self._quote_inputs
             if quotes is not None:
-                await _native_market_quote_operation(quotes, "quiesce")(quotes)
+                runtime = self._runtime
+                await _native_market_quote_operation(
+                    None if runtime is None else runtime.repository, quotes, "quiesce"
+                )(quotes)
             # This context owns Hub/streams and borrows the native Clock/Runtime.
             # Retire those consumers before their borrowed providers.
             await self._contexts.aclose()

@@ -25,12 +25,13 @@ aggregate keys such an entry is not collected (fail closed). With one connected 
 scope, so every answer is the P4 answer byte for byte.
 """
 
-from collections.abc import Awaitable, Callable, Mapping
+import asyncio
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow
 from fractions import Fraction
-from types import FunctionType, MappingProxyType, MethodType
-from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
+from types import FunctionType, MappingProxyType
+from typing import TYPE_CHECKING, ClassVar, Final, Protocol, runtime_checkable
 
 from trader.risk.market_source import OwnedMarketController, _market_blocked
 from trader.risk.memory_store import (
@@ -39,11 +40,13 @@ from trader.risk.memory_store import (
     NativeRiskRepository,
     is_native_repository,
 )
+from trader.risk.native_paper import _native_quote_consumer_operation
 from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
 from trader_domain.candles import Timeframe
-from trader_domain.contract_family import ContractFamily, SessionGroup
+from trader_domain.clock import NS_PER_MS, Clock
+from trader_domain.contract_family import ContractFamily, ContractVenue, SessionGroup
 from trader_domain.exchange_models import MarginType
 from trader_domain.guard_wire import (
     CanaryFacts,
@@ -55,6 +58,7 @@ from trader_domain.guard_wire import (
     decode,
     encode,
 )
+from trader_domain.market_models import HubQuoteStatistics24hRead
 from trader_domain.market_quality import GlobalState
 from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
 from trader_domain.paper_config import (
@@ -1497,7 +1501,6 @@ class RiskCollector:
         settlement: SettlementReader | None = None,
         native_paper: NativePaperReader | None = None,
         operating_guard: Callable[[OperatingReader], None] | None = None,
-        quote_refresh: Callable[[InstrumentKey], Awaitable[None]] | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
@@ -1524,7 +1527,6 @@ class RiskCollector:
             and (settlement is None or _serves(settlement, SettlementReader))
             and (native_paper is None or _serves(native_paper, NativePaperReader))
             and _callable_or_none(operating_guard)
-            and _callable_or_none(quote_refresh)
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1534,40 +1536,6 @@ class RiskCollector:
         )
         self._operating = operating
         self._operating_guard = operating_guard
-        self._quote_refresh = self._quote_refresh_original = quote_refresh
-        refresh_function = (
-            quote_refresh.__func__ if type(quote_refresh) is MethodType else quote_refresh
-        )
-        if refresh_function is not None and type(refresh_function) is not FunctionType:
-            raise TypeError("quote refresh requires its original async function")
-        quote_function = (
-            None
-            if type(quote_refresh) is not MethodType
-            else vars(type(quote_refresh.__self__)).get("quote")
-        )
-        if quote_function is not None and type(quote_function) is not FunctionType:
-            raise TypeError("quote refresh requires its original quote function")
-        self._quote_refresh_roles = tuple(
-            (
-                fn,
-                fn.__code__,
-                fn.__globals__,
-                fn.__closure__,
-                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
-                fn.__defaults__,
-                fn.__kwdefaults__,
-            )
-            for fn in (
-                *(value for value in (refresh_function, quote_function) if value is not None),
-                *(
-                    cell.cell_contents
-                    for value in (refresh_function, quote_function)
-                    if value is not None
-                    for cell in value.__closure__ or ()
-                    if type(cell.cell_contents) is FunctionType
-                ),
-            )
-        )
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -2094,36 +2062,14 @@ class RiskCollector:
             and _of_key(funding, FundingSample, key),
             "a port answered another instrument",
         )
-        refresh = self._quote_refresh
-        if refresh is not None:
-            # Check the retained refresh and native quote callback before
-            # lookup and again after the actual asynchronous borrow completes.
-            for completed in (False, True):
-                if self._quote_refresh is not self._quote_refresh_original or any(
-                    fn.__code__ is not code
-                    or fn.__globals__ is not home
-                    or fn.__closure__ is not cells
-                    or len(fn.__closure__ or ()) != len(values)
-                    or any(
-                        cell.cell_contents is not value
-                        for cell, value in zip(fn.__closure__ or (), values, strict=True)
-                    )
-                    or fn.__defaults__ is not defaults
-                    or fn.__kwdefaults__ is not keywords
-                    for (
-                        fn,
-                        code,
-                        home,
-                        cells,
-                        values,
-                        defaults,
-                        keywords,
-                    ) in self._quote_refresh_roles
-                ):
-                    raise CollectorUnavailable("NATIVE_QUOTE_CALLBACK_CHANGED")
-                if not completed:
-                    await refresh(key)
-        quote = sources.quotes.quote(key)
+        if type(sources.quotes) is NativeMarketQuotes:
+            quote_owner = sources.quotes
+            refresh = _native_market_quote_operation(self._repository, quote_owner, "refresh")
+            await refresh(quote_owner, key)
+            quote_operation = _native_market_quote_operation(self._repository, quote_owner, "quote")
+            quote = quote_operation(quote_owner, key)
+        else:
+            quote = sources.quotes.quote(key)
         if quote is None:
             return spec, tables, fees, None, funding  # no verdict: the market is unknown
         _require(type(quote) is MarketQuote and quote.quality.key == key, "a quote of another key")
@@ -2257,4 +2203,660 @@ _NATIVE_REPOSITORY_CLOCK_METHODS = tuple(
         ("__init__", RepositoryClock.__init__),
         ("now_utc_ns", RepositoryClock.now_utc_ns),
     )
+)
+
+
+class NativeQuoteUnavailableError(RuntimeError):
+    """An original native public quote dependency is unavailable or changed."""
+
+
+class NativeQuoteInputs(Protocol):
+    """Only public quote DATA and borrowed-read retirement; never entry permission."""
+
+    _source: object
+    _hub: object
+    _repository: NativeRiskRepository
+    _clock: Clock
+    _corrected: RepositoryClock
+    _cache: dict[str, HubQuoteStatistics24hRead]
+    _tickets: dict[str, int]
+    _refresh_sequence: int
+    _pending: dict[asyncio.Future[None], asyncio.Task[object]]
+    _closed: bool
+
+    def __init__(
+        self,
+        source: object,
+        hub: object | None,
+        repository: NativeRiskRepository,
+        clock: Clock,
+    ) -> None: ...
+    async def refresh(self, key: InstrumentKey) -> None: ...
+    def quote(self, key: InstrumentKey) -> MarketQuote | None: ...
+    def revoke(self) -> None: ...
+    async def quiesce(self) -> None: ...
+
+
+class _NativeQuoteConstructor(Protocol):
+    def __call__(
+        self,
+        source: object,
+        hub: object | None,
+        repository: NativeRiskRepository,
+        clock: Clock,
+    ) -> NativeQuoteInputs: ...
+
+
+def _native_quote_defined_function(candidate: object) -> FunctionType:
+    """Type-check only the defining completion's newly created Python functions."""
+    if type(candidate) is not FunctionType:
+        raise NativeQuoteUnavailableError("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+    return candidate
+
+
+def _native_quote_view_callbacks(
+    validate: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> tuple[FunctionType, ...]:
+    raw_type, raw_vars, raw_get = type, vars, object.__getattribute__
+    function_kind, property_kind = FunctionType, property
+    error = NativeQuoteUnavailableError
+
+    def view(self: NativeQuoteInputs, reading: HubQuoteStatistics24hRead) -> object:
+        validate(self, reading)
+        selected = raw_vars(raw_type(self._hub)).get("view")
+        if raw_type(selected) is not property_kind or raw_type(selected.fget) is not function_kind:
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        result: object = selected.fget(self._hub)
+        return result
+
+    def symbol(
+        self: NativeQuoteInputs, actual_view: object, name: str, reading: HubQuoteStatistics24hRead
+    ) -> object:
+        validate(self, reading)
+        if raw_get(self._hub, "__dict__").get("_view") is not actual_view:
+            raise error("NATIVE_QUOTES_OWNER_CHANGED")
+        selected = raw_vars(raw_type(actual_view)).get("symbol")
+        if raw_type(selected) is not function_kind:
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        result: object = selected(actual_view, name)
+        return result
+
+    def verdict(
+        self: NativeQuoteInputs, actual_view: object, name: str, reading: HubQuoteStatistics24hRead
+    ) -> object:
+        validate(self, reading)
+        if raw_get(self._hub, "__dict__").get("_view") is not actual_view:
+            raise error("NATIVE_QUOTES_OWNER_CHANGED")
+        selected = raw_vars(raw_type(actual_view)).get("verdict")
+        if raw_type(selected) is not function_kind:
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        result: object = selected(actual_view, name)
+        return result
+
+    return tuple(defined(fn) for fn in (view, symbol, verdict))
+
+
+def _native_quote_source_callbacks(
+    originals: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+    views: Callable[[FunctionType], tuple[FunctionType, ...]] = _native_quote_view_callbacks,
+) -> tuple[FunctionType, ...]:
+    async def read(self: NativeQuoteInputs, name: str) -> HubQuoteStatistics24hRead:
+        operation = originals(self._repository, self, "refresh")
+        result: HubQuoteStatistics24hRead = await operation(self._source, name)
+        return result
+
+    def validate(self: NativeQuoteInputs, reading: HubQuoteStatistics24hRead) -> None:
+        operation = originals(self._repository, self, "quote")
+        operation(self._source, reading)
+
+    return (defined(read), defined(validate), *views(defined(validate)))
+
+
+def _native_quote_sources(
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+    callbacks: Callable[[FunctionType], tuple[FunctionType, ...]] = _native_quote_source_callbacks,
+) -> tuple[FunctionType, ...]:
+    function_kind = FunctionType
+    error = NativeQuoteUnavailableError
+    clock_kind = _NATIVE_REPOSITORY_CLOCK_CLASS
+    utc = vars(clock_kind)["now_utc_ns"]
+
+    def originals(repository: NativeRiskRepository, self: object, name: str) -> FunctionType:
+        # The genuine Native->Store->issued Source chain authenticates the
+        # lower defining self BEFORE it selects any caller fields/callbacks.
+        selected = _native_quote_consumer_operation(repository, self, name)
+        if type(selected) is not function_kind:
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        return selected
+
+    read, validate, view, symbol, verdict = callbacks(defined(originals))
+    if type(utc) is not function_kind:
+        raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+    return tuple(defined(fn) for fn in (originals, read, validate, view, symbol, verdict, utc))
+
+
+def _native_quote_initializer(
+    originals: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> FunctionType:
+    corrected_kind = RepositoryClock
+
+    def initialize(
+        self: NativeQuoteInputs,
+        source: object,
+        hub: object | None,
+        repository: NativeRiskRepository,
+        clock: Clock,
+    ) -> None:
+        originals(repository, (source, hub, repository, clock), "quote")
+        if hub is None:
+            hub = object.__getattribute__(source, "__dict__").get("_hub")
+        self._source, self._hub, self._repository, self._clock = source, hub, repository, clock
+        self._corrected = corrected_kind(repository)
+        self._cache = {}
+        self._tickets = {}
+        self._refresh_sequence = 0
+        self._pending = {}
+        self._closed = False
+
+    return defined(initialize)
+
+
+def _native_quote_refresher(
+    current: FunctionType,
+    read: FunctionType,
+    validate: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> FunctionType:
+    raw_type, every, paired = type, all, zip
+    key_kind, segment = InstrumentKey, ContractVenue.USD_M
+    error, loop, active_task = (
+        NativeQuoteUnavailableError,
+        asyncio.get_running_loop,
+        asyncio.current_task,
+    )
+
+    async def refresh(self: NativeQuoteInputs, key: InstrumentKey) -> None:
+        if current(self, allow_closed=False) is None:
+            raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
+        if raw_type(key) is not key_kind:
+            raise error("NATIVE_QUOTES_INSTRUMENT_REQUIRED")
+        if key.segment is not segment:
+            return
+        name = key.symbol
+        tickets, cache = self._tickets, self._cache
+        self._refresh_sequence += 1
+        ticket = self._refresh_sequence
+        tickets[name] = ticket
+        cache.pop(name, None)
+        pending = self._pending
+        completed = loop().create_future()
+        task = active_task()
+        if task is None:
+            raise error("NATIVE_QUOTES_ACTUAL_ASYNC_TASK_REQUIRED")
+        pending[completed] = task
+        check = current
+        expected = (
+            check.__code__,
+            check.__globals__,
+            check.__closure__,
+            tuple(cell.cell_contents for cell in check.__closure__ or ()),
+            check.__defaults__,
+            check.__kwdefaults__,
+        )
+        try:
+            reading = await read(self, name)
+            if (
+                check.__code__ is not expected[0]
+                or check.__globals__ is not expected[1]
+                or check.__closure__ is not expected[2]
+                or not every(
+                    cell.cell_contents is value
+                    for cell, value in paired(check.__closure__ or (), expected[3], strict=True)
+                )
+                or check.__defaults__ is not expected[4]
+                or check.__kwdefaults__ is not expected[5]
+            ):
+                raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
+            if check(self, allow_closed=False) is None:
+                raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
+            validate(self, reading)
+            if tickets.get(name) != ticket:
+                raise error("NATIVE_QUOTES_REFRESH_SUPERSEDED")
+            statistics = reading.observation.statistics
+            if statistics.symbol != name or statistics.venue is not key.segment:
+                raise error("NATIVE_QUOTES_INSTRUMENT_CHANGED")
+            cache[name] = reading
+        finally:
+            pending.pop(completed, None)
+            if tickets.get(name) == ticket:
+                tickets.pop(name, None)
+            if not completed.done():
+                completed.set_result(None)
+
+    return defined(refresh)
+
+
+def _native_quote_reader(
+    current: FunctionType,
+    validate: FunctionType,
+    view: FunctionType,
+    symbol: FunctionType,
+    verdict: FunctionType,
+    utc: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> FunctionType:
+    raw_type, key_kind, segment = type, InstrumentKey, ContractVenue.USD_M
+    factor = NS_PER_MS
+    quote_kind, mark_kind, volume_kind, top_kind = MarketQuote, MarkSample, VolumeSample, TopSample
+    quality_of, liquidity_source = SymbolQuality.of, LiquiditySource.MARKET_VIEW
+
+    def receipt_utc(now: int, after: int, received: int | None) -> int | None:
+        # The owned reading occurs no later than `after`: this is conservative,
+        # never a fresh-now timestamp or a younger receipt than the actual one.
+        if received is None or received < 0 or received > after:
+            return None
+        converted = now - (after - received)
+        return None if converted < 0 else converted
+
+    def quote(self: NativeQuoteInputs, key: InstrumentKey) -> MarketQuote | None:
+        if (
+            current(self, allow_closed=False) is None
+            or raw_type(key) is not key_kind
+            or key.segment is not segment
+        ):
+            return None
+        reading = self._cache.get(key.symbol)
+        if reading is None:
+            return None
+        validate(self, reading)
+        before = self._clock.monotonic_ns()
+        now = utc(self._corrected)
+        after = self._clock.monotonic_ns()
+        statistics = reading.observation.statistics
+        at = statistics.close_ms * factor
+        if (
+            now is None
+            or after < before
+            or reading.completed_mono_ns > before
+            or statistics.symbol != key.symbol
+            or statistics.venue is not key.segment
+            or at > now
+        ):
+            return None
+        actual_view = view(self, reading)
+        snapshot = symbol(self, actual_view, key.symbol, reading)
+        quality = verdict(self, actual_view, key.symbol, reading)
+        if (
+            snapshot is None
+            or snapshot.record.venue is not key.segment
+            or snapshot.record.symbol != key.symbol
+        ):
+            return None
+        quality_at = receipt_utc(now, after, quality.as_of_mono_ns)
+        if quality_at is None:
+            return None
+        mark_at = receipt_utc(now, after, snapshot.mark_received_mono_ns)
+        top_at = receipt_utc(now, after, snapshot.top_received_mono_ns)
+        mark, top = snapshot.mark, snapshot.top
+        return quote_kind(
+            mark=None
+            if mark is None or mark_at is None
+            else mark_kind(
+                mark_price=mark.mark,
+                index_price=mark.index,
+                funding_rate=mark.funding_rate,
+                next_funding_ms=mark.next_funding_ms,
+                as_of_utc_ns=mark_at,
+            ),
+            last_price=statistics.last_price,
+            last_price_as_of_utc_ns=at,
+            quality=quality_of(quality, venue=key.segment, as_of_utc_ns=quality_at),
+            source=liquidity_source,
+            volume=volume_kind(quote_volume_24h=statistics.quote_volume, as_of_utc_ns=at),
+            top=None
+            if top is None or top_at is None
+            else top_kind(best_bid=top.bid, best_ask=top.ask, as_of_utc_ns=top_at),
+            impact=None,
+        )
+
+    return defined(quote)
+
+
+def _native_quote_retirement(
+    current: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> tuple[FunctionType, FunctionType]:
+    shield, gather, tuple_of = asyncio.shield, asyncio.gather, tuple
+
+    def revoke(self: NativeQuoteInputs) -> None:
+        current(self, allow_closed=True)
+        self._closed = True
+        self._cache.clear()
+
+    async def quiesce(self: NativeQuoteInputs) -> None:
+        current(self, allow_closed=True)
+        self._closed = True
+        self._cache.clear()
+        pending = tuple_of(self._pending)
+        if pending:
+            await shield(gather(*pending))
+        current(self, allow_closed=True)
+
+    return defined(revoke), defined(quiesce)
+
+
+def _native_quote_selector(
+    current: FunctionType,
+    current_role: tuple[object, ...],
+    kind: type[NativeQuoteInputs],
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> FunctionType:
+    raw_type, raw_vars, every, paired, function_kind = type, vars, all, zip, FunctionType
+    error = NativeQuoteUnavailableError
+
+    def operation(
+        repository: NativeRiskRepository | None, self: NativeQuoteInputs, name: str
+    ) -> FunctionType:
+        if (
+            current.__code__ is not current_role[0]
+            or current.__globals__ is not current_role[1]
+            or current.__closure__ is not current_role[2]
+            or not every(
+                cell.cell_contents is value
+                for cell, value in paired(current.__closure__ or (), current_role[3], strict=True)
+            )
+            or current.__defaults__ is not current_role[4]
+            or current.__kwdefaults__ is not current_role[5]
+        ):
+            raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
+        if name not in ("revoke", "quiesce"):
+            if repository is None:
+                raise error("NATIVE_QUOTES_ORIGINAL_REPOSITORY_REQUIRED")
+            _native_quote_consumer_operation(repository, self, name)
+        current(self, allow_closed=name in ("revoke", "quiesce"))
+        if name not in ("refresh", "quote", "revoke", "quiesce"):
+            raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")
+        selected: object = raw_vars(kind)[name]
+        if raw_type(selected) is not function_kind:
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        return selected
+
+    return defined(operation)
+
+
+def _native_quote_constructor(
+    kind: type[NativeQuoteInputs],
+    originals: FunctionType,
+    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> FunctionType:
+    raw_vars, every, paired, size = vars, all, zip, len
+    error, function_kind = NativeQuoteUnavailableError, FunctionType
+    methods = tuple(
+        raw_vars(kind)[name] for name in ("__init__", "refresh", "quote", "revoke", "quiesce")
+    )
+    functions = (
+        originals,
+        *methods,
+        *(
+            cell.cell_contents
+            for method in methods
+            for cell in method.__closure__ or ()
+            if type(cell.cell_contents) is function_kind
+        ),
+    )
+    layout, mro = tuple(raw_vars(kind).items()), kind.__mro__
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+
+    def construct(
+        source: object,
+        hub: object | None,
+        repository: NativeRiskRepository,
+        clock: Clock,
+    ) -> NativeQuoteInputs:
+        originals(repository, (source, hub, repository, clock), "quote")
+        if (
+            kind.__mro__ != mro
+            or size(raw_vars(kind)) != size(layout)
+            or not every(raw_vars(kind).get(name) is value for name, value in layout)
+            or not every(
+                fn.__code__ is code
+                and fn.__globals__ is home
+                and fn.__closure__ is cells
+                and size(fn.__closure__ or ()) == size(values)
+                and every(
+                    cell.cell_contents is value
+                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
+                )
+                and fn.__defaults__ is defaults
+                and fn.__kwdefaults__ is keywords
+                for fn, code, home, cells, values, defaults, keywords in roles
+            )
+        ):
+            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        originals(repository, (source, hub, repository, clock), "quote")
+        return kind(source, hub, repository, clock)
+
+    return defined(construct)
+
+
+def _native_quote_exports(
+    kind: type[NativeQuoteInputs],
+    current: FunctionType,
+    current_role: tuple[object, ...],
+    originals: FunctionType,
+    constructing: Callable[..., FunctionType] = _native_quote_constructor,
+    selecting: Callable[..., FunctionType] = _native_quote_selector,
+) -> tuple[FunctionType, FunctionType]:
+    """Complete the two fixed exports; builders are not live runtime dispatchers."""
+    select = selecting(current, current_role, kind)
+    return constructing(kind, originals), select
+
+
+def _complete_native_market_quotes(
+    capture: Callable[[], tuple[FunctionType, ...]] = _native_quote_sources,
+    initializing: Callable[[FunctionType], FunctionType] = _native_quote_initializer,
+    refreshing: Callable[
+        [FunctionType, FunctionType, FunctionType], FunctionType
+    ] = _native_quote_refresher,
+    quoting: Callable[..., FunctionType] = _native_quote_reader,
+    retiring: Callable[
+        [FunctionType], tuple[FunctionType, FunctionType]
+    ] = _native_quote_retirement,
+    exporting: Callable[..., tuple[FunctionType, FunctionType]] = _native_quote_exports,
+    defining: Callable[[object], FunctionType] = _native_quote_defined_function,
+) -> tuple[
+    type[NativeQuoteInputs],
+    _NativeQuoteConstructor,
+    Callable[[NativeRiskRepository | None, NativeQuoteInputs, str], FunctionType],
+]:
+    raw_type, raw_vars, every, paired, size = type, vars, all, zip, len
+    error = NativeQuoteUnavailableError
+    originals, read, validate, view, symbol, verdict, utc = capture()
+    initialize = initializing(originals)
+
+    class NativeMarketQuotes:
+        """Actual Hub snapshot DATA, in the instrument's original quote currency.
+
+        closeTime is the exchange rolling-window end. The reported price does
+        not assert that a trade occurred at closeTime. Receipt ages retain the
+        actual Hub monotonic observations and the owned corrected UTC bracket.
+        """
+
+        __slotnames__: ClassVar[list[str]]
+        _source: object
+        _hub: object
+        _repository: NativeRiskRepository
+        _clock: Clock
+        _corrected: RepositoryClock
+        _cache: dict[str, HubQuoteStatistics24hRead]
+        _tickets: dict[str, int]
+        _refresh_sequence: int
+        _pending: dict[asyncio.Future[None], asyncio.Task[object]]
+        _closed: bool
+
+        __slots__ = (
+            "_cache",
+            "_clock",
+            "_closed",
+            "_corrected",
+            "_hub",
+            "_pending",
+            "_refresh_sequence",
+            "_repository",
+            "_source",
+            "_tickets",
+        )
+
+        def __init__(
+            self,
+            source: object,
+            hub: object | None,
+            repository: NativeRiskRepository,
+            clock: Clock,
+        ) -> None:
+            initialize(self, source, hub, repository, clock)
+
+        async def refresh(self, key: InstrumentKey) -> None:
+            current(self, allow_closed=False)
+            await refresh(self, key)
+
+        def quote(self, key: InstrumentKey) -> MarketQuote | None:
+            current(self, allow_closed=False)
+            result: MarketQuote | None = quote(self, key)
+            return result
+
+        def revoke(self) -> None:
+            revoke(self)
+
+        async def quiesce(self) -> None:
+            await quiesce(self)
+
+    kind = NativeMarketQuotes
+    originals_role = (
+        originals,
+        originals.__code__,
+        originals.__globals__,
+        originals.__closure__,
+        tuple(cell.cell_contents for cell in originals.__closure__ or ()),
+        originals.__defaults__,
+        originals.__kwdefaults__,
+    )
+
+    def current(self: NativeQuoteInputs, *, allow_closed: bool = False) -> object:
+        # No self fields or Source getters precede the original metadata fence.
+        for fn, code, home, cells, values, defaults, keywords in (
+            local_roles if allow_closed else roles
+        ):
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or size(fn.__closure__ or ()) != size(values)
+                or not every(
+                    cell.cell_contents is value
+                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
+                )
+            ):
+                raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+        if (
+            raw_type(self) is not kind
+            or kind.__mro__ != mro
+            or size(raw_vars(kind)) != size(layout)
+            or not every(raw_vars(kind).get(name) is value for name, value in layout)
+        ):
+            raise error("NATIVE_QUOTES_ORIGINAL_OWNER_REQUIRED")
+        if allow_closed:
+            return None  # Retirement only joins original local borrows; no Source admission/read.
+        selected = originals(self._repository, self, "quote")
+        if self._closed:
+            raise error("NATIVE_QUOTES_OWNER_CLOSED")
+        return selected
+
+    current_function = defining(current)
+    refresh = refreshing(current_function, read, validate)
+    quote = quoting(current_function, validate, view, symbol, verdict, utc)
+    revoke, quiesce = retiring(current_function)
+    kind.__slotnames__ = list(kind.__slots__)
+    layout, mro = tuple(raw_vars(kind).items()), kind.__mro__
+    functions = (
+        initialize,
+        refresh,
+        quote,
+        revoke,
+        quiesce,
+        *(raw_vars(kind)[name] for name in ("__init__", "refresh", "quote", "revoke", "quiesce")),
+    )
+    local_roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in functions
+    )
+    roles = (
+        originals_role,
+        *(
+            (
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+            )
+            for fn in (read, validate, view, symbol, verdict, utc)
+        ),
+        *local_roles,
+    )
+    current_role = (
+        current.__code__,
+        current.__globals__,
+        current.__closure__,
+        tuple(cell.cell_contents for cell in current.__closure__ or ()),
+        current.__defaults__,
+        current.__kwdefaults__,
+    )
+
+    construct, operation = exporting(kind, current_function, current_role, originals)
+    return kind, construct, operation
+
+
+NativeMarketQuotes, _native_market_quotes, _native_market_quote_operation = (
+    _complete_native_market_quotes()
+)
+del (
+    _complete_native_market_quotes,
+    _native_quote_sources,
+    _native_quote_source_callbacks,
+    _native_quote_view_callbacks,
+    _native_quote_initializer,
+    _native_quote_refresher,
+    _native_quote_reader,
+    _native_quote_retirement,
+    _native_quote_selector,
+    _native_quote_constructor,
+    _native_quote_defined_function,
+    _native_quote_exports,
 )

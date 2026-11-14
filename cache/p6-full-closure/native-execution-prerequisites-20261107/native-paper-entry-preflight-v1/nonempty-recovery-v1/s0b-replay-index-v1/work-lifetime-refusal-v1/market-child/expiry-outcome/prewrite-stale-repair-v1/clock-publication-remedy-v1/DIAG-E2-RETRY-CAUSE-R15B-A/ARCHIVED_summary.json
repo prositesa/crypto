@@ -1,0 +1,57 @@
+{
+ "label": "DIAG-E2-RETRY-CAUSE-R15B-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "started_utc": "2026-11-14T05:54:41.140745+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 282140,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.6,
+   "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}",
+   "files": 2591,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 26.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "3c5f5fd634209a12b31aab40d07e81eddbe15b47910897dfc0239da16ebc867b",
+      "lines": [
+       "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+       "E           assert None is not None",
+       "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+       "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio",
+       "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

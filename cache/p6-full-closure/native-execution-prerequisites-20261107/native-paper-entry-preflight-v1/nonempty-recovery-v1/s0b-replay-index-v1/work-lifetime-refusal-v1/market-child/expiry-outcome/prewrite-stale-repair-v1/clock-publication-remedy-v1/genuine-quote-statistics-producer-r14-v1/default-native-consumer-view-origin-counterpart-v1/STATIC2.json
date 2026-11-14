@@ -1,0 +1,188 @@
+{
+  "files": [
+    {
+      "file": "src/trader/marketdata/__init__.py",
+      "sha256": "8daab503f862872c3d183c9b1f7562c803b6874ef522eb419f802098cbaae7b0",
+      "ruff_exit": 1,
+      "errors": [
+        {
+          "cell": null,
+          "code": "ANN401",
+          "end_location": {
+            "column": 14,
+            "row": 300
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\__init__.py",
+          "fix": null,
+          "location": {
+            "column": 6,
+            "row": 300
+          },
+          "message": "Dynamically typed expressions (typing.Any) are disallowed in `_close_paper_view_definition`",
+          "name": "any-type",
+          "noqa_row": 300,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/any-type"
+        },
+        {
+          "cell": null,
+          "code": "ANN401",
+          "end_location": {
+            "column": 14,
+            "row": 424
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\__init__.py",
+          "fix": null,
+          "location": {
+            "column": 6,
+            "row": 424
+          },
+          "message": "Dynamically typed expressions (typing.Any) are disallowed in `_close_paper_read_constructor`",
+          "name": "any-type",
+          "noqa_row": 424,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/any-type"
+        }
+      ]
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "sha256": "9fdee629d11b3af99053e4d94dc6f29de33c97472c75fe7473f87c4dec9b737f",
+      "ruff_exit": 1,
+      "errors": [
+        {
+          "cell": null,
+          "code": "PLC0415",
+          "end_location": {
+            "column": 15,
+            "row": 1597
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 1597
+          },
+          "message": "`import` should be at the top-level of a file",
+          "name": "import-outside-top-level",
+          "noqa_row": 1597,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+        },
+        {
+          "cell": null,
+          "code": "F401",
+          "end_location": {
+            "column": 83,
+            "row": 1732
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "from types import FunctionType, GetSetDescriptorType",
+                "end_location": {
+                  "column": 83,
+                  "row": 1732
+                },
+                "location": {
+                  "column": 9,
+                  "row": 1732
+                }
+              }
+            ],
+            "message": "Remove unused import: `types.MemberDescriptorType`"
+          },
+          "location": {
+            "column": 63,
+            "row": 1732
+          },
+          "message": "`types.MemberDescriptorType` imported but unused",
+          "name": "unused-import",
+          "noqa_row": 1732,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unused-import"
+        },
+        {
+          "cell": null,
+          "code": "UP034",
+          "end_location": {
+            "column": 74,
+            "row": 1881
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "name in raw for name in (\"listing\", \"wait_until_ready\")",
+                "end_location": {
+                  "column": 74,
+                  "row": 1881
+                },
+                "location": {
+                  "column": 17,
+                  "row": 1881
+                }
+              }
+            ],
+            "message": "Remove extraneous parentheses"
+          },
+          "location": {
+            "column": 17,
+            "row": 1881
+          },
+          "message": "Avoid extraneous parentheses",
+          "name": "extraneous-parentheses",
+          "noqa_row": 1881,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "sha256": "691b208ab9ce42e83d55ca0b8aec7d725bdc28150544aa9bab2c8e3051afd462",
+      "ruff_exit": 1,
+      "errors": [
+        {
+          "cell": null,
+          "code": "I001",
+          "end_location": {
+            "column": 41,
+            "row": 43
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_hub_quote_statistics_24h.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "import asyncio\nimport gc\nimport subprocess\nimport sys\nfrom collections.abc import AsyncIterator, Callable, Iterable, Iterator\nfrom contextlib import asynccontextmanager, contextmanager\nfrom copy import copy\nfrom dataclasses import replace\nfrom datetime import datetime\nfrom inspect import CO_ASYNC_GENERATOR, CO_COROUTINE, CO_GENERATOR\nfrom pathlib import Path\nfrom types import CellType, CodeType, FunctionType, MethodType\nfrom weakref import ReferenceType, ref\n\nimport pytest\n\nfrom tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply\nfrom tests.unit.marketdata.support import RecordingMarketSourceWriter\nfrom tests.unit.service import test_native_paper_order_records as actor_cases\nfrom tests.unit.service import test_native_paper_read_data as read_cases\nfrom tests.unit.service.test_native_paper_initial_state import (\n    InitialInputs,\n    initial_inputs,\n    physical_census,\n)\nfrom trader.adapters.base.transport import PatternScrubber, StreamSettings, create_stream_transport\nfrom trader.adapters.base.transport.ws_transport import WebSocketStreamTransport\nfrom trader.adapters.binance.market_client import BinanceMarketClient\nfrom trader.marketdata import session as hub_module\nfrom trader.marketdata.session import HubConfig, HubParts, MarketHub\nfrom trader.risk.inputs import RiskCollector\nfrom trader_domain.clock import Clock\nfrom trader_domain.contract_family import ContractRecord, ContractVenue\nfrom trader_domain.market_models import HubQuoteStatistics24hRead\nfrom trader_domain.market_ports import MarketRestError, MarketRestFault\nfrom trader_domain.venues import VenueId\n\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 45
+                },
+                "location": {
+                  "column": 1,
+                  "row": 8
+                }
+              }
+            ],
+            "message": "Organize imports"
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          },
+          "message": "Import block is un-sorted or un-formatted",
+          "name": "unsorted-imports",
+          "noqa_row": 8,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+        }
+      ]
+    }
+  ],
+  "runtime": "UNRUN"
+}

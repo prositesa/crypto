@@ -1,0 +1,145 @@
+{
+  "status": "BOUNDED_R5_SOURCE_REVIEW_OPEN1_IR02_REUSED_CLOSED_RUNTIME_UNRUN",
+  "utc": "2026-11-14T05:24:05.730143+00:00",
+  "reviewer": "/root/recovery_source",
+  "freeze": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\SOURCE_FREEZE_R5_PRETYPE.json",
+    "sha256": "f5ef6a374474bbe300821bffd8f275c12fc2859c39900be4d31d80c37985a28a"
+  },
+  "inputs_before": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "sha256": "fcda8c233d8e0d586c33793b0f914ef1ad958d5a3b2d5f85ceee84749864be41",
+      "bytes": 165172
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "2bb0658c83399b87ca404a65dad14a2f7c3d02ea5a33ac8e262b3f23c40e53d8",
+      "bytes": 287526
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "sha256": "746cccb15b9ea4e0dd45cd547415ab0ff461cee454af71a5e22719b7f9d6ab8a",
+      "bytes": 116501
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "sha256": "4bde8bc04f8d7d212bde35f49e46302620554bc98466526628ffce674124be89",
+      "bytes": 49832
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 10249
+    }
+  ],
+  "reused_reports": [
+    "69d981abb267577f92a52583d0f79cea472bfbd606bebf5ce1aefe22649516fa",
+    "b1637bed80662bef7bd05f1876f5d82882d90ffdfb0cf95f9fcc1854f9c70e6e",
+    "2f983400fb2e2546687f46c1c85e9fd27b0ae016ac7dec05f4ded5c63da053e7"
+  ],
+  "bounded_closed_delta": "The prior foreign FunctionType globals nomination is closed in source: each prefix starts from its fresh literal function actual defining globals, joins real sys module through native builtin metadata, canonical Source/parent/Native mapping and original counterpart pointers before the parent require. Engine foreign wrapper home is comparison data after canonical Source selection. _getframe is never called, so no caller-frame grant.",
+  "findings": [
+    {
+      "id": "IR01",
+      "status": "OPEN_SOURCE",
+      "issue": "Mutable ModuleType expected-kind alias is consumed before authenticating candidate sys own storage.",
+      "sites": [
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "origin",
+          "new_prefix": 881,
+          "getter_before_auth": 888
+        },
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "_capture",
+          "new_prefix": 1567,
+          "getter_before_auth": 1574
+        },
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "_prepare_native_paper_entry",
+          "new_prefix": 1800,
+          "getter_before_auth": 1809
+        },
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "_claim_native_paper_entry",
+          "new_prefix": 2760,
+          "getter_before_auth": 2767
+        },
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "_check_native_paper_entry",
+          "new_prefix": 3039,
+          "getter_before_auth": 3050
+        },
+        {
+          "logical": "src/trader/risk/paper_prepared.py",
+          "function": "_finish_native_paper_entry",
+          "new_prefix": 3333,
+          "getter_before_auth": 3341
+        },
+        {
+          "logical": "src/trader/risk/engine.py",
+          "function": "prepare_paper_entry",
+          "new_prefix": 2130,
+          "getter_before_auth": 2139
+        }
+      ],
+      "causal": "Coherent fake sys object plus ModuleType=fake object actual class passes the first kind test and executes its __getattribute__(__dict__) before native builtin-self/canonical checks. Later refusal does not imply donor0.",
+      "effect": "Before-auth callback entry only; no financial effect or authority inferred.",
+      "minimum_fix": "Close this exact expected-native-kind/own-storage primitive boundary before candidate sys attribute lookup; keep existing canonical original source and Native provenance joins."
+    }
+  ],
+  "IR02": "CLOSED_SOURCE_REUSED: actual current keyword contents True guard unchanged, no forced current policy change.",
+  "other_R4_paths": "Original native shapes/cell census/carrier capture/readonly/pair controls reused; Native and Kernel exact R4 bytes. No new finding in unchanged graph.",
+  "new_R5_controls": "Three actual-fixture source-alias/engine-alias/engine-mapping MODEL controls include donor0, unchanged root and restored healthy path. They cover previous foreign home cause; they do not cover coherent sys+expected-kind donation. All58 runtimeUNRUN.",
+  "static_artifacts": {
+    "author_scope": "cb8bc9ba749e1c1e26323d46f44270a069305a44f2d22c2cba4b2e7243294b23",
+    "author_static": "dd04a1539b56f896225847e159df1c3c4d189a31208f741f72d1caa517e82a56",
+    "delta": "2b163150343a7ac4529e21e389cf08a0c5af00635d698071a9440e96f19d7019"
+  },
+  "evidence": [
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\independent-delta-review-r5\\EXACT_NEW_PREFIX_ANCHORS.json",
+      "sha256": "fe4f2c6dca056d099b23efa2c2122dfb59f074e44d5e626fae7adf185de753ef"
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\independent-delta-review-r5\\STATIC_EXPECTED_KIND_CAUSAL_MODEL_NOT_EXECUTED.json",
+      "sha256": "5a9a9a7b7f424b83cb15a862842a1e8356da0217a99a4302a4e77cf8fce14576"
+    }
+  ],
+  "typing": "R5_UNRUN_AT_FREEZE; previous R4 RED42 identityTRUE retained",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "source_actions": "Only reads, AST parsing and reviewer-owned exact byte snapshots/evidence. No source edit/product import/Mypy/pytest/runtime/Git.",
+  "inputs_after": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "sha256": "fcda8c233d8e0d586c33793b0f914ef1ad958d5a3b2d5f85ceee84749864be41",
+      "bytes": 165172
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "2bb0658c83399b87ca404a65dad14a2f7c3d02ea5a33ac8e262b3f23c40e53d8",
+      "bytes": 287526
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "sha256": "746cccb15b9ea4e0dd45cd547415ab0ff461cee454af71a5e22719b7f9d6ab8a",
+      "bytes": 116501
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "sha256": "4bde8bc04f8d7d212bde35f49e46302620554bc98466526628ffce674124be89",
+      "bytes": 49832
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 10249
+    }
+  ],
+  "identity_qualified": true
+}

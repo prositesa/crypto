@@ -1,0 +1,160 @@
+{
+  "head": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "label": "DIAG-P6-VERSION-OLD81-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 11,
+    "passed": 254
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "kind": "failed",
+      "fingerprint": "f90b59206e9e79101a98eb1f04d46095fd913f5dc97a6b9d66b3e008ff4992f0",
+      "lines": [
+        "E           AssertionError: Regex pattern did not match.",
+        "E             Expected regex: 'SIGNED_IN_CONTEXT_REQUIRED'",
+        "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+        "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 127.3,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 95359,
+      "sha256": "5d4adef3971c2943fc73589348b77b7249784693c55dc3b776c9ba012d914e1a"
+    },
+    "summary.json": {
+      "bytes": 7388,
+      "sha256": "40cde375f0d1f90ebe5bd68a2e81a368a5df72edcb5b0ae6d01bb039f72a7d39"
+    },
+    "receipt.json": {
+      "bytes": 13003,
+      "sha256": "26fe528696b091175bd25e0c22e160b3aab6684adee236096533123fd8e3b732"
+    },
+    "ROOT_START.json": {
+      "bytes": 11127,
+      "sha256": "bab7e98ad568b650c7e4193c72fff9564c65ea22712b590e8a7ac6a04af8e8ba"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 772494,
+      "sha256": "820b5725d1d9da03214a82fea0ff18da6009b4483cca3b81dd97ce80bfc97ff9"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 772494,
+      "sha256": "820b5725d1d9da03214a82fea0ff18da6009b4483cca3b81dd97ce80bfc97ff9"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 455,
+      "sha256": "0cd98beba956c3ad36a6fa913ef4117920517372e5d0aadd5f07984241257870"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3113,
+      "sha256": "e13f56a91fa9c74d5436683fa2fc5a93c7eb0f152d918fd209208ea7f927ac82"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

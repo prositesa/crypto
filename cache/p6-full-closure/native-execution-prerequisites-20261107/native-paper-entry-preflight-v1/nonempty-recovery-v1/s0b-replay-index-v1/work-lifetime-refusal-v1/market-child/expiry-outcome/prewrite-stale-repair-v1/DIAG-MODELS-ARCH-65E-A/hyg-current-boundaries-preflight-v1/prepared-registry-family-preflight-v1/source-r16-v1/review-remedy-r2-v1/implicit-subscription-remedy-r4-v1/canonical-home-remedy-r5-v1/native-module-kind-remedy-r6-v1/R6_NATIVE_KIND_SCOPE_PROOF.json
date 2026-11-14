@@ -1,0 +1,62 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "rows": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "before_sha256": "fcda8c233d8e0d586c33793b0f914ef1ad958d5a3b2d5f85ceee84749864be41",
+      "after_sha256": "b0066e94b6025e6b0c2f0d1d615953e42a978576a358f3bf10d1d467fd99ccd4",
+      "bytes": 169031,
+      "whole_AST_inverse": true,
+      "whole_RAW_patch_inverse": true,
+      "new_guard_sites": 9
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "before_sha256": "2bb0658c83399b87ca404a65dad14a2f7c3d02ea5a33ac8e262b3f23c40e53d8",
+      "after_sha256": "2bb0658c83399b87ca404a65dad14a2f7c3d02ea5a33ac8e262b3f23c40e53d8",
+      "bytes": 287526,
+      "whole_AST_inverse": true,
+      "whole_RAW_patch_inverse": true,
+      "new_guard_sites": 0
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "before_sha256": "746cccb15b9ea4e0dd45cd547415ab0ff461cee454af71a5e22719b7f9d6ab8a",
+      "after_sha256": "84ce424e99753391eb4f91c7241bbea6718133d93b58941a04c50e7f5c34e9c8",
+      "bytes": 117323,
+      "whole_AST_inverse": true,
+      "whole_RAW_patch_inverse": true,
+      "new_guard_sites": 2
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "before_sha256": "4bde8bc04f8d7d212bde35f49e46302620554bc98466526628ffce674124be89",
+      "after_sha256": "5695c3eedeeb55201edebaf3ebc774b0fd690f9d5f0fd0e77640fda07377ffd6",
+      "bytes": 51707,
+      "whole_AST_inverse": true,
+      "whole_RAW_patch_inverse": true,
+      "new_guard_sites": 0
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "before_sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "after_sha256": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 10249,
+      "whole_AST_inverse": true,
+      "whole_RAW_patch_inverse": true,
+      "new_guard_sites": 0
+    }
+  ],
+  "exact_11_prefixes_before_sys_nominee_type_and_dict": true,
+  "metaclass_guard_before_type_data": true,
+  "immutable_nonheap_guard_before_name_mro_or_nominated_instance_getter": true,
+  "no_user_type_authority": "A pure Python heap class cannot satisfy the read-only native static immutable type flags; exact native metaclass prevents overriding flags/name access through a hostile metaclass. This authenticates the existing CPython builtin module class only, not generic DI inputs.",
+  "native_metadata_basis": "OFFICIAL_NATIVE_MODULE_KIND_BASIS.json retained official CPython3.14 sources; product execution remains UNRUN. Native extensions capable of forging interpreter static builtin types/arbitrary native memory are outside this same-process Python metadata guard boundary.",
+  "ABI": "All R5/R4 original Surface4/row3/weakpair2/origin2/EngineMetadata2/Native9-10-4-8 unchanged",
+  "R5_proof_reused": "cb8bc9ba749e1c1e26323d46f44270a069305a44f2d22c2cba4b2e7243294b23",
+  "patch_sha256": "f6851ec686338fb8d124ad22299a2fc3a12dac0ed416c042b7b94588735346aa",
+  "selectors_sha256": "f2deee238d845dee814ae402709f291edfc91728db5fd703b1f0d6a0101391df",
+  "runtime": "UNRUN_PENDING_LINUX",
+  "typing": "UNRUN_R6",
+  "review": "Prior f595 OPEN1 retained; finite exact R6 correction pending independent review"
+}

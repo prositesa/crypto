@@ -1,0 +1,192 @@
+{
+  "format": "p6.version-old11-fixture-repair.independent-review.v1",
+  "at": "2026-11-14T06:00:25.614Z",
+  "reviewer": "/root/p6_disable_role_review",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "open_findings": 0,
+  "code_test_manifest_findings": [],
+  "source_head": "f2133e4995df47019023ade387dca560b602e3f6",
+  "source_tree": "a1687b5b3d8d8f2ccb677033d1f1b863e6d1ab8a",
+  "compared_to": "c2ea9b41f277dfa9a1cb353daaa4e69ce745b996",
+  "qualified_checkpoint_sha256": "2d35c051168bfe21db3911320b31ddf930a01b0ed713a1a67c866eec222d2825",
+  "initial_source2_checkpoint_sha256": "585af2eaa4193042148685c828971268ff14cb4cbaf5ba33e63acef9c0416aef",
+  "source_scope": "Consumed30: two measured test-file repairs plus one existing MANIFEST FILE hash; original other27 fixed. No product implementation change.",
+  "independently_verified_source2": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "before_sha256": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+      "after_sha256": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+      "changed_existing_named": [
+        "InstallationData",
+        "StartupData",
+        "_enable_startup_provider",
+        "_factory_retained_permit",
+        "_native_history_data",
+        "startup_data",
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+        "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+        "test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+        "test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+        "test_unknown_original_account_report_observer_failure_propagates_without_wake"
+      ],
+      "added_named": [
+        "_account_business_factory_data",
+        "_startup_account_data"
+      ],
+      "old_tests": 32,
+      "unchanged_test_AST": 26,
+      "all_names_decorators_held": true,
+      "whole_byte_patch_inverse_exact": true,
+      "missing_exact_old_assertions_only_declared": {
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority": [
+          "Assert(test=Compare(left=Call(func=Attribute(value=Attribute(value=Attribute(value=Name(id='second', ctx=Load()), attr='runtime', ctx=Load()), attr='journal', ctx=Load()), attr='replay', ctx=Load())), ops=[Eq()], comparators=[Name(id='entries', ctx=Load())]))"
+        ],
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold": [
+          "Assert(test=Compare(left=Call(func=Attribute(value=Attribute(value=Name(id='value', ctx=Load()), attr='runtime', ctx=Load()), attr='current_status_idle', ctx=Load()), args=[Attribute(value=Name(id='value', ctx=Load()), attr='session', ctx=Load())]), ops=[Is()], comparators=[Constant(value=False)]))"
+        ]
+      },
+      "InstallationData_default_None_branches_exact_AST_inverse": true,
+      "native_owner_default_recover_bind_refresh_order_AST_exact": true,
+      "release_DATA_created_before_native_baseline_before_session": true
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "before_sha256": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+      "after_sha256": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6",
+      "changed_existing_named": [
+        "align_startup_release_data",
+        "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+        "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup",
+        "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+      ],
+      "added_named": [],
+      "old_tests": 12,
+      "unchanged_test_AST": 9,
+      "all_names_decorators_held": true,
+      "whole_byte_patch_inverse_exact": true,
+      "missing_exact_old_assertions_only_declared": {}
+    }
+  },
+  "independently_verified_manifest_and_selection": {
+    "final_head": "f2133e4995df47019023ade387dca560b602e3f6",
+    "final_tree": "a1687b5b3d8d8f2ccb677033d1f1b863e6d1ab8a",
+    "checkpoint_sha256": "2d35c051168bfe21db3911320b31ddf930a01b0ed713a1a67c866eec222d2825",
+    "source30": {
+      "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+      "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+      "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+      "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+      "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+      "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+      "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+      "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+      "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+      "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+      "tests/unit/domain/test_brain_records_installation.py": "8b6babae716f35117bf82c4f05daf8538b0cb7570f2408e26c5d60bcf984e17f",
+      "tests/unit/service/test_brain_installation_history.py": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+      "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+      "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+      "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+      "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+      "tests/unit/service/test_brain_current_status.py": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+      "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+      "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+      "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+      "src/trader_safebox/data/MANIFEST.toml": "cbee28e464c92ce0f813226d9a1f09d259b41fb2d52603ce5810d4a12bda4bb9",
+      "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+      "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+      "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+      "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+      "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+      "tests/safebox/attestd/test_current_status_native_execution.py": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6"
+    },
+    "MF_exact_one_hash_inverse": true,
+    "MF_rows": 322,
+    "MF_kind_counts": {
+      "FILE": 311,
+      "INVARIANT": 7,
+      "PIN": 4
+    },
+    "MF_lock_count": 4,
+    "MF_original_bytes_and_deep_TOML_elsewhere_held": true,
+    "metadata_claim_HF_only_beforeedit_verified": "5fa5c0cac9fc15b63580440974596fb7d91a464d",
+    "only_five_allowed_git_paths": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/unit/service/test_brain_current_status.py"
+    ],
+    "original_other27_git_delta_and_pins_held": true,
+    "failed9fn_expand_exact_original11": [
+      "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+      "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+      "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+      "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+      "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]"
+    ]
+  },
+  "semantic_review": [
+    "The changed-release case keeps the genuine changed release and exact RuntimeRefusedError; its one anchored oracle now names the measured earlier INSTALLATION_UNAVAILABLE refusal instead of the unreachable later signed-in-context guard.",
+    "Synthetic direct Channel sessions are detached by the original Runtime.detach after the original business/publication assertions. No BrainServer registry membership, native cleanup ACK or physical retirement is fabricated. Retained orphan permit bytes are explicitly checked after detach.",
+    "The actual restart factory test preserves the complete original journal prefix and exact non-installation business entries. It additionally requires exactly the original-source RETIRED and new ACCEPTED record models, including original accepted-record hash links, rather than silently dropping the old whole-journal assertion.",
+    "The fixture already binds and recovers the sole genuine AccountOperationOwner. Both deliberate instance fault paths reuse that same bound owner. The constructor-held negative still constructs a separate real unrecovered unbound owner and requires its original refusal; the recovered runtime's initial idleTrue is explicit. The adjacent genuine business lifecycle continues to measure idleFalse.",
+    "The unsupported STATUS case uses the actual compiled AGY_SPEC with status_argv=None and StatusParser.NONE, genuine HUMAN role/account/activation prerequisites, actual AGY IDs and original installation refresh. It no longer mutates the compiled CODEX capability catalog or skips refresh acceptance.",
+    "SafeBox release/profile DATA is computed before entering startup_data, applied to InstallationData before the original native owner baseline, and consumed before session attach. No accepted history is replaced or adopted late. Original native runner/RPC/pipe/denial/cancel/EOF/debt/deadline assertions and decorators are unchanged.",
+    "The finite default CODEX path retains original provider P, original CODEX spec/version/tree, UID1103/runner1133, account actions and native bind/recover/refresh/HELLO/owner-effect order. InstallationData's two None branches have an exact independent AST inverse; native-history default recovery/refresh has an exact independent AST inverse.",
+    "Default normalization is bounded to the unchanged original fixture bindings and constructed CODEX session. Pure replace(CODEX_SPEC, TREE) DATA evaluation occurs earlier than its former Runtime constructor expression. No full Python evaluation-order equality, arbitrary caller equivalence or pristine native role proof is claimed."
+  ],
+  "default_author_proof": {
+    "path": "author-v1/actual-old11-test-repair-v1/DEFAULT_CODEX_AST_PROOF.json",
+    "sha256": "d6ddd2087da5120e5e196e7eb80a9f7c88bb00d7b4ff29a158ad0656f29afed4",
+    "disposition": "Original bounded author proof reviewed alongside independent structure/inverse/manual default-flow review; not a runtime result."
+  },
+  "closed_findings": [
+    {
+      "id": "VERSION_OLD11_DOC_01",
+      "severity": "LOW",
+      "area": "AGENTS companion placement",
+      "original_finding": "The new lesson in source f213 was placed after section5 instead of claimed section4.",
+      "disposition": {
+        "finding": "VERSION_OLD11_DOC_01",
+        "status": "CLOSED_BY_ORDINARY_DOC_COMPANION",
+        "original_source_head": "f2133e4995df47019023ade387dca560b602e3f6",
+        "companion_head": "bac6bed3d7dba6d041d34d0f6acb1108801a2abf",
+        "companion_proof_sha256": "bf679ae57ea293e8bd994609a0e1f9135394a2fc3dfe9970a33a1c21081adb79",
+        "whole_AGENTS_inverse_after_removing_identical_lesson": true,
+        "lesson_now_exact_section4_immediately_before5": true,
+        "only_doc_Git_paths": [
+          "AGENTS.md",
+          "docs/HANDOFF.md"
+        ],
+        "source30_current_pins_held": true,
+        "same_fix_commit_credit": false
+      },
+      "limits": "Original placement remains in history; no same-fix-commit correction credit and no source/gate receipt retagging."
+    }
+  ],
+  "evidence_limits": {
+    "product_imports": false,
+    "pytest_or_runtime_executed": false,
+    "pure_extracted_product_or_context_functions_executed": false,
+    "static_result": "Author static2 55ae4a2ff68f053050ebff05a45e3f0f84a86b8f0bc8075f2fd57b993e515c6c remains separate source-specific evidence; not rerun by reviewer.",
+    "current_original_pregate": "Parent reported GREEN68 on original frozen f213; this review neither runs nor re-certifies that gate and does not relabel it as bac6.",
+    "old_actual": "OLD81 strict79729a20 remains RED254PASS11FAIL/CLEAN on6308. Failed9fn expand exactly its11 IDs; no original254 pass replay here.",
+    "current_failed11": "UNRUN by reviewer; Root owns original runner authorization and terminal evidence.",
+    "full_phase": "Native reader8/cohort/installer/rollback/default/mutations/required whole gates/integrated phase review/verified main merges/release/deploy/full6 remain OPEN.",
+    "ignored_evidence_sync": "Local review artifact written; no full mirror claim."
+  },
+  "workflow_preparation": {
+    "inconclusive_first_readonly_host_proof": "An initial read-only metadata proof yielded an ongoing host process before its exit was inspected; its tool receipt was not retained, so no outcome is credited to that invocation. No product imports, test run or source writes occurred. The bounded metadata proof was independently completed with inspected exit0 and its explicit results are recorded above."
+  },
+  "protected_name_policy": "deploy/router/bootstrap.toml was never constructed, statted, read or hashed. Manifest rows were parsed as DATA only; physical reads used only the explicit allowed source30 list and named evidence.",
+  "mutations_by_reviewer": "Only this named JSON evidence artifact; no source/Git/HANDOFF/runtime edits."
+}

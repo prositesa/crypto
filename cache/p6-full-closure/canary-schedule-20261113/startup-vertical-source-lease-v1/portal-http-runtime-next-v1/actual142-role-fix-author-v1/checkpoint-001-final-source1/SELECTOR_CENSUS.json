@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "FAILED2_SELECTORS.json": {
+      "sha256": "79df40397180db020ff7ec5d591ad0a9f18f323709a93a23f9aee119fdb97c6e",
+      "plain_functions": 2,
+      "literal_cases": 2,
+      "runtime_authorized": false
+    },
+    "NEW6_SELECTORS.json": {
+      "sha256": "d4753cf3e527d8d1e37641f556dc3e4720724a3fd3f9591bdd5f6e26080e69f8",
+      "plain_functions": 1,
+      "literal_cases": 6,
+      "runtime_authorized": false
+    },
+    "AFFECTED_OLD27_SELECTORS.json": {
+      "sha256": "c7179a71a83b7666b534a805f1003f7ff982b30c24ecec28c31316cdc75b3d31",
+      "plain_functions": 2,
+      "literal_cases": 27,
+      "runtime_authorized": false
+    },
+    "CANDIDATE35_SELECTORS.json": {
+      "sha256": "85b6e958b5c3ae00d68e87f8bc8327d927b4358b75c6daa3f06eeab8705636a2",
+      "plain_functions": 5,
+      "literal_cases": 35,
+      "runtime_authorized": false
+    }
+  },
+  "rows": {
+    "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context": {
+      "literal_cases": 19,
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ],
+      "function_AST_sha256": "6fbe83567af05c18ccf12048490a9456ebd9c897508dd88983931ab10b51508c"
+    },
+    "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded": {
+      "literal_cases": 1,
+      "parameter_names": [],
+      "function_AST_sha256": "438c9e1d948bead82006cec984df552c37713bd59a02799e4e91cd065ac1ad7d"
+    },
+    "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed": {
+      "literal_cases": 1,
+      "parameter_names": [],
+      "function_AST_sha256": "508f8d74d7cbab27ef014bc7a6c828984f098a4ceee14d5ef13e6e465dacb0d5"
+    },
+    "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption": {
+      "literal_cases": 8,
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ],
+      "function_AST_sha256": "54fc6f1ae33df8e195c0324c2ba0934652b252cfd23639ecf128b581b9b93045"
+    },
+    "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings": {
+      "literal_cases": 6,
+      "parameter_names": [
+        [
+          "fault"
+        ]
+      ],
+      "function_AST_sha256": "f819289f271b237af18f06de4dfa904f80d468c15a5f3ad39942f673d54fb3ca"
+    }
+  },
+  "failed2": "actual d272 on40c",
+  "new6": "UNRUN",
+  "old27": "predicate dependent priorPASS on40c; not rerun by author",
+  "future_scope": "Root qualifies and separately authorizes; no runtime prepared or executed"
+}

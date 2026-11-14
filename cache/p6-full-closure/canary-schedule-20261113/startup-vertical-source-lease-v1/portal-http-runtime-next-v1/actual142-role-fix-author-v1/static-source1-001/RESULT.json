@@ -1,0 +1,62 @@
+{
+  "source": {
+    "tests/architecture/test_tripwires.py": "c40ab366cd11ded938a1cf5e8b3f2562b39eb0cd9f9edc4c3ee60b135ccb6f7c"
+  },
+  "fixed_other8": {
+    "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+    "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc"
+  },
+  "source_before_after_exact": true,
+  "AGENTS_lesson_byte_inverse": true,
+  "AGENTS_sha256": "22e3de21cba93e4400d4e90fbf19be382213a9ccf85101cf6d60bc7dca474eb3",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 126064,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 127244,
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\actual142-role-fix-author-v1\\mypy",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 123872,
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 1 source file\r\n"
+    }
+  },
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-disable\\src",
+  "product_test_imports_or_runtime": false
+}

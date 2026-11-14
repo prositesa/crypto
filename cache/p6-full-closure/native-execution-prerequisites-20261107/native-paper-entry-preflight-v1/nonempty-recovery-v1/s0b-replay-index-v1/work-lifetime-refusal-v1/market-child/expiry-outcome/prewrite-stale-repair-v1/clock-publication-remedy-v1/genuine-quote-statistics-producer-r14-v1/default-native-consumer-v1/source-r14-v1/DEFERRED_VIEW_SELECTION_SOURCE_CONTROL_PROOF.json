@@ -1,0 +1,59 @@
+{
+  "status": "PASS_BOUNDED_PARTIAL_NEW_ONLY_PROJECTION",
+  "rows": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 114,
+      "all_d422_test_definitions_RAW_AST_same": false,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": false
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 51,
+      "all_d422_test_definitions_RAW_AST_same": false,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": true
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 45,
+      "all_d422_test_definitions_RAW_AST_same": false,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": false
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 159,
+      "all_d422_test_definitions_RAW_AST_same": true,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": false
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 13,
+      "all_d422_test_definitions_RAW_AST_same": true,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": true
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "all_original_definitions_same_as_d422_RAW_AST": 31,
+      "all_d422_test_definitions_RAW_AST_same": true,
+      "d422_raw_inverse": true,
+      "no_suppression_delta": true,
+      "changed": false
+    }
+  ],
+  "new_selectors": [
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor"
+  ],
+  "runtime": "UNRUN",
+  "mypy": "UNRUN_ROOT_HOLD",
+  "honest_limit": "Projection versus d422 source is not full source/runtime qualification; matching mutable Collector callback SOURCE OPEN, producer original Hub metadata bridge/factory dependencies remain OPEN."
+}

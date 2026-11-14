@@ -1,0 +1,28 @@
+{
+  "utc": "2026-11-14T05:22:31.233826+00:00",
+  "status": "SOURCE_ONLY_FIRST_CAUSES_PROPOSAL_NOT_RELEASE_NOT_RUNTIME_CURE",
+  "actual_result_sha256": "79729a20cc23b06870844c8806c734c99e8fc4bd626c6b095d3204cd1ac1c5f9",
+  "source_head": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "source_tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "scope_boundary": "Tests only proposed, no source change or retry authorized; original254 passes retained",
+  "paths_before": {
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee"
+  },
+  "findings": [
+    {
+      "case": "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "actual": "Expected SIGNED_IN_CONTEXT_REQUIRED vs actual INSTALLATION_UNAVAILABLE; correct RuntimeRefusedError type/refusal after changed approved release",
+      "source_chain": "Runtime._completed_status -> CurrentStatusOwner.check_completed -> CoreStatusCurrentProducer.check_completed_startup -> _observe_startup -> _startup_selection -> runtime._installation_check -> native owner.check/_sample; history.active_matches false causes retirement HOLD before original completed guard",
+      "minimal_proposal": "Preserve actual changed-release mutation and refusal type/side-effect assertions; qualify earlier genuine installation HOLD in exact test oracle only. Root decides precise expected contract before tracked source claim."
+    },
+    {
+      "cases": "SafeBox integration five actual failed IDs in strict ROOT",
+      "actual": "All fail at StartupData.check queue wait before native rig/pipes/RPC construction",
+      "source_chain": "startup_data awaits _native_history_data/native_owner.refresh at service test line264 before yield; native_execution.align_startup_release_data line578-604 changes release+rows after that accepted baseline. History.active_matches compares accepted source to changed release -> original installation HOLD -> CurrentStatusOwner.poll holds, queue wait times out. Two cleanup expectations are downstream unmet because admission never began.",
+      "minimal_proposal": "Prepare aligned release DATA before initial original native accepted baseline/session selection; no late history adoption/guard bypass/fake retirement. Exact fixture seam and paired affected controls require Root lease. No evidence this run exercised defective native cleanup/denial path in these five."
+    }
+  ],
+  "remaining_Core_five_causes": "OPEN separate bounded read-only diagnosis, never automatically attributed to above causes",
+  "constraints": "No product guard/parser/schema/timeout/UID/permission/Root16/CheckV2/identity20/nativeIdle change; no blanket current81 replay, no promotion of RED, actual affected selectors only after source+input qualification."
+}

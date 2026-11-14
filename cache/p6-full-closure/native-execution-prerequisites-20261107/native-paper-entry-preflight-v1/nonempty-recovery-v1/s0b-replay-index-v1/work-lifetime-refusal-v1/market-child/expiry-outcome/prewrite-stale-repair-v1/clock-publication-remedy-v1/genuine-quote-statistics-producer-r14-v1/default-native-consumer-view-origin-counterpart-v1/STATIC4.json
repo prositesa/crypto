@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "file": "src/trader/marketdata/__init__.py",
+      "sha256": "1579135f2f84cd7853ee8687eb5c1aa2d17f29a38640c7e5a998cefac4729d0e",
+      "ruff_exit": 0,
+      "errors": []
+    },
+    {
+      "file": "src/trader/marketdata/session.py",
+      "sha256": "4650e0ec1e77b6e4109608542d0a1614702159698de6255a9ff79afce87c79f7",
+      "ruff_exit": 1,
+      "errors": [
+        {
+          "cell": null,
+          "code": "PLR0915",
+          "end_location": {
+            "column": 39,
+            "row": 2692
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 2692
+          },
+          "message": "Too many statements (53 > 50)",
+          "name": "too-many-statements",
+          "noqa_row": 2692,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "sha256": "8bc21f47532a69ebfa3764d1523b2314a75d06ba4de3b2529543cb5fc5d516aa",
+      "ruff_exit": 0,
+      "errors": []
+    }
+  ],
+  "runtime": "UNRUN"
+}

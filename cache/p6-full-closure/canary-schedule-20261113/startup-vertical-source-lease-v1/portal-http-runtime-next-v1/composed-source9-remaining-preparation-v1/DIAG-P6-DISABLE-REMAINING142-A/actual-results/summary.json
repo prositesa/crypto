@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P6-DISABLE-REMAINING142-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+  "failed: tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded"
+ ],
+ "started_utc": "2026-11-14T05:02:17.826448+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 231660,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.2,
+   "tail": "{\"files\": 2544, \"directories\": 204, \"skipped\": 0}",
+   "files": 2544,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 69.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 140
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "kind": "failed",
+      "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6",
+      "lines": [
+       "E       AssertionError: assert 2 == 1",
+       "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "kind": "failed",
+      "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6",
+      "lines": [
+       "E       AssertionError: assert 2 == 1",
+       "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

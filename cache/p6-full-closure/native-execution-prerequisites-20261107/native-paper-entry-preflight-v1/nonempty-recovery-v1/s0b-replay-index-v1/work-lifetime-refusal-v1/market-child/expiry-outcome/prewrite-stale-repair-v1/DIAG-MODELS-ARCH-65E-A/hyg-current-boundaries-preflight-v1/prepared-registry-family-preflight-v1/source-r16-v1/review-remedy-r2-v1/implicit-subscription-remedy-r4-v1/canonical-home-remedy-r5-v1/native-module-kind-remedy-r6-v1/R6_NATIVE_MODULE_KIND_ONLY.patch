@@ -1,0 +1,287 @@
+--- r5/src/trader/risk/paper_prepared.py
++++ r6/src/trader/risk/paper_prepared.py
+@@ -616,9 +616,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -884,9 +892,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -1570,9 +1586,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -1805,9 +1829,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -2038,9 +2070,17 @@
+                         (defining_home := (lambda: None).__globals__)
+                     )
+                     is not {}.__class__
+-                    or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-                    or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-                    is not [].append.__class__
++                    or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++                    or (not ModuleType.__flags__ & 1 << 8)
++                    or ModuleType.__flags__ & 1 << 9
++                    or (ModuleType.__name__ != "module")
++                    or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++                    or (ModuleType.__mro__[1] is not ().__class__.__base__)
++                    or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++                    or (
++                        native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                        is not [].append.__class__
++                    )
+                     or (sys_frame.__name__ != "_getframe")
+                     or (sys_frame.__self__ is not sys_module)
+                     or (
+@@ -2287,9 +2327,17 @@
+                             (defining_home := (lambda: None).__globals__)
+                         )
+                         is not {}.__class__
+-                        or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-                        or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-                        is not [].append.__class__
++                        or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++                        or (not ModuleType.__flags__ & 1 << 8)
++                        or ModuleType.__flags__ & 1 << 9
++                        or (ModuleType.__name__ != "module")
++                        or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++                        or (ModuleType.__mro__[1] is not ().__class__.__base__)
++                        or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++                        or (
++                            native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                            is not [].append.__class__
++                        )
+                         or (sys_frame.__name__ != "_getframe")
+                         or (sys_frame.__self__ is not sys_module)
+                         or (
+@@ -2763,9 +2811,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -3046,9 +3102,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -3337,9 +3401,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+--- r5/src/trader/risk/engine.py
++++ r6/src/trader/risk/engine.py
+@@ -1870,9 +1870,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+@@ -2135,9 +2143,17 @@
+                 (defining_home := (lambda: None).__globals__)
+             )
+             is not {}.__class__
+-            or native_type(sys_module := defining_home.get("sys")) is not ModuleType
+-            or native_type(sys_frame := sys_module.__dict__.get("_getframe"))
+-            is not [].append.__class__
++            or native_type(ModuleType) is not ().__class__.__class__.__mro__[0]
++            or (not ModuleType.__flags__ & 1 << 8)
++            or ModuleType.__flags__ & 1 << 9
++            or (ModuleType.__name__ != "module")
++            or (ModuleType.__mro__.__len__() != ("module", "object").__len__())
++            or (ModuleType.__mro__[1] is not ().__class__.__base__)
++            or (native_type(sys_module := defining_home.get("sys")) is not ModuleType)
++            or (
++                native_type(sys_frame := sys_module.__dict__.get("_getframe"))
++                is not [].append.__class__
++            )
+             or (sys_frame.__name__ != "_getframe")
+             or (sys_frame.__self__ is not sys_module)
+             or (native_type(module_cache := sys_module.__dict__.get("modules")) is not {}.__class__)
+--- r5/tests/unit/risk/test_native_paper_prepared_entry.py
++++ r6/tests/unit/risk/test_native_paper_prepared_entry.py
+@@ -1150,3 +1150,49 @@
+             assert repository._capture_root() is before
+ 
+     asyncio.run(scenario())
++
++
++class _PreparedSysProxy:
++    def __init__(self, calls: list[str]) -> None:
++        self.calls = calls
++
++    def __getattribute__(self, name: str) -> object:
++        if name == "__dict__":
++            calls = object.__getattribute__(self, "calls")
++            calls.append("sys_dict")
++            return sys.__dict__
++        return object.__getattribute__(self, name)
++
++
++@pytest.mark.parametrize("route", ["source_module", "engine_module"])
++def test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter(
++    financial_case: _FinancialCase, route: str
++) -> None:
++    async def scenario() -> None:
++        async with _native_case(financial_case) as (_, repository, engine, intent):
++            answer = await engine.evaluate(intent)
++            calls: list[str] = []
++            nominee = _PreparedSysProxy(calls)
++            home = (
++                prepared_module.__dict__
++                if route == "source_module"
++                else risk_engine_module.__dict__
++            )
++            before = repository._capture_root()
++            with pytest.MonkeyPatch.context() as change:
++                change.setitem(home, "sys", nominee)
++                change.setitem(home, "ModuleType", type(nominee))
++                with pytest.raises(
++                    InvalidCommit,
++                    match=r"^PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED$",
++                ):
++                    async with engine.prepare_paper_entry(intent):
++                        pytest.fail("nominated sys kind acquired preparation")
++                assert calls == []
++                assert repository._capture_root() is before
++            async with engine.prepare_paper_entry(intent) as prepared:
++                assert prepared.answer == answer
++                prepared.check_current()
++            assert repository._capture_root() is before
++
++    asyncio.run(scenario())

@@ -1,0 +1,9 @@
+--- R4/_prepared_engine_carrier_current
++++ inverseR5/_prepared_engine_carrier_current
+@@ -6,5 +6,5 @@
+         raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')
+     retained = {}.__class__(surface.slots)
+     carrier = retained.get('_prepared_original_carrier')
+-    if kind(carrier) is not MethodType or surface.cls.__dict__.get('_prepared_original_carrier') is not carrier or carrier.__func__ is not _prepared_function_current or (kind((records := carrier.__self__)) is not ().__class__) or (records.__len__() != ('public', 'inner').__len__()) or (True in ().__class__((kind(record) is not ().__class__ or record.__len__() != ('function', 'code', 'globals', 'closure', 'cells', 'defaults', 'keywords').__len__() or (not _prepared_function_current(record[0], record)) for record in records))) or (retained.get('prepare_paper_entry') is not records[0][0]) or (records[0][0].__dict__.get('__wrapped__') is not records[1][0]):
++    if kind(carrier) is not MethodType or surface.cls.__dict__.get('_prepared_original_carrier') is not carrier or carrier.__func__ is not _prepared_function_current or (kind((records := carrier.__self__)) is not ().__class__) or (records.__len__() != ('public', 'inner').__len__()) or (True in ().__class__((kind(record) is not ().__class__ or record.__len__() != ('function', 'code', 'globals', 'closure', 'cells', 'defaults', 'keywords').__len__() or (not _prepared_function_current(record[0], record)) for record in records))) or (retained.get('prepare_paper_entry') is not records[0][0]) or (kind(records[0][0].__dict__) is not {}.__class__) or (records[0][0].__dict__.get('__wrapped__') is not records[1][0]):
+         raise InvalidCommit('PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED')

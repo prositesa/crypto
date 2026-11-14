@@ -1,0 +1,152 @@
+{
+ "label": "DIAG-P6-VERSION-OLD81-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+  "failed: tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+  "failed: tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+  "failed: tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+  "failed: tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+  "failed: tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+  "failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+  "failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+  "failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+  "failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+  "failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]"
+ ],
+ "started_utc": "2026-11-14T05:09:17.095321+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 233552,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.2,
+   "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}",
+   "files": 2547,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 127.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 254
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "kind": "failed",
+      "fingerprint": "f90b59206e9e79101a98eb1f04d46095fd913f5dc97a6b9d66b3e008ff4992f0",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'SIGNED_IN_CONTEXT_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError",
+       "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+     },
+     {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError",
+       "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

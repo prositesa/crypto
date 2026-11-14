@@ -1,0 +1,112 @@
+--- before/tests/safebox/attestd/test_current_status_native_execution.py
++++ after/tests/safebox/attestd/test_current_status_native_execution.py
+@@ -34,6 +34,7 @@
+ from tests.safebox.attestd.test_slots import profiles
+ from tests.safebox.attestd.test_status_core_custody import custody_data
+ from tests.safebox.attestd.test_status_current_release import release_data
++from tests.unit.service import canary_status_fixture as startup_fixture
+ from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Genuine publisher files, native UID/mount leaves explicitly DATA.
+ from tests.unit.service.test_brain_current_status import (
+     current_denial_query,
+@@ -42,6 +43,7 @@
+     retire_current_from_native,
+     startup_data,
+ )
++from tests.unit.service.test_brain_installation import _projection
+ from trader_domain.brain_wire import BrainReason
+ from trader_domain.clock import ManualClock
+ from trader_safebox.attestd import accounts as context_owner
+@@ -575,33 +577,37 @@
+     asyncio.run(run())
+ 
+ 
+-def align_startup_release_data(value: StartupData, patch: pytest.MonkeyPatch) -> ReleaseIdentity:
+-    """Align explicit public release/Profile DATA before genuine owner selection.
++def align_startup_release_data(
++    patch: pytest.MonkeyPatch,
++) -> tuple[ReleaseIdentity, dict[str, object]]:
++    """Prepare release/Profile DATA before the original native accepted baseline.
+ 
+     This is no approval, mount or native identity proof. Both original guarded
+-    codecs still consume the same retained bytes; no defining owner is replaced.
++    codecs consume the same initial bytes; no accepted history is replaced.
+     """
+     release, selected, _approval, _row = release_data(patch)
+     table = replace(
+         release.profiles,
+         profiles=tuple(
+-            replace(profile, tree_sha256=value.session.hello.tree_sha256)
+-            if profile.provider == value.session.provider_id.value
++            replace(profile, tree_sha256=startup_fixture.TREE)
++            if profile.provider == startup_fixture.P.value
+             else profile
+             for profile in release.profiles.profiles
+         ),
+     )
+-    old_release = cast("dict[str, object]", value.installation.value["release"])
+-    release = replace(release, profiles=table, sequence=cast("int", old_release["seq"]))
++    projection = _projection()
++    initial_release = cast("dict[str, object]", projection["release"])
++    release = replace(release, profiles=table, sequence=cast("int", initial_release["seq"]))
+     selected[0] = release
+     profile = table.for_peer(1133)
+-    assert profile.version == value.session.hello.cli_version
++    original = next(
++        row
++        for row in cast("list[dict[str, object]]", projection["observations"])
++        if row["provider_id"] == startup_fixture.P.value
++    )
++    assert profile.version == original["cli_version"]
+     actual = _object(StatusCurrentRelease(release.path).current(profile))
+-    value.installation.value["release"] = actual
+-    for row in cast("list[dict[str, object]]", value.installation.value["observations"]):
+-        row.update(actual)
+-    value.installation.refresh()
+-    return release
++    return release, actual
+ 
+ 
+ class StartupNativePipes:
+@@ -860,8 +866,10 @@
+     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+ ) -> None:
+     async def run() -> None:  # noqa: PLR0915 -- Preserve actual ordering and cleanup of the same admitted work.
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+-            release = align_startup_release_data(value, monkeypatch)
++        release, initial_release = align_startup_release_data(monkeypatch)
++        async with startup_data(
++            tmp_path, owned_status_files, monkeypatch, initial_release_data=initial_release
++        ) as value:
+             started, eof = asyncio.Event(), asyncio.Event()
+             primary = (
+                 install_forward_then_raise(value, monkeypatch, started)
+@@ -976,8 +984,10 @@
+     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     async def run() -> None:
+-        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+-            release = align_startup_release_data(value, monkeypatch)
++        release, initial_release = align_startup_release_data(monkeypatch)
++        async with startup_data(
++            tmp_path, owned_status_files, monkeypatch, initial_release_data=initial_release
++        ) as value:
+             check = await value.check()
+             value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+             rig = StartupNativeStatus(
+@@ -1029,10 +1039,14 @@
+     tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+ ) -> None:
+     async def run() -> None:
++        release, initial_release = align_startup_release_data(monkeypatch)
+         async with startup_data(
+-            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
++            tmp_path,
++            owned_status_files,
++            monkeypatch,
++            cleanup_debt=True,
++            initial_release_data=initial_release,
+         ) as value:
+-            release = align_startup_release_data(value, monkeypatch)
+             check = await value.check()
+             rig = StartupNativeStatus(
+                 value,

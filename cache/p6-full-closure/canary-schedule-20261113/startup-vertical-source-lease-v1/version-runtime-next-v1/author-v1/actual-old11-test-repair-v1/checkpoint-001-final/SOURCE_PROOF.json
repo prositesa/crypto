@@ -1,0 +1,402 @@
+{
+  "utc": "2026-11-14T05:43:03.235481+00:00",
+  "status": "SOURCE_ONLY_PROOF_RUNTIME_UNRUN",
+  "scope": "test2 only, consumed30 count2546, original other28 held",
+  "sources30": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8b6babae716f35117bf82c4f05daf8538b0cb7570f2408e26c5d60bcf984e17f",
+    "tests/unit/service/test_brain_installation_history.py": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6"
+  },
+  "source2_proofs": {
+    "tests/unit/service/test_brain_current_status.py": {
+      "before_sha256": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+      "after_sha256": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+      "whole_byte_inverse": true,
+      "patch_sha256": "78a2190c216c0afb3a42dbed824d88dbf729ad569910b2f5b1f6009aa69b756a",
+      "old_top_level_named": 49,
+      "old_test_functions": 32,
+      "all_old_test_names_decorators_held": true,
+      "unchanged_test_AST": 26,
+      "changed_tests_exact": [
+        "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+        "test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+        "test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+        "test_unknown_original_account_report_observer_failure_propagates_without_wake"
+      ],
+      "changed_named_exact": [
+        "InstallationData",
+        "StartupData",
+        "_enable_startup_provider",
+        "_native_history_data",
+        "startup_data",
+        "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+        "_factory_retained_permit",
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+        "test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+        "test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+        "test_unknown_original_account_report_observer_failure_propagates_without_wake"
+      ],
+      "added_named": [
+        "_account_business_factory_data",
+        "_startup_account_data"
+      ],
+      "assertion_AST_proof": {
+        "test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect": {
+          "old_assertions": 16,
+          "new_assertions": 16,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_completed_receipt_survives_original_window_and_same_stable_observation_refresh": {
+          "old_assertions": 5,
+          "new_assertions": 5,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree": {
+          "old_assertions": 2,
+          "new_assertions": 2,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_rpc_pairs_exact_twenty_fields_and_original_observed_bytes": {
+          "old_assertions": 8,
+          "new_assertions": 8,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_mismatched_report_refuses_then_original_clean_report_completes": {
+          "old_assertions": 3,
+          "new_assertions": 3,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_negative_clean_report_retires_permit_without_grant_or_new_window": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_expired_sent_operation_retains_debt_until_actual_correlated_report_only": {
+          "old_assertions": 8,
+          "new_assertions": 8,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_no_effective_human_activation_never_publishes_or_constructs_signin": {
+          "old_assertions": 5,
+          "new_assertions": 5,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy": {
+          "old_assertions": 5,
+          "new_assertions": 5,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt": {
+          "old_assertions": 5,
+          "new_assertions": 5,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_copied_seed_or_intent_cannot_become_original_producer_proof": {
+          "old_assertions": 2,
+          "new_assertions": 2,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run": {
+          "old_assertions": 7,
+          "new_assertions": 7,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_original_service_start_primary_is_retained_when_current_close_also_fails": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_failure": {
+          "old_assertions": 3,
+          "new_assertions": 3,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup": {
+          "old_assertions": 13,
+          "new_assertions": 13,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only": {
+          "old_assertions": 13,
+          "new_assertions": 13,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_clock_failure_before_admission_cannot_leave_partial_rows_or_retry": {
+          "old_assertions": 12,
+          "new_assertions": 12,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider": {
+          "old_assertions": 9,
+          "new_assertions": 9,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority": {
+          "old_assertions": 12,
+          "new_assertions": 17,
+          "missing_exact_ast": [
+            "Assert(test=Compare(left=Call(func=Attribute(value=Attribute(value=Attribute(value=Name(id='second', ctx=Load()), attr='runtime', ctx=Load()), attr='journal', ctx=Load()), attr='replay', ctx=Load())), ops=[Eq()], comparators=[Name(id='entries', ctx=Load())]))"
+          ],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report": {
+          "old_assertions": 8,
+          "new_assertions": 8,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_denial_never_authenticates_wrong_or_mixed_request_fields": {
+          "old_assertions": 2,
+          "new_assertions": 2,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_denial_requires_both_original_correlated_native_owner_records": {
+          "old_assertions": 2,
+          "new_assertions": 2,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_denial_defining_classifier_substitution_cannot_supply_a_native_intent": {
+          "old_assertions": 4,
+          "new_assertions": 4,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels": {
+          "old_assertions": 16,
+          "new_assertions": 16,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement": {
+          "old_assertions": 8,
+          "new_assertions": 8,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification": {
+          "old_assertions": 16,
+          "new_assertions": 16,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold": {
+          "old_assertions": 6,
+          "new_assertions": 8,
+          "missing_exact_ast": [
+            "Assert(test=Compare(left=Call(func=Attribute(value=Attribute(value=Name(id='value', ctx=Load()), attr='runtime', ctx=Load()), attr='current_status_idle', ctx=Load()), args=[Attribute(value=Name(id='value', ctx=Load()), attr='session', ctx=Load())]), ops=[Is()], comparators=[Constant(value=False)]))"
+          ],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes": {
+          "old_assertions": 11,
+          "new_assertions": 14,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_unknown_original_account_report_observer_failure_propagates_without_wake": {
+          "old_assertions": 6,
+          "new_assertions": 7,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        }
+      },
+      "compile_AST": true,
+      "reserved_request_absent": true,
+      "failed_function_literal_cases": {
+        "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree": 1,
+        "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority": 1,
+        "test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification": 1,
+        "test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold": 1,
+        "test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes": 1,
+        "test_unknown_original_account_report_observer_failure_propagates_without_wake": 1
+      }
+    },
+    "tests/safebox/attestd/test_current_status_native_execution.py": {
+      "before_sha256": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+      "after_sha256": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6",
+      "whole_byte_inverse": true,
+      "patch_sha256": "f44bc22f6468235fcee20d1ca1cb963a9668951ef29b4f3070712179dc3ff83d",
+      "old_top_level_named": 20,
+      "old_test_functions": 12,
+      "all_old_test_names_decorators_held": true,
+      "unchanged_test_AST": 9,
+      "changed_tests_exact": [
+        "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+        "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+        "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+      ],
+      "changed_named_exact": [
+        "align_startup_release_data",
+        "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+        "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+        "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup"
+      ],
+      "added_named": [],
+      "assertion_AST_proof": {
+        "test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot": {
+          "old_assertions": 19,
+          "new_assertions": 19,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_family_keeps_original_debt_until_actual_confirmed_cleanup": {
+          "old_assertions": 12,
+          "new_assertions": 12,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_clean_success_rechecks_original_permit_and_code_after_native_retirement": {
+          "old_assertions": 5,
+          "new_assertions": 5,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_local_expiry_is_known_no_start_and_absent_owner_never_sends": {
+          "old_assertions": 6,
+          "new_assertions": 6,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_changed_postconnect_permit_sends_zero_actual_socket_bytes": {
+          "old_assertions": 9,
+          "new_assertions": 9,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_actual_clean_cancel_keeps_deny_only_result_after_proof_revocation": {
+          "old_assertions": 9,
+          "new_assertions": 9,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_unknown_preflight_primary_propagates_without_start_or_debt": {
+          "old_assertions": 4,
+          "new_assertions": 4,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup": {
+          "old_assertions": 11,
+          "new_assertions": 11,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt": {
+          "old_assertions": 35,
+          "new_assertions": 35,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch": {
+          "old_assertions": 17,
+          "new_assertions": 17,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup": {
+          "old_assertions": 14,
+          "new_assertions": 14,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        },
+        "test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader": {
+          "old_assertions": 13,
+          "new_assertions": 13,
+          "missing_exact_ast": [],
+          "mapping": "Only exact restart journal additive lifecycle and recovered-owner initial state mappings above; all other old assertions held"
+        }
+      },
+      "compile_AST": true,
+      "reserved_request_absent": true,
+      "failed_function_literal_cases": {
+        "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt": 2,
+        "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch": 1,
+        "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup": 2
+      }
+    }
+  },
+  "effective_inputs_held": {
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/dev-error-protection.md": "d0a6e7dcf1f1ac12d145c72c8943fa030e013190075bdac294b838b052319f2a",
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c"
+  },
+  "static2_result_sha256": "55ae4a2ff68f053050ebff05a45e3f0f84a86b8f0bc8075f2fd57b993e515c6c",
+  "default_CODEX_proof": "SEPARATE AST proof being prepared; final checkpoint waits actual result, no equivalence invented",
+  "current_runtime": "UNRUN; actual OLD81 RED11FAIL254PASS source6308 retained; no254 replay",
+  "AGENTS_lesson_inverse": true
+}

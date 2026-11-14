@@ -1,0 +1,53 @@
+{
+  "utc": "2026-11-14T05:39:39.164464+00:00",
+  "before": {
+    "tests/unit/service/test_brain_current_status.py": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6"
+  },
+  "after": {
+    "tests/unit/service/test_brain_current_status.py": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+    "tests/safebox/attestd/test_current_status_native_execution.py": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\actual-old11-test-repair-v1\\static-002\\mypy-cache",
+        "tests/unit/service/test_brain_current_status.py",
+        "tests/safebox/attestd/test_current_status_native_execution.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "compile_AST": true,
+  "status": "STATIC_PASS",
+  "product_imports_tests_native": false
+}

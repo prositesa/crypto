@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-e2-quote-point-f93",
+ "label": "DIAG-E2-QUOTE-POINT-R15-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-E2-QUOTE-POINT-R15-A",
+  "--",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "before": {
+  "utc": "2026-11-14T05:13:54Z",
+  "head": "f93a7bdad4a4a01c427ab635e1a6173aa79f2968",
+  "tree": "b058de3c5df4ad32da1ee297d06fe0d35a3f78a2",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "fe35f4a3ad56a2dc45752d88f490af87f2c71823206382c2baceee7f9d2111ee"
+ },
+ "after": {
+  "utc": "2026-11-14T05:14:53Z",
+  "head": "f93a7bdad4a4a01c427ab635e1a6173aa79f2968",
+  "tree": "b058de3c5df4ad32da1ee297d06fe0d35a3f78a2",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "fe35f4a3ad56a2dc45752d88f490af87f2c71823206382c2baceee7f9d2111ee"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-E2-QUOTE-POINT-R15-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

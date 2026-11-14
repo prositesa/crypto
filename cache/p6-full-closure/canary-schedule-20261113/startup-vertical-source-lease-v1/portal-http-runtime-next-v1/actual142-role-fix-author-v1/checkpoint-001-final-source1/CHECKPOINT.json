@@ -1,0 +1,56 @@
+{
+  "status": "SOURCE1_FROZEN_STATIC_PROOF_PASS_RUNTIME_GATE_HOLD",
+  "claim_sha256": "72f63997fee482f62a6d84031fbc5517ca54a2f992873bf63dc092bf900f8190",
+  "before_head": "82fbd88111f07b093669bfe0e1b8747bb52671fd",
+  "before_tree": "8f6d556c7b10a737c750e545752bcf9af05c55d1",
+  "source": {
+    "tests/architecture/test_tripwires.py": "c40ab366cd11ded938a1cf5e8b3f2562b39eb0cd9f9edc4c3ee60b135ccb6f7c"
+  },
+  "consumed_source9_after": {
+    "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+    "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+    "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+    "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+    "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+    "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+    "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+    "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+    "tests/architecture/test_tripwires.py": "c40ab366cd11ded938a1cf5e8b3f2562b39eb0cd9f9edc4c3ee60b135ccb6f7c"
+  },
+  "AGENTS_sha256": "22e3de21cba93e4400d4e90fbf19be382213a9ccf85101cf6d60bc7dca474eb3",
+  "static_sha256": "99f8227e30503b9687188599cee9f947231c3948aa584e794204ded64ef93f83",
+  "proof_sha256": "ee3f8de17eb8530c641a64729eda341999a8ddb9555b47f0eb5bb1aa1725e4fb",
+  "inverse_sha256": "5e2d9238d531055f72f9d08f536376bfe077b883dbd1d3cce7720374e566cc61",
+  "selectors": {
+    "FAILED2_SELECTORS.json": {
+      "sha256": "79df40397180db020ff7ec5d591ad0a9f18f323709a93a23f9aee119fdb97c6e",
+      "plain_functions": 2,
+      "literal_cases": 2,
+      "runtime_authorized": false
+    },
+    "NEW6_SELECTORS.json": {
+      "sha256": "d4753cf3e527d8d1e37641f556dc3e4720724a3fd3f9591bdd5f6e26080e69f8",
+      "plain_functions": 1,
+      "literal_cases": 6,
+      "runtime_authorized": false
+    },
+    "AFFECTED_OLD27_SELECTORS.json": {
+      "sha256": "c7179a71a83b7666b534a805f1003f7ff982b30c24ecec28c31316cdc75b3d31",
+      "plain_functions": 2,
+      "literal_cases": 27,
+      "runtime_authorized": false
+    },
+    "CANDIDATE35_SELECTORS.json": {
+      "sha256": "85b6e958b5c3ae00d68e87f8bc8327d927b4358b75c6daa3f06eeab8705636a2",
+      "plain_functions": 5,
+      "literal_cases": 35,
+      "runtime_authorized": false
+    }
+  },
+  "selector_census_sha256": "26ef2c515f4be4f75dd092b1e79df2ff498b3f3516bac96d84342bd48cd179cc",
+  "original142": "RED140PASS2FAIL/CLEAN d272 on40c; retained",
+  "FIRST3": "PASS75a on40c separately retained; no synthetic145",
+  "other_old_evidence": "fae666/98872c/wholeNORMAL66 f8RED remainoriginalheads",
+  "next": "Root source-only integrated review/current originalPG and separate failed2/new6/predicate-dependent27 authorization; no business140/currentFIRST3 blanket replay",
+  "native_phase_gate_mainmerge_release_deploy": "OPEN; no sourceauthor runtime or phase acceptance"
+}

@@ -1,0 +1,81 @@
+{
+  "head": "40c2c7a9603bd53464fc326a04c95eb7ef75c19b",
+  "tree": "c4929b8191bc1f2862ea25edf59299b60b1698ec",
+  "label": "DIAG-P6-DISABLE-REMAINING142-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 140
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "kind": "failed",
+      "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6",
+      "lines": [
+        "E       AssertionError: assert 2 == 1",
+        "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "kind": "failed",
+      "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6",
+      "lines": [
+        "E       AssertionError: assert 2 == 1",
+        "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 69.4,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 11326,
+      "sha256": "f8c4ad4589413b1568da01b40bdaac8e1a0e8668b82cd9f61416dacd17278f39"
+    },
+    "summary.json": {
+      "bytes": 2164,
+      "sha256": "2cbf222e871f5be5ad5ad0266c397ef63f7ee6dc9d272cb8d564f286a8a7efec"
+    },
+    "receipt.json": {
+      "bytes": 6537,
+      "sha256": "31c0af640c53d88051fca131fa3a207ecf559895bf31fd89a35c1fe3d42dba71"
+    },
+    "ROOT_START.json": {
+      "bytes": 6039,
+      "sha256": "c01ac49fe6053ce08f4560cc2bf2361afff8568325036fb5db8ac2d0ccae6ba8"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 771443,
+      "sha256": "c830c78fefeccc0616f23f1e527c7bde2dfa4e28b3a3641631dfd051eb545d5c"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 771443,
+      "sha256": "c830c78fefeccc0616f23f1e527c7bde2dfa4e28b3a3641631dfd051eb545d5c"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 462,
+      "sha256": "68f8ed4427a89bbb57251373b442cd43fe94edf4eb4f3f97ab09067bf281c5fb"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3128,
+      "sha256": "477a0627e2a14013c98a841eb36ba05bbb0db56f29226ee7531cd466c74c07b2"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

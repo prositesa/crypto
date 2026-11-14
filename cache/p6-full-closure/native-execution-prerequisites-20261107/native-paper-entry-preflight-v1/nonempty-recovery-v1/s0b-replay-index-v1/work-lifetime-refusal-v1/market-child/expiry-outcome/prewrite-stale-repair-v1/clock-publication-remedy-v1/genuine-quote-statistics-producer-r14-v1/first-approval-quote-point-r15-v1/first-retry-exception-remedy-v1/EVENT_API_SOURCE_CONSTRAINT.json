@@ -1,0 +1,36 @@
+{
+  "status": "STDLIB_SOURCE_ONLY_NO_EVENT_PROBE",
+  "constraint": "EXCEPTION_HANDLED index12 cannot be local when local count11; use same-tool global mask plus exact-Code callback filter and restore, pending Root orchestration amendment",
+  "rows": [
+    {
+      "file": "C:\\Python314\\include\\internal\\pycore_instruments.h",
+      "sha256": "fa7fb491e41bb4fb7aec81e0914594851f0e993f599a8290af0abe025cbe07ba",
+      "selected_lines": [
+        [
+          72,
+          "#define  _PY_MONITORING_LOCAL_EVENTS 11"
+        ],
+        [
+          80,
+          "    uint8_t tools[_PY_MONITORING_LOCAL_EVENTS];"
+        ]
+      ]
+    },
+    {
+      "file": "C:\\Python314\\include\\cpython\\monitoring.h",
+      "sha256": "e7d084bc5d7d1bcd43dac8aa5299b9e9e65ff5f962d479ca4d5a5107dd41822d",
+      "selected_lines": [
+        [
+          21,
+          "    ((ev) < _PY_MONITORING_LOCAL_EVENTS)"
+        ],
+        [
+          26,
+          "#define PY_MONITORING_EVENT_EXCEPTION_HANDLED 12"
+        ]
+      ]
+    }
+  ],
+  "source_edits": false,
+  "runtime": "UNRUN"
+}

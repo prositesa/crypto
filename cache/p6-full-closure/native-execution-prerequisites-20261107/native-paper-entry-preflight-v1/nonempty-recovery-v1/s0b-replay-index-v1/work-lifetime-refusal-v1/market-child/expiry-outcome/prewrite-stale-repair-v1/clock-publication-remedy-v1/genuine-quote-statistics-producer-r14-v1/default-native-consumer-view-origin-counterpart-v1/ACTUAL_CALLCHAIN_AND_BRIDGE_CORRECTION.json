@@ -1,0 +1,17 @@
+{
+  "status": "SOURCE_ONLY_ACTUAL_CALLCHAIN_CORRECTION",
+  "earlier_proposal": "PRECLAIM_MINIMAL_COUNTERPART_PROPOSAL_R2.json",
+  "prose_error": "a966 preclaim wrongly described context(source) -> Hub require; actual Source context checks role metadata and native graph only. It never calls quote_checker or Hub require.",
+  "source_pin": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+  "actual_context": "_CONTRACT_SOURCE_CONTEXT_ROLE[0](source): original public/durable non-native path returns None; native non-None authenticates class/method roles+physical collaborators but is not a view-origin grant",
+  "actual_native_read_validate": "Source original read/validate invokes _native_graph and _quote_statistics_source_check; the latter calls the already-censed _QUOTE_STATISTICS_HUB_METADATA",
+  "new_exact_bridge": "After existing stats methods install, existing private stats completion calls original Hub completion; same private one-shot metadata seal retains original Hub completion identity and full7 Hub require role. Metadata authenticates original full7 require via existing zero-global verifier BEFORE invoking it; original require -> current -> universe require -> parent State current validates original view callbacks before original Source validator returns.",
+  "construction_change_only": "Private stats constructor composition now yields ((create,require),(Hub completion,Hub require)); public/operational Hub/Source methods, original parent4/helper5/origin11 and original binding6 remain unchanged. No new exported recorder/table/getter/issuer/financial grant.",
+  "no_source_file_change": "market_source.py is READONLY and byteexact; consumer6 owner defers all class/getter selection until original Source validator succeeds on actual issued read. Context None does not grant native consumer availability.",
+  "refusals": {
+    "Hub.view donation": "RuntimeError/PAPER_HUB_ORIGINAL_READS_REQUIRED",
+    "State callback or class alias donation": "RuntimeError/PAPER_READ_DEFINING_ORIGIN_REQUIRED"
+  },
+  "metadata_return": "Original optional None +exact8-field stats metadata result preserved after new earlier guard; None alone cannot validate an actual issued native read.",
+  "runtime": "UNRUN"
+}

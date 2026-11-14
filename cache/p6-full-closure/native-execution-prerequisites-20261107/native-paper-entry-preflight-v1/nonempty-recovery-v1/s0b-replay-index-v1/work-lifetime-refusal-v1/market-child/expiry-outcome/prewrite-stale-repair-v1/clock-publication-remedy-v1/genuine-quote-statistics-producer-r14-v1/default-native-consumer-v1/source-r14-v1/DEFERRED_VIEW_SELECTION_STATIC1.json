@@ -1,0 +1,44 @@
+[
+  {
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/runtime_inputs.py",
+      "-"
+    ],
+    "input_sha256": "5dde23c4ca798da7e78cf14ca1f86552b66b85370b5233fd0c1f4dcb8101dfbe",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/runtime_inputs.py",
+      "-"
+    ],
+    "input_sha256": "c0c42f856a0d022ac412bd634de8525a0866377175b43653f2dcb17b022e9ec1",
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"C901\",\n    \"end_location\": {\n      \"column\": 26,\n      \"row\": 1166\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 1166\n    },\n    \"message\": \"`_native_quote_sources` is too complex (21 > 12)\",\n    \"name\": \"complex-structure\",\n    \"noqa_row\": 1166,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/complex-structure\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 26,\n      \"row\": 1166\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\src\\\\trader\\\\sys\\\\service\\\\runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 1166\n    },\n    \"message\": \"Too many statements (58 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 1166,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,15 @@
+afebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]", "kind": "failed", "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError", "E                       Failed: DID NOT RAISE RuntimeRefusedError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]", "kind": "failed", "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError", "E                       Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree
+  - failed: tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority
+  - failed: tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification
+  - failed: tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold
+  - failed: tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes
+  - failed: tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake
+  - failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]
+  - failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]
+  - failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch
+  - failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]
+  - failed: tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]
+RED DIAG-P6-VERSION-OLD81-A: pytest-A: 12 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 630893b1a DIAG-P6-VERSION-OLD81-A (DIAGNOSTIC, not qualifying)

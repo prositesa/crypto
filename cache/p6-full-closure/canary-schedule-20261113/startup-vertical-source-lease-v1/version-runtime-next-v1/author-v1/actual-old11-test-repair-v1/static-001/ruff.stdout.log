@@ -1,0 +1,76 @@
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_brain_current_status.py:130:101
+    |
+128 |         if initial_release_data is not None:
+129 |             assert type(initial_release_data) is dict
+130 |             assert initial_release_data.keys() == cast("dict[str, object]", self.value["release"]).keys()
+    |                                                                                                     ^^^^^
+131 |             self.value["release"] = dict(initial_release_data)
+132 |             row.update(initial_release_data)
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_brain_current_status.py:277:11
+    |
+276 | @asynccontextmanager
+277 | async def startup_data(
+    |           ^^^^^^^^^^^^
+278 |     tmp_path: Path,
+279 |     root: Path,
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_brain_current_status.py:465:59
+    |
+463 |             value.runtime.account_current_status(value.session, value.report(check))
+464 |             value.installation.change_release()
+465 |             with pytest.raises(RuntimeRefusedError, match="^INSTALLATION_UNAVAILABLE$"):
+    |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+466 |                 value.runtime._completed_status(value.session, value.account)
+467 |             assert value.channel.sent.empty()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\service\test_brain_current_status.py:1341:101
+     |
+1339 |             assert original.record.stage == "ACCEPTED"
+1340 |             assert tuple(
+1341 |                 entry for entry in replayed if type(entry.record) is not InstallationObservationRecordV1
+     |                                                                                                     ^^^^
+1342 |             ) == tuple(
+1343 |                 entry for entry in entries if type(entry.record) is not InstallationObservationRecordV1
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\unit\service\test_brain_current_status.py:1343:101
+     |
+1341 |                 entry for entry in replayed if type(entry.record) is not InstallationObservationRecordV1
+1342 |             ) == tuple(
+1343 |                 entry for entry in entries if type(entry.record) is not InstallationObservationRecordV1
+     |                                                                                                     ^^^
+1344 |             )
+1345 |             assert tuple(entry.record for entry in replayed) == (
+     |
+
+too-many-statements: Too many statements (56 > 50)
+    --> tests\unit\service\test_brain_current_status.py:1844:5
+     |
+1844 | def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1845 |     tmp_path: Path,
+1846 |     owned_status_files: Path,
+     |
+
+too-many-statements: Too many statements (54 > 50)
+    --> tests\unit\service\test_brain_current_status.py:1849:15
+     |
+1847 |     monkeypatch: pytest.MonkeyPatch,
+1848 | ) -> None:
+1849 |     async def run() -> None:
+     |               ^^^
+1850 |         settings = factory_data._settings(tmp_path, monkeypatch)
+1851 |         clock = ManualClock(old.AT_NS, NS_PER_S)
+     |
+
+Found 7 errors.

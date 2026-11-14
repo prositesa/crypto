@@ -1,0 +1,174 @@
+{
+  "utc": "2026-11-14T05:21:33.952809+00:00",
+  "status": "OLD81_TERMINAL_RED11FAIL254PASS_CLEAN_STOP_NO_FIX_RETRY",
+  "source_head": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "source_tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "tracked_count": 2546,
+  "selection": "81 plain functions, Core32 plus reader-root-native49; actual collection 265; precollection count correctly UNKNOWN",
+  "source_qualified_membership": "AST selector array, original command, currentPG and complete frozen archive; original positive-case ID list ABSENT and not invented",
+  "selector_sha256": "45586d28786b7af7e9ce4ee054c460f4e2aa797cdeac79bec202e7a8be9d44c9",
+  "qualification_sha256": "77f40d84da7b650b730a181a0d6d9f54d6823b16a1aa0f5649aabc712ba7d405",
+  "outcomes": {
+    "failed": 11,
+    "passed": 254
+  },
+  "actual_collected_count": 265,
+  "failures": [
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+      "kind": "failed",
+      "fingerprint": "f90b59206e9e79101a98eb1f04d46095fd913f5dc97a6b9d66b3e008ff4992f0",
+      "lines": [
+        "E           AssertionError: Regex pattern did not match.",
+        "E             Expected regex: 'SIGNED_IN_CONTEXT_REQUIRED'",
+        "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification",
+      "kind": "failed",
+      "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+        "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake",
+      "kind": "failed",
+      "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233",
+      "lines": [
+        "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+    },
+    {
+      "id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]",
+      "kind": "failed",
+      "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834",
+      "lines": [
+        "E               asyncio.exceptions.CancelledError",
+        "E                   TimeoutError",
+        "E                       Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+    }
+  ],
+  "deselected": 0,
+  "skips": {},
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "seconds": 127.3,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "actual_result_sha256": "79729a20cc23b06870844c8806c734c99e8fc4bd626c6b095d3204cd1ac1c5f9",
+  "raw_pytest_sha256": "5d4adef3971c2943fc73589348b77b7249784693c55dc3b776c9ba012d914e1a",
+  "receipt_sha256": "26fe528696b091175bd25e0c22e160b3aab6684adee236096533123fd8e3b732",
+  "before_after_currentPG_metadata_sha256": "820b5725d1d9da03214a82fea0ff18da6009b4483cca3b81dd97ce80bfc97ff9",
+  "source29_RAW_Git_held": {
+    "src/trader_domain/brain_records.py": "4e9453795f8ec131d2f9f8686d09cc38ed2d2ba29b2f9714921e6bb49287ad16",
+    "src/trader/sys/service/brain_installation_history.py": "4d16ca97f16177ac9681dcb70bdfd78c8c6622335662546640dfd12ca6166239",
+    "src/trader/sys/service/brain.py": "f43985d960a3ac327b4f381e0f063606cc8fe8d17329bbcb886e1ca27c2e568c",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "66e9eb0859b70832a0bdefb9b37b3db9387eb4390104526236a0d40138e4b62f",
+    "src/trader/sys/service/brain_current_status.py": "fd473a2ff09f8185a4592d57eb3ea834a2abf4194c4093b762f792b311c03661",
+    "src/trader/sys/service/brain_status_current.py": "c69319d620bf96afdcd2069a541d165dd44ee75b80c142c5fe22e1902743c221",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "src/trader/sys/service/brain_status_query.py": "63ad52b869564d839d3715ea779be91f383e5e6a4dea68ed14ff04a91ae87a24",
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "tests/unit/domain/test_brain_records_installation.py": "8b6babae716f35117bf82c4f05daf8538b0cb7570f2408e26c5d60bcf984e17f",
+    "tests/unit/service/test_brain_installation_history.py": "36abe069c477e9f4fab3319369c0010aebf62f75f0ca097177399e0cbf2504e8",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/service/test_brain_current_status_version.py": "1ad395ce2a7c548a2e023780ff5fa90f4385c598bed5e8b644a12c020ed0d009",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "tests/unit/deploy/test_brain_current_status_version_root.py": "b027b87a2ceddc2815339b21eb80a3882c58b2fbedccea552e9f16bc535f4fcf",
+    "tests/unit/service/test_brain_current_status.py": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "src/trader_safebox/data/MANIFEST.toml": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/unit/deploy/test_brain_current_status_root.py": "aee2256fdad1bb5c35c7e3b8399099952d2f211b2fc0a876a784bc52a7bb6b48"
+  },
+  "tools_held": {
+    "_wf/codex-01a187fc/run_image_failed2_bounded_20261113.py": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "_wf/codex-01a187fc/archive_current_bounded_x86.py": "da27eddebb3d608ec231938683bfdec6d5cb5fc914c00f7bc3376583aafc407c",
+    "_wf/claude-85437152/run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "_wf/claude-85437152/pregate.py": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "owned_label_absence_sha256": "e8f91230b511b6526667a69d8394cdae8f1f9d59cf94b75c8c4702a248f304f0",
+  "owned_label_absent": true,
+  "first_measured_source_cause": {
+    "test": "test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree",
+    "expected": "SIGNED_IN_CONTEXT_REQUIRED",
+    "actual": "INSTALLATION_UNAVAILABLE",
+    "source_reading": "Original refusal type correct; changed approved release now fails earlier through native installation/history active-source HOLD. No product weakening or source fix authorized. Remaining causes receive bounded read-only diagnosis."
+  },
+  "prior_receipts": "6f healthy1PASS, e7 NEW153RED1FAIL152PASS, current408 fixedfailed1PASS remain separate originals; no fresh whole154 receipt",
+  "scope_not_run": "No new154, healthy1, exactfixedfailed1, native standalone clock/statuscancel, B, .3, paid, real accounts or installedreader8 rollout",
+  "next": "STOP. Return clean Git/HF custody to Root; Root must claim/release exact causal repair before any edit or rerun. Preserve original254 passes; affected rerun only after source qualification. Required whole68/native/default/release/full6 remain OPEN."
+}

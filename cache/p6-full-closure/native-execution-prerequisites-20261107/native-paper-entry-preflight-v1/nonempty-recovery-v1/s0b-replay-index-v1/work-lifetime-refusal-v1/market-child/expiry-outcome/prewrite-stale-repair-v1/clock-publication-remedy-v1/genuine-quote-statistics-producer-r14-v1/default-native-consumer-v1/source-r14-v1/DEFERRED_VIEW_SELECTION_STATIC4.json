@@ -1,0 +1,44 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/runtime_inputs.py",
+      "-"
+    ],
+    "action": "format",
+    "input_sha256": "a0d308942de05f9042b9deec09768a40a371d25f69617445ff710c1b6b88e012",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/runtime_inputs.py",
+      "-"
+    ],
+    "action": "check",
+    "input_sha256": "c16dfe669c63b948f8907165f32f8510202e23fee184a5df11fd904afa8578e4",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

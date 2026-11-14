@@ -1,0 +1,45 @@
+{
+  "status": "RED",
+  "file": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "before_sha256": "d1326b7ff6b81ea747bb51612f880eb7100976c7efd7678c7c62ecca14d2a3da",
+  "after_sha256": "6bae958a6af6db3eb8801fa5e796decde14ed84430f3525b86c9bd3dc4db2418",
+  "canonical_cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--output-format=json",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 61,\n      \"row\": 2810\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_native_paper_primary_effect_receiver.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"    assert snapshot is not None\\n    assert snapshot.top is not None\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 2811\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 2810\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 2810\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 2810,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 39,\n      \"row\": 2829\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_native_paper_primary_effect_receiver.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 11,\n      \"row\": 2829\n    },\n    \"message\": \"Too many statements (54 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 2829,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "AST_compile_only": true,
+  "runtime": "UNRUN"
+}

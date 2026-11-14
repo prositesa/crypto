@@ -1,0 +1,1626 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect tests/unit/service/test_brain_current_status.py::test_completed_receipt_survives_original_window_and_same_stable_observation_refresh tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree tests/unit/service/test_brain_current_status.py::test_current_rpc_pairs_exact_twenty_fields_and_original_observed_bytes tests/unit/service/test_brain_current_status.py::test_mismatched_report_refuses_then_original_clean_report_completes tests/unit/service/test_brain_current_status.py::test_negative_clean_report_retires_permit_without_grant_or_new_window tests/unit/service/test_brain_current_status.py::test_expired_sent_operation_retains_debt_until_actual_correlated_report_only tests/unit/service/test_brain_current_status.py::test_no_effective_human_activation_never_publishes_or_constructs_signin tests/unit/service/test_brain_current_status.py::test_changed_actual_owner_refuses_before_substituted_operation_then_restores_healthy tests/unit/service/test_brain_current_status.py::test_same_nonce_reconnect_does_not_mint_a_second_attempt_or_restore_a_receipt tests/unit/service/test_brain_current_status.py::test_copied_seed_or_intent_cannot_become_original_producer_proof tests/unit/service/test_brain_current_status.py::test_real_service_preserves_primary_while_current_and_existing_cleanup_all_run tests/unit/service/test_brain_current_status.py::test_original_service_start_primary_is_retained_when_current_close_also_fails tests/unit/service/test_brain_current_status.py::test_actual_factory_disposal_keeps_primary_and_attempts_journal_after_files_failure tests/unit/service/test_brain_current_status.py::test_defining_producer_helpers_are_checked_before_resolution_and_restore_healthy tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup tests/unit/service/test_brain_current_status.py::test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe tests/unit/service/test_brain_current_status.py::test_unknown_send_failure_latches_admission_but_actual_late_report_retires_debt_only tests/unit/service/test_brain_current_status.py::test_actual_clock_failure_before_admission_cannot_leave_partial_rows_or_retry tests/unit/service/test_brain_current_status.py::test_unpublished_hold_reconnects_retain_only_latest_notification_per_provider tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report tests/unit/service/test_brain_current_status.py::test_current_denial_never_authenticates_wrong_or_mixed_request_fields tests/unit/service/test_brain_current_status.py::test_denial_requires_both_original_correlated_native_owner_records tests/unit/service/test_brain_current_status.py::test_denial_cannot_adopt_unknown_old_session_after_same_nonce_reconnect tests/unit/service/test_brain_current_status.py::test_denial_defining_classifier_substitution_cannot_supply_a_native_intent tests/unit/service/test_brain_current_status.py::test_retired_obsolete_source_proofs_do_not_accumulate_old_session_channels tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256 tests/safebox/frozen/test_boundary.py::test_every_frozen_file_carries_the_kind_tag_of_its_manifest_row tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home tests/unit/deploy/test_brain_current_status_root.py::test_current_status_exact_golden_returns_original_context_without_signin_or_home tests/unit/deploy/test_brain_current_status_root.py::test_current_status_refuses_invalid_shape_even_with_fresh_operation_hash tests/unit/deploy/test_brain_current_status_root.py::test_current_status_bound_lineage_cannot_reuse_old_operation tests/unit/deploy/test_brain_current_status_root.py::test_observation_and_window_are_validated_but_do_not_remint_operation tests/unit/deploy/test_brain_current_status_root.py::test_current_status_rejects_mixed_old_or_caller_authority_fields tests/unit/deploy/test_brain_current_status_root.py::test_current_status_requires_every_declared_field tests/unit/deploy/test_brain_current_status_root.py::test_current_status_uses_only_original_provider_status_slot tests/unit/deploy/test_brain_current_status_root.py::test_current_status_cannot_be_relabelled_as_other_launch_or_body tests/unit/deploy/test_brain_current_status_root.py::test_current_status_retains_original_canonical_and_size_contract tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair tests/unit/brain/test_record_v2.py::test_exact_version_pairs_refuse_forged_envelopes tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen tests/unit/brain/test_record_v2.py::test_native_journal_guard_refuses_string_kind_and_boolean_version tests/unit/brain/test_canary_verdict_journal.py::test_new_canary_kind_has_independent_literal_golden_and_exact_native_version tests/unit/brain/test_canary_verdict_journal.py::test_new_kind_is_unknown_to_the_exact_unchanged_codec_with_frozen_revision_six_vocabulary tests/unit/brain/test_canary_verdict_journal.py::test_actual_new_kind_checkpoint_day_roll_reopen_keeps_original_projections tests/safebox/attestd/test_current_status_context.py::test_independent_exact16_context_matches_golden_and_dispatches_without_sid tests/safebox/attestd/test_current_status_context.py::test_closed_context_refuses_mutated_lineage_clock_and_foreign_family tests/safebox/attestd/test_current_status_context.py::test_context_raw_canonical_and_bound_checks_are_independent tests/safebox/attestd/test_current_status_context.py::test_actual_context_file_rechecked_after_cached_identity_observation tests/safebox/attestd/test_current_status_context.py::test_exact20_metadata_matches_actual_local_release_and_original_binding tests/safebox/attestd/test_current_status_context.py::test_actual_identity_registry_requires_original_object_and_current_native_owners tests/safebox/attestd/test_current_status_native_execution.py::test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot tests/safebox/attestd/test_current_status_native_execution.py::test_current_family_keeps_original_debt_until_actual_confirmed_cleanup tests/safebox/attestd/test_current_status_native_execution.py::test_current_clean_success_rechecks_original_permit_and_code_after_native_retirement tests/safebox/attestd/test_current_status_native_execution.py::test_current_local_expiry_is_known_no_start_and_absent_owner_never_sends tests/safebox/attestd/test_current_status_native_execution.py::test_current_changed_postconnect_permit_sends_zero_actual_socket_bytes tests/safebox/attestd/test_current_status_native_execution.py::test_current_actual_clean_cancel_keeps_deny_only_result_after_proof_revocation tests/safebox/attestd/test_current_status_native_execution.py::test_current_unknown_preflight_primary_propagates_without_start_or_debt tests/safebox/attestd/test_current_status_native_execution.py::test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup
+..F.................................F...................FFFF............ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+............................................FFFFF                        [100%]
+=================================== FAILURES ===================================
+_ test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree _
+
+tmp_path = PosixPath('/scratch/basetemp/test_changed_approved_release_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_changed_approved_release_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a74746690>
+
+    def test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                check = await value.check()
+                value.runtime.account_current_status(value.session, value.report(check))
+                value.installation.change_release()
+                with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+                    value.runtime._completed_status(value.session, value.account)
+                assert value.channel.sent.empty()
+                assert not value.path.exists()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            check = await value.check()
+            value.runtime.account_current_status(value.session, value.report(check))
+            value.installation.change_release()
+>           with pytest.raises(RuntimeRefusedError, match="SIGNED_IN_CONTEXT_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'SIGNED_IN_CONTEXT_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_current_status.py:397: AssertionError
+_ test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_factory_restart_re0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_factory_restart_re0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a749dcd70>
+
+    def test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            clock = ManualClock(old.AT_NS, NS_PER_S)
+            _factory_installation_data(tmp_path, clock, monkeypatch)
+            first = brain.production_brain(settings, clock, Log())
+            try:
+                raw = _factory_retained_permit(first, owned_status_files)
+                entries = first.runtime.journal.replay()
+            finally:
+                await first.close()
+            path = owned_status_files / "status" / f"{factory_data._P.value}.json"
+            assert path.read_bytes() == raw
+            second = brain.production_brain(settings, clock, Log())
+            try:
+                # Actual factory invocation, not a direct recover_statuses unit call.
+                assert not path.exists()
+                assert second.runtime.journal.replay() == entries
+                assert not second.runtime._status_completed
+                assert not second.runtime._current_status_pending
+                assert not second.runtime._current_status_exchanges
+                assert not second.runtime._signins
+                assert not second.runtime._outbox
+                owner = second._current_status_owner
+                assert type(owner) is CurrentStatusOwner
+                assert second._status_listener is not None
+                assert owner.producer is second._status_listener.producer
+                assert not owner._attempts
+            finally:
+                await second.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1250: in run
+    await first.close()
+src/trader/sys/service/brain.py:634: in close
+    await self._close_after_admission(task)
+src/trader/sys/service/brain.py:652: in _close_after_admission
+    await self._close_admission_components()
+src/trader/sys/service/brain.py:666: in _close_admission_components
+    await self._close_installation_components()
+src/trader/sys/service/brain.py:671: in _close_installation_components
+    await self._installation.close()
+src/trader/sys/service/brain.py:456: in close
+    await asyncio.shield(task)
+src/trader/sys/service/brain.py:433: in _close_owned
+    await self._retire_closed_active()
+src/trader/sys/service/brain.py:370: in _retire_closed_active
+    if not self._server.installation_quiescent(sessions, owner=self):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/server.py:802: in installation_quiescent
+    records = tuple(self._owned_connection(session) for session in sessions)
+              ^^^^^
+src/trader/sys/service/server.py:802: in <genexpr>
+    records = tuple(self._owned_connection(session) for session in sessions)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.server.BrainServer object at 0x7d4a755aa7b0>
+session = <trader.agent.brain.runtime.Session object at 0x7d4a74554040>
+
+    def _owned_connection(
+        self, session: Session
+    ) -> tuple[Session, _BrainChannel, asyncio.Task[None]]:
+        record = self._connections.get(session.peer_uid)
+        if (
+            record is None
+            or record[0] is not session
+            or type(session.channel) is not _BrainChannel
+            or record[1] is not session.channel
+            or record[1].server is not self
+            or record[1].writer not in self._writers
+            or record[2] not in self._tasks
+            or record[2].done()
+            or self.runtime._sessions.get(session.provider_id) is not session  # noqa: SLF001 -- Same Core owner; cleanup must not depend on available.
+        ):
+>           raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED
+
+src/trader/sys/service/server.py:791: RuntimeRefusedError
+_ test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification _
+
+tmp_path = PosixPath('/scratch/basetemp/test_genuine_account_business_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_genuine_account_business_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a740d7d90>
+
+    def test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            clock = ManualClock(old.AT_NS, NS_PER_S)
+            data = _factory_installation_data(tmp_path, clock, monkeypatch)
+            _operation_policy_for_factory(data, monkeypatch)
+            category = owned_status_files / "operations"
+            category.mkdir(mode=0o755)
+            category.chmod(0o755)
+            service = brain.production_brain(settings, clock, Log())
+            try:
+                current, spare = _factory_human_accounts(service)
+                admin, status = service.admin, service._current_status_owner
+                operation = service.runtime._account_operation_retirement
+                assert type(admin) is BrainAdmin
+                assert type(status) is CurrentStatusOwner
+                assert type(operation) is operation_source.AccountOperationOwner
+                channel = Channel(service.runtime.journal)
+                session = service.runtime.attach(1131, factory_data._hello(), channel)
+                await service.runtime.start()
+                status.start()
+                reply = admin.handle(
+                    status_data._action(AdminVerb.ACCOUNT_SIGNOUT, account=spare).model_copy(
+                        update={"request_id": "known-spare-logout-DATA"}
+                    )
+                )
+                request = published_operation(admin, reply)
+                async with asyncio.timeout(2):
+                    forwarded = await channel.sent.get()
+                assert forwarded.body == request
+                before = AccountBook.of(service.runtime.journal).current(
+                    factory_data._P, clock.now_utc_ns()
+                )
+                status.notify_startup(session)
+                assert not status._attempts
+                assert not service.runtime._current_status_pending
+                assert not (owned_status_files / "status" / f"{factory_data._P.value}.json").exists()
+                assert service.runtime.available
+                with pytest.raises(AccountOperationHeldError):
+                    operation.check_provider_idle(factory_data._P)
+                report = _complete_genuine_no_start(operation, request, monkeypatch)
+                assert not operation._pending
+                assert not status._attempts
+                service.runtime.account_operation_report(session, report)
+                async with asyncio.timeout(2):
+                    sent = await channel.sent.get()
+                assert type(sent.body) is AccountStatusCheckV2
+                assert sent.body.account_id == current
+                assert len(status._attempts) == 1
+                assert (
+                    AccountBook.of(service.runtime.journal).current(factory_data._P, clock.now_utc_ns())
+                    == before
+                )
+                service.runtime.account_current_status(
+                    session,
+                    AccountStatusReportV2(
+                        operation_version=2,
+                        operation_id=sent.body.operation_id,
+                        context_sha256=sent.body.context_sha256,
+                        provider_id=factory_data._P,
+                        account_id=current,
+                        installed=True,
+                        cli_version=session.hello.cli_version,
+                        tree_sha256=session.hello.tree_sha256,
+                        version_ok=True,
+                        signed_in=True,
+                        auth_method="oauth",
+                        reason=None,
+                        observed_utc_ns=clock.now_utc_ns(),
+                    ),
+                )
+                assert (
+                    service.runtime._completed_status(session, current).operation_id
+                    == sent.body.operation_id
+                )
+                assert not service.runtime._canaries
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1819: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1817: in run
+    await service.close()
+src/trader/sys/service/brain.py:634: in close
+    await self._close_after_admission(task)
+src/trader/sys/service/brain.py:652: in _close_after_admission
+    await self._close_admission_components()
+src/trader/sys/service/brain.py:666: in _close_admission_components
+    await self._close_installation_components()
+src/trader/sys/service/brain.py:671: in _close_installation_components
+    await self._installation.close()
+src/trader/sys/service/brain.py:456: in close
+    await asyncio.shield(task)
+src/trader/sys/service/brain.py:433: in _close_owned
+    await self._retire_closed_active()
+src/trader/sys/service/brain.py:370: in _retire_closed_active
+    if not self._server.installation_quiescent(sessions, owner=self):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/server.py:802: in installation_quiescent
+    records = tuple(self._owned_connection(session) for session in sessions)
+              ^^^^^
+src/trader/sys/service/server.py:802: in <genexpr>
+    records = tuple(self._owned_connection(session) for session in sessions)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.server.BrainServer object at 0x7d4a75289630>
+session = <trader.agent.brain.runtime.Session object at 0x7d4a75030d10>
+
+    def _owned_connection(
+        self, session: Session
+    ) -> tuple[Session, _BrainChannel, asyncio.Task[None]]:
+        record = self._connections.get(session.peer_uid)
+        if (
+            record is None
+            or record[0] is not session
+            or type(session.channel) is not _BrainChannel
+            or record[1] is not session.channel
+            or record[1].server is not self
+            or record[1].writer not in self._writers
+            or record[2] not in self._tasks
+            or record[2].done()
+            or self.runtime._sessions.get(session.provider_id) is not session  # noqa: SLF001 -- Same Core owner; cleanup must not depend on available.
+        ):
+>           raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED
+
+src/trader/sys/service/server.py:791: RuntimeRefusedError
+_ test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold _
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_account_owner_pro0')
+owned_status_files = PosixPath('/scratch/basetemp/test_unknown_account_owner_pro0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a740d47c0>
+
+    def test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                operation = operation_source.AccountOperationOwner(value.runtime, value.contexts)
+                value.runtime.bind_account_operation_retirement(operation)
+                with pytest.raises(AccountOperationHeldError):
+                    operation.check_provider_idle(P)  # Actual unrecovered constructor state.
+                assert value.runtime.current_status_idle(value.session) is False
+                operation.recover()
+                with monkeypatch.context() as changed:
+                    changed.setattr(operation.budgets, "_clock", object())
+                    with pytest.raises(RuntimeRefusedError) as raised:
+                        value.runtime.current_status_idle(value.session)
+                    assert type(raised.value) is RuntimeRefusedError
+                    assert raised.value.code == "ACCOUNT_CONTEXT_UNAVAILABLE"
+                primary = LookupError("synthetic unknown original owner journal failure")
+    
+                def failed(_provider: object) -> None:
+                    raise primary
+    
+                with monkeypatch.context() as changed:
+                    changed.setattr(operation, "check_provider_idle", failed)
+                    with pytest.raises(LookupError) as raised_unknown:
+                        value.runtime.current_status_idle(value.session)
+                    assert raised_unknown.value is primary
+                assert not value.owner._attempts
+                assert not value.path.exists()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1854: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1830: in run
+    value.runtime.bind_account_operation_retirement(operation)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x7d4a7a7c12b0>
+owner = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x7d4a755b1db0>
+
+    def bind_account_operation_retirement(self, owner: AccountOperationRetirement) -> None:
+        if self._account_operation_retirement is not None or self._closed:
+>           raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED
+
+src/trader/agent/brain/runtime.py:2120: RuntimeRefusedError
+_ test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes _
+
+tmp_path = PosixPath('/scratch/basetemp/test_installed_human_active_bu0')
+owned_status_files = PosixPath('/scratch/basetemp/test_installed_human_active_bu0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a740f2c10>
+
+    def test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            unsupported = replace(
+                CODEX_SPEC, tree_sha256=TREE, status_argv=None, status_parser=StatusParser.NONE
+            )
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, spec_data=unsupported
+            ) as value:
+                before = value.journal.replay()
+                active = AccountBook.of(value.journal).current(P, value.clock.now_utc_ns())
+                assert active is not None
+                assert active.generation >= 1
+                value.owner.notify_startup(value.session)
+                await value.runtime._flush()
+                assert value.runtime.available
+                assert not value.runtime._broken
+                assert not value.owner._attempts
+                assert not value.producer._startup_prepared
+                assert not value.runtime._current_status_pending
+                assert not value.runtime._current_status_exchanges
+                assert not value.path.exists()
+                assert value.channel.sent.empty()
+                assert value.journal.replay() == before
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1885: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1866: in run
+    async with startup_data(
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:269: in startup_data
+    session = runtime.attach(
+src/trader/agent/brain/runtime.py:2008: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:881: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x7d4a75007040>
+provider = <ProviderId.CODEX_CLI: 'codex_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:245: InstallationHeldError
+_ test_unknown_original_account_report_observer_failure_propagates_without_wake _
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_original_account_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_unknown_original_account_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a73f408a0>
+
+    def test_unknown_original_account_report_observer_failure_propagates_without_wake(
+        tmp_path: Path,
+        owned_status_files: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                operation = operation_source.AccountOperationOwner(value.runtime, value.contexts)
+                operation.recover()
+                value.runtime.bind_account_operation_retirement(operation)
+                check = await value.check()  # Actual original pump reached its native wait.
+                assert not value.runtime._wake.is_set()
+                fields = result_data()
+                fields.update(
+                    provider_id=P, account_id=value.account, start_nonce=value.session.hello.start_nonce
+                )
+                report = AccountOperationReportV1(
+                    account_operation_version=1,
+                    action="RESULT",
+                    result=AccountOperationResultV1.model_validate(fields, strict=True),
+                )
+                primary = LookupError("synthetic unknown original report observer failure")
+    
+                def observer(_session: object, _report: object) -> None:
+                    raise primary
+    
+                with monkeypatch.context() as changed:
+                    changed.setattr(operation, "observe_runner_report", observer)
+                    with pytest.raises(LookupError) as raised:
+                        value.runtime.account_operation_report(value.session, report)
+                    assert raised.value is primary
+                    assert not value.runtime._wake.is_set()
+                # The original known-foreign notification may wake but grants no
+                # business/STATUS/paid authority; the source consumer rereads owners.
+                value.runtime.account_operation_report(value.session, report)
+                assert value.runtime._wake.is_set()
+                assert len(value.owner._attempts) == 1
+                value.runtime.account_current_status(value.session, value.report(check))
+                assert not value.runtime._canaries
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_current_status.py:1928: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:1897: in run
+    value.runtime.bind_account_operation_retirement(operation)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x7d4a7a7c12b0>
+owner = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x7d4a75e61e50>
+
+    def bind_account_operation_retirement(self, owner: AccountOperationRetirement) -> None:
+        if self._account_operation_retirement is not None or self._closed:
+>           raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED
+
+src/trader/agent/brain/runtime.py:2120: RuntimeRefusedError
+_ test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke] _
+
+self = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7d4a7498f290>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7d4a740f8cd0>, server=<trader.sys.service.server.BrainServer object at 0x7d4a749c3070>)
+
+    async def check(self) -> AccountStatusCheckV2:
+        self.owner.notify_startup(self.session)
+        async with asyncio.timeout(2):
+>           frame = await self.channel.sent.get()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_current_status.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7d4a74893770 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_after_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_after_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a7555bc40>
+cause = 'revoke'
+
+    @pytest.mark.parametrize("cause", ["revoke", "forward-then-raise"])
+    def test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt(  # noqa: PLR0915 -- One causal owner/pipe/RPC lifetime records original accounting before all readiness oracles.
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+    ) -> None:
+        async def run() -> None:  # noqa: PLR0915 -- Preserve actual ordering and cleanup of the same admitted work.
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                started, eof = asyncio.Event(), asyncio.Event()
+                primary = (
+                    install_forward_then_raise(value, monkeypatch, started)
+                    if cause == "forward-then-raise"
+                    else None
+                )
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                cancel, seen = asyncio.Event(), _seen_terminal(monkeypatch)
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        # Observe the original admitted helper's actual stdin EOF.
+                        started.set()
+                        if primary is not None:
+                            await observe_forward_failure(value, primary)
+                        else:
+                            value.runtime.revoke_current_statuses(
+                                value.session.provider_id, value.account
+                            )
+                        os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+                        rig.pipes.close_writers()
+                        await asyncio.get_running_loop().sock_sendall(
+                            rig.pipes.right, frame(terminal())
+                        )
+                        await eof.wait()
+                        rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    work = asyncio.create_task(rig.service.execute(rig.profile, rig.check, cancel))
+                    result = None
+                    try:
+                        async with asyncio.timeout(2):
+                            await seen.wait()
+                        row = value.runtime._current_status_exchanges[check.operation_id]
+                        assert row.phase.value == ("UNKNOWN" if primary is not None else "CANCELLING")
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert value.path.is_file()
+                        assert rig.slots.snapshot().total == 1
+                        assert not bool(rig.pipes.session._complete)
+                        assert not work.done()
+                        assert not cancel.is_set()
+                        assert len(rig.requests) == 1
+                        assert len(rig.replies) == 2
+                        eof.set()
+                        async with asyncio.timeout(2):
+                            result = await work
+                        assert type(result.metadata) is StatusOutputV2
+                        assert result.metadata.terminal.reason == "EXITED"
+                        assert result.metadata.terminal.wait_status == 0
+                        assert result.metadata.output_stop == "CANCELLED"
+                        assert result.metadata.request == rig.check
+                        assert cancel.is_set()
+                        assert bool(rig.pipes.session._complete)
+                        assert rig.pipes.session.connection.fileno() == -1
+                        assert rig.slots.snapshot().total == 0
+                        assert not rig.service._debts
+                        assert result.descriptor is not None
+                        stdout, stderr = read_sealed(
+                            result.descriptor,
+                            result.metadata.stdout_bytes,
+                            result.metadata.stderr_bytes,
+                        )
+                        assert stdout == b""
+                        assert stderr == b"Logged in using ChatGPT\n"
+                        encoded = encode_status_reply_v2(result.metadata)
+                        report = retire_current_from_native(value, check, encoded, stdout, stderr)
+                        assert report.signed_in is None
+                        assert report.reason is not None
+                        assert report.reason is BrainReason.CLI_ERROR
+                        assert not value.runtime._current_status_pending
+                        assert not value.runtime._current_status_exchanges
+                        assert not value.path.exists()
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert not value.runtime._signins
+                        assert not any(
+                            type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"}
+                            for entry in value.journal.replay()
+                        )
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.denied.v2",
+                        ]
+                        assert len(rig.requests) == 1
+                    finally:
+                        eof.set()
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            await asyncio.gather(work, return_exceptions=True)
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            if result is not None:
+                                result.close()
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:972: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:871: in run
+    check = await value.check()
+            ^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:151: in check
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d4a77c36900>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise] _
+
+self = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7d4a744f16d0>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7d4a740f9630>, server=<trader.sys.service.server.BrainServer object at 0x7d4a74190ad0>)
+
+    async def check(self) -> AccountStatusCheckV2:
+        self.owner.notify_startup(self.session)
+        async with asyncio.timeout(2):
+>           frame = await self.channel.sent.get()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_current_status.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7d4a74841250 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_after_1')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_after_1/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a73f3ab30>
+cause = 'forward-then-raise'
+
+    @pytest.mark.parametrize("cause", ["revoke", "forward-then-raise"])
+    def test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt(  # noqa: PLR0915 -- One causal owner/pipe/RPC lifetime records original accounting before all readiness oracles.
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+    ) -> None:
+        async def run() -> None:  # noqa: PLR0915 -- Preserve actual ordering and cleanup of the same admitted work.
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                started, eof = asyncio.Event(), asyncio.Event()
+                primary = (
+                    install_forward_then_raise(value, monkeypatch, started)
+                    if cause == "forward-then-raise"
+                    else None
+                )
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                cancel, seen = asyncio.Event(), _seen_terminal(monkeypatch)
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        # Observe the original admitted helper's actual stdin EOF.
+                        started.set()
+                        if primary is not None:
+                            await observe_forward_failure(value, primary)
+                        else:
+                            value.runtime.revoke_current_statuses(
+                                value.session.provider_id, value.account
+                            )
+                        os.write(rig.pipes.stderr, b"Logged in using ChatGPT\n")
+                        rig.pipes.close_writers()
+                        await asyncio.get_running_loop().sock_sendall(
+                            rig.pipes.right, frame(terminal())
+                        )
+                        await eof.wait()
+                        rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    work = asyncio.create_task(rig.service.execute(rig.profile, rig.check, cancel))
+                    result = None
+                    try:
+                        async with asyncio.timeout(2):
+                            await seen.wait()
+                        row = value.runtime._current_status_exchanges[check.operation_id]
+                        assert row.phase.value == ("UNKNOWN" if primary is not None else "CANCELLING")
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert value.path.is_file()
+                        assert rig.slots.snapshot().total == 1
+                        assert not bool(rig.pipes.session._complete)
+                        assert not work.done()
+                        assert not cancel.is_set()
+                        assert len(rig.requests) == 1
+                        assert len(rig.replies) == 2
+                        eof.set()
+                        async with asyncio.timeout(2):
+                            result = await work
+                        assert type(result.metadata) is StatusOutputV2
+                        assert result.metadata.terminal.reason == "EXITED"
+                        assert result.metadata.terminal.wait_status == 0
+                        assert result.metadata.output_stop == "CANCELLED"
+                        assert result.metadata.request == rig.check
+                        assert cancel.is_set()
+                        assert bool(rig.pipes.session._complete)
+                        assert rig.pipes.session.connection.fileno() == -1
+                        assert rig.slots.snapshot().total == 0
+                        assert not rig.service._debts
+                        assert result.descriptor is not None
+                        stdout, stderr = read_sealed(
+                            result.descriptor,
+                            result.metadata.stdout_bytes,
+                            result.metadata.stderr_bytes,
+                        )
+                        assert stdout == b""
+                        assert stderr == b"Logged in using ChatGPT\n"
+                        encoded = encode_status_reply_v2(result.metadata)
+                        report = retire_current_from_native(value, check, encoded, stdout, stderr)
+                        assert report.signed_in is None
+                        assert report.reason is not None
+                        assert report.reason is BrainReason.CLI_ERROR
+                        assert not value.runtime._current_status_pending
+                        assert not value.runtime._current_status_exchanges
+                        assert not value.path.exists()
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert not value.runtime._signins
+                        assert not any(
+                            type(entry.record).__name__ in {"AiCallRecord", "AiDispatchRecord"}
+                            for entry in value.journal.replay()
+                        )
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.denied.v2",
+                        ]
+                        assert len(rig.requests) == 1
+                    finally:
+                        eof.set()
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            await asyncio.gather(work, return_exceptions=True)
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            if result is not None:
+                                result.close()
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:972: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:871: in run
+    check = await value.check()
+            ^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:151: in check
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d4a75b89800>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+__ test_actual_core_preflight_denial_cancels_eligibility_without_root_launch ___
+
+self = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7d4a747cd970>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7d4a73bcaf30>, server=<trader.sys.service.server.BrainServer object at 0x7d4a7528a430>)
+
+    async def check(self) -> AccountStatusCheckV2:
+        self.owner.notify_startup(self.session)
+        async with asyncio.timeout(2):
+>           frame = await self.channel.sent.get()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_current_status.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7d4a7506a840 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_preflight_den0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_preflight_den0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a75533770>
+
+    def test_actual_core_preflight_denial_cancels_eligibility_without_root_launch(
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                check = await value.check()
+                value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                cancel = asyncio.Event()
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+                    result = None
+                    try:
+                        result = await rig.service.execute(rig.profile, rig.check, cancel)
+                        assert type(result.metadata) is StatusRefusedV2
+                        assert result.metadata.code == "CANCELLED"
+                        assert result.descriptor is None
+                        assert cancel.is_set()
+                        assert not rig.requests
+                        assert rig.pipes.native is None
+                        assert rig.slots.snapshot().total == 0
+                        assert not rig.service._debts
+                        report = retire_current_from_native(
+                            value, check, encode_status_reply_v2(result.metadata), b"", b""
+                        )
+                        assert report.signed_in is None
+                        assert report.version_ok is None
+                        assert report.auth_method is None
+                        assert report.reason is BrainReason.CLI_ERROR
+                        assert not value.runtime._current_status_pending
+                        assert not value.runtime._current_status_exchanges
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert rig.replies == ["brain.status-current.denied.v2"]
+                    finally:
+                        rpc.cancel()
+                        await asyncio.gather(rpc, return_exceptions=True)
+                        if result is not None:
+                            result.close()
+                        rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:1024: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:981: in run
+    check = await value.check()
+            ^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_current_status.py:151: in check
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d4a74cae900>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof] _
+
+self = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7d4a7482a9f0>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7d4a73bcbe30>, server=<trader.sys.service.server.BrainServer object at 0x7d4a755a9710>)
+
+    async def check(self) -> AccountStatusCheckV2:
+        self.owner.notify_startup(self.session)
+        async with asyncio.timeout(2):
+>           frame = await self.channel.sent.get()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_current_status.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7d4a73c7a960 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+    async def run() -> None:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+        ) as value:
+            release = align_startup_release_data(value, monkeypatch)
+>           check = await value.check()
+                    ^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_current_status_native_execution.py:1036: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_brain_current_status.py:151: in check
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d4a74c00580>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a7a86fe00>
+native_failure = 'open-eof'
+
+    @pytest.mark.parametrize("native_failure", ["open-eof", "failed-cleanup"])
+    def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+            ) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                rig.pipes.helper.cleanup_timeout_ms = 50
+                cancel = asyncio.Event()
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                        rig.pipes.close_writers()
+                        packet = (
+                            terminal()
+                            if native_failure == "open-eof"
+                            else {
+                                "type": "helper.failure",
+                                "version": 1,
+                                "code": "CLEANUP_FAILED",
+                                "cleanup": "FAILED",
+                                "wait_status": 0,
+                                "peak_rss_bytes": 1,
+                            }
+                        )
+                        await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+                        if native_failure != "open-eof":
+                            rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    try:
+                        with pytest.raises(transport.HelperError) as caught:
+                            await rig.service.execute(rig.profile, rig.check, cancel)
+                        assert rig.granted.is_set()
+                        assert type(rig.pipes.native) is transport.HelperSession
+                        assert len(rig.requests) == 1
+                        assert type(caught.value) is not CurrentStatusDeniedError
+                        assert not cancel.is_set()
+                        assert rig.slots.snapshot().total == 1
+                        assert rig.service._debts[rig.profile.provider].provider == rig.profile.provider
+                        assert rig.pipes.helper._held
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert check.operation_id in value.runtime._current_status_exchanges
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                        ]
+                    except BaseException as primary:
+                        rig.observe_rpc_failure(rpc, primary)
+                        raise
+                    finally:
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:1101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:1032: in run
+    async with startup_data(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0')
+root = PosixPath('/scratch/basetemp/test_actual_core_denial_never_0/owned-status-context-DATA')
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a7a86fe00>
+activated = True, cleanup_debt = True, spec_data = None
+
+    @asynccontextmanager
+    async def startup_data(
+        tmp_path: Path,
+        root: Path,
+        patch: pytest.MonkeyPatch,
+        *,
+        activated: bool = True,
+        cleanup_debt: bool = False,
+        spec_data: ProviderSpec | None = None,
+    ) -> AsyncIterator[StartupData]:
+        clock = ManualClock(old.AT_NS, NS_PER_S)
+        journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
+        journal_dir.mkdir(mode=0o700)
+        settings_dir.mkdir(mode=0o700)
+        base = _base(model_set=True)
+        policy, models = snapshot(base)
+        with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy,
+                {
+                    **{provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()},
+                    P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data,
+                },
+                models,
+                prompt_guard=looks_like_secret,
+                charter_hash=None,
+            )
+            contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+            runtime.bind_login_contexts(contexts)
+            runtime.bind_status_contexts(contexts)
+            files = SettingsFile(settings_dir, journal, base)
+            admin = BrainAdmin(base, runtime, files, contexts=contexts)
+            account = applied(admin.handle(action(AdminVerb.ACCOUNT_ADD))).account_id
+            assert account is not None
+            if activated:
+                applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+            _enable_startup_provider(admin, runtime, files, activated=activated)
+            invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
+            runtime.bind_invocations(invocation)
+            listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
+            producer = listener.producer
+            server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
+            installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
+            native_owner = await _native_history_data(runtime, server, contexts, spec_data=spec_data)
+            history = native_owner._history
+            assert history is not None
+            owner = brain._bind_current_status(server, files, contexts, listener, history)
+            channel = Channel(journal)
+            session = runtime.attach(
+                1133,
+                RunnerHello(
+                    provider_id=P,
+                    cli_version=CODEX_SPEC.version_pin,
+                    tree_sha256=TREE,
+                    start_nonce="0123456789abcdef0123456789abcdef",
+                ),
+                channel,
+            )
+            await runtime.start()
+            owner.start()
+            try:
+                yield StartupData(
+                    clock,
+                    journal,
+                    runtime,
+                    files,
+                    admin,
+                    contexts,
+                    producer,
+                    owner,
+                    channel,
+                    session,
+                    account,
+                    installation,
+                    root,
+                    listener,
+                    server,
+                )
+            finally:
+                owner.begin_close()
+                native_owner.begin_close()
+                # This rig never starts native owner tasks or a BrainServer listener;
+                # direct Runtime Channel DATA is not physical retirement/cohort proof.
+                try:
+                    if cleanup_debt:
+>                       with pytest.raises(
+                            RuntimeRefusedError,
+                            match=r"STATUS_(?:CLEANUP|CONTEXT_RETIREMENT)_UNCONFIRMED",
+                        ):
+E                       Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/service/test_brain_current_status.py:306: Failed
+_ test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup] _
+
+self = StartupData(clock=<trader_domain.clock.ManualClock object at 0x7d4a73bfdeb0>, journal=<trader.agent.brain.journal.Brai...BrainStatusListener object at 0x7d4a740f99f0>, server=<trader.sys.service.server.BrainServer object at 0x7d4a755abcb0>)
+
+    async def check(self) -> AccountStatusCheckV2:
+        self.owner.notify_startup(self.session)
+        async with asyncio.timeout(2):
+>           frame = await self.channel.sent.get()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_current_status.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7d4a74838170 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+    async def run() -> None:
+        async with startup_data(
+            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+        ) as value:
+            release = align_startup_release_data(value, monkeypatch)
+>           check = await value.check()
+                    ^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_current_status_native_execution.py:1036: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_brain_current_status.py:151: in check
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7d4a743f1580>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1')
+owned_status_files = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1/owned-status-context-DATA')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a73fade80>
+native_failure = 'failed-cleanup'
+
+    @pytest.mark.parametrize("native_failure", ["open-eof", "failed-cleanup"])
+    def test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup(
+        tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, native_failure: str
+    ) -> None:
+        async def run() -> None:
+            async with startup_data(
+                tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
+            ) as value:
+                release = align_startup_release_data(value, monkeypatch)
+                check = await value.check()
+                rig = StartupNativeStatus(
+                    value,
+                    release,
+                    AccountStatusRequestV2(check.account_id, check.operation_id, check.context_sha256),
+                    monkeypatch,
+                )
+                rig.pipes.helper.cleanup_timeout_ms = 50
+                cancel = asyncio.Event()
+                with startup_native_listener(tmp_path, monkeypatch) as listener:
+                    rpc = asyncio.create_task(
+                        rig.serve(listener, lambda raw: current_denial_query(value, raw))
+                    )
+    
+                    async def peer() -> None:
+                        assert await asyncio.to_thread(rig.pipes.read_input) == b""
+                        value.runtime.revoke_current_statuses(value.session.provider_id, value.account)
+                        rig.pipes.close_writers()
+                        packet = (
+                            terminal()
+                            if native_failure == "open-eof"
+                            else {
+                                "type": "helper.failure",
+                                "version": 1,
+                                "code": "CLEANUP_FAILED",
+                                "cleanup": "FAILED",
+                                "wait_status": 0,
+                                "peak_rss_bytes": 1,
+                            }
+                        )
+                        await asyncio.get_running_loop().sock_sendall(rig.pipes.right, frame(packet))
+                        if native_failure != "open-eof":
+                            rig.pipes.right.shutdown(socket.SHUT_WR)
+    
+                    native = asyncio.create_task(peer())
+                    try:
+                        with pytest.raises(transport.HelperError) as caught:
+                            await rig.service.execute(rig.profile, rig.check, cancel)
+                        assert rig.granted.is_set()
+                        assert type(rig.pipes.native) is transport.HelperSession
+                        assert len(rig.requests) == 1
+                        assert type(caught.value) is not CurrentStatusDeniedError
+                        assert not cancel.is_set()
+                        assert rig.slots.snapshot().total == 1
+                        assert rig.service._debts[rig.profile.provider].provider == rig.profile.provider
+                        assert rig.pipes.helper._held
+                        assert check.operation_id in value.runtime._current_status_pending
+                        assert check.operation_id in value.runtime._current_status_exchanges
+                        assert not value.runtime._status_completed
+                        assert not value.runtime._canaries
+                        assert rig.replies == [
+                            "brain.status-current.reply.v2",
+                            "brain.status-current.reply.v2",
+                        ]
+                    except BaseException as primary:
+                        rig.observe_rpc_failure(rpc, primary)
+                        raise
+                    finally:
+                        try:
+                            await rig.pipes.finish_peer(native, primary=sys.exception())
+                        finally:
+                            rpc.cancel()
+                            await asyncio.gather(rpc, return_exceptions=True)
+                            rig.close()
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_current_status_native_execution.py:1101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_current_status_native_execution.py:1032: in run
+    async with startup_data(
+/usr/local/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1')
+root = PosixPath('/scratch/basetemp/test_actual_core_denial_never_1/owned-status-context-DATA')
+patch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d4a73fade80>
+activated = True, cleanup_debt = True, spec_data = None
+
+    @asynccontextmanager
+    async def startup_data(
+        tmp_path: Path,
+        root: Path,
+        patch: pytest.MonkeyPatch,
+        *,
+        activated: bool = True,
+        cleanup_debt: bool = False,
+        spec_data: ProviderSpec | None = None,
+    ) -> AsyncIterator[StartupData]:
+        clock = ManualClock(old.AT_NS, NS_PER_S)
+        journal_dir, settings_dir = tmp_path / "startup-journal", tmp_path / "startup-settings"
+        journal_dir.mkdir(mode=0o700)
+        settings_dir.mkdir(mode=0o700)
+        base = _base(model_set=True)
+        policy, models = snapshot(base)
+        with BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal:
+            runtime = BrainRuntime(
+                journal,
+                clock,
+                policy,
+                {
+                    **{provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()},
+                    P: replace(CODEX_SPEC, tree_sha256=TREE) if spec_data is None else spec_data,
+                },
+                models,
+                prompt_guard=looks_like_secret,
+                charter_hash=None,
+            )
+            contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+            runtime.bind_login_contexts(contexts)
+            runtime.bind_status_contexts(contexts)
+            files = SettingsFile(settings_dir, journal, base)
+            admin = BrainAdmin(base, runtime, files, contexts=contexts)
+            account = applied(admin.handle(action(AdminVerb.ACCOUNT_ADD))).account_id
+            assert account is not None
+            if activated:
+                applied(admin.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+            _enable_startup_provider(admin, runtime, files, activated=activated)
+            invocation = CoreInvocationProducer(journal, clock, publisher=contexts)
+            runtime.bind_invocations(invocation)
+            listener = BrainStatusListener(runtime, contexts, timeout_ms=1000)
+            producer = listener.producer
+            server = BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0)
+            installation = InstallationData(tmp_path / "startup-installation-DATA.json", clock, patch)
+            native_owner = await _native_history_data(runtime, server, contexts, spec_data=spec_data)
+            history = native_owner._history
+            assert history is not None
+            owner = brain._bind_current_status(server, files, contexts, listener, history)
+            channel = Channel(journal)
+            session = runtime.attach(
+                1133,
+                RunnerHello(
+                    provider_id=P,
+                    cli_version=CODEX_SPEC.version_pin,
+                    tree_sha256=TREE,
+                    start_nonce="0123456789abcdef0123456789abcdef",
+                ),
+                channel,
+            )
+            await runtime.start()
+            owner.start()
+            try:
+                yield StartupData(
+                    clock,
+                    journal,
+                    runtime,
+                    files,
+                    admin,
+                    contexts,
+                    producer,
+                    owner,
+                    channel,
+                    session,
+                    account,
+                    installation,
+                    root,
+                    listener,
+                    server,
+                )
+            finally:
+                owner.begin_close()
+                native_owner.begin_close()
+                # This rig never starts native owner tasks or a BrainServer listener;
+                # direct Runtime Channel DATA is not physical retirement/cohort proof.
+                try:
+                    if cleanup_debt:
+>                       with pytest.raises(
+                            RuntimeRefusedError,
+                            match=r"STATUS_(?:CLEANUP|CONTEXT_RETIREMENT)_UNCONFIRMED",
+                        ):
+E                       Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/service/test_brain_current_status.py:306: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree
+FAILED tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority
+FAILED tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification
+FAILED tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold
+FAILED tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes
+FAILED tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]
+FAILED tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]
+11 failed, 254 passed in 125.22s (0:02:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T05:09:17.095321+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 233552, "steps": {"snapshot": {"exit": 0, "seconds": 23.2, "tail": "{\"files\": 2547, \"directories\": 204, \"skipped\": 0}", "files": 2547, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 127.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 254}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_current_status.py::test_changed_approved_release_refuses_completed_receipt_even_with_same_hello_tree", "kind": "failed", "fingerprint": "f90b59206e9e79101a98eb1f04d46095fd913f5dc97a6b9d66b3e008ff4992f0", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'SIGNED_IN_CONTEXT_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority", "kind": "failed", "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_genuine_account_business_holds_unpaid_startup_until_clean_terminal_runner_notification", "kind": "failed", "fingerprint": "148feea270bf69812094748e82c70baa47b63bd09089c480402f81158d7fa5dd", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: BRAIN_SESSION_RETIREMENT_REFUSED"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_unknown_account_owner_proof_failure_is_never_converted_to_business_hold", "kind": "failed", "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_installed_human_active_but_unsupported_status_capability_never_reserves_or_publishes", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_current_status.py::test_unknown_original_account_report_observer_failure_propagates_without_wake", "kind": "failed", "fingerprint": "a8ad738e326a8e69f9a8d1248f79a224635b02df1a55bafaf0b431208e8e5233", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_OPERATION_OWNER_REQUIRED"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[revoke]", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt[forward-then-raise]", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_preflight_denial_cancels_eligibility_without_root_launch", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[open-eof]", "kind": "failed", "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError", "E                       Failed: DID NOT RAISE RuntimeRefusedError"]}, {"id": "tests/safebox/attestd/test_current_status_native_execution.py::test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup[failed-cleanup]", "kind": "failed", "fingerprint": "fd6183792b4e285ffc6624128348805f88d828c6c6d56775620db1ed784fb834", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError", "E                       Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}, "skip_ids": {}}}}}

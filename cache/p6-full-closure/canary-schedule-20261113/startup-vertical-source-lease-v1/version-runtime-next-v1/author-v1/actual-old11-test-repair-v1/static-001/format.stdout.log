@@ -1,0 +1,33 @@
+unformatted: File would be reformatted
+   --> tests\safebox\attestd\test_current_status_native_execution.py:612:1
+    |
+611 |
+612 +
+613 | class StartupNativePipes:
+    |
+
+unformatted: File would be reformatted
+    --> tests\unit\service\test_brain_current_status.py:130:20
+     |
+129  |             assert type(initial_release_data) is dict
+     -             assert initial_release_data.keys() == cast("dict[str, object]", self.value["release"]).keys()
+130  +             assert (
+131  +                 initial_release_data.keys()
+132  +                 == cast("dict[str, object]", self.value["release"]).keys()
+133  +             )
+134  |             self.value["release"] = dict(initial_release_data)
+--------------------------------------------------------------------------------
+1343 |             assert tuple(
+     -                 entry for entry in replayed if type(entry.record) is not InstallationObservationRecordV1
+1344 +                 entry
+1345 +                 for entry in replayed
+1346 +                 if type(entry.record) is not InstallationObservationRecordV1
+1347 |             ) == tuple(
+     -                 entry for entry in entries if type(entry.record) is not InstallationObservationRecordV1
+1348 +                 entry
+1349 +                 for entry in entries
+1350 +                 if type(entry.record) is not InstallationObservationRecordV1
+1351 |             )
+     |
+
+2 files would be reformatted

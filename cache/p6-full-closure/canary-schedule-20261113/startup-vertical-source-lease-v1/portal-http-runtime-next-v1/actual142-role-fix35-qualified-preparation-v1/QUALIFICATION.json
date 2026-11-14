@@ -1,0 +1,50 @@
+{
+  "status": "AST_ONLY_SOURCE_QUALIFIED_NO_RUNTIME_EXECUTED",
+  "head": "76b402f337cf817862e79abdcbcd07553e9d9739",
+  "tree": "27d898c4869b57b2447f39c2b1e1350110264fed",
+  "tracked_count": 2543,
+  "source_checkpoint_sha256": "c09c23140e016bf33aa337d71512387d6d6235867dff817d0a957ecf90eca443",
+  "selectors_sha256": "85b6e958b5c3ae00d68e87f8bc8327d927b4358b75c6daa3f06eeab8705636a2",
+  "functions": 5,
+  "literal_cases": 35,
+  "rows": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "literal_cases": 1,
+      "function_AST_sha256": "508f8d74d7cbab27ef014bc7a6c828984f098a4ceee14d5ef13e6e465dacb0d5"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "literal_cases": 1,
+      "function_AST_sha256": "438c9e1d948bead82006cec984df552c37713bd59a02799e4e91cd065ac1ad7d"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings",
+      "literal_cases": 6,
+      "function_AST_sha256": "f819289f271b237af18f06de4dfa904f80d468c15a5f3ad39942f673d54fb3ca"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context",
+      "literal_cases": 19,
+      "function_AST_sha256": "6fbe83567af05c18ccf12048490a9456ebd9c897508dd88983931ab10b51508c"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption",
+      "literal_cases": 8,
+      "function_AST_sha256": "54fc6f1ae33df8e195c0324c2ba0934652b252cfd23639ecf128b581b9b93045"
+    }
+  ],
+  "groups": {
+    "original_failed": 2,
+    "new_causal": 6,
+    "old_changed_predicate_inputs": 27
+  },
+  "changed_old_functions": [
+    "_assert_portal_disable_exchange"
+  ],
+  "all_old_test_bodies_decorators_payloads_oracles_exact": true,
+  "why_repeat27": "The context guard now reaches the actual original Core and disable consumption predicates rather than failing at the old ambiguous source lookup. Original Core19 and disable8 mutant controls directly depend on that changed helper; original business140/currentFIRST3 are excluded.",
+  "original142": "RED140P2F/CLEAN retained, not upgraded",
+  "runtime_release": "PENDING current original full-default pregate and Root dispatch",
+  "phase6": "OPEN"
+}

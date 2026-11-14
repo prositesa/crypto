@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-14T05:44:20.609620+00:00",
+  "classification": "AUTHOR_SOURCE_DEFAULT_DATA_PROOF_NOT_INDEPENDENT_C0_OR_RUNTIME",
+  "inputs": {
+    "Core_BEFORE": "d4fb0549ef2da801fb051ad2d9aabdd62935b73ca3e72c8a023fff93d813f318",
+    "Core_current": "b91bbd489b859c24ca71fc72d3dfa78b8ea79bb6c8215e9bd5d0fc3621d98711",
+    "SafeBox_BEFORE": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+    "SafeBox_current": "057c31d91888c732f27f4128c6bebb86f538cc584dde1fdbb338bd1366c2a7d6",
+    "tests/unit/service/canary_status_fixture.py": "71e07dd1611ae6b638a7d2ec134c1178e3decdf7463f5ab731329d792036a3b3",
+    "src/trader_domain/brain_specs.py": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+  },
+  "default_parameters": {
+    "startup_data.spec_data": "None",
+    "startup_data.initial_release_data": "None",
+    "InstallationData.spec_data": "None",
+    "InstallationData.initial_release_data": "None"
+  },
+  "literal_bindings": {
+    "P": "ProviderId.CODEX_CLI",
+    "spec": "original replace(CODEX_SPEC, tree_sha256=TREE)",
+    "UID_OF_CODEX_native_int": 1103,
+    "runner_uid": "1103 + 30 == original 1133",
+    "CODEX_SPEC_provider": "Original ProviderSpec constructor AST uses ProviderId.CODEX_CLI"
+  },
+  "normalized_AST": {
+    "InstallationData_init": "EXACT old AST after pruning the two false None guards and added parameters; no new active DATA writes",
+    "InstallationData_other_methods": {
+      "exact": [
+        "refresh",
+        "change_release"
+      ]
+    },
+    "native_history_data": "EXACT old default None-branch AST vs new unconditional restored assert; original binder/recovery/native refresh order held",
+    "enable_provider": "EXACT old AST after default provider=P substitution/extra parameter removal",
+    "startup_account_helper": "EXACT original ACCOUNT_ADD/account assertion and optional ACCOUNT_ACTIVATE action payloads/order after default-P expansion; no AGY ROLES/model_copy branch",
+    "startup_data_default_owner_flow": "EXACT old AST after explicit default DATA inlining/helper expansion and AST-proved UID literal",
+    "StartupData_path_report": "EXACT old AST after substituting default returned original Session.provider_id=P",
+    "StartupData_check": "EXACT old AST",
+    "SafeBox_affected3_functions5cases": "EXACT old AST after inverse only of early preparation and initial_release_data keyword; business assertions/payload/decorators/deadlines/cleanup held"
+  },
+  "limits": [
+    "Not whole-module AST/byte equality; finite normalized default owner flow only.",
+    "Pure DATA replace(CODEX_SPEC,TREE) moved before snapshot from inside Runtime constructor dict; literal full Python evaluation order is not asserted, normalized original owner-effect order is exact.",
+    "Applies to original unmodified fixture/source bindings and original constructed default Session, not arbitrary later caller/source substitution.",
+    "Non-default AGY and SafeBox release input changes remain separately declared and UNRUN.",
+    "No imports/product evaluation/pytest/static/Docker/Git/source writes. Parent static55ae is separately reused, not rerun or promoted to runtime acceptance."
+  ],
+  "workflow_refusal_preserved": "First proof attempt asserted a None default for old mandatory keyword spec_data in _native_history_data; stopped before writes. Corrected proof accepts the actual mandatory old signature and evaluates only caller default None branch; no source changed.",
+  "current_source_before_after_exact": true
+}

@@ -1,0 +1,173 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit] ___
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x750161378590>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x75015b56a510>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75015ad4cb00>
+mode = 'commit'
+
+    @pytest.mark.parametrize("mode", ["commit", "body_rollback", "budget_cut"])
+    def test_actual_query_v2_same_full_visibility_rollback_and_retirement(
+        initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, mode: str
+    ) -> None:
+        async def scenario() -> _ColdData | None:
+            async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+                case, deadline, key = query.case, query.deadline_ns, query.key
+                debts = await _pending(case, deadline)
+                assert any(
+                    effect.kind is EffectKind.VERIFY_ORDER for debt in debts for effect in debt.effects
+                )
+                before = await physical_census(case)
+                seen = _FullObservation(case, mode, key)
+                with _observe_full(seen):
+                    if mode == "commit":
+                        await query.receiver.verify(key)
+                    else:
+                        with pytest.raises(NativePaperPrimaryNotSentError) as caught:
+                            await query.receiver.verify(key)
+                        assert caught.value.original is seen.error
+                        disposition = caught.value.disposition
+                        assert disposition is not None
+                        assert disposition.body_error is seen.error
+                        assert disposition.markers == ("ENTERED", "ROLLED_BACK")
+                assert seen.guarded == {"issue", "validate"}
+                if mode != "commit":
+                    assert seen.interrupted
+                    assert await physical_census(case) == before
+                    assert await _pending(case, deadline) == debts
+                    assert case.runtime._primary_physical_reaped()
+                    assert not case.owner._works
+                    assert case.runtime._failure is seen.error
+                    case.close_error = seen.error
+                    return None
+                assert seen.checked
+                assert not seen.interrupted
+                rows = await case.paper.owner.run(
+                    lambda writer: _assert_committed(case, seen, writer, deadline)
+                )
+                assert rows
+                physical = await physical_census(case)
+                await case.paper.owner.run(
+                    lambda writer: _duplicate_refuses(case, writer, rows[0], deadline)
+                )
+                await case.paper.owner.run(
+                    lambda writer: _mixed_model_versions(case, writer, rows[0], deadline)
+                )
+                assert await physical_census(case) == physical
+                terminal = await query.receiver.finish()
+                assert terminal.state == "HELD"  # Actual working UNKNOWN reservation stays held.
+                history = await case.paper.native_flat_history()
+                assert len(history.latest) == 1
+                assert history.latest[0] is not None
+                assert history.financial is not None
+                assert seen.query_id is not None
+                assert history.latest[0].transition.operation == "SUBMIT_ORDER"
+                return _ColdData(
+                    history.latest[0],
+                    encode_financial(history.financial),
+                    encode_paper_root(case.owner._capture_root()),
+                    case.owner.machine_snapshot(),
+                    key,
+                    seen.query_id,
+                    rows,
+                    physical,
+                )
+    
+>       committed = asyncio.run(scenario())
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:463: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_paper_primary_effect_completion_v2_full.py:401: in scenario
+    async with query_cases._genuine_query(initial_inputs, monkeypatch) as query:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_query_lifecycle.py:84: in _genuine_query
+    deadline = await primary_cases._prepare_original_primary_for_source_error(actual)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+actual = _ActualSettingChain(original=_ControlledManualChain(active=_Active(case=InitialCase(runtime=<trader.sys.service.paper_...bject at 0x7501615fbd90>, coordinator=<trader.sys.service.paper_settings.NativePaperSettings object at 0x75015d488090>)
+
+    async def _prepare_original_primary_for_source_error(
+        actual: system_cases._ActualSettingChain,
+    ) -> int:
+        original = actual.original
+        case = original.active.case
+        deadline = case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics  # noqa: PLC0415 -- Runtime-only reverse test dependency; existing diagnostic only.
+        from tests.unit.service.test_native_paper_initial_state import physical_census  # noqa: PLC0415 -- Exact one-function fixture lease; original read-only helper.
+    
+        with diagnostics._original_preparation_timeline(
+            case.paper.owner.clock.monotonic_ns, scope="E2_PREPARE_PRIMARY"
+        ) as timeline:
+            assert not case.owner._works
+            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+            before = await physical_census(case)
+            financial_before = case.owner._capture_root()
+            await diagnostics._fresh_actual_manual_funding(actual, case, timeline=timeline)
+            timeline.mark("fresh_helper_return")
+            assert not case.owner._works
+            assert await case.paper.owner.run(lambda writer: not writer.transaction_active)
+            assert await physical_census(case) == before
+            financial_after = case.owner._capture_root()
+            assert (
+                financial_after.head,
+                financial_after.books,
+                financial_after.receipts,
+                financial_after.contexts,
+                financial_after.records,
+            ) == (
+                financial_before.head,
+                financial_before.books,
+                financial_before.receipts,
+                financial_before.contexts,
+                financial_before.records,
+            )
+            timeline.mark("conservation_return")
+            with diagnostics._observe_original_evaluate_fault(
+                timeline=timeline, expected=(original.risk, original.intent, case.owner)
+            ):
+                timeline.mark("before_intake")
+                intake = await original.intake.evaluate(
+                    original.intent,
+                    actor_cases._ActualPaperOccupancy(actual.records).occupied(original.intent),
+                )
+                timeline.mark("intake_return")
+            assert intake.answer is not None, ("BEFORE_PRIMARY_P4", intake.refusal)
+>           assert intake.answer.approval is not None, (
+                "BEFORE_PRIMARY_APPROVAL",
+                intake.answer.verdict,
+            )
+E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='a74cbe07dc7f35a4f054728b3779bc1e38d785f9987ebd1b73e9970a26e27c5c', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))))
+E           assert None is not None
+E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='a74cbe07dc7f35a4f054728b3779bc1e38d785f9987ebd1b73e9970a26e27c5c', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='a74cbe07dc7f35a4f054728b3779bc1e38d785f9987ebd1b73e9970a26e27c5c', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None) = IntakeResult(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1794633286147159878), answer=GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='a74cbe07dc7f35a4f054728b3779bc1e38d785f9987ebd1b73e9970a26e27c5c', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None), refusal=None, replayed=False).answer
+
+tests/unit/service/test_native_paper_primary_observed.py:787: AssertionError
+----------------------------- Captured stdout call -----------------------------
+ORIGINAL_DECISION_STEP {"data_unknown": false, "kind": "RETRY"}
+ORIGINAL_DECISION_STEP {"data_unknown": false, "kind": "RETRY"}
+ORIGINAL_DECISION_STEP {"approval_present": false, "data_unknown": false, "decision": "REJECTED", "kind": "PLAIN", "protection_approval_present": false, "reason_codes": ["RISK.CALC_FAILURE"]}
+ORIGINAL_RETURN_CAUSE {"caller_task_held": true, "overflow": false, "retired": true, "rows": [{"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 1749, "returned_last_price_as_of_ns": 1794633287601000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 558716287, "signed_receipt_age_ns": 557693863, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "comparison_site": 1387, "expected_input_object_is": false, "head_equal": true, "identity": {"books": true, "clock": true, "contexts": true, "head": true, "market": false, "receipts": true, "records": true}, "offset": 86, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 4038, "role": "ROOT", "root_data_unknown": false, "same_repository": true, "same_risk": true, "same_root": false, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "RETRY", "offset": 788, "packet_market": {"packet_market_unknown": true}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 1388, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "cache_present": true, "event_in_limit": true, "observed_present": true, "offset": 1950, "original_max_age_ns": 4000000000, "point_locals_complete": true, "receipt_in_limit": true, "return_site": 1749, "returned_last_price_as_of_ns": 1794633287601000000, "returned_last_price_present": true, "returned_quote_present": true, "returned_volume_present": true, "role": "QUOTE", "same_collector": true, "same_quote_owner": true, "signed_event_age_ns": 1455852651, "signed_receipt_age_ns": 1454730121, "validated_key_equal": true}, {"actual_task_is_held": true, "associated": true, "comparison_site": 1387, "expected_input_object_is": false, "head_equal": true, "identity": {"books": true, "clock": true, "contexts": true, "head": true, "market": false, "receipts": true, "records": true}, "offset": 86, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 4038, "role": "ROOT", "root_data_unknown": false, "same_repository": true, "same_risk": true, "same_root": false, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "RETRY", "offset": 788, "packet_market": {"packet_market_unknown": true}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 1388, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "comparison_site": 1387, "expected_input_object_is": false, "head_equal": true, "identity": {"books": true, "clock": true, "contexts": true, "head": true, "market": true, "receipts": true, "records": true}, "offset": 86, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 4038, "role": "ROOT", "root_data_unknown": false, "same_repository": true, "same_risk": true, "same_root": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "PLAIN", "offset": 872, "packet_market": {"packet_market_unknown": true}, "parent_increase_original_is": true, "parent_role": "increase", "return_site": 1389, "role": "DECIDE", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "STALE", "offset": 292, "parent_increase_original_is": null, "parent_role": "record", "return_site": 1168, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}, {"actual_task_is_held": true, "associated": true, "expected_input_object_is": false, "kind": "COMMITTED", "offset": 292, "parent_increase_original_is": null, "parent_role": "record", "return_site": 1168, "role": "COMMIT", "same_repository": true, "same_risk": true, "validated_intent_id_equal": true}], "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE", "unknown": false}
+ORIGINAL_EVALUATE_FAULT {"observation_failed": false, "overflow": false, "retired": true, "rows": [{"exception_type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"], "funding_pair_predicates": {"event_in_current_interval": true, "funding_interval_matches": true, "history_ordered": true, "next_funding_matches": true, "original_body_page_point_order": true, "original_event_age_in_limit": false, "original_max_age_ns": 3000000000, "original_pair_locals_complete": true, "original_receipt_age_in_limit": true, "original_signed_event_age_ns": 3051717050, "original_signed_receipt_age_ns": 2974862814, "regular_rates_only": true, "request_symbol_matches": true, "request_venue_matches": true, "settlement_after_original_point": true, "two_rows": true}, "stage": "collection", "trace_code_lines": [["/work/src/trader/risk/engine.py", "_decide", 1381], ["/work/src/trader/risk/inputs.py", "collect", 1556], ["/work/src/trader/risk/inputs.py", "_collect", 1625], ["/work/src/trader/risk/inputs.py", "_read", 2000], ["/work/src/trader/risk/inputs.py", "_instrument", 2053], ["/work/tests/unit/service/test_native_paper_order_records.py", "funding", 1714], ["/work/src/trader/sys/service/paper_funding.py", "capture", 742], ["/work/src/trader/sys/service/paper_funding.py", "<genexpr>", 742], ["/work/src/trader/sys/service/paper_funding.py", "_forecast", 568]], "trace_overflow": false}], "scope": "DIAGNOSTIC_NOT_PERFORMANCE_OR_ACCEPTANCE"}
+ORIGINAL_PREPARATION_TIMELINE {"bound_callable_retained": true, "observer_retired": true, "overflow": true, "qualification": "DIAGNOSTIC_CLOCK_READ_OVERHEAD_UNQUALIFIED", "relative_ns": [["preparation_enter", 0], ["refresh_enter", 13083049], ["refresh_return", 20179183], ["refresh_enter", 49050030], ["refresh_return", 57428837], ["refresh_enter", 83037888], ["refresh_return", 90738275], ["refresh_enter", 111238798], ["refresh_return", 119098485], ["refresh_enter", 190441193], ["refresh_return", 199263101], ["refresh_enter", 411824079], ["refresh_return", 420446678], ["fresh_validation_return", 1118042864], ["fresh_helper_return", 1118064386], ["conservation_return", 1122257408], ["fault_observer_armed", 1122447769], ["before_intake", 1122466831], ["original_decide_enter", 1125224046], ["funding_capture_enter", 1580822567], ["original_decide_enter", 2004631864], ["funding_capture_enter", 2479202141], ["original_decide_enter", 2863071221], ["funding_capture_enter", 3251056960]], "scope": "E2_PREPARE_PRIMARY", "unknown": false}
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]
+1 failed in 23.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T05:13:57.139114+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 277804, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}", "files": 2591, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 25.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]", "kind": "failed", "fingerprint": "cf8c5ac47183c9d023f5a81506b9839b840965306b39821ea7ad84f53ff098dc", "lines": ["E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a", "E           assert None is not None", "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_", "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio"]}], "skips": {}, "skip_ids": {}}}}}

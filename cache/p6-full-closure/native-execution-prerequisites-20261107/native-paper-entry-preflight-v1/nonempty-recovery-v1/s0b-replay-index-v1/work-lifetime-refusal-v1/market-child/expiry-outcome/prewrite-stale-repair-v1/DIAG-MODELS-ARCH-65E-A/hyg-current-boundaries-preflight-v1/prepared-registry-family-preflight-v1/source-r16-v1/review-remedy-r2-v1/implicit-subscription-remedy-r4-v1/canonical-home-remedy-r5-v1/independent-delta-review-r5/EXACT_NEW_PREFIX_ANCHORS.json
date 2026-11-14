@@ -1,0 +1,111 @@
+{
+  "prefixes": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "origin",
+      "line": 881,
+      "first_sys_dict_lookup": 888,
+      "first_parent_callback": 1016,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_capture",
+      "line": 1567,
+      "first_sys_dict_lookup": 1574,
+      "first_parent_callback": 1702,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_prepare_native_paper_entry",
+      "line": 1800,
+      "first_sys_dict_lookup": 1809,
+      "first_parent_callback": 1937,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_claim_native_paper_entry",
+      "line": 2760,
+      "first_sys_dict_lookup": 2767,
+      "first_parent_callback": 2895,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_check_native_paper_entry",
+      "line": 3039,
+      "first_sys_dict_lookup": 3050,
+      "first_parent_callback": 3178,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_finish_native_paper_entry",
+      "line": 3333,
+      "first_sys_dict_lookup": 3341,
+      "first_parent_callback": 3469,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "function": "prepare_paper_entry",
+      "line": 2130,
+      "first_sys_dict_lookup": 2139,
+      "first_parent_callback": 2272,
+      "fresh_defining_lambda_globals": true,
+      "getframe_metadata_never_called": true
+    }
+  ],
+  "anchors": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "origin",
+      "lines": "881..922",
+      "source": "881:     def origin(metadata: _EngineMetadata) -> tuple[_Surface, FunctionType] | None:\n882:         if (\n883:             (native_type := ().__class__.__class__.__mro__[0])(\n884:                 (defining_home := (lambda: None).__globals__)\n885:             )\n886:             is not {}.__class__\n887:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n888:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n889:             is not [].append.__class__\n890:             or (sys_frame.__name__ != \"_getframe\")\n891:             or (sys_frame.__self__ is not sys_module)\n892:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n893:             or (\n894:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n895:                 is not ModuleType\n896:             )\n897:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n898:             or (\n899:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n900:                 is not ModuleType\n901:             )\n902:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n903:             or (preparation_home is not defining_home)\n904:             or (\n905:                 native_type(_ENGINE_METADATA_CHECK)\n906:                 is not (native_function := (lambda: None).__class__)\n907:             )\n908:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n909:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n910:             or (\"_operating_metadata\" not in preparation_home)\n911:             or (\n912:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n913:                 is not (native_tuple := ().__class__.__mro__[0])\n914:             )\n915:             or (\n916:                 parent_metadata.__len__()\n917:                 != (\n918:                     \"module\",\n919:                     \"namespace\",\n920:                     \"kind\",\n921:                     \"mro\",\n922:                     \"image\","
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_capture",
+      "lines": "1567..1608",
+      "source": "1567:     def _capture(self: NativePaperPreparedEntry) -> _Capture:\n1568:         if (\n1569:             (native_type := ().__class__.__class__.__mro__[0])(\n1570:                 (defining_home := (lambda: None).__globals__)\n1571:             )\n1572:             is not {}.__class__\n1573:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n1574:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n1575:             is not [].append.__class__\n1576:             or (sys_frame.__name__ != \"_getframe\")\n1577:             or (sys_frame.__self__ is not sys_module)\n1578:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n1579:             or (\n1580:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n1581:                 is not ModuleType\n1582:             )\n1583:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n1584:             or (\n1585:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n1586:                 is not ModuleType\n1587:             )\n1588:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n1589:             or (preparation_home is not defining_home)\n1590:             or (\n1591:                 native_type(_ENGINE_METADATA_CHECK)\n1592:                 is not (native_function := (lambda: None).__class__)\n1593:             )\n1594:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n1595:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n1596:             or (\"_operating_metadata\" not in preparation_home)\n1597:             or (\n1598:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n1599:                 is not (native_tuple := ().__class__.__mro__[0])\n1600:             )\n1601:             or (\n1602:                 parent_metadata.__len__()\n1603:                 != (\n1604:                     \"module\",\n1605:                     \"namespace\",\n1606:                     \"kind\",\n1607:                     \"mro\",\n1608:                     \"image\","
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_prepare_native_paper_entry",
+      "lines": "1800..1841",
+      "source": "1800:     async def _prepare_native_paper_entry(\n1801:         engine: RiskEngine, intent: TradeIntent\n1802:     ) -> AsyncIterator[NativePaperPreparedEntry]:\n1803:         if (\n1804:             (native_type := ().__class__.__class__.__mro__[0])(\n1805:                 (defining_home := (lambda: None).__globals__)\n1806:             )\n1807:             is not {}.__class__\n1808:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n1809:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n1810:             is not [].append.__class__\n1811:             or (sys_frame.__name__ != \"_getframe\")\n1812:             or (sys_frame.__self__ is not sys_module)\n1813:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n1814:             or (\n1815:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n1816:                 is not ModuleType\n1817:             )\n1818:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n1819:             or (\n1820:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n1821:                 is not ModuleType\n1822:             )\n1823:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n1824:             or (preparation_home is not defining_home)\n1825:             or (\n1826:                 native_type(_ENGINE_METADATA_CHECK)\n1827:                 is not (native_function := (lambda: None).__class__)\n1828:             )\n1829:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n1830:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n1831:             or (\"_operating_metadata\" not in preparation_home)\n1832:             or (\n1833:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n1834:                 is not (native_tuple := ().__class__.__mro__[0])\n1835:             )\n1836:             or (\n1837:                 parent_metadata.__len__()\n1838:                 != (\n1839:                     \"module\",\n1840:                     \"namespace\",\n1841:                     \"kind\","
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_claim_native_paper_entry",
+      "lines": "2760..2801",
+      "source": "2760:     def _claim_native_paper_entry(prepared: NativePaperPreparedEntry, stage: object) -> _EntryLoan:\n2761:         if (\n2762:             (native_type := ().__class__.__class__.__mro__[0])(\n2763:                 (defining_home := (lambda: None).__globals__)\n2764:             )\n2765:             is not {}.__class__\n2766:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n2767:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n2768:             is not [].append.__class__\n2769:             or (sys_frame.__name__ != \"_getframe\")\n2770:             or (sys_frame.__self__ is not sys_module)\n2771:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n2772:             or (\n2773:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n2774:                 is not ModuleType\n2775:             )\n2776:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n2777:             or (\n2778:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n2779:                 is not ModuleType\n2780:             )\n2781:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n2782:             or (preparation_home is not defining_home)\n2783:             or (\n2784:                 native_type(_ENGINE_METADATA_CHECK)\n2785:                 is not (native_function := (lambda: None).__class__)\n2786:             )\n2787:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n2788:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n2789:             or (\"_operating_metadata\" not in preparation_home)\n2790:             or (\n2791:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n2792:                 is not (native_tuple := ().__class__.__mro__[0])\n2793:             )\n2794:             or (\n2795:                 parent_metadata.__len__()\n2796:                 != (\n2797:                     \"module\",\n2798:                     \"namespace\",\n2799:                     \"kind\",\n2800:                     \"mro\",\n2801:                     \"image\","
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_check_native_paper_entry",
+      "lines": "3039..3080",
+      "source": "3039:     def _check_native_paper_entry(\n3040:         loan: object, *, caller: bool, current: bool = True\n3041:     ) -> _EntryLoan:\n3042:         # Fixed defining class check precedes even weak-key hash/equality lookup;\n3043:         # completed issuance still precedes every supplied field or callback.\n3044:         if (\n3045:             (native_type := ().__class__.__class__.__mro__[0])(\n3046:                 (defining_home := (lambda: None).__globals__)\n3047:             )\n3048:             is not {}.__class__\n3049:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n3050:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n3051:             is not [].append.__class__\n3052:             or (sys_frame.__name__ != \"_getframe\")\n3053:             or (sys_frame.__self__ is not sys_module)\n3054:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n3055:             or (\n3056:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n3057:                 is not ModuleType\n3058:             )\n3059:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n3060:             or (\n3061:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n3062:                 is not ModuleType\n3063:             )\n3064:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n3065:             or (preparation_home is not defining_home)\n3066:             or (\n3067:                 native_type(_ENGINE_METADATA_CHECK)\n3068:                 is not (native_function := (lambda: None).__class__)\n3069:             )\n3070:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n3071:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n3072:             or (\"_operating_metadata\" not in preparation_home)\n3073:             or (\n3074:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n3075:                 is not (native_tuple := ().__class__.__mro__[0])\n3076:             )\n3077:             or (\n3078:                 parent_metadata.__len__()\n3079:                 != (\n3080:                     \"module\","
+    },
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "function": "_finish_native_paper_entry",
+      "lines": "3333..3374",
+      "source": "3333:     def _finish_native_paper_entry(loan: object) -> None:\n3334:         # Called only after the original physical work is accounted and reaped.\n3335:         if (\n3336:             (native_type := ().__class__.__class__.__mro__[0])(\n3337:                 (defining_home := (lambda: None).__globals__)\n3338:             )\n3339:             is not {}.__class__\n3340:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n3341:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n3342:             is not [].append.__class__\n3343:             or (sys_frame.__name__ != \"_getframe\")\n3344:             or (sys_frame.__self__ is not sys_module)\n3345:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n3346:             or (\n3347:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n3348:                 is not ModuleType\n3349:             )\n3350:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n3351:             or (\n3352:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n3353:                 is not ModuleType\n3354:             )\n3355:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n3356:             or (preparation_home is not defining_home)\n3357:             or (\n3358:                 native_type(_ENGINE_METADATA_CHECK)\n3359:                 is not (native_function := (lambda: None).__class__)\n3360:             )\n3361:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n3362:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n3363:             or (\"_operating_metadata\" not in preparation_home)\n3364:             or (\n3365:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n3366:                 is not (native_tuple := ().__class__.__mro__[0])\n3367:             )\n3368:             or (\n3369:                 parent_metadata.__len__()\n3370:                 != (\n3371:                     \"module\",\n3372:                     \"namespace\",\n3373:                     \"kind\",\n3374:                     \"mro\","
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "function": "prepare_paper_entry",
+      "lines": "2130..2171",
+      "source": "2130:     def prepare_paper_entry(\n2131:         *args: object, **kwds: object\n2132:     ) -> \"AbstractAsyncContextManager[NativePaperPreparedEntry]\":\n2133:         if (\n2134:             (native_type := ().__class__.__class__.__mro__[0])(\n2135:                 (defining_home := (lambda: None).__globals__)\n2136:             )\n2137:             is not {}.__class__\n2138:             or native_type(sys_module := defining_home.get(\"sys\")) is not ModuleType\n2139:             or native_type(sys_frame := sys_module.__dict__.get(\"_getframe\"))\n2140:             is not [].append.__class__\n2141:             or (sys_frame.__name__ != \"_getframe\")\n2142:             or (sys_frame.__self__ is not sys_module)\n2143:             or (native_type(module_cache := sys_module.__dict__.get(\"modules\")) is not {}.__class__)\n2144:             or (\n2145:                 native_type(canonical_source := module_cache.get(\"trader.risk.paper_prepared\"))\n2146:                 is not ModuleType\n2147:             )\n2148:             or (native_type(canonical_parent := module_cache.get(\"trader.risk\")) is not ModuleType)\n2149:             or (\n2150:                 native_type(canonical_native := module_cache.get(\"trader.risk.native_paper\"))\n2151:                 is not ModuleType\n2152:             )\n2153:             or (native_type(preparation_home := canonical_source.__dict__) is not {}.__class__)\n2154:             or (\n2155:                 native_type(_prepare_native_paper_entry)\n2156:                 is not (native_function := (lambda: None).__class__)\n2157:             )\n2158:             or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)\n2159:             or (\n2160:                 native_type(source_body := _prepare_native_paper_entry.__dict__.get(\"__wrapped__\"))\n2161:                 is not native_function\n2162:             )\n2163:             or (source_body.__globals__ is not preparation_home)\n2164:             or (preparation_home.get(\"_operating_parent\") is not canonical_parent)\n2165:             or (preparation_home.get(\"_operating_native_module\") is not canonical_native)\n2166:             or (\"_operating_metadata\" not in preparation_home)\n2167:             or (\n2168:                 native_type(parent_metadata := preparation_home[\"_operating_metadata\"])\n2169:                 is not (native_tuple := ().__class__.__mro__[0])\n2170:             )\n2171:             or ("
+    }
+  ]
+}

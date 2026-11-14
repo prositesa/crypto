@@ -1,0 +1,97 @@
+{
+  "utc": "2026-11-14T05:13:59.301536+00:00",
+  "status": "READONLY_MEASURED_FIRST_CAUSE_AND_EXACT_ONEFILE_PROPOSAL_WAIT_ROOT_BEFOREEDIT_CLAIM",
+  "actual_source": "40c2c7a9603bd53464fc326a04c95eb7ef75c19b",
+  "terminal_doccarrier": "2bd1239deb3d477210716b9b0a4f81290a79dada",
+  "actual_ROOT_sha256": "d2723c405bd7d08608a328f31a4b6c617e3d1a3339a6c1cc300869bee993bf65",
+  "actual_outcomes": {
+    "failed": 2,
+    "passed": 140
+  },
+  "failed_actual_selectors": [
+    "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+    "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded"
+  ],
+  "actual_first_cause": {
+    "raw_trace_lines": [
+      19,
+      25,
+      31,
+      37,
+      38,
+      46,
+      51,
+      58,
+      64,
+      65
+    ],
+    "path": "tests/architecture/test_tripwires.py",
+    "helper": "_assert_portal_disable_exchange",
+    "site_lines": [
+      5004,
+      5007,
+      4062
+    ],
+    "reason": "critical-loop lookup of _disable_sources() uses global statement helper defaultcount1 against timeout.body containing TWO legitimate direct Expr calls. It fails before their role/order is checked.",
+    "actual_call_roles": [
+      {
+        "core_line": 334,
+        "role": "timeout direct preauthority after original peer, before current security paired_write"
+      },
+      {
+        "core_line": 351,
+        "role": "inside paired_write after encode, before write, same synchronous effect segment"
+      },
+      {
+        "core_line": 359,
+        "role": "timeout direct predecode after body read, before original decoder"
+      },
+      {
+        "core_line": 379,
+        "role": "outer success after awaited original cleanup, before returning reply"
+      }
+    ],
+    "existing_wholemethod_count4": "line4990 remains unchanged",
+    "withdrawn_hypothesis": "Not two _require statements: _assert_portal_disable_origins already checks original request/reply identities separately; no additional source finding claimed."
+  },
+  "source1_claim": {
+    "path": "tests/architecture/test_tripwires.py",
+    "before_sha256": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad",
+    "allowed_existing_helper_only": "_assert_portal_disable_exchange",
+    "before_helper_AST_sha256": "518db8d7ce443bc8bb629117b8c768d5fad949d617a9357a4c52d39347f0a1ac",
+    "helper_delta": [
+      "Bind exact TWO direct timeout-body _disable_sources() Expr nodes locally, without changing _portal_core_statements default or generic predicates.",
+      "Use FIRST direct node in existing critical preauthority ordering after original=_peer and before http_source_check/actual paired scope; retain all other critical expressions/order checks.",
+      "Bind SECOND direct node by identity to exact adjacent body-read -> sourcecheck -> reply=aw.decode_reply(header+body) sequence; reject moved, missing or conditional/neutralized fence.",
+      "Keep exact inside-pairedwrite frame AST/no-await check and original wholemethod total4 unchanged.",
+      "Seal existing outer success orelse as exact awaited self._finish(writer,endpoint), _disable_sources(), return reply; preserves fourth fence after actual cleanup and before reply.",
+      "Retain original request/reply origin checks, codec source logic, channel consumption, identities, Core2/HTTP7/APP2/POST4 table objects/rows and grants unchanged."
+    ],
+    "append_only_new_test": {
+      "name": "test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings",
+      "parameter": "fault",
+      "literal_variants": [
+        "predecode_missing",
+        "predecode_moved",
+        "predecode_neutralized",
+        "postcleanup_missing",
+        "postcleanup_moved",
+        "postcleanup_neutralized"
+      ],
+      "new_functions": 1,
+      "new_literal_cases": 6,
+      "healthy_baseline": "Each new case FIRST accepts genuine original and AST-unparsed original context, so refusal cannot pass vacuously.",
+      "mutation_mechanism": "Select unique PortalCoreClient.disable and actual owned timeout/outer-success AST nodes; mutate ONLY selected fence node/order, never global string replacement or product file.",
+      "same_raw": "Compare original scanner raw path/rule/detail multiset and unchanged owned NET/POST grant coverage before/after mutation. Missing cases have3 source-fence calls; moved and neutralized cases retain4. Neutralized uses conditional False wrapper retaining call AST but preventing execution.",
+      "oracle": "Original context checker must reject changed role/order/controlflow even when raw findings and (for moved/neutralized) source-fence callcount stay unchanged."
+    },
+    "preservation": "ALL old test function bodies/decorators/payloads/oracles including existing8 disable mutants held exactly; only named non-test helper may change. All product/source9 and business139+3 controls fixed. No count waiver/default change/general NET or STREAM grant."
+  },
+  "execution": "NONE during diagnosis/proposal; no imports/pytest/Docker/native/source/Git/HF edits or gate preparation. Root owns beforeeditclaim/release.",
+  "next": "Root may publish exact onefile helper+append1fn6case claim; source author then static/inverses/checkpoint. Root later qualifies failed2/new6 and concrete old negative predicate dependents; no140 blanket replay or currentFIRST3 repeat.",
+  "old_source_receipts": "FIRST3PASS75a on40c separate; oldfae666/98872c/f8wholeRED retained with no aggregate145",
+  "source_pins": {
+    "tripwires": "5050aea20ddb77c8cb381ffc83c9c016d324f6cab769df09bcfc7119e91381ad",
+    "core": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99"
+  }
+}

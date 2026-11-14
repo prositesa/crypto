@@ -1,0 +1,36 @@
+{
+  "utc": "2026-11-14T05:08:19.244157+00:00",
+  "status": "PREPARED_ROOT_RELEASE_ONLY_OLD81_DIAGNOSTIC",
+  "source": "630893b1af1e4d9ecbb06c9d4fb40cf43fc5abc4",
+  "tree": "83fad4352f395bc5391ca38bdf88c8a558f50f59",
+  "count": 2546,
+  "qualification_sha256": "77f40d84da7b650b730a181a0d6d9f54d6823b16a1aa0f5649aabc712ba7d405",
+  "selectors_sha256": "45586d28786b7af7e9ce4ee054c460f4e2aa797cdeac79bec202e7a8be9d44c9",
+  "plain_functions": 81,
+  "known_literal_cases": 217,
+  "dynamic_functions": [
+    "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself",
+    "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float"
+  ],
+  "total_pytest_cases": "UNKNOWN_UNTIL_ACTUAL_COLLECTION",
+  "no_new154_healthy_or_fixedfailed1_selection": true,
+  "generic4ce_pinned_not_v2bracket": true,
+  "allsource_tool_planpins_held": true,
+  "owned_label_absence_before": {
+    "argv": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P6-VERSION-OLD81-A",
+      "--format",
+      "{{.ID}} {{.Names}}"
+    ],
+    "exit": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "standalone_clock_statuscancel": "OPEN_NOT_PYTEST_NODES_NOT_SELECTED",
+  "mode": "DIAGNOSTIC_NOT_QUALIFYING_NOT_WHOLE68_OR_PHASE",
+  "no_native8_router_paid_realaccounts_source_edits": true
+}

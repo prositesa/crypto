@@ -1,0 +1,142 @@
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2220,6 +2220,14 @@
+             RiskEngine._record.__code__,
+         )
+         self.callback = self.returned
++        self.exception_callback = self.handled
++        self.exception_definitions = tuple(
++            (function, function.__code__)
++            for function in (type(self).handled, type(self)._handled_detail)
++        )
++        self.global_mask: int | None = None
++        self.exception_registered = False
++        self.global_restored = False
+         self.rows: list[dict[str, object]] = []
+         self.masks: list[tuple[CodeType, int]] = []
+         self.unknown, self.overflow, self.retired = False, False, False
+@@ -2478,6 +2486,64 @@
+         except Exception:  # noqa: BLE001 -- Observation cannot change the original return/failure.
+             self.unknown = True
+ 
++    @staticmethod
++    def _handled_detail(error: BaseException) -> dict[str, object]:
++        kind = type(error)
++        module, name = (
++            type.__getattribute__(kind, "__module__"),
++            type.__getattribute__(kind, "__qualname__"),
++        )
++        trace = BaseException.__dict__["__traceback__"].__get__(error, kind)
++        frames: list[tuple[str, str, int]] = []
++        while trace is not None and len(frames) < 16:
++            code = trace.tb_frame.f_code
++            frames.append(
++                (
++                    code.co_filename.replace("\\", "/").rsplit("/", 1)[-1][:96],
++                    code.co_name[:96],
++                    trace.tb_lineno,
++                )
++            )
++            trace = trace.tb_next
++        return {
++            "exception_type": (
++                module[:64] if type(module) is str else "UNKNOWN",
++                name[:64] if type(name) is str else "UNKNOWN",
++            ),
++            "trace_code_lines": frames,
++            "trace_overflow": trace is not None,
++            "exception_data_unknown": type(module) is not str or type(name) is not str,
++        }
++
++    def handled(self, actual: CodeType, offset: int, error: BaseException) -> None:
++        # EXCEPTION_HANDLED is global-only; reject all unrelated Code before any data.
++        if actual is not self.codes[0]:
++            return
++        if len(self.rows) >= 24:
++            self.overflow = True
++            return
++        try:
++            frame = sys._getframe(1)
++            if self.expected is None or frame.f_code is not actual:
++                self.unknown = True
++                return
++            row = self._association(frame, "DECIDE")
++            row.update({"role": "DECIDE_HANDLED", "return_site": frame.f_lineno, "offset": offset})
++            if row["associated"] is True:
++                stage = frame.f_locals.get("stage")
++                row["stage"] = (
++                    stage
++                    if type(stage) is str and stage in ("snapshot", "collection", "binding")
++                    else "UNKNOWN"
++                )
++                row.update(self._handled_detail(error))
++            else:
++                row["exception_data_unknown"] = True
++            self.rows.append(row)
++            self.unknown |= row["exception_data_unknown"] is True or row.get("stage") == "UNKNOWN"
++        except Exception:  # noqa: BLE001 -- Metadata must preserve the handled original exception.
++            self.unknown = True
++
+     def arm(self, tool: int, monitor: ModuleType) -> None:
+         self.monitor = monitor
+         assert monitor.register_callback(tool, monitor.events.PY_RETURN, self.callback) is None
+@@ -2486,9 +2552,31 @@
+             assert mask in (0, monitor.events.PY_START)
+             self.masks.append((code, mask))
+             monitor.set_local_events(tool, code, mask | monitor.events.PY_RETURN)
++        self.global_mask = monitor.get_events(tool)
++        assert self.global_mask == 0
++        assert (
++            monitor.register_callback(
++                tool, monitor.events.EXCEPTION_HANDLED, self.exception_callback
++            )
++            is None
++        )
++        self.exception_registered = True
++        monitor.set_events(tool, self.global_mask | monitor.events.EXCEPTION_HANDLED)
+ 
+     def clear(self, tool: int) -> None:
+         assert self.monitor is not None
++        try:
++            if self.global_mask is not None:
++                self.monitor.set_events(tool, self.global_mask)
++                self.global_restored = self.monitor.get_events(tool) == self.global_mask
++            if self.exception_registered:
++                previous = self.monitor.register_callback(
++                    tool, self.monitor.events.EXCEPTION_HANDLED, None
++                )
++                self.exception_registered = False
++                self.unknown |= previous is not self.exception_callback
++        except Exception:  # noqa: BLE001 -- Continue original local cleanup and retain first error.
++            self.unknown = True
+         for code, mask in self.masks:
+             self.monitor.set_local_events(tool, code, mask)
+         assert (
+@@ -2511,6 +2599,17 @@
+         assert all(self.monitor.get_local_events(tool, code) == 0 for code in self.codes)
+         assert asyncio.current_task is self.lookup
+         assert RiskCollector._instrument.__code__ is self.quote_caller
++        assert self.monitor.get_events(tool) == self.global_mask
++        assert self.global_restored
++        assert not self.exception_registered
++        assert all(
++            actual is held and actual.__code__ is code
++            for actual, (held, code) in zip(
++                (type(self).handled, type(self)._handled_detail),
++                self.exception_definitions,
++                strict=True,
++            )
++        )
+         self.retired = True
+         self.emit()
+ 
+@@ -2525,6 +2624,9 @@
+                         "overflow": self.overflow,
+                         "retired": self.retired,
+                         "caller_task_held": self.task is not None,
++                        "handled_global_mask_restored": self.global_restored,
++                        "handled_event_scope": "GLOBAL_EXACT_CODE_ASSOCIATED_DATA_ONLY",
++                        "handled_event_overhead": "UNQUALIFIED_NOT_PERFORMANCE_OR_CURE",
+                         "scope": "DIAGNOSTIC_NOT_AUTHORITY_OR_ACCEPTANCE",
+                     },
+                     sort_keys=True,

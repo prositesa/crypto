@@ -1,0 +1,348 @@
+--- d422/src/trader/sys/service/runtime_inputs.py
++++ s2/src/trader/sys/service/runtime_inputs.py
+@@ -41,7 +41,6 @@
+ from trader.execution.intake import IntakeResult, IntentIntake
+ from trader.execution.protection import ProtectionDesk
+ from trader.marketdata.session import MarketHub
+-from trader.marketdata.state import MarketStateStore, MarketViewImpl
+ from trader.recon.recon import Recon
+ from trader.recon.repairs import RepairExecutor
+ from trader.risk.engine import RiskEngine
+@@ -1164,13 +1163,108 @@
+     return candidate
+ 
+ 
+-def _native_quote_sources(
++def _native_quote_view_callbacks(
++    originals: FunctionType,
++    validate: FunctionType,
+     defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+ ) -> tuple[FunctionType, ...]:
+     raw_type, raw_vars = type, vars
++    function_kind, property_kind = FunctionType, property
++    error = RuntimeInputsUnavailableError
++
++    def view(
++        source: BinanceMarketSource, hub: MarketHub, reading: HubQuoteStatistics24hRead
++    ) -> object:
++        native = originals(source)
++        if native is None or native.source.get("_hub") is not hub:
++            raise error("NATIVE_QUOTES_OWNER_CHANGED")
++        # The original validator reaches the earlier Hub metadata/root bridge.
++        # A successful Source context alone is not a view-origin grant.
++        validate(source, reading)
++        selected = raw_vars(raw_type(hub)).get("view")
++        if raw_type(selected) is not property_kind or raw_type(selected.fget) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        result: object = selected.fget(hub)
++        return result
++
++    def symbol(
++        source: BinanceMarketSource,
++        actual_view: object,
++        name: str,
++        reading: HubQuoteStatistics24hRead,
++    ) -> object:
++        native = originals(source)
++        if native is None or native.hub.get("_view") is not actual_view:
++            raise error("NATIVE_QUOTES_OWNER_CHANGED")
++        validate(source, reading)
++        selected = raw_vars(raw_type(actual_view)).get("symbol")
++        if raw_type(selected) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        result: object = selected(actual_view, name)
++        return result
++
++    def verdict(
++        source: BinanceMarketSource,
++        actual_view: object,
++        name: str,
++        reading: HubQuoteStatistics24hRead,
++    ) -> object:
++        native = originals(source)
++        if native is None or native.hub.get("_view") is not actual_view:
++            raise error("NATIVE_QUOTES_OWNER_CHANGED")
++        validate(source, reading)
++        selected = raw_vars(raw_type(actual_view)).get("verdict")
++        if raw_type(selected) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        result: object = selected(actual_view, name)
++        return result
++
++    return tuple(defined(fn) for fn in (view, symbol, verdict))
++
++
++def _native_quote_source_callbacks(
++    originals: FunctionType,
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++    views: Callable[
++        [FunctionType, FunctionType], tuple[FunctionType, ...]
++    ] = _native_quote_view_callbacks,
++) -> tuple[FunctionType, ...]:
++    raw_type, raw_vars = type, vars
++    function_kind = FunctionType
++    error = RuntimeInputsUnavailableError
++
++    async def read(source: BinanceMarketSource, name: str) -> HubQuoteStatistics24hRead:
++        if originals(source) is None:
++            raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
++        selected = raw_vars(raw_type(source)).get("quote_statistics_24h_snapshot")
++        if raw_type(selected) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        result: HubQuoteStatistics24hRead = await selected(source, name)
++        return result
++
++    def validate(source: BinanceMarketSource, reading: HubQuoteStatistics24hRead) -> None:
++        if originals(source) is None:
++            raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
++        selected = raw_vars(raw_type(source)).get("_validate_quote_statistics_24h_read")
++        if raw_type(selected) is not function_kind:
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        selected(source, reading)
++
++    return (
++        defined(read),
++        defined(validate),
++        *views(originals, defined(validate)),
++    )
++
++
++def _native_quote_sources(
++    defined: Callable[[object], FunctionType] = _native_quote_defined_function,
++    callbacks: Callable[[FunctionType], tuple[FunctionType, ...]] = _native_quote_source_callbacks,
++) -> tuple[FunctionType, ...]:
++    raw_type, raw_vars = type, vars
+     every, paired, size = all, zip, len
++    function_kind = FunctionType
+     error = RuntimeInputsUnavailableError
+-    source_kind, hub_kind, view_kind = BinanceMarketSource, MarketHub, MarketViewImpl
+     clock_kind, clock_layout, clock_methods = (
+         _NATIVE_REPOSITORY_CLOCK_CLASS,
+         _NATIVE_REPOSITORY_CLOCK_LAYOUT,
+@@ -1178,22 +1272,10 @@
+     )
+     context_role = native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE
+     context = context_role[0]
+-    read = raw_vars(source_kind)["quote_statistics_24h_snapshot"]
+-    validate = raw_vars(source_kind)["_validate_quote_statistics_24h_read"]
+-    view_property = raw_vars(hub_kind)["view"]
+-    if raw_type(view_property) is not property:
+-        raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+-    view = view_property.fget
+-    symbol = raw_vars(view_kind)["symbol"]
+-    verdict = raw_vars(view_kind)["verdict"]
+     utc = raw_vars(RepositoryClock)["now_utc_ns"]
+     surfaces = tuple(
+         _surface(kind)
+         for kind in (
+-            source_kind,
+-            hub_kind,
+-            view_kind,
+-            MarketStateStore,
+             RepositoryClock,
+             MarketQuote,
+             MarkSample,
+@@ -1202,8 +1284,8 @@
+             SymbolQuality,
+         )
+     )
+-    functions = (context, read, validate, view, symbol, verdict, utc)
+-    if not every(raw_type(fn) is FunctionType for fn in functions):
++    functions = (context, utc)
++    if not every(raw_type(fn) is function_kind for fn in functions):
+         raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+     roles = tuple(
+         (
+@@ -1218,7 +1300,30 @@
+         for fn in functions
+     )
+ 
+-    def originals() -> None:
++    def originals(
++        source: BinanceMarketSource,
++    ) -> native_market_source._ContractSourceContext | None:
++        # Only the earlier original Source context may authenticate Source/Hub/View.
++        # No candidate class namespace or view getter is captured at consumer EOF.
++        if (
++            native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE is not context_role
++            or native_market_source._CONTRACT_SOURCE_CONTEXT is not context
++            or not every(
++                fn.__code__ is code
++                and fn.__globals__ is home
++                and fn.__closure__ is cells
++                and fn.__defaults__ is defaults
++                and fn.__kwdefaults__ is keywords
++                and size(fn.__closure__ or ()) == size(values)
++                and every(
++                    cell.cell_contents is value
++                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
++                )
++                for fn, code, home, cells, values, defaults, keywords in roles
++            )
++        ):
++            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        native: native_market_source._ContractSourceContext | None = context(source)
+         for surface in surfaces:
+             surface.check()
+         if (
+@@ -1237,26 +1342,11 @@
+                 and fn.__globals__ is home
+                 for name, fn, code, home in clock_methods
+             )
+-            or native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE is not context_role
+-            or native_market_source._CONTRACT_SOURCE_CONTEXT is not context
+-            or raw_vars(source_kind).get("quote_statistics_24h_snapshot") is not read
+-            or raw_vars(source_kind).get("_validate_quote_statistics_24h_read") is not validate
+-            or raw_vars(hub_kind).get("view") is not view_property
+-            or not every(
+-                fn.__code__ is code
+-                and fn.__globals__ is home
+-                and fn.__closure__ is cells
+-                and fn.__defaults__ is defaults
+-                and fn.__kwdefaults__ is keywords
+-                and size(fn.__closure__ or ()) == size(values)
+-                and every(
+-                    cell.cell_contents is value
+-                    for cell, value in paired(fn.__closure__ or (), values, strict=True)
+-                )
+-                for fn, code, home, cells, values, defaults, keywords in roles
+-            )
+         ):
+             raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
++        return native
++
++    read, validate, view, symbol, verdict = callbacks(defined(originals))
+ 
+     return tuple(
+         defined(fn) for fn in (originals, context, read, validate, view, symbol, verdict, utc)
+@@ -1280,7 +1370,7 @@
+     ) -> None:
+         # Construction joins original owners only. It does not require a
+         # market publication or manufacture one before the Hub has started.
+-        originals()
++        originals(source)
+         if raw_type(source) is not source_kind:
+             raise error("NATIVE_QUOTES_OWNER_CHANGED")
+         if hub is None:
+@@ -1427,9 +1517,9 @@
+             or at > now
+         ):
+             return None
+-        actual_view = view(self._hub)
+-        snapshot = symbol(actual_view, key.symbol)
+-        quality = verdict(actual_view, key.symbol)
++        actual_view = view(self._source, self._hub, reading)
++        snapshot = symbol(self._source, actual_view, key.symbol, reading)
++        quality = verdict(self._source, actual_view, key.symbol, reading)
+         if (
+             snapshot is None
+             or snapshot.record.venue is not key.segment
+@@ -1581,7 +1671,7 @@
+             )
+         ):
+             raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+-        originals()
++        originals(source)
+         return kind(source, hub, repository, clock)
+ 
+     return defined(construct)
+@@ -1717,8 +1807,7 @@
+             raise error("NATIVE_QUOTES_ORIGINAL_OWNER_REQUIRED")
+         if allow_closed:
+             return None  # Retirement only joins original local borrows; no Source admission/read.
+-        originals()
+-        native: native_market_source._ContractSourceContext | None = context(owner._source)
++        native: native_market_source._ContractSourceContext | None = originals(owner._source)
+         world_changed = native is not None and (
+             native.repository_owner is not owner._repository
+             or native.source.get("_hub") is not owner._hub
+@@ -1767,6 +1856,18 @@
+             context.__defaults__,
+             context.__kwdefaults__,
+         ),
++        *(
++            (
++                fn,
++                fn.__code__,
++                fn.__globals__,
++                fn.__closure__,
++                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++                fn.__defaults__,
++                fn.__kwdefaults__,
++            )
++            for fn in (read, validate, view, symbol, verdict, utc)
++        ),
+         *local_roles,
+     )
+     current_role = (
+@@ -1788,6 +1889,8 @@
+ del (
+     _complete_native_market_quotes,
+     _native_quote_sources,
++    _native_quote_source_callbacks,
++    _native_quote_view_callbacks,
+     _native_quote_initializer,
+     _native_quote_refresher,
+     _native_quote_reader,
+--- d422/tests/unit/service/test_runtime_inputs.py
++++ s2/tests/unit/service/test_runtime_inputs.py
+@@ -713,3 +713,59 @@
+             assert quotes.quote(key) is None
+ 
+     asyncio.run(scenario())
++
++
++@pytest.mark.parametrize(
++    ("slot", "refusal"),
++    [
++        ("view", "PAPER_HUB_ORIGINAL_READS_REQUIRED"),
++        ("symbol", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
++        ("verdict", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
++    ],
++)
++def test_native_cache_authenticates_view_origin_before_getter_or_method_donor(
++    native_quote_initial_inputs: "InitialInputs",
++    monkeypatch: pytest.MonkeyPatch,
++    slot: str,
++    refusal: str,
++) -> None:
++    """Genuine cached reading reaches original Hub metadata before view dispatch.
++
++    This is a DATA consumer control. It grants no approval, binding or READY.
++    The earlier defining Hub/View counterpart is a required source dependency.
++    """
++
++    async def scenario() -> None:
++        actor = import_module("tests.unit.service.test_native_paper_order_records")
++        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
++            original,
++            reads,
++            quotes,
++        ):
++            key = original.intent.instrument_key
++            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
++                await quotes.refresh(key)
++            genuine = quotes._cache[key.symbol]
++            assert quotes.quote(key) is not None
++            actual_view = reads.hub.view
++            before = original.active.case.owner._capture_root()
++            calls: list[object] = []
++
++            def donor(*args: object) -> None:
++                calls.extend(args)
++                raise AssertionError("donated view callback must not run")
++
++            owner = type(reads.hub) if slot == "view" else type(actual_view)
++            changed = property(donor) if slot == "view" else donor
++            with monkeypatch.context() as change:
++                change.setattr(owner, slot, changed)
++                with pytest.raises(RuntimeError, match=f"^{refusal}$"):
++                    quotes.quote(key)
++                assert calls == []
++                assert quotes._cache[key.symbol] is genuine
++                assert original.active.case.owner._capture_root() is before
++            reads.statistics_source._validate_quote_statistics_24h_read(genuine)
++            assert quotes.quote(key) is not None
++            assert original.active.case.owner._capture_root() is before
++
++    asyncio.run(scenario())

@@ -1,0 +1,1045 @@
+--- a/src/trader/marketdata/__init__.py
++++ b/src/trader/marketdata/__init__.py
+@@ -37,6 +37,7 @@
+ # Fixed defining origins for the two native PAPER read completions.  This is
+ # own-package executable provenance, never a Hub instance or financial grant.
+ import sys as _read_sys
++from collections.abc import Callable as _ReadCallable
+ from types import FunctionType as _ReadFunction
+ from types import ModuleType as _ReadModule
+ from typing import Any as _ReadAny
+@@ -79,6 +80,7 @@
+         or function.__defaults__ is not defaults
+         or function.__kwdefaults__ is not kwdefaults
+         or type(kwitems) is not tuple
++        or any(type(name) is not str for name in (function.__kwdefaults__ or {}))
+         or len(function.__kwdefaults__ or {}) != len(kwitems)
+         or any((function.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+     ):
+@@ -87,8 +89,15 @@
+ 
+ 
+ def _paper_read_parent_current(context: tuple[_ReadAny, ...]) -> None:
+-    namespace, module, kind, kind_image, completed, _issued = context
++    namespace, module, kind, kind_image, completed, _issued, view_origin = context
+     mro, image, access, absent = kind_image
++    view_definition, view_role, view_operands = view_origin
++    for scope, builtin, name, present, value in view_operands:
++        if (name in scope) is not present or (
++            scope.get(name) is not value if present else builtin.get(name) is not value
++        ):
++            raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    _paper_read_check_role(view_role)(view_definition)
+     operations = completed["operations"]
+     helpers = completed["definitions"]
+     if type(operations) is not tuple or type(helpers) is not tuple:
+@@ -116,7 +125,7 @@
+ 
+ 
+ def _paper_read_declare(tag: str, context: tuple[_ReadAny, ...]) -> _NativePaperReadOrigin:
+-    _namespace, _module, kind, _kind_image, _completed, issued = context
++    _namespace, _module, kind, _kind_image, _completed, issued, _view_origin = context
+     absent = context[3][3]
+     _paper_read_parent_current(context)
+     if tag in issued:
+@@ -191,7 +200,7 @@
+ 
+ 
+ def _paper_read_require(tag: str, context: tuple[_ReadAny, ...]) -> _NativePaperReadOrigin:
+-    _namespace, _module, kind, _kind_image, _completed, issued = context
++    _namespace, _module, kind, _kind_image, _completed, issued, _view_origin = context
+     absent = context[3][3]
+     _paper_read_parent_current(context)
+     record = issued.get(tag)
+@@ -236,66 +245,269 @@
+     return _read_cast("_NativePaperReadOrigin", record)
+ 
+ 
+-def _complete_native_paper_read_origins() -> tuple[
+-    tuple[tuple[str, tuple[object, ...]], ...],
+-    tuple[tuple[str, tuple[object, ...]], ...],
+-    _ReadAny,
+-    _ReadAny,
+-    _ReadAny,
+-    _ReadAny,
+-]:
+-    namespace = globals()
+-    module = _read_sys.modules[__name__]
+-    kind = _NativePaperReadOrigin
+-    absent = object()
+-    kind_image = (
+-        kind.__mro__,
+-        tuple(vars(kind).items()),
+-        tuple(
+-            (base, name, vars(base).get(name, absent))
+-            for base in kind.__mro__
+-            for name in ("__getattribute__", "__getattr__", "__hash__", "__eq__")
+-        ),
+-        absent,
++def _paper_view_class(kind: type, selected: set[str]) -> tuple[_ReadAny, ...]:
++    mro = type.__getattribute__(kind, "__mro__")
++    meta_mro = type.__getattribute__(type(kind), "__mro__")
++    images = tuple(
++        (base, tuple(type.__getattribute__(base, "__dict__").items())) for base in (*mro, *meta_mro)
+     )
+-    issued: dict[str, _NativePaperReadOrigin] = {}
+-    roles: tuple[tuple[str, tuple[object, ...]], ...] = ()
+-    definitions: tuple[tuple[str, tuple[object, ...]], ...] = ()
+-    completed: dict[str, tuple[tuple[str, tuple[object, ...]], ...]] = {}
+-    context = (namespace, module, kind, kind_image, completed, issued)
+-
+-    def declare_universe() -> _NativePaperReadOrigin:
+-        return _paper_read_declare("UNIVERSE", context)
+-
+-    def declare_hub() -> _NativePaperReadOrigin:
+-        return _paper_read_declare("HUB", context)
+-
+-    def require_universe() -> _NativePaperReadOrigin:
+-        return _paper_read_require("UNIVERSE", context)
+-
+-    def require_hub() -> _NativePaperReadOrigin:
+-        return _paper_read_require("HUB", context)
+-
+-    functions = (
+-        ("_declare_native_paper_universe_read_origin", declare_universe),
+-        ("_declare_native_paper_hub_read_origin", declare_hub),
+-        ("_require_native_paper_universe_read_origin", require_universe),
+-        ("_require_native_paper_hub_read_origin", require_hub),
+-    )
+-    definitions = tuple(
+-        (name, _paper_read_function_role(fn))
+-        for name, fn in (
+-            ("_paper_read_function_role", _paper_read_function_role),
+-            ("_paper_read_check_role", _paper_read_check_role),
+-            ("_paper_read_parent_current", _paper_read_parent_current),
+-            ("_paper_read_declare", _paper_read_declare),
+-            ("_paper_read_require", _paper_read_require),
+-        )
+-    )
+-    roles = tuple((name, _paper_read_function_role(fn)) for name, fn in functions)
+-    completed["operations"] = roles
+-    completed["definitions"] = definitions
+-    return roles, definitions, declare_universe, declare_hub, require_universe, require_hub
++    methods = []
++    for _base, image in images:
++        for name, item in image:
++            if name not in selected | {"__getattribute__", "__getattr__"}:
++                continue
++            candidate = item.fget if type(item) is property else item
++            if type(candidate) in (staticmethod, classmethod):
++                candidate = candidate.__func__
++            if type(candidate) is _ReadFunction:
++                methods.append(candidate)
++    return (kind, type(kind), mro, meta_mro), images, methods
++
++
++def _paper_view_operation(operation: _ReadFunction) -> tuple[_ReadAny, ...]:
++    role = _paper_read_function_role(operation)
++    functions = [
++        cell.cell_contents
++        for cell in operation.__closure__ or ()
++        if type(cell.cell_contents) is _ReadFunction
++    ]
++    operands, classes = [], []
++    if not (operation.__module__ or "").startswith(("trader.marketdata.", "trader_domain.")):
++        return role, operands, functions, classes, ()
++    scope = operation.__globals__
++    builtin = object.__getattribute__(operation, "__builtins__")
++    for name in operation.__code__.co_names:
++        present = name in scope
++        value = scope.get(name) if present else builtin.get(name)
++        operands.append((scope, builtin, name, present, value))
++        if type(value) is _ReadFunction:
++            functions.append(value)
++        elif isinstance(value, type) and type.__getattribute__(value, "__module__").startswith(
++            "trader_domain."
++        ):
++            names = {
++                key
++                for key, item in type.__getattribute__(value, "__dict__").items()
++                if type(item) is property
++            }
++            if type.__getattribute__(value, "__module__") == "trader_domain.market_quality":
++                names.update(("__init__", "__post_init__"))
++            classes.append((value, names))
++    return role, operands, functions, classes, (scope, builtin)
++
++
++def _close_paper_view_definition(
++    builders: tuple[_ReadAny, _ReadAny] = (_paper_view_class, _paper_view_operation),
++) -> _ReadCallable[[], tuple[_ReadAny, ...]]:
++    capture_class, capture_operation = builders
++
++    def _paper_view_definition() -> tuple[_ReadAny, ...]:
++        """The fixed producer graph only, never a caller-supplied collection."""
++        from trader.marketdata import state as state_module  # noqa: PLC0415 -- Own-package defining completion.
++
++        home = vars(state_module)
++        roots = [
++            (home["MarketViewImpl"], {"__init__", "symbol", "verdict"}),
++            (home["MarketStateStore"], {"snapshot", "record", "stored_verdict"}),
++            (home["_PublishedQuality"], set()),
++            (
++                home["ContractRecord"],
++                {"is_trading", "status", "family", "session_group", "underlying"},
++            ),
++        ]
++        pending = [home["aggregate_symbol"], home["excluded_verdict"]]
++        classes, functions, operands, layouts, namespaces = [], [], [], [], []
++        seen_classes, seen_functions, seen_layouts, seen_namespaces = set(), set(), set(), set()
++        while roots or pending:
++            if roots:
++                kind, selected = roots.pop()
++                if id(kind) in seen_classes:
++                    continue
++                seen_classes.add(id(kind))
++                row, images, methods = capture_class(kind, selected)
++                classes.append(row)
++                pending.extend(methods)
++                for base, image in images:
++                    if id(base) not in seen_layouts:
++                        seen_layouts.add(id(base))
++                        layouts.append((base, image))
++                continue
++            operation = pending.pop()
++            if type(operation) is not _ReadFunction or id(operation) in seen_functions:
++                continue
++            seen_functions.add(id(operation))
++            role, calls, methods, kinds, scopes = capture_operation(operation)
++            functions.append(role)
++            operands.extend(calls)
++            pending.extend(methods)
++            roots.extend(kinds)
++            for namespace in scopes:
++                if id(namespace) not in seen_namespaces:
++                    seen_namespaces.add(id(namespace))
++                    namespaces.append(namespace)
++        bindings = tuple(
++            (name, home[name])
++            for name in ("MarketViewImpl", "MarketStateStore", "_PublishedQuality")
++        )
++        return (
++            state_module,
++            home,
++            bindings,
++            tuple(classes),
++            tuple(layouts),
++            tuple(functions),
++            tuple(operands),
++            tuple(namespaces),
++        )
++
++    return _paper_view_definition
++
++
++_paper_view_definition = _close_paper_view_definition()
++del _close_paper_view_definition, _paper_view_class, _paper_view_operation
++
++
++def _paper_view_current(definition: tuple[_ReadAny, ...]) -> None:
++    module, home, bindings, classes, layouts, functions, operands, namespaces = definition
++    if (
++        type(module) is not _ReadModule
++        or _read_sys.modules.get("trader.marketdata.state") is not module
++        or vars(module) is not home
++    ):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    if any(type(name) is not str for name in home):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    # Alias identity precedes every class namespace/metaclass access.
++    if any(home.get(name) is not original for name, original in bindings):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    if any(
++        type(kind) is not metatype
++        or type.__getattribute__(kind, "__mro__") is not mro
++        or type.__getattribute__(metatype, "__mro__") is not meta_mro
++        for kind, metatype, mro, meta_mro in classes
++    ):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    if any(
++        any(type.__getattribute__(base, "__dict__").get(name) is not value for name, value in image)
++        or any(
++            name not in dict(image)
++            and not (
++                name == "__slotnames__"
++                and type(value) is list
++                and all(type(item) is str for item in value)
++                and tuple(value)
++                == tuple(
++                    item
++                    for parent in type.__getattribute__(base, "__mro__")
++                    for item in type.__getattribute__(parent, "__dict__").get("__slots__", ())
++                    if item not in {"__dict__", "__weakref__"}
++                )
++            )
++            for name, value in type.__getattribute__(base, "__dict__").items()
++        )
++        for base, image in layouts
++    ):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    for role in functions:
++        _paper_read_check_role(role)
++    if any(any(type(key) is not str for key in namespace) for namespace in namespaces):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++    if any(
++        (name in scope) is not present
++        or (scope.get(name) is not value if present else builtin.get(name) is not value)
++        for scope, builtin, name, present, value in operands
++    ):
++        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
++
++
++def _close_paper_read_constructor(
++    builders: tuple[_ReadAny, _ReadAny] = (_paper_view_definition, _paper_view_current),
++) -> _ReadCallable[[], tuple[_ReadAny, ...]]:
++    view_builder, view_guard = builders
++
++    def _complete_native_paper_read_origins() -> tuple[
++        tuple[tuple[str, tuple[object, ...]], ...],
++        tuple[tuple[str, tuple[object, ...]], ...],
++        _ReadAny,
++        _ReadAny,
++        _ReadAny,
++        _ReadAny,
++    ]:
++        namespace = globals()
++        module = _read_sys.modules[__name__]
++        kind = _NativePaperReadOrigin
++        absent = object()
++        kind_image = (
++            kind.__mro__,
++            tuple(vars(kind).items()),
++            tuple(
++                (base, name, vars(base).get(name, absent))
++                for base in kind.__mro__
++                for name in ("__getattribute__", "__getattr__", "__hash__", "__eq__")
++            ),
++            absent,
++        )
++        issued: dict[str, _NativePaperReadOrigin] = {}
++        roles: tuple[tuple[str, tuple[object, ...]], ...] = ()
++        definitions: tuple[tuple[str, tuple[object, ...]], ...] = ()
++        completed: dict[str, tuple[tuple[str, tuple[object, ...]], ...]] = {}
++        view_scope = view_guard.__globals__
++        view_builtin = object.__getattribute__(view_guard, "__builtins__")
++        view_operands = tuple(
++            (
++                view_scope,
++                view_builtin,
++                name,
++                name in view_scope,
++                view_scope.get(name) if name in view_scope else view_builtin.get(name),
++            )
++            for name in view_guard.__code__.co_names
++        )
++        view_origin = (
++            view_builder(),
++            _paper_read_function_role(view_guard),
++            view_operands,
++        )
++        context = (namespace, module, kind, kind_image, completed, issued, view_origin)
++
++        def declare_universe() -> _NativePaperReadOrigin:
++            return _paper_read_declare("UNIVERSE", context)
++
++        def declare_hub() -> _NativePaperReadOrigin:
++            return _paper_read_declare("HUB", context)
++
++        def require_universe() -> _NativePaperReadOrigin:
++            return _paper_read_require("UNIVERSE", context)
++
++        def require_hub() -> _NativePaperReadOrigin:
++            return _paper_read_require("HUB", context)
++
++        functions = (
++            ("_declare_native_paper_universe_read_origin", declare_universe),
++            ("_declare_native_paper_hub_read_origin", declare_hub),
++            ("_require_native_paper_universe_read_origin", require_universe),
++            ("_require_native_paper_hub_read_origin", require_hub),
++        )
++        definitions = tuple(
++            (name, _paper_read_function_role(fn))
++            for name, fn in (
++                ("_paper_read_function_role", _paper_read_function_role),
++                ("_paper_read_check_role", _paper_read_check_role),
++                ("_paper_read_parent_current", _paper_read_parent_current),
++                ("_paper_read_declare", _paper_read_declare),
++                ("_paper_read_require", _paper_read_require),
++            )
++        )
++        roles = tuple((name, _paper_read_function_role(fn)) for name, fn in functions)
++        completed["operations"] = roles
++        completed["definitions"] = definitions
++        return roles, definitions, declare_universe, declare_hub, require_universe, require_hub
++
++    return _complete_native_paper_read_origins
++
++
++_complete_native_paper_read_origins = _close_paper_read_constructor()
++del _close_paper_read_constructor
+ 
+ 
+ (
+@@ -306,3 +518,6 @@
+     _require_native_paper_universe_read_origin,
+     _require_native_paper_hub_read_origin,
+ ) = _complete_native_paper_read_origins()
++
++
++del _paper_view_definition, _paper_view_current
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -41,6 +41,7 @@
+ 
+ import asyncio
+ import math
++import sys
+ from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
+ from dataclasses import dataclass, field, replace
+ from types import (
+@@ -1560,127 +1561,142 @@
+     return origin, origin[6], role[0], origin[2]
+ 
+ 
+-def _complete_native_paper_hub_reads() -> tuple[
+-    object, Callable[[object, MarketHub], NativePaperHubReads]
+-]:
+-    from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF completion only.
+-    from typing import cast  # noqa: PLC0415 -- Typed finite originals after defining identity checks.
+-
+-    namespace = globals()
+-    kind, holder, completion_kind = MarketHub, NativePaperHubReads, _NativePaperHubReadCompletion
+-    absent = object()
+-    images = tuple(
+-        (owner, owner.__mro__, tuple(vars(owner).items()))
+-        for owner in (kind, holder, completion_kind, _SourceOperations)
++def _paper_hub_view_current(raw: dict[str, Any], metadata: tuple[Any, ...]) -> None:
++    view_kind, view_storage, store_kind, store_storage, quality_kind, verdict_slot, maximum = (
++        metadata
+     )
+-    storage = vars(kind)["__dict__"]
+-    operation_storage = vars(_SourceOperations)["__dict__"]
++    view = raw.get("_view")
++    if type(view) is not view_kind:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    values = view_storage.__get__(view, view_kind)
+     if (
+-        type(storage) is not GetSetDescriptorType
+-        or type(operation_storage) is not GetSetDescriptorType
++        type(values) is not dict
++        or any(type(name) is not str for name in values)
++        or any(name in values for name in ("symbol", "verdict", "__getattribute__", "__getattr__"))
++        or values.get("_store") is not raw.get("_store")
++        or values.get("_clock") is not raw.get("_clock")
++        or values.get("_verdict_max_age_ns") is not maximum
+     ):
+         raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-    listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
+-    universe_origin, universe_completion, universe_require, universe_namespace = (
+-        _paper_hub_universe_originals()
++    store = values["_store"]
++    if type(store) is not store_kind:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    stored = store_storage.__get__(store, store_kind)
++    if (
++        type(stored) is not dict
++        or any(type(name) is not str for name in stored)
++        or any(name in stored for name in ("snapshot", "record", "stored_verdict"))
++        or type(stored.get("_records")) is not dict
++        or type(stored.get("_snapshots")) is not dict
++        or type(stored.get("_quality")) is not quality_kind
++        or type(verdict_slot.__get__(stored["_quality"], quality_kind)) is not MappingProxyType
++    ):
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++
++
++def _paper_hub_view_definition() -> tuple[Any, ...]:
++
++    parent_home = vars(sys.modules["trader.marketdata"])
++    checker_role = next(
++        (
++            role
++            for name, role in parent_home["_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS"]
++            if name == "_paper_read_check_role"
++        )
+     )
+-    binder = _bind_native_paper_hub_reads
+-    operation_owner = _native_paper_hub_operation_owner
+-    functions = (
++    checker = checker_role[0]
++    if type(checker) is not FunctionType:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    checker_operands = _quote_statistics_operands((checker,))
++    original_error = RuntimeError
++    view_kind, store_kind = (MarketViewImpl, MarketStateStore)
++    if type(view_kind) is not type or type(store_kind) is not type:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    view_storage = vars(view_kind)["__dict__"]
++    store_storage = vars(store_kind)["__dict__"]
++    initializer = vars(view_kind)["__init__"]
++    if type(initializer) is not FunctionType or type(initializer.__kwdefaults__) is not dict:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    state_home = initializer.__globals__
++    quality_kind = state_home["_PublishedQuality"]
++    if type(quality_kind) is not type:
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    verdict_slot = vars(quality_kind)["verdicts"]
++    view_descriptor = vars(MarketHub)["view"]
++    if (
++        type(view_descriptor) is not property
++        or type(view_descriptor.fget) is not FunctionType
++        or type(view_storage) is not GetSetDescriptorType
++        or (type(store_storage) is not GetSetDescriptorType)
++        or (type(verdict_slot) is not MemberDescriptorType)
++        or (verdict_slot.__objclass__ is not quality_kind)
++    ):
++        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++    view_metadata = (
++        view_kind,
++        view_storage,
++        store_kind,
++        store_storage,
++        quality_kind,
++        verdict_slot,
++        initializer.__kwdefaults__["verdict_max_age_ns"],
++    )
++    view_getter, view_check = (view_descriptor.fget, _paper_hub_view_current)
++    view_operands = _quote_statistics_operands((view_check,))
++    return (
++        view_kind,
++        store_kind,
++        checker,
++        checker_role,
++        checker_operands,
++        original_error,
++        view_metadata,
++        view_getter,
++        view_check,
++        view_operands,
++    )
++
++
++def _paper_hub_require_builder(
++    captured: tuple[Any, ...],
++) -> Callable[[object, MarketHub], NativePaperHubReads]:
++    (
++        binder,
++        cast,
++        checker,
++        checker_operands,
++        checker_role,
++        current,
++        current_role,
++        kind,
+         listing,
++        original,
++        original_error,
++        storage,
++        universe_completion,
++        universe_require,
+         wait,
+-        universe_require,
+-        binder,
+-        operation_owner,
+-        _paper_hub_origin,
+-        _paper_hub_universe_originals,
+-        *(fn for fn in vars(holder).values() if type(fn) is FunctionType),
+-    )
+-    roles = tuple(
+-        (
+-            fn,
+-            fn.__code__,
+-            fn.__globals__,
+-            fn.__closure__,
+-            tuple(c.cell_contents for c in fn.__closure__ or ()),
+-        )
+-        for fn in functions
+-        if type(fn) is FunctionType
+-    )
+-    if len(roles) != len(functions):
+-        raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-    original = completion_kind()
+-    bindings = (
+-        ("MarketHub", kind),
+-        ("NativePaperHubReads", holder),
+-        ("_NativePaperHubReadCompletion", completion_kind),
+-        ("_bind_native_paper_hub_reads", binder),
+-        ("_native_paper_hub_operation_owner", operation_owner),
+-        ("UniverseTracker", UniverseTracker),
+-        ("_SourceOperations", _SourceOperations),
+-        ("_paper_hub_origin", _paper_hub_origin),
+-        ("_paper_hub_universe_originals", _paper_hub_universe_originals),
+-    )
+-
+-    def current(hub: MarketHub) -> UniverseTracker:
+-        if any(namespace.get(name) is not value for name, value in bindings):
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        if any(
+-            len(owner.__mro__) != len(mro)
+-            or any(a is not b for a, b in zip(owner.__mro__, mro, strict=True))
+-            or len(vars(owner)) != len(image)
+-            or any(vars(owner).get(name, absent) is not value for name, value in image)
+-            for owner, mro, image in images
+-        ):
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        if (
+-            type(hub) is not kind
+-            or _paper_hub_origin("_require_native_paper_universe_read_origin")
+-            is not universe_origin
+-            or universe_namespace.get("_NATIVE_PAPER_UNIVERSE_READ_COMPLETION")
+-            is not universe_completion
+-            or universe_namespace.get("_require_native_paper_universe_reads")
+-            is not universe_require
+-            or any(
+-                fn.__code__ is not code
+-                or fn.__globals__ is not ns
+-                or fn.__closure__ is not cells
+-                or len(fn.__closure__ or ()) != len(values)
+-                or any(
+-                    c.cell_contents is not value
+-                    for c, value in zip(fn.__closure__ or (), values, strict=True)
+-                )
+-                for fn, code, ns, cells, values in roles
+-            )
+-        ):
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        raw = storage.__get__(hub, kind)
+-        if type(raw) is not dict or any(name in raw for name in ("listing", "wait_until_ready")):
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        tracker, sink = raw.get("_tracker"), operation_owner(raw, hub, operation_storage)
+-        if sink is None:
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        universe_require(universe_completion, cast("UniverseTracker", tracker))
+-        tracker_storage = vars(UniverseTracker)["__dict__"]
+-        tracker_raw = tracker_storage.__get__(tracker, UniverseTracker)
+-        if (
+-            tracker_raw.get("_settings") is not raw.get("_settings")
+-            or operation_owner(tracker_raw, tracker, operation_storage) is not sink
+-        ):
+-            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+-        return cast("UniverseTracker", tracker)
+-
+-    current_role = (current.__code__, current.__globals__, current.__closure__)
++    ) = captured
+ 
+     def require(candidate: object, hub: MarketHub) -> NativePaperHubReads:
+         # The original private completed identity is checked before reading it.
+         if (
+             candidate is not original
+-            or current.__code__ is not current_role[0]
+-            or current.__globals__ is not current_role[1]
+-            or current.__closure__ is not current_role[2]
++            or checker is not checker_role[0]
++            or checker.__code__ is not checker_role[1]
++            or checker.__globals__ is not checker_role[2]
++            or checker.__closure__ is not checker_role[3]
++            or checker.__closure__ is not None
++            or checker.__defaults__ is not checker_role[5]
++            or checker.__kwdefaults__ is not checker_role[6]
+         ):
+             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++        for scope, builtin, name, present, value in checker_operands:
++            if (name in scope) is not present or (
++                scope.get(name) is not value if present else builtin.get(name) is not value
++            ):
++                raise original_error("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++        checker(current_role)
+         tracker = current(hub)
+         universe = universe_require(universe_completion, tracker)
+         original_listing = cast("Callable[[MarketHub, ContractVenue], Listing | None]", listing)
+@@ -1702,7 +1718,221 @@
+             (original_listing, original_wait, original_admission, original_age, original_max_age),
+         )
+ 
+-    return original, require
++    return require
++
++
++def _close_native_paper_hub_reads(
++    builders: tuple[Any, Any] = (_paper_hub_view_definition, _paper_hub_require_builder),
++) -> Callable[[], tuple[object, Callable[[object, MarketHub], NativePaperHubReads]]]:
++    view_definition, require_builder = builders
++
++    def _complete_native_paper_hub_reads() -> tuple[
++        object, Callable[[object, MarketHub], NativePaperHubReads]
++    ]:
++        from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF completion only.
++        from typing import cast  # noqa: PLC0415 -- Typed finite originals after defining identity checks.
++
++        namespace = globals()
++        kind, holder, completion_kind = (
++            MarketHub,
++            NativePaperHubReads,
++            _NativePaperHubReadCompletion,
++        )
++        absent = object()
++        images = tuple(
++            (owner, owner.__mro__, tuple(vars(owner).items()))
++            for owner in (kind, holder, completion_kind, _SourceOperations)
++        )
++        storage = vars(kind)["__dict__"]
++        operation_storage = vars(_SourceOperations)["__dict__"]
++        if (
++            type(storage) is not GetSetDescriptorType
++            or type(operation_storage) is not GetSetDescriptorType
++        ):
++            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++        listing, wait = vars(kind)["listing"], vars(kind)["wait_until_ready"]
++        universe_origin, universe_completion, universe_require, universe_namespace = (
++            _paper_hub_universe_originals()
++        )
++        # The parent sealed State before any external State/consumer import returned.
++        # Its original check above precedes these class/descriptor namespace reads.
++        (
++            view_kind,
++            store_kind,
++            checker,
++            checker_role,
++            checker_operands,
++            original_error,
++            view_metadata,
++            view_getter,
++            view_check,
++            view_operands,
++        ) = view_definition()
++        binder = _bind_native_paper_hub_reads
++        operation_owner = _native_paper_hub_operation_owner
++        functions = (
++            listing,
++            wait,
++            view_getter,
++            view_check,
++            universe_require,
++            binder,
++            operation_owner,
++            _paper_hub_origin,
++            _paper_hub_universe_originals,
++            *(fn for fn in vars(holder).values() if type(fn) is FunctionType),
++        )
++        roles = tuple(
++            (
++                fn,
++                fn.__code__,
++                fn.__globals__,
++                fn.__closure__,
++                tuple(c.cell_contents for c in fn.__closure__ or ()),
++                fn.__defaults__,
++                fn.__kwdefaults__,
++                tuple((fn.__kwdefaults__ or {}).items()),
++            )
++            for fn in functions
++            if type(fn) is FunctionType
++        )
++        if len(roles) != len(functions):
++            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++        original = completion_kind()
++        bindings = (
++            ("MarketHub", kind),
++            ("MarketViewImpl", view_kind),
++            ("MarketStateStore", store_kind),
++            ("_paper_hub_view_current", view_check),
++            ("MappingProxyType", MappingProxyType),
++            ("NativePaperHubReads", holder),
++            ("_NativePaperHubReadCompletion", completion_kind),
++            ("_bind_native_paper_hub_reads", binder),
++            ("_native_paper_hub_operation_owner", operation_owner),
++            ("UniverseTracker", UniverseTracker),
++            ("_SourceOperations", _SourceOperations),
++            ("_paper_hub_origin", _paper_hub_origin),
++            ("_paper_hub_universe_originals", _paper_hub_universe_originals),
++        )
++
++        def current(hub: MarketHub) -> UniverseTracker:
++            if any((namespace.get(name) is not value for name, value in bindings)):
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            if any(
++                (
++                    len(owner.__mro__) != len(mro)
++                    or any((a is not b for a, b in zip(owner.__mro__, mro, strict=True)))
++                    or len(vars(owner)) != len(image)
++                    or any((vars(owner).get(name, absent) is not value for name, value in image))
++                    for owner, mro, image in images
++                )
++            ):
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            if (
++                type(hub) is not kind
++                or _paper_hub_origin("_require_native_paper_universe_read_origin")
++                is not universe_origin
++                or universe_namespace.get("_NATIVE_PAPER_UNIVERSE_READ_COMPLETION")
++                is not universe_completion
++                or (
++                    universe_namespace.get("_require_native_paper_universe_reads")
++                    is not universe_require
++                )
++                or any(
++                    (
++                        fn.__code__ is not code
++                        or fn.__globals__ is not ns
++                        or fn.__closure__ is not cells
++                        or (fn.__defaults__ is not defaults)
++                        or (fn.__kwdefaults__ is not kwdefaults)
++                        or any((type(name) is not str for name in fn.__kwdefaults__ or {}))
++                        or (len(fn.__kwdefaults__ or {}) != len(kwitems))
++                        or any(
++                            (
++                                (fn.__kwdefaults__ or {}).get(name) is not value
++                                for name, value in kwitems
++                            )
++                        )
++                        or (len(fn.__closure__ or ()) != len(values))
++                        or any(
++                            (
++                                c.cell_contents is not value
++                                for c, value in zip(fn.__closure__ or (), values, strict=True)
++                            )
++                        )
++                        for fn, code, ns, cells, values, defaults, kwdefaults, kwitems in roles
++                    )
++                )
++                or any(
++                    (
++                        (name in scope) is not present
++                        or (
++                            scope.get(name) is not value
++                            if present
++                            else builtin.get(name) is not value
++                        )
++                        for scope, builtin, name, present, value in view_operands
++                    )
++                )
++            ):
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            raw = storage.__get__(hub, kind)
++            if type(raw) is not dict or any(
++                name in raw for name in ("listing", "wait_until_ready")
++            ):
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            view_check(raw, view_metadata)
++            tracker, sink = (raw.get("_tracker"), operation_owner(raw, hub, operation_storage))
++            if sink is None:
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            universe_require(universe_completion, cast("UniverseTracker", tracker))
++            tracker_storage = vars(UniverseTracker)["__dict__"]
++            tracker_raw = tracker_storage.__get__(tracker, UniverseTracker)
++            if (
++                tracker_raw.get("_settings") is not raw.get("_settings")
++                or operation_owner(tracker_raw, tracker, operation_storage) is not sink
++            ):
++                raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
++            return cast("UniverseTracker", tracker)
++
++        current_role = (
++            current,
++            current.__code__,
++            current.__globals__,
++            current.__closure__,
++            tuple(c.cell_contents for c in current.__closure__ or ()),
++            current.__defaults__,
++            current.__kwdefaults__,
++            tuple((current.__kwdefaults__ or {}).items()),
++        )
++
++        require = require_builder(
++            (
++                binder,
++                cast,
++                checker,
++                checker_operands,
++                checker_role,
++                current,
++                current_role,
++                kind,
++                listing,
++                original,
++                original_error,
++                storage,
++                universe_completion,
++                universe_require,
++                wait,
++            )
++        )
++
++        return original, require
++
++    return _complete_native_paper_hub_reads
++
++
++_complete_native_paper_hub_reads = _close_native_paper_hub_reads()
++del _close_native_paper_hub_reads, _paper_hub_view_definition, _paper_hub_require_builder
+ 
+ 
+ _StatisticsFunction = tuple[
+--- a/tests/unit/marketdata/test_hub_quote_statistics_24h.py
++++ b/tests/unit/marketdata/test_hub_quote_statistics_24h.py
+@@ -7,6 +7,7 @@
+ 
+ import asyncio
+ import gc
++import subprocess
+ import sys
+ from collections.abc import AsyncIterator, Callable, Iterable, Iterator
+ from contextlib import asynccontextmanager, contextmanager
+@@ -14,6 +15,7 @@
+ from dataclasses import replace
+ from datetime import datetime
+ from inspect import CO_ASYNC_GENERATOR, CO_COROUTINE, CO_GENERATOR
++from pathlib import Path
+ from types import CellType, CodeType, FunctionType, MethodType
+ from weakref import ReferenceType, ref
+ 
+@@ -866,3 +868,154 @@
+             hub._validate_quote_statistics_24h_read(reading)
+ 
+     asyncio.run(scenario())
++
++
++_VIEW_BEFORE_CONSUMER = """
++import asyncio
++import importlib
++import sys
++
++sys.path.insert(0, sys.argv[1])
++sys.path.insert(0, sys.argv[2])
++target = sys.argv[3]
++from trader.marketdata import session, state
++
++assert "trader.sys.service.runtime_inputs" not in sys.modules
++from tests.unit.binance_market.rest_support import loopback_market
++from tests.unit.binance_read.rig import loopback_rig
++from tests.unit.marketdata.hubkit import ORIGINS, FixedJitter, RecordingSink
++from tests.unit.marketdata.support import RecordingMarketSourceWriter, make_policy, make_settings
++from trader.adapters.base.transport import PatternScrubber, StreamSettings, create_stream_transport
++from trader.adapters.binance.stream_names import BinanceStreamCatalog
++from trader.adapters.binance.parse_stream import BinanceStreamDecoder
++from trader.marketdata.restmeter import MeteredRest
++
++from trader_domain.market_quality import RestRttWindow
++
++class UnusedWaiter:
++    async def wait_until(self, deadline_mono_ns):
++        raise AssertionError("stopped metadata Hub must not wait")
++
++hits = []
++def donor(*args, **kwargs):
++    hits.append("Code")
++    raise AssertionError("view supplier donor must not execute")
++
++class HostileMeta(type):
++    def __getattribute__(cls, name):
++        if name == "__dict__":
++            hits.append("namespace")
++            raise AssertionError("class namespace donor must not execute")
++        return super().__getattribute__(name)
++
++class HostileView(metaclass=HostileMeta):
++    pass
++
++async def scenario():
++    with loopback_rig() as peer:
++        market = loopback_market(peer)
++        streams = create_stream_transport(
++            StreamSettings(allowed_origins=frozenset()), peer.clock, PatternScrubber()
++        )
++        try:
++            settings = make_settings(book_min_levels=3)
++            hub = session.MarketHub(
++                session.HubParts(
++                    transport=streams,
++                    catalog=BinanceStreamCatalog(),
++                    decoder=BinanceStreamDecoder(),
++                    rest=MeteredRest(market.client, peer.clock, RestRttWindow()),
++                    clock_service=market.adapter._clock_service,
++                    source_writer=RecordingMarketSourceWriter(),
++                    clock=peer.clock,
++                    waiter=UnusedWaiter(),
++                    jitter=FixedJitter(1.0),
++                    rate_sink=RecordingSink(),
++                ),
++                session.HubConfig(settings=settings, policy=make_policy(), origins=ORIGINS),
++            )
++            assert "trader.sys.service.runtime_inputs" not in sys.modules
++            current = lambda: session._require_native_paper_hub_reads(
++                session._NATIVE_PAPER_HUB_READ_COMPLETION, hub
++            )
++            current()
++            actual_view = hub.view
++            assert actual_view is vars(hub)["_view"]
++            assert actual_view.symbol("BTCUSDT") is None
++            original = None
++            selected = None
++            if target == "view_alias":
++                original = state.MarketViewImpl
++                state.MarketViewImpl = HostileView
++            elif target != "healthy":
++                selected = (
++                    vars(session.MarketHub)["view"].fget
++                    if target == "view"
++                    else vars(state.MarketViewImpl)[target]
++                )
++                assert selected.__closure__ is None and donor.__closure__ is None
++                kind_mask = 0x20 | 0x80 | 0x200
++                assert selected.__code__.co_flags & kind_mask == donor.__code__.co_flags & kind_mask
++                original = selected.__code__
++                selected.__code__ = donor.__code__
++            try:
++                importlib.import_module("trader.sys.service.runtime_inputs")
++                assert hits == []
++                if target == "healthy":
++                    current()
++                    assert hub.view is actual_view
++                    verdict = actual_view.verdict("BTCUSDT")
++                    assert verdict.excluded and not verdict.gate_open
++                else:
++                    try:
++                        current()
++                    except RuntimeError:
++                        pass
++                    else:
++                        raise AssertionError("changed earlier producer metadata was accepted")
++                    assert hits == []
++            finally:
++                if target == "view_alias":
++                    state.MarketViewImpl = original
++                elif selected is not None:
++                    selected.__code__ = original
++            current()
++            assert hub.view is actual_view
++            assert actual_view.symbol("BTCUSDT") is None
++            assert hits == []
++            assert not hub.running and hub.live_tasks == 0
++        finally:
++            await streams.aclose()
++            await market.transport.aclose()
++            await market.adapter.close()
++
++asyncio.run(scenario())
++print("VIEW_EARLIER_ORIGIN_CLOSED")
++"""
++
++
++@pytest.mark.parametrize("target", ["healthy", "view", "symbol", "verdict", "view_alias"])
++def test_earlier_view_origin_refuses_code_and_class_donors_before_consumer_capture(
++    target: str,
++) -> None:
++    # Actual own-package producer is loaded before the consumer in a fresh interpreter.
++    # The stopped original Hub uses native ports/owned Clock, never a financial Source grant.
++    root = Path(__file__).resolve().parents[3]
++    result = subprocess.run(
++        [
++            sys.executable,
++            "-I",
++            "-B",
++            "-c",
++            _VIEW_BEFORE_CONSUMER,
++            str(root / "src"),
++            str(root),
++            target,
++        ],
++        capture_output=True,
++        text=True,
++        timeout=60,
++        check=False,
++    )
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert result.stdout.strip() == "VIEW_EARLIER_ORIGIN_CLOSED"

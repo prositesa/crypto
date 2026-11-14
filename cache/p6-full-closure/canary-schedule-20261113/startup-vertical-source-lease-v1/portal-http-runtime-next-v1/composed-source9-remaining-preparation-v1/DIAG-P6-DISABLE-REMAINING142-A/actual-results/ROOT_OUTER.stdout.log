@@ -1,0 +1,23 @@
+..)), args=[], keywords=[])), Assign(targets=[...ype_comment=None), ..., Expr(value=Call(func=Attribute(...), args=[Name(...)], keywords=[]))], type_comment=None), ...]
+source = '_disable_sources()', count = 1
+
+    def _portal_core_statements(body: list[ast.stmt], source: str, count: int = 1) -> list[ast.stmt]:
+        expected = ast.parse(source).body
+        assert len(expected) == 1
+        rows = [node for node in body if ast.dump(node) == ast.dump(expected[0])]
+>       assert len(rows) == count
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])
+
+tests/architecture/test_tripwires.py:4062: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+FAILED tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded
+2 failed, 140 passed in 67.33s (0:01:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T05:02:17.826448+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 231660, "steps": {"snapshot": {"exit": 0, "seconds": 33.2, "tail": "{\"files\": 2544, \"directories\": 204, \"skipped\": 0}", "files": 2544, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 69.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 140}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed", "kind": "failed", "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"]}, {"id": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded", "kind": "failed", "fingerprint": "000da86e196a02d95bfb44beed8410c6f302d7c0237e67f8e38d082d834e7fb6", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[])), Expr(value=Call(func=Name(id='_disable_sources', ctx=Load(...)), args=[], keywords=[]))])"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed
+  - failed: tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded
+RED DIAG-P6-DISABLE-REMAINING142-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 40c2c7a96 DIAG-P6-DISABLE-REMAINING142-A (DIAGNOSTIC, not qualifying)

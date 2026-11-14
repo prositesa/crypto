@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption
+...................................                                      [100%]
+35 passed in 5.99s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T05:46:55.516817+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99860, "steps": {"snapshot": {"exit": 0, "seconds": 29.2, "tail": "{\"files\": 2544, \"directories\": 204, \"skipped\": 0}", "files": 2544, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 8.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 35}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-DISABLE-ROLE35-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 76b402f33 DIAG-P6-DISABLE-ROLE35-A (DIAGNOSTIC, not qualifying)

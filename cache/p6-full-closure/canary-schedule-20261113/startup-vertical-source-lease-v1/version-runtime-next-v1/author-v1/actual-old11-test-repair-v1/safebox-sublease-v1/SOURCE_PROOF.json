@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-14T05:32:24.824026+00:00",
+  "scope": "SOURCE_ONLY_ONE_SBOX_TEST_NO_PRODUCT_EXECUTION",
+  "claim": {
+    "root_release": "a96d",
+    "parent_sublease": "only tests/safebox/attestd/test_current_status_native_execution.py"
+  },
+  "path": "tests/safebox/attestd/test_current_status_native_execution.py",
+  "before_sha256": "46118de4b01d4872ff8b44530da370bf9571c15bcc8bd7776723ebcb981330ee",
+  "after_sha256": "65184e69762792e2dac49433a3d5a9b0faddc37ba9f48c61995c9d49f80dc539",
+  "whole_byte_inverse_exact": true,
+  "changed_top_level_functions": [
+    "align_startup_release_data",
+    "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+    "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup",
+    "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+  ],
+  "all_other_top_level_function_ast_exact": [
+    "test_current_output_waits_real_terminal_eof_and_shared_v1_v2_provider_slot",
+    "test_current_family_keeps_original_debt_until_actual_confirmed_cleanup",
+    "test_current_clean_success_rechecks_original_permit_and_code_after_native_retirement",
+    "test_current_local_expiry_is_known_no_start_and_absent_owner_never_sends",
+    "test_current_changed_postconnect_permit_sends_zero_actual_socket_bytes",
+    "test_current_actual_clean_cancel_keeps_deny_only_result_after_proof_revocation",
+    "test_current_unknown_preflight_primary_propagates_without_start_or_debt",
+    "test_current_server_uses_exact_v2_output_and_original_owned_control_cleanup",
+    "startup_native_listener",
+    "test_pregrant_fixture_failure_preserves_primary_and_joins_actual_pipe_reader"
+  ],
+  "business_asserts_decorators_exact_three_affected_test_functions": true,
+  "selected_test_functions": [
+    "test_actual_core_denial_after_native_cleanup_retires_only_original_current_debt",
+    "test_actual_core_denial_never_substitutes_for_unconfirmed_native_cleanup",
+    "test_actual_core_preflight_denial_cancels_eligibility_without_root_launch"
+  ],
+  "selected_literal_cases": 5,
+  "reserved_request_parameter": false,
+  "prebaseline_release_alignment": {
+    "data_inputs": "original _projection release sequence + selected CODEX cli_version, original startup fixture TREE/P; same release_data/Profile + StatusCurrentRelease computation",
+    "returned": "tuple[ReleaseIdentity,dict[str,object]]",
+    "consume": "fixed startup_data(initial_release_data=initial_release), before baseline by parent-owned fixture contract",
+    "no_late_installation_mutation": true
+  },
+  "compile_ast_only": "PASS; compile() text without product imports/execution",
+  "static_pytest_runtime": "UNRUN; parent will qualify combined inputs",
+  "read_refusal": "Initial read tried nonexistent tests/safebox/attestd/test_status_execution.py and stopped before source mutation; exact actual release helper path read next."
+}

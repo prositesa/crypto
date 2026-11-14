@@ -1,0 +1,70 @@
+{
+  "format": "p6.disable-role-fix.source-review.v1",
+  "at": "2026-11-14T05:42:42.964421+00:00",
+  "reviewer": "/root/p6_disable_role_review",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "findings": [],
+  "open_findings": 0,
+  "source_head": "76b402f337cf817862e79abdcbcd07553e9d9739",
+  "source_tree": "27d898c4869b57b2447f39c2b1e1350110264fed",
+  "compared_to": "2bd1239deb3d477210716b9b0a4f81290a79dada",
+  "checkpoint_sha256": "c09c23140e016bf33aa337d71512387d6d6235867dff817d0a957ecf90eca443",
+  "claim_sha256": "72f63997fee482f62a6d84031fbc5517ca54a2f992873bf63dc092bf900f8190",
+  "independently_verified": {
+    "full_module_AST_inverse_exact": true,
+    "old_helpers_tests_decorators_payloads_oracles_unchanged_except_named_helper": true,
+    "exact_byte_inverse_after_removing_only_appended_test": true,
+    "new_test_append_sha256": "5eea9a9a16b07d36db74a3e20030460b06fce4a8f13e037ba49acb03fa090622",
+    "only_three_git_paths_changed": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "other_eight_consumed_files_byte_exact_to_original": true,
+    "AGENTS_exact_one_lesson_inverse": true,
+    "consumed_source9_before_after_exact": {
+      "src/trader_dash/__init__.py": "0e1e05d22787ae3c85a18f97df2c231d9653d17486f54a4ae7e2dc806bf638cf",
+      "src/trader_dash/app.py": "7af7409cadc5283a083b44868e7ef7eb4ae72a0b7c5d04fb6ed0827a08488847",
+      "src/trader_dash/core.py": "835f7b2fbd9d238bae33ea96abb0a3000e5b284317a47ab53f629cfe56427b99",
+      "src/trader_dash/security.py": "eb0dc4858ff495f208eecebbb0ef6b8d0db78cb24b2a1dd72b3ec3adca688793",
+      "tests/architecture/rules/scope_portal.py": "7fe44fab60486dac41ec1929b921bf5eac0df8336e1589ab981093b488112bd8",
+      "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "tests/unit/dash/test_http_disable.py": "c5a066d50ea78d6e8b8f232e3a658bf88dacde0cca57376049f6e0f5445faec2",
+      "tests/unit/dash/test_http_reads.py": "afb20224910e14aba876471834e121cd75c5c583708ef623fd85cdb651164edc",
+      "tests/architecture/test_tripwires.py": "c40ab366cd11ded938a1cf5e8b3f2562b39eb0cd9f9edc4c3ee60b135ccb6f7c"
+    },
+    "literal_selector_counts": {
+      "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed": 1,
+      "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded": 1,
+      "tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings": 6,
+      "tests/architecture/test_tripwires.py::test_portal_core_import_grant_cannot_admit_a_changed_native_context": 19,
+      "tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption": 8
+    },
+    "selected_total_cases": 35,
+    "reserved_request_absent": true
+  },
+  "semantic_review": [
+    "Whole disable method retains exactly four original _disable_sources calls; exact inside-paired-write frame and no-await effect check are unchanged.",
+    "The generic _portal_core_statements default remains1. Only the owned timeout body explicitly requires two direct unconditional source-check Expr nodes.",
+    "First direct check is ordered after actual original peer capture and before security check and the actual paired-write effect. Second is identity-bound to immediate body-read/check/decode adjacency.",
+    "Successful outer try orelse is exact awaited original _finish, unconditional source check, return original reply; post-cleanup safety is not inferred from call count.",
+    "Original origin request/reply checks, grants, imports, syntax and all other helper/test definitions are unchanged.",
+    "Each new mutant first accepts genuine and AST-unparsed healthy context, then preserves raw NET/POST findings and original grant coverage. Missing variants retain3calls; moved/False-wrapper variants retain4 yet must be refused by role/control-flow checks.",
+    "Changed predecode movement puts the original check after decode; postcleanup movement puts it before awaited cleanup. Neutralization retains the call AST beneath literal False. These are causal alternatives to count-only matching."
+  ],
+  "reuse": {
+    "unchanged_source9_review": "COMPOSED_SOURCE9_REVIEW.json 2e75ef32d5ac52421f979f14d39297b05b7bd2b6c96c3eb10b3908cb85032c34",
+    "limit": "This delta review verifies reuse identity; it does not re-run or upgrade the previous review/test receipts."
+  },
+  "limits": {
+    "runtime_executed": false,
+    "product_imports": false,
+    "pure_AST_context_guard_executed": false,
+    "current_original_pregate": "Root-owned pending/separate evidence",
+    "selected_failed2_new6_affected27": "UNRUN by this reviewer; Root owns original-runner authorization/results",
+    "old142": "RED140PASS2FAIL/CLEAN d272 retained on40c",
+    "FIRST3": "Separate PASS75a retained, no synthetic145",
+    "whole_gates_native_phase_acceptance_main_merge_release_deploy": "OPEN, no credit from source review"
+  },
+  "protected_name_policy": "deploy/router/bootstrap.toml never constructed, statted, read or hashed; only nine explicit allowed source paths and named evidence used"
+}

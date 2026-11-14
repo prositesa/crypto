@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-DISABLE-ROLE35-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-14T05:46:55.516817+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 99860,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.2,
+   "tail": "{\"files\": 2544, \"directories\": 204, \"skipped\": 0}",
+   "files": 2544,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 35
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

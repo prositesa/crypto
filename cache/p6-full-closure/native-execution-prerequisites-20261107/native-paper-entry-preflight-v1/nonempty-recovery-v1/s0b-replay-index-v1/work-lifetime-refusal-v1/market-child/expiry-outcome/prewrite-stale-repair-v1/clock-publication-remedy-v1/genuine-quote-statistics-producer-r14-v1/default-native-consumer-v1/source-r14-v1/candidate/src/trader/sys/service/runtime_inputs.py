@@ -25,10 +25,7 @@ from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader.adapters.okx.trade_face import OkxTradeFace
 from trader.admin.ctl.clock_service import DurableBinanceClockBundle
-from trader.admin.ctl import market_source as native_market_source
 from trader.admin.ctl.market_source import BinanceMarketSource
-from trader.marketdata.session import MarketHub
-from trader.marketdata.state import MarketStateStore, MarketViewImpl
 from trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256
 from trader.config.keys import (
     EXEC_ENTRY_GTD_S,
@@ -45,22 +42,23 @@ from trader.execution.protection import ProtectionDesk
 from trader.recon.recon import Recon
 from trader.recon.repairs import RepairExecutor
 from trader.risk.engine import RiskEngine
-from trader.risk.memory_store import NativeRiskRepository
-from trader.risk.paper_prepared import _surface
 from trader.risk.inputs import (
     _NATIVE_REPOSITORY_CLOCK_CLASS,
     _NATIVE_REPOSITORY_CLOCK_LAYOUT,
     _NATIVE_REPOSITORY_CLOCK_METHODS,
     GuardSources,
-    MarketQuote,
+    NativeQuoteInputs,
     OperatingReader,
     OwnedInstruments,
     PolicyTerms,
     RepositoryClock,
     RiskCollector,
     VenueSources,
+    _native_market_quote_operation,
+    _native_market_quotes,
     read_guard,
 )
+from trader.risk.native_paper import NativePaperRiskRepository
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
@@ -111,17 +109,11 @@ from trader_domain.recon_model import (
 )
 from trader_domain.risk_inputs import (
     HeldPosition,
-    LiquiditySource,
-    MarkSample,
-    SymbolQuality,
-    TopSample,
-    VolumeSample,
     InstrumentRiskSpec,
     PoolBalance,
     WorkingEntry,
     WorkingEntryState,
 )
-from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
 from trader_domain.risk_money import LiquidationStatus
@@ -140,7 +132,9 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from trader.adapters.base.gate_face import GateFaceCore
+    from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import GlobalQuality, OperatingFacts
     from trader_domain.venue_ports import VenueWrites
@@ -1118,219 +1112,6 @@ def _native_working_entries(packet: SegmentReads) -> tuple[WorkingEntry, ...] | 
     return tuple(entries)
 
 
-def _complete_native_market_quotes() -> tuple[type[object], object, object]:
-    """Complete this finite DATA consumer against the original Source/Hub callbacks."""
-    raw_type, raw_vars, raw_get = type, vars, object.__getattribute__
-    every, paired, size = all, zip, len
-    error = RuntimeInputsUnavailableError
-    source_kind, hub_kind, view_kind = BinanceMarketSource, MarketHub, MarketViewImpl
-    context_role = native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE
-    context = context_role[0]
-    read = raw_vars(source_kind)["quote_statistics_24h_snapshot"]
-    validate = raw_vars(source_kind)["_validate_quote_statistics_24h_read"]
-    view_property = raw_vars(hub_kind)["view"]
-    view = view_property.fget
-    symbol = raw_vars(view_kind)["symbol"]
-    verdict = raw_vars(view_kind)["verdict"]
-    utc = raw_vars(RepositoryClock)["now_utc_ns"]
-    surfaces = tuple(_surface(kind) for kind in (source_kind, hub_kind, view_kind, MarketStateStore, RepositoryClock))
-    functions = (context, read, validate, view, symbol, verdict, utc)
-    if not every(raw_type(fn) is FunctionType for fn in functions):
-        raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
-    roles = tuple(
-        (fn, fn.__code__, fn.__globals__, fn.__closure__,
-         tuple(cell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__)
-        for fn in functions
-    )
-
-    def originals() -> None:
-        for surface in surfaces:
-            surface.check()
-        if (
-            native_market_source._CONTRACT_SOURCE_CONTEXT_ROLE is not context_role
-            or native_market_source._CONTRACT_SOURCE_CONTEXT is not context
-            or raw_vars(source_kind).get("quote_statistics_24h_snapshot") is not read
-            or raw_vars(source_kind).get("_validate_quote_statistics_24h_read") is not validate
-            or raw_vars(hub_kind).get("view") is not view_property
-            or not every(
-                fn.__code__ is code and fn.__globals__ is home and fn.__closure__ is cells
-                and fn.__defaults__ is defaults and fn.__kwdefaults__ is keywords
-                and size(fn.__closure__ or ()) == size(values)
-                and every(cell.cell_contents is value for cell, value in paired(fn.__closure__ or (), values, strict=True))
-                for fn, code, home, cells, values, defaults, keywords in roles
-            )
-        ):
-            raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
-
-    def world(source: BinanceMarketSource, hub: MarketHub, repository: NativeRiskRepository, clock: Clock) -> object:
-        originals()
-        native = context(source)
-        if native is not None and (
-            native.repository_owner is not repository
-            or native.source.get("_hub") is not hub
-            or native.hub.get("_clock") is not clock
-        ):
-            raise error("NATIVE_QUOTES_OWNER_CHANGED")
-        return native
-
-    class NativeMarketQuotes:
-        """A native Hub-issued rolling snapshot, never an account or ENTRY grant.
-
-        closeTime is the exchange rolling-window end. last_price is the price
-        reported in that snapshot; it does not claim a trade occurred at closeTime.
-        Every receipt remains the original Hub monotonic observation.
-        """
-        __slots__ = ("_source", "_hub", "_repository", "_clock", "_corrected", "_cache", "_tickets", "_pending", "_closed")
-
-        def __init__(self, source: BinanceMarketSource, hub: MarketHub, repository: NativeRiskRepository, clock: Clock) -> None:
-            world(source, hub, repository, clock)
-            self._source, self._hub, self._repository, self._clock = source, hub, repository, clock
-            self._corrected = RepositoryClock(repository)
-            self._cache: dict[str, object] = {}
-            self._tickets: dict[str, int] = {}
-            self._pending: set[asyncio.Future[None]] = set()
-            self._closed = False
-
-        async def refresh(self, key: InstrumentKey) -> None:
-            current(self)
-            if raw_type(key) is not InstrumentKey:
-                raise error("NATIVE_QUOTES_INSTRUMENT_REQUIRED")
-            if key.segment is not ContractVenue.USD_M:
-                return
-            name = key.symbol
-            ticket = self._tickets.get(name, 0) + 1
-            self._tickets[name] = ticket
-            self._cache.pop(name, None)
-            completed = asyncio.get_running_loop().create_future()
-            self._pending.add(completed)
-            check, expected = current, current_role
-            try:
-                reading = await read(self._source, name)
-                require_current(check, expected, self)
-                validate(self._source, reading)
-                if self._tickets.get(name) != ticket:
-                    raise error("NATIVE_QUOTES_REFRESH_SUPERSEDED")
-                statistics = reading.observation.statistics
-                if statistics.symbol != name or statistics.venue is not key.segment:
-                    raise error("NATIVE_QUOTES_INSTRUMENT_CHANGED")
-                self._cache[name] = reading
-            finally:
-                self._pending.discard(completed)
-                if not completed.done():
-                    completed.set_result(None)
-
-        def quote(self, key: InstrumentKey) -> MarketQuote | None:
-            current(self)
-            if raw_type(key) is not InstrumentKey or key.segment is not ContractVenue.USD_M:
-                return None
-            reading = self._cache.get(key.symbol)
-            if reading is None:
-                return None
-            validate(self._source, reading)
-            now = utc(self._corrected)
-            after = self._clock.monotonic_ns()
-            if now is None or reading.completed_mono_ns > after:
-                return None
-            statistics = reading.observation.statistics
-            at = statistics.close_ms * NS_PER_MS
-            if statistics.symbol != key.symbol or statistics.venue is not key.segment or at > now:
-                return None
-            actual_view = view(self._hub)
-            snapshot = symbol(actual_view, key.symbol)
-            quality = verdict(actual_view, key.symbol)
-            if snapshot is None or snapshot.record.venue is not key.segment:
-                return None
-            quality_at = receipt_utc(now, after, quality.as_of_mono_ns)
-            if quality_at is None:
-                return None
-            mark_at = receipt_utc(now, after, snapshot.mark_received_mono_ns)
-            top_at = receipt_utc(now, after, snapshot.top_received_mono_ns)
-            mark, top = snapshot.mark, snapshot.top
-            return MarketQuote(
-                mark=None if mark is None or mark_at is None else MarkSample(
-                    mark_price=mark.mark, index_price=mark.index, funding_rate=mark.funding_rate,
-                    next_funding_ms=mark.next_funding_ms, as_of_utc_ns=mark_at),
-                last_price=statistics.last_price,
-                last_price_as_of_utc_ns=at,
-                quality=SymbolQuality.of(quality, venue=key.segment, as_of_utc_ns=quality_at),
-                source=LiquiditySource.MARKET_VIEW,
-                volume=VolumeSample(quote_volume_24h=statistics.quote_volume, as_of_utc_ns=at),
-                top=None if top is None or top_at is None else TopSample(
-                    best_bid=top.bid, best_ask=top.ask, as_of_utc_ns=top_at),
-                impact=None,
-            )
-
-        def revoke(self) -> None:
-            current(self, allow_closed=True)
-            self._closed = True
-            self._cache.clear()
-
-        async def quiesce(self) -> None:
-            current(self, allow_closed=True)
-            self._closed = True
-            self._cache.clear()
-            pending = tuple(self._pending)
-            if pending:
-                await asyncio.shield(asyncio.gather(*pending))
-            current(self, allow_closed=True)
-
-    kind = NativeMarketQuotes
-    kind.__slotnames__ = list(kind.__slots__)
-    layout = tuple(raw_vars(kind).items())
-    mro = kind.__mro__
-
-    def current(owner: NativeMarketQuotes, *, allow_closed: bool = False) -> None:
-        if (
-            raw_type(owner) is not kind or kind.__mro__ != mro
-            or size(raw_vars(kind)) != size(layout)
-            or not every(raw_vars(kind).get(name) is value for name, value in layout)
-        ):
-            raise error("NATIVE_QUOTES_ORIGINAL_OWNER_REQUIRED")
-        native = world(owner._source, owner._hub, owner._repository, owner._clock)
-        if owner._closed and not allow_closed:
-            raise error("NATIVE_QUOTES_OWNER_CLOSED")
-        if native is None and not allow_closed:
-            raise error("NATIVE_QUOTES_NATIVE_SOURCE_UNAVAILABLE")
-
-    current_role = (current.__code__, current.__globals__, current.__closure__,
-                    tuple(cell.cell_contents for cell in current.__closure__ or ()),
-                    current.__defaults__, current.__kwdefaults__)
-
-    def require_current(check: object, expected: tuple[object, ...], owner: NativeMarketQuotes) -> None:
-        if raw_type(check) is not FunctionType or (
-            check.__code__ is not expected[0] or check.__globals__ is not expected[1]
-            or check.__closure__ is not expected[2]
-            or not every(cell.cell_contents is value for cell, value in paired(check.__closure__ or (), expected[3], strict=True))
-            or check.__defaults__ is not expected[4] or check.__kwdefaults__ is not expected[5]
-        ):
-            raise error("NATIVE_QUOTES_ORIGINAL_CHECK_REQUIRED")
-        check(owner)
-
-    def receipt_utc(now: int, after: int, received: int | None) -> int | None:
-        # The owned reading occurs no later than `after`: this is conservative,
-        # never a fresh-now timestamp or a younger receipt than the actual one.
-        if received is None or received < 0 or received > after:
-            return None
-        converted = now - (after - received)
-        return None if converted < 0 else converted
-
-    def construct(source: BinanceMarketSource, hub: MarketHub, repository: NativeRiskRepository, clock: Clock) -> NativeMarketQuotes:
-        originals()
-        return kind(source, hub, repository, clock)
-
-    def operation(owner: object, name: str) -> object:
-        current(owner, allow_closed=name in ("revoke", "quiesce"))
-        if name not in ("refresh", "quote", "revoke", "quiesce"):
-            raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")
-        return raw_vars(kind)[name]
-
-    return kind, construct, operation
-
-
-NativeMarketQuotes, _native_market_quotes, _native_market_quote_operation = _complete_native_market_quotes()
-del _complete_native_market_quotes
-
-
 class RuntimeInputs:
     """One service session's real restored owners, never a readiness DTO.
 
@@ -1382,6 +1163,11 @@ class RuntimeInputs:
         financial = bundle.financial
         if type(financial) is not DurableRiskPublication:
             raise TypeError("NATIVE_RUNTIME_FINANCIAL_OWNER_REQUIRED")
+        self._quote_inputs: NativeQuoteInputs | None = (
+            _native_market_quotes(source, hub, financial.repository, store.clock)
+            if type(financial.repository) is NativePaperRiskRepository
+            else None
+        )
         operating_port = _native_operating_port(
             operating, hub, store.clock, financial.repository, store=store
         )
@@ -1413,7 +1199,14 @@ class RuntimeInputs:
         ):
             raise ValueError("NATIVE_REGISTRY_STARTUP_OWNER_CHANGED")
         self._startup = startup
-        self._venues = MappingProxyType(dict(venues or {}))
+        self._venues = MappingProxyType(
+            {
+                venue: replace(ports, quotes=self._quote_inputs)
+                if venue is VenueId.BINANCE and self._quote_inputs is not None
+                else ports
+                for venue, ports in (venues or {}).items()
+            }
+        )
         for venue, ports in self._venues.items():
             if (
                 registry is None
@@ -1681,6 +1474,10 @@ class RuntimeInputs:
         await asyncio.shield(self._retiring)
 
     async def _quiesce(self) -> None:
+        if self._quote_inputs is not None:
+            await _native_market_quote_operation(
+                self.financial.repository, self._quote_inputs, "quiesce"
+            )(self._quote_inputs)
         failures: list[BaseException] = []
         if self._starting is not None:
             try:
@@ -1776,6 +1573,10 @@ class RuntimeInputs:
 
     def revoke(self) -> None:
         self._closed = True
+        if self._quote_inputs is not None:
+            _native_market_quote_operation(self.financial.repository, self._quote_inputs, "revoke")(
+                self._quote_inputs
+            )
         self._admission.close()
         for projection in self._projections.values():
             projection.close()

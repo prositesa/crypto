@@ -1,0 +1,114 @@
+{
+  "status": "RED",
+  "results": [
+    {
+      "logical": "src/trader/risk/paper_prepared.py",
+      "sha256": "194f2c9c6539ec2ea320d9a5bc1d98c4d44a19aebbd0a4cd659ece1d2c1ab8f1",
+      "exit_code": 1,
+      "messages": [
+        {
+          "cell": null,
+          "code": "I001",
+          "end_location": {
+            "column": 64,
+            "row": 53
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\paper_prepared.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "    from collections.abc import AsyncIterator, Callable\n    from contextlib import AbstractAsyncContextManager\n    from types import CellType, CodeType\n    from typing import Any, Protocol, TypeIs\n\n    from trader.risk.engine import RiskEngine\n    from trader_domain.clock import Clock\n    from trader_domain.exec_journal import DispatchRecord\n    from trader_domain.exec_machine import OrderRecord\n    from trader_domain.risk_reservations import ReservationSpec\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 54
+                },
+                "location": {
+                  "column": 1,
+                  "row": 43
+                }
+              }
+            ],
+            "message": "Organize imports"
+          },
+          "location": {
+            "column": 5,
+            "row": 43
+          },
+          "message": "Import block is un-sorted or un-formatted",
+          "name": "unsorted-imports",
+          "noqa_row": 43,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+        }
+      ]
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "exit_code": 0,
+      "messages": []
+    },
+    {
+      "logical": "src/trader/risk/engine.py",
+      "sha256": "6c8b050acc47e981faa25d064990e47b997cd532d85ab2bc7ce9e66bf4da5c79",
+      "exit_code": 1,
+      "messages": [
+        {
+          "cell": null,
+          "code": "TC004",
+          "end_location": {
+            "column": 41,
+            "row": 105
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\engine.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "from collections.abc import Callable\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 103
+                },
+                "location": {
+                  "column": 1,
+                  "row": 103
+                }
+              },
+              {
+                "content": "",
+                "end_location": {
+                  "column": 1,
+                  "row": 106
+                },
+                "location": {
+                  "column": 1,
+                  "row": 105
+                }
+              }
+            ],
+            "message": "Move out of type-checking block"
+          },
+          "location": {
+            "column": 33,
+            "row": 105
+          },
+          "message": "Move import `collections.abc.Callable` out of type-checking block. Import is used for more than type hinting.",
+          "name": "runtime-import-in-type-checking-block",
+          "noqa_row": 105,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/runtime-import-in-type-checking-block"
+        }
+      ]
+    },
+    {
+      "logical": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "sha256": "8be25da2919062d6f24fe619766b86e1076fb48b16e70abf3fb94aa95ba386d0",
+      "exit_code": 0,
+      "messages": []
+    }
+  ],
+  "runtime": "UNRUN_PENDING_LINUX",
+  "mypy": "UNRUN_R7"
+}

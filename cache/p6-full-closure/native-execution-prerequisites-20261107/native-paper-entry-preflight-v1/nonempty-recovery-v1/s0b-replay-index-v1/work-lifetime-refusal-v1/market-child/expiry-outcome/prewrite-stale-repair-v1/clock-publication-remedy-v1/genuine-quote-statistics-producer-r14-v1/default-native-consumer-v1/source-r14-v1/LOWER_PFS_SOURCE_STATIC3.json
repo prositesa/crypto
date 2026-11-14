@@ -1,0 +1,44 @@
+[
+  {
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "sha256": "bb5355c44619d9614a930383940fa8104e8637a6c6025ed3b67cee2c65b63631",
+    "exit": 0,
+    "stdout": null,
+    "stderr": ""
+  },
+  {
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_716d3a0b-6d1-1/pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/paper_financial_source.py",
+      "-"
+    ],
+    "sha256": "ffeb8f59b3cdd3ece57a63af99b15576c69e2443394f9ef74a1da22750b70cee",
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  }
+]

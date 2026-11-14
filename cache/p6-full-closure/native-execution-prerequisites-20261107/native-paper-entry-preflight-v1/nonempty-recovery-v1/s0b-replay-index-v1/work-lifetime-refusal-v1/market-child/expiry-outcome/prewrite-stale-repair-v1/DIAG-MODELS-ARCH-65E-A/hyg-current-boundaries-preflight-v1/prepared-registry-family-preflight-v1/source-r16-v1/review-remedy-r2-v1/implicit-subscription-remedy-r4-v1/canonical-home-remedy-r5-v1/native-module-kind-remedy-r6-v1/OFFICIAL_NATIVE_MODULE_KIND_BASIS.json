@@ -1,0 +1,21 @@
+{
+  "scope": "Actual consumed native ModuleType kind before nominated sys.__dict__; no general sys sandbox or DI policy. CPython3.14 original builtin type metadata only.",
+  "primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/3.14/Include/object.h",
+      "lines": "504-508",
+      "fact": "IMMUTABLETYPE=1<<8; HEAPTYPE=1<<9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/3.14/Objects/typeobject.c",
+      "lines": "1305-1309,1354-1364",
+      "fact": "type.__flags__ is a read-only native member; static type name comes from tp_name"
+    },
+    {
+      "url": "https://docs.python.org/3.14/c-api/typeobj.html#c.Py_TPFLAGS_IMMUTABLETYPE",
+      "fact": "Static types get immutable flag; type attributes cannot be set/deleted."
+    }
+  ],
+  "order": "Exact literal-native metaclass before flags/name/MRO, static immutable/nonheap flags before any nominated instance getter; genuine builtin module kind only, no user class nomination. Native metadata-only guard, no frame invocation/native operation.",
+  "runtime": "UNRUN_PENDING_LINUX"
+}

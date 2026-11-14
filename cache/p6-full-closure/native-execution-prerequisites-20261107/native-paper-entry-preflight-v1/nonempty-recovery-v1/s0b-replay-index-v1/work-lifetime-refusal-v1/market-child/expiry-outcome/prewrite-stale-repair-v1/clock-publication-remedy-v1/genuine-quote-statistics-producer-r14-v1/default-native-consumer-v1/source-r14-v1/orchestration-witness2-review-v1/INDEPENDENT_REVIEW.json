@@ -1,0 +1,54 @@
+{
+  "disposition": "CLOSED0_BOUNDED_ORCHESTRATION_SOURCE_REVIEW",
+  "utc": "2026-11-14T09:12:57.419704+00:00",
+  "reviewer": "recovery_source; nonauthor of wrapper/sourceR10",
+  "inputs": {
+    "old_wrapper": "e707a9321107a38f1471a55ff01fdc383b3c35fda84f024076ebd9164a4b0dbe",
+    "new_wrapper": "cb52bb182c6bb34c79bbf40cbc054c02a63d9c6b4f78568012fc2b9b66487d62",
+    "safe_tool": "8c6ff00bde9f8059eaf5806725433d9d02d1cf862634bf95fce0b58686f111bc",
+    "base_result": "27dbc62105b1919af9d7e7a7f66a81574573df79e3080dd5954b4e3ab916d21c",
+    "base_mapping": "5d223ff596569fc96cc473e3af265964957f2a4f88f4529f4bd32740d9c289ec",
+    "base_before": "bf292e4cf90ef6607351fee2b01a0a6afcaf39db018ef16b1ac8a1ec5bddb0ae",
+    "base_after": "bf292e4cf90ef6607351fee2b01a0a6afcaf39db018ef16b1ac8a1ec5bddb0ae"
+  },
+  "full_diff_read": true,
+  "all_wrapper_functions": {
+    "extended_io": {
+      "AST_exact": true,
+      "old_first_line": 13,
+      "new_first_line": 13
+    },
+    "git": {
+      "AST_exact": true,
+      "old_first_line": 41,
+      "new_first_line": 41
+    },
+    "capture": {
+      "AST_exact": true,
+      "old_first_line": 44,
+      "new_first_line": 44
+    }
+  },
+  "capture_protected_NAME_exclusion_before_physical_IO": true,
+  "supported_delta": "Strict HEAD22fd/tree1725/count2591; exact2 pinned changes old718e/566a -> newab6d/adbed; same names/count; all other non-MD/code/config rows must equal qualified basea618; actor3896 explicitly held. Only MD delta allowed outside2.",
+  "actual_public_pins_verified": {
+    "src/trader/risk/paper_prepared.py": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561",
+    "src/trader/risk/engine.py": "0e1575e99d7b4b43ce6d90036941750de05ac763d02e5b1093382c35d272c11c",
+    "src/trader/risk/native_paper.py": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+    "tests/unit/risk/test_native_paper_entry_kernel.py": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+    "tests/unit/service/test_native_paper_order_records.py": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53"
+  },
+  "base_qualification": "Actual base result27dbc static0/public2590+metadata2591, identical BEFORE/AFTER bf292, exact mapping5d223 checked; ancestry is reused through this immutable already-qualified base receipt, not relabelled a fresh full gate. Base runtime collectionRED0 remains runtimeUNRUN.",
+  "child_argv": "Fixed sys.executable -I -B -X utf8 SafeT8c6ff F --base a618; no --no-mypy/--affected-only/skip override; SafeT strict mypy +ruff/format on actual changed2; unaffected-input equality is enforced before child launch.",
+  "architecture": "tests/architecture remains mandatory in actual emitted affected paths; exit is nonzero when missing, even process exit0.",
+  "source_identity": "RAW public bytes must match Git blob metadata; exact index/tree count2591; detached/publicclean; before==after; Tool8c6f hash both captures; base receipts rehashed at terminal.",
+  "limits": [
+    "No wrapper/tool/runtime/Mypy execution or worktree/ref change by reviewer",
+    "Actual current full public capture will be measured by Root wrapper; reviewer checked code assertions/base receipts and six literal public pins, not a second census",
+    "Protected content never read by reviewer. Proof is logical NAME skip before IO in unchanged capture and public-tool content paths, NOT a universal claim about Git checkout/internal IO or old3da9 whole-tool protected behavior",
+    "This closes only orchestration delta review, not R10 source acceptance, actual PG result, runtime, whole gate or phase"
+  ],
+  "findings": [],
+  "source9": "1ebb freeze untouched; no self-review"
+}

@@ -1,0 +1,18 @@
+{
+  "at_utc": "2026-11-14T09:28:21.904572+00:00",
+  "owner": "/root/p6_disable_role_review/cache_image_identity",
+  "scope": "CACHE_ONLY3",
+  "before_sha256": {
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec"
+  },
+  "source_claim": "Root2c63c08eeeb228b6c1555b9f98bfdf7b61b9e447854465694e0309a26ffe7812",
+  "state": "BEFORE_CANDIDATE_EDIT",
+  "limits": [
+    "no physical edits",
+    "no product imports",
+    "no build/runtime/pytest/Git/HF/SSH/Docker/network",
+    "no protected bootstrap or credential reads"
+  ]
+}

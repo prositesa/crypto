@@ -1,0 +1,5 @@
+Public GET/HEAD `/healthz` relays one fresh original Core health exchange, returning empty 200 only for RUNNING and empty 503 for unavailable/other lifecycle states. Original wire schemas, JSON algorithms, private read/disable behavior and native ownership/cleanup remain fixed.
+
+The resumed health scope authenticates its actual nested class/instance delegates, code and closures before dispatch. It invokes only a reauthenticated original refusal or a fixed held exception retained before suspension. Two measured architecture predicate/input errors are repaired without changing generic decorator or capability rules.
+
+Validation: ten-file Ruff, format and strict Mypy passed; source inverses and literal predicates/selectors checked. Existing 67 case bodies are preserved; 12 response-start/primary controls and 5 same-raw architecture mutants added. On original source9d, first2 passed and remaining197 ended195passed/2architecture failures; those results stay historical. New repair runtime and focused failed2+new17 are unrun, pending integrated review/current qualification. Native roles/TLS/provisioning and full phase acceptance remain open.

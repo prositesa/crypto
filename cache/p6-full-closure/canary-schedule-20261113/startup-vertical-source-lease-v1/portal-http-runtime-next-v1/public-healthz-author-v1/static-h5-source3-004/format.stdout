@@ -1,0 +1,11 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\security.py:621:44
+    |
+620 |             return len(cells) == len(contents) and all(
+    -                 cell.cell_contents is value
+    -                 for cell, value in zip(cells, contents, strict=True)
+621 +                 cell.cell_contents is value for cell, value in zip(cells, contents, strict=True)
+622 |             )
+    |
+
+1 file would be reformatted, 2 files already formatted

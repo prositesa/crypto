@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-14T09:31:51.556620+00:00",
+  "source_sha256": "04db3dd408b24c6735da9550b30c5e8196b7d857a6d2ff4849c7c70d1e6e69dd",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "rows": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/engine.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "useless-import-alias: Import alias does not rename original package\n  --> src\\trader\\risk\\engine.py:24:8\n   |\n22 | \"\"\"\n23 |\n24 | import sys as sys\n   |        ^^^^^^^^^^\n25 | from collections.abc import AsyncIterator, Callable, Mapping\n26 | from contextlib import asynccontextmanager, suppress\n   |\nhelp: Remove import alias\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    }
+  ],
+  "status": "RED",
+  "scope": "configuredEngine1staticonly/noMypy/runtime"
+}

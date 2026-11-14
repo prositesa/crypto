@@ -1,0 +1,492 @@
+--- src/trader/risk/engine.py
++++ src/trader/risk/engine.py
+@@ -21,6 +21,7 @@
+ Nothing here sends, dispatches or reads a host clock, id or random source.
+ """
+ 
++import sys
+ from collections.abc import AsyncIterator, Callable, Mapping
+ from contextlib import asynccontextmanager, suppress
+ from dataclasses import dataclass, replace
+@@ -1872,7 +1873,7 @@
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+-            or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
++            or native_type((defining_home := (lambda: None).__globals__)) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+                 or native_type(module_kind) is not native_kinds[0]
+@@ -1884,6 +1885,7 @@
+             or (module_kind.__mro__[1] is not ().__class__.__base__)
+             or (
+                 (sys_module := defining_home.get("sys")) is None
++                or sys_module is not sys
+                 or native_type(sys_module) is not module_kind
+             )
+             or (
+@@ -1986,12 +1988,37 @@
+             or (
+                 True
+                 in native_tuple(
+-                    native_type(pair) is not native_tuple
+-                    or pair.__len__() != ("name", "role").__len__()
+-                    or native_type(pair[0]) is not "".__class__
+-                    or (native_type(pair[1]) is not native_tuple)
+-                    or (
+-                        pair[1].__len__()
++                    (
++                        native_type(pair) is not native_tuple
++                        or pair.__len__() != ("name", "role").__len__()
++                        or native_type(pair[0]) is not "".__class__
++                        or (native_type(pair[1]) is not native_tuple)
++                        or (
++                            pair[1].__len__()
++                            != (
++                                "function",
++                                "code",
++                                "globals",
++                                "closure",
++                                "cells",
++                                "defaults",
++                                "keywords",
++                                "items",
++                            ).__len__()
++                        )
++                        or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
++                        for pair in parent_metadata[5]
++                    )
++                )
++            )
++            or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
++            or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
++            or (
++                True
++                in native_tuple(
++                    (
++                        native_type(role) is not native_tuple
++                        or role.__len__()
+                         != (
+                             "function",
+                             "code",
+@@ -2002,50 +2029,31 @@
+                             "keywords",
+                             "items",
+                         ).__len__()
++                        or native_type(role[0]) is not native_function
++                        or (role[0].__code__ is not role[1])
++                        or (role[0].__globals__ is not role[2])
++                        or (role[0].__closure__ is not role[3])
++                        or (native_type(role[4]) is not native_tuple)
++                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
++                        or (
++                            True
++                            in native_tuple(
++                                (
++                                    cell.cell_contents is not values.__next__()
++                                    for values in (role[4].__iter__(),)
++                                    for cell in role[0].__closure__ or ()
++                                )
++                            )
++                        )
++                        or (role[0].__defaults__ is not None)
++                        or (role[0].__kwdefaults__ is not None)
++                        or (role[5] is not None)
++                        or (role[6] is not None)
++                        or (native_type(role[7]) is not native_tuple)
++                        or (role[7].__len__() != 0)
++                        for role in native_tuple((pair[1] for pair in parent_metadata[5]))
++                        + parent_metadata[6]
+                     )
+-                    or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+-                    for pair in parent_metadata[5]
+-                )
+-            )
+-            or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+-            or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+-            or (
+-                True
+-                in native_tuple(
+-                    native_type(role) is not native_tuple
+-                    or role.__len__()
+-                    != (
+-                        "function",
+-                        "code",
+-                        "globals",
+-                        "closure",
+-                        "cells",
+-                        "defaults",
+-                        "keywords",
+-                        "items",
+-                    ).__len__()
+-                    or native_type(role[0]) is not native_function
+-                    or (role[0].__code__ is not role[1])
+-                    or (role[0].__globals__ is not role[2])
+-                    or (role[0].__closure__ is not role[3])
+-                    or (native_type(role[4]) is not native_tuple)
+-                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+-                    or (
+-                        True
+-                        in native_tuple(
+-                            cell.cell_contents is not values.__next__()
+-                            for values in (role[4].__iter__(),)
+-                            for cell in role[0].__closure__ or ()
+-                        )
+-                    )
+-                    or (role[0].__defaults__ is not None)
+-                    or (role[0].__kwdefaults__ is not None)
+-                    or (role[5] is not None)
+-                    or (role[6] is not None)
+-                    or (native_type(role[7]) is not native_tuple)
+-                    or (role[7].__len__() != 0)
+-                    for role in native_tuple(pair[1] for pair in parent_metadata[5])
+-                    + parent_metadata[6]
+                 )
+             )
+             or (
+@@ -2056,7 +2064,7 @@
+             or (native_type(native_origin) is not parent_metadata[2])
+             or (
+                 "ModuleType" not in preparation_home
+-                or native_type(native_module := native_origin[0])
++                or native_type((native_module := native_origin[0]))
+                 is not preparation_home["ModuleType"]
+             )
+             or (native_module is not canonical_native)
+@@ -2078,39 +2086,43 @@
+             or (
+                 True
+                 in native_tuple(
+-                    native_type(role) is not native_tuple
+-                    or role.__len__()
+-                    != (
+-                        "function",
+-                        "code",
+-                        "globals",
+-                        "closure",
+-                        "cells",
+-                        "defaults",
+-                        "keywords",
+-                        "items",
+-                    ).__len__()
+-                    or native_type(role[0]) is not native_function
+-                    or (role[0].__code__ is not role[1])
+-                    or (role[0].__globals__ is not role[2])
+-                    or (role[0].__closure__ is not role[3])
+-                    or (native_type(role[4]) is not native_tuple)
+-                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+-                    or (
+-                        True
+-                        in native_tuple(
+-                            cell.cell_contents is not values.__next__()
+-                            for values in (role[4].__iter__(),)
+-                            for cell in role[0].__closure__ or ()
++                    (
++                        native_type(role) is not native_tuple
++                        or role.__len__()
++                        != (
++                            "function",
++                            "code",
++                            "globals",
++                            "closure",
++                            "cells",
++                            "defaults",
++                            "keywords",
++                            "items",
++                        ).__len__()
++                        or native_type(role[0]) is not native_function
++                        or (role[0].__code__ is not role[1])
++                        or (role[0].__globals__ is not role[2])
++                        or (role[0].__closure__ is not role[3])
++                        or (native_type(role[4]) is not native_tuple)
++                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
++                        or (
++                            True
++                            in native_tuple(
++                                (
++                                    cell.cell_contents is not values.__next__()
++                                    for values in (role[4].__iter__(),)
++                                    for cell in role[0].__closure__ or ()
++                                )
++                            )
+                         )
++                        or (role[0].__defaults__ is not None)
++                        or (role[0].__kwdefaults__ is not None)
++                        or (role[5] is not None)
++                        or (role[6] is not None)
++                        or (native_type(role[7]) is not native_tuple)
++                        or (role[7].__len__() != 0)
++                        for role in native_origin[3]
+                     )
+-                    or (role[0].__defaults__ is not None)
+-                    or (role[0].__kwdefaults__ is not None)
+-                    or (role[5] is not None)
+-                    or (role[6] is not None)
+-                    or (native_type(role[7]) is not native_tuple)
+-                    or (role[7].__len__() != 0)
+-                    for role in native_origin[3]
+                 )
+             )
+             or (
+@@ -2133,12 +2145,14 @@
+                 or native_type(actual_native_current) is not native_function
+             )
+             or (actual_native_current(), False)[1]
+-            or (
+-                preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None
+-            )
+-            or (check is not check_record[0])
+-            or (check.__code__ is not check_record[1])
+-            or (check.__globals__ is not check_record[2])
++        ):
++            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
++        if preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None:
++            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
++        if (
++            check is not check_record[0]
++            or check.__code__ is not check_record[1]
++            or check.__globals__ is not check_record[2]
+             or (check.__closure__ is not None)
+             or (check.__defaults__ is not None)
+             or (check.__kwdefaults__ is not None)
+@@ -2193,7 +2207,7 @@
+         if (
+             (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+             or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+-            or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
++            or native_type((defining_home := (lambda: None).__globals__)) is not {}.__class__
+             or (
+                 (module_kind := ModuleType) is None
+                 or native_type(module_kind) is not native_kinds[0]
+@@ -2205,6 +2219,7 @@
+             or (module_kind.__mro__[1] is not ().__class__.__base__)
+             or (
+                 (sys_module := defining_home.get("sys")) is None
++                or sys_module is not sys
+                 or native_type(sys_module) is not module_kind
+             )
+             or (
+@@ -2307,12 +2322,37 @@
+             or (
+                 True
+                 in native_tuple(
+-                    native_type(pair) is not native_tuple
+-                    or pair.__len__() != ("name", "role").__len__()
+-                    or native_type(pair[0]) is not "".__class__
+-                    or (native_type(pair[1]) is not native_tuple)
+-                    or (
+-                        pair[1].__len__()
++                    (
++                        native_type(pair) is not native_tuple
++                        or pair.__len__() != ("name", "role").__len__()
++                        or native_type(pair[0]) is not "".__class__
++                        or (native_type(pair[1]) is not native_tuple)
++                        or (
++                            pair[1].__len__()
++                            != (
++                                "function",
++                                "code",
++                                "globals",
++                                "closure",
++                                "cells",
++                                "defaults",
++                                "keywords",
++                                "items",
++                            ).__len__()
++                        )
++                        or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
++                        for pair in parent_metadata[5]
++                    )
++                )
++            )
++            or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
++            or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
++            or (
++                True
++                in native_tuple(
++                    (
++                        native_type(role) is not native_tuple
++                        or role.__len__()
+                         != (
+                             "function",
+                             "code",
+@@ -2323,50 +2363,31 @@
+                             "keywords",
+                             "items",
+                         ).__len__()
++                        or native_type(role[0]) is not native_function
++                        or (role[0].__code__ is not role[1])
++                        or (role[0].__globals__ is not role[2])
++                        or (role[0].__closure__ is not role[3])
++                        or (native_type(role[4]) is not native_tuple)
++                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
++                        or (
++                            True
++                            in native_tuple(
++                                (
++                                    cell.cell_contents is not values.__next__()
++                                    for values in (role[4].__iter__(),)
++                                    for cell in role[0].__closure__ or ()
++                                )
++                            )
++                        )
++                        or (role[0].__defaults__ is not None)
++                        or (role[0].__kwdefaults__ is not None)
++                        or (role[5] is not None)
++                        or (role[6] is not None)
++                        or (native_type(role[7]) is not native_tuple)
++                        or (role[7].__len__() != 0)
++                        for role in native_tuple((pair[1] for pair in parent_metadata[5]))
++                        + parent_metadata[6]
+                     )
+-                    or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+-                    for pair in parent_metadata[5]
+-                )
+-            )
+-            or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+-            or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+-            or (
+-                True
+-                in native_tuple(
+-                    native_type(role) is not native_tuple
+-                    or role.__len__()
+-                    != (
+-                        "function",
+-                        "code",
+-                        "globals",
+-                        "closure",
+-                        "cells",
+-                        "defaults",
+-                        "keywords",
+-                        "items",
+-                    ).__len__()
+-                    or native_type(role[0]) is not native_function
+-                    or (role[0].__code__ is not role[1])
+-                    or (role[0].__globals__ is not role[2])
+-                    or (role[0].__closure__ is not role[3])
+-                    or (native_type(role[4]) is not native_tuple)
+-                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+-                    or (
+-                        True
+-                        in native_tuple(
+-                            cell.cell_contents is not values.__next__()
+-                            for values in (role[4].__iter__(),)
+-                            for cell in role[0].__closure__ or ()
+-                        )
+-                    )
+-                    or (role[0].__defaults__ is not None)
+-                    or (role[0].__kwdefaults__ is not None)
+-                    or (role[5] is not None)
+-                    or (role[6] is not None)
+-                    or (native_type(role[7]) is not native_tuple)
+-                    or (role[7].__len__() != 0)
+-                    for role in native_tuple(pair[1] for pair in parent_metadata[5])
+-                    + parent_metadata[6]
+                 )
+             )
+             or (
+@@ -2377,7 +2398,7 @@
+             or (native_type(native_origin) is not parent_metadata[2])
+             or (
+                 "ModuleType" not in preparation_home
+-                or native_type(native_module := native_origin[0])
++                or native_type((native_module := native_origin[0]))
+                 is not preparation_home["ModuleType"]
+             )
+             or (native_module is not canonical_native)
+@@ -2399,39 +2420,43 @@
+             or (
+                 True
+                 in native_tuple(
+-                    native_type(role) is not native_tuple
+-                    or role.__len__()
+-                    != (
+-                        "function",
+-                        "code",
+-                        "globals",
+-                        "closure",
+-                        "cells",
+-                        "defaults",
+-                        "keywords",
+-                        "items",
+-                    ).__len__()
+-                    or native_type(role[0]) is not native_function
+-                    or (role[0].__code__ is not role[1])
+-                    or (role[0].__globals__ is not role[2])
+-                    or (role[0].__closure__ is not role[3])
+-                    or (native_type(role[4]) is not native_tuple)
+-                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+-                    or (
+-                        True
+-                        in native_tuple(
+-                            cell.cell_contents is not values.__next__()
+-                            for values in (role[4].__iter__(),)
+-                            for cell in role[0].__closure__ or ()
++                    (
++                        native_type(role) is not native_tuple
++                        or role.__len__()
++                        != (
++                            "function",
++                            "code",
++                            "globals",
++                            "closure",
++                            "cells",
++                            "defaults",
++                            "keywords",
++                            "items",
++                        ).__len__()
++                        or native_type(role[0]) is not native_function
++                        or (role[0].__code__ is not role[1])
++                        or (role[0].__globals__ is not role[2])
++                        or (role[0].__closure__ is not role[3])
++                        or (native_type(role[4]) is not native_tuple)
++                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
++                        or (
++                            True
++                            in native_tuple(
++                                (
++                                    cell.cell_contents is not values.__next__()
++                                    for values in (role[4].__iter__(),)
++                                    for cell in role[0].__closure__ or ()
++                                )
++                            )
+                         )
++                        or (role[0].__defaults__ is not None)
++                        or (role[0].__kwdefaults__ is not None)
++                        or (role[5] is not None)
++                        or (role[6] is not None)
++                        or (native_type(role[7]) is not native_tuple)
++                        or (role[7].__len__() != 0)
++                        for role in native_origin[3]
+                     )
+-                    or (role[0].__defaults__ is not None)
+-                    or (role[0].__kwdefaults__ is not None)
+-                    or (role[5] is not None)
+-                    or (role[6] is not None)
+-                    or (native_type(role[7]) is not native_tuple)
+-                    or (role[7].__len__() != 0)
+-                    for role in native_origin[3]
+                 )
+             )
+             or (
+@@ -2454,12 +2479,14 @@
+                 or native_type(actual_native_current) is not native_function
+             )
+             or (actual_native_current(), False)[1]
+-            or (
+-                preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None
+-            )
+-            or (check is not check_record[0])
+-            or (check.__code__ is not check_record[1])
+-            or (check.__globals__ is not check_record[2])
++        ):
++            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
++        if preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION) is None:
++            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
++        if (
++            check is not check_record[0]
++            or check.__code__ is not check_record[1]
++            or check.__globals__ is not check_record[2]
+             or (check.__closure__ is not None)
+             or (check.__defaults__ is not None)
+             or (check.__kwdefaults__ is not None)

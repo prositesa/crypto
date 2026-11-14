@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-14T10:10:40.825401+00:00",
+  "status": "PRECLAIM_REFINEMENT_NO_SOURCE_AUTHORED",
+  "supersedes_only": "Proposal9267 implementation boundary _instrument; exactFOURfiles unchanged",
+  "preferred_new_boundary": "A NEW private collector subtype overrides ONLY _read(book,keys,accounts), refreshes actual Source/cache/funding/depth for all originalbookkeys, then delegates held ORIGINAL RiskCollector._read. No oldmethod is moved/copied/changed; original _collect captures NativefinancialSource ONCE, classifies allreductions first and passes samecutaccounts/reservations/keys into_read.",
+  "reduction_proof": "Original inputs._collect1582 capturesactualNativeSource, classifies effect1599, returns reductionpacket1603 before _read1625. Domain classify_effect866 includes tighterMOVE_PROTECTION basedheldprotection, so action-only prefetch would be wrong. One new_read override preserves exactdecision without doublecapture or duplicatingclassifier.",
+  "actual_reconciliation_input_identified": "Original native_paper_projection paper_financial.py2159/2162 emits PaperAccountState asofactualcut.inputs.utc_ns and reconciled=True ONLYfromvalidatedoriginal financialcut; _read receives those same actualaccounts. May project this existing fact without flat/empty inference and without restamping. It does not establish network/exchange flags; those need real owner observations or remainunknown.",
+  "concurrency_lifetime": "Do not store currentaccounts in one shared instance field acrossconcurrentcollect. Use one actual per-call scoped DATA context tied to callerTask and originalfinally; pending fullcollect-scope markers are operational borrowed-resource debt, NEVER auth/admission registry. Drain genuine fullcollectscope before Service financial/quote/Hub/Clock/Runtime disposal, not wholeborrowedcallerTask. Same Service-owned quote cache is reused.",
+  "product_boundary": "No favorable db/audit/CLEAN/network/exchange defaults; actual underlyingStore.health_snapshot canbe boundtoexactNativePaperWriter withoutDurableNativeOperatingReader. Original Native/PFS/source/private financial4 files untouched. FullCoreOMS/Adminrouting and realapproval stillown required acceptance, not claimed byfactoryconstruction.",
+  "source_authored": false
+}

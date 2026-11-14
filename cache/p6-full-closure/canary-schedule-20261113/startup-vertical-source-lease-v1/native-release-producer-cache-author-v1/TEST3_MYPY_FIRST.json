@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--no-incremental",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor_image.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\trader_release.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\tests\\unit\\deploy\\test_supervisor.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_image_supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\tests\\unit\\deploy\\test_image_supervisor.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_release_tool.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\tests\\unit\\deploy\\test_release_tool.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_image_supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_release_tool.py"
+  ],
+  "exit_code": 1,
+  "output": "tests\\unit\\deploy\\test_release_tool.py:624: error: Subclass of \"dict[str, object]\" and \"PlatformFacts\" cannot exist: have distinct disjoint bases  [unreachable]\ntests\\unit\\deploy\\test_release_tool.py:624: error: Subclass of \"dict[str, object]\" and \"CheckObservation\" cannot exist: have distinct disjoint bases  [unreachable]\nFound 2 errors in 1 file (checked 3 source files)\n",
+  "production_shadow_before": {
+    "deploy/router/supervisor.py": "55f0524645c724dceb8aeb2fd8c697d64746d7497b5bd01b9ea5cf663963cefa",
+    "deploy/router/supervisor_image.py": "95cf69276804aa7fc0c257cb1962f0cb201a5ce6be7aed1943e12d72afd7e3b6",
+    "deploy/router/trader_release.py": "63a5b95a4307c9bdf5627ff760b74b0853e4f365de34758a23c50f3b7a27b969"
+  },
+  "production_shadow_after": {
+    "deploy/router/supervisor.py": "55f0524645c724dceb8aeb2fd8c697d64746d7497b5bd01b9ea5cf663963cefa",
+    "deploy/router/supervisor_image.py": "95cf69276804aa7fc0c257cb1962f0cb201a5ce6be7aed1943e12d72afd7e3b6",
+    "deploy/router/trader_release.py": "63a5b95a4307c9bdf5627ff760b74b0853e4f365de34758a23c50f3b7a27b969"
+  },
+  "production_unchanged_during_check": true
+}

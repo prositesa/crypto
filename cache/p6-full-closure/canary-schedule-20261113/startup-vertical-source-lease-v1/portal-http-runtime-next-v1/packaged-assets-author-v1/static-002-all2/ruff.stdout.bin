@@ -1,0 +1,55 @@
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+  --> tests\unit\dash\test_assets.py:72:17
+   |
+70 | def _fd_state() -> dict[int, tuple[int, int, int]]:
+71 |     result: dict[int, tuple[int, int, int]] = {}
+72 |     for name in os.listdir("/proc/self/fd"):
+   |                 ^^^^^^^^^^
+73 |         descriptor = int(name)
+74 |         try:
+   |
+help: Replace with `Path(...).iterdir()`
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\dash\test_assets.py:570:101
+    |
+568 |         assert actual == expected
+569 |         record_name = next(name for name in wheel.namelist() if name.endswith(".dist-info/RECORD"))
+570 |         records = {row[0]: row[1:] for row in csv.reader(io.StringIO(wheel.read(record_name).decode("utf-8")))}
+    |                                                                                                     ^^^^^^^^^^^
+571 |         for relative in _RELATIVE:
+572 |             name = "trader_dash/static/" + "/".join(relative)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_assets.py:580:13
+    |
+578 |         for name in wheel.namelist():
+579 |             relative = PurePosixPath(name)
+580 |             assert not relative.is_absolute() and ".." not in relative.parts
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+581 |             target = installed.joinpath(*relative.parts)
+582 |             if name.endswith("/"):
+    |
+help: Break down assertion into multiple parts
+    |
+579 |             relative = PurePosixPath(name)
+    -             assert not relative.is_absolute() and ".." not in relative.parts
+580 +             assert not relative.is_absolute()
+581 +             assert ".." not in relative.parts
+582 |             target = installed.joinpath(*relative.parts)
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\dash\test_assets.py:597:101
+    |
+595 |     assert entry is not None
+596 |     owner.check(entry)
+597 |     assert entry.body == pathlib.Path(source.__file__).with_name('static').joinpath(*spec.relative).read_bytes()
+    |                                                                                                     ^^^^^^^^^^^^
+598 | print(len(_SPECS))
+599 | """
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

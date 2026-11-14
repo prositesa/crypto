@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-14T09:18:58.753360+00:00",
+  "owner": "Root01a1d35d under existing R16engine lease; postcommit_controls confirmed no activeengine source mutation",
+  "status": "CACHE_CANDIDATE_STATIC_AST_ONLY_NO_QUALIFICATION_RUNTIME",
+  "source_before_sha256": "0e1575e99d7b4b43ce6d90036941750de05ac763d02e5b1093382c35d272c11c",
+  "source_after_sha256": "04db3dd408b24c6735da9550b30c5e8196b7d857a6d2ff4849c7c70d1e6e69dd",
+  "change": "Exactly one actual stdlib import sys as sys into engine defining module; explicit self alias means intentional import for dynamic defining-home lookup, no noqa/cast/ignore/dummy registry. No source function/body/predicate/error/threshold changed.",
+  "cause": "NEW prefixes use (lambda).__globals__ then defining_home.get(sys-name); actual Engine module has no sys binding, so healthy prepare refuses. Only literal defining-home get key statically missing is sys.",
+  "whole_module_AST_inverse_except_import": true,
+  "whole_RAW_inverse": true,
+  "tests": "Existing original functional preparation controls already exercise genuine path; no mirror test added. Current64 actual onOLD22fd remainsrunning unchanged; do not infer result from staticproof.",
+  "next": "Wait actual64 terminal and independent source5 final findings; configured Ruff/format1/currentMypy/dependencyqualification then previously failed/uncollected scope only."
+}

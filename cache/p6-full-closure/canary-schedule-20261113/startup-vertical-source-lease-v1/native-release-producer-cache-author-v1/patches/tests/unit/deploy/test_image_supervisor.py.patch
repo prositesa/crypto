@@ -1,0 +1,254 @@
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -16,6 +16,11 @@
+ import pytest
+ from deploy.router import supervisor as kernel
+ from deploy.router import supervisor_image as image
++from tests.unit.control import support
++
++from trader.sys.control.authority import VoidReason
++from trader.sys.service import admin_reads
++from trader_domain import admin_wire
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Sequence
+@@ -786,3 +791,239 @@
+     del data[field]
+     with pytest.raises(image.ImageError, match="response refused"):
+         image._source_reply(json.dumps(data).encode())
++
++
++def _release_genuine_live_body(authorized: bool) -> tuple[bytes, str, int]:
++
++    audit, fallback = support.RecordingAudit(), support.RecordingFallback()
++    state = support.authority(audit, fallback)
++    if authorized:
++        package = support.package()
++        state.go_live(consent=support.consent(package), package=package, actor="HUMAN")
++    before = tuple(audit.rows), tuple(fallback.rows)
++    row = admin_reads._authority(state)
++    assert row is not None
++    assert row[0] == ("live_authorized", authorized)
++    assert (tuple(audit.rows), tuple(fallback.rows)) == before
++    request_id = "release-" + "a" * 32
++    reply = admin_wire.ReadReply(
++        v=1, request_id=request_id, verb="live.status", as_of_utc_ns=support.START_NS, rows=(row,)
++    )
++    frame = admin_wire.encode_reply(reply)
++    assert admin_wire.decode_reply(frame) == reply
++    return frame[4:], request_id, support.START_NS
++
++
++@pytest.mark.parametrize("authorized", [False, True])
++def test_release_live_decoder_reads_actual_authority_projection_and_original_wire(
++    authorized: bool,
++) -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=authorized)
++    assert image._release_live_reply(payload, request_id) == (authorized, stamp)
++
++
++def test_release_live_projection_reads_current_original_authority_lifetime_after_stop() -> None:
++
++    state = support.authority()
++    package = support.package()
++    state.go_live(consent=support.consent(package), package=package, actor="HUMAN")
++    request_id = "release-" + "a" * 32
++
++    def payload() -> bytes:
++        row = admin_reads._authority(state)
++        assert row is not None
++        return admin_wire.encode_reply(
++            admin_wire.ReadReply(
++                v=1,
++                request_id=request_id,
++                verb="live.status",
++                as_of_utc_ns=support.START_NS,
++                rows=(row,),
++            )
++        )[4:]
++
++    assert image._release_live_reply(payload(), request_id)[0] is True
++    state.void(VoidReason.EMERGENCY_STOP, actor="HUMAN")
++    stopped = payload()
++    assert image._release_live_reply(stopped, request_id)[0] is False
++    assert b'["stop_live_this_process",true]' in stopped
++    assert b'["emergency_this_process",true]' in stopped
++    state.end_lifetime()
++    assert image._release_live_reply(payload(), request_id)[0] is False
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("v", True),
++        ("v", 2),
++        ("request_id", "foreign-request"),
++        ("verb", "risk.status"),
++        ("as_of_utc_ns", True),
++        ("as_of_utc_ns", -1),
++        ("as_of_utc_ns", 2**63),
++        ("rows", []),
++        ("rows", [[]]),
++        (
++            "rows",
++            [
++                [
++                    ["live_authorized", 0],
++                    ["stop_live_this_process", False],
++                    ["emergency_this_process", False],
++                ]
++            ],
++        ),
++        (
++            "rows",
++            [
++                [
++                    ["live_authorized", None],
++                    ["stop_live_this_process", False],
++                    ["emergency_this_process", False],
++                ]
++            ],
++        ),
++        (
++            "rows",
++            [
++                [
++                    ["live_authorized", False],
++                    ["live_authorized", False],
++                    ["emergency_this_process", False],
++                ]
++            ],
++        ),
++        (
++            "rows",
++            [
++                [
++                    ["live_authorized", False],
++                    ["emergency_this_process", False],
++                    ["stop_live_this_process", False],
++                ]
++            ],
++        ),
++    ],
++)
++def test_release_live_wire_fault_refuses_after_healthy_original_projection(
++    field: str, value: object
++) -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++    document = json.loads(payload)
++    document[field] = value
++    altered = json.dumps(
++        document, sort_keys=True, separators=(",", ":"), ensure_ascii=False
++    ).encode("utf-8")
++    with pytest.raises(image.ImageError, match="IMAGE LIVE"):
++        image._release_live_reply(altered, request_id)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++
++
++@pytest.mark.parametrize(
++    "fault", ["extra", "missing", "duplicate", "noncanonical", "trailing", "duplicate-row"]
++)
++def test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields(fault: str) -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++    document = json.loads(payload)
++    if fault == "extra":
++        document["authority"] = True
++    elif fault == "missing":
++        del document["as_of_utc_ns"]
++    elif fault == "duplicate-row":
++        document["rows"].append(document["rows"][0])
++    if fault == "duplicate":
++        altered = payload.replace(b'"v":1', b'"v":1,"v":1', 1)
++    elif fault == "noncanonical":
++        altered = json.dumps(document, sort_keys=True).encode("utf-8")
++    elif fault == "trailing":
++        altered = payload + b"\n"
++    else:
++        altered = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    with pytest.raises(image.ImageError):
++        image._release_live_reply(altered, request_id)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++
++
++def test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false() -> None:
++
++    request_id = "release-" + "a" * 32
++    original = admin_wire.RefusedReply(
++        v=1, request_id=request_id, verb="refused", code=admin_wire.RefusalCode.UNAVAILABLE
++    )
++    frame = admin_wire.encode_reply(original)
++    assert admin_wire.decode_reply(frame) == original
++    assert image._release_live_reply(frame[4:], request_id) == (None, None)
++    healthy, actual_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(healthy, actual_id) == (False, stamp)
++
++
++@pytest.mark.parametrize("code", ["FOREIGN", True, None, "unavailable", "UNAVAILABLE\n"])
++def test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown(
++    code: object,
++) -> None:
++
++    request_id = "release-" + "a" * 32
++    frame = admin_wire.encode_reply(
++        admin_wire.RefusedReply(
++            v=1, request_id=request_id, verb="refused", code=admin_wire.RefusalCode.UNAVAILABLE
++        )
++    )
++    assert image._release_live_reply(frame[4:], request_id) == (None, None)
++    document = json.loads(frame[4:])
++    document["code"] = code
++    altered = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    with pytest.raises(image.ImageError, match="refusal"):
++        image._release_live_reply(altered, request_id)
++
++
++@pytest.mark.parametrize("name", ["_object", "_release_bytes", "require_root", "core_groups"])
++def test_release_image_source_substitution_refuses_before_foreign_parser_or_callback(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(name)
++        raise AssertionError("foreign image release callback executed")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(image, name, foreign)
++        with pytest.raises(image.ImageError, match="declaring source"):
++            image._release_live_reply(payload, request_id)
++    assert calls == []
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++
++
++def _release_foreign_image_code(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("foreign IMAGE release declaring code executed")
++
++
++@pytest.mark.parametrize("name", ["_release_current", "_object"])
++def test_release_image_retained_function_code_change_is_refused_before_decode(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++    function = image._release_current if name == "_release_current" else image._object
++    with monkeypatch.context() as patch:
++        patch.setattr(function, "__code__", _release_foreign_image_code.__code__)
++        with pytest.raises(image.ImageError, match="declaring source"):
++            image._release_live_reply(payload, request_id)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++
++
++def test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh() -> None:
++    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)
++    document = json.loads(payload)
++    document["as_of_utc_ns"] = 0
++    old = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    # The transport must compare this original stamp with its actual request window.
++    # This pure decoder test establishes no native freshness or Root/peer witness.
++    assert image._release_live_reply(old, request_id) == (False, 0)
++    assert image._release_live_reply(payload, request_id) == (False, stamp)

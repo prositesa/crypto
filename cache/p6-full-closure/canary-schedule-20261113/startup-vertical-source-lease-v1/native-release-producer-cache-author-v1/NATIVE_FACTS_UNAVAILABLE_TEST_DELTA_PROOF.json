@@ -1,0 +1,51 @@
+{
+  "at_utc": "2026-11-14T09:58:18.925311+00:00",
+  "owner": "/root/p6_disable_role_review/cache_image_identity",
+  "status": "FINITE_APPEND_ONLY_TEST_DELTA_STATIC_PASS_RUNTIME_UNRUN",
+  "scope": "tests/unit/deploy/test_release_tool.py",
+  "before_sha256": "02e5a88507d0cbf9f52882b27c5bdf45b21f2db77dea213b9db551b6abe89981",
+  "after_sha256": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e",
+  "prior_freeze": "fdad59387c3f506429b267afbe4e4445f2208bb84a70ca8012c1908d103aaaba",
+  "all_prior_function_class_bodies_byte_and_ast_held": 40,
+  "wholemodule_delta_inverse": true,
+  "other_test2_held": {
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb"
+  },
+  "old_physical_source_held": true,
+  "selectors": [
+    "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal",
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts",
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason",
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call",
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback",
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_same_post_init_function_rejects_changed_declaring_code"
+  ],
+  "cases": {
+    "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts": 2,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason": 9,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback": 2,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_same_post_init_function_rejects_changed_declaring_code": 1
+  },
+  "new_functions": 6,
+  "new_literal_cases": 18,
+  "coverage": [
+    "Generic UnitFacts subclass returningNone retains exact FACT_TYPES_REFUSED",
+    "Foreign UnitFacts subclass returning genuine bound NativeFactsUnavailable cannot acquire native unavailability channel",
+    "Native token closed2 reasons/native64hash; token contains no image/target/schema/LIVE/python/RootUID facts",
+    "Native token alias/init/post_init substitution and retainedpost_init code change refused before foreign callback; exact restoration controls"
+  ],
+  "static": {
+    "NATIVE_FACTS_UNAVAILABLE_TEST_DELTA_STATIC_FIRST.json": "556659e1e4027a7b8b9e840c065a84baa14203a2607fe6c86635b22deeebbb3c",
+    "NATIVE_FACTS_UNAVAILABLE_TEST_DELTA_STATIC_SECOND.json": "556659e1e4027a7b8b9e840c065a84baa14203a2607fe6c86635b22deeebbb3c",
+    "NATIVE_FACTS_UNAVAILABLE_TEST_DELTA_MYPY_FIRST.json": "d3b1061e40b7b524d8f13e8e7718ccffca282a51267f9aa1a91434a2541718fc",
+    "NATIVE_FACTS_UNAVAILABLE_TEST_DELTA_MYPY_SECOND.json": "87a044bc31267a4ce704df30b9f55b4e837816a0d56fb3261c5cb6770876c524"
+  },
+  "static_result": "AST/compile/selector/parameter proof PASS; configured logical Ruff+format PASS; configured strict Mypy1 PASS with current production shadows held during check",
+  "historical_red": "First Mypy RED1 dynamic negative replacement object payload type; explicit type-only cast added, original invalid payload object/values/assertions unchanged; result retained",
+  "no_native_positive": "No NativeReleasePorts fabricated instance, UID monkeypatch, Root path/endpoint/source bypass, canned PlatformFacts or nativePASS; genuine Root token receipt and default HOLD remain runtimeUNRUN",
+  "runtime": "No productimports/pytest/native/Docker/build/SSH/network/Git/HF/physical source edits",
+  "prior_evidence": "Prior TEST3_SOURCE_PROOF/SELECTORS and original full patch unchanged; new ordinary delta patch saved separately"
+}

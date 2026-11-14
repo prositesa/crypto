@@ -1,0 +1,104 @@
+{
+  "at_utc": "2026-11-14T09:33:03.036655+00:00",
+  "owner": "/root/p6_disable_role_review/cache_image_identity",
+  "status": "FROZEN_CACHE_ONLY_SOURCE3_STATIC_PASS_RUNTIME_UNRUN",
+  "before_sha256": {
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec"
+  },
+  "candidate_sha256": {
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb"
+  },
+  "physical_original_pins_held": {
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec"
+  },
+  "held_old_function_asts": {
+    "scripts/deploy/build_image_context.py": 28,
+    "tests/unit/deploy/test_image_context.py": 31
+  },
+  "changed_old_functions": {
+    "scripts/deploy/build_image_context.py": [
+      "context_files"
+    ],
+    "tests/unit/deploy/test_image_context.py": [
+      "synthetic",
+      "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+    ]
+  },
+  "new_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_image_manifest_binds_original_declared_version_target_and_receiver_bytes",
+    "tests/unit/deploy/test_image_context.py::test_image_version_fault_refuses_before_context_identity_can_be_published",
+    "tests/unit/deploy/test_image_context.py::test_image_version_requires_original_native_bytes",
+    "tests/unit/deploy/test_image_context.py::test_release_receiver_cannot_be_omitted_from_image_context",
+    "tests/unit/deploy/test_image_context.py::test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace"
+  ],
+  "reserved_literal_request_parametrize": false,
+  "static": {
+    "IMAGE_IDENTITY_STATIC_FIRST.json": {
+      "sha256": "5d302f1b5b08244453b55d7ef5a32fff90de88929d2499271d97c6364c3fc5c1"
+    },
+    "IMAGE_IDENTITY_STATIC_SECOND.json": {
+      "sha256": "fe6ae81095ce09f6ecfe674c91f09d043b9ccb2d074ef0077b1861724cd60412"
+    },
+    "IMAGE_IDENTITY_STATIC_THIRD.json": {
+      "sha256": "258a9f99269a6b009221e7a4329e9f59dd88ca63a2cd65e2b7d3c334c8a8288b"
+    },
+    "IMAGE_IDENTITY_MYPY_FIRST.json": {
+      "sha256": "619eaa0dc8b5f9dd7c24687771ed1278a3551a1fb80cd1da90cf4631a6781484"
+    }
+  },
+  "format_contract": {
+    "manifest": "existing context-manifest.json",
+    "added_key": {
+      "image": {
+        "version": "0.2.1"
+      }
+    },
+    "installed": "/opt/trader/context-manifest.json",
+    "owner_mode": "0:0/0444",
+    "no_runtime_facts_file": true,
+    "runtime_identity": "UNQUALIFIED; this supplies immutable verified BUILD identity only"
+  },
+  "runtime": "UNRUN: no product imports, pytest, Docker/build/native/SSH/network/Git/HF/physical edits",
+  "whole_ast_inverse": {
+    "scripts/deploy/build_image_context.py": true,
+    "tests/unit/deploy/test_image_context.py": true
+  },
+  "static_disposition": {
+    "first": "RED historical wrong cache filename did not apply canonical per-file rules; preserved, not source acceptance",
+    "second": "builder Ruff/format PASS; tests Ruff RED ISC004 new duplicate-label literal parenthesis only",
+    "third": "tests Ruff/format PASS after explicit literal parentheses, no payload/assertion change",
+    "mypy_first": "strict configured original-path --shadow-file static PASS on both files; no imports executed"
+  },
+  "new_function_cases": {
+    "test_image_manifest_binds_original_declared_version_target_and_receiver_bytes": 1,
+    "test_image_version_fault_refuses_before_context_identity_can_be_published": 8,
+    "test_image_version_requires_original_native_bytes": 3,
+    "test_release_receiver_cannot_be_omitted_from_image_context": 1,
+    "test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace": 1
+  },
+  "old_changes_exact": {
+    "build_image_context.py": [
+      "IMAGE_VERSION literal0.2.1",
+      "ROUTER_FILES +trader_release.py",
+      "new _image_version strict exact-one Dockerfile OCI line /nativebytes/constant coupling",
+      "context_files validates that frozen Dockerfile after required source census; adds nested image version only"
+    ],
+    "Dockerfile": [
+      "create root-owned /opt/trader and fixed Python3.14 site-packages deploy/router namespace",
+      "copy ORIGINAL context-manifest root0 mode0444",
+      "copy original receiver+release_manifest root0 mode0644 to lib/trader-vps and isolated site-packages namespace",
+      "ForceCommand copies original receiver root0 mode0755; no service/UID/permission/FD3/key change"
+    ],
+    "test_image_context.py": [
+      "synthetic fixture now supplies minimal truthful Dockerfile version-label DATA",
+      "one existing closed ROUTER_FILES oracle adds receiver, router21→22/output30→31; no removal/relaxation of old pin/wheel asserts",
+      "append5 tests /14 cases only"
+    ]
+  }
+}

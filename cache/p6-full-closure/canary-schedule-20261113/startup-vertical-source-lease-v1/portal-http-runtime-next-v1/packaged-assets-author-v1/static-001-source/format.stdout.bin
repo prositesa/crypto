@@ -1,0 +1,30 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\assets.py:359:10
+    |
+358 |     for owner, names in (
+    -         (PortalAssets, ("__init__", "select", "check", "_entries", "_original", "__getattribute__")),
+    -         (PortalAsset, ("__init__", "path", "body", "media_type", "sha256", "size", "kind", "__getattribute__")),
+359 +         (
+360 +             PortalAssets,
+361 +             ("__init__", "select", "check", "_entries", "_original", "__getattribute__"),
+362 +         ),
+363 +         (
+364 +             PortalAsset,
+365 +             (
+366 +                 "__init__",
+367 +                 "path",
+368 +                 "body",
+369 +                 "media_type",
+370 +                 "sha256",
+371 +                 "size",
+372 +                 "kind",
+373 +                 "__getattribute__",
+374 +             ),
+375 +         ),
+376 |         (_Spec, ("relative", "route", "sha256", "size", "media_type", "kind", "__getattribute__")),
+--------------------------------------------------------------------------------
+410 | )
+    -
+    |
+
+1 file would be reformatted

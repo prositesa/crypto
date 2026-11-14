@@ -1,0 +1,110 @@
+{
+  "at_utc": "2026-11-14T09:52:21.039739+00:00",
+  "author": "/root/p6_disable_role_review/cache_image_identity",
+  "status": "FROZEN_CACHE_TEST3_STATIC_PASS_RUNTIME_UNRUN",
+  "before_sha256": {
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "candidate_sha256": {
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+    "tests/unit/deploy/test_release_tool.py": "02e5a88507d0cbf9f52882b27c5bdf45b21f2db77dea213b9db551b6abe89981"
+  },
+  "old_function_body_byte_and_ast_held": {
+    "tests/unit/deploy/test_supervisor.py": 66,
+    "tests/unit/deploy/test_image_supervisor.py": 33,
+    "tests/unit/deploy/test_release_tool.py": 29
+  },
+  "whole_module_ast_inverse": {
+    "tests/unit/deploy/test_supervisor.py": true,
+    "tests/unit/deploy/test_image_supervisor.py": true,
+    "tests/unit/deploy/test_release_tool.py": true
+  },
+  "selectors": [
+    "tests/unit/deploy/test_supervisor.py::test_release_control_accepts_only_closed_original_purposes_and_candidate_names",
+    "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command",
+    "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority",
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop",
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate",
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation",
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output",
+    "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch",
+    "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_projection_reads_current_original_authority_lifetime_after_stop",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode",
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_wire_preserves_correlated_hold_without_fabricating_facts",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor",
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call",
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor",
+    "tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root",
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call"
+  ],
+  "cases_by_selector": {
+    "tests/unit/deploy/test_supervisor.py::test_release_control_accepts_only_closed_original_purposes_and_candidate_names": 1,
+    "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command": 14,
+    "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority": 5,
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop": 1,
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate": 5,
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation": 2,
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output": 3,
+    "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch": 4,
+    "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_projection_reads_current_original_authority_lifetime_after_stop": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection": 13,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields": 6,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown": 5,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback": 4,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_wire_preserves_correlated_hold_without_fabricating_facts": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data": 10,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority": 8,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor": 6,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call": 2
+  },
+  "reserved_literal_request_parametrize": false,
+  "scope": "Author tests3 only; no independent review/authentication of parent production",
+  "runtime": "UNRUN: no product imports, pytest, native/Docker/build/SSH/network/Git/HF/main/physical edits",
+  "limits": [
+    "Pure canonical wire DATA controls are not native Root/peer/child observation",
+    "Actual original authority + genuine original projection/codec positive; no manually donated LIVE bool source",
+    "Actual ordinary UID refusal; no Root UID monkeypatch or canned native PASS",
+    "Native stale/lifetime/timeout/cleanup/Core1001 available only future governed Root harness",
+    "Default missing schema fullfacts cannot be positively adopted through an exchange donor; source refusal covered, actual native observe-None remains runtime debt"
+  ],
+  "new_test_count": 27,
+  "new_literal_cases": 107,
+  "additional_imports_only": "test_image_supervisor imports original control support/authority VoidReason/admin_reads/admin_wire; all old imports remain and all old bodies byte exact",
+  "static_evidence": {
+    "TEST3_STATIC_FIRST.json": "21225418f2ed849c32e3ecd93e491297fb20e4d77bf7bb9568dae49150769719",
+    "TEST3_STATIC_SECOND.json": "cd45b090f9966cbb9cf7e83e37910fb89adc01d5377a8a3274c9956544c5de04",
+    "TEST3_STATIC_THIRD.json": "ebd4d60ed753b4f29fc08e0219a13844ee786807df5528b9e40f4fb8381ee6ef",
+    "TEST3_STATIC_FOURTH.json": "e8b9345e992edad8e2e87fbd8415a646beb8233e4833d43b1cdade253966a9eb",
+    "TEST3_MYPY_FIRST.json": "fa23eaacdec617a8f9e2dcdba5c99b4b6fa21c7a6c0146a570c03f489537418c",
+    "TEST3_MYPY_SECOND.json": "2304ce7cc8027cfb8d5043397b5973bffd6177741a6892b0db57453192a5ece7"
+  },
+  "historical_failures_preserved": [
+    "Ruff first newlocal imports moved to top-level and literal bool calls made keyword-only uses; no oldbody changes",
+    "One read/edit helper anchor matched existing embedded script too; refused before edit, corrected to first module import only",
+    "Mypy first RED2 on redundant impossible dict-vs-dataclass isinstance assertion; removed new tautology only, HOLD/None/bind assertions retained; final configured strict3 PASS"
+  ],
+  "static_qualification": "Ruff/format all3 PASS; configured original logical filenames. Strict Mypy all3 PASS via current production shadow; production inputs held during check; parent owns full coherent source9 proof."
+}

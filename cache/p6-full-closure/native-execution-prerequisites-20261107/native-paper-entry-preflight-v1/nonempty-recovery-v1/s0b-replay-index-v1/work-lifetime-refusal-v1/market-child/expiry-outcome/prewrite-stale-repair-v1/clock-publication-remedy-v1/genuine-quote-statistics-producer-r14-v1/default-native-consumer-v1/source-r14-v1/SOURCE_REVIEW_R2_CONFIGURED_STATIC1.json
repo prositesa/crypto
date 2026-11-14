@@ -1,0 +1,134 @@
+[
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "sha256": "ab1c20c727e49b2eadd2da5ebf28ab6531d34de0de360ce028a65c8787c07a91",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 103,\n      \"row\": 6352\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\src\\\\trader\\\\risk\\\\native_paper.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 6352\n    },\n    \"message\": \"Line too long (102 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 6352,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "logical": "src/trader/risk/native_paper.py",
+    "sha256": "ab1c20c727e49b2eadd2da5ebf28ab6531d34de0de360ce028a65c8787c07a91",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/risk/native_paper.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "sha256": "a9d64fecc0430737f10db15742a2f425af782c2ab5b8ff86b415a9581b3c817a",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 109,\n      \"row\": 459\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 459\n    },\n    \"message\": \"Line too long (108 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 459,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 119,\n      \"row\": 1042\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 1042\n    },\n    \"message\": \"Line too long (118 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 1042,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "sha256": "a9d64fecc0430737f10db15742a2f425af782c2ab5b8ff86b415a9581b3c817a",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_service.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_native_paper_service.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

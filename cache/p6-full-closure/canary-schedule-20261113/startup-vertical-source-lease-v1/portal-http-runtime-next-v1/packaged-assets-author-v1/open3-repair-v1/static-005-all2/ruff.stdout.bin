@@ -1,0 +1,11 @@
+unused-function-argument: Unused function argument: `tmp_path`
+   --> tests\unit\dash\test_assets.py:930:5
+    |
+929 | def test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors(
+930 |     tmp_path: Path,
+    |     ^^^^^^^^
+931 | ) -> None:
+932 |     primary = MemoryError("synthetic actual-read DATA")
+    |
+
+Found 1 error.

@@ -1,0 +1,37 @@
+{
+  "sha256": "3cc3f647e96c04e15cb176a449314c999b86aedc9170f93982b20ae1f520d06a",
+  "rows": [
+    {
+      "operation": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_financial_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (104 > 100)\n    --> src\\trader\\sys\\service\\paper_financial_source.py:2218:101\n     |\n2216 |         return outcome.value\n2217 |\n2218 |     async def observe_flat_market(self, runtime: NativePaperRuntime, *, deadline_ns: int) -> PaperSaved:\n     |                                                                                                     ^^^^\n2219 |         \"\"\"Publish one genuine never-traded flat observation before risk admission.\"\"\"\n2220 |         _economic_originals()\n     |\n\nline-too-long: Line too long (103 > 100)\n    --> src\\trader\\sys\\service\\paper_financial_source.py:2326:101\n     |\n2324 |             )\n2325 |         ):\n2326 |             raise NativePaperFinancialUnavailableError(\"PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED\")\n     |                                                                                                     ^^^\n2327 |\n2328 |     async def _new_market_operation(self, pending: _MarketPending) -> _MarketOperation:\n     |\n\nFound 2 errors.\n",
+      "stderr": ""
+    },
+    {
+      "operation": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_financial_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "scope": "WIP early configured Ruff/format only; no product import/runtime/type qualification"
+}

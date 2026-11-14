@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--platform",
+    "linux",
+    "--python-version",
+    "3.14",
+    "--no-incremental",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor_image.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\trader_release.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py"
+  ],
+  "exit_code": 1,
+  "stdout": "deploy\\router\\supervisor.py:2850: error: Statement is unreachable  [unreachable]\ndeploy\\router\\supervisor.py:4106: error: Left operand of \"and\" is always true  [redundant-expr]\ndeploy\\router\\supervisor.py:4496: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\ndeploy\\router\\trader_release.py:1103: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\ndeploy\\router\\trader_release.py:1106: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\ndeploy\\router\\supervisor_image.py:3939: error: Module \"deploy.router.trader_release\" does not explicitly export attribute \"rm\"  [attr-defined]\ndeploy\\router\\supervisor_image.py:3940: error: Module \"deploy.router.trader_release\" does not explicitly export attribute \"rm\"  [attr-defined]\ndeploy\\router\\supervisor_image.py:3942: error: Module \"deploy.router.trader_release\" does not explicitly export attribute \"rm\"  [attr-defined]\ndeploy\\router\\supervisor_image.py:3943: error: Module \"deploy.router.trader_release\" does not explicitly export attribute \"rm\"  [attr-defined]\ndeploy\\router\\supervisor_image.py:3984: error: Item \"None\" of \"Any | None\" has no attribute \"__code__\"  [union-attr]\nFound 10 errors in 3 files (checked 3 source files)\n",
+  "stderr": ""
+}

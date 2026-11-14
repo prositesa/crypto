@@ -1,0 +1,30 @@
+"""Record the exact instance-fixture source identity and actual failed-four results."""
+from pathlib import Path
+from datetime import UTC,datetime
+import hashlib,json,subprocess,sys
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/p6-public-core-healthz';H=R/'.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/portal-http-runtime-next-v1';assert len(sys.argv)==3;stage,rel=sys.argv[1:];assert stage in {'pregate','actual4'};p=R/rel;assert p.is_relative_to(H);d=json.loads(p.read_text(encoding='utf-8'));sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();assert d['head']=='06f6fdc0c025359c889179beb5523280d415c189' and d['included_RAW_and_all_metadata_before_after_exact']
+C=H/'healthz-actual4-instance-fixture-fix-v1';assert sha(C/'CHECKPOINT.json')=='f2b38151a220f7f2bcdc80ba9f57729e523a7a96bf5abd54adbd53de930087b2';cp=json.loads((C/'CHECKPOINT.json').read_text(encoding='utf-8'))
+for n,pin in cp['source10'].items():assert sha(W/n)==pin
+q=H/'healthz-instance-failed4-preparation-v1/QUALIFICATION.json';assert sha(q)=='b05559ed7dab54af26c62fb5a357eec5365c49e23b2aee09ba1fd60894c52e83'
+if stage=='pregate':
+ assert d['exit']==0 and d['git_metadata_count']==2544 and len(d['actual_affected_paths'])==88 and d['tool_sha256']=='3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7';result=f'originalcurrentdefaultPG GREEN0 {sha(p)}/all2544raw-indexexact/88affected';nextstep='Rootexactoriginalfailed4literalparamIDs only via8e0326 adapter/qualb055/selectorsbcab; no old18/195/first2replay.'
+else:
+ assert d['identity']=='PROVEN_CLEAN_AND_UNCHANGED' and d['scope']=='DIAGNOSTIC_NOT_QUALIFYING';result=f'actualLinuxA exactfailed4 outcomes{json.dumps(d["outcomes"],separators=(",",":"))}/exit{d["exit"]}/CLEAN {sha(p)}';nextstep='PreserveactualRED/fixexactcause beforedependentwork.' if d['exit'] else 'Closeindependentfixture delta andqualifyoriginal sourceinputreuse, then198ordinarydevelopmentdependency into199; actualwhole88/native/default/gates/finalreview/verifiedmerge/release stillOPEN.'
+review=H/'integrated-review-v1/HEALTH198_INSTANCE_FIXTURE_DELTA_REVIEW.json';reviewstate=('independentfixture delta file'+sha(review)+' (readactualdisposition beforemerge)' if review.exists() else 'independentfixture delta OPEN forlater integratedbatch; per-slice reviewnotblockingfocusedcheck')
+now=datetime.now(UTC).isoformat();current=f'ANSWER {now} TO ROOT / CODEX-P5: PORTALHEALTHZ10 CURRENT frozenfixture06f6fdc0/Te56f269e/all2544 CPf2b38151. Exact2linehelperdict-restoration, alltestbody/decorator/ID/oracles/class-codebranches andother9sourceheld; originalprodC024bc remainsunchangedproductonly, {reviewstate}. {result}. Evidence {rel}. NEXT {nextstep} Original3c22RED18P4Ff70a/9d197RED195P2F7c60/first2PASS520a retainedexactoriginal; no syntheticwholeGREEN/nativeUID/default/full6 acceptance. MissingL12/SSE/B12/nativeRoot/cohort/release remainexplicit.'
+row=f'| P6 original Core public healthz consumer | RootCodex01a1d35d-6f16 / source10 HOLD/currentqualification / win-naji; [Draft198](https://github.com/prositesa/crypto/pull/198) | Fixture06f6/2544/CPf2b3 productheldC024bc; {result}. NEXT {nextstep} OriginalwholeRED retained; full6/native/default OPEN. |'
+summary='- المرحلة٦ مفتوحة. صُححت تهيئة الاستعادة مع ثبات مصدر المنتج والحالات والتأكيدات. '+('اجتازت النسخة الجديدة الفحص الثابت الأصلي؛ إعادة الحالات الأربع الفاشلة هي التالية.' if stage=='pregate' else ('نجحت إعادة الحالات الأربع الفاشلة فعليًا؛ النتيجتان الفاشلتان السابقتان محفوظتان على نسختيهما.' if d['exit']==0 else 'حُفظ إخفاق التشغيل الجديد ويُعالج سببه قبل متابعة ما يعتمد عليه.'))+' إصلاح محمّل الواجهة ومنتج النشر مستمران؛ ربط الواجهة ومسارPAPER الكامل والتشغيل والقبول الشامل باقية.'
+def run(w,*a):return subprocess.run(a,cwd=w,check=True,capture_output=True,encoding='utf-8').stdout.strip()
+def publish(w,task=None):
+ assert not run(w,'git','status','--porcelain');head=run(w,'git','rev-parse','HEAD');hf=w/'docs/HANDOFF.md';raw=hf.read_bytes();nl='\r\n' if b'\r\n' in raw else '\n';lines=raw.decode('utf-8').splitlines(keepends=True)
+ for predicate,value in [(lambda s:s.startswith('ANSWER ') and 'PORTALHEALTHZ10 ' in s,current+(f' TaskHFcarrier{task} remoteverified.' if task else '')),(lambda s:s.startswith('| P6 original Core public healthz consumer |'),row)]:
+  ids=[i for i,s in enumerate(lines) if predicate(s)];assert len(ids)==1;lines[ids[0]]=value+nl
+ ids=[i for i,s in enumerate(lines[:100]) if s.startswith('- المرحلة٦ مفتوحة. ')];assert len(ids)==1;lines[ids[0]]=summary+nl
+ if w==R:
+  ids=[i for i,s in enumerate(lines) if s.startswith('ANSWER ') and 'PHASE6 FULL CLOSURE CURRENT OPEN;' in s];assert len(ids)==1
+  if stage=='actual4':
+   assert 'exactfailed4 actualRUNNING only' in lines[ids[0]]
+   lines[ids[0]]=lines[ids[0]].replace('exactfailed4 actualRUNNING only',f'exactfailed4 actualoutcomes{json.dumps(d["outcomes"],separators=(",",":"))}/exit{d["exit"]}/CLEAN{sha(p)}')
+  ids=[i for i,s in enumerate(lines) if s.startswith('| Phase 6 full closure (then 7, then 8) |')];assert len(ids)==1;lines[ids[0]]=lines[ids[0]].replace('health1983c25 sourceC0/currentactual22','health19806f6 fixture/current'+stage).replace('health1983c25 sourceC0/currentpregate','health19806f6 fixture/current'+stage)
+ assert hf.read_bytes()==raw and run(w,'git','rev-parse','HEAD')==head;hf.write_bytes(''.join(lines).encode('utf-8'));run(w,'git','diff','--check','--','docs/HANDOFF.md');run(w,'git','add','--','docs/HANDOFF.md');assert run(w,'git','diff','--cached','--name-only')=='docs/HANDOFF.md';run(w,'git','commit','-m','docs: record exact health instance '+stage+' result');branch=run(w,'git','branch','--show-current');run(w,'git','push','origin',branch);head=run(w,'git','rev-parse','HEAD');assert run(w,'git','ls-remote','origin','refs/heads/'+branch).split()[0]==head;return head
+task=publish(W);main=publish(R,task);out=p.parent/('HF_RECORD_INSTANCE_'+stage+'.json');assert not out.exists();out.write_text(json.dumps({'at':now,'result_sha256':sha(p),'task_hf_carrier':task,'main_pointer':main,'remote_verified':True},indent=2)+'\n',encoding='utf-8',newline='\n');print(out.read_text(encoding='utf-8'))

@@ -1,0 +1,9 @@
+{
+  "status": "FAILED_PREPARATION_NO_FREEZE_WRITTEN",
+  "error_class": "AttributeError",
+  "error": "'Tuple' object has no attribute 'id'",
+  "cause": "Proof assumed del(...) AST targets flat; actual old terminal deletion contains one Tuple target. Correct proof must flatten only native AST Name targets.",
+  "source_candidates_changed": false,
+  "static_PASS_preserved": true,
+  "dependent_freeze_or_readiness_produced": false
+}

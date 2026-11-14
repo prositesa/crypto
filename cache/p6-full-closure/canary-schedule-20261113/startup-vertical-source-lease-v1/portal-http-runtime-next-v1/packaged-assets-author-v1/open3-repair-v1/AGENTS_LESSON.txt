@@ -1,0 +1,3 @@
+
+
+2026-11-14 package-resource ownership: retain original cleanup/native operations and actual field access before IO, and use those retained operations after source refusal. Protect every acquired FD through constructor/receipt allocation failures and seal the consumed internal __new__/__init__ hooks before invocation. Attempt all owned retirement, preserve the first failure and cleanup debt, and qualify these paths with actual open/read interposition plus healthy restoration; never dispatch a changed cleanup alias after detecting it.

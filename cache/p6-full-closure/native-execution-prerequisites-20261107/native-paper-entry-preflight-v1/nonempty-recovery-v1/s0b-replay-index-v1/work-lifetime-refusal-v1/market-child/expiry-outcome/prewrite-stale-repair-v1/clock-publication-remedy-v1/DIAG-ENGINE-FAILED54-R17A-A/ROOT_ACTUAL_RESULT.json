@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-14T09:57:17.804605+00:00",
+  "source_head": "866c794a2dc4d0a67c21fb3066ef76ace964db00",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-ENGINE-FAILED54-R17A-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "pregate_tool_sha256": "8c6ff00bde9f8059eaf5806725433d9d02d1cf862634bf95fce0b58686f111bc",
+  "pregate_tool_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\pregate_public_source_safe_r3_candidate_20261114.py",
+  "pregate_tool_kind": "PUBLIC_SOURCE_SAFE_REVISION_FROM3DA9",
+  "original_pregate_tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "selector_packet_sha256": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+  "required_architecture_status": "REQUIRED_SEPARATE_BEFORE_FULL_GATE_NOT_EXECUTED_BY_THIS_BOUNDED_PACKET",
+  "outcomes": {
+    "passed": 54
+  },
+  "seconds": 123.3,
+  "pins": {
+    "receipt.json": {
+      "sha256": "29d9bd782cb4c99ec91b6664136e39e27e8ddd06e6d52401c63158ca86ba51dc",
+      "bytes": 8516
+    },
+    "summary.json": {
+      "sha256": "48fa247e5cff4e240e985e77b7fbaedb83baf1f97aa9ba67b9dbf25eced5d088",
+      "bytes": 758
+    },
+    "pytest-A.log": {
+      "sha256": "0d6f40a823379317254d3406e2e555aa83b8edaa120accef77bb9065989bc9cb",
+      "bytes": 8146
+    }
+  },
+  "exit_domains": {
+    "outer_wrapper_exit": 0,
+    "original_receipt_exit": 0,
+    "original_pytest_step_exit": 0,
+    "original_pytest_report_exit_status": 0,
+    "same_domain_equalities_checked": true,
+    "cross_domain_equality_required": false
+  },
+  "execution_classification": {
+    "status": "TERMINAL_ORIGINAL_TEST_OR_GATE_REPORT",
+    "actual_test_execution_count": null,
+    "actual_outcomes": {
+      "passed": 54
+    },
+    "planned_selected_cases": 54,
+    "planned_uncollected_cases": null,
+    "planned_count_source": "ROOT_ACTUAL_FAILED54_SELECTOR_PACKET_A9C345_AND_SOURCE866C_AST_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+    "selector_packet_sha256": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+    "actual_collection_error_ids": [],
+    "phase_limit": "Only original report and observations establish the reached phase; planned count grants no execution credit."
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-ENGINE-FAILED54-R17A-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [],
+  "gate_failure_assertion_data": {
+    "expected_wait_failure": false,
+    "rows": [],
+    "parse_errors": [],
+    "present_and_complete": false,
+    "actual_unknown": false,
+    "scope": "ORIGINAL_ASSERTION_STRING_JSON_DATA_NOT_AUTHORITY"
+  },
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

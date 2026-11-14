@@ -1,0 +1,117 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "files": [
+    {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_primary_witness63_first_calc_r16h_candidate_2591_20261114.py",
+      "original_sha256": "c1f1f7ff8101da966d6bd0851945445599e7495268237cf2d117adf4090f8704",
+      "candidate_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\native-module-kind-remedy-r6-v1\\retained-kind-typing-r7-v1\\identity-literal-pair-r9-v1\\engine-self-module-import-remedy-r11-v1\\runtime54-archive-metadata-r17a-v1\\run_engine_failed54_r17a.py",
+      "candidate_sha256": "99414249a21ec49e1fb74ad00e23e25a8fdd3e83779ae8c14c77adbd6e75e2f5",
+      "whole_RAW_inverse": true,
+      "all_original_function_RAW_exact": true,
+      "substitutions": [
+        {
+          "before": "22fd5117aa7d041147ad07dfd6af647694238e27",
+          "after": "866c794a2dc4d0a67c21fb3066ef76ace964db00",
+          "count": 1
+        },
+        {
+          "before": "172532ca288feeb2ef04b77f047c26b6ace7f31c",
+          "after": "66d45e13e7e7be13e719f50a3d9fb1984f792d61",
+          "count": 1
+        },
+        {
+          "before": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+          "after": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+          "count": 3
+        },
+        {
+          "before": "DIAG-WITNESS63-FIRST-CALC-R16H-A",
+          "after": "DIAG-ENGINE-FAILED54-R17A-A",
+          "count": 1
+        },
+        {
+          "before": "p5-witness63-calc-one-r16h-a",
+          "after": "p5-engine-failed54-r17a-a",
+          "count": 1
+        },
+        {
+          "before": "current-witness2-delta-pregate-r16-2",
+          "after": "current-engine1-delta-pregate-r17-1",
+          "count": 1
+        },
+        {
+          "before": "WITNESS63_PLUS_FIRST_CALC_R16H_SELECTORS.json",
+          "after": "ENGINE_FAILED54_R17A_SELECTORS.json",
+          "count": 1
+        },
+        {
+          "before": "assert isinstance(selectors, list) and selectors and len(set(selectors)) == len(selectors)",
+          "after": "assert isinstance(selectors, list) and len(selectors) == len(set(selectors)) == 54",
+          "count": 1
+        },
+        {
+          "before": "    if selector == 'tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]':\n        assert len(parts) == 2\n        parts[-1], selected_parameter = parts[-1].removesuffix('[commit]'), 'commit'\n    if '[' in parts[-1]:\n        parameter = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\\[(schedule)\\]', parts[-1])\n        assert parameter is not None and len(parts) == 2\n        assert name == 'tests/unit/risk/test_market_source_quality_copy.py'\n        assert parameter.group(1) == 'test_actual_owned_fresh_annotations_match_full_hints_and_avoid_repeated_resolution'\n        parts[-1], selected_parameter = parameter.group(1), parameter.group(2)\n",
+          "after": "    if '[' in parts[-1]:\n        parameter = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\\[([A-Za-z_][A-Za-z0-9_-]*)\\]', parts[-1])\n        assert parameter is not None and len(parts) == 2\n        assert name == 'tests/unit/risk/test_native_paper_prepared_entry.py'\n        parts[-1], selected_parameter = parameter.group(1), parameter.group(2)\n",
+          "count": 1
+        },
+        {
+          "before": "    if selected_parameter is not None:\n        assert isinstance(node, ast.FunctionDef)\n        decorators = [item for item in node.decorator_list if isinstance(item, ast.Call)\n                      and isinstance(item.func, ast.Attribute) and item.func.attr == 'parametrize']\n        assert len(decorators) == 1 and not decorators[0].keywords\n        args = decorators[0].args\n        if selected_parameter == 'commit':\n            assert len(node.decorator_list) == 1\n            parameter_call = decorators[0].func\n            assert isinstance(parameter_call.value, ast.Attribute) and parameter_call.value.attr == 'mark'\n            assert isinstance(parameter_call.value.value, ast.Name) and parameter_call.value.value.id == 'pytest'\n            assert len(args) == 2 and isinstance(args[0], ast.Constant) and args[0].value == 'mode'\n            assert ast.literal_eval(args[1]) == ['commit', 'body_rollback', 'budget_cut']\n            literal_parameter_inputs[selector] = {'parameter': 'mode', 'literal_values': ['commit', 'body_rollback', 'budget_cut'], 'selected_id': selected_parameter}\n            continue\n        assert len(args) == 2 and isinstance(args[0], ast.Constant) and args[0].value == 'row'\n        assert ast.literal_eval(args[1]) == ['instrument', 'schedule']\n        literal_parameter_inputs[selector] = {'parameter': 'row', 'literal_values': ['instrument', 'schedule'], 'selected_id': selected_parameter}\n",
+          "after": "    assert isinstance(node, ast.FunctionDef)\n    decorators = [item for item in node.decorator_list if isinstance(item, ast.Call)\n                  and isinstance(item.func, ast.Attribute) and item.func.attr == 'parametrize']\n    if selected_parameter is None:\n        assert not decorators, 'Bare function would expand unselected parameter cases'\n    else:\n        assert len(decorators) == len(node.decorator_list) == 1\n        decorator = decorators[0]\n        parameter_call = decorator.func\n        assert isinstance(parameter_call.value, ast.Attribute) and parameter_call.value.attr == 'mark'\n        assert isinstance(parameter_call.value.value, ast.Name) and parameter_call.value.value.id == 'pytest'\n        assert len(decorator.args) == 2 and isinstance(decorator.args[0], ast.Constant)\n        parameter_name = decorator.args[0].value\n        assert isinstance(parameter_name, str) and parameter_name != 'request' and ',' not in parameter_name\n        values = ast.literal_eval(decorator.args[1])\n        assert type(values) is list and values and all(type(value) in (str, bool) for value in values)\n        assert all(keyword.arg == 'ids' for keyword in decorator.keywords) and len(decorator.keywords) <= 1\n        if decorator.keywords:\n            ids = ast.literal_eval(decorator.keywords[0].value)\n            assert type(ids) is list and len(ids) == len(values) and all(type(value) is str for value in ids)\n        else:\n            assert all(type(value) is str for value in values)\n            ids = values\n        assert len(set(ids)) == len(ids) and selected_parameter in ids\n        literal_parameter_inputs[selector] = {'parameter': parameter_name, 'literal_values': values,\n                                             'literal_ids': ids, 'selected_id': selected_parameter}\n",
+          "count": 1
+        },
+        {
+          "before": "assert before == json.loads(saved_after_bytes)",
+          "after": "assert before == json.loads(saved_after_bytes)\nassert before['files']['src/trader/risk/engine.py']['sha256'] == 'afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3'\nassert before['files']['src/trader/risk/native_paper.py']['sha256'] == 'd8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb'\nassert before['files']['tests/unit/risk/test_native_paper_prepared_entry.py']['sha256'] == 'adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561'",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\archive_primary_witness63_first_calc_r16h_exit_domains_candidate_2591_20261114.py",
+      "original_sha256": "10c0d9397cc1d14e23c6b72f78ec5beb481dc601ca40e94c4f3426d9a79a6ac9",
+      "candidate_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\DIAG-MODELS-ARCH-65E-A\\hyg-current-boundaries-preflight-v1\\prepared-registry-family-preflight-v1\\source-r16-v1\\review-remedy-r2-v1\\implicit-subscription-remedy-r4-v1\\canonical-home-remedy-r5-v1\\native-module-kind-remedy-r6-v1\\retained-kind-typing-r7-v1\\identity-literal-pair-r9-v1\\engine-self-module-import-remedy-r11-v1\\runtime54-archive-metadata-r17a-v1\\archive_engine_failed54_r17a.py",
+      "candidate_sha256": "82462714aece6c102234e1453022b63a9e2fd0a1270611e16d9d042317c68f9e",
+      "whole_RAW_inverse": true,
+      "all_original_function_RAW_exact": true,
+      "substitutions": [
+        {
+          "before": "22fd5117aa7d041147ad07dfd6af647694238e27",
+          "after": "866c794a2dc4d0a67c21fb3066ef76ace964db00",
+          "count": 1
+        },
+        {
+          "before": "172532ca288feeb2ef04b77f047c26b6ace7f31c",
+          "after": "66d45e13e7e7be13e719f50a3d9fb1984f792d61",
+          "count": 1
+        },
+        {
+          "before": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+          "after": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+          "count": 1
+        },
+        {
+          "before": "DIAG-WITNESS63-FIRST-CALC-R16H-A",
+          "after": "DIAG-ENGINE-FAILED54-R17A-A",
+          "count": 1
+        },
+        {
+          "before": "'planned_selected_cases': 64",
+          "after": "'planned_selected_cases': 54",
+          "count": 1
+        },
+        {
+          "before": "'planned_uncollected_cases': 64 if collection_only else None",
+          "after": "'planned_uncollected_cases': 54 if collection_only else None",
+          "count": 1
+        },
+        {
+          "before": "ROOT_FROZEN_SELECTOR_PACKET_EB716_AND_SOURCE22FD_AST_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+          "after": "ROOT_ACTUAL_FAILED54_SELECTOR_PACKET_A9C345_AND_SOURCE866C_AST_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "all_original_capture_resource_receipt_CLEAN_cleanup_exitdomain_parser_algorithms": "RAW exact; top-level frozen metadata/literal selector preflight only",
+  "no_workflow_import_execution": true
+}

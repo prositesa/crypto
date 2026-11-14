@@ -1,0 +1,46 @@
+{
+  "before": {
+    "src/trader_dash/assets.py": "b031ba2dd19e0ab99454983e2b684fdc29e62e4e5d483eca62944b2f7b95c84f"
+  },
+  "after": {
+    "src/trader_dash/assets.py": "b031ba2dd19e0ab99454983e2b684fdc29e62e4e5d483eca62944b2f7b95c84f"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/assets.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "a9de03573a8427bbf681cb92bfd15912802f2e0d55a507fccca6a6c1ec98f292",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/assets.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "57d7ef65496f6c9075198b617b365d1ae37245443a22c5a87b5a83f6edca04fc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-author-v1\\static-001-source\\mypy-cache",
+        "src/trader_dash/assets.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "STATIC_REFUSAL",
+  "limits": "AST/compile/static tools only; no product/test import or execution/build/native/gate."
+}

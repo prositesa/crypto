@@ -1,0 +1,49 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-witness63-calc-one-r16h-a",
+ "label": "DIAG-WITNESS63-FIRST-CALC-R16H-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-WITNESS63-FIRST-CALC-R16H-A",
+  "--",
+  "tests/unit/risk/test_native_paper_prepared_entry.py",
+  "tests/unit/risk/test_native_paper_entry_kernel.py",
+  "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "before": {
+  "utc": "2026-11-14T09:15:49Z",
+  "head": "22fd5117aa7d041147ad07dfd6af647694238e27",
+  "tree": "172532ca288feeb2ef04b77f047c26b6ace7f31c",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "58a311f91393c599845e6be267412cdc1c56ebb411466b9be2d5cc74881cfab6"
+ },
+ "after": {
+  "utc": "2026-11-14T09:28:04Z",
+  "head": "22fd5117aa7d041147ad07dfd6af647694238e27",
+  "tree": "172532ca288feeb2ef04b77f047c26b6ace7f31c",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "58a311f91393c599845e6be267412cdc1c56ebb411466b9be2d5cc74881cfab6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair_and_carrier]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[readonly]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[source_alias]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_alias]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_mapping]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[source_module]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[engine_module]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[source_module]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[engine_module]",
+  "  - failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation",
+  "  - failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "RED DIAG-WITNESS63-FIRST-CALC-R16H-A: pytest-A: 56 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

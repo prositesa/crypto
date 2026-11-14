@@ -1,0 +1,84 @@
+{
+ "label": "DIAG-P6-HEALTH-H5-FOCUSED22-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+  "failed: tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+  "failed: tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+  "failed: tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]"
+ ],
+ "started_utc": "2026-11-14T09:32:30.865365+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 204316,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.0,
+   "tail": "{\"files\": 2545, \"directories\": 204, \"skipped\": 0}",
+   "files": 2545,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 23.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+       "E       assert 503 == 200",
+       "E        +  where 503 = Result().status"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+       "E       assert 503 == 200",
+       "E        +  where 503 = Result().status"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+       "E       assert 503 == 200",
+       "E        +  where 503 = Result().status"
+      ]
+     },
+     {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+       "E       assert 503 == 200",
+       "E        +  where 503 = Result().status"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

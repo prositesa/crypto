@@ -1,0 +1,148 @@
+{
+  "status": "PASS",
+  "scope": "Exact new metadata validation block only; no archive import/execution, no process/file/cleanup probes",
+  "case_count": 9,
+  "cases": [
+    {
+      "name": "normal_success_0_0",
+      "accepted": true,
+      "expected_accept": true,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY",
+      "exit_domains": {
+        "outer_wrapper_exit": 0,
+        "original_receipt_exit": 0,
+        "original_pytest_step_exit": 0,
+        "original_pytest_report_exit_status": 0,
+        "same_domain_equalities_checked": true,
+        "cross_domain_equality_required": false
+      },
+      "classification": {
+        "status": "TERMINAL_ORIGINAL_TEST_OR_GATE_REPORT",
+        "actual_test_execution_count": null,
+        "actual_outcomes": {
+          "passed": 63
+        },
+        "planned_selected_cases": 63,
+        "planned_uncollected_cases": null,
+        "planned_count_source": "ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+        "selector_packet_sha256": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+        "actual_collection_error_ids": [],
+        "phase_limit": "Only original report and observations establish the reached phase; planned count grants no execution credit."
+      }
+    },
+    {
+      "name": "ordinary_test_red_1_1",
+      "accepted": true,
+      "expected_accept": true,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY",
+      "exit_domains": {
+        "outer_wrapper_exit": 1,
+        "original_receipt_exit": 1,
+        "original_pytest_step_exit": 1,
+        "original_pytest_report_exit_status": 1,
+        "same_domain_equalities_checked": true,
+        "cross_domain_equality_required": false
+      },
+      "classification": {
+        "status": "TERMINAL_ORIGINAL_TEST_OR_GATE_REPORT",
+        "actual_test_execution_count": null,
+        "actual_outcomes": {
+          "failed": 1
+        },
+        "planned_selected_cases": 63,
+        "planned_uncollected_cases": null,
+        "planned_count_source": "ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+        "selector_packet_sha256": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+        "actual_collection_error_ids": [],
+        "phase_limit": "Only original report and observations establish the reached phase; planned count grants no execution credit."
+      }
+    },
+    {
+      "name": "collection_red_1_4",
+      "accepted": true,
+      "expected_accept": true,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY",
+      "exit_domains": {
+        "outer_wrapper_exit": 1,
+        "original_receipt_exit": 1,
+        "original_pytest_step_exit": 4,
+        "original_pytest_report_exit_status": 4,
+        "same_domain_equalities_checked": true,
+        "cross_domain_equality_required": false
+      },
+      "classification": {
+        "status": "COLLECTION_IMPORT_ERROR_BEFORE_ANY_TEST_EXECUTED",
+        "actual_test_execution_count": 0,
+        "actual_outcomes": {
+          "collect": 1
+        },
+        "planned_selected_cases": 63,
+        "planned_uncollected_cases": 63,
+        "planned_count_source": "ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+        "selector_packet_sha256": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+        "actual_collection_error_ids": [
+          "MODEL_collect"
+        ],
+        "phase_limit": "No test body or custody/first-calculation assertion ran."
+      }
+    },
+    {
+      "name": "strict_gate_red_with_pytest0",
+      "accepted": true,
+      "expected_accept": true,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY",
+      "exit_domains": {
+        "outer_wrapper_exit": 1,
+        "original_receipt_exit": 1,
+        "original_pytest_step_exit": 0,
+        "original_pytest_report_exit_status": 0,
+        "same_domain_equalities_checked": true,
+        "cross_domain_equality_required": false
+      },
+      "classification": {
+        "status": "TERMINAL_ORIGINAL_TEST_OR_GATE_REPORT",
+        "actual_test_execution_count": null,
+        "actual_outcomes": {
+          "skipped": 1
+        },
+        "planned_selected_cases": 63,
+        "planned_uncollected_cases": null,
+        "planned_count_source": "ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+        "selector_packet_sha256": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+        "actual_collection_error_ids": [],
+        "phase_limit": "Only original report and observations establish the reached phase; planned count grants no execution credit."
+      }
+    },
+    {
+      "name": "receipt_outer_mismatch_refused",
+      "accepted": false,
+      "expected_accept": false,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY"
+    },
+    {
+      "name": "step_report_mismatch_refused",
+      "accepted": false,
+      "expected_accept": false,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY"
+    },
+    {
+      "name": "wrapper_success_pytest_failure_refused",
+      "accepted": false,
+      "expected_accept": false,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY"
+    },
+    {
+      "name": "wrapper_failure_summary_green_refused",
+      "accepted": false,
+      "expected_accept": false,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY"
+    },
+    {
+      "name": "wrapper_success_summary_red_refused",
+      "accepted": false,
+      "expected_accept": false,
+      "source": "EXACT_REPLACEMENT_BLOCK_ON_MOCK_DICTIONARIES_ONLY"
+    }
+  ],
+  "not_authority": "Model validation controls do not qualify the product or replace actual receipt facts."
+}

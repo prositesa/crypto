@@ -1,0 +1,110 @@
+{
+  "status": "ACTUAL_CONFIGURED_STATIC_ONLY",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "sha256": "da7b3ef2fcb269008deb7da74581a626ab9cb3db1564e2a6ab5260381f476a02",
+      "checks": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_market_refresh.py",
+      "sha256": "331cdb1e469deb1233840178e57c91e13a05e37e76e63dd17b5d00b31a6db8b5",
+      "checks": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "-"
+          ],
+          "exit": 1,
+          "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_native_paper_market_refresh.py:3:1\n   |\n 1 |   \"\"\"One genuine non-send MARKET refresh; scheduled events remain unreceived DATA.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import asyncio\n 6 | | import faulthandler\n 7 | | import os\n 8 | | import sys\n 9 | | import threading\n10 | | from contextlib import asynccontextmanager, contextmanager, suppress\n11 | | from dataclasses import replace\n12 | | from pathlib import Path\n13 | | from typing import TYPE_CHECKING, cast\n14 | |\n15 | | import pytest\n16 | |\n17 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\n18 | | from tests.unit.scaffold.test_hypothesis import run_bounded\n19 | | from tests.unit.service import test_native_paper_order_records as actor_cases\n20 | | from tests.unit.service import test_native_paper_read_data as read_cases\n21 | | from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics\n22 | | from tests.unit.service.test_native_paper_initial_state import physical_census\n23 | | from tests.unit.service import test_native_paper_system_journal as system_cases\n24 | | from trader.execution.engine import ExecStatus\n25 | | from trader.execution.settings_writes import SettingsVerdict\n26 | | from trader.store.repos.paper import PaperRepository\n27 | | from trader.sys.service import paper_financial_source as defining_source\n28 | | from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError\n29 | | from trader_domain.exchange_models import OrderStatus\n30 | | from trader_domain.exec_machine import OrderState\n31 | | from trader_domain.paper_ports import encode_transition\n32 | | from trader_domain.paper_financial import encode_financial, native_paper_projection\n33 | | from trader_domain.risk_ceilings import native_paper_guard_facts\n34 | | from trader_domain.risk_intent import IntentOrigin, RiskBook\n   | |____________________________________________________________^\n35 |\n36 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n19 | from tests.unit.service import test_native_paper_order_records as actor_cases\n20 + from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics\n21 | from tests.unit.service import test_native_paper_read_data as read_cases\n   - from tests.unit.service import test_native_paper_primary_effect_receiver as diagnostics\n22 + from tests.unit.service import test_native_paper_system_journal as system_cases\n23 | from tests.unit.service.test_native_paper_initial_state import physical_census\n   - from tests.unit.service import test_native_paper_system_journal as system_cases\n24 | from trader.execution.engine import ExecStatus\n--------------------------------------------------------------------------------\n30 | from trader_domain.exec_machine import OrderState\n   - from trader_domain.paper_ports import encode_transition\n31 | from trader_domain.paper_financial import encode_financial, native_paper_projection\n32 + from trader_domain.paper_ports import encode_transition\n33 | from trader_domain.risk_ceilings import native_paper_guard_facts\n   |\n\nerror-suffix-on-exception-name: Exception name `_FlatMarketRollback` should be named with an Error suffix\n   --> tests\\unit\\service\\test_native_paper_market_refresh.py:834:7\n    |\n834 | class _FlatMarketRollback(Exception):\n    |       ^^^^^^^^^^^^^^^^^^^\n835 |     \"\"\"One original-Writer transaction failure, never a replacement receipt.\"\"\"\n    |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option.\n",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/service/test_native_paper_market_refresh.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "sha256": "e76b4d9face44acdb46ac5fa0a803201acad5707f94d65d34ae214c3eb851301",
+      "checks": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "tests/unit/service/test_native_paper_primary_observed.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}

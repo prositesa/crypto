@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-CUSTODY62-FIRST-CALC-R16G-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 4",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/store/test_paper_primary_effect_completion_v2_full.py"
+ ],
+ "started_utc": "2026-11-14T08:45:32.072623+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 209684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.3,
+   "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}",
+   "files": 2591,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 4,
+   "seconds": 6.7,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+      "kind": "collect",
+      "fingerprint": "e708e5e123ccc911eba0119f6279742f519b79c161f4e491bc5769e71d4cf3e0",
+      "lines": [
+       "E   trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

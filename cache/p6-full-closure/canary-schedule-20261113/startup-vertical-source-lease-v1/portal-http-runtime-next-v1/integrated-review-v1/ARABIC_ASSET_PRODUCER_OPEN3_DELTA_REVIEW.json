@@ -1,0 +1,132 @@
+{
+  "at": "2026-11-14T10:07:29.269723+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis",
+  "scope": "Independent producer-only delta; all test content excluded because reviewer authored original test_assets.py. No whole-source6/packaging/HTTP/native C0.",
+  "status": "CLOSED2_REMAINING_OPEN1_PRODUCER_SOURCE_ONLY",
+  "original_review_sha256": "418f61581696d9ab8e320b36452521fbc783104d98b11828fec5791530109012",
+  "identity": {
+    "checkpoint_sha256": "4039f1189dbb1d10e9032db10893a72a39fb6ebbf22a18d294467478eb6bd203",
+    "producer_before_sha256": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "producer_current_sha256_before": "2116298ea29623bf323871b6341131a66ac2f5905248540391a42a517396e388",
+    "published_head_from_Root": "3f713cbe0c4544c4e0e722a6816ac8c815b906de",
+    "published_tree_from_Root": "b4638d1036b861a49341982b663d27eec65f50ce",
+    "tracked_count_from_Root": 2551,
+    "source_proof_from_checkpoint": "7245e38474fece83392bb6618e3486b23009a2126a48e8205670624a6b576d51",
+    "static_from_checkpoint": "8543a63588df9b1ba3a0df8fa16f1dbf96436b92b12ad95f46fdc68d9d3bc7e8",
+    "metadata_note": "Head/tree/count supplied by Root and checkpoint; no reviewer Git calls",
+    "effective6": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "producer_current_sha256_after": "2116298ea29623bf323871b6341131a66ac2f5905248540391a42a517396e388",
+    "source_before_after_exact": true
+  },
+  "exact_AST_delta": {
+    "changed_top_level_definitions": [
+      "_open",
+      "_close_all",
+      "_finish",
+      "_read",
+      "_load",
+      "_origin"
+    ],
+    "unchanged_top_level_definitions": [
+      "PortalAssetsHeldError",
+      "_Spec",
+      "PortalAsset",
+      "_Handle",
+      "_require",
+      "_identity",
+      "_directory_identity",
+      "_file_current",
+      "_read_bytes",
+      "_anchors",
+      "PortalAssets"
+    ],
+    "SPECS_entire_literal_AST_exact": true,
+    "public_PortalAssets_API_route_body_MIME_SHA_size_kind_logic_AST_exact": true
+  },
+  "dispositions": [
+    {
+      "id": "ARABIC_ASSET_PRODUCER_01_CLEANUP_DISPATCH_AFTER_SOURCE_REFUSAL",
+      "status": "PARTIALLY_CLOSED_REMAINING_OPEN1",
+      "fixed_original_branch": "For source substitution during actual _READ, _read/_load now use retained local finish/close_all closures created beforehand, and native closer/fstat plus Handle field accessors are captured. Detected changed _finish/_close_all/_CLOSE/Handle descriptor globals no longer dispatch those changed sources in that branch. First primary and distinct cleanup secondary retained.",
+      "remaining": {
+        "id": "ARABIC_ASSET_PRODUCER_01_CAPTURE_AFTER_ROOT_STAT",
+        "severity": "HIGH",
+        "status": "OPEN_SOURCE_ONLY_UNRUN",
+        "lines": [
+          273,
+          277,
+          283,
+          284,
+          285,
+          148,
+          149,
+          153,
+          156,
+          163,
+          173,
+          178
+        ],
+        "cause": "_read performs native root _FSTAT before constructing the retained cleanup closures, while _open captures current operation aliases without a pre-capture origin check and opens before its post-open origin check. A single cleanup alias substitution during that first native stat is captured as if original and later invoked by fallback cleanup.",
+        "concrete_chain": "Original _read entry source check passes. At the original _FSTAT(root_fd) c_return at283, change only assets._CLOSE to a recording no-op, keeping os.close and original guard/capsules/code unchanged. _directory_identity completes. _close_all() at284 captures changed closer; _open149 likewise captures it, then original _OPEN153 acquires a new FD. Its post-open _ORIGINAL_ORIGIN163 refuses the changed alias, but fallback178 invokes retained foreign closer. The new descriptor was never appended, so outer original load cleanup cannot find it. This remains the original cleanup-originals finding, not a new helper/API/baseline expansion.",
+        "minimal_recommendation": "Retain and verify cleanup originals before the first native root stat, and verify original source before _open captures aliases/acquires a descriptor (or pass an original per-operation capsule to it). Retain native originals throughout fallback; no new API/capability or current reseal.",
+        "causal_control": "Use genuine original _read/static rootFD and one original root-fstat c_return source mutation, not arbitrary source-table replacement. Capture source refusal, foreign closer census and actual FD state; restore source and physically close only exact own leftover FD for the control, then original healthy read. Expected fixed outcome zero foreign closer and no newly leaked FD. No actual execution made here."
+      }
+    },
+    {
+      "id": "ARABIC_ASSET_PRODUCER_02_OPEN_TO_OWNERSHIP_GAP",
+      "status": "CLOSED_SOURCE_ONLY",
+      "source_lines": [
+        148,
+        155,
+        166,
+        167,
+        169,
+        170,
+        171,
+        172,
+        173,
+        178,
+        179,
+        180
+      ],
+      "reason": "Constructor/receipt append now run within a protected acquisition transaction. Before registration failure, the exact new descriptor is physically closed by captured fallback; partial append is removed before fallback, preventing a duplicate outer close. Actual primary is re-raised with distinct native-close secondary. This source closure is qualified only when captured fallback operations are original; remaining01 covers the missed pre-capture edge."
+    },
+    {
+      "id": "ARABIC_ASSET_PRODUCER_03_INTERNAL_CONSTRUCTOR_ORIGIN",
+      "status": "CLOSED_SOURCE_ONLY",
+      "source_lines": [
+        440,
+        441,
+        474,
+        476,
+        477,
+        489,
+        490,
+        163,
+        165,
+        166,
+        344,
+        345
+      ],
+      "reason": "The exact internal class metaclass is type, and original __new__ plus __init__/field accessors/setter origins are retained. Post-open origin guard before Handle construction and post-read guard before PortalAsset construction close the concrete original prebind constructor-hook bypass."
+    }
+  ],
+  "cleanup_primary_debt_assessment": [
+    "Retire closures retain original native close/fstat and native Handle field getter/setter bound methods, preserve first failure, attempt all remaining registered handles, and mark a descriptor -1 only after actual close returns. Failure remains HOLD, never an immutable successful bundle.",
+    "_finish retains first actual primary and raises it from distinct retirement secondary; read unexpected exceptions are not normalized broadly. Known constructor OSError is typed HOLD with actual cause.",
+    "Synchronous code/callback currentness review is limited to the finite consumed producer surface and original recorded findings; no arbitrary closure-cell/all-heap/library verifier claim."
+  ],
+  "excluded": [
+    "ALL tests/test helpers and old39/new40 qualification",
+    "HTML/CSS/PROVENANCE/pyproject/integration review",
+    "Actual wheel/runtime/HTTP/native ownership/Role/TLS/default/Phase6 acceptance"
+  ],
+  "execution": "NONE; no product imports/static reruns/pytest/build/PG/Docker/native/router/Git/HF/source edits"
+}

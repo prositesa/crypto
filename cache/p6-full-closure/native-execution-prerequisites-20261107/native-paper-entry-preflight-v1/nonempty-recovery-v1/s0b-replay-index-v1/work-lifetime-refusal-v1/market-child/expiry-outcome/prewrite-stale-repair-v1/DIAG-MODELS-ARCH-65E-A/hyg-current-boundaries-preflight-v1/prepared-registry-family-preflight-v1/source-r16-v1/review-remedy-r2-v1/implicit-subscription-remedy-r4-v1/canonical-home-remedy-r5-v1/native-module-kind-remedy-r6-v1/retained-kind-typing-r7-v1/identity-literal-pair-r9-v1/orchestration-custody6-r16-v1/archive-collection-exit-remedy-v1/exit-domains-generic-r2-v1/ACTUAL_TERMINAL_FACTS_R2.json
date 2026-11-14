@@ -1,0 +1,64 @@
+{
+  "status": "ACTUAL_RETAINED_READ_ONLY",
+  "head": "a618140d2328c24efea4d1c5e31164d294a61b30",
+  "tree": "e2c07871ea2fdd5fe65502ff14debb47edc11bfe",
+  "exit_domains": {
+    "outer_wrapper_exit": 1,
+    "original_receipt_exit": 1,
+    "original_pytest_step_exit": 4,
+    "original_pytest_report_exit_status": 4,
+    "same_domain_equalities_checked": true,
+    "cross_domain_equality_required": false
+  },
+  "execution_classification": {
+    "status": "COLLECTION_IMPORT_ERROR_BEFORE_ANY_TEST_EXECUTED",
+    "actual_test_execution_count": 0,
+    "actual_outcomes": {
+      "collect": 1
+    },
+    "planned_selected_cases": 63,
+    "planned_uncollected_cases": 63,
+    "planned_count_source": "ROOT_FROZEN_SELECTOR_PACKET_EB716_NOT_OBSERVED_SUCCESSFUL_COLLECTION",
+    "selector_packet_sha256": "eb7164632efc4856a6357b3e933679b0db06664120e1042102ed720caabe3f54",
+    "actual_collection_error_ids": [
+      "tests/unit/store/test_paper_primary_effect_completion_v2_full.py"
+    ],
+    "phase_limit": "No test body or custody/first-calculation assertion ran."
+  },
+  "actual_failure": {
+    "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py",
+    "kind": "collect",
+    "fingerprint": "e708e5e123ccc911eba0119f6279742f519b79c161f4e491bc5769e71d4cf3e0",
+    "lines": [
+      "E   trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+    ]
+  },
+  "actual_trace_last_source": "src/trader/risk/paper_prepared.py:920 complete",
+  "original_error_preserved": "PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED",
+  "inputs": {
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-CUSTODY62-FIRST-CALC-R16G-A\\START.json": {
+      "sha256": "eed115928a207a857b630098faba1e53ee1764fde6e28e7d38a95e97742a2fcb",
+      "bytes": 1684
+    },
+    "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-CUSTODY62-FIRST-CALC-R16G-A\\OUTER_RESULT.json": {
+      "sha256": "17704a828bfaea9967e6dd7905cd9e63b3e1cc0258a8ac4c68a39591394f8972",
+      "bytes": 1057
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-custody62-calc-one-r16g-a\\.cache\\linux-gate\\DIAG-CUSTODY62-FIRST-CALC-R16G-A\\run-0001\\summary.json": {
+      "sha256": "bb2273654670ae9e7d010d806ebbd7f0da66ad7b8ff89456ca68d3b388cf0868",
+      "bytes": 1310
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-custody62-calc-one-r16g-a\\.cache\\linux-gate\\DIAG-CUSTODY62-FIRST-CALC-R16G-A\\receipt.json": {
+      "sha256": "cb71542f3e7bfe99b026f82d97b7316f61c2292cea3500618f56a69c61cda661",
+      "bytes": 1562
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-custody62-calc-one-r16g-a\\.cache\\linux-gate\\DIAG-CUSTODY62-FIRST-CALC-R16G-A\\run-0001\\pytest-A.log": {
+      "sha256": "5376bf2e981f2c1e3328f9ea6dfc757685ccdadf5a311775cd8770e1dfcf43c5",
+      "bytes": 6591
+    }
+  },
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outer_RAW_and_metadata_exact": true,
+  "archive_execution": "UNRUN",
+  "cleanup_probe": "UNRUN"
+}

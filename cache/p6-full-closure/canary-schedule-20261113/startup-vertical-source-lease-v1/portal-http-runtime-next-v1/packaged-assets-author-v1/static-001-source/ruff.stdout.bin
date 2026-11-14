@@ -1,0 +1,23 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_dash\assets.py:359:101
+    |
+357 |     (owner, name, _GETATTR(owner, name))
+358 |     for owner, names in (
+359 |         (PortalAssets, ("__init__", "select", "check", "_entries", "_original", "__getattribute__")),
+    |                                                                                                     ^
+360 |         (PortalAsset, ("__init__", "path", "body", "media_type", "sha256", "size", "kind", "__getattribute__")),
+361 |         (_Spec, ("relative", "route", "sha256", "size", "media_type", "kind", "__getattribute__")),
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader_dash\assets.py:360:101
+    |
+358 |     for owner, names in (
+359 |         (PortalAssets, ("__init__", "select", "check", "_entries", "_original", "__getattribute__")),
+360 |         (PortalAsset, ("__init__", "path", "body", "media_type", "sha256", "size", "kind", "__getattribute__")),
+    |                                                                                                     ^^^^^^^^^^^^
+361 |         (_Spec, ("relative", "route", "sha256", "size", "media_type", "kind", "__getattribute__")),
+362 |         (_Handle, ("__init__", "descriptor", "identity", "__getattribute__")),
+    |
+
+Found 2 errors.

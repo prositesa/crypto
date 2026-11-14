@@ -1,0 +1,26 @@
+--- src/trader/risk/engine.py
++++ src/trader/risk/engine.py
+@@ -21,6 +21,7 @@
+ Nothing here sends, dispatches or reads a host clock, id or random source.
+ """
+ 
++import sys
+ from collections.abc import AsyncIterator, Callable, Mapping
+ from contextlib import asynccontextmanager, suppress
+ from dataclasses import dataclass, replace
+@@ -1884,6 +1885,7 @@
+             or (module_kind.__mro__[1] is not ().__class__.__base__)
+             or (
+                 (sys_module := defining_home.get("sys")) is None
++                or sys_module is not sys
+                 or native_type(sys_module) is not module_kind
+             )
+             or (
+@@ -2205,6 +2207,7 @@
+             or (module_kind.__mro__[1] is not ().__class__.__base__)
+             or (
+                 (sys_module := defining_home.get("sys")) is None
++                or sys_module is not sys
+                 or native_type(sys_module) is not module_kind
+             )
+             or (

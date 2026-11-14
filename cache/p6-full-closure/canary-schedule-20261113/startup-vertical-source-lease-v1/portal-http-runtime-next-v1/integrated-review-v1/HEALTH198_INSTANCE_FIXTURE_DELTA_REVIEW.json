@@ -1,0 +1,86 @@
+{
+  "at": "2026-11-14T10:08:46.668602+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis",
+  "independence": "Reviewer authored no Health198 production/test/fixture or doc companion source. Review is the exact Root-authored fixture two-line delta and existing paragraph relocation only.",
+  "status": "CLOSED0_FIXTURE_DELTA_SOURCE_ONLY",
+  "identity": {
+    "checkpoint_sha256": "f2b38151a220f7f2bcdc80ba9f57729e523a7a96bf5abd54adbd53de930087b2",
+    "published_head_from_Root": "06f6fdc0c025359c889179beb5523280d415c189",
+    "published_tree_from_Root": "e56f269e17aaab2c953237d9e54e114785312ea0",
+    "tracked_count_from_saved_GIT_IDENTITY": 2544,
+    "before_product_head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+    "test_before_sha256": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc",
+    "test_after_sha256": "c094c2480c707ea96e7d5717f1f24491f075bd796d1be4b431090ebcfc2ef67f",
+    "source10": {
+      "src/trader_dash/security.py": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+      "tests/unit/dash/test_http_healthz.py": "c094c2480c707ea96e7d5717f1f24491f075bd796d1be4b431090ebcfc2ef67f",
+      "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+      "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+      "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+      "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "tests/unit/dash/test_http_disable.py": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+      "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+      "src/trader_domain/canonical_json.py": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a"
+    },
+    "metadata_note": "Root-provided/saved metadata reused; reviewer made no Git calls"
+  },
+  "proof": {
+    "whole_test_byte_inverse_exact": true,
+    "only_changed_definition": [
+      "install_health_delegate_fault"
+    ],
+    "all_original_test_functions_AST_payload_oracles_decorators_IDs_exact": [
+      "test_unpaired_watchdog_health_reaches_real_current_core_without_effects",
+      "test_each_probe_rereads_original_lifecycle_without_caching_running",
+      "test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable",
+      "test_health_metadata_refusals_precede_any_native_health_operation",
+      "test_original_core_health_wire_corruption_never_becomes_empty_success",
+      "test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+      "test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores",
+      "test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal",
+      "test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original",
+      "test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder",
+      "test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+      "test_health_send_primary_survives_current_security_failure_after_cleanup",
+      "test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+      "test_closed_health_owner_never_reuses_previous_running_result",
+      "test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+      "test_disconnect_before_empty_body_finishes_never_reaches_core",
+      "test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+      "test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor",
+      "test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch",
+      "test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health",
+      "test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch",
+      "test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore",
+      "test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch",
+      "test_health_primary_send_failure_survives_nested_delegate_drift"
+    ],
+    "class_and_inplace_code_branches_exact_by_byte_inverse": true,
+    "other9_actual_source_hashes_match_checkpoint": true,
+    "fixture_change": "For placement instance, original patch.setitem(vars(security), target, changed_health_delegate) records/restores actual own-namespace value or absence. This does not use getattr(instance,target) bound-method semantics. Code/class setup and original _refuse policy-HOLD trigger unchanged.",
+    "causal_reason": "An original instance lacking _check/_refuse owns no dictionary key for the inherited class method. setattr undo re-created a saved bound-method own shadow; dictionary setitem undo deletes the originally absent key, restoring exact original class lookup. Genuine source guard is unchanged; zeroDonor/firststart/primary/error/payload/final healthy assertions remain unchanged.",
+    "original_pytest_source_evidence_reused": {
+      "sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+      "source": "Existing Root claim actual installed _pytest/monkeypatch.py setattr/setitem/undo analysis; no package import or rerun"
+    },
+    "AGENTS_companion": {
+      "before": "a9600884bd861284b2c81db24809cd5f8390f0d8141a53958d58c42d26d93ff4",
+      "after": "12d270b0204a7770041b5481c77ca872417509b2f73adc299f7aa97ed083d3d6",
+      "all_nonblank_paragraph_multiset_exact": true,
+      "exact_existing_paragraphs_moved_from_after_section5_to_section4": 4,
+      "policy_content_changed": false,
+      "trailing_lf_actual": 1
+    }
+  },
+  "findings": [],
+  "qualified_join": "This closes only the fixture-delta independent review. Unchanged production source C024bc remains prior evidence, not rerun or broadened here. Root owns integrated old tests review/current PG and exact failed4 actual run.",
+  "historical_failures_preserved": "Original22 RED18PASS4FAIL f70a and original197 RED195PASS2FAIL/first2PASS remain original receipts; no replay or combined wholeGREEN claim.",
+  "execution": "NONE: source/AST/hash/text inspection only; no product imports/pytest/static/build/PG/Git/HF/Docker/native/source edit",
+  "not_qualified": [
+    "Any new actual runtime PASS",
+    "Whole Health198 integrated scope beyond reused original C0",
+    "Native peer/UID/provision/TLS/default",
+    "Phase6 acceptance"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": "PREPARED_NOT_RELEASED_NOT_EXECUTED",
+  "rows": [
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup",
+      "cases": 1
+    }
+  ],
+  "literal_cases": 3,
+  "source_sha256": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc",
+  "source_function_bodies_unchanged": true,
+  "concrete_cause": "Oldresponse-start drift reaches the changed healthz post-yield current/source-held refusal role (including legacy _health_current drift); oldprimary case reaches the changed protected-send BaseException->ExpectedSource->heldnote path. These specifically validate old accepted exception/note behavior under new localdelegate/fallback inputs.",
+  "history": "These3 were priorPASS within originalsource9d remaining197; do not replay original195 or first2 as blanket. Root alone may release this causal addition after currentPG/sourceIR.",
+  "selectors_sha256": "eee7c6c898833022faf4842d37ce4eb635da703c6f72c9b3f2365a8541fd3287"
+}

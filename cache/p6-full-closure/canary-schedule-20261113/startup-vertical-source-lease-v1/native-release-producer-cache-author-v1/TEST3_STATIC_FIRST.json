@@ -1,0 +1,107 @@
+[
+  {
+    "name": "ruff-check",
+    "logical_path": "tests/unit/deploy/test_supervisor.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_supervisor.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": "[]"
+  },
+  {
+    "name": "ruff-format-check",
+    "logical_path": "tests/unit/deploy/test_supervisor.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_supervisor.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "name": "ruff-check",
+    "logical_path": "tests/unit/deploy/test_image_supervisor.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "-"
+    ],
+    "exit_code": 1,
+    "output": "[\n  {\n    \"cell\": null,\n    \"code\": \"I001\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 794\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"    from tests.unit.control import support\\n\\n    from trader.sys.service import admin_reads\\n    from trader_domain import admin_wire\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 795\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 792\n          }\n        }\n      ],\n      \"message\": \"Organize imports\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 792\n    },\n    \"message\": \"Import block is un-sorted or un-formatted\",\n    \"name\": \"unsorted-imports\",\n    \"noqa_row\": 792,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unsorted-imports\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 43,\n      \"row\": 792\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 792\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 792,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 47,\n      \"row\": 793\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 793\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 793,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 794\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 794\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 794,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"I001\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 827\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"    from tests.unit.control import support\\n\\n    from trader.sys.control.authority import VoidReason\\n    from trader.sys.service import admin_reads\\n    from trader_domain import admin_wire\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 828\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 824\n          }\n        }\n      ],\n      \"message\": \"Organize imports\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 824\n    },\n    \"message\": \"Import block is un-sorted or un-formatted\",\n    \"name\": \"unsorted-imports\",\n    \"noqa_row\": 824,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unsorted-imports\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 43,\n      \"row\": 824\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 824\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 824,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 56,\n      \"row\": 825\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 825\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 825,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 47,\n      \"row\": 826\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 826\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 826,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 827\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 827\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 827,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"FBT003\",\n    \"end_location\": {\n      \"column\": 66,\n      \"row\": 914\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 61,\n      \"row\": 914\n    },\n    \"message\": \"Boolean positional value in function call\",\n    \"name\": \"boolean-positional-value-in-call\",\n    \"noqa_row\": 914,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"FBT003\",\n    \"end_location\": {\n      \"column\": 66,\n      \"row\": 930\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 61,\n      \"row\": 930\n    },\n    \"message\": \"Boolean positional value in function call\",\n    \"name\": \"boolean-positional-value-in-call\",\n    \"noqa_row\": 930,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 953\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 953\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 953,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"FBT003\",\n    \"end_location\": {\n      \"column\": 65,\n      \"row\": 962\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 60,\n      \"row\": 962\n    },\n    \"message\": \"Boolean positional value in function call\",\n    \"name\": \"boolean-positional-value-in-call\",\n    \"noqa_row\": 962,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLC0415\",\n    \"end_location\": {\n      \"column\": 41,\n      \"row\": 970\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 970\n    },\n    \"message\": \"`import` should be at the top-level of a file\",\n    \"name\": \"import-outside-top-level\",\n    \"noqa_row\": 970,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/import-outside-top-level\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"FBT003\",\n    \"end_location\": {\n      \"column\": 66,\n      \"row\": 990\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\deploy\\\\test_image_supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 61,\n      \"row\": 990\n    },\n    \"message\": \"Boolean positional value in function call\",\n    \"name\": \"boolean-positional-value-in-call\",\n    \"noqa_row\": 990,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call\"\n  }\n]"
+  },
+  {
+    "name": "ruff-format-check",
+    "logical_path": "tests/unit/deploy/test_image_supervisor.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "name": "ruff-check",
+    "logical_path": "tests/unit/deploy/test_release_tool.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--output-format",
+      "json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_release_tool.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": "[]"
+  },
+  {
+    "name": "ruff-format-check",
+    "logical_path": "tests/unit/deploy/test_release_tool.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_release_tool.py",
+      "-"
+    ],
+    "exit_code": 0,
+    "output": ""
+  }
+]

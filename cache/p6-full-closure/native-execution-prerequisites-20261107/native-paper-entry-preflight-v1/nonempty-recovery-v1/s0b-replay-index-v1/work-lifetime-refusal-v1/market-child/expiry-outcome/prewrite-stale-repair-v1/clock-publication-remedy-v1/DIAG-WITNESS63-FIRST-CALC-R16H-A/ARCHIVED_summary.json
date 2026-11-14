@@ -1,0 +1,553 @@
+{
+ "label": "DIAG-WITNESS63-FIRST-CALC-R16H-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_keeps_original_publisher_identity_across_lease",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[lease]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[admission]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_method_shadow_is_refused_before_callback",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_LEASES]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_LOANS]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_CLAIMED]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_STAGE_CLAIMED]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[capture]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[observation]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[claim]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[check]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[finish]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_registry_cell_during_original_admission_refuses_before_issuance",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_keeps_original_map_retirement_after_cell_refusal",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[capture]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[observation]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[claim]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[check]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[finish]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_same_verifier_code_refuses_before_function_dispatch",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[private_wrapper]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[public_helper]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_entry_current_default_content_is_original_without_forbidding_explicit_false",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[verifier_shape]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_role]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_contents]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[check_record]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[guard_record]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[func_record]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[carrier]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair_and_carrier]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[readonly]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[source_alias]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_alias]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_mapping]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[source_module]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[engine_module]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[source_module]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[engine_module]",
+  "failed: tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]"
+ ],
+ "started_utc": "2026-11-14T09:16:03.102977+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 300696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.1,
+   "tail": "{\"files\": 2591, \"directories\": 203, \"skipped\": 1}",
+   "files": 2591,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 691.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 55,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt",
+      "kind": "failed",
+      "fingerprint": "58e6ca4ec25439e040fc13179aa630f97e0f46c676246db39d5c360290a33196",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'RETAINED_COMMITTED_RECEIPT_REQUIRED'",
+       "E             Actual message: 'PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED'"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+      "kind": "failed",
+      "fingerprint": "2063f9bdcff10785d54db9043621328c51f100dddf55475c30a020d62d19f426",
+      "lines": [
+       "E               assert None",
+       "E                +  where None = <asyncio.locks.Lock object at 0x? [locked]>._waiters"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]",
+      "kind": "failed",
+      "fingerprint": "2063f9bdcff10785d54db9043621328c51f100dddf55475c30a020d62d19f426",
+      "lines": [
+       "E               assert None",
+       "E                +  where None = <asyncio.locks.Lock object at 0x? [locked]>._waiters"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_keeps_original_publisher_identity_across_lease",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[lease]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[admission]",
+      "kind": "failed",
+      "fingerprint": "479ace0696df4285f61a76a10e62b7a7ce13d2b5a602b8ab4119aafb27d833c1",
+      "lines": [
+       "E                   assert None",
+       "E                    +  where None = <asyncio.locks.Lock object at 0x? [locked]>._waiters"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_method_shadow_is_refused_before_callback",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields",
+      "kind": "failed",
+      "fingerprint": "5f5f6d4e99406fe1df27019ef78a1ef2b1a91a068ee81799fe393a0ffb00f7df",
+      "lines": [
+       "E               AssertionError:",
+       "E               - PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED",
+       "E               + PAPER_PREPARATION_UNISSUED_ENGINE_METADATA"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_LEASES]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_LOANS]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_CLAIMED]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_STAGE_CLAIMED]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[capture]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[observation]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[claim]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[check]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[finish]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_registry_cell_during_original_admission_refuses_before_issuance",
+      "kind": "failed",
+      "fingerprint": "2063f9bdcff10785d54db9043621328c51f100dddf55475c30a020d62d19f426",
+      "lines": [
+       "E               assert None",
+       "E                +  where None = <asyncio.locks.Lock object at 0x? [locked]>._waiters"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_keeps_original_map_retirement_after_cell_refusal",
+      "kind": "failed",
+      "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+      "lines": [
+       "E           asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[capture]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[observation]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[claim]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[check]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[finish]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_same_verifier_code_refuses_before_function_dispatch",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[private_wrapper]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[public_helper]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_entry_current_default_content_is_original_without_forbidding_explicit_false",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[verifier_shape]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_role]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_contents]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[check_record]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[guard_record]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[func_record]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[carrier]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair_and_carrier]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[readonly]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[source_alias]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_alias]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_mapping]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[source_module]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[engine_module]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[source_module]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[engine_module]",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation",
+      "kind": "failed",
+      "fingerprint": "0fcc3c6011c46a80b9b36bf0eb72defa4a5a3e52e907d51c2d24c98b1046719a",
+      "lines": [
+       "E           trader.risk.memory_store.InvalidCommit: PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "8bced0a2163d2e9ea333127439fb3834a59a5e3c2dace3ac7d2499b4a04943fc",
+      "lines": [
+       "E           AssertionError: ('BEFORE_PRIMARY_APPROVAL', RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, a",
+       "E           assert None is not None",
+       "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_",
+       "E            +    where GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notio",
+       "E           RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

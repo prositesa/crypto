@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "candidate_sha256_before": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+  "candidate_sha256_after": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+  "configured_pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "ruff_exe_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_recovery.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "stdin_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_recovery.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "stdin_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38"
+    }
+  ],
+  "scope": "Original configured policy + actual existing logical filename/package, exact candidate bytes binary stdin; no package stubs, ignores, Mypy, imports or runtime."
+}

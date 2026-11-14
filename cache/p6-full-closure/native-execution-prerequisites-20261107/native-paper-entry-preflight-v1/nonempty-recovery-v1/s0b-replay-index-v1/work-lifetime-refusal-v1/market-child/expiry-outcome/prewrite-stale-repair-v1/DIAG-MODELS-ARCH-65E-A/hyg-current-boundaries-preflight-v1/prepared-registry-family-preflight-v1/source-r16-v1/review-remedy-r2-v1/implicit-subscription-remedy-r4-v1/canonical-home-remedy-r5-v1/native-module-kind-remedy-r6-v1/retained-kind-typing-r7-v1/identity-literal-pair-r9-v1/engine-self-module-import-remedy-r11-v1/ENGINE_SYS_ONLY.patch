@@ -1,0 +1,10 @@
+--- src/trader/risk/engine.py
++++ src/trader/risk/engine.py
+@@ -21,6 +21,7 @@
+ Nothing here sends, dispatches or reads a host clock, id or random source.
+ """
+ 
++import sys as sys
+ from collections.abc import AsyncIterator, Callable, Mapping
+ from contextlib import asynccontextmanager, suppress
+ from dataclasses import dataclass, replace

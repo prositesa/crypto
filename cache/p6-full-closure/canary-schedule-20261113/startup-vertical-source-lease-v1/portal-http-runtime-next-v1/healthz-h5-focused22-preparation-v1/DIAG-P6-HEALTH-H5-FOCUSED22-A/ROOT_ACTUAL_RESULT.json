@@ -1,0 +1,99 @@
+{
+  "head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+  "tree": "11a86e379d84a9110a21c40de7ddfae55d3376ce",
+  "label": "DIAG-P6-HEALTH-H5-FOCUSED22-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 4,
+    "passed": 18
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+        "E       assert 503 == 200",
+        "E        +  where 503 = Result().status"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+        "E       assert 503 == 200",
+        "E        +  where 503 = Result().status"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+        "E       assert 503 == 200",
+        "E        +  where 503 = Result().status"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]",
+      "kind": "failed",
+      "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6",
+      "lines": [
+        "E       assert 503 == 200",
+        "E        +  where 503 = Result().status"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 23.0,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 16094,
+      "sha256": "0f87a4ff506aee4fa74216d4d5a985542fc9437527cc1200a8553874952a79e9"
+    },
+    "summary.json": {
+      "bytes": 2938,
+      "sha256": "99468b77e799e46d93a9b474c1e32ce35b5dc6252c327845a2f23cf08eee428c"
+    },
+    "receipt.json": {
+      "bytes": 2509,
+      "sha256": "ed0d7c137b6bd4592cf28099ef4f0cd51e212745afff64e91569c3185b3e20b7"
+    },
+    "ROOT_START.json": {
+      "bytes": 1608,
+      "sha256": "fffb6dee5232f8274400ce2812b2e923eac6c5b56f1f0512c57650ffa2febf5f"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 771744,
+      "sha256": "751d3d40d94305964afda2779e6f2d4348258c06d97a8b2b8c89842c5ae58768"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 771744,
+      "sha256": "751d3d40d94305964afda2779e6f2d4348258c06d97a8b2b8c89842c5ae58768"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 461,
+      "sha256": "505ea4dfe4329b8809f695def46fd72eb88b339e3e13336deed85adce7e73a93"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3118,
+      "sha256": "811c837955af773e4e4442f2cf2805800874b0dfee2d89a5d97b83791f7a7f12"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

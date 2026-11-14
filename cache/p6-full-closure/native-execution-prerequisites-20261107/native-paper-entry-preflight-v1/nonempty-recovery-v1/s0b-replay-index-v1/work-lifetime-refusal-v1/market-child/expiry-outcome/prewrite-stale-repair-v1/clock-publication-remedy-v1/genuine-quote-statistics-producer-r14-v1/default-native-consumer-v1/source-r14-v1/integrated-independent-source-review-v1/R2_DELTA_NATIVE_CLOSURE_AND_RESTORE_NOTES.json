@@ -1,0 +1,39 @@
+{
+  "status": "PASS_STATIC_R2_DELTA_BOUNDARY_AND_WHOLE_AST_SCOPE_ONLY",
+  "freeze_sha256": "2927201f930cb81b4cff3489ef5a2127e7703c2b9d2f62118d0f6cab77c1f68e",
+  "files": {
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/paper_service.py": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+    "tests/unit/service/test_runtime_inputs.py": "7a0bb3889ac8743d6067b516faeba3ab8202e2455af1ce0d8fea5f8eed94ecd7",
+    "tests/unit/service/test_native_paper_service.py": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+    "src/trader/sys/service/paper_financial_source.py": "bb96289abb33357656f9ecec70d70e577bcec24c59b7db5c8e5c7fa297db2be9",
+    "src/trader/risk/native_paper.py": "4f4630bc76277b7d71e5c811347949bd260fb4382aad160f52222881ce8fbd9e",
+    "tests/architecture/test_venue_static.py": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584"
+  },
+  "R1_R2_changed_files": [
+    "src/trader/risk/inputs.py",
+    "tests/unit/risk/test_collector.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_native_paper_service.py",
+    "src/trader/risk/native_paper.py"
+  ],
+  "R1_R2_same_files": [
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader/sys/service/paper_financial_source.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "restored_entire_original_RAW": [
+    "src/trader/risk/inputs.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "tests/unit/risk/test_collector.py"
+  ],
+  "actual_changed_from_original_count": 6,
+  "native_only_R2_production_change": "_native_quote_selector only; all other Native AST exactR1, SourcePFS/Service RAW exactR1. Retains defininggateway +six immutable role fields (Fn7 with actualfunction pointer), validates currentrole thenheldgatewayrole BEFOREheldcallback; no late gateway-global dispatch. Existing Native census captures both original gateway and selector/closurecells in its original rows.",
+  "retirement_scope": "revoke/quiesce keep local-retirement branch and currentrolechecks; original same pending Future map/drain implementation unchanged R1",
+  "new_control": "Genuine Source/Native cache; originalselector held via existing Source5 metadatagetter, realrefresh and originalCollectorpositive before onlyNativegatewayalias donation. Same originalselector called under donation, expected originalNativecensus refusal and donor0, thenoriginalrefresh/Collectorpositive afterrestore; financial/census unchanged assertions. No default/automaticrefresh claim.",
+  "old_control_fix": "Removes obsolete NEW quotes._pending assertion only, preserves dedicated actual closure-scope/quiesce cases.",
+  "type_runtime": "UNRUN; static AST/source evidence only"
+}

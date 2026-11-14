@@ -1,0 +1,126 @@
+{
+  "at": "2026-11-14T09:27:41.555621+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis",
+  "independence": {
+    "independent_for": "src/trader_dash/assets.py only; reviewer authored none of producer source",
+    "excluded_authored_file": "tests/unit/dash/test_assets.py",
+    "excluded_other_scope": "HTML/CSS/PROVENANCE/pyproject/wheel distribution/HTTP serving/runtime/native acceptance are Root review or future qualification; no whole-source6 C0 claimed"
+  },
+  "status": "OPEN3_PRODUCTION_SOURCE_ONLY",
+  "scope": "Finite package asset producer only under original c368 claim",
+  "identity": {
+    "checkpoint_sha256": "09e75d41cda6946464d337cf35eff23a254d19a6bf3a10f8e7d4c7760e85f5af",
+    "producer_sha256_before": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "published_head_from_root_assignment": "5abcd7950abf4324585b380c0370dc7687b65943",
+    "published_tree_from_root_assignment": "e450aed0035881a35905ccf35e3cf057e8be1562",
+    "tracked_count_from_root_assignment": 2551,
+    "claim_sha256": "c368be53dc72cf4bb79f403d176c7c4d0f34511b49a3638edd50f4882141317a",
+    "head_tree_validation": "Root-provided metadata only; reviewer made no Git calls",
+    "effective6_from_checkpoint": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "producer_sha256_after": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "source_before_after_exact": true
+  },
+  "reviewed_valid_source_contracts": [
+    "Six original NamedTuple spec identities and literal own-package relative paths; native-string exact route lookup, no incoming path join or generic directory mount.",
+    "Exact source size+one read bound and SHA, regular single-link files, nofollow/nonblock native open flags, FD/path identity checks and final directory anchoring.",
+    "Expected immutable body identity/MIME/hash/native-size/original ResponseKind checks at later use; copied/foreign entry is not accepted by ordinary .check.",
+    "Finite module alias guards cover native open/close/fstat/stat/read and stat predicates at ordinary source-guard entry; source changes are not silently adopted.",
+    "Read primary plus distinct origin/cleanup secondary are generally raised without raw path/body strings in fixed HOLD; findings identify exception paths that still dispatch mutable cleanup sources."
+  ],
+  "findings": [
+    {
+      "id": "ARABIC_ASSET_PRODUCER_01_CLEANUP_DISPATCH_AFTER_SOURCE_REFUSAL",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/assets.py"
+      ],
+      "lines": [
+        169,
+        171,
+        192,
+        199,
+        243,
+        244,
+        152,
+        157,
+        159,
+        284,
+        285
+      ],
+      "cause": "Read postcheck detects changed module cleanup helpers/operation aliases, but exception path then dispatches the same live globals rather than retained original cleanup operations. _read calls current _finish, _finish calls current _close_all, and _close_all calls current _FSTAT/_CLOSE.",
+      "concrete_source_chain": "Keep os.close and all original code unchanged. During one actual original os.read (native c_call/profile observation), substitute only assets._CLOSE with a recording no-op. _read_bytes postcheck invokes original _origin and refuses because os.close is not _CLOSE (and captured global binding differs). _read except then invokes _finish -> _close_all -> substituted _CLOSE for each tracked FD. The foreign closer runs, no close occurs, local handle lists are dropped as the original HOLD propagates. Similarly a changed _finish helper detected by the postcheck is called at line244/285.",
+      "contract": "Claim producer.error and finite_caps.source_guard: original source-before-effect/later use, close every own FD on all paths, preserve primary/secondary; no foreign source after refusal.",
+      "smallest_recommendation": "Retain cleanup dispatch and native close/fstat operations before first IO and use those originals in every exception/close path. If later source checking fails, preserve that primary while still attempting original owned cleanup; do not call changed global aliases or relabel no-op cleanup as retired.",
+      "causal_control": "Actual constructor or _read(original row, genuine tmp rootFD) healthy first; original read callback changes one cleanup alias/helper only; capture original primary, foreign-call census, own descriptor identities and cleanup outcome before oracles; restore source and physically close any exact owned leftovers using the retained native operation, then restored original healthy read. Expected fixed behavior zero foreign cleanup call and original FDs physically closed."
+    },
+    {
+      "id": "ARABIC_ASSET_PRODUCER_02_OPEN_TO_OWNERSHIP_GAP",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/assets.py"
+      ],
+      "lines": [
+        144,
+        145,
+        146,
+        147,
+        148,
+        218,
+        223,
+        228,
+        243,
+        244
+      ],
+      "cause": "_OPEN returns a live descriptor before fallible _Handle construction and handles.append. If either allocation raises, no handle exists in the caller-owned list, so outer cleanup cannot find or close the new descriptor.",
+      "concrete_source_chain": "_read/_anchors pass their current list to _open; line145 acquires FD; a MemoryError at original _Handle.__init__ entry or list growth prevents lines147/148; _read/_load exception cleanup only traverses the prior list. The descriptor remains open. This is independent of file content/hash validity and does not require changing original product code or the source capsule.",
+      "contract": "Claim producer.error: close every own FD on all paths while preserving actual primary and secondary.",
+      "smallest_recommendation": "Make acquisition-to-registration exception-safe: preallocate/register a safely empty receipt before opening, or immediately protect the returned native descriptor with a retained-original close fallback until it has been appended. Preserve the exact allocation failure as primary and distinct close failure as secondary.",
+      "causal_control": "Use real tmp static rootFD/original row. Current-thread profile on exact original _Handle.__init__ call raises one synthetic MemoryError after original os.open has returned; record the actual parent _open descriptor integer and capture failure/fstat/census before cleanup assertions. Restore observer, close only exact own leftovers for the control, then prove original healthy read. No source callback is promoted to authority and no real OOM claim."
+    },
+    {
+      "id": "ARABIC_ASSET_PRODUCER_03_INTERNAL_CONSTRUCTOR_ORIGIN",
+      "severity": "MEDIUM",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/assets.py"
+      ],
+      "lines": [
+        146,
+        273,
+        274,
+        383,
+        390,
+        393,
+        403,
+        404,
+        408,
+        430,
+        431
+      ],
+      "cause": "The producer directly invokes its own _Handle and PortalAsset class constructors, but the declaring capsule pins __init__/field descriptors/__getattribute__ only and omits the actually consumed __new__ hooks. Same class/function/code identities therefore do not establish original construction.",
+      "concrete_source_chain": "Before actual PortalAssets(), replace only PortalAsset.__new__ (or _Handle.__new__) with a recording static function that returns object.__new__(the original class). _origin sees the same class object, unchanged recorded __init__/field descriptors/code and original _SPECS, so it passes. The foreign __new__ executes at _load273 or _open146 and the original __init__ can still create an apparently valid entry/handle. This is a finite own-class constructor surface, not a request for a standard-library or all-heap verifier.",
+      "contract": "Claim producer.__init__ and finite_caps.source_guard: retain original declaring operations/code/selected operands before first package IO and refuse changed consumed constructor surfaces before foreign call.",
+      "smallest_recommendation": "Include the two directly consumed internal constructor __new__ definitions in the finite declaring-origin surface, and check original construction before it is dispatched. No API, table/resource, HTTP or platform expansion is needed.",
+      "causal_control": "Actual original PortalAssets healthy first; one internal-class __new__ substitution at a time before constructor; capture foreign-call and native-open effects plus original refusal before oracles; exact restore and healthy original constructor. Both unchanged-valid return and raising donor forms can distinguish source refusal from a downstream hash/type failure."
+    }
+  ],
+  "execution": "NONE; no product import, static rerun, pytest, build, Docker, browser, router, credential read or source/Git/HF edit",
+  "runtime_red": "NONE inferred: all three are source-only findings, not executed RED or measured exploitation",
+  "not_qualified": [
+    "Authored tests excluded from independent review",
+    "Source6 integrated closure",
+    "Package/wheel actual runtime",
+    "HTTP/static integration/security headers",
+    "Installed ownership/UID/native cohort/TLS/default",
+    "Phase6 acceptance"
+  ]
+}

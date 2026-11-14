@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_assets.py:570:20
+    |
+569 |         record_name = next(name for name in wheel.namelist() if name.endswith(".dist-info/RECORD"))
+    -         records = {row[0]: row[1:] for row in csv.reader(io.StringIO(wheel.read(record_name).decode("utf-8")))}
+570 +         records = {
+571 +             row[0]: row[1:]
+572 +             for row in csv.reader(io.StringIO(wheel.read(record_name).decode("utf-8")))
+573 +         }
+574 |         for relative in _RELATIVE:
+    |
+
+1 file would be reformatted, 1 file already formatted

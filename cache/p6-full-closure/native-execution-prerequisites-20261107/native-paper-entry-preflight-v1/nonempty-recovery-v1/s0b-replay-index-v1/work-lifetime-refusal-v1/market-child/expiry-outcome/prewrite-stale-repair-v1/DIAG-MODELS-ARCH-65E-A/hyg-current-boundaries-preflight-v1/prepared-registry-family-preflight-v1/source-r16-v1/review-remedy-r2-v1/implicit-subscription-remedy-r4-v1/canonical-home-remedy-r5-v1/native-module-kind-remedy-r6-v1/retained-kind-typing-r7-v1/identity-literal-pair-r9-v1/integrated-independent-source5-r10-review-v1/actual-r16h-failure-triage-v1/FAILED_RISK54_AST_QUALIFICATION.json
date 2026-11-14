@@ -1,0 +1,350 @@
+{
+  "status": "AST_QUALIFIED_ACTUAL_FAILED54_ONLY_NO_TEST_EXECUTION",
+  "actual_result_sha256": "f27a7daddd6ddfff4221e581c97317670c64c7bb37a444c4229be304ca98d4f2",
+  "frozen_source": "22fd5117aa7d041147ad07dfd6af647694238e27",
+  "test_file_pins": {
+    "tests/unit/risk/test_native_paper_prepared_entry.py": "adbedbf715859da3de83bd9c6f52742ee423f1c5f1ed499ee65c086f7a93a561",
+    "tests/unit/risk/test_native_paper_entry_kernel.py": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc"
+  },
+  "selected_risk_literal_cases": 63,
+  "failed_risk_cases": 54,
+  "passed_risk_cases": 9,
+  "failed_store_case_separate": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "actual_report_outcomes": {
+    "failed": 55,
+    "passed": 9
+  },
+  "actual_report_no_collect_skip_deselect": true,
+  "original_command_exact_scope": true,
+  "failed54_selector_sha256": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+  "literal_reserved_request_names": [],
+  "expanded_AST_rows": [
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt",
+      "line": 98,
+      "AST_sha256": "d03a5aa516ae0726cc2e0fbfaa34dc151f0cc0c801b233d771f55bebf4f94f3e",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_requires_actual_retained_committed_receipt"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+      "line": 113,
+      "AST_sha256": "7a5c48d1557b34734e11cac93aee8ffdb9caac7eac308451df2d907289e0e825",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+      "line": 138,
+      "AST_sha256": "a1e5c88f34c00d0e371c33ce48fe53de28eba3ddf702f577737941b59e84c05f",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease",
+      "line": 156,
+      "AST_sha256": "9699a954cb5ff012ac18316e489b8b37666db9f9db747ff8e82ccb80e5552487",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_and_copied_shell_have_no_lease"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue",
+      "line": 178,
+      "AST_sha256": "70e0c5d64a2194660d141e48c39b434110a6aa3b585e32b9a8bc1846f4ade833",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter",
+      "line": 186,
+      "AST_sha256": "b144968269dfb750eac334e02a3437a93cc4b9e06ce9f1b6c495517113dc9715",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_storage_descriptor_refused_before_getter"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+      "line": 213,
+      "AST_sha256": "8178f86aa58dce780e6d6dc7da4d2ea2ac30aa04f4db4ba574ba5b331d8ad558",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+      "line": 230,
+      "AST_sha256": "2dc67ffca747bcf9e838ea435f3d469f6000323797ed1b632394a4d06d92469e",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon",
+      "line": 264,
+      "AST_sha256": "9efc94bf613f2c2690c4334a9d96fe37083f09b915185193161208a61a9eb746",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_settings_identity_swap_is_not_a_new_horizon"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease",
+      "line": 285,
+      "AST_sha256": "6a74795f2ea97a0c86954e9f80cf5f5f1d6990fb3474a773384629a8c8e64bc0",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_keeps_original_publisher_identity_across_lease",
+      "line": 327,
+      "AST_sha256": "d58baec1a1992334a7ebc9d39bc4038bf86b1963fc4cd7bc49b8a1b217b79723",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_keeps_original_publisher_identity_across_lease"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity",
+      "line": 353,
+      "AST_sha256": "46134409accd95a6a031f2d4f22885083a8d3e6b486febc14016c74676a2226e",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[lease]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[admission]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin",
+      "line": 398,
+      "AST_sha256": "b40390b9bf45bb098b370e406ef0155b189a40faa3d4c6497aa80c580ed579e1",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_copied_runtime_cannot_donate_actual_store_origin"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_method_shadow_is_refused_before_callback",
+      "line": 437,
+      "AST_sha256": "82f14c5b9852362cb5f5f8771e443f5df7d199574e74cdbbfb093d1083000349",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_runtime_method_shadow_is_refused_before_callback"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields",
+      "line": 465,
+      "AST_sha256": "b78dc6f6ab66a1a6382498278dd5da66cb6e5cb6e58b0d4310f414bd5b1895ab",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof",
+      "line": 537,
+      "AST_sha256": "67155cbaafe706e0db20dc1096f08ca9b5124a6bf0849539608e7490a75e5eea",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_LEASES]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_LOANS]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_CLAIMED]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_registry_ignores_module_spoof[_ENTRY_STAGE_CLAIMED]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor",
+      "line": 583,
+      "AST_sha256": "d418e612fce05f9ea3ce5e9ad78b39e462fc105ead513f88a0476777c5b2c7b5",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[capture]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[observation]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[claim]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[check]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_registry_cell_rebind_refuses_before_donor[finish]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_registry_cell_during_original_admission_refuses_before_issuance",
+      "line": 637,
+      "AST_sha256": "33883f3b4542e156c395bc2ae0179b33a354bbc1334bb9b76bf997824e840128",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_registry_cell_during_original_admission_refuses_before_issuance"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_keeps_original_map_retirement_after_cell_refusal",
+      "line": 684,
+      "AST_sha256": "0408f1e9c33e9e46e6c5697a89d4c99d9c8e5f06c9e0d05840b0c7ca9bc59c63",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_keeps_original_map_retirement_after_cell_refusal"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback",
+      "line": 743,
+      "AST_sha256": "d04ca991ac7558603d8088039457830664b0e4e39e9208ed9e1b73f338f475e1",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[capture]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[observation]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[claim]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[check]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_verifier_cell_refuses_before_any_bootstrap_callback[finish]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_same_verifier_code_refuses_before_function_dispatch",
+      "line": 808,
+      "AST_sha256": "540d5ba843312666603b96059537baeea0f40c8636b1c191420033d52eae296a",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_same_verifier_code_refuses_before_function_dispatch"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress",
+      "line": 837,
+      "AST_sha256": "4886bda6ec2cfa4cc8fd6e7282079395f72b2da66050cd2e7a9c3e3fcde37820",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[private_wrapper]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_original_wrapper_func_cell_is_checked_before_ingress[public_helper]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_entry_current_default_content_is_original_without_forbidding_explicit_false",
+      "line": 878,
+      "AST_sha256": "4983d814a1ee35b06f44d99c710a19c1f304bd6ce4e4c9c37baf05351e1f75b5",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_entry_current_default_content_is_original_without_forbidding_explicit_false"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription",
+      "line": 924,
+      "AST_sha256": "0b7cfbd92244237861bfd810e99ce94965f6ff8b203e9b325cf8a2572e384aa5",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[verifier_shape]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_role]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_role_shape_refuses_before_implicit_subscription[registry_contents]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription",
+      "line": 962,
+      "AST_sha256": "6880f3b068c5824fcc0d621f9577500a66808fb9254b82aa33aa8311b7b3868f",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[check_record]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[guard_record]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_role_shape_refuses_before_implicit_subscription[func_record]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements",
+      "line": 1009,
+      "AST_sha256": "9a2164c4d56e56e2fe24bfa39e3e74a0dc259a99760251b95acefd5f885025d4",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[carrier]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[coherent_pair_and_carrier]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_engine_original_surface_carrier_refuses_matching_model_replacements[readonly]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata",
+      "line": 1116,
+      "AST_sha256": "675c60a9355132ec7fce17b0b1237994906c2a0a1bf721ab4d9786d41a37eef0",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[source_alias]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_alias]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_original_canonical_home_precedes_candidate_alias_metadata[engine_mapping]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter",
+      "line": 1170,
+      "AST_sha256": "356ca2b287d687723cc5271de948ae2ee82baea3b98c3d49686a911bd1cd2eca",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[source_module]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_builtin_module_kind_precedes_nominated_sys_getter[engine_module]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check",
+      "line": 1254,
+      "AST_sha256": "0ed00750cfd8ebec3e8ca60c4aa5296fdb4c514f3813d17b073aba80d978165d",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[source_module]",
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_module_kind_snapshot_is_same_subject_after_original_check[engine_module]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation",
+      "line": 1297,
+      "AST_sha256": "addaeddc453367d874f89cbd0592a2678d77a898319c51e48cb79e50b91f24b9",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_defining_witnesses_survive_eof_and_refuse_donation"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records",
+      "line": 112,
+      "AST_sha256": "6db9c1c15881451bff2e68ede07edd61b1ab563106c3bec95749fc824885791c",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step",
+      "line": 141,
+      "AST_sha256": "c64cb41f413bda54c0c3ce44fc8a8621ca99053511684020dec70c562b71dc26",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt",
+      "line": 170,
+      "AST_sha256": "bbf96f4509b870d5fa63b99392abda07291babbbf3bf51177166ed6e4f07da99",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data",
+      "line": 178,
+      "AST_sha256": "65246e1350ed54dd219b5da54f5023e6694acda5cdd28a3fe420bbc5fcac74af",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[request]",
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[client]",
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[event]"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id",
+      "line": 190,
+      "AST_sha256": "709bbe4eaa0628565a9106ae1798148b18a116b7989fd0bcaf616015826ac211",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id"
+      ]
+    },
+    {
+      "function": "tests/unit/risk/test_native_paper_entry_kernel.py::test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry",
+      "line": 219,
+      "AST_sha256": "0697ca5a6da51fdbfc97747bb53b28bc68d8a17e5e487c0472b41024d92b3663",
+      "expanded_ids": [
+        "tests/unit/risk/test_native_paper_entry_kernel.py::test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry"
+      ]
+    }
+  ],
+  "passed_complement": [
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[request]",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[client]",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[event]",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id",
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry"
+  ],
+  "qualification_limit": "Passed IDs are the exact complement of actual55failures against the frozen literal63risk+onecommit selectedscope; all64 outcomes accounted/no dynamic fixtureparams or skipped/deselected/collection cases. No fresh runtime credit."
+}

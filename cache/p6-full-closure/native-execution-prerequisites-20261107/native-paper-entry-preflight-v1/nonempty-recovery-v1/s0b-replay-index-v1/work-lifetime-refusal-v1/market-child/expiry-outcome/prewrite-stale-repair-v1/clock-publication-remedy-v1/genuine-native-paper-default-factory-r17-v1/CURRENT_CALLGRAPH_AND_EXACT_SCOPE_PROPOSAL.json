@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-14T10:05:13.481653+00:00",
+  "status": "READONLY_CALLGRAPH_AND_EXACT_CACHE_SOURCE_SCOPE_PROPOSAL_PENDING_ROOT_BOARD_CLAIM_NO_SOURCE_AUTHORED",
+  "owner": "/root/native_quote_integrated_review under Root P5 samePR181",
+  "effective_scope": {
+    "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "owner": "P5 E17 production service/RiskEngine composition plus existing E15/E18 PAPER inputs; Phase4 RiskCollector/RiskEngine business stays immutable",
+    "amendment": "P5 AMENDMENT5 section5(E15/E18 keyless, PaperVenue never reaches sbox; Core never acquires exchange write/signing authority). Existing Linux-only product/routing and sameNativePAPER Source/Store/Clock custody. No specification expansion.",
+    "cross_owners": "Source9R2 allfrozen; PFSbb962 explicitly transferredONLYtoR17 financial producer postcommit_controls (fourclaimedfiles). This proposal does not include PFS, Native, Engine, risk.inputs, RuntimeInputs, app, IMAGE, router or credentials."
+  },
+  "current_source_pins": {
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/execution_bootstrap.py": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/operating_reader.py": "ab83fb09edc15768e040732d84298ac60badf6743b4860cfea8554e0dcd6dfca",
+    "src/trader/store/runtime.py": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "src/trader/admin/ctl/virtual_account.py": "c246737f0282c91f36086c97ab19138dcb356f0f9f0c053c099c3fdd3552b148",
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/paper_funding.py": "469fd48790711bc1dcdc4b0ca11dee3e09045176055a6b908129afd0cc7774cb",
+    "src/trader/sys/service/paper_configuration.py": "662848236d1fe10f04e8f0146973b23dca1781bcfe021feb3d26c9f451d180ff",
+    "tests/unit/service/test_native_paper_order_records.py": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0"
+  },
+  "existing_production_callgraph": [
+    "app.run_service start_owned713 calls bootstrap.start_paper717; logs only INITIALIZED/STARTING, then calls old _start_execution731",
+    "ProductionExecutionBootstrap.start_paper352 -> retained _start_paper406 -> genuine NativePaperService constructor439 -> _observe_paper_service450 -> operations.start455 -> returns NativePaperRuntime459",
+    "NativePaperService._start builds/restores/activates genuine runtime, binds sameNativeSource protection then Source9R2 quote cache helper; no RiskCollector/RiskEngine production construction exists here",
+    "ProductionExecutionBootstrap._restore_inputs771 accepts exactDurableBinanceClockBundle+DurableRiskPublication only; open_inputs822 requires that self.inputs, so it cannot lawfully substitute PAPER",
+    "Existing actual PAPER RiskCollector/RiskEngine assembly exists ONLYin controlled_manual_chain2337/2362 and recovery_graph946/957 testwiring. It uses _ScriptedOperatingPort/_ControlledVenueStatus/_NativeHubReads testDATA and cannot be copied into production."
+  ],
+  "reuse_vs_gap": {
+    "reusable": [
+      "Original RiskCollector entire RAW5f4 remains sole collection/business/kernel implementation; NativePAPER samecut account/GR1 is automatically captured by its exactNativeRepo branch",
+      "Original Source9R2 Service-owned quote cache/constructor/selector/source2callbacks and scope retirement; same cache instance, no duplicate cache or issuer",
+      "Genuine StageA from actual sameNative BinanceMarketSource.collect_stage_a, original OwnedInstruments/SyntheticBrackets, registered policy_terms_from_settings/RiskLimitSet and original configured fee/profile owners",
+      "Original NativePaperFunding public actual STREAM+independent settlement history; refresh reads observed client/Clock facts and does not calibrate or financially publish",
+      "Original ExecutionStoreRuntime.health_snapshot reports actualCore/PAPER writer integrity+audit metadata without SQL/Writer wait. NewPAPERbinding may reuse it directly."
+    ],
+    "cannot_reuse_as_actualPAPER": [
+      "HubRiskInputs is an OFFLINE VirtualAccount diagnostic; its favorable db/audit/CLEAN/network defaults are not production facts",
+      "NativeOperatingReader._store_health explicitly requires exactDurableRiskRepository and its NativeFinancialStore; its binding must not be borrowed or renamed forPAPER",
+      "NativeBinanceCapabilities requires DurableClockBundle/installed registry and is not a PAPER riskinput source",
+      "Test _ActualPolicyCeilings/_ControlledVenueStatus are genuine-fixture adapters only; production adapters need original audited policy and actual native observations, unknown remainsunknown."
+    ]
+  },
+  "minimum_claim_request": {
+    "new_files": [
+      "src/trader/sys/service/paper_inputs.py",
+      "tests/unit/service/test_native_paper_inputs.py"
+    ],
+    "existing_cache_bases": {
+      "src/trader/sys/service/paper_service.py": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+      "tests/unit/service/test_native_paper_service.py": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb"
+    },
+    "four_files_total": true,
+    "required_handover": "Root claim/push before source. Formal Service58a2+servicetest16559 source-only handover from frozenSource9R2; source remainscache until review/type/runtime. Do NOT edit actualW or Source9 delivery bytes.",
+    "optional_not_claimed": "ExecutionBootstrap/app not needed to invoke factory: the actual existing Service.start production path will construct/own it. Exposing full Core execution/admin routing from separate NativePaperExecutionInputs is an existing laterE17 dependency, not falsely declared closed by a collector factory."
+  },
+  "implementation_shape_proposed": {
+    "new_module": "paper_inputs.py owns actual NativePaperInputs/RiskEngine+PreviewSource factory and PAPER public read/health adapters; no oldfunction body relocated or copied",
+    "reduction_preservation": "Use a NEW private RiskCollector subclass overriding only _instrument with async original Native/Source quote/funding/depth refresh then delegate HELD ORIGINAL RiskCollector._instrument, plus a PreviewSource lifetime facade delegating original collect. Original _collect first captures same Native financial source and classifies ALLreductions (including tighterMOVE_PROTECTION) before _instrument. This avoids guessing effect from action, double financial capture, or reading market on INV20. Entire old collector methods stay RAW and unmodified. Root must approve this exact no-old-method-move approach before source.",
+    "ownership": "Factory binds the genuine Service Runtime/Repository/ClockBundle/marketSource/Hub/Settings/configuredOwner and SAME Source9 quote cache. All Source/Native operation getters use existing issued metadata paths and retained originals, no caller checker/role/Root donation.",
+    "default_call": "Extend ONLYthe alreadyNEW Source9 _service_quote_inputs helper/Service-owned fields and new getters to construct nativefactory on actual Service.start after original bind+current. It returns SAME runtime. If genuine source-policy initialcapture requires async read, use retained same startup task plus original read horizon, await newfactory onlyafteroriginal bind/current, recheckService current before storing; no new timeout or financialwrite.",
+    "lifetime": "PreviewSource must own exact full collect borrow scope until originalfinally, not merely quote.refresh duration; its operational scope debt is drained BEFORE Service quiesces financial/quote/Hub/Clock/Runtime borrowers. Reuse same Service lifetime/cache and original first-error/cancel semantics; no authority registry or wholecallerTask join.",
+    "data": "New adapters obtain actualStorehealth tied to exactNativePAPER writer and CoreStore, actualHub/candle/depth/funding observation timestamps, actualconfiguredfee/limits/guardpolicy and actualnative S9/reconciliation evidence only. No prices/account/GR1 clock restamp, no favorable default/CLEAN inferred fromflat. Any fact lacking originalproducer is explicitunknown and blocksapproval; this is not proof of fullphase behavior.",
+    "financial_boundary": "R17 postcontrols firstflat financialMARKET is outside collect before admission. This source never financially revalues/publishes or refreshesClock incollect.",
+    "tests": [
+      "Actual genuine Service startup constructs factory/RiskEngine/PreviewSource with SAME NativeRepo/Clock/Hub/quoteCache and original return identity; no Durable graph borrowed",
+      "Actual unsigned quote refresh reaches original collector without changing original financial/clock state; original known missing observations stayunknown",
+      "INV20 no new quote/funding/depth/stage/limit reads on reduction via ORIGINALclassifier; tightMOVE originalclassifier behavior is preserved structurally and with truthful MODEL controls if no filledproducer yet",
+      "Original alias/Code/source/binding refusals before read and successful restoration; no nominated checker metadata",
+      "Full collect cancellation/close drains its genuine original scope before borrowed provider disposal; no callerTask join cycle or instanceflag completion shortcut"
+    ]
+  },
+  "open_dependencies_not_concealed": [
+    "Exact producer for current native venue/reconciliation facts must be identified in original S9/machine/Store data; no CLEAN-from-flat adapter or offline testdefault allowed",
+    "Risk source/collector default construction does not equal complete NativePaperExecutionInputs/OMS/manual/admin routing, full approved/fill/recovery or phase acceptance",
+    "Oldformatting/clock pre-firstPFS origin, exactpeer7926 bridge/type/runtime and Source9currentintegration remain required",
+    "Canonicaltype/Linux controls only afterRoot release; no Windows product import/runtime, compilation or tests in this mapping"
+  ]
+}

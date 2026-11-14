@@ -1,0 +1,6 @@
+{
+  "before_product_sha256": "1079ea78d8082bae5fd1d0718d2ede2221c5d0fd068639c9e6a813807c2fac33",
+  "change": "Construct internal _Handle with original native identity before list registration; unregistered fallback removes a receipt if a c_return observer failed after native append, avoiding duplicate ownership. Capture native fstat+close before open, compare fd identity before fallback close.",
+  "old39_inputs": "No old39 helper/test/decorator/payload references internal _Handle construction; _read(rootfd,spec), publicAPI and oldbodyAST remain exact.",
+  "status": "SOURCE_ONLY_BEFORE_THIS_PRIVATE_REFINEMENT"
+}

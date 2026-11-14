@@ -1,0 +1,277 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift tests/architecture/test_tripwires.py::test_health_resumed_delegate_guard_refuses_same_raw_origin_mutants tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup
+....FF....FF..........                                                   [100%]
+=================================== FAILURES ===================================
+_ test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_health_post_start_nested_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf4406ad040>
+target = '_check', placement = 'instance'
+
+    @pytest.mark.parametrize("target", ["_check", "_refuse"])
+    @pytest.mark.parametrize("placement", ["class", "instance", "code"])
+    def test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+    ) -> None:
+        rig, state = health_producers()
+        state.service_state = "RUNNING"
+    
+        async def run() -> None:
+            async with health_data(tmp_path, monkeypatch, rig, state) as value:
+                empty_health(await probe(value), 200)
+                before = value.http.observation()
+                delivered: list[Message] = []
+                with monkeypatch.context() as changed:
+    
+                    async def drift(message: Message) -> None:
+                        delivered.append(message)
+                        if message["type"] == "http.response.start":
+                            assert value.http.native.client._cleanup is None
+                            install_health_delegate_fault(
+                                changed, value.http.security, target, placement
+                            )
+    
+                    with (
+                        callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                        pytest.raises((AdmissionRefusedError, CustodyHeldError)),
+                    ):
+                        await probe(value, delivery=drift)
+                assert calls == []
+                assert [message["type"] for message in delivered] == ["http.response.start"]
+                assert delivered[0]["status"] == 200
+                assert value.http.observation() == before
+                empty_health(await probe(value), 200)
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_http_healthz.py:1232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_healthz.py:1230: in run
+    empty_health(await probe(value), 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = Result(), status = 200
+
+    def empty_health(reply: reads.Result, status: int) -> None:
+>       assert reply.status == status
+E       assert 503 == 200
+E        +  where 503 = Result().status
+
+tests/unit/dash/test_http_healthz.py:186: AssertionError
+_ test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_health_post_start_nested_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf441206d50>
+target = '_refuse', placement = 'instance'
+
+    @pytest.mark.parametrize("target", ["_check", "_refuse"])
+    @pytest.mark.parametrize("placement", ["class", "instance", "code"])
+    def test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+    ) -> None:
+        rig, state = health_producers()
+        state.service_state = "RUNNING"
+    
+        async def run() -> None:
+            async with health_data(tmp_path, monkeypatch, rig, state) as value:
+                empty_health(await probe(value), 200)
+                before = value.http.observation()
+                delivered: list[Message] = []
+                with monkeypatch.context() as changed:
+    
+                    async def drift(message: Message) -> None:
+                        delivered.append(message)
+                        if message["type"] == "http.response.start":
+                            assert value.http.native.client._cleanup is None
+                            install_health_delegate_fault(
+                                changed, value.http.security, target, placement
+                            )
+    
+                    with (
+                        callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                        pytest.raises((AdmissionRefusedError, CustodyHeldError)),
+                    ):
+                        await probe(value, delivery=drift)
+                assert calls == []
+                assert [message["type"] for message in delivered] == ["http.response.start"]
+                assert delivered[0]["status"] == 200
+                assert value.http.observation() == before
+                empty_health(await probe(value), 200)
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_http_healthz.py:1232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_healthz.py:1230: in run
+    empty_health(await probe(value), 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = Result(), status = 200
+
+    def empty_health(reply: reads.Result, status: int) -> None:
+>       assert reply.status == status
+E       assert 503 == 200
+E        +  where 503 = Result().status
+
+tests/unit/dash/test_http_healthz.py:186: AssertionError
+_ test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_health_primary_send_failu2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf440558ad0>
+target = '_check', placement = 'instance'
+
+    @pytest.mark.parametrize("target", ["_check", "_refuse"])
+    @pytest.mark.parametrize("placement", ["class", "instance", "code"])
+    def test_health_primary_send_failure_survives_nested_delegate_drift(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+    ) -> None:
+        rig, state = health_producers()
+        state.service_state = "RUNNING"
+    
+        async def run() -> None:
+            async with health_data(tmp_path, monkeypatch, rig, state) as value:
+                empty_health(await probe(value), 200)
+                before = value.http.observation()
+                primary = LookupError("original health send primary DATA")
+                delivered: list[Message] = []
+                with monkeypatch.context() as changed:
+    
+                    async def failed_send(message: Message) -> None:
+                        delivered.append(message)
+                        assert message["type"] == "http.response.start"
+                        assert value.http.native.client._cleanup is None
+                        install_health_delegate_fault(changed, value.http.security, target, placement)
+                        raise primary
+    
+                    with (
+                        callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                        pytest.raises(LookupError) as caught,
+                    ):
+                        await probe(value, delivery=failed_send)
+                assert caught.value is primary
+                assert "PORTAL_HEALTH_POSTCHECK_HELD" in primary.__notes__
+                assert calls == []
+                assert [message["type"] for message in delivered] == ["http.response.start"]
+                assert delivered[0]["status"] == 200
+                assert value.http.observation() == before
+                empty_health(await probe(value), 200)
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_http_healthz.py:1271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_healthz.py:1269: in run
+    empty_health(await probe(value), 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = Result(), status = 200
+
+    def empty_health(reply: reads.Result, status: int) -> None:
+>       assert reply.status == status
+E       assert 503 == 200
+E        +  where 503 = Result().status
+
+tests/unit/dash/test_http_healthz.py:186: AssertionError
+_ test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_health_primary_send_failu3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf4403e7700>
+target = '_refuse', placement = 'instance'
+
+    @pytest.mark.parametrize("target", ["_check", "_refuse"])
+    @pytest.mark.parametrize("placement", ["class", "instance", "code"])
+    def test_health_primary_send_failure_survives_nested_delegate_drift(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str, placement: str
+    ) -> None:
+        rig, state = health_producers()
+        state.service_state = "RUNNING"
+    
+        async def run() -> None:
+            async with health_data(tmp_path, monkeypatch, rig, state) as value:
+                empty_health(await probe(value), 200)
+                before = value.http.observation()
+                primary = LookupError("original health send primary DATA")
+                delivered: list[Message] = []
+                with monkeypatch.context() as changed:
+    
+                    async def failed_send(message: Message) -> None:
+                        delivered.append(message)
+                        assert message["type"] == "http.response.start"
+                        assert value.http.native.client._cleanup is None
+                        install_health_delegate_fault(changed, value.http.security, target, placement)
+                        raise primary
+    
+                    with (
+                        callback_dispatch_trace(changed_health_delegate.__code__) as calls,
+                        pytest.raises(LookupError) as caught,
+                    ):
+                        await probe(value, delivery=failed_send)
+                assert caught.value is primary
+                assert "PORTAL_HEALTH_POSTCHECK_HELD" in primary.__notes__
+                assert calls == []
+                assert [message["type"] for message in delivered] == ["http.response.start"]
+                assert delivered[0]["status"] == 200
+                assert value.http.observation() == before
+                empty_health(await probe(value), 200)
+    
+>       asyncio.run(run())
+
+tests/unit/dash/test_http_healthz.py:1271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/dash/test_http_healthz.py:1269: in run
+    empty_health(await probe(value), 200)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = Result(), status = 200
+
+    def empty_health(reply: reads.Result, status: int) -> None:
+>       assert reply.status == status
+E       assert 503 == 200
+E        +  where 503 = Result().status
+
+tests/unit/dash/test_http_healthz.py:186: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]
+FAILED tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]
+FAILED tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]
+FAILED tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]
+4 failed, 18 passed in 21.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T09:32:30.865365+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 204316, "steps": {"snapshot": {"exit": 0, "seconds": 27.0, "tail": "{\"files\": 2545, \"directories\": 204, \"skipped\": 0}", "files": 2545, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 23.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 18}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]", "kind": "failed", "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6", "lines": ["E       assert 503 == 200", "E        +  where 503 = Result().status"]}, {"id": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]", "kind": "failed", "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6", "lines": ["E       assert 503 == 200", "E        +  where 503 = Result().status"]}, {"id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]", "kind": "failed", "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6", "lines": ["E       assert 503 == 200", "E        +  where 503 = Result().status"]}, {"id": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]", "kind": "failed", "fingerprint": "5227d8018a0e245ea6c6cab45cf1d3f1d43b27277d086e650db1d5ed57fc87c6", "lines": ["E       assert 503 == 200", "E        +  where 503 = Result().status"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,9 @@
+{
+  "before_source": {
+    "src/trader_dash/assets.py": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "tests/unit/dash/test_assets.py": "7f7e9f2a1ad44d4283a8ea4916bfcac37343b12e9d3f8b8398b81122c67049f1"
+  },
+  "private_change": "_close_all becomes a before-IO factory retaining native close/fstat and actual original _Handle slot descriptor getters; _finish becomes a before-IO factory retaining that real retire closure. _read/_load capture both before IO and call only retained closures after effects. _open protects every nativeFD before fallible constructor/registration and captures native fallback closer beforehand. __new__/metaclass constructors are finitely sealed.",
+  "public_and_existing_test_inputs": "PortalAssets noargs/select/check and _read(rootfd,spec)/_Spec/_SPECS remain unchanged. No old39 test/helper/decorator/payload/oracle change is needed; all old AST will be held. No incoming callback/path/authority API is added; closures are private actual cleanup operations only.",
+  "limits": "Source proposal inside Root claim only; no execution or closure claim."
+}

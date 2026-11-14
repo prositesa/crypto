@@ -1,0 +1,187 @@
+{
+  "status": "ACTUAL_FIRST_UNIT_DATA_EXTRACTED_FROM_EXISTING_ORIGINAL_MARKER",
+  "root_result_sha256": "f27a7daddd6ddfff4221e581c97317670c64c7bb37a444c4229be304ca98d4f2",
+  "raw_log_sha256": "e30a80d1b55eb509ad7a26e074f4e8e02cbccd896b0fd5e7488dcb1162610f00",
+  "raw_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-witness63-calc-one-r16h-a\\.cache\\linux-gate\\DIAG-WITNESS63-FIRST-CALC-R16H-A\\run-0001\\pytest-A.log",
+  "source_head": "22fd5117aa7d041147ad07dfd6af647694238e27",
+  "first_UNIT": {
+    "actual_task_is_held": true,
+    "associated": true,
+    "expected_input_object_is": false,
+    "kind": "UNIT",
+    "offset": 650,
+    "packet_calc": {
+      "account_data_unknown": false,
+      "account_rows": [
+        {
+          "in_limit": false,
+          "maximum_ns": 10000000000,
+          "point_values_complete": true,
+          "signed_age_ns": 11939941266,
+          "venue": "BINANCE"
+        }
+      ],
+      "accounts_overflow": false,
+      "decision_data_unknown": false,
+      "derived_hash_present": true,
+      "gate_codes": [
+        "RISK.CALC_FAILURE"
+      ],
+      "gate_note_codes": [
+        "GUARD_SOURCE_UNKNOWN",
+        "INTEGRITY_EXPLICITLY_INACTIVE"
+      ],
+      "gate_notes_overflow": false,
+      "gate_open": false,
+      "gate_report_present": true,
+      "guard_age": {
+        "in_limit": null,
+        "maximum_ns": 3000000000,
+        "point_values_complete": false,
+        "signed_age_ns": null
+      },
+      "guard_present": false,
+      "limit_set_hash_present": true,
+      "native_paper_guard_exact": false,
+      "packet_calc_unknown": false,
+      "packet_derived_present": false,
+      "packet_limits_present": true,
+      "packet_policy_present": true,
+      "policy_gate_codes": [],
+      "policy_gate_codes_overflow": false,
+      "policy_gate_present": true,
+      "policy_hash_present": true,
+      "stage_a_exact": true,
+      "stage_a_present": true,
+      "unclassified_note_count": 0
+    },
+    "packet_market": {
+      "depth_present": true,
+      "depth_signed_age_ns": 2087630839,
+      "global_quality_signed_age_ns": 1940201951,
+      "global_quality_state": "OK",
+      "last_price_present": true,
+      "last_price_signed_age_ns": 2105396082,
+      "liquidity_source": "MARKET_VIEW",
+      "mark_signed_age_ns": 2909858448,
+      "max_price_age_ns": 4000000000,
+      "now_utc_ns": 1794648480611396082,
+      "packet_market_unknown": false,
+      "symbol_quality_codes": [],
+      "symbol_quality_signed_age_ns": 1940181955,
+      "symbol_quality_state": "FRESH",
+      "top_present": true,
+      "top_signed_age_ns": 2751458643,
+      "volume_present": true,
+      "volume_signed_age_ns": 2105396082
+    },
+    "parent_increase_original_is": true,
+    "parent_role": "increase",
+    "return_site": 1411,
+    "role": "DECIDE",
+    "same_repository": true,
+    "same_risk": true,
+    "validated_intent_id_equal": true
+  },
+  "preceding_and_following_kinds": [
+    {
+      "role": "DECIDE_HANDLED",
+      "kind": null,
+      "exception_type": [
+        "trader.risk.paper_config",
+        "PaperConfigurationUnavailable"
+      ],
+      "identity": null
+    },
+    {
+      "role": "ROOT",
+      "kind": null,
+      "exception_type": null,
+      "identity": {
+        "books": true,
+        "clock": true,
+        "contexts": true,
+        "head": true,
+        "market": false,
+        "receipts": true,
+        "records": true
+      }
+    },
+    {
+      "role": "DECIDE",
+      "kind": "RETRY",
+      "exception_type": null,
+      "identity": null
+    },
+    {
+      "role": "ROOT",
+      "kind": null,
+      "exception_type": null,
+      "identity": {
+        "books": true,
+        "clock": true,
+        "contexts": true,
+        "head": true,
+        "market": true,
+        "receipts": true,
+        "records": true
+      }
+    },
+    {
+      "role": "ROOT",
+      "kind": null,
+      "exception_type": null,
+      "identity": {
+        "books": true,
+        "clock": true,
+        "contexts": true,
+        "head": true,
+        "market": true,
+        "receipts": true,
+        "records": true
+      }
+    },
+    {
+      "role": "DECIDE",
+      "kind": "UNIT",
+      "exception_type": null,
+      "identity": null
+    },
+    {
+      "role": "COMMIT",
+      "kind": "STALE",
+      "exception_type": null,
+      "identity": null
+    },
+    {
+      "role": "DECIDE_HANDLED",
+      "kind": null,
+      "exception_type": [
+        "trader.sys.service.paper_funding",
+        "PaperFundingUnavailableError"
+      ],
+      "identity": null
+    },
+    {
+      "role": "ROOT",
+      "kind": null,
+      "exception_type": null,
+      "identity": {
+        "books": true,
+        "clock": true,
+        "contexts": true,
+        "head": true,
+        "market": true,
+        "receipts": true,
+        "records": true
+      }
+    },
+    {
+      "role": "DECIDE",
+      "kind": "PLAIN",
+      "exception_type": null,
+      "identity": null
+    }
+  ],
+  "scope": "Original factual diagnostics; no runtime replay and no metadata/financial/PAPER authority from these records."
+}

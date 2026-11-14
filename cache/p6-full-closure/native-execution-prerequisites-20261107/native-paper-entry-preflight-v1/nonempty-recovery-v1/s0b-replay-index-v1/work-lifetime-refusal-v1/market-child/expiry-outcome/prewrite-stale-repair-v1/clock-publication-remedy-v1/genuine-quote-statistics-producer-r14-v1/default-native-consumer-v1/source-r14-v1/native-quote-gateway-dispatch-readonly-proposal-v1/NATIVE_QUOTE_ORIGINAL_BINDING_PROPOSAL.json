@@ -1,0 +1,84 @@
+{
+  "status": "READ_ONLY_CONCRETE_PROPOSAL_NO_SOURCE_CANDIDATE_NO_ACCEPTANCE",
+  "reviewed_freeze_sha256": "1ebbab4ac5a3fb097b3ff1bfaaacc38790a6f6fd45cf24d14ceac7b1725e3585",
+  "source_pins": {
+    "src/trader/risk/inputs.py": "2a844fd4807e36e7aed6c6b73570699717eb98146657dfbb5a463dae1b31a78b",
+    "src/trader/risk/native_paper.py": "9699228567ea74f71eb85cf4063e00172f7c26fddfed3531cc2a0de02217cd1a",
+    "src/trader/sys/service/paper_financial_source.py": "bb96289abb33357656f9ecec70d70e577bcec24c59b7db5c8e5c7fa297db2be9"
+  },
+  "existing_parent_source_sha256": "df326b0f94909d0ce17d215ce82df9f61193461911e6a34494017c7885af02be",
+  "finding": {
+    "id": "SAMEQUOTE-DISPATCH-01",
+    "inputs": "RiskCollector._instrument2062\u20132067 invokes mutable imported _native_market_quote_operation twice before actual original Native/Source auth; alias-only donor can execute at first2064 call.",
+    "native": "_native_quote_selector.operation6328 invokes mutable moduleglobal _native_quote_consumer_operation before current_role validation6330+ and current6342. Source/Native later refusal cannot undo first donor entry.",
+    "scope": "Actual NEW quote-dispatch boundaries only; no financial effect or runtime exploit measured."
+  },
+  "earlier_original_root_and_order": [
+    {
+      "path": "src/trader/risk/__init__.py",
+      "site": "_complete_native_operating_execution_origin20\u2013120",
+      "fact": "Existing parent defining completion retains original issued Native origin in closed issued list; metadata tuple7 names operations with role8 (Fn7+keyword items). require94\u2013109 authenticates canonical child module+namespace+issued witness and returns that SAME origin. No new owner/registry needed."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "site": "_make_system_execution_originals2777\u20132949; actual defining call7328\u20137333",
+      "fact": "Existing completed Native table contains _native_market_quote_operation and _native_quote_consumer_operation plus Native kind, full method closure metadata; original require runs original check before returning retained original operation. No callback is invoked by metadata table lookup."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "site": "Native defining EOF7336\u20137387",
+      "fact": "Existing Native EOF authenticates parent metadata, retains SAME object as _NATIVE_OPERATING_EXECUTION_PARENT_METADATA7386, and receives actual parent-issued _NATIVE_OPERATING_EXECUTION_ORIGIN7387."
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "site": "TYPE_CHECKING145\u2013150; inputs runtime import42",
+      "fact": "Native MarketQuote import is TYPE_CHECKING only. Native has no runtime inputs import here, so its actual system/parent completions finish before inputs imports Native exports and defines RiskCollector."
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "site": "_native_quote_operation7309\u20137332; defining carrier7363\u20137387, require7479+",
+      "fact": "Existing Source helper authenticates _economic_originals and original readonly carrier before original Native require/token selection; actual Source5 remains auth route. Risk.inputs must NOT import this Sys module or use a fresh imported helper pair."
+    }
+  ],
+  "minimal_lower_binding": {
+    "scope": "One defining full-method factory for RiskCollector._instrument in existing inputs module; no whole-class move, default callback parameter, public setter/registrar/loader or unused old method duplicate. Preserve actual method API and all original body statements/order except already-NEW quote arm. Natural new qualname is recorded, never fabricated. Install before later original consumer captures and delete one-shot builder.",
+    "defining_time_auth": [
+      "Reuse existing original parent/Native origin metadata route already consumed by paper_prepared defining EOF, with canonical module/namespace pointers checked before role fields or callbacks.",
+      "Require actual parent metadata identity to be the earlier Native-retained _NATIVE_OPERATING_EXECUTION_PARENT_METADATA. Authenticate actual original parent role8 before calling original parent require; require returned origin IS earlier Native._NATIVE_OPERATING_EXECUTION_ORIGIN.",
+      "From that genuine issued origin retain original Native check/require Fn7+token; authenticate before invocation. Original Native require(token,_native_market_quote_operation) returns genuine earlier selector from sealed table. Hold that selector and actual Native kind locally at defining time, not first read/first refresh."
+    ],
+    "both_runtime_boundaries": [
+      "Before the first refresh dispatch and AGAIN after await before quote dispatch, authenticate retained original Native require/check metadata before any supplied callback; use no unauthenticated primitive/helper callback first. Reuse finite literal-native kind/shape checks where required.",
+      "Invoke ONLY original retained Native require/token, require returned operation IS defining-time retained selector, then invoke ONLY that selector; no fresh raw imported selector call. Optionally refuse altered inputs alias by IS against held original, without invoking alias.",
+      "No new local helper/table may itself become a module-global first-dispatch seam. Full method closure retention is necessary for the new actual operands, not stylistic movement. Actual prior class/caller metadata custody remains existing construction scope, not a new financial grant."
+    ],
+    "why_rooted": "The expected selector comes from original Native table reached through actual earlier parent-issued origin and original require; it is not a newly snapshotted imported getter+matching role. Native check censes selector/gateway/class/closure before actual delegation."
+  },
+  "minimal_native_binding": {
+    "sites": "_native_quote_selector6311\u20136350 only, plus its existing defining factory operand flow as needed",
+    "change": "At defining builder capture the genuine gateway plus full Fn7; pure-auth retained current/current_role AND held gateway metadata BEFORE invoking either. Use retained gateway callable, never moduleglobal lookup. Existing Native completion later censes both actual retained selector/gateway closures before actual lower/PFS invocation.",
+    "nonrecursive": "Native require/check traverses metadata, it does not invoke selector. Subsequent gateway uses existing Native\u2192Store\u2192actual issued Source5 require_native_quote_consumer; Source require uses Native metadata selection, not recursive selector dispatch. Keep original quote/refresh/local revoke/quiesce behavior and scope retirement."
+  },
+  "controls_to_reuse_and_extend": [
+    "Use existing actual Native owner+original Hub/Source fixture and current genuine collector path. Donate ONLY inputs imported alias with valid-data proxy and assert donor0/refusal before async refresh; restore and preserve original healthy result.",
+    "Donate only Native moduleglobal gateway, then same-object Code/default/cell changes at actual selector entry; assert pure metadata refusal before donor, restore healthy same original path.",
+    "Exercise donation during awaited original refresh before second quote dispatch; require unchanged old currentness/deadline/no-restamp/no-fallback and no source publication/entry grant.",
+    "Keep obsolete _pending instance-map assertion removed only as already assigned; actual physical scope retirement remains tested, no new authority from nominal future/flag."
+  ],
+  "required_preservation": [
+    "Original Source5/journal4/economic5 and Native DATA9/issued10/ops4/namedrole8 ABI, actual R9/R10 custody changes unchanged.",
+    "All old limits/ages/deadlines/financial/Clock semantics, INV20/reduction branches and old source body oracles unchanged.",
+    "No risk\u2192Sys/PFS backedge, no new loader/frame grant/private issuer registry, no late first-use nomination or raw callback injection.",
+    "No claim of guarding arbitrary direct replacement of existing public entry Code or whole process globals; actual finite original defining/consumer boundary must be recorded honestly."
+  ],
+  "open_until_actual_delta": [
+    "Author source/custody implementation and exact inverse/static/type/runtime remain unqualified until actual frozen repair reviewed/measured.",
+    "Production PAPER RiskCollector/default factory remains Root-owned OPEN; this readonly proposal does not claim completed default flow or phase."
+  ],
+  "actions_and_failures": [
+    "Read exact Root-provided1ebb immutable delivery3 +existing parent source, no product imports/jobs/source edits/Git.",
+    "Initial physical input read was explicitly historical baseline (no new gateway there), then switched to actual immutable candidate.",
+    "One bounded rg request included nonexistent guessed src/trader/risk/paper_market.py; returned error, not treated as absent gateway proof; no cachewide scan.",
+    "No protected/bootstrap file was instantiated/read/stat/hashed."
+  ]
+}

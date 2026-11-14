@@ -1,0 +1,128 @@
+--- a/tests/unit/deploy/test_release_tool.py
++++ b/tests/unit/deploy/test_release_tool.py
+@@ -782,3 +782,125 @@
+         with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
+             observe(ports, "c" * 64)
+     release._native_source_check()
++
++
++class _NonNativeUnavailableFacts(UnitFacts):
++    def __init__(self, reason: str | None) -> None:
++        super().__init__()
++        self.reason = reason
++
++    def observe(self, bundle_sha256: str) -> object:
++        if self.reason is None:
++            return None
++        return release.NativeFactsUnavailable(bundle_sha256, self.reason)
++
++
++@pytest.mark.parametrize(
++    "reason", [None, "SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"]
++)
++def test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal(
++    root: release.Directory, reason: str | None
++) -> None:
++    commands = UnitCommands()
++    receiver = release.Receiver(root, commands, _NonNativeUnavailableFacts(reason), UnitBroker())
++    before = root.names()
++    with pytest.raises(release.ReleaseError, match="FACT_TYPES_REFUSED"):
++        receiver._facts("c" * 64)
++    assert commands.calls == []
++    assert root.names() == before
++    release._native_source_check()
++
++
++@pytest.mark.parametrize("reason", ["SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"])
++def test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts(
++    reason: str,
++) -> None:
++    token = release.NativeFactsUnavailable("c" * 64, reason)
++    assert token.bundle_sha256 == "c" * 64
++    assert token.reason == reason
++    assert not hasattr(token, "observer_uid")
++    assert not hasattr(token, "image")
++    assert not hasattr(token, "target")
++    assert not hasattr(token, "schemas")
++    assert not hasattr(token, "live_authorized")
++    assert not hasattr(token, "python_sha256")
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("bundle_sha256", "c" * 63),
++        ("bundle_sha256", "C" * 64),
++        ("bundle_sha256", ["c" * 64]),
++        ("bundle_sha256", True),
++        ("reason", "PASS"),
++        ("reason", "SCHEMA_EXPORTS_UNAVAILABLE\n"),
++        ("reason", None),
++        ("reason", ["SCHEMA_EXPORTS_UNAVAILABLE"]),
++        ("reason", True),
++    ],
++)
++def test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason(
++    field: str, value: object
++) -> None:
++    healthy = release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
++    with pytest.raises(release.ReleaseError):
++        replace(healthy, **{field: cast("str", value)})
++    assert healthy.bundle_sha256 == "c" * 64
++    assert healthy.reason == "SCHEMA_EXPORTS_UNAVAILABLE"
++
++
++def test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    token_type = release.NativeFactsUnavailable
++    healthy = token_type("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
++    release._native_source_check()
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append("constructor")
++        raise AssertionError("foreign unavailability constructor executed")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(release, "NativeFactsUnavailable", foreign)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            release._native_source_check()
++    assert calls == []
++    release._native_source_check()
++    assert token_type("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE") == healthy
++
++
++@pytest.mark.parametrize("method", ["__init__", "__post_init__"])
++def test_native_unavailable_constructor_source_refuses_before_foreign_callback(
++    monkeypatch: pytest.MonkeyPatch, method: str
++) -> None:
++    healthy = release.NativeFactsUnavailable("c" * 64, "ROOT_OBSERVATION_UNAVAILABLE")
++    release._native_source_check()
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(method)
++        raise AssertionError("foreign unavailability source executed")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(release.NativeFactsUnavailable, method, foreign)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            release._native_source_check()
++    assert calls == []
++    release._native_source_check()
++    assert release.NativeFactsUnavailable("c" * 64, "ROOT_OBSERVATION_UNAVAILABLE") == healthy
++
++
++def test_native_unavailable_same_post_init_function_rejects_changed_declaring_code(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    healthy = release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE")
++    function = release.NativeFactsUnavailable.__post_init__
++    release._native_source_check()
++    with monkeypatch.context() as patch:
++        patch.setattr(function, "__code__", _native_foreign_declaring_code.__code__)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            release._native_source_check()
++    release._native_source_check()
++    assert release.NativeFactsUnavailable("c" * 64, "SCHEMA_EXPORTS_UNAVAILABLE") == healthy

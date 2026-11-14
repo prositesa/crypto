@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-14T09:26:57.066551+00:00",
+  "head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+  "tree": "11a86e379d84a9110a21c40de7ddfae55d3376ce",
+  "count": 2544,
+  "source_review_sha256": "24bc64f79e51ff6fe60b275dd7f39f3fd119175cf66a0bf2799d17da1de984ae",
+  "checkpoint_sha256": "63513b1c8b3564bdb51c2d40719e953dcc23368307e906da926c0ab7ea3fc945",
+  "functions": 7,
+  "literal_cases": 22,
+  "rows": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed",
+      "literal_cases": 1,
+      "AST_sha256": "0235552819b9c44fe0d662cfbfdae5000e3225ab228b29e0d8931e963c842d1d"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_portal_health_transport_and_public_watchdog_context_are_closed",
+      "literal_cases": 1,
+      "AST_sha256": "fcfd0dae5810637a2b55059f063f420ac548d8f3f040bb7b7a63654744251ecb"
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch",
+      "literal_cases": 6,
+      "AST_sha256": "af7a9b42710979eb960bcd014417dc57144cb3c8a27e10120d8be13eaf04ed4a"
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift",
+      "literal_cases": 6,
+      "AST_sha256": "523a3345cc55a3cd8782afb105499435745eed521a8b422887689b7cdabc7243"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_health_resumed_delegate_guard_refuses_same_raw_origin_mutants",
+      "literal_cases": 5,
+      "AST_sha256": "988e9c0c59ef1864d4fe5a8c57fdbbeff5b5c58a460fd256a14fae94687129fa"
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+      "literal_cases": 2,
+      "AST_sha256": "a42d90901c4e591afd9be6982b2f3503df49033bc036c1aec03dcb4017668d8e"
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup",
+      "literal_cases": 1,
+      "AST_sha256": "ffc2f4dec72901db24b7fc87ef969dc7848a0ce6c6adcfc339755d0ecad9cf81"
+    }
+  ],
+  "selectors_sha256": "da88ae95bc35bab363fc5d61435fb7624fa4c8f907cc3d4e2134cf6f2143ab35",
+  "groups": {
+    "actualfailed": 2,
+    "newcausal": 17,
+    "directlychanged_oldcontext": 3
+  },
+  "why_repeat3": "Exactlyoriginal response.start postyield wire/security substitutions2 andoriginalcurrentpolicy-hold/primarycleanup case1 nowconsumechangedhealthz current/hold closure andHELDclassification/note branch. Their testbodiesunchanged, actualconsumedinputchanged. No otherold195/first2 blanket replay.",
+  "original_failures_preserved": "9d first2PASS520a, remaining197RED195P2F7c60, sourceOPEN1db74 unchanged; no combined whole receipt.",
+  "runtime_release": "OnlyafterneworiginalcurrentPG GREEN0/fullsourcebeforeafter; all22 UNRUN now. Whole6OPEN."
+}

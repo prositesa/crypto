@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-14T09:42:04.375244+00:00",
+  "task": "SAME198 actual failed4: restore instance method fault DATA exactly",
+  "owner": "RootCodex01a1d35d-6f16/win-naji; originalSBoxauthor testhelperonly afterRootrelease",
+  "before_product_head": "3c25f6cf9916469b011f5ce2f9e4459c15d5273a",
+  "docs_carrier": "ee6c3fdf625fb96ed630085912a4837e7fa37ddd",
+  "source_path1_before": {
+    "tests/unit/dash/test_http_healthz.py": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc"
+  },
+  "other9_source_held": {
+    "src/trader_dash/security.py": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+    "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+    "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+    "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+    "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+    "tests/unit/dash/test_http_disable.py": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "src/trader_domain/canonical_json.py": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a"
+  },
+  "actual_RED18PASS4FAIL_sha256": "f70acaf8f4a6b3e91cb6d675e90f453f04a1c1eaafa630221c3e081e8b7cb2b3",
+  "failed4": [
+    "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_check]",
+    "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch[instance-_refuse]",
+    "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_check]",
+    "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift[instance-_refuse]"
+  ],
+  "measured_cause": "All four fail ONLY at final original empty_health(await probe(value),200), after zeroDonor/firststart/primary/observation assertions. Actualpytest setattr reads getattr(instance,target) boundclass method and undo writes that boundmethod as owninstanceattribute; original rawclass-method shape is not restored. Source checker correctly holds the residual ownmethod.",
+  "primary_installed_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\monkeypatch.py",
+    "sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+    "setattr_behavior": "getattr(target,name,NOTSET), descriptor bypass onlyforclass; undo setattr ofsavedboundvalue",
+    "setitem_behavior": "store actualdict oldvalue/absence, undo deletesabsentkey orrestores exactoriginalvalue"
+  },
+  "allowed_fix": "Only install_health_delegate_fault instanceplacement setup/restoration viaactual originalowner instance dictionary (e.g. monkeypatch.setitem(vars(security),target,originaldonor)) sooriginalownabsence restored; leaveclass/inplacecode branches and actual policyhold trigger unchanged. Preserve alltestfunction bodies/decorators/IDs/payloads/assertions; no rename/newcases/changedexpectations/guardrelaxation/production edits.",
+  "companions": "OwnHF/oneboundedAGENTS4 lesson aboutinstance descriptor restoration in samefixcommit. No other9source/MF/schema/API/role/permission changes. OwnHF-onlyclaim/push BEFOREedit, source1static/full10inverse/exactASTfailed4 qualification/freeze/push/PRbody/cleanreturn; no authorruntime/native/main.",
+  "next": "Root test-onlydelta review andfullcurrentoriginalPG onnewH; original845diagnostic exactfourfailedparamIDs only usingstrictneworchestrationadapter withfrozenliteraldecorator/ID validation. Original18/195/first2notreplayed withoutnewcause; original22RED retained, no syntheticcombinedwholeGREEN. AllactualproductsourceC0 held; full6OPEN."
+}

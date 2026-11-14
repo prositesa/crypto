@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-14T09:33:14.046349+00:00",
+  "status": "PASS",
+  "source_before_sha256": "0e1575e99d7b4b43ce6d90036941750de05ac763d02e5b1093382c35d272c11c",
+  "source_after_sha256": "9c100f837fae6c097616cc1de8db9ba00884e4c55a1f9b63b3851d37fe6a65b8",
+  "rows": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/engine.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/engine.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "whole_RAW_inverse_except_import_and_two_original_binding_checks": true,
+  "scope": "ConfiguredstaticEngine1only. Actualstdlibsys import and identity between heldglobals.get(sys) operand and actualsys binding atbothNEWprefixes; absencefirstshortcircuits, sameInvalidCommit/no NameError, no callback/field beforeauth. Nooriginalbusiness/methodmove/ABI/Root/time changes.",
+  "original_R11_static_RED": "cf7c40852b49fa2435468248085a8d4b68335c1fc423a1f4c6f4493a115ba58d useless-import-alias preserved, 04dbcandidateUNQUALIFIED/neverinstalled",
+  "typing_runtime": "UNRUN_ROOT_OWNED"
+}

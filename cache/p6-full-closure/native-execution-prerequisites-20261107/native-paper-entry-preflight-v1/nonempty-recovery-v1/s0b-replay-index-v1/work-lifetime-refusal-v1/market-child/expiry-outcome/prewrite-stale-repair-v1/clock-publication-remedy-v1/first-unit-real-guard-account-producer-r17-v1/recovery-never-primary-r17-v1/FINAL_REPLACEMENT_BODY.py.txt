@@ -1,0 +1,59 @@
+    # The original Source/Writer census has already verified these exact Saved
+    # rows. A never-primary market tick is operating history, not pristine GENESIS.
+    observed_flat_market = (
+        not orders
+        and not machine.dispatches
+        and not machine.dispatch_states
+        and not projection.reservation_ledger.items
+        and not cut.inputs.reservation_ledger.items
+        and not cut.inputs.intents
+        and not cut.inputs.flows
+        and not cut.inputs.day_openings
+        and not cut.inputs.registered_authorities
+        and not cut.fill_ids
+        and not cut.income_ids
+        and not cut.settlements
+        and any(
+            saved is not None and saved.transition.operation == "MARKET" and saved.revision > 1
+            for saved in history.latest
+        )
+        and all(
+            saved is not None
+            and saved.revision == saved.transition.expected_revision + 1
+            and (
+                (
+                    saved.transition.operation == "GENESIS"
+                    and saved.revision == 1
+                    and saved.transition.state.wire_counter == 0
+                )
+                or (
+                    saved.transition.operation == "MARKET"
+                    and saved.revision > 1
+                    and saved.transition.state.wire_counter > 0
+                )
+            )
+            and not saved.transition.orders
+            and not saved.transition.fills
+            and not saved.transition.events
+            and not saved.transition.state.contexts
+            for saved in history.latest
+        )
+        and not any(
+            engine.collateral != 0
+            or engine.quantity != 0
+            or engine.entry_price is not None
+            or engine.orders
+            or engine.algos
+            or engine.fills
+            or engine.income
+            or engine.funding_ids
+            or engine.native_allocation is None
+            or engine.native_allocation.selected_leverage is not None
+            or engine.native_allocation.principal != 0
+            for state in saved_states
+            for engine in state.engines
+        )
+    )
+    if (not orders and not observed_flat_market) or any(
+        row.state not in TERMINAL or row.pending_op is not PendingOp.NONE for row in orders
+    ):

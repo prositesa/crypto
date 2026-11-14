@@ -1,0 +1,51 @@
+{
+  "before": {
+    "src/trader_dash/assets.py": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "tests/unit/dash/test_assets.py": "c7233eacee28481f05355c058de9fde75280c6f5c8b6e2e2fb92f8e5cb3cb4ac"
+  },
+  "after": {
+    "src/trader_dash/assets.py": "d34c62e8c02dd50fdfcb7e85a464d3293658b409f5fab68e509d5ad71aed6198",
+    "tests/unit/dash/test_assets.py": "c7233eacee28481f05355c058de9fde75280c6f5c8b6e2e2fb92f8e5cb3cb4ac"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/assets.py",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "f07882b000864fa3445a957aaf0f3bb9734cfc7910e5cb55975b51e626029406",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/assets.py",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-author-v1\\static-003-all2\\mypy-cache",
+        "src/trader_dash/assets.py",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "STATIC_REFUSAL",
+  "limits": "AST/compile/static tools only; no product/test import or execution/build/native/gate."
+}

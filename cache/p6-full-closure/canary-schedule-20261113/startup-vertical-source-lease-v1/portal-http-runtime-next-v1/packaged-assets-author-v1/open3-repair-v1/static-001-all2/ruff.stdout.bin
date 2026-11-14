@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (58 > 50)
+   --> tests\unit\dash\test_assets.py:655:5
+    |
+653 |     ],
+654 | )
+655 | def test_actual_read_source_hold_uses_only_retained_original_retirement(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+656 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_owner: bool, mutation: str
+657 | ) -> None:
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\dash\test_assets.py:824:5
+    |
+824 | def test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+825 |     tmp_path: Path,
+826 | ) -> None:
+    |
+
+Found 2 errors.

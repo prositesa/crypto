@@ -1,0 +1,112 @@
+{
+  "classification": "AUTHOR_SOURCE_NEW_TEST_ONLY_UNRUN",
+  "source": "tests/unit/dash/test_assets.py",
+  "sha256": "21ca8f4f221cbe531462686ce6fc2e1178e8fb5d6183e7c7f3dd899eeb9d95ce",
+  "lines": 530,
+  "literal_test_functions": 10,
+  "literal_test_cases": 27,
+  "selectors": [
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_package_owner_selects_the_exact_six_current_public_assets",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_owner_refuses_every_undeclared_route_without_aliases",
+      "literal_cases": 11,
+      "parameters": [
+        {
+          "name": "path",
+          "literal_values": [
+            "",
+            "/index.html",
+            "/static/app.css",
+            "/static/app.js",
+            "/static/fonts/ArabicSans.woff2",
+            "/static/../app.css",
+            "/../pyproject.toml",
+            "/static/%2e%2e/pyproject.toml",
+            "/?query=1",
+            "/#fragment",
+            "/api/v1/brains/codex_cli"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_actual_temporary_rootfd_reads_original_rows_without_consuming_caller_fd",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_real_file_mutants_hold_and_close_every_owned_fd_then_restore_healthy",
+      "literal_cases": 7,
+      "parameters": [
+        {
+          "name": "fault",
+          "literal_values": [
+            "wrong-hash",
+            "truncated",
+            "oversized",
+            "symlink",
+            "hardlink",
+            "directory",
+            "fifo"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_directory_nofollow_refuses_a_real_symlinked_intermediate",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_reader_checks_fd_against_same_path_after_actual_read",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_entry_ownership_refuses_equal_copies_and_another_actual_owner",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_reader_refuses_a_copied_spec_before_any_actual_open",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_constructor_rejects_changed_helper_before_foreign_code_or_io",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "name": "mutation",
+          "literal_values": [
+            "namespace",
+            "same-function-code"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes",
+      "literal_cases": 1,
+      "parameters": []
+    }
+  ],
+  "reserved_request_absent": true,
+  "compile_AST_only": "PASS; no product imports or execution",
+  "static_build_pytest_runtime": "UNRUN; parent static pending",
+  "actual_API_source_seen_sha256": "bba946d459527a5c32303f8e31cd1fc4ff47156da76c0f81428bbaa07e14e9d6",
+  "contract_notes": [
+    "Actual PortalAssets() constructor is healthy/origin-mutant subject; direct replaced helper is never called to prove rejection.",
+    "_read leaves supplied static rootFD live; exact original _SPECS row identity.",
+    "Raw OSError preserved from direct _read symlink open: leaf ELOOP, intermediate ENOTDIR; constructor normalization is separate.",
+    "Known regular/singlelink/size/hash/identity refusals are exact PortalAssetsHeldError.",
+    "Profile hook is current-thread original os.read/os.open identity or exact donor CodeType, restored in finally; no operation/source capsule replaced beyond declared causal mutant.",
+    "Full original pyproject and source tree copied to scratch; pinned setuptools84, pip --isolated --no-index --no-deps --no-build-isolation; no toy config.",
+    "Wheel actual6bytes+RECORD checked; safe contained extraction then isolated actualwheel PortalAssets construction uses original package source, no injectedroot/callback."
+  ],
+  "source_scope": "ONLY NEW tests/unit/dash/test_assets.py; no Git/HF/prod source edits."
+}

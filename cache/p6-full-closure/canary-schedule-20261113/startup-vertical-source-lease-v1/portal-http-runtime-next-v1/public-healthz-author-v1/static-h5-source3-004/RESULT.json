@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_dash/security.py": "652e4741a5e6d472261fa5dfb549b231c493d732de906060d24bbd0e45c17017",
+    "tests/unit/dash/test_http_healthz.py": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 134232,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 136556,
+      "exit": 1,
+      "stdout_sha256": "f88f4b4e98cc79b3535420988e6c7f843f4e7d345a2223897f74df9333a80d81",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unformatted: File would be reformatted\n   --> src\\trader_dash\\security.py:621:44\n    |\n620 |             return len(cells) == len(contents) and all(\n    -                 cell.cell_contents is value\n    -                 for cell, value in zip(cells, contents, strict=True)\n621 +                 cell.cell_contents is value for cell, value in zip(cells, contents, strict=True)\n622 |             )\n    |\n\n1 file would be reformatted, 2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 133528,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

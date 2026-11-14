@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--no-incremental",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\supervisor_image.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\deploy\\router\\trader_release.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_release_tool.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-producer-cache-author-v1\\candidate\\tests\\unit\\deploy\\test_release_tool.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\deploy\\test_release_tool.py"
+  ],
+  "exit_code": 0,
+  "output": "Success: no issues found in 1 source file\n",
+  "production_shadow_before": {
+    "deploy/router/supervisor.py": "79d312ad56b76e0c9db948934d8def145b33d3b751352f3bf9b1956202251735",
+    "deploy/router/supervisor_image.py": "b6d7ba59184af102c3ff6c32ef909aceca458850f79f2a2e0d907f58ffd4e643",
+    "deploy/router/trader_release.py": "cdcdf1c94a75dcc48ce5726658f03468ef6880978e9a027c632baca4498e9e90"
+  },
+  "production_shadow_after": {
+    "deploy/router/supervisor.py": "79d312ad56b76e0c9db948934d8def145b33d3b751352f3bf9b1956202251735",
+    "deploy/router/supervisor_image.py": "b6d7ba59184af102c3ff6c32ef909aceca458850f79f2a2e0d907f58ffd4e643",
+    "deploy/router/trader_release.py": "cdcdf1c94a75dcc48ce5726658f03468ef6880978e9a027c632baca4498e9e90"
+  },
+  "production_unchanged_during_check": true
+}

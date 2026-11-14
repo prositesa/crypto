@@ -1,0 +1,123 @@
+{
+  "at": "2026-11-14T09:39:34.772289+00:00",
+  "status": "ACTUAL_FAILURE_TRIAGE_AND_NINE_PASS_DEPENDENCY_QUALIFICATION_SOURCE_ONLY",
+  "reviewer": "/root/native_quote_integrated_review",
+  "actual_result_sha256": "f27a7daddd6ddfff4221e581c97317670c64c7bb37a444c4229be304ca98d4f2",
+  "actual_source": "22fd5117aa7d041147ad07dfd6af647694238e27",
+  "actual_outcomes": {
+    "failed": 55,
+    "passed": 9
+  },
+  "archive_pins": {
+    "receipt.json": {
+      "sha256": "4cd17b97e85e559877eb7e70ff470c59eb1eac7ef6f73fd333ed45e38899e243",
+      "bytes": 3120
+    },
+    "summary.json": {
+      "sha256": "94980bef5ab9981d5e7fd3d941e5c3d798440e378d13ca753866e0f2ef219221",
+      "bytes": 33445
+    },
+    "pytest-A.log": {
+      "sha256": "e30a80d1b55eb509ad7a26e074f4e8e02cbccd896b0fd5e7488dcb1162610f00",
+      "bytes": 895022
+    }
+  },
+  "failed_risk54_selector_sha256": "a9c345efedff4465a3a431650162a680549049f672a6276396ca14807682ce7c",
+  "AST_qualification_sha256": "9e269d3726cde36c4815c59b4ea83e6cb95bda51ce68dce5dca769ac9c8e6235",
+  "request_reserved_names": [],
+  "six_wait_symptom_ids": [
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[settings-changed]",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_held_original_admission_does_not_donate_a_lease[cancel]",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_keeps_original_engine_repository_identity[admission]",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_registry_cell_during_original_admission_refuses_before_issuance",
+    "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_keeps_original_map_retirement_after_cell_refusal"
+  ],
+  "wait_cause_limit": "Source shows forced healthy Engine prefix refusal before intended lease/admission/wait. Removal is necessary, not a guarantee all six pass; actual recheck required.",
+  "unissued_metadata_failure": {
+    "id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_unissued_engine_metadata_refuses_before_donor_fields",
+    "actual_test_expected_regex": "^PAPER_PREPARATION_UNISSUED_ENGINE_METADATA$",
+    "actual_exception": "PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED",
+    "actual_log_segment_sha256": "4792daa9f176f853c8ff07342e381a38befa879ab7565a80d37393888998be30",
+    "pytest_minus_actual_plus_expected": true,
+    "pytest_primary_local_source_pins": {
+      "raises.py": "dc28805f1e1c2db835f1a5290218efee5d510d190ad333d61663d59bd6d1362c",
+      "compare_text.py": "e10edb296d8df5dd2eee4480e68bda9ae1ba2ccbc55faf22c4cc8e453a4808c7"
+    },
+    "distinct_after_sys_import_fix": true,
+    "actual_Engine_origin_None_lines": [
+      2137,
+      2458
+    ],
+    "cause": "Both new Engine prefixes fold origin(metadata)isNone into generic RuntimeHelpers before original EngineMetadata.check can raise originalUnissued. Counterfeit exact EngineMetadata returns None from issuedweakmap before donor Surface/retained reads. Sys import alone still maps this None to generic RuntimeHelpers.",
+    "correction_preserving_order": "Split each original OR at originNone into same BEFORE auth guard+RuntimeHelpers; standalone same original originNone check raising originalUnissued; same AFTER callback-record guard+RuntimeHelpers. Keep origin check BEFORE callback dispatch to root readonly Engine Surface/carrier; no oracle weakening/helper/thunk/issuer/dummybool/oldbodymove."
+  },
+  "R11R2_source_candidate": {
+    "sha256": "9c100f837fae6c097616cc1de8db9ba00884e4c55a1f9b63b3851d37fe6a65b8",
+    "review": "Plain importsys plus TWO meaningful samebindingidentityterms before module-type/fields; exact RAW inverse to0e157 removing these pieces. Sourceaccepted for sys finding only; R3 exact finalsource stillneedsreview. Old04dbactualRuffRED preservedUNQUALIFIED/neverinstalled."
+  },
+  "nine_actual_passes": [
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_public_constructor_and_raw_shell_cannot_issue",
+      "consumed_paths": "NativePaperPreparedEntry.__init__ closed-issuer refusal; intent -> Source _prepared_capture -> Source canonical/current Native census -> original leases.get(id(shell)) unissued refusal.",
+      "dependency_qualification": "No Engine instance/public preparation or Engine prefix executes. Source already imports sys, and its own prefix/code/lease map/current dependencies remain exact. Fresh Engine wrapper metadata is captured in lawful completion before test, not an old persisted codehash.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_reuses_original_dispatch_math_without_new_risk_records",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_original_duplicate_does_not_append_another_step",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_requires_the_exact_original_committed_receipt",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[request]",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[client]",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_retained_entry_refuses_detached_dispatch_event_data[event]",
+      "consumed_paths": "_entry_data -> _native_decision_calculation_data pure fixture -> native_context replay/reservation; Native prepare_native_paper_decision original context validators/_decision_parts/_decision_candidate; Native prepare_native_paper_entry exact retained receipt/dispatch-event checks -> _transition/_lifecycle_unit; encode/replay_paper_step where asserted.",
+      "dependency_qualification": "Pure DATA/calculation/replay; no owner/FULL/prepared lease issuance and no RiskEngine.prepare_paper_entry/changed Engine prefix. Native decision/entry/replay/math, Domain/context/models and fixture inputs remain exact. Module completion records current functions without executing changed Engine bodies.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_original_h1_existing_trade_binding_is_distinct_from_primary_record_trade_id",
+      "consumed_paths": "_paper_dispatch_record/make_record model DATA, _spec/_reserved reservation DATA, content_hash/client identity; memory_store._lifecycle(Dispatch) -> original _transition ledger conflict kernel.",
+      "dependency_qualification": "Pure lifecycle/ledger DATA, no Engine object/preparation/metadata-origin, native Source or account producer. Stdlib import and new Engine prefix branches do not change consumed kernel/grant/config/model inputs.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    },
+    {
+      "actual_passed_id": "tests/unit/risk/test_native_paper_entry_kernel.py::test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry",
+      "consumed_paths": "Original _entry_loan_type class Surface; Source _check_native_paper_entry/_finish_native_paper_entry canonical/current Native census then same closed loan-map unissued refusals; metadata-only closure names/builder absence.",
+      "dependency_qualification": "No Engine preparation/collector/account/async admission or financial Source read. Source/Native functions/class shapes/rows/maps remain exact. Fresh Engine Surface/readonlycarrier records the new original functions from the same completion, does not execute either changed Engine prefix.",
+      "reuse": "CONDITIONAL_FOR_EXACT_ENGINE_ONLY_REVIEWED_CORRECTION"
+    }
+  ],
+  "reuse_conditions": [
+    "ONLY exact reviewed Engine import/samebinding checks/origin category split; finalcandidate pin/whole-input qualification required. No other financial/Source9/fixture/config/package/grant/model/Store input change is covered.",
+    "Actual Engine module completion builds fresh expected Fn7/Surface snapshots of the same new originals at import; these9 do not execute the changed prefixes and do not use a persisted old expected Code identity.",
+    "Reason is consumed-function and input/declaration qualification, not unchanged test AST alone. No replay9 needed for this bounded Engine-only change; no fresh9/whole64GREEN synthesis.",
+    "Full43affected architecture/hardening/runtime and authoritative acceptance remain required."
+  ],
+  "source5_review_current": "OPEN2(sys missing + originalUnissued error-order category) until exact Rootcorrections reviewed/integrated; no runtime/gate upgrade",
+  "preparation_failure_retained": "Initial metadata-only report preparation hardcoded first originNone line2130 and stopped before writing; actual frozen AST gives2137/2458. Corrected to derive both locations from AST; no source/test change or probe."
+}

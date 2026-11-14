@@ -1,0 +1,136 @@
+{
+  "at": "2026-11-14T09:16:18.008459+00:00",
+  "owner": "RootP6 Codex01a1d35d-6f16/win-naji; originalreview agent as CACHE proposal author afterexplicitRootrelease",
+  "task": "Same existing P6 L10 native original release facts/candidate-selfcheck producer prerequisite; not a new feature or task lane",
+  "source_only": "ALL9 CACHE LOGICAL COPIES/PATCHES ONLY for one coherent review. Originalphysical9 remain bytefrozen; originally released2 also left untouched until coherentwholeRootreview/explicitP5handover forheld7. No new checkout/branch/provider memory/activeproject.",
+  "preflight_sha256": "c01fc90d77c2749508ddf8c9749d9d2cbe1c9f5aa4256e53d20d485868ea5c4f",
+  "source_paths9_before": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "plan_precedence_hashes": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "effective_scope_amendments": [
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        482,
+        502
+      ],
+      "rule": "L10 receiver: offline verified install, explicit ABI/image/schema compatibility, genuine selfcheck, atomic activation/rollback; no L9 key-flow change or install network."
+    },
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        872,
+        913
+      ],
+      "rule": "Engineering v1 only archive/manifest/prebuilt packer/offlinebuild contract; expressly NOT installer/activation/COPY/service producer/attestation or installed facts. Target/image/schema inputs explicit, never guessed."
+    },
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        917,
+        928
+      ],
+      "rule": "Original release root stays deploy UID1003 / coresock GID1004 mode0755. This group clarification supplies no schema/signing/LIVE/release authority."
+    },
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        789,
+        800
+      ],
+      "rule": "LX Amendment6 adds SI slot/release semantics and no post-SI9 Core fd3; does not create a current native export."
+    },
+    {
+      "source": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2121,
+        2156
+      ],
+      "rule": "P5 Amendment5 actual process/signing/secret/peer boundaries remain binding; no Root general-purpose release authority from incidental liveness."
+    },
+    {
+      "source": ".cache/si-design/PLAN.md",
+      "lines": [
+        2091,
+        2119
+      ],
+      "rule": "SI9 IMAGE owner controls actual switch-over and image/supervisor inputs; no current runtime/deploy/RouterOS window release."
+    },
+    {
+      "source": "docs/spec/readme-answers.md",
+      "lines": [
+        818,
+        826,
+        1033,
+        1041
+      ],
+      "rule": "Q-SI3-1/A3 retains existing program-side vault until confirmed SI9, no cross-import or new vault reader; source-only selfcheck may retain original metadata checks."
+    },
+    {
+      "source": "docs/spec/RULES-PRECEDENCE.md",
+      "lines": [
+        45,
+        50
+      ],
+      "rule": "Linux-only product on router, Windows development only; explicit LIVE authorization not granted by continuation."
+    },
+    {
+      "source": "docs/spec/readme-answers.md",
+      "lines": [
+        1893,
+        1897
+      ],
+      "rule": "One final 5/6 train and conditional delta rule remain; Dockerfile/image/config composition is outside the Python-only delta shortcut."
+    }
+  ],
+  "owner_boundaries": {
+    "P5_owner": "RootP5 01a1d35d-362d, PR181; retains PAPER/app/release_manifest/native IMAGE/window custody",
+    "P6_receiver": "RootP6 01a1d35d-6f16; original source2 lease only after its exact before-edit claim",
+    "additional7": "Cache source proposal only under second verified packet; all seven physical originals remain frozen until integrated Root review and explicit physical handover",
+    "board_read": "Existing docs/HANDOFF.md lines108/110/142 and current phase row2324: exact producer request and cache-only release; earlier Claude P7/P8 requests425/423 explicitly HOLD overlapping image/release files and use additive hunks. Existing L10 row2343 retains incomplete actual SSH/schema/broker/activation acceptance.",
+    "this_agent": "Read-only prerequisite audit; no source authorship or ownership transfer. No tests reviewed/credited."
+  },
+  "P5_authorization_packets": {
+    ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/R16G_COLLECTION_RED_AND_P6_RELEASE_SOURCE_COORDINATION.json": "0a36369b235b5b2a66c47762912045e16de06ca62f46409c979652094317752a",
+    ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/P6_NATIVE_RELEASE_ROOT_PRODUCER_CACHE_PROPOSAL_RELEASE.json": "0b425cb5c129958f26e7cb9da68fa7eef25d71c00fabc2e2b958eccf8088a6cc"
+  },
+  "goal": "Implement available genuine original Root lifecycle mechanisms and closed deploy1003 consumers, plus source tests, preserving explicitHOLD for missing authoritative market-schema and any unobserved original facts. Never replaceNonewithsyntheticUID/knownboolean/fakePASS.",
+  "minimal_contract": {
+    "original_source2": "Keep deploy1003 native_root and exact Fact/Broker validation. Add only closed consumers of actual Root export once contract exists. Do not replace None with local dataclass values or synthetic uid0.",
+    "original_root_image4": "Within CACHE ONLY released supervisor.py/supervisor_image.py/Dockerfile/build_image_context.py, specify one bounded original-lifecycle export plus actual keyless Core1001 selfcheck using original child machinery; immutable IMAGE build identity/target and deliberate receiver+dependency module installation. No alternate daemon/socket/SetUID/sudo/general exec or privilege policy.",
+    "original_tests4": "Existing test_release_tool.py plus cache-proposal test_supervisor.py/test_image_supervisor.py/test_image_context.py would need genuine positive and refusal controls for owner/result binding, metadata unknown, LIVE missing/true and exact DB pair; these were not authored or run here.",
+    "necessary_additional_original_owner_contracts": [
+      "Current Root control has NO release export at all. Root/P5 must explicitly qualify a finite extension/composition of the existing original lifecycle before a deploy1003 consumer can receive Root0 observations. If the original no-new-Root-protocol restriction excludes even that bounded export, successful composition cannot be implemented in the leased two files; retain HOLD and request exact owner export, not a new channel.",
+      "Exact market.db schema-version authoritative producer is absent in the measured original Store migration contract. The existing Store owner must define/provide/export genuine current market schema facts within its own plan/ownership before PlatformFacts may succeed. Do not expand this audit lease into product/store or release_manifest edits.",
+      "core SchemaFact needs an authorized original producer export, and LIVE must be read via original live.status conditionally, with current lifecycle/correlation and no private Root status/facts file.",
+      "Root broker must bind the exact validated bundle/candidate directory and native executable, fixed existing selfcheck argv, genuine UID1001, bounded child result and confirmed exit/cleanup. Actual protected config content and vault custody remain in original selfcheck owner only."
+    ],
+    "currently_correct_implementation_option": "Compose only observable components and keep unavailable complete fact/broker contract fail-closed as STAGED/HOLD. A successful install cannot honestly be obtained by a two-file adapter alone until missing owner contracts are released and implemented.",
+    "actual9_scope": "Two source-released files + seven cache-proposal-only files = nine current leased paths; not eight. release_manifest/app/source plan files remain read-only."
+  },
+  "implementation_limits": [
+    "Reuse SAME supervisor/control endpoint and original owned bounded keyless child-execution/pidfd cleanup asCore1001; closed fixed L10 purposes, no arbitraryargv/UID/rootpath/authority fields. Root0 observed bundle/argv/executable/state/exit bindings and actual source-origin/owner/correlation/FD checks.",
+    "Only original IMAGE build/context-manifest identity installer, exactactualverifiedbuildsource/target; no candidate-manifest-derived currentfacts, newruntimefactscache/ad-hocRootstatusfile or fakeOCIlabelobservation.",
+    "Reuse genuine original live.status/AuthorityState source through existingprotocol with nativepeer/correlation/version/framecap/EOF/awaitedcleanup; nullable/unavailable meansUNKNOWN/HOLD. No originalCore/adminwire/authority source changes.",
+    "Actual coreSchemaFact internalproducer is not currentlyexported; exactmarket.db authoritativeversionproducer absent (E4CORE/PAPER only). No paper.db substitution, PRAGMA schema_version surrogate, missingDB->0/1, migrationconstant/log/fakefact. Keep fullPlatformFacts unavailable untilownermissingcontracts exist.",
+    "Exactcore.db+market.db manifest, original release_manifest/app/RootFD3/key/vault/peer/cap/lifetime/timeouts andservice semantics held. No secrets/bootstrap/credential/vault/signers reads; protected bootstrap NAME/OID only. No daemon/socket/SetUID/sudo/permission orLIVE expansion.",
+    "Original9 beforepins immutable; save logical9 candidate paths/ordinary unifiedpatches in canonicalB only. Keep all unrelated oldbodies/testpayloads/sourceapproval checks. Proposeddependent sourcepins changeonlywhen actualproposedproducerbytes change; no oldreceiptretag or new acceptance.",
+    "Source-only AST/compile/Ruff/strictMypy/inverses/selectors valid now, no productimports/pytest/build/Docker/SSH/router/native/deploy/RouterOS/main/sourcebranch edits. Tests authored genuinepositive/refusal/unknown binding, runtimeUNRUN. Extra path/newproducer needRootclaim beforeedit."
+  ],
+  "workflow": "Root boardclaim/maincommit/push/sync first. Author creates only claimed logical9 source copies/patches afterexplicitrelease, own before-original-frozen snapshot/sourceclaim artifact first; progress evidence/checkpoints canonicalB; Root updates existingHF aftereachmeaningful proposedrepair/checkpoint. Return frozenexactcandidate/inverses/static/ABI/dependencydebt for independentRoot review andP5physical handover. Originalactualnative/gate/release unchanged."
+}

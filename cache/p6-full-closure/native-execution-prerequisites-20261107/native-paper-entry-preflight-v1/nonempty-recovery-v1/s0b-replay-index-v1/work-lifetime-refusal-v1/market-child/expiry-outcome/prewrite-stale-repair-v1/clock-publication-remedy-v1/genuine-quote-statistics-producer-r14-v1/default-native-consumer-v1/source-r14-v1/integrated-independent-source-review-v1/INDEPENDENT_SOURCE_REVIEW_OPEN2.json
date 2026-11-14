@@ -1,0 +1,74 @@
+{
+  "at": "2026-11-14T09:14:55.700518+00:00",
+  "reviewer": "/root/native_quote_integrated_review independent of recovery_source",
+  "status": "OPEN2_SOURCE_ONLY_NOT_TYPE_OR_RUNTIME_ACCEPTANCE",
+  "source_freeze_sha256": "1ebbab4ac5a3fb097b3ff1bfaaacc38790a6f6fd45cf24d14ceac7b1725e3585",
+  "source_files_before_after_pinned": {
+    "src/trader/risk/inputs.py": "2a844fd4807e36e7aed6c6b73570699717eb98146657dfbb5a463dae1b31a78b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/paper_service.py": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+    "tests/unit/risk/test_collector.py": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+    "tests/unit/service/test_runtime_inputs.py": "e43f5b81b6c9d37d642718c5ce868e1164b7fda4aa13a73e6eb57b5c8c607e30",
+    "tests/unit/service/test_native_paper_service.py": "bbecc36bc1375f131c437f8d79393603912666f749faa1ab6f14d62346a48835",
+    "src/trader/sys/service/paper_financial_source.py": "bb96289abb33357656f9ecec70d70e577bcec24c59b7db5c8e5c7fa297db2be9",
+    "src/trader/risk/native_paper.py": "9699228567ea74f71eb85cf4063e00172f7c26fddfed3531cc2a0de02217cd1a",
+    "tests/architecture/test_venue_static.py": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584"
+  },
+  "patch_sha256": "954004c7252b09d89abb3b61a729e36f629f5645492a5d1535da7af577b4d818",
+  "author_inverse_proof_sha256": "b9ef4fd353b04e7c95c7fa82fd21f9033f2a08588b69416cbec973289d73df36",
+  "ast_trace_sha256": "a3f723013af135c6727645c4243904f3fd26afef18541147e43fd9128e8f021c",
+  "review_scope": "Full changed production/control/architecture patch plus actual enclosing source, genuine original Engine collection dispatch and actual Source/Hub read-validation paths. No source mutation, imports, runtime, Docker or probes. Reused author configured static and whole inverse evidence within its exact scope; did not replay completed checks.",
+  "findings": [
+    {
+      "id": "QUOTE-DISPATCH-01",
+      "severity": "P1",
+      "paths": [
+        {
+          "path": "src/trader/risk/inputs.py",
+          "line": 2064
+        },
+        {
+          "path": "src/trader/risk/native_paper.py",
+          "line": 6328
+        }
+      ],
+      "title": "Native quote consumer invokes late mutable dispatch aliases before original-source authentication",
+      "cause": "For a genuine NativeMarketQuotes instance, original RiskCollector._instrument directly calls its mutable imported module global selector at2064 (again2066) before any Native/Source guard. Changing only inputs._native_market_quote_operation to donor therefore enters donor while genuine cache/repository/Source/class and original Native export remain unchanged. The original selector itself calls mutable Native global _native_quote_consumer_operation at6328 before its retained current-role checks6329+. Rebinding that gateway alone likewise enters donor first. Earlier Native completion pins its own namespace and cache closure graph; it does not include inputs module alias. Original engine collection delegates source.collect/collect_preview without qualifying this new alias. Source5 metadata route authenticates these exports only when actually used; this lower branch bypasses that ingress.",
+      "impact": "A replacement callback executes in the original collector before canonical Source/Native validation. This review does not claim a forged financial approval or mutation.",
+      "source_only_reproduction": "Use the existing genuine _native_quote_case and collector setup; rebind ONLY inputs._native_market_quote_operation to a recording donor, invoke original collector._instrument(key), and observe the direct donor call implied by the AST. Separately rebind only Native gateway global with genuine selector still installed. No such probe was executed in this review.",
+      "requested_correction": "Use the existing authenticated Native/Source5 original-operation route/retained readonly metadata to reach the original selector and gateway before callback dispatch. Do not add issuer/registry/loader/first-use trust or accept a self-nominated alias+role pair. Add one bounded genuine-cache alias donation/refusal-or-original-dispatch/restoration control; preserve original collector and reduction behavior."
+    },
+    {
+      "id": "CONTROL-01",
+      "severity": "P1",
+      "paths": [
+        {
+          "path": "tests/unit/service/test_native_paper_service.py",
+          "line": 404
+        }
+      ],
+      "title": "New positive service control reads removed instance pending map",
+      "cause": "The new post-close assertion quotes._pending=={} references an attribute absent from NativeMarketQuotes.__slots__ and NativeQuoteInputs Protocol. The operational pending map was deliberately relocated to a defining closure and is never assigned to the instance.",
+      "impact": "The actual positive service control necessarily raises AttributeError after close; canonical Mypy should also reject attr-defined. It cannot establish genuine physical scope retirement from that obsolete instance attribute.",
+      "requested_correction": "Correct only this new assertion to use genuine original scope-retirement evidence already exercised by the dedicated borrower/quiesce controls, or remove the obsolete new attribute assertion. Keep original close oracles and actual retirement controls. Preserve R1 as unqualified source; freeze the correction separately."
+    }
+  ],
+  "reviewed_bounded_properties": [
+    "Native-owned cache kind and finite function/closure census are completed earlier than first PFS, preserving old Native 9/10/4/8 and R16 classifier shape",
+    "Operational pending dictionary is the same defining-closure map, not an authority registry; genuine per-refresh Future markers pair actual owner and caller Task and complete/pop only in refresh finally",
+    "Quiesce revokes then drains genuine scope markers through observer cancellation and source/class refusal; it does not join the borrowed caller Task and introduce a close cycle",
+    "Per-symbol ticket sequence clears prior cache before read, prevents superseded read publication, and preserves original exchange close_ms/raw quote units; future observations return unavailable without financial authority",
+    "Source callbacks use exact repository/owner/name two-op contract and original source context and validation before actual Hub/view dispatch; peer bridge and old formatting origin remain dependencies",
+    "Service construction retains original bind/current ordering and exact returned runtime; quote cache construction is DATA only; whole Durable RuntimeInputs is unchanged",
+    "Architecture delta adds only three concrete Native/PFS rows and operands, total11to14 with original20+11/scanner preserved; actual architecture runtime not run"
+  ],
+  "still_OPEN": [
+    "Independent integrated source/control review",
+    "Root-released canonical Mypy on fresh actual context; no type pass",
+    "Actual Linux collection/changed controls/architecture/full phase gates all UNRUN on this source",
+    "OLD MarketQuote/RepositoryClock formatting/clock independent pre-first-PFS origin NOT established by late surfaces; explicit review debt",
+    "Genuine production PAPER RiskCollector composition/default factory remains Root-owned and absent",
+    "Scope/control oracle and branch causality must be measured on actual Linux; source proof is not runtime acceptance"
+  ],
+  "phase": "OPEN; source review findings do not change phase acceptance, runtime or deployment authority"
+}

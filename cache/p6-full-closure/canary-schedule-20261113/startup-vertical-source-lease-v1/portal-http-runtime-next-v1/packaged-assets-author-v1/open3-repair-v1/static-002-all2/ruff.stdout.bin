@@ -1,0 +1,24 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\dash\test_assets.py:35:5
+   |
+34 |   if TYPE_CHECKING:
+35 | /     from _typeshed import TraceFunction
+36 | |
+37 | |     from collections.abc import Iterator
+38 | |     from types import FrameType
+   | |_______________________________^
+help: Organize imports
+   |
+34 | if TYPE_CHECKING:
+   -     from _typeshed import TraceFunction
+   -
+35 |     from collections.abc import Iterator
+36 |     from types import FrameType
+37 |
+38 +     from _typeshed import TraceFunction
+39 +
+40 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

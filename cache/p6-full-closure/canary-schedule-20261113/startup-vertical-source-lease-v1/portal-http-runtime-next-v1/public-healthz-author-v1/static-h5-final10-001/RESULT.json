@@ -1,0 +1,86 @@
+{
+  "sources": {
+    "src/trader_domain/canonical_json.py": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+    "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+    "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+    "src/trader_dash/security.py": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+    "src/trader_dash/app.py": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+    "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+    "tests/unit/dash/test_http_disable.py": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+    "tests/unit/dash/test_http_healthz.py": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 139572,
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 141404,
+      "exit": 0,
+      "stdout_sha256": "5b9f70ad96522f492ef846065642c069b5627379aff2ab3f74acd2e3b9ecfe34",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "10 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/health_wire.py",
+        "src/trader_dash/core.py",
+        "src/trader_dash/security.py",
+        "src/trader_dash/app.py",
+        "tests/unit/dash/test_http_reads.py",
+        "tests/unit/dash/test_http_disable.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/rules/scope_portal.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 130744,
+      "exit": 0,
+      "stdout_sha256": "e522fa370334927ac2ccb7106100045b572938dd238093267de825336e6704f2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 10 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

@@ -1,0 +1,58 @@
+{
+  "sources": {
+    "src/trader_dash/security.py": "97a9c37a41628fd559ba38206fb7e0b113b633825974fc8696fa20be4a80ac5a",
+    "tests/unit/dash/test_http_healthz.py": "169e3ebe81ae8d3f1d7609affbf891e9975a6456112c0a9f55b40f1e7ef8d0bc",
+    "tests/architecture/test_tripwires.py": "d22ae293453138aac395b277087b6a0efa140617d3e089d56cdb461de3b540b8"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 139708,
+      "exit": 1,
+      "stdout_sha256": "99621e9bbea0659e8ea3d9284af1d32197bee14219e830f28a51ed2424c52559",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "complex-structure: `_health_scope` is too complex (13 > 12)\n   --> src\\trader_dash\\security.py:566:5\n    |\n566 | def _health_scope(\n    |     ^^^^^^^^^^^^^\n567 |     security: PortalSecurity, facts: retained.RequestFacts\n568 | ) -> tuple[Callable[[], None], Callable[[], NoReturn]]:\n    |\n\nFound 1 error.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 141084,
+      "exit": 0,
+      "stdout_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-healthz-author-v1\\mypy",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_healthz.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "pid": 138696,
+      "exit": 0,
+      "stdout_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 3 source files\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

@@ -1,0 +1,10 @@
+complex-structure: `_health_scope` is too complex (13 > 12)
+   --> src\trader_dash\security.py:566:5
+    |
+566 | def _health_scope(
+    |     ^^^^^^^^^^^^^
+567 |     security: PortalSecurity, facts: retained.RequestFacts
+568 | ) -> tuple[Callable[[], None], Callable[[], NoReturn]]:
+    |
+
+Found 1 error.

@@ -1,0 +1,192 @@
+--- a/tests/unit/deploy/test_release_tool.py
++++ b/tests/unit/deploy/test_release_tool.py
+@@ -596,3 +596,189 @@
+     held = (root.path / name).lstat()
+     assert (held.st_dev, held.st_ino) == identity
+     assert commands.calls == []
++
++
++def _native_response_data() -> tuple[dict[str, object], tuple[str, str, str, str]]:
++    key = ("a" * 32, "observe", "stage-" + "b" * 32, "c" * 64)
++    document: dict[str, object] = dict(
++        zip(("request_id", "operation", "candidate", "bundle_sha256"), key, strict=True)
++    )
++    document.update(
++        {
++            "format": "trader.native-release.v1",
++            "state": "HOLD",
++            "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
++            "observation": None,
++        }
++    )
++    return document, key
++
++
++def test_native_release_wire_preserves_correlated_hold_without_fabricating_facts() -> None:
++    document, key = _native_response_data()
++    payload = json.dumps(document, separators=(",", ":")).encode("ascii")
++    answer = release._native_reply(payload, key)
++    assert answer == document
++    assert answer["state"] == "HOLD"
++    assert answer["observation"] is None
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("format", "foreign.v1"),
++        ("request_id", "d" * 32),
++        ("operation", "selfcheck"),
++        ("candidate", "1.0.0"),
++        ("bundle_sha256", "d" * 64),
++        ("state", True),
++        ("state", "READY"),
++        ("reason", "lowercase"),
++        ("reason", "SCHEMA_EXPORTS_UNAVAILABLE\n"),
++        ("reason", "X" * 65),
++    ],
++)
++def test_native_release_reply_rejects_wrong_owner_operation_or_binding_data(
++    field: str, value: object
++) -> None:
++    document, key = _native_response_data()
++    healthy = json.dumps(document, separators=(",", ":")).encode("ascii")
++    assert release._native_reply(healthy, key)["state"] == "HOLD"
++    altered = json.dumps({**document, field: value}, separators=(",", ":")).encode("ascii")
++    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
++        release._native_reply(altered, key)
++    assert release._native_reply(healthy, key)["state"] == "HOLD"
++
++
++@pytest.mark.parametrize(
++    "field",
++    [
++        "format",
++        "request_id",
++        "operation",
++        "candidate",
++        "bundle_sha256",
++        "state",
++        "reason",
++        "observation",
++    ],
++)
++def test_native_release_reply_requires_every_field_and_no_extra_authority(field: str) -> None:
++    document, key = _native_response_data()
++    missing = dict(document)
++    del missing[field]
++    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
++        release._native_reply(json.dumps(missing).encode("ascii"), key)
++    with pytest.raises(release.ReleaseError, match="NATIVE_REPLY_BINDING_REFUSED"):
++        release._native_reply(json.dumps({**document, "uid": 0}).encode("ascii"), key)
++    assert release._native_reply(json.dumps(document).encode("ascii"), key)["state"] == "HOLD"
++
++
++@pytest.mark.parametrize("shape", ["duplicate", "array", "null"])
++def test_native_release_reply_rejects_ambiguous_json_before_decoding_observation(
++    shape: str,
++) -> None:
++    document, key = _native_response_data()
++    healthy = json.dumps(document, separators=(",", ":")).encode("ascii")
++    assert release._native_reply(healthy, key)["state"] == "HOLD"
++    if shape == "duplicate":
++        altered = healthy.replace(b'"state":"HOLD"', b'"state":"HOLD","state":"PASS"', 1)
++    elif shape == "array":
++        altered = b"[]"
++    else:
++        altered = b"null"
++    with pytest.raises(release.ReleaseError):
++        release._native_reply(altered, key)
++    assert release._native_reply(healthy, key)["observation"] is None
++
++
++@pytest.mark.parametrize(
++    "name", ["__init__", "_candidate", "_frame", "_exchange", "observe", "selfcheck"]
++)
++def test_native_release_declaring_method_substitution_never_calls_a_foreign_donor(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(name)
++        raise AssertionError("foreign native release method executed")
++
++    release._native_source_check()
++    with monkeypatch.context() as patch:
++        patch.setattr(release.NativeReleasePorts, name, foreign)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            release._native_source_check()
++    assert calls == []
++    release._native_source_check()
++
++
++@pytest.mark.parametrize("name", ["_native_object", "_native_reply", "_native_endpoint"])
++def test_native_release_declaring_function_substitution_is_zero_foreign_call(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    calls: list[str] = []
++
++    def foreign(*_args: object, **_kwargs: object) -> object:
++        calls.append(name)
++        raise AssertionError("foreign native release function executed")
++
++    release._native_source_check()
++    with monkeypatch.context() as patch:
++        patch.setattr(release, name, foreign)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            release._native_source_check()
++    assert calls == []
++    release._native_source_check()
++
++
++def test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    # No fake native constructor, Root UID or endpoint: only the guard-before-port refusal.
++    ports = object.__new__(release.NativeReleasePorts)
++    original_observe = release.NativeReleasePorts.observe
++    calls: list[str] = []
++
++    def foreign(_self: object, _operation: str, _digest: str) -> dict[str, object]:
++        calls.append("exchange")
++        raise AssertionError("canned schema/native donor executed")
++
++    release._native_source_check()
++    with monkeypatch.context() as patch:
++        patch.setattr(release.NativeReleasePorts, "_exchange", foreign)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            original_observe(ports, "c" * 64)
++    assert calls == []
++    release._native_source_check()
++
++
++def test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root(
++    root: release.Directory,
++) -> None:
++    assert root.path != release.RELEASES
++    with pytest.raises(release.ReleaseError, match="NATIVE_ROOT_BINDING_REFUSED"):
++        release.NativeReleasePorts(root)
++
++
++def _native_foreign_declaring_code(*_args: object, **_kwargs: object) -> object:
++    raise AssertionError("foreign native release declaring code executed")
++
++
++@pytest.mark.parametrize("name", ["_native_source_check", "_exchange"])
++def test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call(
++    monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    ports = object.__new__(release.NativeReleasePorts)
++    observe = release.NativeReleasePorts.observe
++    release._native_source_check()
++    function = (
++        release._native_source_check
++        if name == "_native_source_check"
++        else release.NativeReleasePorts._exchange
++    )
++    with monkeypatch.context() as patch:
++        patch.setattr(function, "__code__", _native_foreign_declaring_code.__code__)
++        with pytest.raises(release.ReleaseError, match="NATIVE_DECLARING_SOURCE_REFUSED"):
++            observe(ports, "c" * 64)
++    release._native_source_check()

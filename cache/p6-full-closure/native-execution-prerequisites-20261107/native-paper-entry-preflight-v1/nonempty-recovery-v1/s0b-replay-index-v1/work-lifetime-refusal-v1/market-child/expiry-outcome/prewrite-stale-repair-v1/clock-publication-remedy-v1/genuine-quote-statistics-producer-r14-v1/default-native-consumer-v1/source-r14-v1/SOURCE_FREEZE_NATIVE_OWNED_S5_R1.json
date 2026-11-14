@@ -1,0 +1,229 @@
+{
+  "status": "IMMUTABLE_SOURCE9_STATIC_PASS_REVIEW_TYPE_RUNTIME_OPEN",
+  "utc": "2026-11-14T09:04:59.056547+00:00",
+  "delivery": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\delivery-native-owned-s5-r1",
+  "files": [
+    {
+      "logical": "src/trader/risk/inputs.py",
+      "original_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+      "candidate_sha256": "2a844fd4807e36e7aed6c6b73570699717eb98146657dfbb5a463dae1b31a78b",
+      "old_function_count": 89,
+      "old_functions_RAW_AST_exact": 88,
+      "explicit_changed_old_functions": [
+        "RiskCollector._instrument"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 94800,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC3.json",
+        "sha256": "391769b7995ea431701cdd99aa011c16faf5f20062cb97b22cb990d99267a817",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "src/trader/sys/service/runtime_inputs.py",
+      "original_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "candidate_sha256": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+      "old_function_count": 40,
+      "old_functions_RAW_AST_exact": 40,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 67608,
+      "changed": false,
+      "configured_static": "Original entirebytes unchanged; dependency/type/runtime acceptance remains OPEN"
+    },
+    {
+      "logical": "src/trader/sys/service/paper_service.py",
+      "original_sha256": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+      "candidate_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+      "old_function_count": 38,
+      "old_functions_RAW_AST_exact": 32,
+      "explicit_changed_old_functions": [
+        "NativePaperService.__init__",
+        "NativePaperService._start",
+        "NativePaperService._close",
+        "_complete_service_lifetime",
+        "_complete_service_lifetime.original",
+        "_complete_native_paper_service"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 60555,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC8.json",
+        "sha256": "c495f052a633e0a045cc51a9b3fe8b13a7e93d381d34269715bcc94cf38e1c06",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "tests/unit/risk/test_collector.py",
+      "original_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+      "candidate_sha256": "93c7d821f182dcc8b1ec3ba1defca0edaf567403a548416c7630c060372b8f41",
+      "old_function_count": 142,
+      "old_functions_RAW_AST_exact": 142,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 105574,
+      "changed": true,
+      "configured_static": {
+        "record": "LOWER_PFS_SOURCE_CONTROLS_STATIC6.json",
+        "sha256": "4d458ed148a3ea35e587dfe79c732a8dda9e0b46ed06d5f2b6e2c9990ac44b30",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "tests/unit/service/test_runtime_inputs.py",
+      "original_sha256": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+      "candidate_sha256": "e43f5b81b6c9d37d642718c5ce868e1164b7fda4aa13a73e6eb57b5c8c607e30",
+      "old_function_count": 13,
+      "old_functions_RAW_AST_exact": 13,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 44374,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC13.json",
+        "sha256": "822ccf20f423b941785f9a84df99746d710c85d09dff0e43938273cd319ca9da",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "tests/unit/service/test_native_paper_service.py",
+      "original_sha256": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4",
+      "candidate_sha256": "bbecc36bc1375f131c437f8d79393603912666f749faa1ab6f14d62346a48835",
+      "old_function_count": 29,
+      "old_functions_RAW_AST_exact": 27,
+      "explicit_changed_old_functions": [
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph.scenario"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 51240,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC11.json",
+        "sha256": "5ea8d418f7eeb1076761231357b942da4c2eed9b9f92e8fb22aedee85a1429c6",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "src/trader/sys/service/paper_financial_source.py",
+      "original_sha256": "ac7b465af79ecc8557eec684f86055bec65a71f3b46441ad6ce65af3564d2d94",
+      "candidate_sha256": "bb96289abb33357656f9ecec70d70e577bcec24c59b7db5c8e5c7fa297db2be9",
+      "old_function_count": 218,
+      "old_functions_RAW_AST_exact": 218,
+      "explicit_changed_old_functions": [],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 340091,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC10.json",
+        "sha256": "da8f3efbd4a5ff1505995f8d3f2e3a30b62efe21d289dcb3bc05871e3a697f61",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "src/trader/risk/native_paper.py",
+      "original_sha256": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+      "candidate_sha256": "9699228567ea74f71eb85cf4063e00172f7c26fddfed3531cc2a0de02217cd1a",
+      "old_function_count": 182,
+      "old_functions_RAW_AST_exact": 181,
+      "explicit_changed_old_functions": [
+        "_make_system_execution_originals"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 316909,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC10.json",
+        "sha256": "da8f3efbd4a5ff1505995f8d3f2e3a30b62efe21d289dcb3bc05871e3a697f61",
+        "exit": 0
+      }
+    },
+    {
+      "logical": "tests/architecture/test_venue_static.py",
+      "original_sha256": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+      "candidate_sha256": "6b0669c3e9ddf5e03c2675aad8342a77fa5b9921c3a924d1e976c69aa4f7f584",
+      "old_function_count": 80,
+      "old_functions_RAW_AST_exact": 79,
+      "explicit_changed_old_functions": [
+        "test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty"
+      ],
+      "whole_original_RAW_inverse": true,
+      "new_suppressions": [],
+      "bytes": 70433,
+      "changed": true,
+      "configured_static": {
+        "record": "NATIVE_OWNED_RELOCATION_CONFIGURED_STATIC9.json",
+        "sha256": "a3ac5d0590aa00c4c9fe4151ec170d846ad42c2e1924ef3e9adafd506ca6be13",
+        "exit": 0
+      }
+    }
+  ],
+  "proof_sha256": "b9ef4fd353b04e7c95c7fa82fd21f9033f2a08588b69416cbec973289d73df36",
+  "proof_script_sha256": "38957e9c3a151e43f94aa904c66ee2f2da7e4b1e4beb06826e45ab7a22d48388",
+  "patch_sha256": "954004c7252b09d89abb3b61a729e36f629f5645492a5d1535da7af577b4d818",
+  "ledger_sha256": "e76427fe3eff54f622f3a4dcd93063e9704d3a183a38ed289f8ea6e7d8b11b37",
+  "claims": [
+    "c0682a73552d382f3553c0231a08ce241e7ba639bd5449946be2934ae4cb8447",
+    "dc13df21427115c427220403c745ecf541393df52e7cf31956d6720455d76c4a",
+    "12608006d3bac501c908b353ce684a1bf76e22ee51356562ef8d97ca78b3f875"
+  ],
+  "Native_base": "d8770d6a7096fdf53cc9b7996602a65bdc865718e88ff802c5ca26e9d8e56beb",
+  "old_functions_RAW_AST_exact": 820,
+  "explicit_old_changes": "Exact per-file lists above; _start is changed/exempt with exact original AST projection, never claimed RAW unchanged",
+  "Service_projection": "Unwrap only source NamedExpr and replace NEW final helper return with original return runtime; preserves original callee/runtime/clock/source/current order",
+  "Native_projection": "Remove only new metadata rows/closure graph capture; all original R16/financial rows and nested check algorithm restored exactly",
+  "worlds": "Durable RuntimeInputs ENTIRE original56c8, no cache injection/Native source borrow. Cache only genuine PAPER Service/direct actual PAPER fixture. Production PAPER collector factory Root-owned OPEN.",
+  "private_2op_ABI": {
+    "gateway": "_native_quote_consumer_operation(repository,owner,name)->FunctionType",
+    "Source": "require_native_quote_consumer(self,repository,owner,name)->FunctionType",
+    "names": [
+      "refresh",
+      "quote"
+    ],
+    "refresh": "async (repository,owner,key)->actual original HubQuoteStatistics24hRead after Source read+validator",
+    "quote": "(repository,owner,key)->MarketQuote|None, original validator immediately before view/class/getter selection; raw quote currency; close_ms snapshot AS REPORTED not last-trade time",
+    "metadata": "_native_quote_operation(name)->FunctionType from ACTUAL Store-canonical Source5 row; only original Native constructor/selector",
+    "constructor": "_native_market_quotes(source,hub|None,repository,clock)->NativeQuoteInputs",
+    "selector": "_native_market_quote_operation(repository|None,owner,name)->FunctionType; quote/refresh/local revoke/quiesce"
+  },
+  "scope_retirement": "One existing map relocated; Future -> actual(owner,callerTask), original physical finally removes+completes scope, repeated observer cancellation drains shielded marker then propagates first error. Whole caller Task can await close, so waiting its completion would cycle. No nominated future/instance map/flag is retirement proof.",
+  "source_peer_required": "792635b9861ab3b58aa5faf2167b40a37230309a2afa5be1f342f11f8fd14d3a; validator->actual defining Hub/state bridge; context alone never a grant",
+  "literal_selectors_AST_only_runtime_UNRUN": [
+    "tests/unit/risk/test_collector.py::test_native_quote_shell_is_never_borrowed_for_any_reduction",
+    "tests/unit/risk/test_collector.py::test_removed_refresh_instance_seam_cannot_enter_an_async_donor",
+    "tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_refuses_copied_same_hub_and_original_source_callback_donor_before_call",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_cross_hub_construction_refuses_and_unsupported_key_does_not_refresh",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_keeps_actual_stale_and_future_exchange_asof_without_restamp",
+    "tests/unit/service/test_runtime_inputs.py::test_cancelled_native_refresh_evicts_previous_cache_and_retires_actual_borrow",
+    "tests/unit/service/test_runtime_inputs.py::test_missing_actual_statistics_evicts_prior_read_without_favorable_fallback",
+    "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor",
+    "tests/unit/service/test_runtime_inputs.py::test_native_quote_scope_retirement_drains_observer_cancellation",
+    "tests/unit/service/test_runtime_inputs.py::test_native_quote_quiesce_joins_original_scope_before_rethrowing_current_refusal",
+    "tests/unit/service/test_runtime_inputs.py::test_native_quote_guard_refuses_coherent_late_domain_pair_before_getter_and_restores",
+    "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+    "tests/architecture/test_venue_static.py::test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty"
+  ],
+  "still_OPEN": [
+    "Independent integrated source/control review",
+    "Root-released canonical Mypy on fresh actual context; no type pass",
+    "Actual Linux collection/changed controls/architecture/full phase gates all UNRUN on this source",
+    "OLD MarketQuote/RepositoryClock formatting/clock independent pre-first-PFS origin NOT established by late surfaces; explicit review debt",
+    "Genuine production PAPER RiskCollector composition/default factory remains Root-owned and absent",
+    "Scope/control oracle and branch causality must be measured on actual Linux; source proof is not runtime acceptance"
+  ],
+  "no_new_authority": "No loader/frame/source-reading machinery, issuer/registry/public checker or financial role. Original Source5/journal4/economic5/Native9-10-4-8/limits/INV20/ages/deadlines retained.",
+  "phase": "OPEN; no ACTIVE/READY/financial/debtcompletion/fullgate/deploy claim",
+  "historical": "S3/4f31/28d9 and prior RED preparations preserved as historical WIP"
+}

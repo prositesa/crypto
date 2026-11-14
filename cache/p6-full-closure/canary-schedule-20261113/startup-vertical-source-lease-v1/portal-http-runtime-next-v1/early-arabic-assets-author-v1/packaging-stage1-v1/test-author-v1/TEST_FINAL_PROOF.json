@@ -1,0 +1,106 @@
+{
+  "classification": "AUTHOR_SOURCE_NEW_TEST_FINAL_HOLD_UNRUN",
+  "source": "tests/unit/dash/test_assets.py",
+  "sha256": "ee2a5ed917cf71e07077e656e0f7825b9eed7659d6094d9afb4088650671b883",
+  "lines": 607,
+  "literal_test_functions": 12,
+  "literal_test_cases": 39,
+  "selectors": [
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_package_owner_selects_the_exact_six_current_public_assets",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_owner_refuses_every_undeclared_route_without_aliases",
+      "literal_cases": 11,
+      "parameters": [
+        {
+          "name": "path",
+          "literal_values": "['', '/index.html', '/static/app.css', '/static/app.js', '/static/fonts/ArabicSans.woff2', '/static/../app.css', '/../pyproject.toml', '/static/%2e%2e/pyproject.toml', '/?query=1', '/#fragment', '/api/v1/brains/codex_cli']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_select_rejects_nonnative_text_before_route_comparison",
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "name": "path_data",
+          "literal_values": "[None, False, 1, b'/', ['/'], {'path': '/'}]"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_owned_entry_checks_native_fields_again_at_check_and_select",
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "name": "field",
+          "literal_values": "['path', 'body', 'media_type', 'sha256', 'size', 'kind']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_actual_temporary_rootfd_reads_original_rows_without_consuming_caller_fd",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_real_file_mutants_hold_and_close_every_owned_fd_then_restore_healthy",
+      "literal_cases": 7,
+      "parameters": [
+        {
+          "name": "fault",
+          "literal_values": "['wrong-hash', 'truncated', 'oversized', 'symlink', 'hardlink', 'directory', 'fifo']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_directory_nofollow_refuses_a_real_symlinked_intermediate",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_reader_checks_fd_against_same_path_after_actual_read",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_entry_ownership_refuses_equal_copies_and_another_actual_owner",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_reader_refuses_a_copied_spec_before_any_actual_open",
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_original_constructor_rejects_changed_helper_before_foreign_code_or_io",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "name": "mutation",
+          "literal_values": "['namespace', 'same-function-code']"
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes",
+      "literal_cases": 1,
+      "parameters": []
+    }
+  ],
+  "reserved_request_absent": true,
+  "compile_AST_only": "PASS; no imports or runtime execution",
+  "static_build_pytest": "UNRUN; parent owns next exact2 static and any static-only correction",
+  "previous_wip_preserved": "TEST_SOURCE.py + TEST_SOURCE_PROOF.json adf28d immutable",
+  "final_deltas": [
+    "Resolve actual CSS ./fonts/<hash>.woff2 against genuine computed CSS route using stdlib urljoin, retain absolute route cross-check.",
+    "Six native nonstring select inputs; restored healthy original route afterwards.",
+    "Six same-owned dataclass field mutations through object.__setattr__, equal-valued text/int subclasses where applicable; capture .check and .select refusals, restore original field then original healthy .check/.select before assertions.",
+    "No other coverage expansion beyond accepted claim/request."
+  ],
+  "source_scope": "Only new test_assets.py; no product/Git/HF/static/build/pytest edits or runs."
+}

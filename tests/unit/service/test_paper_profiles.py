@@ -574,12 +574,6 @@ from tests.unit.config.support import row
 from tests.unit.ctl.market_source_support import USD, native_world
 from tests.unit.ctl.test_risk_instrument_source import _read, _serve
 from tests.unit.marketdata.support import run_async
-from tests.unit.service.test_app import settings_at
-from tests.unit.service.test_paper_runtime import (
-    _existing_financial_store,
-    _functional_native_configuration_settings,
-    _started,
-)
 from trader.admin.ctl import market_source as market_module
 from trader.admin.ctl import virtual_account as virtual_module
 from trader.config.keys import EXEC_REPORT_WAIT_MS
@@ -590,7 +584,6 @@ from trader.store import core_database_settings
 from trader.store import runtime as store_module
 from trader.store.repos import configuration as repository_module
 from trader.sys.service import paper_configuration as configuration
-from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock import NS_PER_S
 from trader_domain.venues import InstrumentKey
 
@@ -632,6 +625,25 @@ def import_consumer():
     assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"
     return module
 
+# Original producers are already defined; the consumer is genuinely absent.
+setattr(owner, name, donated)
+try:
+    profiles = import_consumer()
+    assert calls == []
+    assert getattr(profiles, alias) is original
+finally:
+    setattr(owner, name, original)
+
+# These original fixture helpers import the real default service composition.
+# Load them only after the one genuine cold import, with producers restored.
+from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_paper_runtime import (
+    _existing_financial_store,
+    _functional_native_configuration_settings,
+    _started,
+)
+from trader.sys.service.paper_runtime import NativePaperRuntime
+
 if replacement == "accessor":
     settings, rows = _functional_native_configuration_settings(temporary / "settings")
     rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))
@@ -650,7 +662,7 @@ if replacement == "accessor":
                 assert type(source) is configuration.NativePaperConfiguration
                 setattr(owner, name, donated)
                 try:
-                    profiles = import_consumer()
+                    assert sys.modules["trader.sys.service.paper_profiles"] is profiles
                     loan = await asyncio.to_thread(
                         profiles.load_native_paper_profile_inputs,
                         settings, store, deadline_ns=deadline(store.clock)
@@ -694,7 +706,7 @@ else:
         )
         setattr(owner, name, donated)
         try:
-            profiles = import_consumer()
+            assert sys.modules["trader.sys.service.paper_profiles"] is profiles
             market_case = replacement in {"hub", "links", "risk_links", "instrument"}
             try:
                 loan = profiles.load_native_paper_profile_inputs(
@@ -970,29 +982,24 @@ def _segment_preimport_program() -> str:
         assert program.count(original) == 1
         program = program.replace(original, changed, 1)
     arm = "setattr(owner, name, donated)"
-    assert program.count(arm) == 2
-    armed = (
-        "setattr(owner, name, donated)\n          "
-        "      if replacement == 'segment_pair':\n"
-        "                    venues_module._NATIV"
-        "E_SEGMENT_SUPPLIER = (donated, donated._"
-        "_code__, donated.__globals__, donated.__"
-        "closure__, tuple(cell.cell_contents for "
-        "cell in donated.__closure__ or ()), dona"
-        "ted.__defaults__, donated.__kwdefaults__"
-        ")"
-    )
-    # The original accessor branch uses 16 spaces, the ordinary branch 8.
-    program = program.replace(arm, armed, 1)
-    program = program.replace(
-        "        " + arm + "\n        try:",
-        "        "
-        + armed.replace("                if", "        if").replace(
-            "                    venues", "            venues"
-        )
-        + "\n        try:",
-        1,
-    )
+    assert program.count(arm) == 3
+    lines = program.splitlines(keepends=True)
+    armed = []
+    for line in lines:
+        armed.append(line)
+        if line.strip() == arm:
+            prefix = line[: len(line) - len(line.lstrip())]
+            armed.extend(
+                (
+                    prefix + "if replacement == 'segment_pair':\n",
+                    prefix + "    venues_module._NATIVE_SEGMENT_SUPPLIER = (\n",
+                    prefix + "        donated, donated.__code__, donated.__globals__,\n",
+                    prefix + "        donated.__closure__, tuple(cell.cell_contents for cell\n",
+                    prefix + "        in donated.__closure__ or ()), donated.__defaults__,\n",
+                    prefix + "        donated.__kwdefaults__)\n",
+                )
+            )
+    program = "".join(armed)
     restore = "setattr(owner, name, original)"
     lines = program.splitlines(keepends=True)
     restored = []
@@ -1009,7 +1016,7 @@ def _segment_preimport_program() -> str:
             )
     program = "".join(restored)
     alias_assertion = "assert getattr(profiles, alias) is original"
-    assert program.count(alias_assertion) == 2
+    assert program.count(alias_assertion) == 3
     return program.replace(
         alias_assertion,
         (

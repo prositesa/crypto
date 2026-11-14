@@ -807,6 +807,9 @@ they stay where Claude Code keeps them and on claude.ai.
 - New fixture import cycles (2026-11-14): a new test module dependency must not import its own partially initialized existing fixture helper indirectly. Resolve only the new test/fixture import after module initialization, preserve the original generator and cleanup, and avoid new global pytest plugin hooks or moved old helpers. Mypy success alone does not prove runtime collection.
 - Venue metadata names (2026-11-14): when capturing an original defining function name, use that actual function name metadata instead of a prohibited venue package/host string in a domain module. Keep the original identifier/API and scanner unchanged; string obfuscation or scanner exemptions are not repairs.
 
+
+- Genuine cold-consumer setup (2026-11-14): before a donor-before-first-import check, trace test-helper imports too. Heavy app/runtime fixtures can preload the target. Keep the cold absence assertion, install the donor before one actual first consumer import and assert original aliases/donor0; restore the producer for genuine fixture construction, then retain the original guarded/restore/healthy scenario on that same module. Never delete sys.modules entries or weaken the cold assertion to simulate a cold import. MODEL fixture changes must align local/read parent scope as well as facts, and changed input branches qualify every affected parameter row even when it previously passed.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -325,6 +325,20 @@ def test_projection_margin_selection_keeps_known_models_and_does_not_default_unk
         ),
         positions=(replace(fact, scope=scope, position=position),),
     )
+    if scope.venue_id is not read.venue_id:
+        # A partial MODEL read, not a native FULL or an account permission grant.
+        local = replace(local, venue_id=scope.venue_id)
+        read = replace(
+            read,
+            venue_id=scope.venue_id,
+            full=False,
+            segments=(
+                model.SegmentReads(scope=scope, positions=comparison.capture((changed,), scope)),
+            ),
+            sbox_sent_cids=frozenset(),
+            modes=None,
+            permissions=None,
+        )
     projection = model._Projection(local, read, changed_facts, model.compare(local, read))
     if unknown and segment is not ContractVenue.USD_M:
         with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):

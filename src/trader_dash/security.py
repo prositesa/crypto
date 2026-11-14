@@ -454,7 +454,7 @@ class PortalSecurity:
             for name in ("__new__", "__init__")
         ):
             raise held_error
-        return cast("CustodyHeldError", held_error)
+        return held_error
 
     def _static_current(self, facts: retained.RequestFacts) -> None:
         self._check()
@@ -873,6 +873,7 @@ _HTTP_STATIC_ERRORS: Final = tuple(
     for error_class in (SecurityEvent, AdmissionRefusedError, _SourceHeldError, CustodyHeldError)
 )
 _HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
+_HTTP_STATIC_GENERATOR: Final = _Definition.of(PortalSecurity.static, "__wrapped__").function
 _HTTP_STATIC_PATH: Final = tuple(
     (
         definition,
@@ -904,12 +905,12 @@ _HTTP_STATIC_PATH: Final = tuple(
         _Definition(
             PortalSecurity.static,
             "__wrapped__",
-            cast("FunctionType", PortalSecurity.static.__wrapped__),
-            PortalSecurity.static.__wrapped__.__code__,
-            PortalSecurity.static.__wrapped__.__globals__,
+            _HTTP_STATIC_GENERATOR,
+            _HTTP_STATIC_GENERATOR.__code__,
+            _HTTP_STATIC_GENERATOR.__globals__,
             tuple(
-                (key, PortalSecurity.static.__wrapped__.__globals__.get(key, _ABSENT))
-                for key in PortalSecurity.static.__wrapped__.__code__.co_names
+                (key, _HTTP_STATIC_GENERATOR.__globals__.get(key, _ABSENT))
+                for key in _HTTP_STATIC_GENERATOR.__code__.co_names
                 if key != "_HTTP_STATIC_GUARD"
             ),
         ),

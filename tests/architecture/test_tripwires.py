@@ -6028,12 +6028,11 @@ def _assert_portal_static_security(source: str) -> None:
         "ENT)) for key in _status.__code__.co_names))), _Definition.of(SecurityEvent, '"
         "__init__'), _Definition.of(AdmissionRefusedError, '__init__'), _Definition.of("
         "_SourceHeldError, '__init__'), _Definition.of(PortalSecurity, 'static'), _Defi"
-        "nition(PortalSecurity.static, '__wrapped__', cast('FunctionType', PortalSecuri"
-        "ty.static.__wrapped__), PortalSecurity.static.__wrapped__.__code__, PortalSecu"
-        "rity.static.__wrapped__.__globals__, tuple(((key, PortalSecurity.static.__wrap"
-        "ped__.__globals__.get(key, _ABSENT)) for key in PortalSecurity.static.__wrappe"
-        "d__.__code__.co_names if key != '_HTTP_STATIC_GUARD'))), _HTTP_STATIC_ERROR_CU"
-        "RRENT)))",
+        "nition(PortalSecurity.static, '__wrapped__', _HTTP_STATIC_GENERATOR, _HTTP_STA"
+        "TIC_GENERATOR.__code__, _HTTP_STATIC_GENERATOR.__globals__, tuple(((key, _HTTP"
+        "_STATIC_GENERATOR.__globals__.get(key, _ABSENT)) for key in _HTTP_STATIC_GENER"
+        "ATOR.__code__.co_names if key != '_HTTP_STATIC_GUARD'))), _HTTP_STATIC_ERROR_C"
+        "URRENT)))",
     )
     assert len(path) == 1
 
@@ -6258,7 +6257,10 @@ def _assert_static_native_held_error(source: str) -> None:
     _portal_core_statements(current.body, "error_class: object = _HTTP_STATIC_ERRORS[-1][0]")
     fresh = _portal_core_statements(
         current.body,
-        'held_error = _NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD")',
+        (
+            'held_error = _NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), '
+            '"PORTAL_STATIC_SOURCE_HELD")'
+        ),
     )[0]
     initialize_fresh = _portal_core_statements(
         current.body, '_NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")'
@@ -6271,7 +6273,7 @@ def _assert_static_native_held_error(source: str) -> None:
     assert len(native_guard) == 1
     assert current.body.index(native_guard[0]) < current.body.index(fresh)
     assert current.body.index(fresh) < current.body.index(initialize_fresh)
-    _portal_core_calls(current, 'cast("CustodyHeldError", held_error)')
+    _portal_core_statements(current.body, "return held_error")
     for method in (ctor, current):
         assert not any(
             isinstance(node, ast.Attribute)
@@ -6392,6 +6394,7 @@ def _assert_static_import_capture_order(app_source: str, security_source: str) -
     assert (
         anchors["_HTTP_STATIC_ERRORS"]
         < anchors["_HTTP_STATIC_ERROR_CURRENT"]
+        < anchors["_HTTP_STATIC_GENERATOR"]
         < anchors["_HTTP_STATIC_PATH"]
         < anchors["_HTTP_STATIC_GUARD"]
         < anchors["_HTTP_STATIC_BODY"]
@@ -6400,8 +6403,10 @@ def _assert_static_import_capture_order(app_source: str, security_source: str) -
     # importer/body capsules retain it; generic matchers never exclude it.
     _assert_portal_static_security(security_source)
     owner = _portal_core_class(tree, "PortalSecurity")
-    context = _portal_core_function(owner, "static")
-    assert [ast.dump(node) for node in context.body[:3]] == [
+    context = next(
+        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "static"
+    )
+    assert [ast.dump(node) for node in context.body[1:4]] == [
         ast.dump(node)
         for node in ast.parse(
             "_HTTP_STATIC_ERROR_CURRENT.check()\n"
@@ -6415,7 +6420,9 @@ def _assert_static_import_capture_order(app_source: str, security_source: str) -
         tree.body, '_HTTP_STATIC_BODY: Final = _Definition.of(PortalSecurity.static, "__wrapped__")'
     )
     definition = _portal_core_class(tree, "_Definition")
-    capture = _portal_core_function(definition, "of")
+    capture = next(
+        node for node in definition.body if isinstance(node, ast.FunctionDef) and node.name == "of"
+    )
     _portal_core_calls(capture, "namespace.get(key, _ABSENT)")
     assert not any(isinstance(node, ast.comprehension) and node.ifs for node in ast.walk(capture))
     app_tree = ast.parse(app_source)
@@ -6439,7 +6446,9 @@ def _assert_static_import_capture_order(app_source: str, security_source: str) -
             for node in ast.walk(source_table)
         )
     operation = _portal_core_class(app_tree, "_Operation")
-    capture = _portal_core_function(operation, "of")
+    capture = next(
+        node for node in operation.body if isinstance(node, ast.FunctionDef) and node.name == "of"
+    )
     filters = [node for node in ast.walk(capture) if isinstance(node, ast.comprehension)]
     assert len(filters) == 1
     assert [ast.dump(node) for node in filters[0].ifs] == [

@@ -1109,19 +1109,18 @@ def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tr
             before, fds, tasks_before = value.observation(), descriptors(), asyncio.all_tasks()
             foreign: list[str] = []
             markers: list[weakref.ReferenceType[RequestLifetimeMarker]] = []
-            waves: list[LifetimeWave] = []
             try:
                 with (
                     held_constructor_drift(monkeypatch, foreign),
                     calls_to_original_io() as calls,
                     scalar_original_refusals(runtime) as refusals,
                 ):
-                    for _wave in range(3):
-                        waves.append(
-                            await lifetime_wave(
-                                value, application, runtime, refusals, markers, tasks_before
-                            )
+                    waves = [
+                        await lifetime_wave(
+                            value, application, runtime, refusals, markers, tasks_before
                         )
+                        for _wave in range(3)
+                    ]
                     observed = tuple(foreign), tuple(calls), tuple(refusals.rows)
                 assert observed[:2] == ((), ())
                 assert len(observed[2]) == 6
@@ -1153,14 +1152,19 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
             transport = HeldProbe(
                 placement="pre-entry", body_primary=False, primary=LookupError("unused DATA")
             )
-            wrapper = security.PortalSecurity.static
-            original_guard = security._HTTP_STATIC_GUARD
-            original_body = wrapper.__wrapped__
+            wrapper, original_guard, original_body = (
+                security.PortalSecurity.static,
+                security._HTTP_STATIC_GUARD,
+                security._HTTP_STATIC_BODY.function,
+            )
             closure = wrapper.__closure__
             assert closure is not None
             assert len(closure) == 1
-            original_cell = closure[0].cell_contents
-            original_code, guard_code = original_body.__code__, security._static_scope.__code__
+            original_cell, original_code, guard_code = (
+                closure[0].cell_contents,
+                original_body.__code__,
+                security._static_scope.__code__,
+            )
 
             def donor(*_arguments: object) -> None:
                 foreign.append("foreign-static-source")
@@ -1172,9 +1176,8 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
             try:
                 with monkeypatch.context() as mutation, calls_to_original_io() as calls:
                     if fault == "guard-alias":
-                        mutation.setattr(
-                            security, "_HTTP_STATIC_GUARD", tuple(list(original_guard))
-                        )
+                        replacement = [*original_guard]
+                        mutation.setattr(security, "_HTTP_STATIC_GUARD", tuple(replacement))
                     elif fault == "body-code":
                         mutation.setattr(original_body, "__code__", donor.__code__)
                     elif fault == "wrapper-closure":
@@ -1204,11 +1207,13 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
                 else:
                     assert type(outcomes[0]) is reads.Result
                     fixed_api_refusal(outcomes[0].messages)
-                assert security._HTTP_STATIC_GUARD is original_guard
-                assert wrapper.__closure__ is closure
-                assert closure[0].cell_contents is original_cell
-                assert original_body.__code__ is original_code
-                assert security._static_scope.__code__ is guard_code
+                assert (
+                    security._HTTP_STATIC_GUARD is original_guard,
+                    wrapper.__closure__ is closure,
+                    closure[0].cell_contents is original_cell,
+                    original_body.__code__ is original_code,
+                    security._static_scope.__code__ is guard_code,
+                ) == (True,) * 5
                 exact_asset(await probe(application), "/", "GET")
             finally:
                 await runtime.close()

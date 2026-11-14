@@ -1,0 +1,49 @@
+{
+  "status": "ACTUAL_RED3_BOUNDED_SOURCE_STATIC_PROOF",
+  "files": [
+    {
+      "file": "src/trader_domain/venues.py",
+      "original_sha256": "9ba2efc33161de5732fb651474a8480389c762de087f2bf8a1572eb839fad55d",
+      "candidate_sha256": "fc2611f61d3ce1a91b042e911655890aa20e86ca11eb21ec86e082cd5504d8d2",
+      "protected_old_functions_AST_RAW_exact": 17,
+      "intended_changed_functions": [
+        "_complete_native_segment_supplier"
+      ],
+      "all_original_assertions_AST_exact_in_changed_functions": true,
+      "new_functions": [],
+      "whole_RAW_inverse": true
+    },
+    {
+      "file": "tests/unit/recon/test_account_reader.py",
+      "original_sha256": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+      "candidate_sha256": "24378accba1850f44c6ee7bdc6790aa8da834cebe6398c331ea865d6c41107c3",
+      "protected_old_functions_AST_RAW_exact": 10,
+      "intended_changed_functions": [
+        "test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown",
+        "test_v3_usdm_config_qualification_refuses_other_typed_margin_models"
+      ],
+      "all_original_assertions_AST_exact_in_changed_functions": true,
+      "new_functions": [],
+      "whole_RAW_inverse": true
+    },
+    {
+      "file": "tests/unit/service/test_paper_profiles.py",
+      "original_sha256": "31f4f54e38aadecf5e9958fe2784ee661aa3d00477ac4d377bc53eefdcaa2d21",
+      "candidate_sha256": "2264dbf07d466e4ff2127bc842b4f9c4b16788262bb7ffa7e78a133e27c148e2",
+      "protected_old_functions_AST_RAW_exact": 38,
+      "intended_changed_functions": [
+        "test_actual_original_financial_constructor_never_truth_tests_guard_enum"
+      ],
+      "all_original_assertions_AST_exact_in_changed_functions": true,
+      "new_functions": [
+        "initial_inputs"
+      ],
+      "whole_RAW_inverse": true
+    }
+  ],
+  "old_definition_protection": "all current old definitions except exact4 intended old/newR14 scopes retain AST+RAW; original754 prior protected roles remain unchanged",
+  "original_scanner_and20rows": "untouched; literaltext removed only by actual retainedfunction.__name__",
+  "genericMODEL": "only native qtyunit totalmap +parentfacts venue/pool scopes fixed; intended margin/unknown assertions untouched; privateMODEL not genuine read/authority",
+  "profile_original_fixture": "late literal module import +standard unwrap of exact original pytest generator, yieldfrom forwards original outsideasync setup/cleanup; no pytest_plugins/globalhooks/oldhelper movement",
+  "all_runtime": "UNRUN"
+}

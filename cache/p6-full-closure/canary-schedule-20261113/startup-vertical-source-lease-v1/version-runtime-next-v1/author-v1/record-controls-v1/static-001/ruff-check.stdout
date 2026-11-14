@@ -1,0 +1,96 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\record_builders.py:468:101
+    |
+466 | def version_consumption(*, at: int = AT_NS) -> VersionStatusConsumptionRecordV1:
+467 |     """Permanent consumption DATA with a genuine original model and Root16 hash."""
+468 |     transition = VersionTransitionData(P.CODEX_CLI, "4" * 64, "d" * 64, "1" * 64, "2" * 64, "3" * 64)
+    |                                                                                                     ^
+469 |     document = version_context_data()
+470 |     return VersionStatusConsumptionRecordV1.model_validate(
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\record_builders.py:472:101
+    |
+470 |     return VersionStatusConsumptionRecordV1.model_validate(
+471 |         {
+472 |             **{key: value for key, value in document.items() if key not in {"format", "runner_uid"}},
+    |                                                                                                     ^
+473 |             "provider_id": P.CODEX_CLI,
+474 |             "at_utc_ns": at,
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\domain\test_brain_records_installation.py:151:24
+    |
+149 |     if section == "release":
+150 |         row[field] = value
+151 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+152 |         installation_source_data(_encoded(source), ProviderId.CODEX_CLI)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\domain\test_brain_records_installation.py:155:101
+    |
+155 | @pytest.mark.parametrize("fault", ["duplicate-provider", "foreign-provider", "unknown-field", "empty"])
+    |                                                                                                     ^^^
+156 | def test_installation_source_cannot_hide_ambiguous_or_foreign_rows(fault: str) -> None:
+157 |     source = old.installation_source()
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\domain\test_brain_records_installation.py:167:24
+    |
+165 |     else:
+166 |         rows.clear()
+167 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+168 |         installation_source_data(_encoded(source), ProviderId.CODEX_CLI)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\domain\test_brain_records_installation.py:258:101
+    |
+256 |     monkeypatch: pytest.MonkeyPatch, family: str
+257 | ) -> None:
+258 |     record = old.installation_observation(at=100) if family == "observation" else old.version_consumption(at=100)
+    |                                                                                                     ^^^^^^^^^^^^^
+259 |     entry = JournalEntry.seal(GENESIS_HASH, record)
+260 |     # Original decoder with literal old vocabulary, not an installed-reader claim.
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\domain\test_brain_version_status_consumption.py:102:101
+    |
+100 | def test_consumption_cannot_borrow_another_human_or_session_lineage(field: str) -> None:
+101 |     body = old.version_consumption(at=100).body()
+102 |     body[field] = 2 if field == "context_generation" else ("f" * (32 if field == "start_nonce" else 64))
+    |                                                                                                     ^^^^
+103 |     with pytest.raises(ValidationError):
+104 |         VersionStatusConsumptionRecordV1.model_validate(body, strict=True)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\domain\test_brain_version_status_consumption.py:109:101
+    |
+107 | @pytest.mark.parametrize(
+108 |     ("field", "value"),
+109 |     [("issued_mono_ns", 1001), ("expires_mono_ns", 4000), ("observed_installation_sha256", "f" * 64)],
+    |                                                                                                     ^^
+110 | )
+111 | def test_raw_observation_or_window_refresh_does_not_remint_event_or_operation(
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\domain\test_brain_version_status_consumption.py:160:101
+    |
+158 | @pytest.mark.parametrize(
+159 |     ("field", "value"),
+160 |     [("provider_id", "codex_cli"), ("old_accepted_record_hash", True), ("stable_installation_sha256", "D" * 64)],
+    |                                                                                                     ^^^^^^^^^^^^^
+161 | )
+162 | def test_event_data_revalidates_strict_values_at_each_hash_consumption(
+    |
+
+Found 9 errors.

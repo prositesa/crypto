@@ -1,0 +1,483 @@
+private-member-access: Private member accessed: `_installation_hold`
+   --> src\trader\sys\service\brain.py:227:13
+    |
+225 |                 if not NativeHistory.active_matches(history, provider, snapshot)
+226 |             )
+227 |             self.runtime._installation_hold(self, baselines)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+228 |             self._retire.update(baselines)
+229 |             unchanged = frozenset(snapshot.specs.keys() - changed - self._retire)
+    |
+
+complex-structure: `_refresh_owned` is too complex (13 > 12)
+   --> src\trader\sys\service\brain.py:263:15
+    |
+261 |                 self._operation = None
+262 |
+263 |     async def _refresh_owned(self) -> bool:
+    |               ^^^^^^^^^^^^^^
+264 |         try:
+265 |             before = self._sample()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\sys\service\brain.py:287:21
+    |
+285 |                     owner=self,
+286 |                 ):
+287 |                     raise InstallationHeldError
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+288 |                 NativeHistory.retire(history, provider)
+289 |             after = self._sample()
+    |
+
+private-member-access: Private member accessed: `_installation_commit`
+   --> src\trader\sys\service\brain.py:323:9
+    |
+321 |         catalog = {provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()}
+322 |         catalog.update(snapshot.specs)
+323 |         self.runtime._installation_commit(self, catalog, targets)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+324 |         accepted = frozenset(targets & snapshot.specs.keys())
+325 |         for provider in accepted:
+    |
+
+private-member-access: Private member accessed: `_installation_resume`
+   --> src\trader\sys\service\brain.py:331:9
+    |
+329 |             raise InstallationHeldError
+330 |         self._retire.difference_update(targets)
+331 |         self.runtime._installation_resume(self, catalog, accepted)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+332 |         current = self.runtime._current_status_owner
+333 |         if type(current) is CurrentStatusOwner and current._started and not current._closed:
+    |
+
+private-member-access: Private member accessed: `_current_status_owner`
+   --> src\trader\sys\service\brain.py:332:19
+    |
+330 |         self._retire.difference_update(targets)
+331 |         self.runtime._installation_resume(self, catalog, accepted)
+332 |         current = self.runtime._current_status_owner
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+333 |         if type(current) is CurrentStatusOwner and current._started and not current._closed:
+334 |             CurrentStatusOwner.poll(current)
+    |
+
+private-member-access: Private member accessed: `_started`
+   --> src\trader\sys\service\brain.py:333:52
+    |
+331 |         self.runtime._installation_resume(self, catalog, accepted)
+332 |         current = self.runtime._current_status_owner
+333 |         if type(current) is CurrentStatusOwner and current._started and not current._closed:
+    |                                                    ^^^^^^^^^^^^^^^^
+334 |             CurrentStatusOwner.poll(current)
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader\sys\service\brain.py:333:77
+    |
+331 |         self.runtime._installation_resume(self, catalog, accepted)
+332 |         current = self.runtime._current_status_owner
+333 |         if type(current) is CurrentStatusOwner and current._started and not current._closed:
+    |                                                                             ^^^^^^^^^^^^^^^
+334 |             CurrentStatusOwner.poll(current)
+    |
+
+private-member-access: Private member accessed: `_task`
+   --> src\trader\sys\service\brain.py:345:13
+    |
+343 |         targets = frozenset(before.specs)
+344 |         if (
+345 |             self.runtime._task is not None
+    |             ^^^^^^^^^^^^^^^^^^
+346 |             or self.runtime._sessions
+347 |             or not all(self._provider_idle(provider) for provider in targets)
+    |
+
+private-member-access: Private member accessed: `_sessions`
+   --> src\trader\sys\service\brain.py:346:16
+    |
+344 |         if (
+345 |             self.runtime._task is not None
+346 |             or self.runtime._sessions
+    |                ^^^^^^^^^^^^^^^^^^^^^^
+347 |             or not all(self._provider_idle(provider) for provider in targets)
+348 |             or not self._server.installation_retired(targets, owner=self)
+    |
+
+private-member-access: Private member accessed: `_installation_hold`
+   --> src\trader\sys\service\brain.py:359:9
+    |
+357 |         history = self._history_owner()
+358 |         targets = NativeHistory.active_providers(history)
+359 |         self.runtime._installation_hold(self, targets)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |         eligible = frozenset(provider for provider in targets if self._provider_idle(provider))
+361 |         sessions = self.runtime._installation_sessions(self, eligible)
+    |
+
+private-member-access: Private member accessed: `_installation_sessions`
+   --> src\trader\sys\service\brain.py:361:20
+    |
+359 |         self.runtime._installation_hold(self, targets)
+360 |         eligible = frozenset(provider for provider in targets if self._provider_idle(provider))
+361 |         sessions = self.runtime._installation_sessions(self, eligible)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+362 |         if not self._server.installation_quiescent(sessions, owner=self):
+363 |             return
+    |
+
+private-member-access: Private member accessed: `_account_operation_retirement`
+   --> src\trader\sys\service\brain.py:374:22
+    |
+373 |     def _provider_idle(self, provider: ProviderId) -> bool:
+374 |         operations = self.runtime._account_operation_retirement
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+375 |         if type(operations) is not AccountOperationOwner:
+376 |             return False
+    |
+
+private-member-access: Private member accessed: `_installation_quiescent`
+   --> src\trader\sys\service\brain.py:381:16
+    |
+379 |         except AccountOperationHeldError:
+380 |             return False
+381 |         return self.runtime._installation_quiescent(self, frozenset({provider}))
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+382 |
+383 |     async def start(self) -> None:
+    |
+
+complex-structure: `close` is too complex (15 > 12)
+   --> src\trader\sys\service\brain.py:403:15
+    |
+401 |         self._wake.set()
+402 |
+403 |     async def close(self) -> None:
+    |               ^^^^^
+404 |         self.begin_close()
+405 |         tasks = tuple(task for task in (self._task, self._operation) if task is not None)
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\sys\service\brain.py:403:15
+    |
+401 |         self._wake.set()
+402 |
+403 |     async def close(self) -> None:
+    |               ^^^^^
+404 |         self.begin_close()
+405 |         tasks = tuple(task for task in (self._task, self._operation) if task is not None)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader\sys\service\brain.py:426:20
+    |
+424 |                 # Genuine busy admission is no marker; existing shutdown continues.
+425 |                 pass
+426 |             except BaseException as primary:
+    |                    ^^^^^^^^^^^^^
+427 |                 failures.append(primary)
+428 |         # Original cleanup still runs; no live task references are discarded before joining.
+    |
+
+private-member-access: Private member accessed: `_history`
+   --> src\trader\sys\service\brain.py:796:19
+    |
+794 |         )
+795 |         installation = _bind_installation_owner(runtime, server, log)
+796 |         history = installation._history
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+797 |         if type(history) is not NativeHistory:
+798 |             raise RuntimeRefusedError("CORE_INSTALLATION_HISTORY_REQUIRED")
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\sys\service\brain.py:798:13
+    |
+796 |         history = installation._history
+797 |         if type(history) is not NativeHistory:
+798 |             raise RuntimeRefusedError("CORE_INSTALLATION_HISTORY_REQUIRED")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+799 |         current_status = _bind_current_status(
+800 |             server,
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.brain_catalog.ProviderId` into a type-checking block
+  --> src\trader\sys\service\brain_installation_history.py:19:41
+   |
+17 | from trader.agent.brain.runtime import BrainRuntime, CurrentStatusIntent, InstallationHeldError
+18 | from trader.sys.service.brain_account_operation import AccountOperationOwner
+19 | from trader_domain.brain_catalog import ProviderId
+   |                                         ^^^^^^^^^^
+20 | from trader_domain.brain_records import (
+21 |     InstallationObservationRecordV1,
+   |
+help: Move into type-checking block
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\brain_installation_history.py:175:9
+    |
+173 |         owner: _InstallationOwner,
+174 |     ) -> None:
+175 |         from trader.sys.service.brain import _InstallationOwner
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+176 |         from trader.sys.service.server import BrainServer
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\brain_installation_history.py:176:9
+    |
+174 |     ) -> None:
+175 |         from trader.sys.service.brain import _InstallationOwner
+176 |         from trader.sys.service.server import BrainServer
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+177 |
+178 |         if (
+    |
+
+private-member-access: Private member accessed: `_installation_owner`
+   --> src\trader\sys\service\brain_installation_history.py:183:16
+    |
+181 |             or type(owner) is not _InstallationOwner
+182 |             or server.runtime is not runtime
+183 |             or runtime._installation_owner is not owner
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 |             or server._installation is not owner
+185 |             or owner._history is not None
+    |
+
+private-member-access: Private member accessed: `_installation`
+   --> src\trader\sys\service\brain_installation_history.py:184:16
+    |
+182 |             or server.runtime is not runtime
+183 |             or runtime._installation_owner is not owner
+184 |             or server._installation is not owner
+    |                ^^^^^^^^^^^^^^^^^^^^
+185 |             or owner._history is not None
+186 |         ):
+    |
+
+private-member-access: Private member accessed: `_history`
+   --> src\trader\sys\service\brain_installation_history.py:185:16
+    |
+183 |             or runtime._installation_owner is not owner
+184 |             or server._installation is not owner
+185 |             or owner._history is not None
+    |                ^^^^^^^^^^^^^^
+186 |         ):
+187 |             raise InstallationHistoryError
+    |
+
+private-member-access: Private member accessed: `_history`
+   --> src\trader\sys\service\brain_installation_history.py:194:9
+    |
+192 |         self._failed = False
+193 |         self._prefix = _Prefix({}, {}, {}, {})
+194 |         owner._history = self
+    |         ^^^^^^^^^^^^^^
+195 |         NativeHistory.check_binding(self)
+196 |         try:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\brain_installation_history.py:204:9
+    |
+203 |       def check_binding(self) -> None:
+204 | /         from trader.sys.service.brain import (
+205 | |             _INSTALLATION_DEFINITIONS,
+206 | |             _INSTALLATION_FUNCTIONS,
+207 | |             _InstallationOwner,
+208 | |         )
+    | |_________^
+209 |           from trader.sys.service.server import BrainServer
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\brain_installation_history.py:209:9
+    |
+207 |             _InstallationOwner,
+208 |         )
+209 |         from trader.sys.service.server import BrainServer
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+210 |
+211 |         for name, source, code in _FUNCTIONS:
+    |
+
+private-member-access: Private member accessed: `_installation_owner`
+   --> src\trader\sys\service\brain_installation_history.py:251:16
+    |
+249 |             or runtime.journal is not journal
+250 |             or runtime.clock is not clock
+251 |             or runtime._installation_owner is not owner
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+252 |             or server._installation is not owner
+253 |             or owner._history is not self
+    |
+
+private-member-access: Private member accessed: `_installation`
+   --> src\trader\sys\service\brain_installation_history.py:252:16
+    |
+250 |             or runtime.clock is not clock
+251 |             or runtime._installation_owner is not owner
+252 |             or server._installation is not owner
+    |                ^^^^^^^^^^^^^^^^^^^^
+253 |             or owner._history is not self
+254 |             or owner.runtime is not runtime
+    |
+
+private-member-access: Private member accessed: `_history`
+   --> src\trader\sys\service\brain_installation_history.py:253:16
+    |
+251 |             or runtime._installation_owner is not owner
+252 |             or server._installation is not owner
+253 |             or owner._history is not self
+    |                ^^^^^^^^^^^^^^
+254 |             or owner.runtime is not runtime
+255 |             or owner._server is not server
+    |
+
+private-member-access: Private member accessed: `_server`
+   --> src\trader\sys\service\brain_installation_history.py:255:16
+    |
+253 |             or owner._history is not self
+254 |             or owner.runtime is not runtime
+255 |             or owner._server is not server
+    |                ^^^^^^^^^^^^^
+256 |         ):
+257 |             raise InstallationHistoryError
+    |
+
+private-member-access: Private member accessed: `_account_operation_retirement`
+   --> src\trader\sys\service\brain_installation_history.py:279:22
+    |
+277 |         NativeHistory.check_binding(self)
+278 |         targets = frozenset({provider})
+279 |         operations = self.runtime._account_operation_retirement
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |         if type(operations) is not AccountOperationOwner:
+281 |             raise InstallationHeldError
+    |
+
+private-member-access: Private member accessed: `_installation_quiescent`
+   --> src\trader\sys\service\brain_installation_history.py:284:17
+    |
+282 |         AccountOperationOwner.check_provider_idle(operations, provider)
+283 |         if (
+284 |             not BrainRuntime._installation_quiescent(self.runtime, self.owner, targets)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+285 |             or BrainRuntime._installation_sessions(self.runtime, self.owner, targets)
+286 |             or not self.server.installation_retired(targets, owner=self.owner)
+    |
+
+private-member-access: Private member accessed: `_installation_sessions`
+   --> src\trader\sys\service\brain_installation_history.py:285:16
+    |
+283 |         if (
+284 |             not BrainRuntime._installation_quiescent(self.runtime, self.owner, targets)
+285 |             or BrainRuntime._installation_sessions(self.runtime, self.owner, targets)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+286 |             or not self.server.installation_retired(targets, owner=self.owner)
+287 |         ):
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader\sys\service\brain_installation_history.py:294:13
+    |
+292 |         prefix = NativeHistory._current_prefix(self)
+293 |         if (
+294 |             self.owner._closed
+    |             ^^^^^^^^^^^^^^^^^^
+295 |             or self.owner._candidate is not snapshot
+296 |             or provider not in snapshot.specs
+    |
+
+private-member-access: Private member accessed: `_candidate`
+   --> src\trader\sys\service\brain_installation_history.py:295:16
+    |
+293 |         if (
+294 |             self.owner._closed
+295 |             or self.owner._candidate is not snapshot
+    |                ^^^^^^^^^^^^^^^^^^^^^
+296 |             or provider not in snapshot.specs
+297 |             or self.runtime._specs[provider] != snapshot.specs[provider]
+    |
+
+private-member-access: Private member accessed: `_specs`
+   --> src\trader\sys\service\brain_installation_history.py:297:16
+    |
+295 |             or self.owner._candidate is not snapshot
+296 |             or provider not in snapshot.specs
+297 |             or self.runtime._specs[provider] != snapshot.specs[provider]
+    |                ^^^^^^^^^^^^^^^^^^^
+298 |             or provider not in self.runtime._installation_holds
+299 |             or provider in self._active
+    |
+
+private-member-access: Private member accessed: `_installation_holds`
+   --> src\trader\sys\service\brain_installation_history.py:298:32
+    |
+296 |             or provider not in snapshot.specs
+297 |             or self.runtime._specs[provider] != snapshot.specs[provider]
+298 |             or provider not in self.runtime._installation_holds
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+299 |             or provider in self._active
+300 |         ):
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\sys\service\brain_installation_history.py:319:13
+    |
+317 |             self._active[provider] = entry
+318 |             NativeHistory._current_prefix(self)
+319 |             return entry
+    |             ^^^^^^^^^^^^
+320 |         except BaseException:
+321 |             self._failed = True
+    |
+
+private-member-access: Private member accessed: `_closed`
+   --> src\trader\sys\service\brain_installation_history.py:352:12
+    |
+350 |         prefix = NativeHistory._current_prefix(self)
+351 |         active = self._active.get(provider)
+352 |         if self.owner._closed or active is None or prefix.latest.get(provider) != active:
+    |            ^^^^^^^^^^^^^^^^^^
+353 |             raise InstallationHistoryError
+354 |         return _transition(prefix, provider)
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\sys\service\brain_installation_history.py:373:13
+    |
+371 |             entry = BrainJournal.append(self.journal, record)
+372 |             NativeHistory._current_prefix(self)
+373 |             return entry
+    |             ^^^^^^^^^^^^
+374 |         except BaseException:
+375 |             self._failed = True  # Unknown append outcome is permanent HOLD, never a refund.
+    |
+
+private-member-access: Private member accessed: `_sessions`
+   --> src\trader\sys\service\server.py:819:32
+    |
+817 |             )
+818 |             or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
+819 |             or any(provider in self.runtime._sessions for provider in providers)
+    |                                ^^^^^^^^^^^^^^^^^^^^^^
+820 |         )
+    |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\service\test_brain_current_status.py:203:11
+    |
+202 | @asynccontextmanager
+203 | async def startup_data(
+    |           ^^^^^^^^^^^^
+204 |     tmp_path: Path,
+205 |     root: Path,
+    |
+
+Found 44 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,37 @@
+{
+  "status": "AST_PREPARATION_ONLY_NO_RUNTIME",
+  "source_head": "854012fc2269cab7b53f28026c89f1a183287d77",
+  "source_freeze": "96775d60fd3b707356f4dc930af60cf14592008d76aa2d1ba231390d15439d86",
+  "author_recommendation_sha256": "4bc5fb4a57ec480f645cf42c72c3cdc52d9fed11598c1cdbc98139670a13c8ea",
+  "selectors_sha256": "c7c4ab667791adff8af54ecdd89f5cf923bac259020a5e23df674764ca1d5913",
+  "selectors": [
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/domain/test_usdm_funding_history.py",
+    "tests/unit/domain/test_venues.py",
+    "tests/unit/paper/test_native_flat_pool.py",
+    "tests/unit/recon/test_account_reader.py",
+    "tests/unit/service/test_binance_capabilities.py",
+    "tests/unit/service/test_paper_profiles.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_default_activation_retains_actual_clock_and_model_origins",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories",
+    "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time",
+    "tests/unit/ctl/test_paper_guard_wiring.py::test_real_loader_return_cannot_donate_guard_implementation_before_callbacks"
+  ],
+  "actual_file_sha256": {
+    "tests/architecture/test_venue_static.py": "9ec5ecf1b3f1d2a95e7663b99879136ae5c52f44be33b57e1308f5b4783f162b",
+    "tests/unit/domain/test_usdm_funding_history.py": "66e59b2a8379d8c033629d2f9cba8c3a7392ac683d82b399049e9d320fdf53a3",
+    "tests/unit/domain/test_venues.py": "5ff75cbcd46cf31f9be4cb0ed0b14cc7ffca4a1bc45fcd6c4bddb8b58681e9fb",
+    "tests/unit/paper/test_native_flat_pool.py": "f52116159139d06e85d3aa9e949d33a2251529a92677ea74d37bb752b31fa6c4",
+    "tests/unit/recon/test_account_reader.py": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+    "tests/unit/service/test_binance_capabilities.py": "7a294ac1346369e4abccee67f4c8ebc5f0980757b379663f50bf5fc1f93d1607",
+    "tests/unit/service/test_paper_profiles.py": "31f4f54e38aadecf5e9958fe2784ee661aa3d00477ac4d377bc53eefdcaa2d21",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+    "tests/unit/ctl/test_paper_config_wiring.py": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+    "tests/unit/ctl/test_paper_guard_wiring.py": "ed93ee122839e7a085732c408bc43359caedeb418c46b2fd5d0c6dd73ce62ddf"
+  },
+  "no_reserved_literal_request": true,
+  "reason": "Changed7 test files and seven original defining early-VA guard/config controls; no passed unrelated replay."
+}

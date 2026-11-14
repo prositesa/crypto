@@ -1,0 +1,17 @@
+{
+  "root_author_release": "actualVENRED3 repair within existing20, source854012; no consumer coding",
+  "actual_result_sha256": "7c80c4e8d44eb7c45484570d6c639c465ad8b0889b9d747787c9dcd8b8fc1633",
+  "actual_log_sha256": "32833f5449316d6a04adee43f0643c32631f9efc7417ab7a9e25d94ce7ee7ea4",
+  "original_sha256": {
+    "src/trader_domain/venues.py": "9ba2efc33161de5732fb651474a8480389c762de087f2bf8a1572eb839fad55d",
+    "tests/unit/recon/test_account_reader.py": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+    "tests/unit/service/test_paper_profiles.py": "31f4f54e38aadecf5e9958fe2784ee661aa3d00477ac4d377bc53eefdcaa2d21"
+  },
+  "fixes": [
+    "metadata uses actual retained function.__name__, no scanner change/obfuscation",
+    "NEW control fixture uses original pytest generator via standard unwrap/yieldfrom outsideasync; only real case import delayed, no plugin/globalhooks/oldmethod move",
+    "new pure reconMODEL qty_unit from originaltotalmap; parentfacts venue and pools alignsame scope; intendedallmarginoracles exact"
+  ],
+  "runtime": "UNRUN",
+  "consumer6": "PAUSED with originals/candidatecopy only; no actual consumer code hunks"
+}

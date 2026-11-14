@@ -1,0 +1,8 @@
+{
+  "status": "SOURCE_ONLY_CAUSE_FIXED_UNRUN",
+  "before_sha256": "dccb2d45d4fc217d121a62da78d7660793b340fba297910c4b7353e079225152",
+  "after_sha256": "98848ea076a7a8d58a3b2c5f9bfe61d2cc7575d0b644ac270c935827ac3e278f",
+  "cause": "Actual existing brain_account_operation.py32 imports brain_status_current._MAX_AGE_MS before declaring AccountOperationOwner. New status_current importedHistory and History had top-level AccountOperationOwner, making a concrete partially-initialized class import cycle.",
+  "delta": "Remove eager operation import from newHistory. At actual idle consumption only, read original class binding from completed brain module; same constructor-bound Actor class is checked by declaring namespace capsule before use. No product imports or runtime experiment performed.",
+  "rule_reused": "Measure actual import edges and preserve original shared constants; use narrowly deferred private original owner binding rather than duplicate constant/API or second owner."
+}

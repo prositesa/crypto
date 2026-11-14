@@ -1,0 +1,189 @@
+[
+  {
+    "file": "src/trader_domain/venues.py",
+    "hunks": [
+      {
+        "tag": "replace",
+        "a_start": 608,
+        "a_end": 609,
+        "b_start": 608,
+        "b_end": 609,
+        "original_lines": [
+          "            (\"require_binance_segment\", require_binance_segment),\n"
+        ],
+        "candidate_lines": [
+          "            (require_binance_segment.__name__, require_binance_segment),\n"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "tests/unit/recon/test_account_reader.py",
+    "hunks": [
+      {
+        "tag": "replace",
+        "a_start": 21,
+        "a_end": 22,
+        "b_start": 21,
+        "b_end": 22,
+        "original_lines": [
+          "from trader_domain.contract_family import ContractVenue\n"
+        ],
+        "candidate_lines": [
+          "from trader_domain.contract_family import ContractVenue, quantity_unit_of\n"
+        ]
+      },
+      {
+        "tag": "insert",
+        "a_start": 278,
+        "a_end": 278,
+        "b_start": 278,
+        "b_end": 279,
+        "original_lines": [],
+        "candidate_lines": [
+          "            \"qty_unit\": quantity_unit_of(segment),\n"
+        ]
+      },
+      {
+        "tag": "insert",
+        "a_start": 304,
+        "a_end": 304,
+        "b_start": 305,
+        "b_end": 306,
+        "original_lines": [],
+        "candidate_lines": [
+          "            \"qty_unit\": quantity_unit_of(segment),\n"
+        ]
+      },
+      {
+        "tag": "replace",
+        "a_start": 314,
+        "a_end": 315,
+        "b_start": 316,
+        "b_end": 327,
+        "original_lines": [
+          "    changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))\n"
+        ],
+        "candidate_lines": [
+          "    changed_facts = replace(\n",
+          "        facts,\n",
+          "        venue_id=scope.venue_id,\n",
+          "        pools=tuple(\n",
+          "            PoolBalance.model_validate(\n",
+          "                {**pool.model_dump(mode=\"python\"), \"venue\": segment}, strict=True\n",
+          "            )\n",
+          "            for pool in facts.pools\n",
+          "        ),\n",
+          "        positions=(replace(fact, scope=scope, position=position),),\n",
+          "    )\n"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "tests/unit/service/test_paper_profiles.py",
+    "hunks": [
+      {
+        "tag": "insert",
+        "a_start": 16,
+        "a_end": 16,
+        "b_start": 16,
+        "b_end": 18,
+        "original_lines": [],
+        "candidate_lines": [
+          "from importlib import import_module\n",
+          "from inspect import unwrap\n"
+        ]
+      },
+      {
+        "tag": "replace",
+        "a_start": 18,
+        "a_end": 19,
+        "b_start": 20,
+        "b_end": 21,
+        "original_lines": [
+          "from typing import Any\n"
+        ],
+        "candidate_lines": [
+          "from typing import TYPE_CHECKING, Any\n"
+        ]
+      },
+      {
+        "tag": "delete",
+        "a_start": 30,
+        "a_end": 35,
+        "b_start": 32,
+        "b_end": 32,
+        "original_lines": [
+          "from tests.unit.service.test_native_paper_initial_state import (\n",
+          "    InitialInputs,\n",
+          "    actual_initial_case,\n",
+          "    initial_inputs,\n",
+          ")\n"
+        ],
+        "candidate_lines": []
+      },
+      {
+        "tag": "insert",
+        "a_start": 77,
+        "a_end": 77,
+        "b_start": 74,
+        "b_end": 78,
+        "original_lines": [],
+        "candidate_lines": [
+          "\n",
+          "if TYPE_CHECKING:\n",
+          "    from tests.unit.service.test_native_paper_initial_state import InitialInputs\n",
+          "\n"
+        ]
+      },
+      {
+        "tag": "insert",
+        "a_start": 1095,
+        "a_end": 1095,
+        "b_start": 1096,
+        "b_end": 1106,
+        "original_lines": [],
+        "candidate_lines": [
+          "@pytest.fixture\n",
+          "def initial_inputs(tmp_path: Path) -> Iterator[\"InitialInputs\"]:\n",
+          "    \"\"\"Reuse the exact original generator after this module's _core exists.\"\"\"\n",
+          "    original_inputs = import_module(\n",
+          "        \"tests.unit.service.test_native_paper_initial_state\"\n",
+          "    ).initial_inputs\n",
+          "\n",
+          "    yield from unwrap(original_inputs)(tmp_path)\n",
+          "\n",
+          "\n"
+        ]
+      },
+      {
+        "tag": "replace",
+        "a_start": 1096,
+        "a_end": 1097,
+        "b_start": 1107,
+        "b_end": 1108,
+        "original_lines": [
+          "    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch\n"
+        ],
+        "candidate_lines": [
+          "    initial_inputs: \"InitialInputs\", monkeypatch: pytest.MonkeyPatch\n"
+        ]
+      },
+      {
+        "tag": "insert",
+        "a_start": 1099,
+        "a_end": 1099,
+        "b_start": 1110,
+        "b_end": 1114,
+        "original_lines": [],
+        "candidate_lines": [
+          "\n",
+          "    actual_initial_case = import_module(\n",
+          "        \"tests.unit.service.test_native_paper_initial_state\"\n",
+          "    ).actual_initial_case\n"
+        ]
+      }
+    ]
+  }
+]

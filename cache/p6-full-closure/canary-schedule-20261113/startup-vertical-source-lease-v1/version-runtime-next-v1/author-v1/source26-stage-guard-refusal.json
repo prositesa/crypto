@@ -1,0 +1,6 @@
+{
+  "failure": "AssertionError after exact owned source/HF add, before commit",
+  "cause": "Expected every base-affected source26 in index, but server.py alreadyexact committedc1f and legitimately has no newstageddiff",
+  "effects": "Only currentclaimed modified source25 plusHF staged, allCP003 source26 exact. No commit/push or readiness fallthrough.",
+  "correction": "Require staged set equals actual HEAD diff over exact allowed paths, and verify each stagedblob/current/raw before commit."
+}

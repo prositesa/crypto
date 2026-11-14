@@ -1,0 +1,79 @@
+{
+  "utc": "2026-11-14T01:16:21.621665+00:00",
+  "source_final6": {
+    "tests/unit/domain/test_brain_records_installation.py": "eecb1dbf184120921e7061f792cdfaa9152337fa1c3f2b1e777781229aa4f070",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c"
+  },
+  "changed_leaf": "tests/unit/domain/test_brain_records_installation.py",
+  "changed_leaf_before_after": "eecb1dbf184120921e7061f792cdfaa9152337fa1c3f2b1e777781229aa4f070",
+  "other5_exact_vs_static002": true,
+  "changed_leaf_AST_exact_vs_static002": true,
+  "dependencies_before": {
+    "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "dependencies_after": {
+    "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "deps_exact_vs_static002": true,
+  "dependencies_held": true,
+  "commands": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\record-controls-v1\\static-003-final-leaf\\mypy-cache",
+        "tests/unit/domain/test_brain_records_installation.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reuse": {
+    "static002_sha256": "14bd1ce20078b04f78a752fd990141716ebf21458f2b674478915e485eea154b",
+    "other5_Ruff": true,
+    "other5_format": true,
+    "other5_Mypy": true,
+    "basis": "Other5 bytes/config/records+IDs inputs held; changedleaf only rawprefix with identical AST/no importers among other5; finalchangedleaf allthree checked. Newdomain test leaf is not a production/shared fixture import."
+  },
+  "all6_qualified_static_PASS": true,
+  "tests": "ALL_UNRUN",
+  "no_product_imports_native": true
+}

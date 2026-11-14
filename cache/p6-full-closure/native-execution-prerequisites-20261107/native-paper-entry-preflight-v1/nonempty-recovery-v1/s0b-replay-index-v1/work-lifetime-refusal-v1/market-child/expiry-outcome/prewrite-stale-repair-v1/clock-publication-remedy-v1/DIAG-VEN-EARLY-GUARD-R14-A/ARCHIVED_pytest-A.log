@@ -1,0 +1,560 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py tests/unit/domain/test_usdm_funding_history.py tests/unit/domain/test_venues.py tests/unit/paper/test_native_flat_pool.py tests/unit/recon/test_account_reader.py tests/unit/service/test_binance_capabilities.py tests/unit/service/test_paper_profiles.py tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock tests/unit/ctl/test_virtual_account_wiring.py::test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations tests/unit/ctl/test_paper_config_wiring.py::test_default_activation_retains_actual_clock_and_model_origins tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time tests/unit/ctl/test_paper_guard_wiring.py::test_real_loader_return_cannot_donate_guard_implementation_before_callbacks
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+..F..................................................................... [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+......................................................................F. [ 89%]
+F..FFFF.FFFF.....................................                        [100%]
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/unit/service/test_paper_profiles.py __________
+ImportError while importing test module '/work/tests/unit/service/test_paper_profiles.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/unit/service/test_paper_profiles.py:31: in <module>
+    from tests.unit.service.test_native_paper_initial_state import (
+tests/unit/service/test_native_paper_initial_state.py:27: in <module>
+    from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
+tests/unit/service/test_native_paper_fresh_bootstrap.py:29: in <module>
+    from tests.unit.service.test_native_paper_financial_source import (
+tests/unit/service/test_native_paper_financial_source.py:20: in <module>
+    from tests.unit.service.test_paper_profiles import _core
+E   ImportError: cannot import name '_core' from 'tests.unit.service.test_paper_profiles' (/work/tests/unit/service/test_paper_profiles.py)
+=================================== FAILURES ===================================
+_____ test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package _____
+
+    def test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package() -> None:
+>       assert _render(_scan_venue_files(_l0_venue_files())) == []
+E       assert ["src/trader_domain/venues.py:609 [VEN-4] text 'require_binance_segment'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/venues.py:609 [VEN-4] text 'require_binance_segment'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "src/trader_domain/venues.py:609 [VEN-4] text 'require_binance_segment'",
+E         + ]
+
+tests/architecture/test_venue_static.py:1415: AssertionError
+_ test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M] __
+
+segment = <ContractVenue.COIN_M: 'COIN_M'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.COIN_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_v3_usdm_config_qualification_refuses_other_typed_margin_models(
+        segment: ContractVenue,
+    ) -> None:
+        """Hostile MODEL input: a copied row is DATA, not a FULL/native read receipt."""
+        _, read, _ = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": InstrumentKey(segment, original.key.symbol),
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:275: ValidationError
+_ test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.COIN_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_v3_usdm_config_qualification_refuses_other_typed_margin_models(
+        segment: ContractVenue,
+    ) -> None:
+        """Hostile MODEL input: a copied row is DATA, not a FULL/native read receipt."""
+        _, read, _ = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": InstrumentKey(segment, original.key.symbol),
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:275: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M] _
+
+segment = <ContractVenue.COIN_M: 'COIN_M'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:301: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR] _
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+>       changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:13: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountProjectionFacts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, observed_mono_ns=200000000...llet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref=None)),), working_entries=(), settlement_pool=None)
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
+            raise ValueError("RECON_ACCOUNT_SCOPE")
+        _time(self.observed_mono_ns)
+        _time(self.as_of_utc_ns)
+        if type(self.lifetime) is not AccountLifetime:
+            raise ValueError("RECON_LIFETIME")
+        _text(self.lifetime_source)
+        if (
+            type(self.pools) is not tuple
+            or type(self.positions) is not tuple
+            or type(self.working_entries) is not tuple
+        ):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        pools = tuple(_copy_model(p, PoolBalance) for p in self.pools)
+        entries = tuple(_copy_model(e, WorkingEntry) for e in self.working_entries)
+        if any(p.venue not in SEGMENTS_OF[self.venue_id] for p in pools) or any(
+            e.venue not in SEGMENTS_OF[self.venue_id] for e in entries
+        ):
+            raise ValueError("RECON_PROJECTION_SCOPE")
+        if any(type(p) is not PositionRiskFact for p in self.positions):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        positions = tuple(replace(p) for p in self.positions)
+        if any((p.scope.book, p.scope.venue_id) != (self.book, self.venue_id) for p in positions):
+>           raise ValueError("RECON_PROJECTION_SCOPE")
+E           ValueError: RECON_PROJECTION_SCOPE
+
+src/trader_domain/recon_model.py:3262: ValueError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:301: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF] _
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+>       changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:13: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountProjectionFacts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, observed_mono_ns=200000000...llet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref=None)),), working_entries=(), settlement_pool=None)
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
+            raise ValueError("RECON_ACCOUNT_SCOPE")
+        _time(self.observed_mono_ns)
+        _time(self.as_of_utc_ns)
+        if type(self.lifetime) is not AccountLifetime:
+            raise ValueError("RECON_LIFETIME")
+        _text(self.lifetime_source)
+        if (
+            type(self.pools) is not tuple
+            or type(self.positions) is not tuple
+            or type(self.working_entries) is not tuple
+        ):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        pools = tuple(_copy_model(p, PoolBalance) for p in self.pools)
+        entries = tuple(_copy_model(e, WorkingEntry) for e in self.working_entries)
+        if any(p.venue not in SEGMENTS_OF[self.venue_id] for p in pools) or any(
+            e.venue not in SEGMENTS_OF[self.venue_id] for e in entries
+        ):
+            raise ValueError("RECON_PROJECTION_SCOPE")
+        if any(type(p) is not PositionRiskFact for p in self.positions):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        positions = tuple(replace(p) for p in self.positions)
+        if any((p.scope.book, p.scope.venue_id) != (self.book, self.venue_id) for p in positions):
+>           raise ValueError("RECON_PROJECTION_SCOPE")
+E           ValueError: RECON_PROJECTION_SCOPE
+
+src/trader_domain/recon_model.py:3262: ValueError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M] _
+
+segment = <ContractVenue.COIN_M: 'COIN_M'>, unknown = True
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:301: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR] _
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, unknown = True
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+>       changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:13: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountProjectionFacts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, observed_mono_ns=200000000...llet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref=None)),), working_entries=(), settlement_pool=None)
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
+            raise ValueError("RECON_ACCOUNT_SCOPE")
+        _time(self.observed_mono_ns)
+        _time(self.as_of_utc_ns)
+        if type(self.lifetime) is not AccountLifetime:
+            raise ValueError("RECON_LIFETIME")
+        _text(self.lifetime_source)
+        if (
+            type(self.pools) is not tuple
+            or type(self.positions) is not tuple
+            or type(self.working_entries) is not tuple
+        ):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        pools = tuple(_copy_model(p, PoolBalance) for p in self.pools)
+        entries = tuple(_copy_model(e, WorkingEntry) for e in self.working_entries)
+        if any(p.venue not in SEGMENTS_OF[self.venue_id] for p in pools) or any(
+            e.venue not in SEGMENTS_OF[self.venue_id] for e in entries
+        ):
+            raise ValueError("RECON_PROJECTION_SCOPE")
+        if any(type(p) is not PositionRiskFact for p in self.positions):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        positions = tuple(replace(p) for p in self.positions)
+        if any((p.scope.book, p.scope.venue_id) != (self.book, self.venue_id) for p in positions):
+>           raise ValueError("RECON_PROJECTION_SCOPE")
+E           ValueError: RECON_PROJECTION_SCOPE
+
+src/trader_domain/recon_model.py:3262: ValueError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, unknown = True
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+>       changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition
+E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/recon/test_account_reader.py:301: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF] _
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, unknown = True
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+>       changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_account_reader.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:13: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountProjectionFacts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, observed_mono_ns=200000000...llet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref=None)),), working_entries=(), settlement_pool=None)
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
+            raise ValueError("RECON_ACCOUNT_SCOPE")
+        _time(self.observed_mono_ns)
+        _time(self.as_of_utc_ns)
+        if type(self.lifetime) is not AccountLifetime:
+            raise ValueError("RECON_LIFETIME")
+        _text(self.lifetime_source)
+        if (
+            type(self.pools) is not tuple
+            or type(self.positions) is not tuple
+            or type(self.working_entries) is not tuple
+        ):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        pools = tuple(_copy_model(p, PoolBalance) for p in self.pools)
+        entries = tuple(_copy_model(e, WorkingEntry) for e in self.working_entries)
+        if any(p.venue not in SEGMENTS_OF[self.venue_id] for p in pools) or any(
+            e.venue not in SEGMENTS_OF[self.venue_id] for e in entries
+        ):
+            raise ValueError("RECON_PROJECTION_SCOPE")
+        if any(type(p) is not PositionRiskFact for p in self.positions):
+            raise ValueError("RECON_PROJECTION_TYPE")
+        positions = tuple(replace(p) for p in self.positions)
+        if any((p.scope.book, p.scope.venue_id) != (self.book, self.venue_id) for p in positions):
+>           raise ValueError("RECON_PROJECTION_SCOPE")
+E           ValueError: RECON_PROJECTION_SCOPE
+
+src/trader_domain/recon_model.py:3262: ValueError
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_paper_profiles.py
+FAILED tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package
+FAILED tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]
+FAILED tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]
+11 failed, 470 passed, 1 error in 69.02s (0:01:09)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T01:16:29.242067+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 248336, "steps": {"snapshot": {"exit": 0, "seconds": 25.0, "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}", "files": 2589, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 71.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "failed": 11, "passed": 470}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_profiles.py", "kind": "collect", "fingerprint": "0671e777ff991745c8e3471731242c68067ff4b640ce59b25e09355d2de8df44", "lines": ["E   ImportError: cannot import name '_core' from 'tests.unit.service.test_paper_profiles' (/work/tests/unit/service/test_paper_profiles.py)"]}, {"id": "tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package", "kind": "failed", "fingerprint": "25dd8a918601af1cca0e4b800fb54b40038fb9c9a94300d886880518808ab5f2", "lines": ["E       assert [\"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\"] == []", "E", "E         Left contains one more item: \"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\",", "E         + ]"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE_REPAIR_UNRUN_NOT_REVIEW_CLOSED",
+  "findings": [
+    "CP002 earlier unresolved same-provider lifetime skipped by nearest stablechange",
+    "CP002 consume-prefix latestAccepted alreadyRETIRED"
+  ],
+  "root_review_basis": "Parent Root direct source review of frozenHistory6d699e04; no runtimeRED",
+  "before_live_sha256": "9e061e6cd0ac63c3fc901112e77b6810e38dac29195e22be313852cac4c8a327",
+  "after_live_sha256": "e476b4f2b61e97a07e512e54a0a8cf70a75d80cefdab342ad2059a08892f84d2",
+  "delta": "_transition denies retired latest or ANY older sameprovider unretired ACCEPTED before finding anyevent; _consume uses same operation and thus semanticHOLD. No new state/grant/cleanup/adoption.",
+  "causal_tests_pending": [
+    "tests/unit/service/test_brain_installation_history.py",
+    "tests/unit/service/test_brain_current_status_version.py"
+  ]
+}

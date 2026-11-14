@@ -1,0 +1,90 @@
+{
+  "utc": "2026-11-14T01:49:16.006351+00:00",
+  "status": "BOTH_ORDINARY_DOC_CARRIERS_PUSHED_REMOTE_VERIFIED_CLEAN_RELEASE_TO_ROOT",
+  "selected_main": "b2af3ff87de14566a87128d914b9a77aefd6b35a",
+  "selected_main_vs756_delta": "HANDOFF only",
+  "results": {
+    "portal": {
+      "head": "9644535485156289659339690692b708b5426e0d",
+      "tree": "85f4d3e80d1ff817be0e43524cb7037a1c961a70",
+      "count": 2539,
+      "parents": [
+        "94e6bcb54421a9e720f9e3d3863fec1cd3ecb44e",
+        "b2af3ff87de14566a87128d914b9a77aefd6b35a"
+      ],
+      "identity_proof_sha256": "388d0a872a4603f01773740be7bc10cd43c50d52787b9b0fda46cf93555e2b37",
+      "named_pin_count": 45,
+      "source_fixed": true,
+      "empty_index_and_clean_tree": true,
+      "remote_verified_by": "portal-final-remote-verify.RESULT.json",
+      "workflow_lesson_line": 856
+    },
+    "http": {
+      "head": "eac16910fcc11937737b91b04b05c3be77bc7161",
+      "tree": "02de727b1d2d6037ed7565a31139b5a19edb4be9",
+      "count": 2542,
+      "parents": [
+        "eedd226091e307f01ac47713afe1e9f21b06a004",
+        "9644535485156289659339690692b708b5426e0d"
+      ],
+      "identity_proof_sha256": "f145465b5ee3a6011b010113309b66f53c3863a0b16e8e5f8257a4ec23e39609",
+      "named_pin_count": 50,
+      "source_fixed": true,
+      "empty_index_and_clean_tree": true,
+      "remote_verified_by": "http-final-remote-verify.RESULT.json",
+      "workflow_lesson_line": 856
+    }
+  },
+  "http_source7_before_after_fixed": {
+    "src/trader_dash/security.py": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49",
+    "src/trader_dash/app.py": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89",
+    "src/trader_dash/__init__.py": "2cf5696af34f04d8d49d89c6396fbd85b298cf1d4734a0a90972270b48e8e561",
+    "tests/unit/dash/test_http_reads.py": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697",
+    "tests/unit/dash/test_app.py": "db879adf93f320508abbb5629e40dae2c04aaefe7c893bc53b9a5266f29d8760",
+    "tests/architecture/rules/scope_portal.py": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4",
+    "tests/architecture/test_tripwires.py": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+  },
+  "effective6_before_after_fixed": {
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+  },
+  "all_product_package_grant_config_and_authority_inputs_fixed": true,
+  "only_document_delta_each_branch": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/mistakes-ledger.md"
+  ],
+  "lessons": "All original nonempty rule/lesson lines retained; distinct HTTP lifetime entry retained; new global-role-closure fixture lesson is explicitly a current follow-up to0e5f, not retrospective same-commit credit.",
+  "preserved_workflow_safe_refusal": "HTTP_RESOLUTION_FAILURE.json, original workflow raw, finite corrected workflow55551365/proof323bd4dc; carried in same HTTP merge HANDOFF",
+  "portal_receipts_unchanged": {
+    "source_head": "0ab339ba4d9a53ee76cf169a3335ffa4a4b1c120",
+    "count": 2539,
+    "A_ROOT": "6b5b311a5006e0f12791860a65ddf561fa1d05006a88cdbfa8798ac28f07b791",
+    "B_ROOT": "0aa7052b12d192011c617fab5b4535a24a5021e8e4e7413bb33a43c2032c794f",
+    "outcome_each": "12536PASS/CLEAN",
+    "receipt_retagged": false
+  },
+  "http_receipts_unchanged": {
+    "source_head": "0e5f8f011fe9b928d407eece3c63c8229194c742",
+    "count": 2542,
+    "healthy1": "cf1ff",
+    "remaining73_ROOT": "b01591951e9ed6417ad09424f00fa9321c154e9ddd90f47925d37500a64c47c6",
+    "fresh_aggregate74_receipt": false,
+    "receipt_retagged": false
+  },
+  "runtime_tests_pg_normal66_native_main_pr_merge_automerge_deploy": "NONE during doc joins",
+  "normal66_preparation": {
+    "workflow_sha256": "2c570697c8d0811ce0988aff22ccc95b76acc062a5236522c6378e48e13aa6c9",
+    "expected_plain_array_len": 66,
+    "guard_changed_during_doc_join": false,
+    "release": "HOLD for Root review of final source/count/docIdentityDelta and actual exact-head PG binding; no overrides"
+  },
+  "protected_bootstrap": "Git name/mode/kind/OID metadata only; never stat/read/hash",
+  "phase6_native_default_cohort_version_finaltrain_review_merge_release_deploy": "OPEN; realaccounts BLOCKEDP7P8",
+  "lease": "EXPLICIT CLEAN RELEASE: PortalW and HTTPW Git/index/HF return to Parent Root; source9/source7 HOLD; orchestrator will not edit or launch without a new release"
+}

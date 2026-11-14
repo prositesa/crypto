@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_METADATA_PREPARED_NOT_GATE_OR_RELEASE",
+  "manifest_before_sha256": "86e3a47375fc141a3f00968ac1954b815e15b494018123481e848f47dc6a8c38",
+  "manifest_after_sha256": "ed22e6007ce1f15c2e925fad55b9facae0940c5fbfcb0c803d1161542fb79cdd",
+  "old_rows": 321,
+  "new_rows": 322,
+  "old_kinds": {
+    "FILE": 310,
+    "PIN": 4,
+    "INVARIANT": 7
+  },
+  "new_kinds": {
+    "FILE": 311,
+    "PIN": 4,
+    "INVARIANT": 7
+  },
+  "locks4_exact": true,
+  "only_existing_FILE_hash_changes": [
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/status_protocol.py"
+  ],
+  "only_new_FILE_row": "tests/safebox/attestd/test_current_status_version.py",
+  "all_other_rows_order_deep_TOML_exact": true,
+  "source_hashes": {
+    "src/trader_safebox/attestd/accounts.py": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+    "src/trader_safebox/attestd/status_protocol.py": "e6d13bbf72368f1bc9d0788033aa1a176a278dde267154283ff3c427bf5161dc",
+    "tests/safebox/attestd/test_current_status_version.py": "04ff97584e1fbcad075b3f29adea5fe9c59b6ea769a7ce3471cf2fd43808512e",
+    "deploy/router/brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "deploy/router/brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
+  },
+  "pin_only_tests": {
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "328c80fecc120f1fe72a684a09d363e50ed83a9bb432f4426253930520ba315d",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "7da2326b1f0deab15073f613fb05cef3a3b8bf46d4783e40c3da13f28f7b63f9",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c"
+  },
+  "whole_byte_pin_inverses": true,
+  "actual_source_tests_native": false
+}

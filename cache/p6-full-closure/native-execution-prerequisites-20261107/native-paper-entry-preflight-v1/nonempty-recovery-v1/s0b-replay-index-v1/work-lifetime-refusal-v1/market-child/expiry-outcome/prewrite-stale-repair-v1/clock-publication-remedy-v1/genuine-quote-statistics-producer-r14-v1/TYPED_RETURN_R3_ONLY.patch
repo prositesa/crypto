@@ -1,0 +1,12 @@
+--- a/src/trader/marketdata/session.py
++++ b/src/trader/marketdata/session.py
+@@ -1917,7 +1917,8 @@
+             raise error(fault_unreadable, "24h statistics original Hub origin required")
+         for supplier in origin.suppliers:
+             current(supplier)
+-        return origin
++        original_origin: _QuoteStatisticsOrigin = origin
++        return original_origin
+ 
+     return cast("FunctionType", require)
+ 

@@ -1,0 +1,173 @@
+{
+ "label": "DIAG-VEN-EARLY-GUARD-R14-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "collect: tests/unit/service/test_paper_profiles.py",
+  "failed: tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]",
+  "failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]",
+  "failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]"
+ ],
+ "started_utc": "2026-11-14T01:16:29.242067+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 248336,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.0,
+   "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}",
+   "files": 2589,
+   "directories": 203,
+   "skipped": 1
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 71.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "failed": 11,
+     "passed": 470
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_profiles.py",
+      "kind": "collect",
+      "fingerprint": "0671e777ff991745c8e3471731242c68067ff4b640ce59b25e09355d2de8df44",
+      "lines": [
+       "E   ImportError: cannot import name '_core' from 'tests.unit.service.test_paper_profiles' (/work/tests/unit/service/test_paper_profiles.py)"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package",
+      "kind": "failed",
+      "fingerprint": "25dd8a918601af1cca0e4b800fb54b40038fb9c9a94300d886880518808ab5f2",
+      "lines": [
+       "E       assert [\"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\"] == []",
+       "E",
+       "E         Left contains one more item: \"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     \"src/trader_domain/venues.py:N [VEN-4] text 'require_binance_segment'\",",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906",
+      "lines": [
+       "E           ValueError: RECON_PROJECTION_SCOPE"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+      "kind": "failed",
+      "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906",
+      "lines": [
+       "E           ValueError: RECON_PROJECTION_SCOPE"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906",
+      "lines": [
+       "E           ValueError: RECON_PROJECTION_SCOPE"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition",
+       "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]",
+      "kind": "failed",
+      "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906",
+      "lines": [
+       "E           ValueError: RECON_PROJECTION_SCOPE"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

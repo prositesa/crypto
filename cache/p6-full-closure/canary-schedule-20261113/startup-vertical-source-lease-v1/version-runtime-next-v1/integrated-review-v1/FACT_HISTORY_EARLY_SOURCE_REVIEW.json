@@ -1,0 +1,50 @@
+{
+  "status": "OPEN_SOURCE_ONLY_EARLY_PART_OF_ONE_LATER_INTEGRATED29_REVIEW",
+  "reviewer": "RootCodex01a1d35d-6f16; nonauthor of the reviewed source2",
+  "checkpoint_sha256": "00cb18eaa78662c23026635b5769c8faeddf6d84ed87b276ed14d298abd6b9c8",
+  "reviewed_frozen_sources": {
+    "src/trader_domain/brain_records.py": "ff9144c93d40e3e897955343fb90a2c84259e44a9f2f27d8564334eb43fad016",
+    "src/trader/sys/service/brain_installation_history.py": "6d699e040b256b1f2e7e70c587fe0e7e4a62ef2f06a90f4f483d6699ef173832"
+  },
+  "basis": "Contract02 historical closure/native retirement and contract03 as amended by04 original-transition event identity; no live-WIP review or product/helper import execution",
+  "findings": [
+    {
+      "id": "VERSION-HISTORY-01",
+      "status": "OPEN_PENDING_CURRENT_DELTA_AND_CAUSAL_CONTROLS",
+      "source": "brain_installation_history.py::_transition",
+      "trigger": "A0 ACCEPTED remains unretired, B1 ACCEPTED(previous=A0) then genuinely RETIRED, then C2 ACCEPTED(previous=B1)",
+      "observed_source_result": "The loop reaches first different stable B1->C2 with B1 retired and returns a transition, without checking unresolved older A0",
+      "required": "Any relevant same-provider accepted-lifetime orphan remains VERSION HOLD across later baselines/changes; a new empty server cannot clear it",
+      "minimal_remedy": "Validate the complete relevant provider prefix/chain has no unresolved accepted lifetime other than the exact current active baseline before selecting or consuming a transition",
+      "measurement_limit": "Source-derived causal trace, not an executed runtime failure"
+    },
+    {
+      "id": "VERSION-HISTORY-02",
+      "status": "OPEN_PENDING_CURRENT_DELTA_AND_CAUSAL_CONTROLS",
+      "source": "brain_installation_history.py::_consume",
+      "trigger": "Latest accepted baseline B has already acquired RETIRED before a VERSION_STATUS_CONSUMPTION row referring to it",
+      "observed_source_result": "Semantic replay validates the transition and boot/namespace but does not reject that latest baseline is already retired",
+      "required": "The consumed row must describe a possible original live-prefix write; historical replay is deny-only, not permission and not a way to accept an impossible post-retirement consumption",
+      "minimal_remedy": "Reject latest accepted already retired before accepting a consumption row, preserving original event/ref checks",
+      "measurement_limit": "Source-derived semantic-prefix omission, not an executed runtime failure"
+    },
+    {
+      "id": "VERSION-HISTORY-03",
+      "status": "OPEN_PENDING_CURRENT_DELTA_AND_CAUSAL_CONTROLS",
+      "source": "brain_records.py::installation_source_data and InstallationObservationRecordV1._relation",
+      "trigger": "Take an otherwise genuine retained canonical source, change tree_pin_sha256 to another valid hash while leaving tree_sha256, and recompute canonical bytes/source_sha256",
+      "observed_source_result": "The frozen historical helper checks tree_sha256 is str but not pin==observed, so the fact model accepts an invalid installation relation. Other required strict native fields, known UID/hash relations, sorted unique bounded provider rows and4096-byte row bound are also incomplete in this frozen helper",
+      "required": "Contract02 historical syntax/types/UID/hash/release-row relations/canonical caps and row ordering must be closed without using current Clock freshness or demanding an old CLI version match current compiled SPECS",
+      "minimal_remedy": "Complete the finite historical source parser using the actual original source field contract; retain a historical-only DATA result, no ProviderSpec/approval/currentness fallback",
+      "measurement_limit": "Source-derived one-field counterexample; no product model instantiation or test run"
+    }
+  ],
+  "author_disposition": "Author acknowledged01/02 and reports local fixes plus new service controls pending. Author reports much of strict historical parser already corrected locally and is completing row cap/order controls. No current changed source reviewed or finding closed by this packet.",
+  "known_WIP_not_new_findings": [
+    "mandatory history/current owner/factory/consume-before-admit and truthful preclose wiring not complete in checkpoint002",
+    "Ruff51/format RED and Mypy5 PASS are preserved source-static results, not readiness",
+    "native6 and record-control child packets are runtime UNRUN; MF/pin refresh and integrated29 final review/gates pending"
+  ],
+  "nonblocking": "Continue already-claimed source29 work; no per-slice independent-review blocking requirement. These findings become part of the one integrated batch before merge.",
+  "limits": "No source/Git/HF/ABI/UID/grant/cap/native/gate/provider/router/deployment action and no C0 or phase acceptance claimed"
+}

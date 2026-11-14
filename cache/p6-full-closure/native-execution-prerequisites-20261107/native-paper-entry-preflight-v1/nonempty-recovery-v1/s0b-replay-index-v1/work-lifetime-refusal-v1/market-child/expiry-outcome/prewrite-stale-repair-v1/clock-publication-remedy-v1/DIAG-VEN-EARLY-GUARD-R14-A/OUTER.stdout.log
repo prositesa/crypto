@@ -1,0 +1,16 @@
+/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]", "kind": "failed", "fingerprint": "5e84106e083435eb2f887a8c5074cc58eb2c5abc3368c1e09cb1560318481b17", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenuePosition", "E         Value error, position quantity unit must match its listing segment [type=value_error, input_value={'scope': VenueScope(book... 'update_time_ms': None}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]", "kind": "failed", "fingerprint": "9fbc0bb01c969efcf5926a213c27d2ae33544ca9076c2fc3cdd09bb3f6a10906", "lines": ["E           ValueError: RECON_PROJECTION_SCOPE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - collect: tests/unit/service/test_paper_profiles.py
+  - failed: tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package
+  - failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]
+  - failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]
+RED DIAG-VEN-EARLY-GUARD-R14-A: pytest-A: 13 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 854012fc2 DIAG-VEN-EARLY-GUARD-R14-A (DIAGNOSTIC, not qualifying)

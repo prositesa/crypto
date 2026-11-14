@@ -1,0 +1,88 @@
+{
+  "utc": "2026-11-14T01:43:30.740033+00:00",
+  "before": {
+    "src/trader_domain/brain_records.py": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+    "src/trader/sys/service/brain_installation_history.py": "a252baba39b704bdc44ad25eeb1dfcd071f93ade32a2d58843a448043d14496e",
+    "src/trader/sys/service/brain.py": "189f09e9405d9941d0980b223253084789dcaacbdd765c63ea1e11b1d1d003f1",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "af6dd4785c3e54065d4d79b853d37590a4a9a10b1511c16c11b97b1cfdea3ed7",
+    "src/trader/sys/service/brain_current_status.py": "6030f036faf4a0fe2938f76571d966239bfa9bb5220f740004082d16f6f4a2f0",
+    "src/trader/sys/service/brain_status_current.py": "e1bc932ed86711702b7571b40040f326bc2e1739d5b0f8e2d9e3a280566de15e",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "tests/unit/service/test_brain_current_status.py": "c0db13cb255b09c0ec88cc9a9777a01f4a4d13e90e7d7eb8c4d84574277f76e8"
+  },
+  "after": {
+    "src/trader_domain/brain_records.py": "dd8f579b66bf86e736e0679d4a6e2a8e00f70d07f9bd5c6302681c5e391324a8",
+    "src/trader/sys/service/brain_installation_history.py": "a252baba39b704bdc44ad25eeb1dfcd071f93ade32a2d58843a448043d14496e",
+    "src/trader/sys/service/brain.py": "189f09e9405d9941d0980b223253084789dcaacbdd765c63ea1e11b1d1d003f1",
+    "src/trader/agent/brain/runtime.py": "0244c1cc5e28c35432addb7dc0db23c0302e5f0dcfdf292983d6989375d3a337",
+    "src/trader/sys/service/server.py": "af6dd4785c3e54065d4d79b853d37590a4a9a10b1511c16c11b97b1cfdea3ed7",
+    "src/trader/sys/service/brain_current_status.py": "6030f036faf4a0fe2938f76571d966239bfa9bb5220f740004082d16f6f4a2f0",
+    "src/trader/sys/service/brain_status_current.py": "e1bc932ed86711702b7571b40040f326bc2e1739d5b0f8e2d9e3a280566de15e",
+    "src/trader/sys/service/brain_account_context.py": "c970f4b54ee9f481b5ce46d24333216fb89536bce10a2da2a38d6106f6d8c833",
+    "tests/unit/service/test_brain_current_status.py": "c0db13cb255b09c0ec88cc9a9777a01f4a4d13e90e7d7eb8c4d84574277f76e8"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/brain_records.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_current_status.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "9330b8a4d549d05e8ea756be95e8490b72736132558b53893a96a9201b15d754",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/brain_records.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_current_status.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "2ce9758b9f8abd876ec3e76c589e099e8b05377b1e7ea2331e81ee80f07bdff8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\static-002-parent9\\mypy-cache",
+        "src/trader_domain/brain_records.py",
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader/sys/service/brain.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/brain_current_status.py",
+        "src/trader/sys/service/brain_status_current.py",
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_current_status.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "5f2eabd342ff53426af5160e4ec18e71e29e6e212f169698dccec940e68be00d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "compile_AST": true,
+  "status": "STATIC_REFUSAL",
+  "product_imports_tests_native": false
+}

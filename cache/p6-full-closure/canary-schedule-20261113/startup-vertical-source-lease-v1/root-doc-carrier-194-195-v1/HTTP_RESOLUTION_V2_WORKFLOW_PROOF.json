@@ -1,0 +1,27 @@
+{
+  "status": "WORKFLOW_ONLY_SAFE_REFUSAL_CORRECTED_BEFORE_TRACKED_WRITE",
+  "original_sha256": "3923cd1a3a26e299383e8955a320536828fad2831700602ec82fe24d5132501c",
+  "derived_sha256": "55551365d370bcd5f3090ee13ed645cc06198eb7e0bbd0ab25caf39031aff047",
+  "retained_original_failure": "HTTP_RESOLUTION_FAILURE.json",
+  "cause": "Git cleanly retained one distinct HTTP ledger entry beyond the refreshed194 ledger; equality was too narrow.",
+  "narrow_validation": "AGENTS exactly carrier; ledger exactly carrier plus the original complete named HTTP entry; every original nonempty lesson line from both sides retained.",
+  "changes": [
+    {
+      "before": "        assert actual == carrier, name  # Clean merge retained the complete refreshed rule/lesson union.",
+      "after": "        if name == 'AGENTS.md':\n            assert actual == carrier, name\n        else:\n            title = '### 2026-11-14 Codex / Phase6: own the complete HTTP lifetime and safe refusal operands'\n            assert original.count(title) == 1 and actual.count(title) == 1 and title not in carrier\n            entry = original.split(title, 1)[1].split('\\n### ', 1)[0].strip()\n            exact_entry = title + '\\n\\n' + entry + '\\n\\n'\n            assert actual.count(exact_entry) == 1\n            assert actual.replace(exact_entry, '') == carrier, name\n        assert all(line in actual for line in carrier.splitlines() if line.strip()), name"
+    },
+    {
+      "before": "lesson_records[name] = {'unchanged_from_refreshed194': True, 'all_prior_http_nonempty_lines_retained': True, 'sha256': SHA(actual.encode())}",
+      "after": "lesson_records[name] = {'unchanged_from_refreshed194': actual == carrier, 'additional_http_entry_only': name.endswith('mistakes-ledger.md'), 'all_refreshed194_and_prior_http_nonempty_lines_retained': True, 'sha256': SHA(actual.encode())}"
+    },
+    {
+      "before": "    assert not divergent, divergent",
+      "after": "    actual_ledger = (W / 'docs/spec/mistakes-ledger.md').read_text(encoding='utf-8')\n    for title in divergent:\n        for side in (left[title], right[title]):\n            assert all(line in actual_ledger for line in side.splitlines() if line.strip()), title"
+    },
+    {
+      "before": "E / 'HTTP_RESOLUTION_FAILURE.json'",
+      "after": "E / 'HTTP_RESOLUTION_V2_FAILURE.json'"
+    }
+  ],
+  "canonical_gate_tools_changed": false
+}

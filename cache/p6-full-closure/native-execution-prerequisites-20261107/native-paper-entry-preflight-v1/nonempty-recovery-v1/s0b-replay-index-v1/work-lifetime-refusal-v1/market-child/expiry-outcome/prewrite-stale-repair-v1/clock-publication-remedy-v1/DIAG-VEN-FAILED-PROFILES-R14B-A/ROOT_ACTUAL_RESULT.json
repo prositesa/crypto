@@ -1,0 +1,302 @@
+{
+  "at": "2026-11-14T01:54:03.568495+00:00",
+  "source_head": "da0a4b1bb46ed6ae2e2a880580afc3fd1549b672",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-VEN-FAILED-PROFILES-R14B-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 18,
+    "passed": 44
+  },
+  "seconds": 83.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "8cf8d9cf4ecf8abeec039021cc38a73eb741ff1ddfafd7bb527c8c5f7bb1d20f",
+      "bytes": 3089
+    },
+    "summary.json": {
+      "sha256": "0423bfc0644e6d01f8c659218bea90353937ca22871b849e7e537ec9ce7458f6",
+      "bytes": 22451
+    },
+    "pytest-A.log": {
+      "sha256": "0b88b4b6a4712e525f3e996468f1056f1833d194cd1396f0a1439da5740f76fc",
+      "bytes": 193360
+    }
+  },
+  "source2589meta2588RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-VEN-FAILED-PROFILES-R14B-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [
+    {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+      "kind": "failed",
+      "fingerprint": "049178a76c140c7d39d67d06a5e00c230115c8239cdd598f658ba090d5b7211b",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope",
+        "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...LINEAR: 'BYBIT_LINEAR'>}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+      "kind": "failed",
+      "fingerprint": "58ecde4a1394ae4e55b8f56303314622ae57876ce6c171d9aa8b9a6516d11e24",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope",
+        "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...e.OKX_SWAP: 'OKX_SWAP'>}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+      "kind": "failed",
+      "fingerprint": "8fca5c70843b7ad0b94ad58810e3cbca17ecfd4eebb84ddcbb8b09d5e594cc84",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope",
+        "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...KRAKEN_PF: 'KRAKEN_PF'>}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[accessor]",
+      "kind": "failed",
+      "fingerprint": "9b8478292609d1b95e16165533a6c72889e16352759fb16da4e02d51197c739b",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[startup]",
+      "kind": "failed",
+      "fingerprint": "c6baf6d973db999cd61dc43440f139d43b874664219888a2cec523c4cefdb2fd",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[generation]",
+      "kind": "failed",
+      "fingerprint": "63fc332d414f243e861cadd447dcd2a197090daa033131d628523ae346493e96",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[observe]",
+      "kind": "failed",
+      "fingerprint": "248443103e1f9f82b18f04eda464a380863bab69fba5f9645af2d2439434ba49",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[compiler]",
+      "kind": "failed",
+      "fingerprint": "c7be5548a17547cfa48cbb9ae0612295b07c7d9f4facacf51b666cf719855c2c",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[seed]",
+      "kind": "failed",
+      "fingerprint": "ccb2652fcef644f31327f1c609b9b8352d900e508af08bf1ee1f7db6b9fcfb32",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[repository_init]",
+      "kind": "failed",
+      "fingerprint": "cf4d9e647865284adc1a8bd616e936cf731ae4294f0acef3a4dd210e5f1e3806",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture]",
+      "kind": "failed",
+      "fingerprint": "9fb90265d4271fd957d56795f96934bcf6bf4b62cc29fe1567b473773e482440",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture_rows]",
+      "kind": "failed",
+      "fingerprint": "0f6b859dd71d2b6d0319a665b76456c938efc8fc284b574b6538b7b65d14512b",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[hub]",
+      "kind": "failed",
+      "fingerprint": "8cc173fb1fe30ca3200a6031119a6d638641385b503fc7aecbce73bf8ed41179",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[links]",
+      "kind": "failed",
+      "fingerprint": "afff0aaced01b7d6287d3f4f43e492fdd426804a6e1f54b35e53faa0e9facc98",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[risk_links]",
+      "kind": "failed",
+      "fingerprint": "612a90e2d3650b1436b435d52ed8fee84f5c3a0b52534837dd9a834f388ab1e4",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[instrument]",
+      "kind": "failed",
+      "fingerprint": "0e2bcdfb3b9f1d113f450cc74a333e575aec8ed51b91d344fcb1e0863178524a",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard]",
+      "kind": "failed",
+      "fingerprint": "da9cfffa381e1038a7d9ac798028d1971dda18902e23e7f070e3fd226782cd53",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair]",
+      "kind": "failed",
+      "fingerprint": "668d8f47af7d74660b720f724cf3cea86a4a268f29ae844357b8bc71fc738cc4",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules",
+        "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E         AssertionError",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"
+      ]
+    }
+  ],
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

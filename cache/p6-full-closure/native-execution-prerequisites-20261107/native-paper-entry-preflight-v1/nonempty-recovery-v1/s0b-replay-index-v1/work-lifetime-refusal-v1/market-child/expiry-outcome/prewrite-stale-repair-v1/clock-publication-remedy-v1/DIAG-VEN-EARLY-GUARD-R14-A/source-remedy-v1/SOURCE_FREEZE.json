@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-14T01:30:31.339498+00:00",
+  "status": "ACTUAL_VEN_RED3_REMEDY_STATIC_FREEZE_NOT_RUNTIME_ACCEPTANCE",
+  "owner": "/root/recovery_source underRoot existingVEN20",
+  "original_result_sha256": "7c80c4e8d44eb7c45484570d6c639c465ad8b0889b9d747787c9dcd8b8fc1633",
+  "candidate_sha256": {
+    "src/trader_domain/venues.py": "fc2611f61d3ce1a91b042e911655890aa20e86ca11eb21ec86e082cd5504d8d2",
+    "tests/unit/recon/test_account_reader.py": "24378accba1850f44c6ee7bdc6790aa8da834cebe6398c331ea865d6c41107c3",
+    "tests/unit/service/test_paper_profiles.py": "2264dbf07d466e4ff2127bc842b4f9c4b16788262bb7ffa7e78a133e27c148e2"
+  },
+  "original_sha256": {
+    "src/trader_domain/venues.py": "9ba2efc33161de5732fb651474a8480389c762de087f2bf8a1572eb839fad55d",
+    "tests/unit/recon/test_account_reader.py": "499cee6dcdd213875892f2da92b945d7842f7f26a10d6d5a0a6d2247670bcdc2",
+    "tests/unit/service/test_paper_profiles.py": "31f4f54e38aadecf5e9958fe2784ee661aa3d00477ac4d377bc53eefdcaa2d21"
+  },
+  "artifacts": {
+    "STATIC1.json": "bfe94b44bd93e9789692911a0d5537fc796e0f00332668035d2f4f1e6dca8185",
+    "STATIC2_PROFILE.json": "efcc57fa630ed89e0c4d96860289b491f5335a32379fddcee87eaa9c5518d249",
+    "SOURCE_SCOPE_PROOF.json": "25a6e41e5dd81f8d203087f0d4605a01fcb82705adcfcbf52a571504948208a6",
+    "RAW_INVERSE_HUNKS.json": "f762d095305c87f88e4604197b02a715eebb5dbf449b9d1bc8691e8ff6c44fc4",
+    "ACTUAL_VEN_RED3.patch": "e61d513aba7cd84c09ef208b030183e9eb36f25b4b12dfbda93bcdd5030f30cb",
+    "mypy_canonical3.py": "d7ef430b007e777da4e788b8ff4ddd6a429066904304509384bd5a53870589aa",
+    "FAILED_SELECTORS_AST.json": "45d1dac41585aef2ca97c0ed3ec7e7d52727c0fa7040beed4aea850f7116d567"
+  },
+  "static": "Ruff+formatPASS3; parsecompile; wholeRAW inverse3 +alloutside4functionscopesASTRAWexact; alloldassertions exact",
+  "new_source_guards_or_limits": "NONE",
+  "Mypy": "HOLD_ROOTcurrentcontext_and_slot_release; focused3 meaningful fixturetype/suppliername changes",
+  "runtime": "UNRUN",
+  "phase5": "OPEN",
+  "consumer6": "paused, originals/candidatecopy only no codehunks"
+}

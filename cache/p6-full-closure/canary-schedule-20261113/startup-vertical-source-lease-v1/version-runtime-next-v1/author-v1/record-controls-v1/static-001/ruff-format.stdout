@@ -1,0 +1,68 @@
+unformatted: File would be reformatted
+   --> tests\unit\brain\record_builders.py:468:40
+    |
+467 |     """Permanent consumption DATA with a genuine original model and Root16 hash."""
+    -     transition = VersionTransitionData(P.CODEX_CLI, "4" * 64, "d" * 64, "1" * 64, "2" * 64, "3" * 64)
+468 +     transition = VersionTransitionData(
+469 +         P.CODEX_CLI, "4" * 64, "d" * 64, "1" * 64, "2" * 64, "3" * 64
+470 +     )
+471 |     document = version_context_data()
+472 |     return VersionStatusConsumptionRecordV1.model_validate(
+473 |         {
+    -             **{key: value for key, value in document.items() if key not in {"format", "runner_uid"}},
+474 +             **{
+475 +                 key: value for key, value in document.items() if key not in {"format", "runner_uid"}
+476 +             },
+477 |             "provider_id": P.CODEX_CLI,
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\domain\test_brain_records_installation.py:155:26
+    |
+154 |
+    - @pytest.mark.parametrize("fault", ["duplicate-provider", "foreign-provider", "unknown-field", "empty"])
+155 + @pytest.mark.parametrize(
+156 +     "fault", ["duplicate-provider", "foreign-provider", "unknown-field", "empty"]
+157 + )
+158 | def test_installation_source_cannot_hide_ambiguous_or_foreign_rows(fault: str) -> None:
+--------------------------------------------------------------------------------
+259 | ) -> None:
+    -     record = old.installation_observation(at=100) if family == "observation" else old.version_consumption(at=100)
+260 +     record = (
+261 +         old.installation_observation(at=100)
+262 +         if family == "observation"
+263 +         else old.version_consumption(at=100)
+264 +     )
+265 |     entry = JournalEntry.seal(GENESIS_HASH, record)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\domain\test_brain_version_status_consumption.py:102:19
+    |
+101 |     body = old.version_consumption(at=100).body()
+    -     body[field] = 2 if field == "context_generation" else ("f" * (32 if field == "start_nonce" else 64))
+102 +     body[field] = (
+103 +         2 if field == "context_generation" else ("f" * (32 if field == "start_nonce" else 64))
+104 +     )
+105 |     with pytest.raises(ValidationError):
+--------------------------------------------------------------------------------
+110 |     ("field", "value"),
+    -     [("issued_mono_ns", 1001), ("expires_mono_ns", 4000), ("observed_installation_sha256", "f" * 64)],
+111 +     [
+112 +         ("issued_mono_ns", 1001),
+113 +         ("expires_mono_ns", 4000),
+114 +         ("observed_installation_sha256", "f" * 64),
+115 +     ],
+116 | )
+--------------------------------------------------------------------------------
+165 |     ("field", "value"),
+    -     [("provider_id", "codex_cli"), ("old_accepted_record_hash", True), ("stable_installation_sha256", "D" * 64)],
+166 +     [
+167 +         ("provider_id", "codex_cli"),
+168 +         ("old_accepted_record_hash", True),
+169 +         ("stable_installation_sha256", "D" * 64),
+170 +     ],
+171 | )
+    |
+
+3 files would be reformatted, 3 files already formatted

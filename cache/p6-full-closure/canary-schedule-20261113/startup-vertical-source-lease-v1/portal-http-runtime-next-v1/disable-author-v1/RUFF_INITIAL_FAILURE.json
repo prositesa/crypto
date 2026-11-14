@@ -1,0 +1,19 @@
+{
+  "status": "ACTUAL_RUFF_RED_EXIT1",
+  "command": "ruff check --no-cache src/trader_dash/app.py src/trader_dash/core.py src/trader_dash/security.py tests/unit/dash/test_http_reads.py",
+  "raw_tool_chunk": "a4d89f",
+  "error_count": 9,
+  "errors": [
+    "app unsorted imports",
+    "app magic slash count5",
+    "app __call__ complexity14>12",
+    "app __call__ branches14>12",
+    "core FunctionType typing-only import",
+    "core disable53 statements>50",
+    "core original Security._cookie private access",
+    "core original Security._call private access",
+    "security line543>100"
+  ],
+  "format_mypy": "NOT_RUN_AT_THIS_ATTEMPT",
+  "repair": "New code only; route dispatch helper/no magic count/import formatting, disable local statement reduction; exact original private delegates retain two narrow SLF001 annotations, not new API or permission."
+}

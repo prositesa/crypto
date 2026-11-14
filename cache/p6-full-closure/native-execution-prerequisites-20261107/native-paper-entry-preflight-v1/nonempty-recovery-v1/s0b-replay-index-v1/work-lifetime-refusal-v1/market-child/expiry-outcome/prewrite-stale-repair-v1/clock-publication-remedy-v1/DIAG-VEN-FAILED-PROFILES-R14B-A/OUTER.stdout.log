@@ -1,0 +1,22 @@
+ror', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]
+  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[accessor]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[startup]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[generation]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[observe]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[compiler]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[seed]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[repository_init]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture_rows]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[hub]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[links]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[risk_links]
+  - failed: tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[instrument]
+  - failed: tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard]
+  - failed: tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair]
+RED DIAG-VEN-FAILED-PROFILES-R14B-A: pytest-A: 19 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED da0a4b1bb DIAG-VEN-FAILED-PROFILES-R14B-A (DIAGNOSTIC, not qualifying)

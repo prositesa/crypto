@@ -1,0 +1,121 @@
+--- a/src/trader_domain/venues.py
++++ b/src/trader_domain/venues.py
+@@ -606,7 +606,7 @@
+         for name, operation in (
+             ("_segment", _segment),
+             ("venue_of", venue_of),
+-            ("require_binance_segment", require_binance_segment),
++            (require_binance_segment.__name__, require_binance_segment),
+             ("margin_model_of", margin_model_of),
+         )
+     )
+--- a/tests/unit/recon/test_account_reader.py
++++ b/tests/unit/recon/test_account_reader.py
+@@ -19,7 +19,7 @@
+ from trader.recon.account import ReconAccountReader
+ from trader_domain import recon_model as model
+ from trader_domain.clock import ManualClock
+-from trader_domain.contract_family import ContractVenue
++from trader_domain.contract_family import ContractVenue, quantity_unit_of
+ from trader_domain.exchange_models import MarginType, PositionDirection
+ from trader_domain.recon_model import (
+     AccountLifetime,
+@@ -276,6 +276,7 @@
+         {
+             **original.model_dump(mode="python"),
+             "scope": scope,
++            "qty_unit": quantity_unit_of(segment),
+             "key": InstrumentKey(segment, original.key.symbol),
+         },
+         strict=True,
+@@ -302,6 +303,7 @@
+         {
+             **original.model_dump(mode="python"),
+             "scope": scope,
++            "qty_unit": quantity_unit_of(segment),
+             "key": key,
+             "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+             "leverage": None if unknown else 2,
+@@ -312,7 +314,17 @@
+     position = HeldPosition.model_validate(
+         {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+     )
+-    changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
++    changed_facts = replace(
++        facts,
++        venue_id=scope.venue_id,
++        pools=tuple(
++            PoolBalance.model_validate(
++                {**pool.model_dump(mode="python"), "venue": segment}, strict=True
++            )
++            for pool in facts.pools
++        ),
++        positions=(replace(fact, scope=scope, position=position),),
++    )
+     projection = model._Projection(local, read, changed_facts, model.compare(local, read))
+     if unknown and segment is not ContractVenue.USD_M:
+         with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+--- a/tests/unit/service/test_paper_profiles.py
++++ b/tests/unit/service/test_paper_profiles.py
+@@ -14,9 +14,11 @@
+ from collections.abc import Iterator
+ from contextlib import contextmanager
+ from decimal import Decimal
++from importlib import import_module
++from inspect import unwrap
+ from pathlib import Path
+ from types import CodeType, FunctionType
+-from typing import Any
++from typing import TYPE_CHECKING, Any
+ 
+ import pytest
+ 
+@@ -28,11 +30,6 @@
+ from tests.unit.marketdata.support import run_async
+ from tests.unit.scaffold.test_hypothesis import run_bounded
+ from tests.unit.service.test_app import settings_at
+-from tests.unit.service.test_native_paper_initial_state import (
+-    InitialInputs,
+-    actual_initial_case,
+-    initial_inputs,
+-)
+ from tests.unit.service.test_paper_runtime import (
+     _existing_financial_store,
+     _functional_native_configuration_settings,
+@@ -75,6 +72,10 @@
+ from trader_domain.venue_core import VenueCore
+ from trader_domain.venue_models import OrderRequest, RespType, StpMode
+ from trader_domain.venues import InstrumentKey
++
++if TYPE_CHECKING:
++    from tests.unit.service.test_native_paper_initial_state import InitialInputs
++
+ 
+ _KEY = InstrumentKey(USD, "BTCUSDT")
+ _FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+@@ -1093,10 +1094,24 @@
+         sys.monitoring.free_tool_id(tool)
+ 
+ 
++@pytest.fixture
++def initial_inputs(tmp_path: Path) -> Iterator["InitialInputs"]:
++    """Reuse the exact original generator after this module's _core exists."""
++    original_inputs = import_module(
++        "tests.unit.service.test_native_paper_initial_state"
++    ).initial_inputs
++
++    yield from unwrap(original_inputs)(tmp_path)
++
++
+ def test_actual_original_financial_constructor_never_truth_tests_guard_enum(
+-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++    initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """Original complete producer graph; observer grants no native permission."""
++
++    actual_initial_case = import_module(
++        "tests.unit.service.test_native_paper_initial_state"
++    ).actual_initial_case
+ 
+     async def scenario() -> None:
+         with _actual_constructor_enum_truth_observer() as counts:

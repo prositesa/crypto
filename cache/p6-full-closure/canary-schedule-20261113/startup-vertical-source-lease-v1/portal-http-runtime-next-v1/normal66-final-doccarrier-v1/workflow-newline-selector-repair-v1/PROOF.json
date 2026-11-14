@@ -1,0 +1,23 @@
+{
+  "status": "DOCS_HELPER_PRE_WRITE_REFUSAL_PRESERVED_FINITE_NEWLINE_REPAIR",
+  "original_helper_sha256": "680275f3b3140e28628fef202b6b16fe04f8515535e611e7629a2a299c24f89d",
+  "new_helper_sha256": "25ef360884676e1384b2af666779dac4aeb65e9cc5fdb285baa002077cc0847c",
+  "whole_byte_inverse_exact": true,
+  "literal_changes": [
+    {
+      "before": "paragraph.startswith(\"ANSWER \") and \"PORTALHTTPRUNTIME\" in paragraph",
+      "after": "paragraph.lstrip(\"\\n\").startswith(\"ANSWER \") and \"PORTALHTTPRUNTIME\" in paragraph"
+    },
+    {
+      "before": "parts[current[0]] = event[\"now\"]",
+      "after": "prefix = parts[current[0]][:len(parts[current[0]]) - len(parts[current[0]].lstrip(\"\\n\"))]\nparts[current[0]] = prefix + event[\"now\"]"
+    }
+  ],
+  "actual_owned_now_matches_after_leading_LF_only": 1,
+  "retained_whitespace_prefix_bytes": 1,
+  "failed_record_directory": "leg-a-dispatch-commit-v1",
+  "tracked_source_changed": false,
+  "canonical_gate_tools_or_flags_changed": false,
+  "old_event_sha256": "8e4a29a0d7b160b422d7040ad7097a6457af9014525b9077eb563fe22813b7ee",
+  "new_event_sha256": "1c0a57d5b31d5504c1aa8c61e98e0868ca05e7f81bd2ae1da480f1dd53d7fa78"
+}

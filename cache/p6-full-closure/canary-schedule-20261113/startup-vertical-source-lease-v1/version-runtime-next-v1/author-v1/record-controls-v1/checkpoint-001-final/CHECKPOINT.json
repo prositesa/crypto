@@ -1,0 +1,344 @@
+{
+  "schema": "p6.version.record-controls.source-checkpoint.v1",
+  "utc": "2026-11-14T01:19:22.012310+00:00",
+  "status": "FROZEN_SIX_SOURCE_STATIC_QUALIFIED_NEW86_UNRUN",
+  "owner": "/root/p6_transport_continuation/version_native_purpose disjoint six test/fixture files under parent same29; native6 prior HOLD unchanged",
+  "sources6": {
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+    "tests/unit/domain/test_brain_records_installation.py": "eecb1dbf184120921e7061f792cdfaa9152337fa1c3f2b1e777781229aa4f070",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311"
+  },
+  "source_snapshots": "checkpoint-001-final/SOURCE/<same relative path>",
+  "old_source_proofs": [
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "sha256_before": "c1c5868be8890effbebf34d365e984dcf685d007b7a1c8f8e3647fb04ac5edaf",
+      "sha256_after": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+      "whole_byte_inverse": true,
+      "old_functions": 7,
+      "only_changed_old_functions": [
+        "sample_records"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "old22_construction_and_original_sample_body_AST_exact_after_one_additive_extend": true,
+      "new_helper_functions": [
+        "installation_source",
+        "installation_observation",
+        "version_context_data",
+        "version_consumption"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_records.py",
+      "sha256_before": "c75505d5fd69d1d4d3b382faa5d050545132376e7cf8a240976a3b51ae81762a",
+      "sha256_after": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+      "whole_byte_inverse": true,
+      "old_functions": 33,
+      "only_changed_old_functions": [
+        "test_dispatch_kind_is_appended_without_replacing_old_v1_corpus"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "old22_construction_and_original_sample_body_AST_exact_after_one_additive_extend": null,
+      "new_helper_functions": []
+    },
+    {
+      "path": "tests/unit/brain/test_record_v2.py",
+      "sha256_before": "cbe39f5d032619303188398992f8f73a3981c45e8231e89451e8ab19f08f89fa",
+      "sha256_after": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+      "whole_byte_inverse": true,
+      "old_functions": 14,
+      "only_changed_old_functions": [
+        "test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable",
+        "test_v2_terminal_has_an_independent_literal_golden_and_exact_pair"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "old22_construction_and_original_sample_body_AST_exact_after_one_additive_extend": null,
+      "new_helper_functions": []
+    },
+    {
+      "path": "tests/unit/brain/test_canary_verdict_journal.py",
+      "sha256_before": "48700d6f4c6874abbcb8b76d49061f7e48dbcd95cec021e1f659fb3dafb1c25d",
+      "sha256_after": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c",
+      "whole_byte_inverse": true,
+      "old_functions": 10,
+      "only_changed_old_functions": [
+        "test_new_canary_kind_has_independent_literal_golden_and_exact_native_version"
+      ],
+      "all_other_old_function_AST_exact": true,
+      "old22_construction_and_original_sample_body_AST_exact_after_one_additive_extend": null,
+      "new_helper_functions": []
+    }
+  ],
+  "old_compatibility_contracts": {
+    "old22_sample_construction_order_payload_AST": true,
+    "old17_corpus_prefix_and_literal_tip_unchanged": "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+    "terminal_v2_golden_unchanged": "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e",
+    "canary_v1_golden_unchanged": "7b40d90b01a9c05be5c182c1a381968c8f875bc8920d87f0d629235d4868b8ff",
+    "frozen_reader6_negative_function_AST_sha256": "7917a962744aa236d1f1afc24e1a0307425768faf24630411e392de2d345b090",
+    "only_reader_metadata": "7->8 and25->27 in four assertions; two modern suffix tuples append exacttwo newkind names",
+    "no_goldens_recomputed_or_tests_executed": true
+  },
+  "shared_fixture_API": {
+    "installation_source()": "Exact canonicalizable CODEX projection7/release5/oneobservation15, UID_OF[CODEX] and runner+30, measured999/published1000; synthetic publicDATA only.",
+    "installation_observation(*,at=AT_NS)": "Actual InstallationObservationRecordV1 ACCEPTED model from exact sourceUTF8+newline/SHA, prevNone/acceptedNone.",
+    "version_context_data()": "Exact16 VERIFIED_VERSION synthetic Core returned-context DATA; original CurrentStatusOperationData/current_status_operation_id_of, no permit/nativeauthority.",
+    "version_consumption(*,at=AT_NS)": "Actual VersionStatusConsumptionRecordV1 with fixed3witnessDATA refs1/2/3 and originalevent/helper +exactRoot16 SHA."
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_installation_original_codec_has_independent_bytes_and_chain_goldens",
+      "line": 45,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_installation_observation_refuses_coercion_and_incoherent_stage",
+      "line": 78,
+      "literal_cases": 13,
+      "parametrize": [
+        {
+          "names": [
+            "changes"
+          ],
+          "literal_cases": 13
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_retired_history_has_only_the_exact_accepted_reference",
+      "line": 96,
+      "literal_cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "changes"
+          ],
+          "literal_cases": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_retained_source_rechecks_strict_native_structure_and_relations",
+      "line": 141,
+      "literal_cases": 16,
+      "parametrize": [
+        {
+          "names": [
+            "section",
+            "field",
+            "value"
+          ],
+          "literal_cases": 16
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_installation_source_cannot_hide_ambiguous_or_foreign_rows",
+      "line": 158,
+      "literal_cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_cases": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_installation_record_binds_original_canonical_source_bytes",
+      "line": 174,
+      "literal_cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_cases": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_source_raw_refresh_and_release_metadata_are_historical_data_only",
+      "line": 192,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_source_cap_has_a_safe_worst_case_journal_escape_budget",
+      "line": 209,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_source_input_cap_precedes_decoding_of_a_large_native_text_field",
+      "line": 219,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_records_installation.py::test_new_kinds_are_unknown_to_literal_old_reader_seven_vocabulary",
+      "line": 257,
+      "literal_cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "family"
+          ],
+          "literal_cases": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_original_codec_has_independent_event_context_and_chain_goldens",
+      "line": 30,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_refuses_native_coercion_new_states_and_uncorrelated_metadata",
+      "line": 71,
+      "literal_cases": 19,
+      "parametrize": [
+        {
+          "names": [
+            "changes"
+          ],
+          "literal_cases": 19
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_cannot_borrow_one_other_transition_witness",
+      "line": 89,
+      "literal_cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "literal_cases": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_cannot_borrow_another_human_or_session_lineage",
+      "line": 100,
+      "literal_cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "literal_cases": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_raw_observation_or_window_refresh_does_not_remint_event_or_operation",
+      "line": 117,
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "literal_cases": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_event_identity_has_original_three_witnesses_and_allows_later_real_pair_data",
+      "line": 137,
+      "literal_cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_event_data_revalidates_strict_values_at_each_hash_consumption",
+      "line": 172,
+      "literal_cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "literal_cases": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/domain/test_brain_version_status_consumption.py::test_consumption_reader_revalidates_after_original_chain_rehash",
+      "line": 192,
+      "literal_cases": 1,
+      "parametrize": []
+    }
+  ],
+  "new_test_functions": 18,
+  "new_literal_cases": 86,
+  "new_cases_by_file": {
+    "tests/unit/domain/test_brain_records_installation.py": 49,
+    "tests/unit/domain/test_brain_version_status_consumption.py": 37
+  },
+  "independent_goldens": {
+    "path": "INDEPENDENT_GOLDENS.json",
+    "sha256": "a640c528aa40693db101ca852beb80e42e84ed20ec8066f2d1a54ab9b9b5892b",
+    "method": "Stdlib-only independent literal preimages/hash workflow; no product/test imports/execution",
+    "selected_record_and_context_hashes": {
+      "installation_source_sha256": "1c188708644bc9e7f8797ea2453f6de0d3f850c21c93f4bf68453e04ebb08ea9",
+      "stable_installation_sha256": "03fd211a0fa77d078ff9499917b1f4dea9e51be781719f8573e4072ab06a0fb6",
+      "observation_chain_hash": "d261db6eb9d3d0f68f6ce8ffdd7789707308decf01697b5f45a3598c88a6de2f",
+      "operation_id": "4e8cec1af7a0f22f5c25afce5f53bed0ce05b6a84f9a5260969b23a683cbda5b",
+      "context_sha256": "d20a2592c63b17f162b5ff9e83017274b10b5bf4cc91cbd76e86a6b17e8740dd",
+      "source_event_id": "1e156f93aaf6d91c69d8c603df891480b581b7318a824ea2836faac11fc07860",
+      "consumption_chain_hash": "df4da27c959873dfb34f8bfade4eb8d91eadb77f6c07ed091a5a0706e2457a23"
+    }
+  },
+  "static_qualification": {
+    "final_composed_result": "static-003-final-leaf/RESULT.json",
+    "sha256": "be0ef39e20554f39815f5c3af8bf385e35f7663f34b63b0f9fe68c40d8739888",
+    "PASS": true,
+    "last_leaf_allthree_checks_exit0": true,
+    "unchanged_other5_reused_after_static002": true,
+    "same_AST_raw_regex_prefix_change_only": true,
+    "current_dependency_pins": {
+      "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "last_check_dependency_pins": {
+      "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+      "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+      "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+    },
+    "current_dependency_bytes_match_last_check": true,
+    "if_parent_product_changes": "This checkpoint freezes test6 only. Parent must qualify later changed product/package/config inputs and final whole-scope static/gates; component static is not runtime proof.",
+    "initial_Ruff9_format3_MypyPASS_retained": {
+      "path": "static-001/RESULT.json",
+      "sha256": "f8ee28e53d7575defaa8e917620e43dc43132222dff8b47b9fc81a7e1f29d8bc"
+    },
+    "second_Ruff1_regexprefix_format6_Mypy6PASS_retained": {
+      "path": "static-002/RESULT.json",
+      "sha256": "14bd1ce20078b04f78a752fd990141716ebf21458f2b674478915e485eea154b"
+    }
+  },
+  "meaningful_boundary": [
+    "New actual original codec roundtrips and independent source/entry/stable/event/operation/context hash literals; strictnativebool/version/stage/extra fields and returnedRoot16 correlation.",
+    "Source cap branch uses oversized canonical7/5/15 shape with long native text, tests original cap-before-decode error; it does NOT claim a valid payload naturally reaches64KiB. Separate6xJSONescape worstline budget under original512KiB.",
+    "Literal original22kind reader7 negative on SAME original decoder is vocabulary DATA, not installed-reader/rollback/nativecohort proof; oldliteralreader6 test unchanged.",
+    "Constructed A0->B1, B1->A2, A2->B3 witness DATA proves event key distinguishes original3refs even when stablepair repeats. It does NOT qualify native lineage, latest-not-retired or orphan ownership; parent genuine Journal/history/producer controls own those findings.",
+    "Raw observation/window changes keep operation/event identity and change contextSHA; models grant no retry, READY, receipt, live session or native admission."
+  ],
+  "source_only_refinements": [
+    "UID fixture derives actual catalogue UID_OF instead of synthetic hardcoded expected role.",
+    "mcopy mutation uses nativeint2 correlation mismatch so original chain reader is reached without Pydantic serializer bool warnings before subject.",
+    "No production helper/schema/cap/code altered by this child; broad ValueError patterns narrowed to actual installation/nativeProvider family."
+  ],
+  "runtime": "ALL86_NEW_CASES_UNRUN; old focused/gates not replayed",
+  "authority_limit": "Source/static/AST fixture controls only; no productimports/pytest/native/Docker/router/provider/Git/HF/MF/docs/memory. Parent integrated review, actual gates, reader8 release cohort and fullPhase6 remain OPEN.",
+  "handoff": "All six source files HOLD for parent same-goal preservation; no further edits without parent release."
+}

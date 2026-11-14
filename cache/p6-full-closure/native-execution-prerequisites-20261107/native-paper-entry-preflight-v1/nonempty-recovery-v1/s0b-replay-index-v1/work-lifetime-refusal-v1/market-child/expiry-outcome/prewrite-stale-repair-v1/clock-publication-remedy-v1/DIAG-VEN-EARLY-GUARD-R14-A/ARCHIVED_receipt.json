@@ -1,0 +1,60 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-ven14-tests-854012f",
+ "label": "DIAG-VEN-EARLY-GUARD-R14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-VEN-EARLY-GUARD-R14-A",
+  "--",
+  "tests/architecture/test_venue_static.py",
+  "tests/unit/domain/test_usdm_funding_history.py",
+  "tests/unit/domain/test_venues.py",
+  "tests/unit/paper/test_native_flat_pool.py",
+  "tests/unit/recon/test_account_reader.py",
+  "tests/unit/service/test_binance_capabilities.py",
+  "tests/unit/service/test_paper_profiles.py",
+  "tests/unit/ctl/test_virtual_account_wiring.py::test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock",
+  "tests/unit/ctl/test_virtual_account_wiring.py::test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+  "tests/unit/ctl/test_paper_config_wiring.py::test_default_activation_retains_actual_clock_and_model_origins",
+  "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_ordering_record_mutation_rejects_before_factories",
+  "tests/unit/ctl/test_paper_config_wiring.py::test_actual_loader_return_risk_origin_enum_dispatch_cannot_donate_metadata",
+  "tests/unit/ctl/test_paper_guard_wiring.py::test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time",
+  "tests/unit/ctl/test_paper_guard_wiring.py::test_real_loader_return_cannot_donate_guard_implementation_before_callbacks"
+ ],
+ "before": {
+  "utc": "2026-11-14T01:16:14Z",
+  "head": "854012fc2269cab7b53f28026c89f1a183287d77",
+  "tree": "519b3e53a977e01442c649d07a6851880fd74409",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "6c8c3b7cf3b6396b9e59931cb92ecb2d7c42da8fc8ee44cf43de8bbc3969b646"
+ },
+ "after": {
+  "utc": "2026-11-14T01:18:08Z",
+  "head": "854012fc2269cab7b53f28026c89f1a183287d77",
+  "tree": "519b3e53a977e01442c649d07a6851880fd74409",
+  "status_porcelain": [],
+  "tracked_files": 2589,
+  "tracked_index_sha256": "6c8c3b7cf3b6396b9e59931cb92ecb2d7c42da8fc8ee44cf43de8bbc3969b646"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[COIN_M]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models[OKX_SWAP]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-COIN_M]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-COIN_M]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-BYBIT_LINEAR]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-OKX_SWAP]",
+  "  - failed: tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[True-KRAKEN_PF]",
+  "RED DIAG-VEN-EARLY-GUARD-R14-A: pytest-A: 13 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

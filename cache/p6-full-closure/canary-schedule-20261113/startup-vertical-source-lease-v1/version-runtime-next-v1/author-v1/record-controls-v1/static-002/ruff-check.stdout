@@ -1,0 +1,12 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\domain\test_brain_records_installation.py:169:42
+    |
+167 |     else:
+168 |         rows.clear()
+169 |     with pytest.raises(ValueError, match="installation|ProviderId"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+170 |         installation_source_data(_encoded(source), ProviderId.CODEX_CLI)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

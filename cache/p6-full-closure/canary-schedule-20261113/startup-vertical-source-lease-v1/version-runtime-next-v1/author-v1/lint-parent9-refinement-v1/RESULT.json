@@ -1,0 +1,206 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "--output-format",
+    "json",
+    "src/trader_domain/brain_records.py",
+    "src/trader/sys/service/brain_installation_history.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/brain_current_status.py",
+    "src/trader/sys/service/brain_status_current.py",
+    "src/trader/sys/service/brain_account_context.py",
+    "tests/unit/service/test_brain_current_status.py"
+  ],
+  "exit": 1,
+  "raw_sha256": "38ce88e7286d6c4ae0e9a1e64b851d5d468a50d4edd15df415739c7c211cefa7",
+  "narrow_private_join_annotations": {
+    "src\\trader\\sys\\service\\brain.py": [
+      228,
+      328,
+      336,
+      337,
+      338,
+      350,
+      351,
+      364,
+      366,
+      379,
+      386,
+      807
+    ],
+    "src\\trader\\sys\\service\\brain_installation_history.py": [
+      183,
+      184,
+      185,
+      194,
+      251,
+      252,
+      253,
+      255,
+      279,
+      284,
+      285,
+      294,
+      295,
+      297,
+      298,
+      353
+    ],
+    "src\\trader\\sys\\service\\server.py": [
+      819
+    ]
+  },
+  "reason": "Existing project convention for explicit same-owner private composition, no changed config/rules/architecture/security grant; only current actual SLF001 physical joins annotated.",
+  "other_failures_preserved": [
+    {
+      "cell": null,
+      "code": "SIM105",
+      "end_location": {
+        "column": 25,
+        "row": 430
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\src\\trader\\sys\\service\\brain.py",
+      "fix": null,
+      "location": {
+        "column": 17,
+        "row": 427
+      },
+      "message": "Use `contextlib.suppress(InstallationHeldError)` instead of `try`-`except`-`pass`",
+      "name": "suppressible-exception",
+      "noqa_row": 427,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 104,
+        "row": 446
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\src\\trader\\sys\\service\\brain.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 446
+      },
+      "message": "Line too long (103 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 446,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    },
+    {
+      "cell": null,
+      "code": "I001",
+      "end_location": {
+        "column": 54,
+        "row": 32
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\src\\trader\\sys\\service\\brain_installation_history.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "    from trader.sys.service.brain import _InstallationOwner  # noqa: PLC0415 -- Fixed private owner; late binding breaks the existing service cycle.\n    from trader.sys.service.brain_installation import InstallationSnapshot\n    from trader.sys.service.server import BrainServer\n    from trader_domain.brain_catalog import ProviderId\n",
+            "end_location": {
+              "column": 1,
+              "row": 33
+            },
+            "location": {
+              "column": 1,
+              "row": 29
+            }
+          }
+        ],
+        "message": "Organize imports"
+      },
+      "location": {
+        "column": 5,
+        "row": 29
+      },
+      "message": "Import block is un-sorted or un-formatted",
+      "name": "unsorted-imports",
+      "noqa_row": 29,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+    },
+    {
+      "cell": null,
+      "code": "RUF100",
+      "end_location": {
+        "column": 77,
+        "row": 30
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\src\\trader\\sys\\service\\brain_installation_history.py",
+      "fix": {
+        "applicability": "safe",
+        "edits": [
+          {
+            "content": "",
+            "end_location": {
+              "column": 149,
+              "row": 30
+            },
+            "location": {
+              "column": 60,
+              "row": 30
+            }
+          }
+        ],
+        "message": "Remove unused `noqa` directive"
+      },
+      "location": {
+        "column": 62,
+        "row": 30
+      },
+      "message": "Unused `noqa` directive (unused: `PLC0415`)",
+      "name": "unused-noqa",
+      "noqa_row": 30,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+    },
+    {
+      "cell": null,
+      "code": "PLC0415",
+      "end_location": {
+        "column": 64,
+        "row": 175
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\src\\trader\\sys\\service\\brain_installation_history.py",
+      "fix": null,
+      "location": {
+        "column": 9,
+        "row": 175
+      },
+      "message": "`import` should be at the top-level of a file",
+      "name": "import-outside-top-level",
+      "noqa_row": 175,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+    },
+    {
+      "cell": null,
+      "code": "E501",
+      "end_location": {
+        "column": 103,
+        "row": 212
+      },
+      "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status\\tests\\unit\\service\\test_brain_current_status.py",
+      "fix": null,
+      "location": {
+        "column": 101,
+        "row": 212
+      },
+      "message": "Line too long (102 > 100)",
+      "name": "line-too-long",
+      "noqa_row": 212,
+      "severity": "error",
+      "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+    }
+  ]
+}

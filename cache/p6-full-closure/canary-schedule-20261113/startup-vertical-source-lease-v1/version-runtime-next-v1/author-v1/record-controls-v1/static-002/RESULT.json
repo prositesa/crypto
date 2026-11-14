@@ -1,0 +1,94 @@
+{
+  "utc": "2026-11-14T01:15:11.008085+00:00",
+  "source_before": {
+    "tests/unit/domain/test_brain_records_installation.py": "e1ee26b04c5921283faba0277af75a6e7fc514582ea799feb81161e7e82c28d1",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c"
+  },
+  "source_after": {
+    "tests/unit/domain/test_brain_records_installation.py": "e1ee26b04c5921283faba0277af75a6e7fc514582ea799feb81161e7e82c28d1",
+    "tests/unit/domain/test_brain_version_status_consumption.py": "1674175d1e581ea9dbb4a2ce8a1b3ed48d69f02f95b2d3cd43ebc355a0de8311",
+    "tests/unit/brain/record_builders.py": "97c856c0346376d03088de331aa01dee597519c0466a545b40b1be90872802de",
+    "tests/unit/brain/test_records.py": "4f7954cf9b653f7c20fd6b0159d737438102d3930c7a9e8c6e095ddc04efd325",
+    "tests/unit/brain/test_record_v2.py": "d5ed779923e8dac6207d9c8f2d391316459c20fde13fe30b0976047a76dc87ee",
+    "tests/unit/brain/test_canary_verdict_journal.py": "0c54964eba34ca2b013413211d36452b454be79080dadc7e8a1a602e9087212c"
+  },
+  "dependencies_before": {
+    "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "dependencies_after": {
+    "src/trader_domain/brain_records.py": "dae237fe93aa128d5f5f7537a22b5828cbc5d10c74b7b1891b49b735bb9af2c6",
+    "src/trader_domain/brain_ids.py": "f64668e5ec915e3b44283f1b40433074cd7d5fee9ddb5a512373b3ee8e50c8f6",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "source_held": true,
+  "dependencies_held": true,
+  "commands": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/domain/test_brain_records_installation.py",
+        "tests/unit/domain/test_brain_version_status_consumption.py",
+        "tests/unit/brain/record_builders.py",
+        "tests/unit/brain/test_records.py",
+        "tests/unit/brain/test_record_v2.py",
+        "tests/unit/brain/test_canary_verdict_journal.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 1,
+      "stdout_sha256": "dc42938d5ad762d919aa6bbd5ca7e4be280b4914675c81d3c940b6c93bfe709a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/domain/test_brain_records_installation.py",
+        "tests/unit/domain/test_brain_version_status_consumption.py",
+        "tests/unit/brain/record_builders.py",
+        "tests/unit/brain/test_records.py",
+        "tests/unit/brain/test_record_v2.py",
+        "tests/unit/brain/test_canary_verdict_journal.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "ef7d13d02214e98ca902b05257cdbe6a8e84f3b4714508efdc19766460b54209",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "strict-mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\author-v1\\record-controls-v1\\static-002\\mypy-cache",
+        "tests/unit/domain/test_brain_records_installation.py",
+        "tests/unit/domain/test_brain_version_status_consumption.py",
+        "tests/unit/brain/record_builders.py",
+        "tests/unit/brain/test_records.py",
+        "tests/unit/brain/test_record_v2.py",
+        "tests/unit/brain/test_canary_verdict_journal.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "tool_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe": "e50a538d48060d27d0f64e4879ea4136e2fc2b1340ebed2cd5aba8dcf8a90ef2"
+  },
+  "all_pass": false,
+  "no_product_imports_tests_native": true
+}

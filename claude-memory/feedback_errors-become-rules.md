@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-13T16:51:33.778745+00:00
+  modified: 2026-11-14T01:49:18.321358+00:00
 ---
 
 When I or Codex find a class of error (a RED gate cause, a review finding, a router-only failure, a cleanup slip), write one short rule for it in AGENTS.md section 4 ("Lessons" list after the three test-authoring mistakes) in the same commit as the fix, and tell Codex in HANDOFF. Read that list at session start before writing tests or running gates.
@@ -42,3 +42,14 @@ Fixture bridges preserve the original disjoint output/refused schemas. Output SH
 A sanitized public codec error cannot by itself prove a size guard was reached. Validate the genuine native message through the original adapter, measure its actual canonical payload, exercise the original inner cap, then independently assert the exact public sanitization and unchanged full rows. Preserve schema, payload, limit and other test oracles.
 
 Read the evidence producer's actual JSON schema before extracting selectors: a full catalogue of typed rows is different from a plain selector array. Identify HANDOFF summary bullets by unique task text, never a shared numerical count. Guard refusals must precede tracked writes and retain their evidence. When an original test report lacks positive node IDs, keep that field absent/false and label frozen-scope-minus-failed membership as derived evidence; do not invent an original pass-ID log. Current source, receipts and remaining work stay in the existing HANDOFF.
+
+### Phase6 fixture source closure and VERSION history, 2026-11-14
+
+Qualify the fixture's complete changed DATA against the actual declaring-source global bindings before the first healthy subject. A global role expectation may already be sealed at import, before the fixture patches it. A scoped test-only companion may adapt only the explicitly claimed known ROLE DATA entry from the validated original operation tuple, retaining function/raw/code/all other binding identities and nested restoration. It grants no pristine production closure or actual UID1001/1002/1003 acceptance. Keep native cohort proof separate. The HTTP original failure and repaired1+uncollected73 receipts remain source-specific; no synthetic combined74 receipt or original positive-ID log.
+
+A VERSION consumption key identifies the original qualified transition instance, including its original accepted/retired/new-accepted witnesses. A global stable-pair key would suppress a legitimate later repeated transition after rollback. Clean same-install baselines map back to the same original witnesses and cannot mint another event. Any older unresolved same-provider lifetime remains HOLD; a nearer retired baseline cannot hide it. Semantic consume replay rejects a baseline already retired. Historical source parsing closes syntax/types/UID/hash/row ordering/caps without claiming current freshness or requiring old CLI text to match current compiled specs. These are source-review/design constraints; current implementation/review/runtime status belongs in HANDOFF.
+
+Normalize CRLF only for parsing shared HANDOFF, preserve existing line endings and unrelated owners, and use fresh unique task text/CAS before edits. Inspect a targeted-delta JSON schema before treating it as the earlier full-contract schema. Preparation/parser refusals have no product result and remain saved before correction.
+
+An original sync exit0 can still report skipped inputs and refused mass deletions. Record partial mirror status, preserve its safety filters, and verify selected public evidence by its named sync-state blob/hash before claiming it mirrored. Never use allow-deletions or break another lock merely to obtain a green synchronization label. Ordinary code/docs push verification is separate from ignored evidence and shared-memory mirroring.
+

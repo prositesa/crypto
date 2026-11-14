@@ -1,0 +1,146 @@
+{
+  "utc": "2026-11-14T01:09:06.260411+00:00",
+  "method": "Independent public literal DATA only; stdlib json.dumps sort_keys/separators/ensure_ascii plus hashlib; no product/test imports or product execution.",
+  "preimages": {
+    "source": {
+      "format": "brain.installation.v1",
+      "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+      "time_namespace": "kernel-global",
+      "published_mono_ns": 1000,
+      "observation_max_age_ms": 300000,
+      "release": {
+        "sv": "1.2.3",
+        "seq": 7,
+        "bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "table_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "observations": [
+        {
+          "format": "brain.startup.v1",
+          "provider_id": "codex_cli",
+          "runner_uid": 1133,
+          "cli_uid": 1103,
+          "sv": "1.2.3",
+          "seq": 7,
+          "bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "table_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "tree_pin_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "tree_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "cli_version": "0.162.1",
+          "stdout_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "stderr_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "measured_mono_ns": 999
+        }
+      ]
+    },
+    "observation_record": {
+      "kind": "INSTALLATION_OBSERVATION",
+      "v": 1,
+      "at_utc_ns": 100,
+      "provider_id": "codex_cli",
+      "stage": "ACCEPTED",
+      "source_json": "{\"boot_id\":\"01234567-89ab-cdef-0123-456789abcdef\",\"format\":\"brain.installation.v1\",\"observation_max_age_ms\":300000,\"observations\":[{\"bundle_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"cli_uid\":1103,\"cli_version\":\"0.162.1\",\"format\":\"brain.startup.v1\",\"measured_mono_ns\":999,\"provider_id\":\"codex_cli\",\"receipt_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"runner_uid\":1133,\"seq\":7,\"stderr_sha256\":\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"stdout_sha256\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"sv\":\"1.2.3\",\"table_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"tree_pin_sha256\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"tree_sha256\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"}],\"published_mono_ns\":1000,\"release\":{\"bundle_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"receipt_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"seq\":7,\"sv\":\"1.2.3\",\"table_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"time_namespace\":\"kernel-global\"}\n",
+      "source_sha256": "1c188708644bc9e7f8797ea2453f6de0d3f850c21c93f4bf68453e04ebb08ea9",
+      "previous_accepted_record_hash": null,
+      "accepted_record_hash": null
+    },
+    "operation": {
+      "format": "brain.current-account-status/v1",
+      "provider": "codex_cli",
+      "purpose": "VERIFIED_VERSION",
+      "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "account_add_record_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "activation_record_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "context_generation": 1,
+      "start_nonce": "cccccccccccccccccccccccccccccccc",
+      "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+      "time_namespace": "kernel-global",
+      "stable_installation_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "context16": {
+      "purpose": "VERIFIED_VERSION",
+      "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "account_add_record_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "activation_record_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "context_generation": 1,
+      "start_nonce": "cccccccccccccccccccccccccccccccc",
+      "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+      "time_namespace": "kernel-global",
+      "stable_installation_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "format": "brain.account-current-status-context.v1",
+      "provider_id": "codex_cli",
+      "runner_uid": 1133,
+      "issued_mono_ns": 1000,
+      "expires_mono_ns": 3000,
+      "observed_installation_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "operation_id": "4e8cec1af7a0f22f5c25afce5f53bed0ce05b6a84f9a5260969b23a683cbda5b"
+    },
+    "event7": {
+      "format": "brain.current-status-version-event/v1",
+      "provider_id": "codex_cli",
+      "previous_installation_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "stable_installation_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "old_accepted_record_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "old_retired_record_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "new_accepted_record_hash": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "consumption24": {
+      "purpose": "VERIFIED_VERSION",
+      "account_id": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+      "account_add_record_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "activation_record_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "context_generation": 1,
+      "start_nonce": "cccccccccccccccccccccccccccccccc",
+      "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+      "time_namespace": "kernel-global",
+      "stable_installation_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "provider_id": "codex_cli",
+      "issued_mono_ns": 1000,
+      "expires_mono_ns": 3000,
+      "observed_installation_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "operation_id": "4e8cec1af7a0f22f5c25afce5f53bed0ce05b6a84f9a5260969b23a683cbda5b",
+      "previous_installation_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "old_accepted_record_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "old_retired_record_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "new_accepted_record_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "kind": "VERSION_STATUS_CONSUMPTION",
+      "v": 1,
+      "at_utc_ns": 100,
+      "source_event_id": "1e156f93aaf6d91c69d8c603df891480b581b7318a824ea2836faac11fc07860",
+      "context_ref": "status/codex_cli.json",
+      "context_sha256": "d20a2592c63b17f162b5ff9e83017274b10b5bf4cc91cbd76e86a6b17e8740dd"
+    },
+    "stable": {
+      "format": "brain.current-status-installation/v1",
+      "release": {
+        "sv": "1.2.3",
+        "seq": 7,
+        "bundle_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "table_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "provider_id": "codex_cli",
+      "runner_uid": 1133,
+      "cli_version": "0.162.1",
+      "tree_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  },
+  "goldens": {
+    "installation_source_sha256": "1c188708644bc9e7f8797ea2453f6de0d3f850c21c93f4bf68453e04ebb08ea9",
+    "stable_installation_sha256": "03fd211a0fa77d078ff9499917b1f4dea9e51be781719f8573e4072ab06a0fb6",
+    "observation_chain_hash": "d261db6eb9d3d0f68f6ce8ffdd7789707308decf01697b5f45a3598c88a6de2f",
+    "operation_id": "4e8cec1af7a0f22f5c25afce5f53bed0ce05b6a84f9a5260969b23a683cbda5b",
+    "context_sha256": "d20a2592c63b17f162b5ff9e83017274b10b5bf4cc91cbd76e86a6b17e8740dd",
+    "source_event_id": "1e156f93aaf6d91c69d8c603df891480b581b7318a824ea2836faac11fc07860",
+    "consumption_chain_hash": "df4da27c959873dfb34f8bfade4eb8d91eadb77f6c07ed091a5a0706e2457a23"
+  },
+  "counts": {
+    "source_bytes": 1211,
+    "context_fields": 16,
+    "event_fields": 7,
+    "consumption_fields": 24
+  },
+  "tests": "UNRUN"
+}

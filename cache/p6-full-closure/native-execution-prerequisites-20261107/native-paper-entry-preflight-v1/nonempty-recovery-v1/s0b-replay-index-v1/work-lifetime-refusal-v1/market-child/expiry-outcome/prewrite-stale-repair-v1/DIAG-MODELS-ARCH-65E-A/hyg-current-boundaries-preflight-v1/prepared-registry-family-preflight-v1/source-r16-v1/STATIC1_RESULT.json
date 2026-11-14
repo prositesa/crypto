@@ -1,0 +1,37 @@
+{
+  "status": "WIP_STATIC_NOT_AUTHENTICATED_SOURCE_ACCEPTANCE",
+  "source_before": "256e645b17c32edccdd94f2475bf5d6665bb059ba323fcd82ab19e500221751e",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "cedefc1d4ca9ed43f6eab8e702544d51066658b9d57157fd57eb5fe1befbbf8a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/risk/paper_prepared.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "stdout_sha256": "bc2706ea201d66bb4e5f8df894d62a88ec3faf4149bf354c0dc5b98ec3fb2895",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "failed_step": 1,
+  "source_after": "cedefc1d4ca9ed43f6eab8e702544d51066658b9d57157fd57eb5fe1befbbf8a",
+  "ast_compile_only": true
+}

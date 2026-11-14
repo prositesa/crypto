@@ -1,0 +1,99 @@
+{
+  "format": "p6.portal.disable.next-preflight.delta-decisions.v1",
+  "utc": "2026-11-14T01:36:08.614804+00:00",
+  "status": "READONLY_DECISIONS_FROZEN_FOR_ROOT_CLAIM_NOT_SOURCE_RELEASE_NOT_EXECUTED",
+  "predecessor": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\disable-next-preflight-v1\\QUALIFICATION.json",
+    "sha256": "e9b04eac1f9de2c8b156e29d75995e98ff7e73e3fbe497e7a41a350d3f811425"
+  },
+  "baseline": {
+    "parent_reported_HTTP_source": "0e5f8f / eedd0; current doc carrier does not alter source",
+    "physical_source_pins": "All19 e9b04 source pins re-read unchanged; exact7 claim rows below. No Git operation performed.",
+    "read_acceptance": "Parent reports current52 HTTP plus22architecture accepted by distinct healthy1+remaining73; this delta neither repeats nor extends that evidence, and grants no native UID1001/1002/1003 credit."
+  },
+  "decision_1_HTTP_mapping": {
+    "decision": "Every strict valid correlated original AdminRefusedV2 -> HTTP409 with the EXISTING fixed public refusal body {\"code\":\"PORTAL_REQUEST_REFUSED\"}. Original AdminStateV2 state CURRENT/APPLIED -> HTTP200 carrying its existing closed canonical state fields. No new error enum/code and no free-form Core error text.",
+    "why": "B11:1147 requires paired Host/Origin/CSRF and exact1:1 verb mapping; L12:588-623/FN2 establishes integrity/admission rules but specifies no HTTP status for AdminRefusedV2. The original wire class243-247 has v/request_id/verb/code, and RefusalCodeV2 is a closed11-literal family, with no HTTP status field. Therefore409 is a concrete narrow adapter choice for a completed known application refusal, not a pre-existing product mandate.",
+    "bounded_body": "Reuse retained guarded _SAFE_BODY/_SAFE_HEADERS or the existing fixed public error path; app.py406-430 already defines exactly these bytes and API no-store/security headers. Do not expose Core exception repr/message, stack, raw frame, tokens, cookies, CSRF, account/email or other data. Keep the original decoded AdminRefusedV2 code in the internal one-exchange result/test observation; do not replace/invent the original code or pretend it is APPLIED.",
+    "preserved_mapping": "Existing malformed/Host400, client/Origin/CSRF403, method405, media415 and original route/auth handling stay as currently implemented. Owner/source HOLD and transport/frame/correlation/EOF/timeout/cleanup failure remain503 with the existing public refusal; they are not valid AdminRefusedV2 replies and must not become409 or fake application acknowledgements.",
+    "uncertainty": "Neither409 nor503 initiates an automatic reconnect/retry. Once write may have escaped, retain original unknown effect/cleanup accounting. A new explicit human action can use a new authenticated GET precondition; never auto-fetch SHA and replay.",
+    "evidence": [
+      ".cache/brain-design/PLAN.md:1140-1148",
+      ".cache/linux-design/PLAN.md:588-623",
+      "src/trader_domain/brain_adminwire.py:97-124",
+      "src/trader_domain/brain_adminwire.py:222-247",
+      "src/trader_domain/portal_security.py:30-70",
+      "src/trader_dash/app.py:406-430"
+    ],
+    "bounded_search": "Named master-prompt/RULES-PRECEDENCE/readme-answers/Linux-plan/Brain-plan search for409/HTTP status/refusal status/status code found no applicable409 mandate; unrelated numeric/hash/conflict hits are not HTTP policy."
+  },
+  "decision_2_consumption_scope": {
+    "decision": "Keep the e9b04 closed no-await effect segment. Fresh original paired_write/current cookie+stored hash-CSRF -> original same-custody lookup -> exact DeviceRecord.token_digest -> one original AdminWriteV2 encode -> writer.write, only AFTER the final connection await and original native Core peer/endpoint check. No new primitive/lock/API or stronger transaction claim.",
+    "actual_serialization": "Existing PortalPairingServer._serve484-520 awaits frame and its mutation owner, then invokes synchronous _perform464-477 for issue/revoke and has no await through that custody effect. App owns one original custody/client lifetime. Thus an uninterrupted synchronous write segment prevents these same-event-loop actors from rotating/revoking between current checks and first frame; all earlier/later suspension points require fresh checks as e9b04 describes.",
+    "limit": "DeviceCustody.lookup/check_csrf each load current state under their separate real mutex/flock. This is not a cross-thread atomic check-and-socket-write transaction. Do not hold/nest _guard, create another lock/callback/reservation/authDTO, or broaden the capability to solve a guarantee not present in this goal. Original source/owner/busy/current-state/cleanup checks remain mandatory.",
+    "evidence": [
+      "src/trader_dash/security.py:312-374",
+      "src/trader_dash/devices.py:261-281",
+      "src/trader_dash/_device_files.py:244-275",
+      "src/trader_dash/pairing.py:464-513",
+      "src/trader_dash/core.py:208-268"
+    ]
+  },
+  "closed_HTTP_input": {
+    "route": "POST /api/v1/brains/{original ProviderId}/disable ONLY; no query or alternate method/verb.",
+    "body": {
+      "if_settings_sha256": "strict existing Sha256Hex string"
+    },
+    "exactness": "Exactly this one key; existing bound/strict JSON parser rejects duplicates/extra keys/empty-invalid JSON/wrong type/invalid SHA. Browser cannot supply provider/verb/device_id/request_id/changes or any authority field. Native request sets provider from path, brain.provider.disable and changes=().",
+    "preexisting_SHA": "No new read route/producer needed: existing BrainPortalProjection.read constructs settings=PortalSettingsIdentity(generation=self._files.generation,sha256=self._files.current_digest,record_hash=self._files.record_hash,storage_revision=...) at brain_portal_view.py398-407. BrainPortalView.settings is the existing closed projection (domain93-97/183). Current app._get269-288 serializes private_view_bytes(view) into the authenticated GET. The browser supplies that settings.sha256, and original BrainAdmin rechecks it at972-978; no adapter silently updates a stale precondition."
+  },
+  "exact_claim_7": [
+    {
+      "path": "src/trader_dash/app.py",
+      "exists_before": true,
+      "before_sha256": "53d826a611fdd62a18df8f34c62328d851ed19a6690991a2d6c4a752622adf89"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "exists_before": true,
+      "before_sha256": "ccc57bab969b22af7726f2b7bc728e9f4e1ed018cb3d78d61047601756ede0ec"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "exists_before": true,
+      "before_sha256": "4cbbb1b49fbf39866afe2dc48914132e3bb863c1acdf17d583876d5c9b622f49"
+    },
+    {
+      "path": "tests/unit/dash/test_http_reads.py",
+      "exists_before": true,
+      "before_sha256": "205bfe43b618aa38fcfeff563bbc0f6e73def2b69c74798affa0ae3b1fb99697"
+    },
+    {
+      "path": "tests/unit/dash/test_http_disable.py",
+      "exists_before": false,
+      "before_sha256": null
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "exists_before": true,
+      "before_sha256": "3ec365eff36e146e026c713bcc8b2da6029ffe57ccf58d2a965ce85b87723eb4"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "exists_before": true,
+      "before_sha256": "158250722db356f33ffca56f65033bba472ffcc6e7e09ca78ac5e3588d520f1e"
+    }
+  ],
+  "path_ownership": {
+    "production3": "app route/WRITE send-current scopes; core exact disable exchange/typed original reply; security finite original WRITE source declarations/checks only. Existing DeviceCustody/domain wire/CoreServer/BrainAdmin/Runtime source remains unchanged.",
+    "fixture_finite2": "ONE existing file test_http_reads.py: explicitly extend only original read+disable _PORTAL_UID expected-entry adaptation from validated canonical source, preserving all other objects/nested restoration/old52 test bodies. This is finite2 entries, not two fixture files and not native credit.",
+    "new_test1": "test_http_disable.py: meaningful original-owner healthy/refusal/suspension/unknown-send/source/cleanup controls from e9b04, no new other route.",
+    "Root_architecture2": "scope_portal.py + test_tripwires.py: explicit one-disable WRITE purpose, original actual raw method findings/counts/identity and exact two native callsites, preserving read and unrelated capability refusals; no general network/STREAM grant."
+  },
+  "fixed_native_privacy_scope": "Same e9b04 native1001/1002/protected endpoint/one attempt/no callback/no caller grant/redaction/source origin constraints. No listener/TLS/assets/SSE/other writes or real signins/account probes. No new mutex, custody operation, schema, producer or journal kind.",
+  "extra_source_pins": {
+    "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+    "src/trader/sys/service/brain_portal_view.py": "3b66cb1db64f3d4eadc25fef0f9cc4dc380c5e7576783aebf26218f845484afe"
+  },
+  "next": "ParentRoot may publish the exact before-edit claim/release for this single basic consumer. This artifact itself authorizes no source/Git/HF/index/import/test/native/router action."
+}

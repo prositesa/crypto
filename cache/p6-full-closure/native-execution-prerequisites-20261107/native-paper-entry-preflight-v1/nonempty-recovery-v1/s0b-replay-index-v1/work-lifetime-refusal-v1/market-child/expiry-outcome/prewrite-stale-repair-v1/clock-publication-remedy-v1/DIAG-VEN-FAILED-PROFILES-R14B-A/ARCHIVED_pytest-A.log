@@ -1,0 +1,1051 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package tests/unit/recon/test_account_reader.py::test_v3_usdm_config_qualification_refuses_other_typed_margin_models tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown tests/unit/service/test_paper_profiles.py
+.......FFF.......................FFFFFFFFFFFFF...........FF...           [100%]
+=================================== FAILURES ===================================
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR] _
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "qty_unit": quantity_unit_of(segment),
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+        changed_facts = replace(
+            facts,
+            venue_id=scope.venue_id,
+            pools=tuple(
+                PoolBalance.model_validate(
+                    {**pool.model_dump(mode="python"), "venue": segment}, strict=True
+                )
+                for pool in facts.pools
+            ),
+            positions=(replace(fact, scope=scope, position=position),),
+        )
+        projection = model._Projection(local, read, changed_facts, model.compare(local, read))
+        if unknown and segment is not ContractVenue.USD_M:
+            with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+                model._project_position(projection, scope, changed)
+            assert projection.positions == []
+        else:
+>           model._project_position(projection, scope, changed)
+
+tests/unit/recon/test_account_reader.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/recon_model.py:3430: in _project_position
+    joined = protection_join(c.local, c.read, row.key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/recon_model.py:1695: in protection_join
+    position = _protection_position(local, read, key)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+read = ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='boot-a', started_mono_ns=1900000...se, transfer=False, other_groups=(), ip_bound=True, expires_at_ms=None, verdict=<KeyVerdict.PASS: 'PASS'>, reasons=()))
+key = InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT')
+
+    def _protection_position(
+        local: ReconLocalState, read: ReadSet, key: InstrumentKey
+    ) -> VenuePosition | ProtectionKind:
+        scope, key = _scoped(
+>           VenueScope(book=local.book, venue_id=local.venue_id, segment=key.segment), key
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope
+E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...LINEAR: 'BYBIT_LINEAR'>}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/recon_model.py:1552: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "qty_unit": quantity_unit_of(segment),
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+        changed_facts = replace(
+            facts,
+            venue_id=scope.venue_id,
+            pools=tuple(
+                PoolBalance.model_validate(
+                    {**pool.model_dump(mode="python"), "venue": segment}, strict=True
+                )
+                for pool in facts.pools
+            ),
+            positions=(replace(fact, scope=scope, position=position),),
+        )
+        projection = model._Projection(local, read, changed_facts, model.compare(local, read))
+        if unknown and segment is not ContractVenue.USD_M:
+            with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+                model._project_position(projection, scope, changed)
+            assert projection.positions == []
+        else:
+>           model._project_position(projection, scope, changed)
+
+tests/unit/recon/test_account_reader.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/recon_model.py:3430: in _project_position
+    joined = protection_join(c.local, c.read, row.key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/recon_model.py:1695: in protection_join
+    position = _protection_position(local, read, key)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+read = ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='boot-a', started_mono_ns=1900000...se, transfer=False, other_groups=(), ip_bound=True, expires_at_ms=None, verdict=<KeyVerdict.PASS: 'PASS'>, reasons=()))
+key = InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTCUSDT')
+
+    def _protection_position(
+        local: ReconLocalState, read: ReadSet, key: InstrumentKey
+    ) -> VenuePosition | ProtectionKind:
+        scope, key = _scoped(
+>           VenueScope(book=local.book, venue_id=local.venue_id, segment=key.segment), key
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope
+E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...e.OKX_SWAP: 'OKX_SWAP'>}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/recon_model.py:1552: ValidationError
+_ test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF] _
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, unknown = False
+
+    @pytest.mark.parametrize("segment", list(ContractVenue))
+    @pytest.mark.parametrize("unknown", [False, True])
+    def test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown(
+        segment: ContractVenue, unknown: bool
+    ) -> None:
+        """Private pure MODEL predicate only: no native provenance or read is created."""
+        local, read, facts = _v3_projection_inputs()
+        packet = read.segments[0]
+        assert packet.positions is not None
+        assert packet.positions.result.snapshot is not None
+        original = packet.positions.result.snapshot[0]
+        scope = VenueScope(book=original.scope.book, venue_id=venue_of(segment), segment=segment)
+        key = InstrumentKey(segment, original.key.symbol)
+        changed = VenuePosition.model_validate(
+            {
+                **original.model_dump(mode="python"),
+                "scope": scope,
+                "qty_unit": quantity_unit_of(segment),
+                "key": key,
+                "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
+                "leverage": None if unknown else 2,
+            },
+            strict=True,
+        )
+        fact = facts.positions[0]
+        position = HeldPosition.model_validate(
+            {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
+        )
+        changed_facts = replace(
+            facts,
+            venue_id=scope.venue_id,
+            pools=tuple(
+                PoolBalance.model_validate(
+                    {**pool.model_dump(mode="python"), "venue": segment}, strict=True
+                )
+                for pool in facts.pools
+            ),
+            positions=(replace(fact, scope=scope, position=position),),
+        )
+        projection = model._Projection(local, read, changed_facts, model.compare(local, read))
+        if unknown and segment is not ContractVenue.USD_M:
+            with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):
+                model._project_position(projection, scope, changed)
+            assert projection.positions == []
+        else:
+>           model._project_position(projection, scope, changed)
+
+tests/unit/recon/test_account_reader.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/recon_model.py:3430: in _project_position
+    joined = protection_join(c.local, c.read, row.key)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/recon_model.py:1695: in protection_join
+    position = _protection_position(local, read, key)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+local = ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(), p...unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=(), intent_exposures=())
+read = ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='boot-a', started_mono_ns=1900000...se, transfer=False, other_groups=(), ip_bound=True, expires_at_ms=None, verdict=<KeyVerdict.PASS: 'PASS'>, reasons=()))
+key = InstrumentKey(segment=<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, symbol='BTCUSDT')
+
+    def _protection_position(
+        local: ReconLocalState, read: ReadSet, key: InstrumentKey
+    ) -> VenuePosition | ProtectionKind:
+        scope, key = _scoped(
+>           VenueScope(book=local.book, venue_id=local.venue_id, segment=key.segment), key
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope
+E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...KRAKEN_PF: 'KRAKEN_PF'>}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader_domain/recon_model.py:1552: ValidationError
+_ test_original_operations_reject_replacement_before_first_consumer_import[accessor] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec0')
+replacement = 'accessor'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec0/child', 'accessor'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[startup] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec1')
+replacement = 'startup'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec1/child', 'startup'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[generation] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec2')
+replacement = 'generation'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec2/child', 'generation'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[observe] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec3')
+replacement = 'observe'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec3/child', 'observe'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[compiler] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec4')
+replacement = 'compiler'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec4/child', 'compiler'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[seed] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec5')
+replacement = 'seed'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec5/child', 'seed'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[repository_init] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec6')
+replacement = 'repository_init'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec6/child', 'repository_init'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[capture] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec7')
+replacement = 'capture'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec7/child', 'capture'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[capture_rows] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec8')
+replacement = 'capture_rows'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec8/child', 'capture_rows'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[hub] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec9')
+replacement = 'hub'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec9/child', 'hub'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[links] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec10')
+replacement = 'links'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec10/child', 'links'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[risk_links] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec11')
+replacement = 'risk_links'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec11/child', 'risk_links'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_original_operations_reject_replacement_before_first_consumer_import[instrument] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_operations_rejec12')
+replacement = 'instrument'
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            "accessor",
+            "startup",
+            "generation",
+            "observe",
+            "compiler",
+            "seed",
+            "repository_init",
+            "capture",
+            "capture_rows",
+            "hub",
+            "links",
+            "risk_links",
+            "instrument",
+        ],
+    )
+    def test_original_operations_reject_replacement_before_first_consumer_import(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        """A fresh real import and owner graph, never a reloaded/reset registry shell."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ORIGINAL_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 35, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert getattr(profiles, alias) is original\n                finally:\n                    setattr(owner, name, original)\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert getattr(profiles, alias) is original\n        finally:\n            setattr(owner, name, original)\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_original_operations_rejec12/child', 'instrument'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 35, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:779: AssertionError
+_ test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_defining_segment_guard_do0')
+replacement = 'segment_guard'
+
+    @pytest.mark.parametrize("replacement", ["segment_guard", "segment_pair"])
+    def test_defining_segment_guard_donor_before_first_profile_import_never_runs(
+        tmp_path: Path,
+        replacement: str,
+    ) -> None:
+        """Real original Core/market driver; do not nominate a replacement as native authority."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _segment_preimport_program(),
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 36, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain import venues as venues_module\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "segment_guard": (venues_module, "require_binance_segment", "_native_segment_operations"),\n    "segment_pair": (venues_module, "_native_segment_operations", "_native_segment_operations"),\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\noriginal_segment_declaration = venues_module._NATIVE_SEGMENT_SUPPLIER\nearlier_segment_origin = virtual_module._PAPER_SEGMENT_EARLY\nassert earlier_segment_origin[0][0][0] is earlier_segment_origin[5][2]\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                if replacement == \'segment_pair\':\n                    venues_module._NATIVE_SEGMENT_SUPPLIER = (donated, donated.__code__, donated.__globals__, donated.__closure__, tuple(cell.cell_contents for cell in donated.__closure__ or ()), donated.__defaults__, donated.__kwdefaults__)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert (profiles.NativePaperProfileInputs.__dict__[\'_segment_configuration\'][0][0] is earlier_segment_origin if replacement.startswith(\'segment\') else getattr(profiles, alias) is original)\n                finally:\n                    setattr(owner, name, original)\n                    if replacement == \'segment_pair\':\n                        venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                if replacement == \'segment_pair\':\n                    venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        if replacement == \'segment_pair\':\n            venues_module._NATIVE_SEGMENT_SUPPLIER = (donated, donated.__code__, donated.__globals__, donated.__closure__, tuple(cell.cell_contents for cell in donated.__closure__ or ()), donated.__defaults__, donated.__kwdefaults__)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument", "segment_guard", "segment_pair"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "native configuration invocation changed" if replacement == "segment_pair" else "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED" if replacement == "segment_guard" else "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert (profiles.NativePaperProfileInputs.__dict__[\'_segment_configuration\'][0][0] is earlier_segment_origin if replacement.startswith(\'segment\') else getattr(profiles, alias) is original)\n        finally:\n            setattr(owner, name, original)\n            if replacement == \'segment_pair\':\n                venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        if replacement == \'segment_pair\':\n            venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_defining_segment_guard_do0/child', 'segment_guard'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 36, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:1048: AssertionError
+_ test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_defining_segment_guard_do1')
+replacement = 'segment_pair'
+
+    @pytest.mark.parametrize("replacement", ["segment_guard", "segment_pair"])
+    def test_defining_segment_guard_donor_before_first_profile_import_never_runs(
+        tmp_path: Path,
+        replacement: str,
+    ) -> None:
+        """Real original Core/market driver; do not nominate a replacement as native authority."""
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _segment_preimport_program(),
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 36, in <module>
+E             assert "trader.sys.service.paper_profiles" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport importlib\nimport sys\nfrom pathlib import Path\n\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nsys.path[:0] = [str(root / "src"), str(root)]\n\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.config.support import row\nfrom tests.unit.ctl.market_source_support import USD, native_world\nfrom tests.unit.ctl.test_risk_instrument_source import _read, _serve\nfrom tests.unit.marketdata.support import run_async\nfrom tests.unit.service.test_app import settings_at\nfrom tests.unit.service.test_paper_runtime import (\n    _existing_financial_store,\n    _functional_native_configuration_settings,\n    _started,\n)\nfrom trader.admin.ctl import market_source as market_module\nfrom trader.admin.ctl import virtual_account as virtual_module\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.config.settings import build_settings\nfrom trader.risk import inputs as instrument_module\nfrom trader.risk.paper_config import PaperConfigurationUnavailable\nfrom trader.store import core_database_settings\nfrom trader.store import runtime as store_module\nfrom trader.store.repos import configuration as repository_module\nfrom trader.sys.service import paper_configuration as configuration\nfrom trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader_domain.clock import NS_PER_S\nfrom trader_domain import venues as venues_module\nfrom trader_domain.venues import InstrumentKey\n\nassert "trader.sys.service.paper_profiles" not in sys.modules\nassert Path(configuration.__file__).resolve() == (\n    root / "src/trader/sys/service/paper_configuration.py"\n)\ntargets = {\n    "segment_guard": (venues_module, "require_binance_segment", "_native_segment_operations"),\n    "segment_pair": (venues_module, "_native_segment_operations", "_native_segment_operations"),\n    "accessor": (configuration.NativePaperConfiguration, "bootstrap_profile_data", "_PROFILE_DATA"),\n    "startup": (store_module.ExecutionStoreRuntime, "startup_call", "_STARTUP"),\n    "generation": (store_module.ExecutionStoreRuntime, "configuration_generation", "_GENERATION"),\n    "observe": (store_module.ExecutionStoreRuntime, "observe_configuration", "_OBSERVE"),\n    "compiler": (virtual_module._NativePaperConfiguration, "__init__", "_COMPILER"),\n    "seed": (virtual_module, "_seed_config", "_SEED"),\n    "repository_init": (\n        repository_module.NativeConfigurationRepository, "__init__", "_REPOSITORY_INIT"\n    ),\n    "capture": (repository_module.NativeConfigurationRepository, "capture", "_CAPTURE"),\n    "capture_rows": (repository_module.NativeConfigurationRepository, "_capture", "_CAPTURE_ROWS"),\n    "hub": (market_module.BinanceMarketSource, "_hub_required", "_HUB"),\n    "links": (market_module.BinanceMarketSource, "_check_links", "_LINKS"),\n    "risk_links": (market_module.BinanceMarketSource, "_check_risk_client", "_RISK_LINKS"),\n    "instrument": (instrument_module.OwnedInstruments, "instrument", "_INSTRUMENT"),\n}\nowner, name, alias = targets[replacement]\noriginal = getattr(owner, name)\ncalls = []\noriginal_segment_declaration = venues_module._NATIVE_SEGMENT_SUPPLIER\nearlier_segment_origin = virtual_module._PAPER_SEGMENT_EARLY\nassert earlier_segment_origin[0][0][0] is earlier_segment_origin[5][2]\n\ndef donated(*args, **kwargs):\n    calls.append(True)\n    raise AssertionError("the pre-import replacement callback executed")\n\ndef deadline(clock):\n    return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000\n\ndef import_consumer():\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n    module = importlib.import_module("trader.sys.service.paper_profiles")\n    assert Path(module.__file__).resolve() == root / "src/trader/sys/service/paper_profiles.py"\n    return module\n\nif replacement == "accessor":\n    settings, rows = _functional_native_configuration_settings(temporary / "settings")\n    rows = (*rows, row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)))\n    settings = build_settings(settings.bootstrap, rows)\n    with _existing_financial_store(settings, configuration_rows=rows) as (\n        store, configured, policy, financial\n    ):\n        async def scenario():\n            runtime = NativePaperRuntime(\n                settings, store, configured, financial_policy=policy, financial_source=financial\n            )\n            try:\n                actual = await _started(runtime)\n                assert runtime.require_started_repository() is actual\n                source = runtime._configuration_load\n                assert type(source) is configuration.NativePaperConfiguration\n                setattr(owner, name, donated)\n                if replacement == \'segment_pair\':\n                    venues_module._NATIVE_SEGMENT_SUPPLIER = (donated, donated.__code__, donated.__globals__, donated.__closure__, tuple(cell.cell_contents for cell in donated.__closure__ or ()), donated.__defaults__, donated.__kwdefaults__)\n                try:\n                    profiles = import_consumer()\n                    loan = await asyncio.to_thread(\n                        profiles.load_native_paper_profile_inputs,\n                        settings, store, deadline_ns=deadline(store.clock)\n                    )\n                    try:\n                        await asyncio.to_thread(\n                            loan.check_runtime_configuration, source,\n                            deadline_ns=deadline(store.clock)\n                        )\n                    except PaperConfigurationUnavailable as refused:\n                        assert str(refused) == "PAPER_PROFILE_ORIGINAL_RUNTIME_LOAD_REQUIRED"\n                    else:\n                        raise AssertionError("a replaced accessor was authenticated")\n                    assert calls == []\n                    assert (profiles.NativePaperProfileInputs.__dict__[\'_segment_configuration\'][0][0] is earlier_segment_origin if replacement.startswith(\'segment\') else getattr(profiles, alias) is original)\n                finally:\n                    setattr(owner, name, original)\n                    if replacement == \'segment_pair\':\n                        venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n                await asyncio.to_thread(\n                    loan.check_runtime_configuration, source, deadline_ns=deadline(store.clock)\n                )\n            finally:\n                setattr(owner, name, original)\n                if replacement == \'segment_pair\':\n                    venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n                await runtime.close()\n        asyncio.run(scenario())\nelse:\n    # Genuine original public producer graph and physical Core already exist\n    # before mutation. They are DATA, not a donated native financial authority.\n    world = native_world()\n    _serve(world)\n    _read(world)\n    run_async(world.bundle.metered_rest.fetch_server_time())\n    settings = settings_at(temporary / "settings")\n    store = store_module.ExecutionStoreRuntime(\n        world.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS\n    )\n    key = InstrumentKey(USD, "BTCUSDT")\n    try:\n        store.open_writer(\n            core_database_settings(Path(settings.bootstrap.paths.data_dir)),\n            wait_for_dead_holder=True,\n        )\n        setattr(owner, name, donated)\n        if replacement == \'segment_pair\':\n            venues_module._NATIVE_SEGMENT_SUPPLIER = (donated, donated.__code__, donated.__globals__, donated.__closure__, tuple(cell.cell_contents for cell in donated.__closure__ or ()), donated.__defaults__, donated.__kwdefaults__)\n        try:\n            profiles = import_consumer()\n            market_case = replacement in {"hub", "links", "risk_links", "instrument", "segment_guard", "segment_pair"}\n            try:\n                loan = profiles.load_native_paper_profile_inputs(\n                    settings, store, deadline_ns=deadline(world.clock)\n                )\n                loan.check_current(deadline_ns=deadline(world.clock))\n                if market_case:\n                    profiles.native_usdm_paper_profile(\n                        loan, world.source, key,\n                        rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n                    )\n            except PaperConfigurationUnavailable as refused:\n                expected = (\n                    "native configuration invocation changed" if replacement == "segment_pair" else "VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED" if replacement == "segment_guard" else "PAPER_PROFILE_SUPPORTED_NATIVE_SOURCE_REQUIRED" if market_case\n                    else "PAPER_PROFILE_ORIGINAL_CORE_CHANGED"\n                )\n                assert str(refused) == expected\n            else:\n                raise AssertionError("a replaced original operation was authenticated")\n            assert calls == []\n            assert (profiles.NativePaperProfileInputs.__dict__[\'_segment_configuration\'][0][0] is earlier_segment_origin if replacement.startswith(\'segment\') else getattr(profiles, alias) is original)\n        finally:\n            setattr(owner, name, original)\n            if replacement == \'segment_pair\':\n                venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n        healthy = profiles.load_native_paper_profile_inputs(\n            settings, store, deadline_ns=deadline(world.clock)\n        )\n        selected = profiles.native_usdm_paper_profile(\n            healthy, world.source, key,\n            rtt_max_age_ns=NS_PER_S, deadline_ns=deadline(world.clock)\n        )\n        assert selected.maximum_quantity == 1000\n        assert selected.market_maximum_quantity == 120\n        assert not Path(settings.bootstrap.paths.data_dir, "paper.db").exists()\n    finally:\n        setattr(owner, name, original)\n        if replacement == \'segment_pair\':\n            venues_module._NATIVE_SEGMENT_SUPPLIER = original_segment_declaration\n        store.close()\n\nassert calls == []\nprint("PROFILE_PREIMPORT_ORIGINAL_AND_HEALTHY_OK")\n', '/work', '/scratch/basetemp/test_defining_segment_guard_do1/child', 'segment_pair'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 36, in <module>\n    assert "trader.sys.service.paper_profiles" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_paper_profiles.py:1048: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]
+FAILED tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[accessor]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[startup]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[generation]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[observe]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[compiler]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[seed]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[repository_init]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture_rows]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[hub]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[links]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[risk_links]
+FAILED tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[instrument]
+FAILED tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard]
+FAILED tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair]
+18 failed, 44 passed in 81.12s (0:01:21)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T01:50:11.140216+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 244376, "steps": {"snapshot": {"exit": 0, "seconds": 30.3, "tail": "{\"files\": 2589, \"directories\": 203, \"skipped\": 1}", "files": 2589, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 83.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 18, "passed": 44}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-BYBIT_LINEAR]", "kind": "failed", "fingerprint": "049178a76c140c7d39d67d06a5e00c230115c8239cdd598f658ba090d5b7211b", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope", "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...LINEAR: 'BYBIT_LINEAR'>}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-OKX_SWAP]", "kind": "failed", "fingerprint": "58ecde4a1394ae4e55b8f56303314622ae57876ce6c171d9aa8b9a6516d11e24", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope", "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...e.OKX_SWAP: 'OKX_SWAP'>}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_account_reader.py::test_projection_margin_selection_keeps_known_models_and_does_not_default_unknown[False-KRAKEN_PF]", "kind": "failed", "fingerprint": "8fca5c70843b7ad0b94ad58810e3cbca17ecfd4eebb84ddcbb8b09d5e594cc84", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueScope", "E         Value error, scope venue_id must own its listing segment [type=value_error, input_value={'book': <RiskBook.LIVE: ...KRAKEN_PF: 'KRAKEN_PF'>}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[accessor]", "kind": "failed", "fingerprint": "9b8478292609d1b95e16165533a6c72889e16352759fb16da4e02d51197c739b", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[startup]", "kind": "failed", "fingerprint": "c6baf6d973db999cd61dc43440f139d43b874664219888a2cec523c4cefdb2fd", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[generation]", "kind": "failed", "fingerprint": "63fc332d414f243e861cadd447dcd2a197090daa033131d628523ae346493e96", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[observe]", "kind": "failed", "fingerprint": "248443103e1f9f82b18f04eda464a380863bab69fba5f9645af2d2439434ba49", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[compiler]", "kind": "failed", "fingerprint": "c7be5548a17547cfa48cbb9ae0612295b07c7d9f4facacf51b666cf719855c2c", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[seed]", "kind": "failed", "fingerprint": "ccb2652fcef644f31327f1c609b9b8352d900e508af08bf1ee1f7db6b9fcfb32", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[repository_init]", "kind": "failed", "fingerprint": "cf4d9e647865284adc1a8bd616e936cf731ae4294f0acef3a4dd210e5f1e3806", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture]", "kind": "failed", "fingerprint": "9fb90265d4271fd957d56795f96934bcf6bf4b62cc29fe1567b473773e482440", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[capture_rows]", "kind": "failed", "fingerprint": "0f6b859dd71d2b6d0319a665b76456c938efc8fc284b574b6538b7b65d14512b", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[hub]", "kind": "failed", "fingerprint": "8cc173fb1fe30ca3200a6031119a6d638641385b503fc7aecbce73bf8ed41179", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[links]", "kind": "failed", "fingerprint": "afff0aaced01b7d6287d3f4f43e492fdd426804a6e1f54b35e53faa0e9facc98", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[risk_links]", "kind": "failed", "fingerprint": "612a90e2d3650b1436b435d52ed8fee84f5c3a0b52534837dd9a834f388ab1e4", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_original_operations_reject_replacement_before_first_consumer_import[instrument]", "kind": "failed", "fingerprint": "0e2bcdfb3b9f1d113f450cc74a333e575aec8ed51b91d344fcb1e0863178524a", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_guard]", "kind": "failed", "fingerprint": "da9cfffa381e1038a7d9ac798028d1971dda18902e23e7f070e3fd226782cd53", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}, {"id": "tests/unit/service/test_paper_profiles.py::test_defining_segment_guard_donor_before_first_profile_import_never_runs[segment_pair]", "kind": "failed", "fingerprint": "668d8f47af7d74660b720f724cf3cea86a4a268f29ae844357b8bc71fc738cc4", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert \"trader.sys.service.paper_profiles\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\n\\nroot, temporary, replacement = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.config.suppor"]}], "skips": {}, "skip_ids": {}}}}}

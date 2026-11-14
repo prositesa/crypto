@@ -1,0 +1,85 @@
+{
+  "status": "READONLY_MINIMAL_PRODUCTION_SOURCE_PROPOSAL_NO_CODE_RELEASE",
+  "owner": "/root/recovery_source underRoot",
+  "effective_plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "amendment": "P5AMENDMENT5; only native USD-M publicDATA, no Core exchange write/LIVE/financial readiness",
+  "physical_parent": "RootintegratedVEN20_854012fc; exactfiles pinned",
+  "producer_freeze": "fe81ba28a7745673ab3fd34a7a66a91f27131b5b3ff73e146a63d0876c556b6e",
+  "proposed_source_files": [
+    "src/trader/risk/inputs.py",
+    "src/trader/sys/service/runtime_inputs.py",
+    "src/trader/sys/service/paper_service.py"
+  ],
+  "proposed_existing_tests": [
+    "tests/unit/risk/test_collector.py",
+    "tests/unit/service/test_runtime_inputs.py",
+    "tests/unit/service/test_native_paper_service.py"
+  ],
+  "current_pins": {
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "src/trader/sys/service/paper_service.py": "41ad6e54852a0dd1d3bb5560dc2201167a7842d8826f660f26f80c36cdcbfdd7",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+    "tests/unit/service/test_runtime_inputs.py": "dd67310b3e2aaee61cf5142598553ad5e3eb01353c57feb3d9ce282e542c68da",
+    "tests/unit/service/test_native_paper_service.py": "67d47d8bf35f95a8eb16ea4efd45890571e0805ac592e842ba608269e601e1b4"
+  },
+  "actual_callsites": [
+    {
+      "site": "runtime_inputs.py RuntimeInputs.__init__1208",
+      "fact": "original RiskCollector wired stage_a=source.collect_stage_a but venues only externally supplied; no default quote consumer"
+    },
+    {
+      "site": "risk/inputs.py RiskCollector._instrument2061",
+      "fact": "synchronous sources.quotes.quote(key); async producer refresh requires actual awaited collection seam before this read; preserve reduction earlyreturn1599"
+    },
+    {
+      "site": "paper_service.py NativePaperService._start617-633",
+      "fact": "actual native Source/Hub/Runtime repository available, current service stops after protection binding; no quote consumer/cache lifetime"
+    },
+    {
+      "site": "execution_bootstrap.py _restore_inputs783",
+      "fact": "current default RuntimeInputs call passes no VenueSources; bootstrap finaljoin deferred Root, excludedauthoring"
+    },
+    {
+      "site": "admin/ctl/risk_wiring.py HubRiskInputs.quote208",
+      "fact": "ONLY current production tree MarketQuote constructor; diagnostic legacyVA, hardcoded lastprice/volumeNone, EXCLUDEDauthoring"
+    }
+  ],
+  "bounded_design": {
+    "producer": "reuse real Source.quote_statistics_24h_snapshot and original Source._validate_quote_statistics_24h_read before fields; cache actual issued reading keyed key/sameHub, no copied-data witness",
+    "consumer": "service-owned native quote/cache; original collector reads same owned consumer, not HubRiskInputs diagnostic subclass",
+    "refresh": "await producer in actual collector async market path; cache only after real validation and current source checks; cancellation/failedrefresh cannot publish stale borrowed candidate",
+    "time": "volume and lastprice event time is exact close_ms*NS_PER_MS; received component times need actual owned RepositoryClock/monotonic conservative bracket, not host UTC or restamp; retain all existing risk age thresholds",
+    "default": "actual native Service/RuntimeInputs construction uses original consumer; missing registry/account/protection/census stays held; bootstrap rootjoin later"
+  },
+  "meaningful_controls": [
+    "original validHub read -> ownedcache -> original collector MarketQuote actual volume/lastprice/closeTime",
+    "missing/stale/future/foreigncopiedreading and crossHub refuse without favorable cache",
+    "actual cancellation preserves firstcause and no partial cache publication",
+    "default wiring consumes nativeclass/Source, no diagnosticVA dependency",
+    "old reduction INV20 path refresh0 and all financial/root/horizon limits unchanged"
+  ],
+  "excluded": [
+    "all8Hub13producerfiles",
+    "bootstrap authoring",
+    "legacyHubRiskInputs",
+    "Git/physicalsource/imports/tests/runtime/Docker/API/router/credentials"
+  ],
+  "preparation_limits": [
+    {
+      "read_command": "initial broadrg output",
+      "result": "truncateddiscovery only, no rootcause inference; followed focused3file reads"
+    },
+    {
+      "read_command": "RepositoryClock line range beyondEOF",
+      "exit": 1,
+      "result": "IndexError no mutations; corrected bounded minEOF read exit0"
+    },
+    {
+      "search_command": "guessed nonexistent liquidity filenames",
+      "exit": 1,
+      "result": "sourceModelmatch retained; no code/state change"
+    }
+  ],
+  "next": "Root commits literal disjoint6file claim before any candidate source/test edits"
+}

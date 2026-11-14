@@ -1,0 +1,69 @@
+complex-structure: `_build_prepared_observation` is too complex (13 > 12)
+   --> src\trader\risk\paper_prepared.py:753:5
+    |
+753 | def _build_prepared_observation(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+754 |     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]],
+755 | ) -> Callable[[RiskEngine, TradeIntent], AbstractAsyncContextManager[NativePaperPreparedEntry]]:
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> src\trader\risk\paper_prepared.py:753:5
+    |
+753 | def _build_prepared_observation(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+754 |     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]],
+755 | ) -> Callable[[RiskEngine, TradeIntent], AbstractAsyncContextManager[NativePaperPreparedEntry]]:
+    |
+
+undefined-name: Undefined name `_build_prepared_capture`
+   --> src\trader\risk\paper_prepared.py:856:60
+    |
+854 |     # Values retain no prepared/strong Task; original weak retirement is unchanged.
+855 |     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}
+856 |     type.__setattr__(NativePaperPreparedEntry, "_capture", _build_prepared_capture(leases))
+    |                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+857 |     return _build_prepared_observation(leases)
+    |
+
+undefined-name: Undefined name `_build_prepared_observation`
+   --> src\trader\risk\paper_prepared.py:857:12
+    |
+855 |     leases: dict[int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]] = {}
+856 |     type.__setattr__(NativePaperPreparedEntry, "_capture", _build_prepared_capture(leases))
+857 |     return _build_prepared_observation(leases)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+undefined-name: Undefined name `_build_entry_claim`
+    --> src\trader\risk\paper_prepared.py:1170:9
+     |
+1168 |     stages: weakref.WeakSet[object] = weakref.WeakSet()
+1169 |     return (
+1170 |         _build_entry_claim(loans, claimed, stages),
+     |         ^^^^^^^^^^^^^^^^^^
+1171 |         _build_entry_check(loans),
+1172 |         _build_entry_finish(loans),
+     |
+
+undefined-name: Undefined name `_build_entry_check`
+    --> src\trader\risk\paper_prepared.py:1171:9
+     |
+1169 |     return (
+1170 |         _build_entry_claim(loans, claimed, stages),
+1171 |         _build_entry_check(loans),
+     |         ^^^^^^^^^^^^^^^^^^
+1172 |         _build_entry_finish(loans),
+1173 |     )
+     |
+
+undefined-name: Undefined name `_build_entry_finish`
+    --> src\trader\risk\paper_prepared.py:1172:9
+     |
+1170 |         _build_entry_claim(loans, claimed, stages),
+1171 |         _build_entry_check(loans),
+1172 |         _build_entry_finish(loans),
+     |         ^^^^^^^^^^^^^^^^^^^
+1173 |     )
+     |
+
+Found 7 errors.

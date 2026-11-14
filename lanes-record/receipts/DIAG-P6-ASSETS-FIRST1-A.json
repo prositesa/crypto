@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-assets-first1-a",
+ "label": "DIAG-P6-ASSETS-FIRST1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-ASSETS-FIRST1-A",
+  "--",
+  "tests/unit/dash/test_assets.py::test_original_package_owner_selects_the_exact_six_current_public_assets"
+ ],
+ "before": {
+  "utc": "2026-11-14T11:15:19Z",
+  "head": "71928833fb34ad8a3c4c983e22274442f7887e19",
+  "tree": "e1efcf7cfdc2063541ad935ff918970bff803d7f",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "fa7e86c53bb0bdae5329b7371cc3fde06f1bf651493efc700e3d33829f38ffce"
+ },
+ "after": {
+  "utc": "2026-11-14T11:16:08Z",
+  "head": "71928833fb34ad8a3c4c983e22274442f7887e19",
+  "tree": "e1efcf7cfdc2063541ad935ff918970bff803d7f",
+  "status_porcelain": [],
+  "tracked_files": 2551,
+  "tracked_index_sha256": "fa7e86c53bb0bdae5329b7371cc3fde06f1bf651493efc700e3d33829f38ffce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-ASSETS-FIRST1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

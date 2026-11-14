@@ -5,7 +5,11 @@ Root01a187fc and Claude85437152 on the same source and evidence. HANDOFF is the 
 work board. No Phase5 acceptance, runtime readiness or deployment is claimed by a component
 pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
 
-Current source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
+Current checkpoint (2026-11-14): draft PR181 remains OPEN. Genuine market/TOP preparation passed within the original one-case R15F RED result (`813f53fc`); the first UNIT decision still rejected with RISK.CALC_FAILURE. Its precise financial/gate cause remains unobserved. Current source6 public-safe static preflight passed (`27dbc621`, strict six-file composition); this is not runtime or whole-phase acceptance. The next actual 63-case scope on source `a618140d` stopped at collection with PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED, wrapper exit1/pytest exit4, zero tests executed and CLEAN source identity. No first-CALC data was produced. The actual collection failure and original archive exit-domain assertion are retained. The minimal reviewed repair retains the five defining witness aliases still required after module initialization, preserves every production predicate/function and adds one donor/refusal/restoration regression (`8c3a4e89`, prepared `ab6d7cd6`, test `adbedbf7`). Current integrated strict2/public-safe qualification and the original uncollected62 risk cases plus new1 and E2commit1 (64) are next. All43 affected runtime paths, architecture/hardening, final integrated review, first approved/filled/recovered PAPER/default composition and full Linux/ARM/container/phase gates, verified merges and required release/deployment remain OPEN. Current owners, exact immutable evidence and next commands are in HANDOFF.
+
+Historical checkpoint below (superseded by the current checkpoint; original failures and evidence retained):
+
+Historical source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
 `claude/p5-primary-receiver`. The QUERY nine-source/three-new-test WIP is integrated from
 manifest `4053ccb508b66faab23ca27e211a2c84176733bd1373159dba6bf1d68c7f4801`;
 static/Mypy12 passed and bounded source review closed9/open0 (`2c7d77aa`). Current integrated source23c pre-gate passed0/207, with all2587 metadata/2586 public raw files held; runtime architecture/new controls and final dependency acceptance remain pending.

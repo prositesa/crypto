@@ -1,0 +1,48 @@
+{
+  "at_utc": "2026-11-14T10:54:21.6039856Z",
+  "status": "ORIGINAL_WATCH_OWNER_METADATA_STILL_LIVE_PROGRESS; NOT_COMPLETED_MIRROR",
+  "prior_diagnostic_sha256": "81cb44f3266878caf1d2acd64d52d638518a53537248dc4194f7f8e0ff7d3e00",
+  "sample": {
+    "ProcessId": 4920,
+    "Name": "pythonw.exe",
+    "CreationDate": "2026-11-12T12:48:03.905134+03:00",
+    "KernelModeTime": 82883750000,
+    "UserModeTime": 119246718750,
+    "ReadOperationCount": 6825472,
+    "WriteOperationCount": 3220,
+    "ReadTransferCount": 65681839930,
+    "WriteTransferCount": 43514504928,
+    "WorkingSetSize": 37015552
+  },
+  "computed_delta_since_085653": {
+    "read_operations": 263321,
+    "write_operations": 154,
+    "read_bytes": 1020715571,
+    "write_bytes": 2308621951,
+    "cpu_100ns": 10905937500
+  },
+  "action": "READ_ONLY_CIM_SELECTED_METADATA_ONLY; no raw commandline/credential/process termination/lock mutation",
+  "original_sync_attempt": {
+    "host_session": 10092,
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "scripts/sync_state.py",
+      "sync"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+    "terminal_exit": 1,
+    "observed_terminal_text": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+    "evidence_kind": "Actual tool terminal observation, not raw stdout receipt"
+  },
+  "conclusion": "Same actual process birth, IO and CPU progress; no stale/PIDreuse evidence. Full ignored mirror remainsUNCONFIRMED. Tracked pushes separate. Postclaimsync21671 pending; no lockbreak/deletionwaiver.",
+  "preparation_refusal_preserved": {
+    "first_attempt_exit": 1,
+    "scope": "Computed CPUdelta guard before any result file write; no project source/process/lock mutation",
+    "cause": "Root hand-entered inferred delta10982968750 did not equal actual nativecounter arithmetic",
+    "corrected": "All deltas now computed directly from same actual two observed samples; no native sample/data retag"
+  }
+}

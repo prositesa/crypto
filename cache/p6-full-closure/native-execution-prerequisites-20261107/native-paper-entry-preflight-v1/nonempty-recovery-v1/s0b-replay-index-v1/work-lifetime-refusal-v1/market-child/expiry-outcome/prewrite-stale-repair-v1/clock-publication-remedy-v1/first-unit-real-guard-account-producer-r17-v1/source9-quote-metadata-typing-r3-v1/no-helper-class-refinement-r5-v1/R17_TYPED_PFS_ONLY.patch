@@ -1,0 +1,20 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -7581,7 +7581,7 @@
+             fn.__defaults__,
+             fn.__kwdefaults__,
+         )
+-        for fn in (*adapter_functions, native_require)
++        for fn in (*adapter_functions, defining(native_require))
+     )
+     context_role = (
+         source_context,
+@@ -7633,7 +7633,7 @@
+         for model in format_surfaces:
+             model.check()
+         if raw_type(owner) is tuple_kind:
+-            if name != "quote" or size(owner) != size(slots):
++            if name != "quote" or owner.__class__ is not tuple_kind or size(owner) != size(slots):
+                 raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+             actual_source, actual_hub, actual_repository, actual_clock = owner
+         else:

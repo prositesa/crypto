@@ -1,0 +1,6 @@
+{
+  "logical": "src/trader/sys/service/paper_service.py",
+  "returncode": 1,
+  "stdout": "complex-structure: `_close` is too complex (13 > 12)\n   --> src\\trader\\sys\\service\\paper_service.py:745:15\n    |\n743 |             raise BaseExceptionGroup(\"PAPER service worker retirement unconfirmed\", errors)\n744 |\n745 |     async def _close(self) -> None:\n    |               ^^^^^^\n746 |         errors: list[BaseException] = []\n747 |         task = self._startup\n    |\n\nFound 1 error.\n",
+  "stderr": ""
+}

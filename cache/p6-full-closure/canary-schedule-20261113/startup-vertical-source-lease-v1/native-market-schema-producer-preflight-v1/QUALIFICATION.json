@@ -1,0 +1,431 @@
+{
+  "format": "p6.native-market-schema-producer-preflight.v1",
+  "at_utc": "2026-11-14T10:26:15.032731+00:00",
+  "status": "READONLY_BOUNDED_PROPOSAL_FROZEN_NOT_SOURCE_RELEASE_NOT_RUNTIME",
+  "owner": "RootP6 /root; original Store/E4 and service/default lifecycle owned by RootP5. Author /root/p6_safebox_failure has READONLY plus this ignored evidence write only.",
+  "root": "C:\\Users\\NSDAA\\CRYPTO",
+  "scope": "One actual checksummed/versioned market.db schema prerequisite for unchanged L10 exact core.db+market.db compatibility. No financial/risk/order/market feature expansion.",
+  "recovered_predecessors": {
+    "native-release-producer-current-preflight-v1/RESULT.json": "c01fc90d77c2749508ddf8c9749d9d2cbe1c9f5aa4256e53d20d485868ea5c4f",
+    "native-release-producer-cache-claim-v1/CLAIM.json": "2c63c08eeeb228b6c1555b9f98bfdf7b61b9e447854465694e0309a26ffe7812",
+    "native-release-producer-cache-author-v1/checkpoint-001-final/CHECKPOINT.json": "42ff39188f08addd8798b5605a6afb6739ba937e551649003ef8072f17ac8a83"
+  },
+  "recovery": {
+    "handoff": [
+      "docs/HANDOFF.md:148",
+      "docs/HANDOFF.md:149",
+      "docs/HANDOFF.md:2332",
+      "docs/HANDOFF.md:2351",
+      "docs/HANDOFF.md:2353"
+    ],
+    "shared_memory": "Read existing MEMORY.md and relevant project_ai-trader-desktop.md. Index sends current status/owners to HANDOFF; no separate market-schema producer proposal pointer exists there.",
+    "existing_work": "Recovered c01fc original-native preflight, cache9 claim2c63 and final cache9 checkpoint42ff. They intentionally retain schemas=None and mark market producer absent; no market implementation is inherited or superseded.",
+    "P3_original_plan": "No direct original Phase3 design file pointer recovered in those current pointers; do not claim its complete current hash/qualification. Read tracked accepted Phase3 report and actual D24 source references. Original plan recovery is an explicit before-claim STOP if a claimed baseline would change D24 or AR-S14/15 scope."
+  },
+  "source_before": {
+    "file": "SOURCE_BEFORE.json",
+    "sha256": "78e345a2c1eebd926a633983496542d11342fa6d9e8ff01a317c56a34d71df58",
+    "inputs": 27,
+    "window": "First explicit frozen snapshot through this seal; no claim of a session-start full checkout census."
+  },
+  "sources": {
+    "src/trader/store/migrate.py": {
+      "sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "bytes": 7314,
+      "ast_sha256": "7c9f77676b9837ad4fcc4146abd0ec82dfea968cc35c10310fcd7d912514c4df"
+    },
+    "src/trader/store/settings.py": {
+      "sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "bytes": 3326,
+      "ast_sha256": "e61c766a965907b8b76a013c6a099add9ebb5c661c4ec3dcce5a80e2c31e5be2"
+    },
+    "src/trader/store/store.py": {
+      "sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "bytes": 18321,
+      "ast_sha256": "f843ff5824cd3e362b453a1131b71afd3fee7aa08faed04e9d8f7202db86db4d"
+    },
+    "src/trader/store/connection.py": {
+      "sha256": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+      "bytes": 28284,
+      "ast_sha256": "0e4649bcc9e47a2b42638bcc5f0ec08fff537337cadd0db830ad9018b9296198"
+    },
+    "src/trader/store/runtime.py": {
+      "sha256": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+      "bytes": 18922,
+      "ast_sha256": "1ca8f50af344f8c0073f00961ef48cf7cc49af5577bb1c47c6160781d0dd485d"
+    },
+    "src/trader/store/writer_thread.py": {
+      "sha256": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+      "bytes": 14344,
+      "ast_sha256": "6e84a99e1dbe05ec19ec59c95ae049120a1852d79eabafc64cbf776447d1a4e2"
+    },
+    "src/trader/store/reader_thread.py": {
+      "sha256": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+      "bytes": 6528,
+      "ast_sha256": "f563d946e98cb864a109545708edc53a2c4af0a8028757d0c23bb611e2ee05e3"
+    },
+    "src/trader/store/audit_db.py": {
+      "sha256": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+      "bytes": 22844,
+      "ast_sha256": "b1c646837fe8f697cd808b8135b7213b6ec5dda57de7b3cf6501ea133f727fe0"
+    },
+    "src/trader/store/migrations/0001_core.sql": {
+      "sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "bytes": 67056
+    },
+    "src/trader/store/migrations/0002_paper.sql": {
+      "sha256": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+      "bytes": 18353
+    },
+    "src/trader/store/migrations/0003_risk_publication.sql": {
+      "sha256": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+      "bytes": 984
+    },
+    "src/trader/store/migrations/0004_dispatch_order_guards.sql": {
+      "sha256": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139",
+      "bytes": 3237
+    },
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+      "bytes": 54563,
+      "ast_sha256": "e42c799ae1597e6a33e48f7e3b866b8964feb700a6525b89ca476e7e3ebcfad4"
+    },
+    "src/trader/marketdata/history.py": {
+      "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+      "bytes": 32796,
+      "ast_sha256": "c737a05178c777b42702eb247294f3e3415ec818a15b1767fb099f146694c765"
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+      "bytes": 26801,
+      "ast_sha256": "b4a89fc0d468d225c24b5357fa9ad9dbc8434bd3e80b663b7fca0e0e06d4e855"
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+      "bytes": 5661,
+      "ast_sha256": "1159318bcd191c3a8c5988017bf3172d562da4acbe8739af88997ec96807d6aa"
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+      "bytes": 12097,
+      "ast_sha256": "f339fe1d90334723632ae77218f7834b6d874aa91461afc8e89453ddf407e826"
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+      "bytes": 129751
+    },
+    "docs/GLOSSARY.md": {
+      "sha256": "647b80fddacef4270e3527b9cdfbcb40158bf329da7bdecc0cdc8226192a56d4",
+      "bytes": 273106
+    },
+    "docs/evidence/phase-3/report.md": {
+      "sha256": "9e02d013d351fb83953d4474e657d1faaefd7d3494459b86e3c2786a692743e5",
+      "bytes": 9063
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "bytes": 89501
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "bytes": 208390
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "bytes": 572837
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "bytes": 337169
+    },
+    "deploy/router/trader_release.py": {
+      "sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "bytes": 33589,
+      "ast_sha256": "913e59861162dd0dc6506fee62864d97058f0424f90a337a1a2916b74c58e5c9"
+    },
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "bytes": 30915,
+      "ast_sha256": "0c0bd3bc08fdd8d93ce45012cc89da3028826ab1a11e8c6f3e21dbc17c0d73da"
+    }
+  },
+  "effective_owner_and_contracts": [
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        482,
+        502
+      ],
+      "contract": "L10 compatibility consumes actual current database schema versions for install/rollback. The exact manifest pair core.db+market.db stays fixed; target/image/schema ranges are explicit, not observations."
+    },
+    {
+      "source": ".cache/linux-design/PLAN.md",
+      "lines": [
+        872,
+        913
+      ],
+      "contract": "Engineering bundle clarification does not invent installed database versions or produce activation/READY. No host/current candidate range is a native schema fact."
+    },
+    {
+      "source": ".cache/p5-design/PLAN.md",
+      "lines": [
+        192,
+        198,
+        1218,
+        1264
+      ],
+      "contract": "E4 owner: numbered per-file SQL migrations, existing Store writer, BEGIN IMMEDIATE per script, checksummed schema_migrations; full durable execution transactions, same native handles and read-only authorizer. Core/paper original scripts and acceptance remain fixed."
+    },
+    {
+      "source": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2121,
+        2156
+      ],
+      "contract": "AMENDMENT5 SafeBox process/signing/secret/peer boundaries. Pure schema metadata supplies no financial, risk, order, signing, Root or LIVE authority. Q-SI3-1/A3 and SI9 migration are unchanged."
+    },
+    {
+      "source": "docs/spec/RULES-PRECEDENCE.md",
+      "lines": [
+        45,
+        50
+      ],
+      "contract": "Linux-only runtime; Windows static/AST development. Phases1-4 acceptance is retained; no reopening to build persistence merely to satisfy installer."
+    },
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "lines": [
+        14,
+        17
+      ],
+      "contract": "Actual Phase3 read-side implementation is memory-only D24. history.py:18 and admin/ctl/market_history.py:9 repeat it. The header of marketdata/__init__.py mentioning writer is not an implementation."
+    },
+    {
+      "source": "docs/evidence/phase-3/report.md",
+      "lines": [
+        1,
+        19,
+        61,
+        72
+      ],
+      "contract": "Accepted tracked report describes memory/hub public-read delivery, later recording/export obligations, not a versioned market DB producer. Its old outcomes are historical and were not replayed."
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "lines": [
+        287,
+        295,
+        299,
+        303
+      ],
+      "contract": "Store owns DB handles. market.db NORMAL with REBUILDABLE/RECORDED non-disposable data classes. AR-DB03 names tables before use; AR-S11 currently registers schema_migrations per-file only core.db/paper.db. Add market metadata entry before new SQL; no unimplemented AR-S14/15 payload tables or deletion/adoption."
+    }
+  ],
+  "measured_findings": [
+    {
+      "id": "MS01",
+      "source": "src/trader/store/migrate.py",
+      "lines": [
+        28,
+        49,
+        111,
+        132,
+        180
+      ],
+      "finding": "SchemaKind/_MIGRATIONS include only core.db and paper.db. _file_kind returns None for market; observe_schema returns None; generic migrate rejects NO_MIGRATION_FOR_DATABASE. No authoritative market application version is currently observable."
+    },
+    {
+      "id": "MS02",
+      "source": "tests/unit/store/test_e4_migrate.py",
+      "lines": [
+        93,
+        101
+      ],
+      "finding": "test_unknown_market_schema_is_not_assumed_zero creates a genuine temporary market Store handle, asserts observation None, and requires migrate NO_MIGRATION. This is deliberate unknown semantics, not an accidental missing assertion."
+    },
+    {
+      "id": "MS03",
+      "source": "src/trader/store/settings.py",
+      "lines": [
+        76,
+        88
+      ],
+      "finding": "market_database_settings names actual market.db with NORMAL. This is an opening policy only, not migration/schema/version/data producer."
+    },
+    {
+      "id": "MS04",
+      "source": "src/trader/store/runtime.py",
+      "lines": [
+        307,
+        382
+      ],
+      "finding": "Current runtime opens only real core and optional paper. market_schema_fact always None even after genuine core startup. No default market owner is retained, and opening core never proves market exists."
+    },
+    {
+      "id": "MS05",
+      "source": "src/trader/store/writer_thread.py",
+      "lines": [
+        97,
+        122
+      ],
+      "finding": "WriterThread is not a reusable market metadata wrapper: it migrates FULL and unconditionally constructs NativeAuditPrefix; NativeAuditPrefix.__init__ audit_db.py:343-365 immediately verifies actual audit_log. A metadata-only market layout cannot honestly instantiate that financial/audit owner."
+    },
+    {
+      "id": "MS06",
+      "source": "src/trader/store/migrate.py",
+      "lines": [
+        166,
+        203
+      ],
+      "finding": "migrate insists on settings FULL plus native PRAGMA FULL, lock and file identity, then per-script transaction/ledger/schema hash. Changing a live NORMAL handle to FULL is refused by existing Store authorizer; do not weaken require_full globally or market settings to obtain a fact."
+    },
+    {
+      "id": "MS07",
+      "source": "src/trader/store/store.py",
+      "lines": [
+        154,
+        223
+      ],
+      "finding": "Same existing Store can explicitly open a bounded FULL schema-provision writer under original path/volume/file/sidecar/lock checks; Store.open_reader opens existing file only, never creates missing. This lower mechanism needs no direct sqlite3 opener/Root DB reader."
+    },
+    {
+      "id": "MS08",
+      "source": "deploy/router/trader_release.py",
+      "lines": [
+        144,
+        177
+      ],
+      "finding": "PlatformFacts requires exact two DB names and native versions under Root0 observation. Integer validation is not a native schema producer; paper/core current versions, file existence, SQL PRAGMA schema_version/user_version, a checksum of raw DB bytes, candidate limits or logs cannot fill market."
+    }
+  ],
+  "one_bounded_proposal": {
+    "goal": "Under original Store/E4 owner, implement one genuine market metadata baseline and the existing SchemaFact observation through the SAME Store WriterConnection/ReaderConnection. No market business persistence/features or Root-side DB/protocol work.",
+    "recommended_minimum_source4": [
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "before_sha256": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+        "delta": "First explicitly register per-file append-only schema_migrations in market.db, describing actual metadata-only baseline and no completed AR-S14/15 payload producer."
+      },
+      {
+        "path": "src/trader/store/migrations/0005_market.sql",
+        "before": "NEW prospective path; owner confirms available migration identifier before claim",
+        "delta": "Numbered actual metadata DDL only: STRICT schema_migrations plus append-only update/delete triggers, matching existing ledger columns. No audit_log/financial/paper rows or dummy market payload tables. Version5 would be an engineered registered script ID, never inferred as a current installed version."
+      },
+      {
+        "path": "src/trader/store/migrate.py",
+        "before_sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+        "delta": "Finite MARKET enum/registered script. Preserve all core/paper entries, SQL bytes and required semantics. Reuse original migrations/schema_digest/history/strict/FK/Clock checks and unchanged require_full. Return SchemaFact only after actual verified script commit or current native reader observation, never constant/max registered version."
+      },
+      {
+        "path": "tests/unit/store/test_e4_migrate.py",
+        "before_sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+        "delta": "Explicitly claim necessary registration-dependent negative-test amendment: pre-migration market remains None; genuine FULL migrate becomes measured version/checksum, not zero. Preserve unknown arbitrary DB NO_MIGRATION and all original core/paper assertions/payloads. Add bounded actual Store market scenarios; no rerun credit inferred."
+      }
+    ],
+    "not_yet_released": "No four-path source release or default lifecycle release exists. Path count is proposed lower producer scope, not all work required for successful PlatformFacts.",
+    "baseline_semantics": "Metadata-only baseline can identify exactly the actually implemented persistence-free market file, if Root/P5 confirms this is the current supported L10 layout. It cannot certify planned candle/book/recorded tables or satisfy market feature acceptance. Do not create ledger rows alone as retroactive certification of arbitrary legacy data.",
+    "migration_durability": "Explicit schema provisioning opens SAME Store FULL writer with validated data directory/market basename and existing wait_for_dead_holder. Existing lock/path/volume/WAL/foreign-key/native grade rules hold. Apply real registered SQL in existing FULL BEGIN IMMEDIATE and verify before close. This is a deliberate provisioning operation, never part of a read-only release fact query.",
+    "normal_reader": "Ordinary market settings remain NORMAL. After FULL provisioning closes, reopen through original NORMAL Store writer only if actual owner needs it, or existing Store mode=ro reader for metadata. Reobserve same file identity/registered script/history/DDL under one actual ReaderConnection.snapshot, with native FD/path/volume/pragma checks before and after. Close/reopen is not an atomic handoff: any identity/schema change during the gap causes refusal. No live PRAGMA mutation, retained old fact or guessed lifetime continuity.",
+    "native_export": "Reuse exact SchemaFact(database_name,version,migration_name,checksum,schema_sha256,observed_utc_ns) internally. Original same-owner lifetime/context must authenticate the source and fresh native read before Root may project its name/version. A frozen dataclass alone carries no native authority. Missing owner/closed/canceled/unknown read returns unavailable and suppresses full PlatformFacts.",
+    "follow_on_lifecycle_stop": {
+      "existing_hook": "src/trader/store/runtime.py:379 market_schema_fact currently None; src/trader/sys/service/app.py:526 opens only core; no current market initializer/owner.",
+      "required_owner": "Root/P5 must claim actual non-financial market provisioning/read lifetime before any default success. Do not use core/PAPER WriterThread, fabricate audit tables, or make market_schema_fact silently create files/migrate.",
+      "minimal_possible_addition": "If no existing owner is supplied, claim ONE finite Store-owned market schema lifecycle/export module and its genuine tests, then compose in existing service startup under that owner. It must use original Store handles, original thread/lifetime/cancel/join/Clock budgets and no public configuration knob/reader daemon/new Root protocol.",
+      "prospective_existing_paths": [
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/app.py",
+        "tests/unit/store/test_execution_runtime.py",
+        "tests/unit/service/test_app.py"
+      ],
+      "source_lease_required": "These paths and any new finite module are NOT included in the lower four-path proposal. Runtime/service are actively P5-owned; Root coordinates exact lease before source. Current getter None remains correct until then."
+    },
+    "unchanged": [
+      "All original core.db/paper.db SQL and schema facts",
+      "market_database_settings NORMAL and Store/connection/authorizer lock/FD/path/volume rules",
+      "financial/risk/order/recovery/PAPER/Source authority",
+      "Phase3 memory-only data behavior and closed1-4 evidence",
+      "Root fixed exact core.db+market.db fact/manifest contract",
+      "Root cache9 sources/producer lifecycle protocol",
+      "No bootstrap/vault/credential/actual DB/production data access"
+    ]
+  },
+  "genuine_database_state_matrix": [
+    {
+      "state": "File missing",
+      "current_observation": "Existing read-only Store opener refuses; no SchemaFact/version",
+      "after_proposal": "Same; only explicitly owned writer provisioning may create. Read query never creates."
+    },
+    {
+      "state": "Genuinely empty correct market.db native file, no ledger",
+      "current_observation": "None",
+      "after_proposal": "Still None until actual registered migration committed. Empty-file detection is a migration branch only, not an installed version0."
+    },
+    {
+      "state": "Unversioned nonempty/unknown tables or legacy recorded rows",
+      "current_observation": "Unknown market; do not assign version",
+      "after_proposal": "Explicit UNVERSIONED_NONEMPTY refusal/no DDL/deletion/ledger backfill. Separate owner-written deterministic adoption migration+preservation proof required, not assumed."
+    },
+    {
+      "state": "Known actual registered market migration ledger + exact native schema definition/checksum/STRICT/FK/file identity",
+      "current_observation": "No such producer registered; no actual DB examined",
+      "after_proposal": "Fresh SchemaFact from actual Store snapshot only; version is observed matching ledger, not latest package migration."
+    },
+    {
+      "state": "Newer, empty/gapped ledger, checksum/DDL/trigger/FK/mode/file/alias/Clock/lifetime mismatch",
+      "current_observation": "Unavailable or Store refusal",
+      "after_proposal": "Explicit refusal/UNKNOWN; no constant, downgrade, rebuild, repair or successful PlatformFacts."
+    },
+    {
+      "state": "Native actual core fact but missing/unavailable market",
+      "current_observation": "Incomplete exact pair",
+      "after_proposal": "Still unavailable full PlatformFacts; no paper substitution/zero/known false/old sample reuse."
+    }
+  ],
+  "meaningful_future_controls_not_run": [
+    "Actual empty native temporary market: None before migration; same FULL Store writer migration publishes exact script/hash/version and repeat is idempotent; close then original read-only reader re-observes it under snapshot.",
+    "Missing read does not create DB; unopened market getter stays None even when core exists; arbitrary DB/empty file never auto0; actual core/paper scripts/facts/oracles unchanged.",
+    "Nonempty unversioned market rows survive refused migration byte/row/schema exact; no ledger adoption; actual recorded tables not rebuildable/disposable.",
+    "Newer/gap/empty/checksum/tamperedDDL/missingtrigger/nonSTRICT/FK/Clock/unknown native schema all refuse.",
+    "NORMAL writer refuses durable migration; FULL provisioning then reopened NORMAL/read-only preserves original policy and revalidates actual identity; no live synchronous toggle.",
+    "Second writer/lock/sidecar/alias/hardlink/replaced path/closed/canceled/late source cannot return current market fact; reader never writes/checkpoints; owned work joins and primary exception is retained.",
+    "Same genuine Store snapshots produce only original SchemaFact; injected tuple/registered max/PRAGMA schema_version or paper substitution cannot satisfy fixed release pair; exact existing Root transport protocol remains separate."
+  ],
+  "precise_remaining_decisions_for_Root_P5_not_user_permission": [
+    {
+      "id": "D1",
+      "question": "Is an explicitly registered metadata-only market baseline the exact supported current L10 layout, with all AR-S14/15 future payload producer debt separately OPEN?",
+      "recommended": "Yes only if owner documents this narrow fact; otherwise actual existing payload schema must be defined before versioning. Never label metadata ledger as market feature completion."
+    },
+    {
+      "id": "D2",
+      "question": "Who owns actual FULL schema provisioning and subsequent market NORMAL/read-only lifetime/export before default release facts may succeed?",
+      "recommended": "Original Store/P5 owner, explicit dedicated startup/provision phase; no release-read mutation and no financial WriterThread adaptation."
+    },
+    {
+      "id": "D3",
+      "question": "Is any genuine deployed unversioned nonempty market layout supported for adoption?",
+      "recommended": "No automatic adoption; absent owner-supplied exact supported layout/data-preserving migration, refuse/UNKNOWN. No actual DB was accessed in this audit."
+    },
+    {
+      "id": "D4",
+      "question": "Where is the current original Phase3 design and any superseding persistence amendment?",
+      "recommended": "Root recovers its existing exact pointer before any claim affecting D24; source/report and AR registry show memory-only data now. This audit does not invent a missing plan hash."
+    }
+  ],
+  "workflow_dispositions": [
+    "Initial wrong src/trader_store and guessed original P3 file paths were read-only missing-path refusals. Correct src/trader/store was then used; no imports/tests/source effects.",
+    "One discovery command accidentally included recursive rg --files .cache, producing a broad filename inventory. It was stopped/returned exit1 and not used as evidence or followed into files; no source/DB/secret contents were read by it. Subsequent cache reads were only named HANDOFF predecessors and shallow exact predecessor directories. This instruction deviation is retained here; no broad cache/home inventory is claimed necessary."
+  ],
+  "no_execution_or_acceptance": [
+    "No source/Git/index/HF/main/PR/sharedmemory changes; only ignored canonical evidence in this directory",
+    "No product/test/helper imports, static tool checks, pytest, Docker, network, native/SSH/router/deploy/LIVE/paid or real account action",
+    "No actual database, protectedbootstrap, vault or credential read/stat/hash; only named source/plans/pointer artifacts",
+    "No actual current installed market version or successful PlatformFacts observed",
+    "All retained prior negative/RED/native results keep original identities; no replay or fullphase/closed1-4 reopening",
+    "Read-only work ends at this packet; Root reviews, coordinates P5, and claims before any source edits"
+  ]
+}

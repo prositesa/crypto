@@ -1,0 +1,101 @@
+{
+  "format": "p6.native-release-proposal-abi-and-debt.v1",
+  "at_utc": "2026-11-14T10:15:16.570933+00:00",
+  "checkpoint_sha256": "42ff39188f08addd8798b5605a6afb6739ba937e551649003ef8072f17ac8a83",
+  "status": "SOURCE_PROPOSAL_ONLY_INDEPENDENT_REVIEW_AND_PHYSICAL_HANDOVER_OPEN",
+  "closed_export": {
+    "endpoint": "Original /run/trader-vps/control.sock only; original Root0:SUPCTL1005 mode0660, peer policy Root0/deploy1003, original1024-byte/1s frame retained. No new socket, daemon, credential-bearing API or arbitrary exec.",
+    "input_exact_keys": [
+      "verb",
+      "request_id",
+      "operation",
+      "candidate",
+      "bundle_sha256"
+    ],
+    "verbs": [
+      "release.observe",
+      "release.selfcheck",
+      "release.poll"
+    ],
+    "operations": [
+      "observe",
+      "selfcheck"
+    ],
+    "caller_data": "Native32hex nonce, closed single stage/version name, exact64hex bundle hash only. No accepted argv, UID, arbitrary filesystem/proc path, supplied facts or FD. Poll must match the same owned key; no history/job adoption.",
+    "output_exact_keys": [
+      "format",
+      "request_id",
+      "operation",
+      "candidate",
+      "bundle_sha256",
+      "state",
+      "reason",
+      "observation"
+    ],
+    "format_literal": "trader.native-release.v1",
+    "states": [
+      "PENDING",
+      "HOLD",
+      "PASS",
+      "REFUSED"
+    ],
+    "one_owner": "Original Supervisor tick/reap/stop/abort owns one _ReleaseRun, reusing _fork_exec/_child_exec/_HelperGroup/pidfd/native proc source. Existing SI9 reaper progresses while that separate leader is held; new admission refuses latched migration. No alternate Root authority by incidental liveness.",
+    "binding": "Existing role-main explicitly enables release_channel=True; run_services defaultFalse retains original DATA-call contract and original _vps_supervisor bytes/AST. bind_release_channel requires actualRoot0/current fixedVPS graph/prelisten stage and declaring source. No test-only type/UID bypass."
+  },
+  "image_identity": {
+    "producer": "Existing context_files adds image:{version} from exact native Dockerfile OCI version label; malformed/missing/duplicate/unapproved label refuses. Existing source head/inventory/target/lock/files identity retained.",
+    "installed": "Docker copies ORIGINAL context-manifest.json root0/0444 at /opt/trader/context-manifest.json, not a new runtime facts/status file; fixed receiver and manifest module copies root-owned in existing lib and isolated site-packages namespace. No actual image was built or installed.",
+    "runtime_observation": "IMAGE helper validates root-owned ancestry/content against source pins for kernel/image/receiver/manifest plus isolated namespace copies; observes actualLinux/CPython314/aarch64/glibc2.41 and fixed original interpreter bytes. Candidate image_min/target/schema ranges are never installed facts."
+  },
+  "LIVE": {
+    "producer": "Original AuthorityState.status_nowait -> admin_reads._authority -> StoreAdminReads._status -> original AdminApi/ReadReply on core.sock. actualRoot0 read peer already allowed; deploy1003 remains excluded.",
+    "consumer": "Fixed original default CORE_RUN/core.sock only, actualCore1001 SO_PEERCRED/native birth/pidfd, endpoint identity before/after, fresh nonce/v1/verb, canonical original8-refusal grammar/typed bool row, original256KiB cap/ONE5s deadline/EOF/cleanup/current source. Nullable/unavailable authority, inaccessible or non-default configured socket, stale/failed reply stays UNKNOWN; no config/vault/DB flag used.",
+    "limits": "Source controls use genuine original AuthorityState/codec DATA; no native peer/lifecycle/Root0 success observed. Native freshness/socket cleanup/cancel remain UNRUN."
+  },
+  "unavailable_fact_contract": {
+    "important_correction": "Original Receiver._facts rejects generic observeNone. Proposal explicitly introduces exact NativeFactsUnavailable(bundle,closedreason) only from exact guarded NativeReleasePorts with matching bundle/last_reason; preserves generic None/foreign-token FACT_TYPES_REFUSED. It is never PlatformFacts and carries no UID/PASS/schema assertion.",
+    "reasons": [
+      "SCHEMA_EXPORTS_UNAVAILABLE",
+      "ROOT_OBSERVATION_UNAVAILABLE"
+    ],
+    "actual_default_result": "Receiver existing None branch preserves STAGED/nonaccepting result plus native_reason. Root observe export is HOLD with schemas:null. No complete PlatformFacts constructed by native consumer, so original offline build/install completion cannot succeed from these partial observations.",
+    "pending_owner_contracts": [
+      "Original core SchemaFact producer needs an authorized current original-owner export; startup log is not that export.",
+      "Authoritative market.db schema-version producer is absent (original E4 migration covers CORE/PAPER only). Original Store owner must provide it; never PRAGMA schema_version/user_version, paper.db substitution, missingDB0, migration constant, candidate ranges or fake schema row."
+    ],
+    "held": "release_manifest SCHEMAS exact core.db+market.db and product app/Core/Authority/Store sources are unchanged/read-only; no new facts database or second Store opener."
+  },
+  "candidate_selfcheck": {
+    "preparation": "Fixed same-image Root0 child rehashes actual original bundle/manifest, validates immutable installed identity, reads genuine LIVE (must be False), measures candidate executable digest +9field file identity from SAME anchored no-follow FD, compares original base interpreter hash, closes keyFD3 and all preparation resources, emits one Root preparation record.",
+    "physical_transition": "It execs original ServiceSpec.setpriv/prlimit Core1001 fixed selfcheck argv in SAME owned PID/birth/group. It never creates a second child/session or delivers a key, and does not read bootstrap/vault content itself; original selfcheck retains its metadata-only config/vault owner.",
+    "parent_evidence": "Original owner retains pidfd/unreaped birth and independently observes actual UID tuple; while alive, opens ONLY its known child kernel exe link through original native proc view, matches executable FD identity to Root measurement before/after same birth/UID and retains that FD until exit cleanup. Fixed argv hash, bundle, executable hash/identity, exact separate Root preparation +Core selfcheck JSON lines, actual exit and EOF/group/FD cleanup are bound before CheckObservation.",
+    "strict_unavailable": "Fast execution with no captured actual executable identity is REFUSED NATIVE_EXECUTABLE_UNOBSERVED; nondumpable/permission/native proc unavailability can cause same strict refusal. No cap/permission change or synthetic executable witness is authorized. These current-native availability/transition/cleanup properties require actual governed Root qualification; no positive native selfcheck acceptance claimed.",
+    "limits": "L8 PASS is only original registry/bootstrap/public-health FIELD shape/vault-METADATA selfcheck; no DB migration compatibility, account/provider/READY or whole runtime/decryption claim."
+  },
+  "bounds_and_old_algorithms": {
+    "client": "ONE original120s native CLOCK_MONOTONIC timerfd budget across request/poll/cleanup, no fresh timeout on retry or Clock waiver; bounded quarter-second blocking poll, no zero-yield/spin.",
+    "owner": "ONE original120s operation bound, original application/SSH stop semantics and owned group kill/reap/census/pidfds retained; no kill-all-UID, new service or Root generic path/FD API.",
+    "unchanged": "All old _fork_exec/_child_exec/ServiceSpec/key/FD3/cap/source-migration algorithm bodies retained byte+AST; only finite declared lifecycle integration methods changed. All old test bodies held except precisely affected original context Dockerfile fixture +closed row/count oracle; old assertion payloads remain."
+  },
+  "qualification": {
+    "static": "All8 Python compile/AST/configured logical Ruff+direct formatter byte identity and strict Mypy PASS on exact frozen8; source9 full forward/reverse byte patches and finite old-definition AST inverses PASS.",
+    "new_tests": 38,
+    "new_literal_cases": 139,
+    "runtime": "UNRUN, not collected; literal selectors/counts are static source counts.",
+    "open": [
+      "Independent Root/P5 integrated review of all9 and export/ownership/cleanup/source fence semantics.",
+      "Explicit P5 physical handover for held7 and coherent actual source integration.",
+      "Original missing core export/market schema producer and native known-child executable availability.",
+      "Current affected architecture/ordinary and governed Root+UID1001/cancel/EOF/failure/cleanup/source mutation controls on Linux, then required exact-source full gates/native/default/cohort/rollback/verified merge/release/deploy."
+    ],
+    "no_phase_credit": "No L10/default/full install or phase5/6 completion, deployment/router/RouterOS/LIVE, image build, paid/provider execution or shared cache/memory mirror acceptance.",
+    "physical_source9": "All remain exact before hashes; ignored author evidence only.",
+    "author_custody": "Frozen source9+ordinary patches returned to Root; no further candidate edits until an explicit bounded follow-up. Author does not independently review own source/tests."
+  },
+  "historical_failures": [
+    "Initial static source errors and clock-rule refusal preserved, repaired with original timerfd budget (no waiver).",
+    "Pre-freeze observeNone contract error preserved and corrected by typed unavailable branch; no runtime result invented.",
+    "Original --check stdin format refusal retained; direct configured formatter exits0/byte-identical on all8, proof reports exact tool qualification.",
+    "Child historical static/type-only negative-fixture errors retained in existing evidence."
+  ]
+}

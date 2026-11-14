@@ -1,0 +1,348 @@
+unformatted: File would be reformatted
+   --> src\trader_domain\contract_family.py:712:1
+    |
+711 |
+712 +
+713 | # Original market-channel callbacks are retained by their defining producer.
+--------------------------------------------------------------------------------
+731 |             or len(current) != len(bindings)
+    -             or any(current.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value for key, value in bindings)
+732 +             or any(
+733 +                 current.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value
+734 +                 for key, value in bindings
+735 +             )
+736 |         ):
+--------------------------------------------------------------------------------
+742 |             or function.__closure__ is not closure
+    -             or any(namespace.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value for key, value in bindings)
+743 +             or any(
+744 +                 namespace.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value
+745 +                 for key, value in bindings
+746 +             )
+747 |         ):
+748 |             raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+749 |         try:
+    -             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+750 +             if any(
+751 +                 cell.cell_contents is not value
+752 +                 for cell, value in zip(closure or (), contents, strict=True)
+753 +             ):
+754 |                 raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+--------------------------------------------------------------------------------
+762 | _MARKET_CONTRACT_FAMILY_CLASSES: Final = tuple(
+    -     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    -     for owner in (ContractRecord, ContractVenue, ContractFamily, SessionGroup, _SegmentSizes,)
+763 +     (
+764 +         owner,
+765 +         type(owner),
+766 +         type.__getattribute__(owner, "__mro__"),
+767 +         tuple(type.__getattribute__(owner, "__dict__").items()),
+768 +     )
+769 +     for owner in (
+770 +         ContractRecord,
+771 +         ContractVenue,
+772 +         ContractFamily,
+773 +         SessionGroup,
+774 +         _SegmentSizes,
+775 +     )
+776 | )
+777 | _MARKET_CONTRACT_FAMILY_METHODS: Final = tuple(
+778 |     function
+    -     for owner, names in ((ContractRecord, ('_consistent',)),)
+779 +     for owner, names in ((ContractRecord, ("_consistent",)),)
+780 |     for name in names
+--------------------------------------------------------------------------------
+789 |         function.__globals__,
+    -         tuple((key, function.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_CONTRACT_FAMILY_FUNCTIONS"),
+790 +         tuple(
+791 +             (key, function.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT))
+792 +             for key in function.__code__.co_names
+793 +             if key != "_MARKET_CONTRACT_FAMILY_FUNCTIONS"
+794 +         ),
+795 |         function.__closure__,
+796 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+797 |     )
+    -     for raw in (market_contract_family_check, _above_zero, _size_problem, *_MARKET_CONTRACT_FAMILY_METHODS)
+798 +     for raw in (
+799 +         market_contract_family_check,
+800 +         _above_zero,
+801 +         _size_problem,
+802 +         *_MARKET_CONTRACT_FAMILY_METHODS,
+803 +     )
+804 |     for function in (cast("FunctionType", raw),)
+--------------------------------------------------------------------------------
+809 |     market_contract_family_check.__globals__,
+    -     tuple((key, market_contract_family_check.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT)) for key in market_contract_family_check.__code__.co_names),
+810 +     tuple(
+811 +         (key, market_contract_family_check.__globals__.get(key, _MARKET_CONTRACT_FAMILY_ABSENT))
+812 +         for key in market_contract_family_check.__code__.co_names
+813 +     ),
+814 |     _MARKET_CONTRACT_FAMILY_ABSENT,
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\exchange_models.py:842:1
+    |
+841 |
+842 +
+843 | # Original market-channel callbacks are retained by their defining producer.
+--------------------------------------------------------------------------------
+861 |             or len(current) != len(bindings)
+    -             or any(current.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value for key, value in bindings)
+862 +             or any(
+863 +                 current.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value
+864 +                 for key, value in bindings
+865 +             )
+866 |         ):
+--------------------------------------------------------------------------------
+872 |             or function.__closure__ is not closure
+    -             or any(namespace.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value for key, value in bindings)
+873 +             or any(
+874 +                 namespace.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value
+875 +                 for key, value in bindings
+876 +             )
+877 |         ):
+878 |             raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+879 |         try:
+    -             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+880 +             if any(
+881 +                 cell.cell_contents is not value
+882 +                 for cell, value in zip(closure or (), contents, strict=True)
+883 +             ):
+884 |                 raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+--------------------------------------------------------------------------------
+892 | _MARKET_EXCHANGE_MODELS_CLASSES: Final = tuple(
+    -     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    -     for owner in (ExchangeModel, ContractType, SymbolStatus,)
+893 +     (
+894 +         owner,
+895 +         type(owner),
+896 +         type.__getattribute__(owner, "__mro__"),
+897 +         tuple(type.__getattribute__(owner, "__dict__").items()),
+898 +     )
+899 +     for owner in (
+900 +         ExchangeModel,
+901 +         ContractType,
+902 +         SymbolStatus,
+903 +     )
+904 | )
+--------------------------------------------------------------------------------
+917 |         function.__globals__,
+    -         tuple((key, function.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_EXCHANGE_MODELS_FUNCTIONS"),
+918 +         tuple(
+919 +             (key, function.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT))
+920 +             for key in function.__code__.co_names
+921 +             if key != "_MARKET_EXCHANGE_MODELS_FUNCTIONS"
+922 +         ),
+923 |         function.__closure__,
+924 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+925 |     )
+    -     for raw in (market_exchange_models_check, to_decimal, _non_negative, _valid_symbol, _valid_asset, *_MARKET_EXCHANGE_MODELS_METHODS)
+926 +     for raw in (
+927 +         market_exchange_models_check,
+928 +         to_decimal,
+929 +         _non_negative,
+930 +         _valid_symbol,
+931 +         _valid_asset,
+932 +         *_MARKET_EXCHANGE_MODELS_METHODS,
+933 +     )
+934 |     for function in (cast("FunctionType", raw),)
+--------------------------------------------------------------------------------
+939 |     market_exchange_models_check.__globals__,
+    -     tuple((key, market_exchange_models_check.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT)) for key in market_exchange_models_check.__code__.co_names),
+940 +     tuple(
+941 +         (key, market_exchange_models_check.__globals__.get(key, _MARKET_EXCHANGE_MODELS_ABSENT))
+942 +         for key in market_exchange_models_check.__code__.co_names
+943 +     ),
+944 |     _MARKET_EXCHANGE_MODELS_ABSENT,
+    |
+
+unformatted: File would be reformatted
+   --> src\trader_domain\market_models.py:773:1
+    |
+772 |
+773 +
+774 | # Original market-channel callbacks are retained by their defining producer.
+--------------------------------------------------------------------------------
+792 |             or len(current) != len(bindings)
+    -             or any(current.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value for key, value in bindings)
+793 +             or any(
+794 +                 current.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+795 +                 for key, value in bindings
+796 +             )
+797 |         ):
+--------------------------------------------------------------------------------
+803 |             or function.__closure__ is not closure
+    -             or any(namespace.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value for key, value in bindings)
+804 +             or any(
+805 +                 namespace.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+806 +                 for key, value in bindings
+807 +             )
+808 |         ):
+809 |             raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+810 |         try:
+    -             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+811 +             if any(
+812 +                 cell.cell_contents is not value
+813 +                 for cell, value in zip(closure or (), contents, strict=True)
+814 +             ):
+815 |                 raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+--------------------------------------------------------------------------------
+823 | _MARKET_MARKET_MODELS_CLASSES: Final = tuple(
+    -     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    -     for owner in (BookTop, MarkPriceTick, SessionState, SymbolSnapshot, DataSource, SessionType,)
+824 +     (
+825 +         owner,
+826 +         type(owner),
+827 +         type.__getattribute__(owner, "__mro__"),
+828 +         tuple(type.__getattribute__(owner, "__dict__").items()),
+829 +     )
+830 +     for owner in (
+831 +         BookTop,
+832 +         MarkPriceTick,
+833 +         SessionState,
+834 +         SymbolSnapshot,
+835 +         DataSource,
+836 +         SessionType,
+837 +     )
+838 | )
+839 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+840 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+841 +     for owner, names in (
+842 +         (BookTop, ("__init__", "__post_init__", "__setattr__")),
+843 +         (MarkPriceTick, ("__init__", "__post_init__", "__setattr__")),
+844 +         (SessionState, ("__init__", "__post_init__", "__setattr__")),
+845 +         (SymbolSnapshot, ("__init__", "__post_init__", "__setattr__")),
+846 +     )
+847 |     for name in names
+--------------------------------------------------------------------------------
+856 |         function.__globals__,
+    -         tuple((key, function.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_MARKET_MODELS_FUNCTIONS"),
+857 +         tuple(
+858 +             (key, function.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+859 +             for key in function.__code__.co_names
+860 +             if key != "_MARKET_MARKET_MODELS_FUNCTIONS"
+861 +         ),
+862 |         function.__closure__,
+863 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+864 |     )
+    -     for raw in (market_market_models_check, _raise_on, _first_fault, _symbol_fault, _decimal_fault, _int_fault, _optional_int_fault, _instance_fault, *_MARKET_MARKET_MODELS_METHODS)
+865 +     for raw in (
+866 +         market_market_models_check,
+867 +         _raise_on,
+868 +         _first_fault,
+869 +         _symbol_fault,
+870 +         _decimal_fault,
+871 +         _int_fault,
+872 +         _optional_int_fault,
+873 +         _instance_fault,
+874 +         *_MARKET_MARKET_MODELS_METHODS,
+875 +     )
+876 |     for function in (cast("FunctionType", raw),)
+--------------------------------------------------------------------------------
+881 |     market_market_models_check.__globals__,
+    -     tuple((key, market_market_models_check.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT)) for key in market_market_models_check.__code__.co_names),
+882 +     tuple(
+883 +         (key, market_market_models_check.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+884 +         for key in market_market_models_check.__code__.co_names
+885 +     ),
+886 |     _MARKET_MARKET_MODELS_ABSENT,
+    |
+
+unformatted: File would be reformatted
+    --> src\trader_domain\market_quality.py:2576:1
+     |
+2575 |
+2576 +
+2577 | # Original market-channel callbacks are retained by their defining producer.
+--------------------------------------------------------------------------------
+2595 |             or len(current) != len(bindings)
+     -             or any(current.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value for key, value in bindings)
+2596 +             or any(
+2597 +                 current.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value
+2598 +                 for key, value in bindings
+2599 +             )
+2600 |         ):
+--------------------------------------------------------------------------------
+2606 |             or function.__closure__ is not closure
+     -             or any(namespace.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value for key, value in bindings)
+2607 +             or any(
+2608 +                 namespace.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value
+2609 +                 for key, value in bindings
+2610 +             )
+2611 |         ):
+2612 |             raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+2613 |         try:
+     -             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+2614 +             if any(
+2615 +                 cell.cell_contents is not value
+2616 +                 for cell, value in zip(closure or (), contents, strict=True)
+2617 +             ):
+2618 |                 raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+--------------------------------------------------------------------------------
+2626 | _MARKET_MARKET_QUALITY_CLASSES: Final = tuple(
+     -     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+     -     for owner in (InputVerdict, ConnectionVerdict, GlobalVerdict, SymbolVerdict, DataState, InputKind, VerdictStatus, GlobalState, Reason, NoTradeCode, ClockOffsetState,)
+2627 +     (
+2628 +         owner,
+2629 +         type(owner),
+2630 +         type.__getattribute__(owner, "__mro__"),
+2631 +         tuple(type.__getattribute__(owner, "__dict__").items()),
+2632 +     )
+2633 +     for owner in (
+2634 +         InputVerdict,
+2635 +         ConnectionVerdict,
+2636 +         GlobalVerdict,
+2637 +         SymbolVerdict,
+2638 +         DataState,
+2639 +         InputKind,
+2640 +         VerdictStatus,
+2641 +         GlobalState,
+2642 +         Reason,
+2643 +         NoTradeCode,
+2644 +         ClockOffsetState,
+2645 +     )
+2646 | )
+2647 | _MARKET_MARKET_QUALITY_METHODS: Final = tuple(
+2648 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2649 +     for owner, names in (
+2650 +         (InputVerdict, ("__init__", "__post_init__", "__setattr__")),
+2651 +         (ConnectionVerdict, ("__init__", "__post_init__", "__setattr__")),
+2652 +         (GlobalVerdict, ("__init__", "__post_init__", "__setattr__")),
+2653 +         (SymbolVerdict, ("__init__", "__post_init__", "__setattr__")),
+2654 +         (DataState, ("rank",)),
+2655 +     )
+2656 |     for name in names
+--------------------------------------------------------------------------------
+2665 |         function.__globals__,
+     -         tuple((key, function.__globals__.get(key, _MARKET_MARKET_QUALITY_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_MARKET_QUALITY_FUNCTIONS"),
+2666 +         tuple(
+2667 +             (key, function.__globals__.get(key, _MARKET_MARKET_QUALITY_ABSENT))
+2668 +             for key in function.__code__.co_names
+2669 +             if key != "_MARKET_MARKET_QUALITY_FUNCTIONS"
+2670 +         ),
+2671 |         function.__closure__,
+2672 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+2673 |     )
+     -     for raw in (market_market_quality_check, status_of, _is_member, _check_evidence, *_MARKET_MARKET_QUALITY_METHODS)
+2674 +     for raw in (
+2675 +         market_market_quality_check,
+2676 +         status_of,
+2677 +         _is_member,
+2678 +         _check_evidence,
+2679 +         *_MARKET_MARKET_QUALITY_METHODS,
+2680 +     )
+2681 |     for function in (cast("FunctionType", raw),)
+--------------------------------------------------------------------------------
+2686 |     market_market_quality_check.__globals__,
+     -     tuple((key, market_market_quality_check.__globals__.get(key, _MARKET_MARKET_QUALITY_ABSENT)) for key in market_market_quality_check.__code__.co_names),
+2687 +     tuple(
+2688 +         (key, market_market_quality_check.__globals__.get(key, _MARKET_MARKET_QUALITY_ABSENT))
+2689 +         for key in market_market_quality_check.__code__.co_names
+2690 +     ),
+2691 |     _MARKET_MARKET_QUALITY_ABSENT,
+     |
+
+4 files would be reformatted

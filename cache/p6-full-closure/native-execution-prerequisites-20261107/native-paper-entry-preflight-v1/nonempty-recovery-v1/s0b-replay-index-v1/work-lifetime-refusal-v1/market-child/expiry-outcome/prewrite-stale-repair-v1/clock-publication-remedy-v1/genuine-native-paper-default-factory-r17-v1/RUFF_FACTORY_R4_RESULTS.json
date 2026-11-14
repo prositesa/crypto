@@ -1,0 +1,110 @@
+[
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "safe_fix",
+    "rc": 1,
+    "err": "private-member-access: Private member accessed: `_ContractSourceContext`\n   --> src\\trader\\sys\\service\\paper_inputs.py:142:18\n    |\n140 |     ):\n141 |         raise CollectorUnavailable(\"PAPER_INPUTS_SAME_NATIVE_GRAPH_REQUIRED\")\n142 |     return cast(\"market_source._ContractSourceContext\", context)\n    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nline-too-long: Line too long (103 > 100)\n   --> src\\trader\\sys\\service\\paper_inputs.py:315:101\n    |\n313 |         ):\n314 |             return None\n315 |         now = RepositoryClock(cast(\"NativePaperRiskRepository\", context.repository_owner)).now_utc_ns()\n    |                                                                                                     ^^^\n316 |         return (\n317 |             None\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "check",
+    "rc": 1,
+    "out": "private-member-access: Private member accessed: `_ContractSourceContext`\n   --> src\\trader\\sys\\service\\paper_inputs.py:142:18\n    |\n140 |     ):\n141 |         raise CollectorUnavailable(\"PAPER_INPUTS_SAME_NATIVE_GRAPH_REQUIRED\")\n142 |     return cast(\"market_source._ContractSourceContext\", context)\n    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nFound 1 error.\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "safe_fix",
+    "rc": 0,
+    "err": "All checks passed!\n"
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "safe_fix",
+    "rc": 0,
+    "err": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "safe_fix",
+    "rc": 0,
+    "err": "All checks passed!\n"
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "format --check",
+    "rc": 0,
+    "out": "",
+    "err": ""
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "source_sha256": "34f6948ef7ff5632c85e09de351b77f9dd563128a0a27f11992cb96cf78199e7",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "runtime-import-in-type-checking-block: Move import `trader.sys.service.paper_runtime.NativePaperRuntime` out of type-checking block. Import is used for more than type hinting.\n   --> tests\\unit\\service\\test_native_paper_market_refresh.py:53:50\n    |\n 51 |     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs\n 52 |     from trader.store.repos.paper import _NativeFlatHistory\n 53 |     from trader.sys.service.paper_runtime import NativePaperRuntime\n    |                                                  ^^^^^^^^^^^^^^^^^^\n 54 |     from trader_domain.paper_financial import PaperFinancialCut\n 55 |     from trader_domain.paper_ports import PaperSaved\n    |\n   ::: tests\\unit\\service\\test_native_paper_market_refresh.py:967:19\n    |\n965 |             budgets=base._bundle._budgets,\n966 |         )\n967 |         runtime = NativePaperRuntime(\n    |                   ------------------ Used at runtime here\n968 |             settings,\n969 |             store,\n    |\nhelp: Move out of type-checking block\n\nredefined-while-unused: [*] Redefinition of unused `NativePaperRuntime` from line 38\n  --> tests\\unit\\service\\test_native_paper_market_refresh.py:53:50\n   |\n51 |     from tests.unit.service.test_native_paper_initial_state import InitialCase, InitialInputs\n52 |     from trader.store.repos.paper import _NativeFlatHistory\n53 |     from trader.sys.service.paper_runtime import NativePaperRuntime\n   |                                                  ^^^^^^^^^^^^^^^^^^ `NativePaperRuntime` redefined here\n54 |     from trader_domain.paper_financial import PaperFinancialCut\n55 |     from trader_domain.paper_ports import PaperSaved\n   |\n  ::: tests\\unit\\service\\test_native_paper_market_refresh.py:38:46\n   |\n36 |     load_native_flat_financial_source,\n37 | )\n38 | from trader.sys.service.paper_runtime import NativePaperRuntime\n   |                                              ------------------ previous definition of `NativePaperRuntime` here\n39 | from trader_domain.exchange_models import OrderStatus\n40 | from trader_domain.exec_machine import OrderState\n   |\nhelp: Remove definition: `NativePaperRuntime`\n   |\n52 |     from trader.store.repos.paper import _NativeFlatHistory\n   -     from trader.sys.service.paper_runtime import NativePaperRuntime\n53 |     from trader_domain.paper_financial import PaperFinancialCut\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_market_refresh.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

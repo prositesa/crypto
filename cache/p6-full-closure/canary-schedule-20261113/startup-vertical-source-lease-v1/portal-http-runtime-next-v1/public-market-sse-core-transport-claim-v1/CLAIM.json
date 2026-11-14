@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-14T10:58:32.077335+00:00",
+  "owner": "RootP6 Codex01a1d35d-6f16 / original SBox successor sourceauthor7; Rootarchitecture2 / win-naji",
+  "task": "SAME Phase6 earlyL12 genuine Core public market subscription transport prerequisite; separate concrete lower goal, no HTTP/SSE-ready acceptance",
+  "branch": "codex/p6-public-market-stream",
+  "temporary_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-market-stream",
+  "canonical_owner": "C:\\Users\\NSDAA\\CRYPTO",
+  "base": "6380f65f723e476363b5e73ac2fb32893de58dcc",
+  "base_dependency": "Health198 bounded development qualificationb4589ead, no main acceptance or oldreceipt retag",
+  "effective_plan_hashes": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "source_proposal_sha256": "7c8b486f896ad764052ee94dc104d68982583e8b4b281e80579bd261956e298f",
+  "source9_before": {
+    "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+    "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/exchange_models.py": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+    "tests/unit/dash/test_core_market.py": "NEW_ABSENT"
+  },
+  "ownership": "Root returns frozen Health198 Core/health_wire to this task; originalHTTP app/security and assets remainRoot/199-held. Four marketDomaindeclaring-source append-only paths have no other active sourceclaim in currentHANDOFF search; business algorithms/models closedPhase3held. Root architecture2 is serialized coordinator-owned, never author-edit. Branchisolated canonicalcache-memory owner unchanged.",
+  "author7": [
+    "src/trader_dash/core.py",
+    "src/trader_domain/health_wire.py",
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_quality.py",
+    "src/trader_domain/contract_family.py",
+    "src/trader_domain/exchange_models.py",
+    "tests/unit/dash/test_core_market.py"
+  ],
+  "Root_architecture2": [
+    "tests/architecture/rules/scope_portal.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "actual_native_contract": {
+    "endpoint": "Same explicit absolute protected core.sock; original _Endpoint ancestry/heldFD/lstat/uid/mode660/nlink, actual portal1002 and Core1001 SO_PEERCRED/native descriptor PID/UID/GID/peername. No path default/callback/UID knob or alternate transport.",
+    "request": "Original v1 SubscribeRequest with generated original request_id, fixed market.subscribe, explicit tuple of 1..64 unique SymbolName strings (ASCII grammar, max128 each). No provider/account, topic/verb configuration, watch/replan, snapshot or retry.",
+    "ack": "Exactly one strict original Subscribed matching request_id/v1/market.subscribe before any update is returned. Original ErrorReply code BAD_REQUEST/UNAVAILABLE/LIMIT is a fixed local refusal, no foreign text or invented enum.",
+    "updates": "Only original MarketUpdate v1, same request_id, first sequence1 then exact +1, kind TOP/MARK/VERDICT/GLOBAL/UNIVERSE/INVALIDATED; current server increments delivered-frame sequence, while dropped/conflated/rejected are separate native cumulative nonnegative counters. Require nondecreasing counters; no fake gaps/resume cursor/coalescing/relabeling. None/UNKNOWN/EXCLUDED and monotonic source times preserved.",
+    "native_bounds": "Original header4 and frame256KiB, Core max64 concurrent clients globally, event broker max64 subscriptions, Core per-subscription queue256 DROP_OLDEST_COUNTED. MAX_EVENT_QUEUE100000 is generic test/Hub ceiling, not product channel queue. No client buffering queue: pull at most one decoded frame; inherited StreamReader bounded explicitly by original cap/watermark.",
+    "timing": "Use existing fixed5s for connect/write/ack and a partial frame after its first byte; use original cap before body read and preserve bounded native close. A legitimately idle stream has no heartbeat and must NOT be killed every5s. Wait for first byte with cancellation/parent close available; after first byte, bound remaining header/body together. No global timeout increase/new endpoint setting.",
+    "EOF": "EOF before ack or partial frame is fixed refusal; clean EOF between complete updates terminates this channel without reconnect, success replay or inferred cleanup. Do not wait for EOF after each update as one-shot health/read currently do. No bytes are sent after one subscribe frame.",
+    "cleanup": "Reuse original _close_exchange and retained _Endpoint ownership/peer primitives. Stream child has separate operation/cleanup debt from scalar _busy/_operation/_cleanup. Cancellation/source/EOF/parent close cancels and joins actual owned read task, shields original socket close/wait_closed and closes its owned directory FDs; first primary preserved and failed/unconfirmed cleanup remains held. No hidden retry/refund/clean flag."
+  },
+  "invariants": [
+    "Same endpoint/UID1001-1002/nativepeer/no new purpose knobs; 1..64 unique validatedsymbols, one SubscribeRequest, exactSubscribed thenfutureMarketUpdate andnative counters, no snapshot/replay/retry/authority.",
+    "One original owned stream child separate scalarbusy/operation/cleanup. Use existing original endpoint/peer/close mechanics; parentclose cancels/joins actual readtask before nativeclose and closes owned anchorFDs, retained unknowncleanup debt and exact primary/secondary.",
+    "Connect/write/ACK existing5s; idle firstbyte cancellable withoutfakeheartbeat, afterfirstbyte one5s partialheader+body bound, header4/cap256KiB before allocation. No globaltimeout/new settings.",
+    "Finite original declaring-source callbacks append only in five Domain files, exact original algorithms/schema/constructors/serializers/model data held. ExistingImportFrom extensions only named originalexports, no EOF imports/mutableglobals first-useorigin, no genericlibrarycrawler. Health/read/disable actualsource contracts preserved.",
+    "Newgenuine offlineHub+actualUnixCore controls plus faithful DATArolefixture only, no FakeHub solepositive/fakedRoot or nativeUIDcredit. All actualownership/cleanup effects before finaloracles, exactnamespace restoration. Literalselectors/reservedrequest checked AST before eventualLinux.",
+    "Author MUST NOT edit sourcegrant/rule/tripwires2. Root measures original rawscanner changedcallsite before exactfourthpurpose whitelist/context+sameRAWmutants; never genericNET/STREAM, countsalone/override/scannerfork. Existinggrants untoucheduntilqualifiedactualdelta.",
+    "No HTTP/app/security/oldfixture edits; future pairedSTREAM auth/idle-revoke/HTTPdeadline/redaction/fullL12payloads remainOPEN. No accounts/signins/paid/LIVE/new market businesspersist/Root/native/deploywindow.",
+    "OwnHFclaimcommit/push before source. StaticAST/compile/Ruff/strictMypy/inverses/fullsourcefreeze+census only. No productimports/pytest/build/Docker/native/router onWindows. Originalstaticfailures preserved, no readiness until corrections. No force/rebase/sharedreset/mainmerge/autoMerge."
+  ],
+  "workflow": "Root mainclaim commit/push/sync attempt first, creates isolatedclaimedtemporaryW. Author ownHFNow+onecurrentrow+Arabicsummary claimcommit/push beforecode. Each meaningfulsource/staticresult SAMEHFcommit then Rootpointer. Returnsource7frozenandrawsourcefacts; Rootscanner/architecture2/dependencyqualification/independentreview/currentPG/meaningfulLinux later. Branchdraftscope lowertransportonly; full6OPEN."
+}

@@ -1,0 +1,99 @@
+--- a/src/trader/risk/native_paper.py
++++ b/src/trader/risk/native_paper.py
+@@ -145,6 +145,7 @@
+ if TYPE_CHECKING:
+     from collections.abc import Awaitable, Callable
+     from contextlib import AbstractAsyncContextManager
++    from types import CellType, CodeType
+ 
+     from trader.risk.inputs import MarketQuote
+     from trader.risk.memory_store import NativeRiskRepository
+@@ -5924,7 +5925,7 @@
+         if raw_type(selected) is not function_kind:
+             raise error("PAPER_QUOTE_ORIGINAL_SOURCE_OPERATION_REQUIRED")
+         result: object = selected(source, repository, owner, name)
+-        if raw_type(result) is not function_kind:
++        if raw_type(result) is not function_kind or result.__class__ is not function_kind:
+             raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
+         return result
+ 
+@@ -5941,6 +5942,7 @@
+ def _native_quote_segment_definition() -> tuple[FunctionType, FunctionType]:
+     """Only defining import DATA from the existing Domain completion."""
+     raw_type, function_kind, size, paired, every = type, FunctionType, len, zip, all
++    tuple_kind = tuple
+     error = ValueError
+     if raw_type(native_quote_segments) is not ModuleType:
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+@@ -5949,7 +5951,9 @@
+     declaration = namespace.get("_NATIVE_SEGMENT_SUPPLIER")
+     if (
+         raw_type(original) is not function_kind
+-        or raw_type(declaration) is not tuple
++        or original.__class__ is not function_kind
++        or raw_type(declaration) is not tuple_kind
++        or declaration.__class__ is not tuple_kind
+         or size(declaration)
+         != size(("function", "code", "scope", "cells", "values", "defaults", "keywords"))
+     ):
+@@ -5970,10 +5974,14 @@
+     ):
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     produced = original()
+-    if raw_type(produced) is not tuple or size(produced) != size(("guard", "model")):
++    if raw_type(produced) is not tuple_kind or size(produced) != size(("guard", "model")):
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     guard = produced[0]
+-    if raw_type(guard) is not function_kind or guard.__globals__ is not namespace:
++    if (
++        raw_type(guard) is not function_kind
++        or guard.__class__ is not function_kind
++        or guard.__globals__ is not namespace
++    ):
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     if namespace.get(guard.__name__) is not guard:
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+@@ -6028,12 +6036,16 @@
+             ):
+                 raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+         selected, _model = original()
+-        if selected is not guard:
++        if (
++            selected is not guard
++            or raw_type(guard) is not function_kind
++            or guard.__class__ is not function_kind
++        ):
+             raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+         return guard
+ 
+     candidate: object = segment_guard
+-    if raw_type(candidate) is not function_kind:
++    if raw_type(candidate) is not function_kind or candidate.__class__ is not function_kind:
+         raise error("VENUE_ORIGINAL_SEGMENT_SUPPLIER_REQUIRED")
+     return candidate
+ 
+@@ -6310,7 +6322,14 @@
+ 
+ def _native_quote_selector(
+     current: FunctionType,
+-    current_role: tuple[object, ...],
++    current_role: tuple[
++        CodeType,
++        dict[str, object],
++        tuple[CellType, ...] | None,
++        tuple[object, ...],
++        tuple[object, ...] | None,
++        dict[str, object] | None,
++    ],
+     kind: type[NativeQuoteInputs],
+     defined: Callable[[object], FunctionType] = _native_quote_defined_function,
+ ) -> FunctionType:
+@@ -6365,7 +6384,7 @@
+         if name not in ("refresh", "quote", "revoke", "quiesce"):
+             raise error("NATIVE_QUOTES_UNKNOWN_OPERATION")
+         selected: object = raw_vars(kind)[name]
+-        if raw_type(selected) is not function_kind:
++        if raw_type(selected) is not function_kind or selected.__class__ is not function_kind:
+             raise error("NATIVE_QUOTES_ORIGINAL_CALLBACK_REQUIRED")
+         return selected
+ 

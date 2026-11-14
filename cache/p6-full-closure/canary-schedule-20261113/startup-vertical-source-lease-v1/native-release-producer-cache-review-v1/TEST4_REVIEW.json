@@ -1,0 +1,531 @@
+{
+  "at": "2026-11-14T10:33:24.328096+00:00",
+  "reviewer": "/root/p6_transport_continuation",
+  "independence": "Authored none of candidate test4 or nativecache source5; independent TEST4 only. Producer5 belongs separate46a26d1d review/Root integrated join.",
+  "status": "OPEN1_TEST_EFFECTIVENESS_SOURCE_ONLY",
+  "scope": "Complete actual four-test-file delta vs logical originals, new38fn139literal UNRUN. No production5 whole-source review/C0/native or physical handover credit.",
+  "inputs": {
+    "checkpoint_sha256": "42ff39188f08addd8798b5605a6afb6739ba937e551649003ef8072f17ac8a83",
+    "abi_and_debt_sha256": "c390e5bfcb4a52962c9f2667d763cb7c5787b63edb72eb527f68033ff0e5ad38",
+    "root_claim_sha256": "2c63c08eeeb228b6c1555b9f98bfdf7b61b9e447854465694e0309a26ffe7812",
+    "preflight_sha256": "c01fc90d77c2749508ddf8c9749d9d2cbe1c9f5aa4256e53d20d485868ea5c4f",
+    "P5_authorization_packets": {
+      ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/R16G_COLLECTION_RED_AND_P6_RELEASE_SOURCE_COORDINATION.json": "0a36369b235b5b2a66c47762912045e16de06ca62f46409c979652094317752a",
+      ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/P6_NATIVE_RELEASE_ROOT_PRODUCER_CACHE_PROPOSAL_RELEASE.json": "0b425cb5c129958f26e7cb9da68fa7eef25d71c00fabc2e2b958eccf8088a6cc"
+    },
+    "plan_precedence_hashes": {
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "candidate9": {
+      "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+      "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+      "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+      "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+      "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+      "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+      "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+      "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+    },
+    "original9": {
+      "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+    },
+    "additional_fixture_source_pins": {
+      "tests/unit/control/support.py": "9ec25a5e316e577628f5dfeffaa07decfcc7a1b9f4152d45cacc4602e196d453",
+      "src/trader/sys/service/admin_reads.py": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+      "src/trader_domain/admin_wire.py": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40"
+    }
+  },
+  "test4": {
+    "tests/unit/deploy/test_supervisor.py": {
+      "original_sha256": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "candidate_sha256": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+      "old_test_functions": 50,
+      "changed_old_definitions": [],
+      "new_functions": [
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_accepts_only_closed_original_purposes_and_candidate_names",
+          "literal_cases": 1,
+          "lines": [
+            2227,
+            2239
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command",
+          "literal_cases": 14,
+          "lines": [
+            2261,
+            2268
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority",
+          "literal_cases": 5,
+          "lines": [
+            2272,
+            2283
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop",
+          "literal_cases": 1,
+          "lines": [
+            2286,
+            2307
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate",
+          "literal_cases": 5,
+          "lines": [
+            2313,
+            2316
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation",
+          "literal_cases": 2,
+          "lines": [
+            2320,
+            2333
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output",
+          "literal_cases": 3,
+          "lines": [
+            2339,
+            2347
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch",
+          "literal_cases": 4,
+          "lines": [
+            2353,
+            2368
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback",
+          "literal_cases": 2,
+          "lines": [
+            2376,
+            2390
+          ]
+        }
+      ],
+      "all_other_old_definition_AST_exact": true
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "original_sha256": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "candidate_sha256": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+      "old_test_functions": 29,
+      "changed_old_definitions": [],
+      "new_functions": [
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire",
+          "literal_cases": 2,
+          "lines": [
+            818,
+            822
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_projection_reads_current_original_authority_lifetime_after_stop",
+          "literal_cases": 1,
+          "lines": [
+            825,
+            852
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection",
+          "literal_cases": 13,
+          "lines": [
+            909,
+            921
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields",
+          "literal_cases": 6,
+          "lines": [
+            927,
+            947
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false",
+          "literal_cases": 1,
+          "lines": [
+            950,
+            960
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown",
+          "literal_cases": 5,
+          "lines": [
+            964,
+            979
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback",
+          "literal_cases": 4,
+          "lines": [
+            983,
+            999
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode",
+          "literal_cases": 2,
+          "lines": [
+            1007,
+            1017
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh",
+          "literal_cases": 1,
+          "lines": [
+            1020,
+            1029
+          ]
+        }
+      ],
+      "all_other_old_definition_AST_exact": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "original_sha256": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "candidate_sha256": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "old_test_functions": 24,
+      "changed_old_definitions": [
+        "synthetic",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ],
+      "new_functions": [
+        {
+          "selector": "tests/unit/deploy/test_image_context.py::test_image_manifest_binds_original_declared_version_target_and_receiver_bytes",
+          "literal_cases": 1,
+          "lines": [
+            767,
+            787
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_context.py::test_image_version_fault_refuses_before_context_identity_can_be_published",
+          "literal_cases": 8,
+          "lines": [
+            806,
+            816
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_context.py::test_image_version_requires_original_native_bytes",
+          "literal_cases": 3,
+          "lines": [
+            820,
+            823
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_context.py::test_release_receiver_cannot_be_omitted_from_image_context",
+          "literal_cases": 1,
+          "lines": [
+            826,
+            835
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_image_context.py::test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace",
+          "literal_cases": 1,
+          "lines": [
+            838,
+            855
+          ]
+        }
+      ],
+      "all_other_old_definition_AST_exact": true
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "original_sha256": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c",
+      "candidate_sha256": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e",
+      "old_test_functions": 25,
+      "changed_old_definitions": [],
+      "new_functions": [
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_wire_preserves_correlated_hold_without_fabricating_facts",
+          "literal_cases": 1,
+          "lines": [
+            617,
+            623
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data",
+          "literal_cases": 10,
+          "lines": [
+            641,
+            650
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority",
+          "literal_cases": 8,
+          "lines": [
+            666,
+            674
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation",
+          "literal_cases": 3,
+          "lines": [
+            678,
+            692
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor",
+          "literal_cases": 6,
+          "lines": [
+            698,
+            713
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call",
+          "literal_cases": 3,
+          "lines": [
+            717,
+            732
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor",
+          "literal_cases": 1,
+          "lines": [
+            735,
+            753
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root",
+          "literal_cases": 1,
+          "lines": [
+            756,
+            761
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call",
+          "literal_cases": 2,
+          "lines": [
+            769,
+            784
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal",
+          "literal_cases": 3,
+          "lines": [
+            801,
+            811
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts",
+          "literal_cases": 2,
+          "lines": [
+            815,
+            826
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason",
+          "literal_cases": 9,
+          "lines": [
+            843,
+            850
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call",
+          "literal_cases": 1,
+          "lines": [
+            853,
+            871
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback",
+          "literal_cases": 2,
+          "lines": [
+            875,
+            892
+          ]
+        },
+        {
+          "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_same_post_init_function_rejects_changed_declaring_code",
+          "literal_cases": 1,
+          "lines": [
+            895,
+            906
+          ]
+        }
+      ],
+      "all_other_old_definition_AST_exact": true
+    }
+  },
+  "counts": {
+    "original_test_functions": 128,
+    "original_test_body_changes": "One exact context closed-row/count oracle; separate synthetic fixture required version label. All other old test/helper/class definitions AST exact.",
+    "new_functions": 38,
+    "new_literal_cases": 139,
+    "reserved_request_param_absent": true,
+    "execution": "ALL139_UNRUN"
+  },
+  "explicit_context_inverse": "Remove only synthetic Dockerfile version LABEL assignment; remove receiver trader_release.py row and map router22->21/output31->30. Entire original two definition ASTs restored; all other old definitions exact. This is the declared dependency adjustment, not a limit/oracle relaxation.",
+  "reviewed_contracts": [
+    "Supervisor closed key/verb-operation/candidate/request/bundle grammar and keyless L8 argv; original ServiceSpec privilege flags are DATA source contracts, not actual UID transition observations.",
+    "Supervisor source/callable and same-function-code substitutions use original captured entrypoint or explicit guard, zero foreign donor and exact restoration. Existing native child/keyFD3/lifecycle tests are unchanged.",
+    "IMAGE positive projection uses genuine original AuthorityState.support/go_live/void/end_lifetime plus original admin_reads._authority and original admin_wire codec, with no fake LIVE flag, IO or persisted consent adoption. Explicit DATA only.",
+    "IMAGE strict bool/native range/duplicate/extra/canonical/correlation/refusal8 grammar controls are actual decoder subjects; None/unavailable remains UNKNOWN, old timestamp remains metadata and never fresh/native proof.",
+    "Context source identity/version and exact receiver-bytes mutations retain original inventory/source/lock/target semantics; old set/count oracle grows by the single required file. Dockerfile substring tests are source assertions, not an installed Root-owned image witness.",
+    "Release reply/correlation/closed-fields/ambiguous JSON and native class/function/code guard negatives remain DATA. object.__new__(NativeReleasePorts) is explicitly used only to test refusal before dispatch and does not grant native ownership.",
+    "Generic observeNone and a valid NativeFactsUnavailable from a foreign UnitFacts port reach original Receiver._facts and still require FACT_TYPES_REFUSED, with no command or root-name change. Exact token data carries no UID/image/schema/LIVE/PASS fields.",
+    "Exact guarded NativeReleasePorts + matching bundle/last_reason -> Receiver None/STAGED+native_reason has no genuine positive native witness in these4 files; this remains the explicit ABI native/integration debt. The pure token shape and generic-port negatives do not close it."
+  ],
+  "findings": [
+    {
+      "id": "NATIVE_CACHE_TEST_01_EOF_FAILURE_NEGATIVES_MASKED_BY_UNPRIVILEGED_OWNER",
+      "severity": "MEDIUM",
+      "status": "OPEN_TEST_EFFECTIVENESS_SOURCE_ONLY",
+      "test_path": "tests/unit/deploy/test_supervisor.py",
+      "test_lines": [
+        2336,
+        2347
+      ],
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output",
+      "literal_cases": [
+        [
+          false,
+          false,
+          0
+        ],
+        [
+          true,
+          true,
+          0
+        ],
+        [
+          true,
+          false,
+          -1
+        ]
+      ],
+      "production_path": "deploy/router/supervisor.py",
+      "production_lines": [
+        4495,
+        4501
+      ],
+      "cause": "Official ordinary pytest is UID1000 (test module doc/previous2323-2324 explicitly require nonRoot). _release_finish returns REFUSED at the first os.getresuid() != (0,0,0) disjunct before reading run.failed, run.eof or exit_code. Every new parameter variant therefore has an earlier legitimate refusal. They provide no causal evidence for their EOF/failed/signal condition.",
+      "source_counterexample": "If only the three run.failed/not run.eof/exit_code predicates are removed while the original Root UID check remains, all three test outcomes/assertions are unchanged. This is a read-only logical counterexample, not an executed mutant or product defect.",
+      "not_a_finding": "The preceding2320 declared-UID DATA negative is valid and honestly named. No original assertions/payloads were lowered and no fake native UID is supplied by these tests.",
+      "required_disposition": "Retain the ordinary-UID denial as DATA-only and do not credit these three cases as EOF/failed/signal target coverage. Before claiming that lifecycle coverage, add genuine governed-original-Root/owned-child controls with a healthy original result reached first, then only the corresponding condition changed and exact refusal/owned cleanup/debt observed. Do not patch UID, construct fabricated Root/executable receipts or weaken the original source/native guard. Existing P5 handover/native authorization remains required; this review grants no runtime release.",
+      "preserve": "Keep old128 oracles and all legitimate early refusals. The known native qualification debt can carry this specifically identified unmeasured branch; it is not an executed RED."
+    }
+  ],
+  "unqualified_dependencies": [
+    "No genuine release-owned Root child/Core1001/native UID tuple/executable FD/birth/pidfd observation, control-loop progress, one shared timerfd timeout, peer-loss/cancel/EOF or primary+cleanup error/debt transition is qualified by these new ordinary-UID/parser tests. The old128 tests do not automatically qualify changed integration callbacks.",
+    "Actual core SchemaFact export and authoritative market.db version export remain absent; None/native-unavailable never becomes PlatformFacts or PASS. No source/acceptance waiver.",
+    "Current production5 review is separately OPEN4; apply its source repairs and corresponding causal test inputs before any final integrated closure or dependent native acceptance.",
+    "P5 explicit physical handover/coherent source9 integration, original architecture/gates, governed Root/native cohorts/default/rollback/release/deploy/Phase5-6 acceptance remain OPEN."
+  ],
+  "before_after": {
+    "candidate9_before": {
+      "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+      "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+      "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+      "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+      "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+      "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+      "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+      "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+    },
+    "candidate9_after": {
+      "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+      "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+      "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+      "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+      "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+      "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+      "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+      "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+      "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+    },
+    "original9_before": {
+      "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+    },
+    "original9_after": {
+      "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+    },
+    "physical9_before": {
+      "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+    },
+    "physical9_after": {
+      "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+      "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+      "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+      "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+    }
+  },
+  "read_limits": "Source text/stdlib AST/hash review only; no product or test import, execution, static rerun, pytest, PG, build, Docker, SSH, router, Root authority/credential/bootstrap reads, Git/HF/source/memory edit. Assets checks not repeated.",
+  "custody": "Read-only review finished and returned to Root; exactly this review JSON is the only produced evidence."
+}

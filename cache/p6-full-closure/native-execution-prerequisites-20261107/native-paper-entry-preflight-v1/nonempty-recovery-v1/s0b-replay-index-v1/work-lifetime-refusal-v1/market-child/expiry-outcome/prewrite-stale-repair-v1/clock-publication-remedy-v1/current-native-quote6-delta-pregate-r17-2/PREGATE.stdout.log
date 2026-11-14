@@ -1,0 +1,19 @@
+base 866c794a2dc4d0a67c21fb3066ef76ace964db00 merge-base 866c794a2, HEAD e4d21879c, 8 changed files (6 .py)
+note: PUBLIC-SOURCE-ONLY: protected NAME deploy/router/bootstrap.toml git_blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f; physical/base/history content UNREAD_UNQUALIFIED_NO_HASH_CREDIT
+PREGATE RED:
+ - mypy --strict:
+  src\trader\sys\service\paper_financial_source.py:7461: error: "object" has no attribute "__globals__"  [attr-defined]
+  src\trader\sys\service\paper_financial_source.py:7462: error: "object" has no attribute "__closure__"  [attr-defined]
+  src\trader\sys\service\paper_financial_source.py:7463: error: "object" has no attribute "__closure__"  [attr-defined]
+  src\trader\sys\service\paper_financial_source.py:7464: error: "object" has no attribute "__defaults__"  [attr-defined]
+  src\trader\sys\service\paper_financial_source.py:7465: error: "object" has no attribute "__kwdefaults__"  [attr-defined]
+  src\trader\sys\service\paper_financial_source.py:7519: error: Argument 1 has incompatible type "object"; expected "Sized"  [arg-type]
+  src\trader\sys\service\paper_financial_source.py:7521: error: "object" object is not iterable  [misc]
+  src\trader\sys\service\paper_service.py:813: error: Item "None" of "_Inputs | None" has no attribute "clock"  [union-attr]
+  tests\unit\service\test_runtime_inputs.py:497: error: "NativePaperRiskRepository" has no attribute "financial_snapshot"  [attr-defined]
+  tests\unit\service\test_runtime_inputs.py:514: error: Item "None" of "SymbolSnapshot | None" has no attribute "record"  [union-attr]
+  tests\unit\service\test_runtime_inputs.py:517: error: "NativePaperRiskRepository" has no attribute "financial_snapshot"  [attr-defined]
+  tests\unit\service\test_runtime_inputs.py:588: error: Argument 4 to "__call__" of "_NativeQuoteConstructor" has incompatible type "NativePaperClockBundle"; expected "Clock"  [arg-type]
+  tests\unit\service\test_runtime_inputs.py:1034: error: "NativePaperRiskRepository" has no attribute "financial_snapshot"  [attr-defined]
+  tests\unit\service\test_runtime_inputs.py:1059: error: "NativePaperRiskRepository" has no attribute "financial_snapshot"  [attr-defined]
+  Found 35 errors in 4 files (checked 6 source files)

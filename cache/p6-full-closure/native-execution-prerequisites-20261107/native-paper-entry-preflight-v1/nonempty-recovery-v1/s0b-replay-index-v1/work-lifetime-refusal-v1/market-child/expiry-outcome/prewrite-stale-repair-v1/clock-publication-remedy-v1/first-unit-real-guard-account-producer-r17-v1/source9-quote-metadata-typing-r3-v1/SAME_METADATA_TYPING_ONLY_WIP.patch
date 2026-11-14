@@ -1,0 +1,58 @@
+--- TYPED_BASE_PFS/before
++++ TYPED_BASE_PFS/after
+@@ -7464,7 +7464,7 @@
+             fn.__defaults__,
+             fn.__kwdefaults__,
+         )
+-        for fn in (*adapter_functions, native_require)
++        for fn in (*adapter_functions, defining(native_require))
+     )
+     context_role = (
+         source_context,
+@@ -7516,9 +7516,14 @@
+         for model in format_surfaces:
+             model.check()
+         if raw_type(owner) is tuple_kind:
+-            if name != "quote" or size(owner) != size(slots):
+-                raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+-            actual_source, actual_hub, actual_repository, actual_clock = owner
++            match owner:
++                case tuple_kind() as native_owner:
++                    owner_values: tuple[object, ...] = native_owner
++                    if name != "quote" or size(owner_values) != size(slots):
++                        raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
++                    actual_source, actual_hub, actual_repository, actual_clock = owner_values
++                case _:
++                    raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+         else:
+             if raw_type(owner) is not kind:
+                 raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+--- R17_TYPED_PFS/before
++++ R17_TYPED_PFS/after
+@@ -7581,7 +7581,7 @@
+             fn.__defaults__,
+             fn.__kwdefaults__,
+         )
+-        for fn in (*adapter_functions, native_require)
++        for fn in (*adapter_functions, defining(native_require))
+     )
+     context_role = (
+         source_context,
+@@ -7633,9 +7633,14 @@
+         for model in format_surfaces:
+             model.check()
+         if raw_type(owner) is tuple_kind:
+-            if name != "quote" or size(owner) != size(slots):
+-                raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+-            actual_source, actual_hub, actual_repository, actual_clock = owner
++            match owner:
++                case tuple_kind() as native_owner:
++                    owner_values: tuple[object, ...] = native_owner
++                    if name != "quote" or size(owner_values) != size(slots):
++                        raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
++                    actual_source, actual_hub, actual_repository, actual_clock = owner_values
++                case _:
++                    raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+         else:
+             if raw_type(owner) is not kind:
+                 raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")

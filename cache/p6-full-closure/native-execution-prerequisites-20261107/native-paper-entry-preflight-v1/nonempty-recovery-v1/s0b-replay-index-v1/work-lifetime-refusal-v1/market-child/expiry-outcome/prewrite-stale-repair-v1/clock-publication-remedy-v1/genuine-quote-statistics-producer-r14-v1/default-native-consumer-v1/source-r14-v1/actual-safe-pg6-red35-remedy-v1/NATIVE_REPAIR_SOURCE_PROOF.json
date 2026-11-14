@@ -1,0 +1,77 @@
+{
+  "status": "PASS_SOURCE_PROJECTION_NO_TYPE_RUNTIME_CREDIT",
+  "original_sha256": "4f4630bc76277b7d71e5c811347949bd260fb4382aad160f52222881ce8fbd9e",
+  "candidate_sha256": "4b1a45426825c84e5daa1d355edd7602d221e7d54552957f217aca53fc6f160c",
+  "whole_module_AST_inverse": true,
+  "whole_RAW_inverse": true,
+  "changed_NEW_functions": [
+    "_make_native_quote_consumer_gateway",
+    "_make_native_quote_consumer_gateway.operation",
+    "_native_quote_segment_definition",
+    "_make_native_quote_segment_guard",
+    "_make_native_quote_segment_guard.segment_guard",
+    "_native_quote_selector",
+    "_native_quote_selector.operation"
+  ],
+  "other_R2_functions_RAW_exact": 215,
+  "native_class_reads_guarded_after_actual_exactkind": [
+    {
+      "value": "original",
+      "kind": "function_kind",
+      "line": 5954,
+      "preceding_guard": "raw_type(original) is not function_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "declaration",
+      "kind": "tuple_kind",
+      "line": 5956,
+      "preceding_guard": "raw_type(declaration) is not tuple_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "guard",
+      "kind": "function_kind",
+      "line": 5982,
+      "preceding_guard": "raw_type(guard) is not function_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "candidate",
+      "kind": "function_kind",
+      "line": 6048,
+      "preceding_guard": "raw_type(candidate) is not function_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "result",
+      "kind": "function_kind",
+      "line": 5928,
+      "preceding_guard": "raw_type(result) is not function_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "guard",
+      "kind": "function_kind",
+      "line": 6042,
+      "preceding_guard": "raw_type(guard) is not function_kind",
+      "same_short_circuit": true
+    },
+    {
+      "value": "selected",
+      "kind": "function_kind",
+      "line": 6387,
+      "preceding_guard": "raw_type(selected) is not function_kind",
+      "same_short_circuit": true
+    }
+  ],
+  "no_untrusted_class_getter": "Every added __class__ read occurs ONLY after held raw_type(samevalue) IS defining original native FunctionType/tuple; those native immutable kinds have fixed descriptors. Malformed values refuse before class read. No new callback/global type/isinstance call.",
+  "row_ABIs": "Current-role annotation spells actual existing6 fields only; producer tuple/class slots/defaults/Nativecensus/financial9-10-4-8 unchanged",
+  "critical_RAW_exact": [
+    "existing original Native census",
+    "NEW cache class/current/initial constructor",
+    "original real refresh/read Task/Scope finally/pendingmap/cancel retirement"
+  ],
+  "compile_only_no_product_imports": true,
+  "Mypy_runtime": "UNRUN; actual Native1 result9372 RED14 preserved; no assumed pass"
+}

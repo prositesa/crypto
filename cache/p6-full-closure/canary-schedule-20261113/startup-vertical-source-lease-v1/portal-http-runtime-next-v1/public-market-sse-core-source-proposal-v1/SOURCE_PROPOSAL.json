@@ -1,0 +1,318 @@
+{
+  "format": "p6.public-market-sse.core-transport-source-proposal.v1",
+  "at_utc": "2026-11-14T10:54:42.338253+00:00",
+  "status": "READONLY_SOURCE_PROPOSAL_ONLY_NOT_RELEASE_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "prior": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-next-preflight-v1\\QUALIFICATION.json",
+    "sha256": "b30776db1d0bee697842a1c097ebc845403cd0b78eb01035101713278afcff9a"
+  },
+  "inspected_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-core-healthz",
+  "owner": "Root owns HTTP app/security and health198 source, Core/grants custody. No shared path is taken over; Root must publish exact lower transport lease after review. P5/market-domain owners must explicitly hand over finite producer paths, not reopen closed Phase3 algorithms.",
+  "one_goal": "A real PortalCoreClient-owned market subscription channel: original SubscribeRequest -> one Subscribed -> future strict MarketUpdate, isolated from scalar _busy/cleanup and closed with parent lifetime. No HTTP route/SSE formatting/security/browser implementation in this task.",
+  "effective_scope": "Reuse unchanged b307 effective L12/B11 ownership and amendments; no repeated exit audit/new plan hash. Original public-market DATA still requires paired STREAM HTTP policy when Root later composes it; this lower native transport does not grant cookie/auth/CSRF exemption.",
+  "effective6_plan_pins_reused_and_equal": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "actual_native_contract": {
+    "endpoint": "Same explicit absolute protected core.sock; original _Endpoint ancestry/heldFD/lstat/uid/mode660/nlink, actual portal1002 and Core1001 SO_PEERCRED/native descriptor PID/UID/GID/peername. No path default/callback/UID knob or alternate transport.",
+    "request": "Original v1 SubscribeRequest with generated original request_id, fixed market.subscribe, explicit tuple of 1..64 unique SymbolName strings (ASCII grammar, max128 each). No provider/account, topic/verb configuration, watch/replan, snapshot or retry.",
+    "ack": "Exactly one strict original Subscribed matching request_id/v1/market.subscribe before any update is returned. Original ErrorReply code BAD_REQUEST/UNAVAILABLE/LIMIT is a fixed local refusal, no foreign text or invented enum.",
+    "updates": "Only original MarketUpdate v1, same request_id, first sequence1 then exact +1, kind TOP/MARK/VERDICT/GLOBAL/UNIVERSE/INVALIDATED; current server increments delivered-frame sequence, while dropped/conflated/rejected are separate native cumulative nonnegative counters. Require nondecreasing counters; no fake gaps/resume cursor/coalescing/relabeling. None/UNKNOWN/EXCLUDED and monotonic source times preserved.",
+    "native_bounds": "Original header4 and frame256KiB, Core max64 concurrent clients globally, event broker max64 subscriptions, Core per-subscription queue256 DROP_OLDEST_COUNTED. MAX_EVENT_QUEUE100000 is generic test/Hub ceiling, not product channel queue. No client buffering queue: pull at most one decoded frame; inherited StreamReader bounded explicitly by original cap/watermark.",
+    "timing": "Use existing fixed5s for connect/write/ack and a partial frame after its first byte; use original cap before body read and preserve bounded native close. A legitimately idle stream has no heartbeat and must NOT be killed every5s. Wait for first byte with cancellation/parent close available; after first byte, bound remaining header/body together. No global timeout increase/new endpoint setting.",
+    "EOF": "EOF before ack or partial frame is fixed refusal; clean EOF between complete updates terminates this channel without reconnect, success replay or inferred cleanup. Do not wait for EOF after each update as one-shot health/read currently do. No bytes are sent after one subscribe frame.",
+    "cleanup": "Reuse original _close_exchange and retained _Endpoint ownership/peer primitives. Stream child has separate operation/cleanup debt from scalar _busy/_operation/_cleanup. Cancellation/source/EOF/parent close cancels and joins actual owned read task, shields original socket close/wait_closed and closes its owned directory FDs; first primary preserved and failed/unconfirmed cleanup remains held. No hidden retry/refund/clean flag."
+  },
+  "finite_implementation_shape": {
+    "public_candidate_API": "async with client.subscribe(symbols: tuple[str,...]) as channel: await channel.next() -> original MarketUpdate. These are proposed methods, not existing. No caller callback, auth DTO, authority bool, generic verb or raw frame input.",
+    "owned_child": "One finite stream slot per PortalCoreClient is proposed as an explicit engineering bound, separate from its unchanged scalar slot. A second concurrent child refuses; scalar original read/disable/health may still run. No unbounded child registry, separate manager/book/executor/framework. Private role-owned stream helper in core.py reuses original native primitives.",
+    "old_body_preservation": "Original read/disable/health, _Endpoint/_peer/_close_exchange bodies and protocol bytes stay exact. Only explicit __init__/begin_close/close companion deltas may retain/retire the one stream child under a future claim; preserve old scalar cleanup/primary logic and test oracles. Root must qualify changed constructor/capsule inputs without blanket replay.",
+    "source_before_effect": "At true declaring producer retain original codec/callback/class/adapter raw storage/validator/serializer and actually consumed code/globals/closure/cell origins. Core authenticates defining tuple before request construction/encode, after peer await before bytes, before decoder and native model access after every read await, and before resumed dispatch/return. No live-alias recapture/Operation.of/reload or checked-after-foreign-call guard.",
+    "purpose_helpers": "In health_wire add distinct finite market-channel check/request/reply helpers with passive defining originals; preserve existing schemas/codecs and health-only helper prefix. Before shared _REPLY validation, canonical JSON tag gate allows only market.subscribe/market.update/error, avoiding unrelated health/snapshot callbacks. Keep canonical producer contract unchanged and reused.",
+    "caller_boundary": "Returned data/model is not an HTTP grant. Root later owns fresh paired RequestKind.STREAM checks, idle expiry/revocation, allowlist/cookie, post-send source check and safe bytes. This transport goal does not invent those APIs or claim completed HTTP/SSE."
+  },
+  "source_lease_requested_after_review": {
+    "production6": [
+      {
+        "path": "src/trader_dash/core.py",
+        "before": {
+          "sha256": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+          "bytes": 19403,
+          "ast_sha256": "1dc6faef8fbcc439891d650f63f8231c07ffb3e3bad8116d4f731d06dd668636"
+        },
+        "scope": "Private owned subscription child/method + explicit parent lifetime companion only"
+      },
+      {
+        "path": "src/trader_domain/health_wire.py",
+        "before": {
+          "sha256": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+          "bytes": 20472,
+          "ast_sha256": "a9b29c4b7a266abd87c8b0952b394c57d46c9657a38b9e71685e150d2686b1e7"
+        },
+        "scope": "Append only finite market defining-source exports/checks; old algorithm/schema/function bodies held; exact existing ImportFrom extensions explicitly claimed for original dependency exports, no EOF import or mutable function globals provenance"
+      },
+      {
+        "path": "src/trader_domain/market_models.py",
+        "before": {
+          "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+          "bytes": 32489,
+          "ast_sha256": "aa6eb43bb5cf5ec414b45ce41cb535c530bcd7c75887098def0f3ce22222b525"
+        },
+        "scope": "Append only finite market defining-source exports/checks; old algorithm/schema/function bodies held; exact existing ImportFrom extensions explicitly claimed for original dependency exports, no EOF import or mutable function globals provenance"
+      },
+      {
+        "path": "src/trader_domain/market_quality.py",
+        "before": {
+          "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+          "bytes": 114026,
+          "ast_sha256": "fe18a90a854a840cc04de68c2a762934460f3e4dcda75e7929d53cde2b039d13"
+        },
+        "scope": "Append only finite market defining-source exports/checks; old algorithm/schema/function bodies held; exact existing ImportFrom extensions explicitly claimed for original dependency exports, no EOF import or mutable function globals provenance"
+      },
+      {
+        "path": "src/trader_domain/contract_family.py",
+        "before": {
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+          "bytes": 30353,
+          "ast_sha256": "bf56880d55c5c18054390da3dc75fff77c087d92f1c6b39042ba411d8f53023e"
+        },
+        "scope": "Append only finite market defining-source exports/checks; old algorithm/schema/function bodies held; exact existing ImportFrom extensions explicitly claimed for original dependency exports, no EOF import or mutable function globals provenance"
+      },
+      {
+        "path": "src/trader_domain/exchange_models.py",
+        "before": {
+          "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+          "bytes": 30007,
+          "ast_sha256": "49a1f6fc54173a986064af2451e77360491d74872737d494ef0c196adff3d221"
+        },
+        "scope": "Append only finite market defining-source exports/checks; old algorithm/schema/function bodies held; exact existing ImportFrom extensions explicitly claimed for original dependency exports, no EOF import or mutable function globals provenance"
+      }
+    ],
+    "new_control1": {
+      "path": "tests/unit/dash/test_core_market.py",
+      "before": {
+        "availability": "ABSENT_PROSPECTIVE_NEW_PATH"
+      },
+      "scope": "Actual Unix Core + genuine original offline Hub controls; test-only finite native-role DATA companion and restoration, not production UID proof. No app/security/old HTTP fixture change."
+    },
+    "Root_architecture_companion2": [
+      {
+        "path": "tests/architecture/rules/scope_portal.py",
+        "before": {
+          "sha256": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+          "bytes": 6655,
+          "ast_sha256": "cea8ecc725fc4ac6b9af33616c4c69e19306270ba340cc11fcd697eb1674b86e"
+        },
+        "scope": "Root-owned original scanner actual new connection finding first, then exact fourth market-subscribe purpose/owned callsite/context/source/lifecycle mutants. Existing identity-owned socket/open_unix rows preserved, count4 only with causal context and old purposes exact; no generic NET/STREAM grant/scanner fork."
+      },
+      {
+        "path": "tests/architecture/test_tripwires.py",
+        "before": {
+          "sha256": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+          "bytes": 252620,
+          "ast_sha256": "6427d11c505b281e53301fe63d92f2e3031037dd0f6526c4a82790560321a4bf"
+        },
+        "scope": "Root-owned original scanner actual new connection finding first, then exact fourth market-subscribe purpose/owned callsite/context/source/lifecycle mutants. Existing identity-owned socket/open_unix rows preserved, count4 only with causal context and old purposes exact; no generic NET/STREAM grant/scanner fork."
+      }
+    ],
+    "total_proposed_paths": 9,
+    "sharing_HOLD": "All9 are prospective only. Core.py/domain producer/grant paths require exact Root/P5 ownership handover; app/security/health198/HTTP fixtures are excluded and remain Root-held. New consumer must wait for accepted carrier selection; current worktree/source pins are not a released branch or gate identity."
+  },
+  "actual_finite_decoder_callback_roots": [
+    {
+      "path": "src/trader_domain/health_wire.py",
+      "actual": [
+        "frame_length",
+        "_pack",
+        "_decode",
+        "encode_request",
+        "decode_reply",
+        "_Wire.native_version",
+        "_SymbolsRequest.unique_symbols",
+        "MarketRow.same_symbol",
+        "MarketUpdate.row_kind",
+        "_REQUEST/_REPLY actual TypeAdapter raw validator/serializer and inherited constructor/getter code/cell path"
+      ],
+      "delta": "New defining market subset, do not widen health_http_state tag gate or health originals. Original canonical helper provenance already available unchanged."
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "actual": [
+        "BookTop.__post_init__",
+        "MarkPriceTick.__post_init__",
+        "SessionState.__post_init__",
+        "SymbolSnapshot.__post_init__",
+        "_raise_on",
+        "_first_fault",
+        "_symbol_fault",
+        "_decimal_fault",
+        "_int_fault",
+        "_optional_int_fault",
+        "_instance_fault"
+      ],
+      "delta": "True declaring retained originals + actual dataclass constructor/slot/class namespace origins only. No book/candle algorithms, to_record/REST parser, computed mid/spread/notional calls needed for this decode."
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "actual": [
+        "InputVerdict.__post_init__",
+        "ConnectionVerdict.__post_init__",
+        "_is_member",
+        "_check_evidence",
+        "status_of",
+        "DataState.rank",
+        "GlobalVerdict/SymbolVerdict/InputVerdict/ConnectionVerdict generated dataclass constructor/class/slot origins"
+      ],
+      "delta": "Finite decode path only. No evaluator/gate/strategy/quality algorithm modification; GLOBAL and symbol updates genuinely carry nested verdict inputs."
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "actual": [
+        "ContractRecord._consistent",
+        "_size_problem",
+        "_above_zero",
+        "_SEGMENT_SIZES/_SegmentSizes actual consumed storage/class descriptors"
+      ],
+      "delta": "Retain original actual constructor/validator/getter/binding path before consumer import, no classification/financial algorithm change or new InstrumentSpec."
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "actual": [
+        "to_decimal",
+        "_non_negative",
+        "_valid_symbol",
+        "_valid_asset",
+        "ExchangeModel native inherited model constructor/namespace path"
+      ],
+      "delta": "These original before/after validators are carried in ContractRecord field schemas. No lenient order parser/signing/account codec extension."
+    }
+  ],
+  "closure_qualification_boundary": "This packet source-maps the finite original project decode roots and actual dependent paths; it does not claim executed callback coverage. During source authoring exact producer-owned tables must include these code/global/closure/cell/class/raw-adapter paths before decode. Installed library/interpreter behavior is trusted as previously qualified; do not invent Python code/cell for Pydantic native type descriptors or crawl the package. If another original project callback is actually reached, STOP its outside9 edit and name exact source/hook for Root amendment.",
+  "genuine_controls_UNRUN": [
+    "Use existing hubrig.make_hub before run_async/asyncio.run; original offline catalog/decoder/publisher/virtualClock, genuine CoreServer on actual Unix socket. Subscribe and await real Subscribed before advancing rig.hold; observe real TOP/MARK/VERDICT/GLOBAL frames, no FakeHub/broker.publish/replay/snapshot as sole healthy path.",
+    "Reuse native_core.portal_case only as a genuine existing Core/Brain/native FD scaffold if useful; replace consumed Hub with rig.hub before subscription and keep existing scalar read healthy while stream idle. Newtest-only exact canonical original tuple role-DATA adaptation, actual native geteuid, every other binding/code/cell object fixed and nested restoration; no native1001/1002 credit.",
+    "Close channel/Core before Hub stop; assert actual Core active clients0, native subscription release, read/cleanup tasks terminal, owned FDs closed, rig.hub.live_tasks0 and transport sessions empty. Parent close during idle, partial header/body, ack, next and cleanup preserves first primary/debt; actual unrelated scalar call stays usable when permitted.",
+    "Actual request grammar1..64 unique, cap/header/body before allocation, wrong peer/path/socket substitution, wrong request_id/v/version/family, duplicate ack, skipped/decreasing sequence, decreasing loss counters, EOF/partial/stall, source/cell/adapter/getter mutation all refuse without foreign dispatch/retry. Restore genuine originals and prove healthy again.",
+    "Native small bounded drop/slow-consumer scenario must observe original DROP_OLDEST_COUNTED counters through real Core subscription, not forge loss events. No client coalescing or second subscribe; do not use generic Hub test queue100000 as product bound.",
+    "Root original scanner records actual finite raw delta before architecture rows; same-raw mutant removed peer/source/correlation/partial-frame/close guard must fail causal context, not count-only acceptance. Validate selectors/literal params/reserved request with source AST before any native run."
+  ],
+  "existing_genuine_control_refs": [
+    "tests/unit/marketdata/test_hub_api.py:71 actual Hub events",
+    "tests/unit/marketdata/test_hub_api.py:121 bounded loss",
+    "tests/unit/marketdata/hubrig.py:654 owned start/stop and no live tasks/sessions",
+    "tests/unit/service/test_server.py:338 lower stream cleanup (FakeHub DATA only, not sole positive)"
+  ],
+  "L12_payload_debt_kept_OPEN": "This is ACK plus future existing MarketUpdate only. No initial snapshot/replay/cursor, depth levels, closed candles, recent trades, 24h stats or last-trade producer is added. Mark is not last price. Full early L12 pages/payloads, paired STREAM/idle revocation, HTTP writer/backpressure/redaction/local assets/TLS/native cohort/default integration/wholephase acceptance remain separately OPEN; no silent P9/P17 deferral.",
+  "source_before": {
+    "src/trader_dash/core.py": {
+      "sha256": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "bytes": 19403,
+      "ast_sha256": "1dc6faef8fbcc439891d650f63f8231c07ffb3e3bad8116d4f731d06dd668636"
+    },
+    "src/trader_domain/health_wire.py": {
+      "sha256": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+      "bytes": 20472,
+      "ast_sha256": "a9b29c4b7a266abd87c8b0952b394c57d46c9657a38b9e71685e150d2686b1e7"
+    },
+    "src/trader_domain/market_models.py": {
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489,
+      "ast_sha256": "aa6eb43bb5cf5ec414b45ce41cb535c530bcd7c75887098def0f3ce22222b525"
+    },
+    "src/trader_domain/market_quality.py": {
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026,
+      "ast_sha256": "fe18a90a854a840cc04de68c2a762934460f3e4dcda75e7929d53cde2b039d13"
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "bytes": 30353,
+      "ast_sha256": "bf56880d55c5c18054390da3dc75fff77c087d92f1c6b39042ba411d8f53023e"
+    },
+    "src/trader_domain/exchange_models.py": {
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "bytes": 30007,
+      "ast_sha256": "49a1f6fc54173a986064af2451e77360491d74872737d494ef0c196adff3d221"
+    },
+    "tests/unit/dash/test_core_market.py": {
+      "availability": "ABSENT_PROSPECTIVE_NEW_PATH"
+    },
+    "tests/architecture/rules/scope_portal.py": {
+      "sha256": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+      "bytes": 6655,
+      "ast_sha256": "cea8ecc725fc4ac6b9af33616c4c69e19306270ba340cc11fcd697eb1674b86e"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80",
+      "bytes": 252620,
+      "ast_sha256": "6427d11c505b281e53301fe63d92f2e3031037dd0f6526c4a82790560321a4bf"
+    },
+    "src/trader_dash/app.py": {
+      "sha256": "b2857f82b49114664cec7a8c58f6bcf659a37ff6010302893e75777d0fe682ce",
+      "bytes": 42437,
+      "ast_sha256": "250c0586cf92723b51ff690225e58cdbd038a6e64f09f0e7b602d2fb854817a1"
+    },
+    "src/trader_dash/security.py": {
+      "sha256": "994de31cd3b029048d4c4d003084e78c063d3a8147e991b6be8ba4315a6c57be",
+      "bytes": 29915,
+      "ast_sha256": "c7c9d380a2dd4d2ba773e718d415ed62e65937ba515fc185b8a011e15c68020a"
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "e475df5575713f514c11a2e07ab8bcc4bbaf54f73a90021ed8527eb5f867011a",
+      "bytes": 14964,
+      "ast_sha256": "4da17d553692bd3d000d653b025e2385de57cf41143f84c523605a1d57fb627e"
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "bytes": 41855,
+      "ast_sha256": "7aac3dbecc9d429df3cd170364a2269f011b3736420d7bd4dea49707c68562ad"
+    },
+    "src/trader/marketdata/session.py": {
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+      "bytes": 55687,
+      "ast_sha256": "cfe4344db37a77bb709dd0be0b88acb720d914b7353bbb74628d689462ab1c3f"
+    },
+    "src/trader/marketdata/events.py": {
+      "sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "bytes": 14153,
+      "ast_sha256": "f665e5943261ed33ec9c0f81045bb3a1bfe94dcc3e83ad13402f3b561c334e45"
+    },
+    "src/trader/marketdata/feeds.py": {
+      "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+      "bytes": 12119,
+      "ast_sha256": "7142231107d03d87ff081a0848d2033a5df781dcc2ed457113a21202491618f4"
+    },
+    "tests/unit/dash/test_core.py": {
+      "sha256": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "bytes": 26521,
+      "ast_sha256": "219ebb7eee1a15cecb51f89761417c234462f7f4791e5fdf0bf65342c9b2b519"
+    },
+    "tests/unit/marketdata/test_hub_api.py": {
+      "sha256": "80d31f6cfed6689a4e02d953f975e880ea53a80309cc5ad43ef8962436371985",
+      "bytes": 26030,
+      "ast_sha256": "0f8d8868964299f8f228c5f6a8f57529b8c8573fbb334843bf701e71321a14b8"
+    },
+    "tests/unit/marketdata/hubrig.py": {
+      "sha256": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "bytes": 25466,
+      "ast_sha256": "fdd27769f1c86d623bbf5826b2aa1d168067c8dcce709e65cc18491d2b4c6fa1"
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659,
+      "ast_sha256": "c673bc8b76b4b9fb9f8589bc0570a34190e3efc7de125241356b1f9a4b27e392"
+    },
+    "src/trader_domain/order_book.py": {
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db",
+      "bytes": 51426,
+      "ast_sha256": "b5b21ff904317874e0ed02d425c139fe3f563462231c68015208751d94dd61ff"
+    }
+  },
+  "notes": "Core/domain/server/Hub/cache input hashes are equal to b307 where previously pinned. Current tripwire48c1 differs from original b307af75 due later H5 measured repairs; reused facts were source-bound and no old AST-equal behavior claim made. New test file absent. No source/edit authority or gate credit from this proposal.",
+  "activity": "Only named source/AST/hash reads and this ignored canonical proposal/raw snapshot were written. No source/Git/HF/main/import/test/static/Docker/native/network/private file/DB/protectedbootstrap action. No new plan hash, no auth/signin/provider request. Bounded task ends here."
+}

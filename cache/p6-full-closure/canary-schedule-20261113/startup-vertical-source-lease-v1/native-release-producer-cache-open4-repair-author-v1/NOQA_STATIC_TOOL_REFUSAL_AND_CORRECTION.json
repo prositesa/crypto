@@ -1,0 +1,25 @@
+{
+  "at_utc": "2026-11-14T11:05:27.818384+00:00",
+  "error": "Ruff --select RUF100 --fix treats unrelated original noqas as unused and removed them in candidate3. No physical source touched. Static RED preserved; no acceptance.",
+  "correction": "Restore prior noqa-bearing matched source lines and every unchanged original definition byte-for-byte; validate final full old-body inverse. No select-only RUF100 fix will be repeated.",
+  "sources": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "bad_static_source_sha256": "68c81e4031a9a00a6a960ae4c96f63e70e0b710c36ae9413b4d97a12477ffd3c",
+      "restored_existing_noqa_matching_lines": 38,
+      "unchanged_original_definitions_byte_restored": 153
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "bad_static_source_sha256": "d40ba149bf6d7a9e39663194c93fd67b0b8084ce51ebaa8c1c56df4e50e15767",
+      "restored_existing_noqa_matching_lines": 94,
+      "unchanged_original_definitions_byte_restored": 121
+    },
+    {
+      "path": "deploy/router/trader_release.py",
+      "bad_static_source_sha256": "7af7aedbc690424b8ca0da2d629d086f26d4efef4869ae1e2f7fe5a2493d2ce5",
+      "restored_existing_noqa_matching_lines": 19,
+      "unchanged_original_definitions_byte_restored": 40
+    }
+  ]
+}

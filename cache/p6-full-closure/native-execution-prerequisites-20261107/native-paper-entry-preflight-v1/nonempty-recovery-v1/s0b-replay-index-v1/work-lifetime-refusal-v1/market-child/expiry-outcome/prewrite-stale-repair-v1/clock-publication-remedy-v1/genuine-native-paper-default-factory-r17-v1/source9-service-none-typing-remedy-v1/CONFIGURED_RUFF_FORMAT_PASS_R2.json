@@ -1,0 +1,40 @@
+{
+  "candidate_sha256": "2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511",
+  "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+  "raw_inverse_exact": true,
+  "initial_320c_candidate": "UNQUALIFIED_CRLF; preserved exact bytes; prior normalized text inverse claim withdrawn",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "no_mypy_runtime": true
+}

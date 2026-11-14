@@ -1,0 +1,74 @@
+{
+  "scope": "changed PFS base+producer derivative configuredRuff+format+compile only; no productimports/runtime/fullMypy",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "rows": [
+    {
+      "label": "TYPED_BASE_PFS",
+      "checks": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "label": "R17_TYPED_PFS",
+      "checks": [
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        {
+          "argv": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "--config",
+            "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+            "--stdin-filename",
+            "src/trader/sys/service/paper_financial_source.py",
+            "-"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ]
+    }
+  ]
+}

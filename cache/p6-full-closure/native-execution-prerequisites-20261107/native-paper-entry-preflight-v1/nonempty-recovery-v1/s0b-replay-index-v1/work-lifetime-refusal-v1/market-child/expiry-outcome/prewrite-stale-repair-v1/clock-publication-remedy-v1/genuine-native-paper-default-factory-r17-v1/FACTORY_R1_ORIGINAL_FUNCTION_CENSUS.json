@@ -1,0 +1,93 @@
+{
+  "functions": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "old_functions": 40,
+      "unchanged_raw_and_ast": 35,
+      "changed": {
+        "NativePaperService.__init__": {
+          "before": {
+            "raw_sha256": "e210333563921d7ca710e5b2e915f77f7cf5e00653a84ac12d907cfe7b49931f",
+            "ast_sha256": "3f86c770f1776d21232a4341a2bb5432b1489df0662df7f983bf8ce80ea20ed3"
+          },
+          "after": {
+            "raw_sha256": "95e1efb958e031329704e9751daee55b361f4345cdd9cfaaf39f403d43d1b2ff",
+            "ast_sha256": "2d42f89cb374cbb854730b8da5a0956d506034ab8d8db66142ebf987dfb0a60b"
+          }
+        },
+        "NativePaperService._close": {
+          "before": {
+            "raw_sha256": "30a2c34a1b5c0482e93d66d3b088afb5c38074e1b1a20bb57e9b0caaaa7bce8c",
+            "ast_sha256": "4bd83a8fbfc9895fe3507fd6973e983b2af02162b89fbe9278ed5502d688d954"
+          },
+          "after": {
+            "raw_sha256": "b0e06fc0ccbd1362ae3f7d04c0896c2dbf1d60bd1dc4371f5ac1eeedc9df7edc",
+            "ast_sha256": "fb5b8a7b0f3bd082ea0f7b10c647552a922af081d82e0b80d51497db4fcccb42"
+          }
+        },
+        "_service_quote_inputs": {
+          "before": {
+            "raw_sha256": "1984ca859e2432d27cf24c779a0acdf4dcea826d145614ea73d272c57ad64cb1",
+            "ast_sha256": "54bdeea24b8ce604b4448527af1f30c9282e2594caac0a99d64d9c13d4e63b98"
+          },
+          "after": {
+            "raw_sha256": "9936908d940f413221d3ec42637f67a01b427c65275a1f5121b97e652d29cde2",
+            "ast_sha256": "1fc6da9509932a886c7e042cda189a38c78c6237b0580a355615deaf16885790"
+          }
+        },
+        "_complete_service_lifetime": {
+          "before": {
+            "raw_sha256": "089427a097262449a5a2c6ff33e7df6062d138d566f273d0a997af7909cdd37c",
+            "ast_sha256": "2c710f61b9acc2866006b361c15b34103a50f12b368a9e31df47d2879b74e16a"
+          },
+          "after": {
+            "raw_sha256": "25de2165654bbd3e715b41be49295373ac40f080c26e0c04397f4c54ebc1be60",
+            "ast_sha256": "e0db37237f361e717e8e13048f3b85586381b8c81df22837fc8cffddeb4ebd71"
+          }
+        },
+        "_complete_native_paper_service": {
+          "before": {
+            "raw_sha256": "7421371d4b913f874f02bf7aec2c3a93cceaf52f160152128b67174060f63c67",
+            "ast_sha256": "e20c141cd8010a33ee3dd99526f3721fd42864fcd3839f9ad556776c04fc8521"
+          },
+          "after": {
+            "raw_sha256": "e7464f9ce1d139d722b990a502507f89eaffb8cf13551d7dbb951d2a0962ddbc",
+            "ast_sha256": "b8a4ea086a53a6c870a82cc3101a6859919df363b3e122fb97e23c4a175d8d52"
+          }
+        }
+      },
+      "new_names": [
+        "NativePaperService.preview_inputs",
+        "_quiesce_service_preview_inputs"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "old_functions": 19,
+      "unchanged_raw_and_ast": 18,
+      "changed": {
+        "test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph": {
+          "before": {
+            "raw_sha256": "b1c2a4ea7ed67a64f2090d5a5d6b8c180a508b61e7e0721e6165547d631ec0d2",
+            "ast_sha256": "f78d419543ae272fa1e72d5275a469f435f774ceeacdeaf140615f6b6a8d70f9"
+          },
+          "after": {
+            "raw_sha256": "fea40beee51acb052f492f89cb7438c5ff940c856c524c2e37b3fac7c74117f2",
+            "ast_sha256": "10dbcac2649da40389a9730c6f923681cfebcda7616db62e6d14bcc849fd6e8e"
+          }
+        }
+      },
+      "new_names": []
+    }
+  ],
+  "new_subclass_methods": [
+    "_read"
+  ],
+  "original_lower_raw_current_pins": {
+    "src/trader/risk/inputs.py": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "src/trader/sys/service/runtime_inputs.py": "56c83ff0498edc77fd3edd82a607ec43077b2744459348660a78f5cf69f90490",
+    "tests/unit/risk/test_collector.py": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e"
+  },
+  "no_product_import": true,
+  "source_component_review_acceptance": false
+}

@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+    --> tests\unit\dash\test_assets.py:1265:38
+     |
+1264 |         for item in _asset_command.__code__.co_consts
+     -         if isinstance(item, CodeType) and item.co_name == "<lambda>" and item.co_freevars == ("pidfd",)
+1265 +         if isinstance(item, CodeType)
+1266 +         and item.co_name == "<lambda>"
+1267 +         and item.co_freevars == ("pidfd",)
+1268 |     )
+     |
+
+1 file would be reformatted

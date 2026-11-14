@@ -1,0 +1,53 @@
+{
+  "path": "tests/unit/service/test_native_paper_market_refresh.py",
+  "source_sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+  "new_selectors": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary"
+  ],
+  "new_cases": 4,
+  "literal_parameters": {
+    "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account": [],
+    "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": [],
+    "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores": [],
+    "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": []
+  },
+  "test_arguments": {
+    "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": [
+      "initial_inputs",
+      "monkeypatch"
+    ]
+  },
+  "reserved_request": 0,
+  "runtime": "UNRUN",
+  "affected_existing_scope": [
+    "existing market_refresh original path preserved, original pass reuse subject to changed dependency qualification",
+    "tests/unit/service/test_native_paper_operating_recovery.py original startup, physical census, GENESIS refusal and debt controls",
+    "original failed E2 commit (Root selector packet) after same first-primary composition helper changed"
+  ],
+  "architecture": "REQUIRED affected architecture before expensive authoritative gate; not qualified here",
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\first-unit-real-guard-account-producer-r17-v1\\positive-publication-oracle-r2-v1\\SOURCE_FREEZE_R2.json",
+    "sha256": "5a3228090128e480b6ce5e0fe2e3f9127e98890816be6d382291922ebadbdf6e"
+  },
+  "literal_AST_checked_on_frozen_source": true,
+  "historical_locator_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\first-unit-real-guard-account-producer-r17-v1\\positive-publication-oracle-r2-v1\\SELECTORS_R2.json",
+    "sha256": "b3be04975b162218303f7b1bdd1dc5b119424fea112414c801542cc7c74a8277",
+    "note": "locator text field is NOT a SHA; use this additive exact packet"
+  }
+}

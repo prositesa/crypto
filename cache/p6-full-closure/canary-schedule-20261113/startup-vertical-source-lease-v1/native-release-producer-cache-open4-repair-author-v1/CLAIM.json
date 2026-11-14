@@ -1,0 +1,34 @@
+{
+  "at_utc": "2026-11-14T10:45:14.340014+00:00",
+  "owner": "/root/p6_disable_role_review original author",
+  "root_claim_sha256": "52115ba5fc5e963f3472b6bd57f0399240fd1f89c218a86b544fc09374cabeb6",
+  "prior_checkpoint_sha256": "42ff39188f08addd8798b5605a6afb6739ba937e551649003ef8072f17ac8a83",
+  "reviews": {
+    "PRODUCTION5_REVIEW.json": "46a26d1d08580bd4371a630d8771f207cd8e3cab0edf87862671d2734fc1c73a",
+    "TEST4_REVIEW.json": "7e1e8fff4824315a996adfe977997fd51879f926e87f88a2aa0aaa363a0e30db"
+  },
+  "original9_sha256": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "candidate9_before_sha256": {
+    "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+    "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+    "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+  },
+  "scope": "SAME logical cache9 only; originals/priorCP immutable; physical9 HOLD. Fix exact OPEN4 plus honest UID1000 test classification. No runtime/Git/HF/build/source physical mutation.",
+  "before_source": true
+}

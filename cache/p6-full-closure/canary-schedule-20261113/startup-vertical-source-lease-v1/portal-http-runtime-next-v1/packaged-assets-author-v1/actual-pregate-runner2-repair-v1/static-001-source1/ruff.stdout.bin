@@ -1,0 +1,218 @@
+unused-variable: Local variable `before` is assigned to but never used
+   --> tests\unit\dash\test_assets.py:488:5
+    |
+486 |     errors: list[assets.PortalAssetsHeldError | None] = []
+487 |     previous = sys.getprofile()
+488 |     before = _fd_state()
+    |     ^^^^^^
+489 |
+490 |     def observe(frame: FrameType, event: str, argument: object) -> None:
+    |
+help: Remove assignment to unused variable `before`
+
+implicit-return: Missing explicit `return` at the end of function able to return non-`None` value
+   --> tests\unit\dash\test_assets.py:514:1
+    |
+514 | / def _asset_command(
+515 | |     command: list[str],
+516 | |     *,
+517 | |     cwd: Path,
+518 | |     logs: Path,
+519 | |     timeout_s: float = _BUILD_TIMEOUT_S,
+520 | | ) -> subprocess.CompletedProcess[bytes]:
+521 | |     """Own one Linux session; kill before reaping, never wait for captured pipes."""
+522 | |     logs.mkdir()
+523 | |     stdout_path, stderr_path = logs / "stdout.bin", logs / "stderr.bin"
+524 | |     stack = ExitStack()
+525 | |     cleanup_errors: list[BaseException] = []
+526 | |     primary: BaseException | None = None
+527 | |     output, diagnostic = b"", b""
+528 | |     code: int | None = None
+529 | |
+530 | |     def clean(action: Callable[[], object]) -> None:
+531 | |         try:
+532 | |             action()
+533 | |         except BaseException as error:  # noqa: BLE001 -- Attempt every independent native/file cleanup and retain the first failur…
+534 | |             cleanup_errors.append(error)
+535 | |
+536 | |     try:
+537 | |         stdout = stdout_path.open("wb")
+538 | |         stack.callback(clean, stdout.close)
+539 | |         stderr = stderr_path.open("wb")
+540 | |         stack.callback(clean, stderr.close)
+541 | |         child = subprocess.Popen(
+542 | |             command, cwd=cwd, stdout=stdout, stderr=stderr, start_new_session=True
+543 | |         )
+544 | |         stack.callback(clean, lambda: child.wait(timeout=_RUNNER_REAP_TIMEOUT_S))
+545 | |         stack.callback(clean, lambda: os.killpg(child.pid, signal.SIGKILL))
+546 | |         pidfd = os.pidfd_open(child.pid, 0)
+547 | |         stack.callback(clean, lambda: os.close(pidfd))
+548 | |         if not select.select([pidfd], [], [], timeout_s)[0]:
+549 | |             raise subprocess.TimeoutExpired(command, timeout_s)
+550 | |         status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+551 | |         if status is None or status.si_pid != child.pid:
+552 | |             raise RuntimeError("ASSET_RUNNER_TERMINAL_UNCONFIRMED")
+553 | |         code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+554 | |         if code:
+555 | |             raise subprocess.CalledProcessError(code, command)
+556 | |     except BaseException as error:  # noqa: BLE001 -- Preserve the exact subject error through all independent original cleanup.
+557 | |         primary = error
+558 | |     finally:
+559 | |         stack.close()
+560 | |     try:
+561 | |         output, diagnostic = stdout_path.read_bytes(), stderr_path.read_bytes()
+562 | |     except BaseException as error:  # noqa: BLE001 -- Output capture is secondary to an already observed process failure.
+563 | |         if primary is None:
+564 | |             primary = error
+565 | |         else:
+566 | |             cleanup_errors.append(error)
+567 | |     if isinstance(primary, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+568 | |         primary.output, primary.stderr = output, diagnostic
+569 | |     if primary is not None:
+570 | |         if cleanup_errors:
+571 | |             raise primary from cleanup_errors[0]
+572 | |         raise primary
+573 | |     if cleanup_errors:
+574 | |         raise cleanup_errors[0]
+575 | |     assert code is not None
+576 | |     return subprocess.CompletedProcess(command, code, output, diagnostic)
+577 | |
+578 | |     after_failure = _fd_state()
+579 | |     healthy = assets.PortalAssets().select("/")
+580 | |     owner.check(value)
+581 | |     after_restored = _fd_state()
+582 | |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+583 | |     assert foreign == []
+584 | |     assert opened == []
+585 | |     assert type(healthy) is assets.PortalAsset
+586 | |     assert healthy.body == value.body
+587 | |     assert before == after_failure == after_restored
+    | |____________________________________________________^
+help: Add explicit `return` statement
+
+complex-structure: `_asset_command` is too complex (13 > 12)
+   --> tests\unit\dash\test_assets.py:514:5
+    |
+514 | def _asset_command(
+    |     ^^^^^^^^^^^^^^
+515 |     command: list[str],
+516 |     *,
+    |
+
+too-many-statements: Too many statements (62 > 50)
+   --> tests\unit\dash\test_assets.py:514:5
+    |
+514 | def _asset_command(
+    |     ^^^^^^^^^^^^^^
+515 |     command: list[str],
+516 |     *,
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\dash\test_assets.py:549:13
+    |
+547 |         stack.callback(clean, lambda: os.close(pidfd))
+548 |         if not select.select([pidfd], [], [], timeout_s)[0]:
+549 |             raise subprocess.TimeoutExpired(command, timeout_s)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+550 |         status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+551 |         if status is None or status.si_pid != child.pid:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\dash\test_assets.py:552:13
+    |
+550 |         status = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+551 |         if status is None or status.si_pid != child.pid:
+552 |             raise RuntimeError("ASSET_RUNNER_TERMINAL_UNCONFIRMED")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+553 |         code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+554 |         if code:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\dash\test_assets.py:555:13
+    |
+553 |         code = status.si_status if status.si_code == os.CLD_EXITED else -status.si_status
+554 |         if code:
+555 |             raise subprocess.CalledProcessError(code, command)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+556 |     except BaseException as error:  # noqa: BLE001 -- Preserve the exact subject error through all independent original cleanup.
+557 |         primary = error
+    |
+
+undefined-name: Undefined name `owner`
+   --> tests\unit\dash\test_assets.py:580:5
+    |
+578 |     after_failure = _fd_state()
+579 |     healthy = assets.PortalAssets().select("/")
+580 |     owner.check(value)
+    |     ^^^^^
+581 |     after_restored = _fd_state()
+582 |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+    |
+
+undefined-name: Undefined name `value`
+   --> tests\unit\dash\test_assets.py:580:17
+    |
+578 |     after_failure = _fd_state()
+579 |     healthy = assets.PortalAssets().select("/")
+580 |     owner.check(value)
+    |                 ^^^^^
+581 |     after_restored = _fd_state()
+582 |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+    |
+
+undefined-name: Undefined name `errors`
+   --> tests\unit\dash\test_assets.py:582:73
+    |
+580 |     owner.check(value)
+581 |     after_restored = _fd_state()
+582 |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+    |                                                                         ^^^^^^
+583 |     assert foreign == []
+584 |     assert opened == []
+    |
+
+undefined-name: Undefined name `foreign`
+   --> tests\unit\dash\test_assets.py:583:12
+    |
+581 |     after_restored = _fd_state()
+582 |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+583 |     assert foreign == []
+    |            ^^^^^^^
+584 |     assert opened == []
+585 |     assert type(healthy) is assets.PortalAsset
+    |
+
+undefined-name: Undefined name `opened`
+   --> tests\unit\dash\test_assets.py:584:12
+    |
+582 |     assert all(type(error) is assets.PortalAssetsHeldError for error in errors)
+583 |     assert foreign == []
+584 |     assert opened == []
+    |            ^^^^^^
+585 |     assert type(healthy) is assets.PortalAsset
+586 |     assert healthy.body == value.body
+    |
+
+undefined-name: Undefined name `value`
+   --> tests\unit\dash\test_assets.py:586:28
+    |
+584 |     assert opened == []
+585 |     assert type(healthy) is assets.PortalAsset
+586 |     assert healthy.body == value.body
+    |                            ^^^^^
+587 |     assert before == after_failure == after_restored
+    |
+
+undefined-name: Undefined name `before`
+   --> tests\unit\dash\test_assets.py:587:12
+    |
+585 |     assert type(healthy) is assets.PortalAsset
+586 |     assert healthy.body == value.body
+587 |     assert before == after_failure == after_restored
+    |            ^^^^^^
+
+Found 14 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

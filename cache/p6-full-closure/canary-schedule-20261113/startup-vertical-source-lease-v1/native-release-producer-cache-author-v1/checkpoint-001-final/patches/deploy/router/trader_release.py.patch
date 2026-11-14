@@ -1,0 +1,426 @@
+--- a/deploy/router/trader_release.py
++++ b/deploy/router/trader_release.py
+@@ -1,4 +1,4 @@
+-# ruff: noqa: INP001
++#!/usr/local/bin/python3 -I
+ """L10 artifact transactions; activation and native broker composition remain HELD.
+ 
+ The deployed caller must be installed/bound by ROOT. Python ports below are
+@@ -18,10 +18,13 @@
+ import re
+ import secrets
+ import select
++import socket
+ import stat
++import struct
+ import subprocess
+ import sys
+ import threading
++import time
+ from contextlib import contextmanager
+ from dataclasses import dataclass, fields
+ from pathlib import Path
+@@ -555,6 +558,16 @@
+             observed = self.facts.observe(bundle_hash)
+         except Exception:  # noqa: BLE001 -- Closed port refusal never exposes foreign data.
+             raise ReleaseError("FACT_PORT_REFUSED") from None
++        if type(observed) is NativeFactsUnavailable:
++            if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++                raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++            _NATIVE_GUARD[0]()
++            if type(self.facts) is not NativeReleasePorts:
++                raise ReleaseError("FACT_TYPES_REFUSED")
++            checked = NativeFactsUnavailable(observed.bundle_sha256, observed.reason)
++            if checked.bundle_sha256 != bundle_hash or checked.reason != self.facts.last_reason:
++                raise ReleaseError("FACT_BINDING_REFUSED")
++            return None
+         if type(observed) is not PlatformFacts:
+             raise ReleaseError("FACT_TYPES_REFUSED")
+         actual = PlatformFacts(
+@@ -863,8 +876,12 @@
+     try:
+         words = command(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
+         root = native_root()
+-        # ROOT must supply actual fact/broker composition before native installation exists.
+-        receiver = Receiver(root, NativeCommands(), None, None)
++        # The original Root channel supplies only observed metadata; absent schemas stay HOLD.
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        ports = NativeReleasePorts(root)
++        receiver = Receiver(root, NativeCommands(), ports, ports)
+         if words == ("install",):
+             result = receiver.install(read_bundle(sys.stdin.buffer))
+         elif words[0] in {"status", "list"}:
+@@ -873,6 +890,8 @@
+             result = receiver.have(words[1:])
+         else:
+             result = {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}
++        if ports.last_reason is not None:
++            result = {**result, "native_reason": ports.last_reason}
+         output = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
+         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:
+             raise ReleaseError("RESULT_LIMIT")
+@@ -886,5 +905,362 @@
+             root.close()
+ 
+ 
++_NATIVE_SUPCTL_GID: Final = 1005
++_NATIVE_SOCKET_MODE: Final = 0o660
++_NATIVE_REQUEST_MAX: Final = 1024
++_NATIVE_CONTROL: Final = Path("/run/trader-vps/control.sock")
++_NATIVE_REPLY_MAX: Final = 65536
++_NATIVE_RESPONSE_KEYS: Final = frozenset(
++    {
++        "format",
++        "request_id",
++        "operation",
++        "candidate",
++        "bundle_sha256",
++        "state",
++        "reason",
++        "observation",
++    }
++)
++
++
++def _native_object(payload: bytes) -> dict[str, object]:
++    def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
++        result: dict[str, object] = {}
++        for key, value in items:
++            if key in result:
++                raise ReleaseError("NATIVE_DUPLICATE_REFUSED")
++            result[key] = value
++        return result
++
++    value: object = json.loads(payload, object_pairs_hook=pairs)
++    if type(value) is not dict:
++        raise ReleaseError("NATIVE_REPLY_REFUSED")
++    return value
++
++
++def _native_reply(payload: bytes, key: tuple[str, str, str, str]) -> dict[str, object]:
++    value = _native_object(payload)
++    if (
++        set(value) != _NATIVE_RESPONSE_KEYS
++        or value["format"] != "trader.native-release.v1"
++        or tuple(value[name] for name in ("request_id", "operation", "candidate", "bundle_sha256"))
++        != key
++        or type(value["state"]) is not str
++        or value["state"] not in {"PENDING", "HOLD", "PASS", "REFUSED"}
++        or type(value["reason"]) is not str
++        or re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", value["reason"]) is None
++    ):
++        raise ReleaseError("NATIVE_REPLY_BINDING_REFUSED")
++    return value
++
++
++def _native_endpoint() -> os.stat_result:
++    for parent in (*reversed(_NATIVE_CONTROL.parent.parents), _NATIVE_CONTROL.parent):
++        info = parent.lstat()
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or info.st_uid != 0
++            or info.st_mode & 0o022
++            or parent.resolve(strict=True) != parent
++        ):
++            raise ReleaseError("NATIVE_ROOT_ENDPOINT_REFUSED")
++    info = _NATIVE_CONTROL.lstat()
++    if (
++        not stat.S_ISSOCK(info.st_mode)
++        or info.st_uid != 0
++        or info.st_gid != _NATIVE_SUPCTL_GID
++        or stat.S_IMODE(info.st_mode) != _NATIVE_SOCKET_MODE
++    ):
++        raise ReleaseError("NATIVE_ROOT_ENDPOINT_REFUSED")
++    return info
++
++
++@dataclass(frozen=True, slots=True)
++class NativeFactsUnavailable:
++    """Only unavailability, never a partial PlatformFacts or a Root/UID/PASS assertion."""
++
++    bundle_sha256: str
++    reason: str
++
++    def __post_init__(self) -> None:
++        _hash(self.bundle_sha256)
++        if type(self.reason) is not str or self.reason not in {
++            "SCHEMA_EXPORTS_UNAVAILABLE",
++            "ROOT_OBSERVATION_UNAVAILABLE",
++        }:
++            raise ReleaseError("NATIVE_UNAVAILABLE_REASON_REFUSED")
++
++
++class NativeReleasePorts:
++    """Closed deploy1003 consumer; physical Root credentials precede every received frame."""
++
++    def __init__(self, root: Directory) -> None:
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        if type(root) is not Directory or root.path != RELEASES:
++            raise ReleaseError("NATIVE_ROOT_BINDING_REFUSED")
++        root.check()
++        self.root = root
++        self.last_reason: str | None = None
++
++    def _candidate(self, bundle_sha256: str) -> str:
++        _hash(bundle_sha256)
++        found = [name for name, row in _records(self.root) if row["bundle_sha256"] == bundle_sha256]
++        if len(found) != 1:
++            raise ReleaseError("NATIVE_CANDIDATE_BINDING_REFUSED")
++        return found[0]
++
++    def _frame(self, fields: dict[str, object], timer: int) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- One physical Root peer/EOF/cleanup exchange.
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        before = _native_endpoint()
++        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        descriptor = -1
++        primary: BaseException | None = None
++        answer = bytearray()
++
++        def remaining() -> float:
++            amount = os.timerfd_gettime_ns(timer)[0] / 1_000_000_000
++            if amount <= 0:
++                raise ReleaseError("NATIVE_DEADLINE_REFUSED")
++            return min(1.0, amount)
++
++        try:
++            connection.settimeout(remaining())
++            connection.connect(str(_NATIVE_CONTROL))
++            pid, uid, _gid = struct.unpack(
++                "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
++            )
++            if pid <= 0 or uid != 0:
++                raise ReleaseError("NATIVE_ROOT_PEER_REFUSED")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++            descriptor = os.pidfd_open(pid, 0)
++            if _native_endpoint() != before or select.select([descriptor], [], [], 0)[0]:
++                raise ReleaseError("NATIVE_ROOT_LIFETIME_REFUSED")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++            if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++                raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")  # noqa: TRY301 -- Authenticate original dispatch before a foreign body; retain first cause.
++            _NATIVE_GUARD[0]()
++            wire = json.dumps(fields, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
++            if len(wire) > _NATIVE_REQUEST_MAX:
++                raise ReleaseError("NATIVE_REQUEST_LIMIT")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++            connection.settimeout(remaining())
++            connection.sendall(wire)
++            connection.shutdown(socket.SHUT_WR)
++            while len(answer) <= _NATIVE_REPLY_MAX:
++                connection.settimeout(remaining())
++                part = connection.recv(min(4096, _NATIVE_REPLY_MAX + 1 - len(answer)))
++                if not part:
++                    break
++                answer.extend(part)
++            if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++                raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")  # noqa: TRY301 -- Authenticate original dispatch before a foreign body; retain first cause.
++            _NATIVE_GUARD[0]()
++            if (
++                len(answer) > _NATIVE_REPLY_MAX
++                or not answer.endswith(b"\n")
++                or answer.count(b"\n") != 1
++                or _native_endpoint() != before
++                or select.select([descriptor], [], [], 0)[0]
++                or struct.unpack(
++                    "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
++                )[:2]
++                != (pid, 0)
++            ):
++                raise ReleaseError("NATIVE_ROOT_RESPONSE_REFUSED")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
++            primary = failure
++        finally:
++            try:
++                connection.close()
++            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
++                if primary is None:
++                    primary = failure
++            if descriptor >= 0:
++                try:
++                    os.close(descriptor)
++                except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
++                    if primary is None:
++                        primary = failure
++        if primary is not None:
++            raise primary
++        remaining()
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        return bytes(answer)
++
++    def _exchange(self, operation: str, bundle_sha256: str) -> dict[str, object]:
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        if operation not in {"observe", "selfcheck"}:
++            raise ReleaseError("NATIVE_OPERATION_REFUSED")
++        name = self._candidate(bundle_sha256)
++        key = secrets.token_hex(16), operation, name, bundle_sha256
++        fields: dict[str, object] = dict(
++            zip(("request_id", "operation", "candidate", "bundle_sha256"), key, strict=True)
++        )
++        fields["verb"] = "release." + operation
++        timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++        result: dict[str, object] | None = None
++        primary: BaseException | None = None
++        try:
++            os.timerfd_settime_ns(timer, initial=PROCESS_SECONDS * 1_000_000_000)
++            while True:
++                payload = self._frame(fields, timer)
++                if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++                    raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")  # noqa: TRY301 -- Authenticate original dispatch before a foreign body; retain first cause.
++                _NATIVE_GUARD[0]()
++                result = _native_reply(payload, key)
++                if os.timerfd_gettime_ns(timer)[0] <= 0:
++                    raise ReleaseError("NATIVE_DEADLINE_REFUSED")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
++                self.root.check()
++                if result["state"] != "PENDING":
++                    self.last_reason = str(result["reason"])
++                    break
++                fields["verb"] = "release.poll"
++                # Kernel expiration interrupts the original ONE budget; no clock wrapper/renewal.
++                select.select([timer], [], [], 0.25)
++        except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through timer cleanup.
++            primary = failure
++        finally:
++            try:
++                os.close(timer)
++            except BaseException as failure:  # noqa: BLE001 -- Cleanup cannot replace the first failure.
++                if primary is None:
++                    primary = failure
++        if primary is not None:
++            raise primary
++        if result is None:
++            raise ReleaseError("NATIVE_REPLY_UNAVAILABLE")
++        return result
++
++    def observe(self, bundle_sha256: str) -> object:
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        try:
++            result = self._exchange("observe", bundle_sha256)
++        except (OSError, ValueError):
++            self.last_reason = "ROOT_OBSERVATION_UNAVAILABLE"
++            return NativeFactsUnavailable(bundle_sha256, self.last_reason)
++        observed = result["observation"]
++        if (
++            result["state"] != "HOLD"
++            or result["reason"] != "SCHEMA_EXPORTS_UNAVAILABLE"
++            or type(observed) is not dict
++            or set(observed)
++            != {
++                "bundle_sha256",
++                "image",
++                "target",
++                "python_sha256",
++                "live_authorized",
++                "schemas",
++                "reason",
++            }
++            or observed["bundle_sha256"] != bundle_sha256
++            or observed["schemas"] is not None
++            or observed["reason"] != "SCHEMA_EXPORTS_UNAVAILABLE"
++            or (
++                observed["live_authorized"] is not None
++                and type(observed["live_authorized"]) is not bool
++            )
++        ):
++            raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
++        rm.image_version(observed["image"])
++        _hash(observed["python_sha256"])
++        target = observed["target"]
++        if type(target) is not dict or set(target) != {"python", "platform"}:
++            raise ReleaseError("NATIVE_TARGET_REFUSED")
++        rm.Target(target["python"], target["platform"])
++        # Actual core export + authoritative market schema do not exist: never construct facts.
++        return NativeFactsUnavailable(bundle_sha256, "SCHEMA_EXPORTS_UNAVAILABLE")
++
++    def selfcheck(self, argv: tuple[str, ...], bundle_sha256: str) -> object:
++        if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++        _NATIVE_GUARD[0]()
++        name = self._candidate(bundle_sha256)
++        expected = (
++            str(RELEASES / name / "venv/bin/python"),
++            "-I",
++            "-B",
++            "-m",
++            "trader.sys.service.selfcheck",
++            "--bootstrap",
++            BOOTSTRAP,
++        )
++        if type(argv) is not tuple or argv != expected:
++            raise ReleaseError("NATIVE_SELF_CHECK_ARGV_REFUSED")
++        result = self._exchange("selfcheck", bundle_sha256)
++        observed = result["observation"]
++        if (
++            result["state"] not in {"PASS", "REFUSED"}
++            or type(observed) is not dict
++            or set(observed) != {field.name for field in fields(CheckObservation)}
++        ):
++            raise ReleaseError("NATIVE_CHECK_UNAVAILABLE")
++        check = CheckObservation(**observed)
++        if (
++            check.bundle_sha256 != bundle_sha256
++            or check.argv_sha256 != argv_hash(expected)
++            or check.state != result["state"]
++        ):
++            raise ReleaseError("NATIVE_CHECK_BINDING_REFUSED")
++        return check
++
++
++def _native_source_check() -> None:
++    if globals().get("_native_source_check") is not _NATIVE_GUARD[0]:
++        raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++    for name, owner in _NATIVE_TYPE_ORIGINALS:
++        if globals().get(name) is not owner or any(
++            hook in vars(owner) for hook in ("__new__", "__getattribute__", "__getattr__")
++        ):
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++    for owner, name, function, code in _NATIVE_PORT_ORIGINALS:
++        if (
++            name not in vars(owner)
++            or vars(owner)[name] is not function
++            or function.__code__ is not code
++        ):
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++    for name, function, code in _NATIVE_FUNCTION_ORIGINALS:
++        if (
++            name not in globals()
++            or globals()[name] is not function
++            or function.__code__ is not code
++        ):
++            raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
++
++
++_NATIVE_PORT_ORIGINALS = tuple(
++    (owner, name, vars(owner)[name], vars(owner)[name].__code__)
++    for owner, names in (
++        (
++            NativeReleasePorts,
++            ("__init__", "_candidate", "_frame", "_exchange", "observe", "selfcheck"),
++        ),
++        (NativeFactsUnavailable, ("__init__", "__post_init__")),
++        (CheckObservation, ("__init__", "__post_init__")),
++    )
++    for name in names
++)
++_NATIVE_TYPE_ORIGINALS = (
++    ("NativeReleasePorts", NativeReleasePorts),
++    ("NativeFactsUnavailable", NativeFactsUnavailable),
++    ("CheckObservation", CheckObservation),
++)
++_NATIVE_FUNCTION_ORIGINALS = tuple(
++    (name, globals()[name], globals()[name].__code__)
++    for name in ("_native_object", "_native_reply", "_native_endpoint")
++)
++
++
++_NATIVE_GUARD = (_native_source_check, _native_source_check.__code__)
++
+ if __name__ == "__main__":
+     raise SystemExit(main())

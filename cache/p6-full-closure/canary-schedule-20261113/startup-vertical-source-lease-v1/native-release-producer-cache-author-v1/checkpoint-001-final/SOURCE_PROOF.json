@@ -1,0 +1,462 @@
+{
+  "before_sha256": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "candidate_sha256": {
+    "deploy/router/supervisor.py": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+    "deploy/router/supervisor_image.py": "8946a2aeea05e019f6638f4944617f95379f3c430e63a93d063d49c0bd783cbd",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "e90dad2b81d859f9294c6666732d191e72c6ffe2d6a180360740b7519c32b800",
+    "tests/unit/deploy/test_image_supervisor.py": "a6cc2b52840c4a18707fd01fc21383d5866a7d532c229363b1ad0f856de2aceb",
+    "tests/unit/deploy/test_image_context.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "deploy/router/trader_release.py": "325bf5e288767c4cc639a070c419ba16c842d91c5b8ac4c0514caf58c0e2c518",
+    "tests/unit/deploy/test_release_tool.py": "d0d5e55cfb34bbda943c4a4609acb837bc29e37e69d0f3e9ec907c5864d9f19e"
+  },
+  "physical_original9_held": true,
+  "source_definition_delta_and_inverses": {
+    "deploy/router/supervisor.py": {
+      "old_definitions": 221,
+      "changed_old_definitions": [
+        "Supervisor",
+        "Supervisor.__init__",
+        "Supervisor._abort",
+        "Supervisor._close_finished_resources",
+        "Supervisor._control_request",
+        "Supervisor._reap",
+        "Supervisor._reap_known_children",
+        "Supervisor._stop_tick",
+        "Supervisor.close",
+        "Supervisor.serve"
+      ],
+      "old_definition_body_bytes_and_AST_held": 211,
+      "new_definitions": [
+        "Supervisor._abort_release",
+        "Supervisor._release_owned",
+        "Supervisor._release_request",
+        "Supervisor._release_tick",
+        "Supervisor.bind_release_channel",
+        "_ReleaseRun",
+        "_ReleaseRun.__post_init__",
+        "_release_answer",
+        "_release_argv_hash",
+        "_release_exec_probe",
+        "_release_file_identity",
+        "_release_finish",
+        "_release_key",
+        "_release_selfcheck_argv",
+        "_release_source_check"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "old_definitions": 162,
+      "changed_old_definitions": [
+        "Kernel",
+        "main",
+        "run_services"
+      ],
+      "old_definition_body_bytes_and_AST_held": 159,
+      "new_definitions": [
+        "_release_bytes",
+        "_release_candidate_executable",
+        "_release_current",
+        "_release_image_identity",
+        "_release_job",
+        "_release_live",
+        "_release_live.read",
+        "_release_live.remaining",
+        "_release_live_reply"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "scripts/deploy/build_image_context.py": {
+      "old_definitions": 29,
+      "changed_old_definitions": [
+        "context_files"
+      ],
+      "old_definition_body_bytes_and_AST_held": 28,
+      "new_definitions": [
+        "_image_version"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "old_definitions": 81,
+      "changed_old_definitions": [],
+      "old_definition_body_bytes_and_AST_held": 81,
+      "new_definitions": [
+        "_release_control_data",
+        "_release_foreign_declaring_code",
+        "test_release_control_accepts_only_closed_original_purposes_and_candidate_names",
+        "test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command",
+        "test_release_control_requires_every_binding_and_refuses_additional_authority",
+        "test_release_declaring_method_substitution_refuses_before_foreign_dispatch",
+        "test_release_declaring_method_substitution_refuses_before_foreign_dispatch.foreign",
+        "test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation",
+        "test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output",
+        "test_release_retained_function_code_change_refuses_before_source_callback",
+        "test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate",
+        "test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "old_definitions": 77,
+      "changed_old_definitions": [],
+      "old_definition_body_bytes_and_AST_held": 77,
+      "new_definitions": [
+        "_release_foreign_image_code",
+        "_release_genuine_live_body",
+        "test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false",
+        "test_release_image_retained_function_code_change_is_refused_before_decode",
+        "test_release_image_source_substitution_refuses_before_foreign_parser_or_callback",
+        "test_release_image_source_substitution_refuses_before_foreign_parser_or_callback.foreign",
+        "test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields",
+        "test_release_live_decoder_reads_actual_authority_projection_and_original_wire",
+        "test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown",
+        "test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh",
+        "test_release_live_projection_reads_current_original_authority_lifetime_after_stop",
+        "test_release_live_projection_reads_current_original_authority_lifetime_after_stop.payload",
+        "test_release_live_wire_fault_refuses_after_healthy_original_projection"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "old_definitions": 42,
+      "changed_old_definitions": [
+        "synthetic",
+        "test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+      ],
+      "old_definition_body_bytes_and_AST_held": 40,
+      "new_definitions": [
+        "test_image_manifest_binds_original_declared_version_target_and_receiver_bytes",
+        "test_image_version_fault_refuses_before_context_identity_can_be_published",
+        "test_image_version_requires_original_native_bytes",
+        "test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace",
+        "test_release_receiver_cannot_be_omitted_from_image_context"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "deploy/router/trader_release.py": {
+      "old_definitions": 54,
+      "changed_old_definitions": [
+        "Receiver",
+        "Receiver._facts",
+        "main"
+      ],
+      "old_definition_body_bytes_and_AST_held": 51,
+      "new_definitions": [
+        "NativeFactsUnavailable",
+        "NativeFactsUnavailable.__post_init__",
+        "NativeReleasePorts",
+        "NativeReleasePorts.__init__",
+        "NativeReleasePorts._candidate",
+        "NativeReleasePorts._exchange",
+        "NativeReleasePorts._frame",
+        "NativeReleasePorts._frame.remaining",
+        "NativeReleasePorts.observe",
+        "NativeReleasePorts.selfcheck",
+        "_native_endpoint",
+        "_native_object",
+        "_native_object.pairs",
+        "_native_reply",
+        "_native_source_check"
+      ],
+      "finite_definition_AST_inverse": true
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "old_definitions": 41,
+      "changed_old_definitions": [],
+      "old_definition_body_bytes_and_AST_held": 41,
+      "new_definitions": [
+        "_NonNativeUnavailableFacts",
+        "_NonNativeUnavailableFacts.__init__",
+        "_NonNativeUnavailableFacts.observe",
+        "_native_foreign_declaring_code",
+        "_native_response_data",
+        "test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal",
+        "test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor",
+        "test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor.foreign",
+        "test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call",
+        "test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root",
+        "test_native_release_declaring_function_substitution_is_zero_foreign_call",
+        "test_native_release_declaring_function_substitution_is_zero_foreign_call.foreign",
+        "test_native_release_declaring_method_substitution_never_calls_a_foreign_donor",
+        "test_native_release_declaring_method_substitution_never_calls_a_foreign_donor.foreign",
+        "test_native_release_reply_rejects_ambiguous_json_before_decoding_observation",
+        "test_native_release_reply_rejects_wrong_owner_operation_or_binding_data",
+        "test_native_release_reply_requires_every_field_and_no_extra_authority",
+        "test_native_release_wire_preserves_correlated_hold_without_fabricating_facts",
+        "test_native_unavailable_constructor_source_refuses_before_foreign_callback",
+        "test_native_unavailable_constructor_source_refuses_before_foreign_callback.foreign",
+        "test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call",
+        "test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call.foreign",
+        "test_native_unavailable_same_post_init_function_rejects_changed_declaring_code",
+        "test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts",
+        "test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason"
+      ],
+      "finite_definition_AST_inverse": true
+    }
+  },
+  "patches": {
+    "deploy/router/supervisor.py": {
+      "sha256": "285051a892e402d51d82055eff1758cd61c784b9365ae99879057b775122dea6",
+      "size": 24083,
+      "full_byte_forward_inverse": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "sha256": "020c0f317c30ce2a236bb843d84a441322a8a764344b8bc7235724f1b4e37207",
+      "size": 24280,
+      "full_byte_forward_inverse": true
+    },
+    "deploy/router/Dockerfile": {
+      "sha256": "f18d571a98d28c6200efda9f6e59d7fb236ddfb7f82134896736835984aeebb6",
+      "size": 1517,
+      "full_byte_forward_inverse": true
+    },
+    "scripts/deploy/build_image_context.py": {
+      "sha256": "9d42decff8514c4d66e2ffed6fcd31b36550ce20be34246eb2f1f56be67c1298",
+      "size": 2446,
+      "full_byte_forward_inverse": true
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "9677579bfe1f1362a212f094c2296eff066ae8819b67760a361a3b7833c79204",
+      "size": 7207,
+      "full_byte_forward_inverse": true
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "sha256": "7cb75d301d60a22c25de9fca719892e46c1ee97b5187918aa01cb0ccd6de4df3",
+      "size": 10316,
+      "full_byte_forward_inverse": true
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "sha256": "91497ef11fe89bfbfd3ef3786465391b1f5cf7695593c44ec8232c241212c96d",
+      "size": 5902,
+      "full_byte_forward_inverse": true
+    },
+    "deploy/router/trader_release.py": {
+      "sha256": "23036fc9e72f0cf51f4ca9ce24976c1e6149510e2ae81d437acd807b2e93960a",
+      "size": 18615,
+      "full_byte_forward_inverse": true
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "sha256": "facc2ff344200c068df78a0cf40e82f3e468fbf9e95b30fcfb1d80b1bdd059a1",
+      "size": 12507,
+      "full_byte_forward_inverse": true
+    }
+  },
+  "all9_whole_byte_forward_and_reverse": true,
+  "new_test_functions": 38,
+  "new_literal_cases": 139,
+  "cases_by_selector": {
+    "tests/unit/deploy/test_supervisor.py::test_release_control_accepts_only_closed_original_purposes_and_candidate_names": 1,
+    "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command": 14,
+    "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority": 5,
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop": 1,
+    "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate": 5,
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation": 2,
+    "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output": 3,
+    "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch": 4,
+    "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_projection_reads_current_original_authority_lifetime_after_stop": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection": 13,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields": 6,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false": 1,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown": 5,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback": 4,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode": 2,
+    "tests/unit/deploy/test_image_supervisor.py::test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh": 1,
+    "tests/unit/deploy/test_image_context.py::test_image_manifest_binds_original_declared_version_target_and_receiver_bytes": 1,
+    "tests/unit/deploy/test_image_context.py::test_image_version_fault_refuses_before_context_identity_can_be_published": 8,
+    "tests/unit/deploy/test_image_context.py::test_image_version_requires_original_native_bytes": 3,
+    "tests/unit/deploy/test_image_context.py::test_release_receiver_cannot_be_omitted_from_image_context": 1,
+    "tests/unit/deploy/test_image_context.py::test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_wire_preserves_correlated_hold_without_fabricating_facts": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data": 10,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority": 8,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor": 6,
+    "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_cannot_adopt_canned_schema_or_uid_through_an_exchange_donor": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_ports_refuse_actual_unit_artifact_directory_as_a_native_release_root": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call": 2,
+    "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal": 3,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts": 2,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason": 9,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_declaring_alias_substitution_is_zero_foreign_constructor_call": 1,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback": 2,
+    "tests/unit/deploy/test_release_tool.py::test_native_unavailable_same_post_init_function_rejects_changed_declaring_code": 1
+  },
+  "literal_parametrize_names": [
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command",
+      "names": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_control_requires_every_binding_and_refuses_additional_authority",
+      "names": [
+        "field"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation",
+      "names": [
+        "operation"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_finish_never_returns_success_for_incomplete_failed_or_signalled_output",
+      "names": [
+        "eof",
+        "failed",
+        "exit_code"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_declaring_method_substitution_refuses_before_foreign_dispatch",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_release_retained_function_code_change_refuses_before_source_callback",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_decoder_reads_actual_authority_projection_and_original_wire",
+      "names": [
+        "authorized"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_wire_fault_refuses_after_healthy_original_projection",
+      "names": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields",
+      "names": [
+        "fault"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown",
+      "names": [
+        "code"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_source_substitution_refuses_before_foreign_parser_or_callback",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_release_image_retained_function_code_change_is_refused_before_decode",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_image_version_fault_refuses_before_context_identity_can_be_published",
+      "names": [
+        "dockerfile"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_context.py::test_image_version_requires_original_native_bytes",
+      "names": [
+        "dockerfile"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_wrong_owner_operation_or_binding_data",
+      "names": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_requires_every_field_and_no_extra_authority",
+      "names": [
+        "field"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_reply_rejects_ambiguous_json_before_decoding_observation",
+      "names": [
+        "shape"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_method_substitution_never_calls_a_foreign_donor",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_release_declaring_function_substitution_is_zero_foreign_call",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_observe_checks_retained_guard_and_exchange_code_before_any_port_call",
+      "names": [
+        "name"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_generic_fact_port_keeps_original_none_and_foreign_native_token_refusal",
+      "names": [
+        "reason"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_is_only_bound_missing_information_without_platform_facts",
+      "names": [
+        "reason"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_token_refuses_hash_coercion_or_foreign_reason",
+      "names": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_release_tool.py::test_native_unavailable_constructor_source_refuses_before_foreign_callback",
+      "names": [
+        "method"
+      ]
+    }
+  ],
+  "reserved_request_parametrize": "ABSENT",
+  "dependency_kernel_sha256": "5aab1018c01b7537fb321d0b2e3f3c3a5d5c17c687a7318f82c20dac59e04db9",
+  "runtime": "UNRUN",
+  "independent_review": "OPEN, author cannot self-review"
+}

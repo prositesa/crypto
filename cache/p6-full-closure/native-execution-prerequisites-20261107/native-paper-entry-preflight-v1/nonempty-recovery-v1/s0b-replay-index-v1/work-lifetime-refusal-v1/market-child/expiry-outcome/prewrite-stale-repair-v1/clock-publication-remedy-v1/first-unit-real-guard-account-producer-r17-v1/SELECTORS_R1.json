@@ -1,0 +1,44 @@
+{
+  "source_freeze_sha256": "b8e5a6a8ccf46f625a670112a9c9dae95496fd47d44fbd52bce1c7ce3de280eb",
+  "path": "tests/unit/service/test_native_paper_market_refresh.py",
+  "source_sha256": "7331bc7d4232e6b7c8a3be2b4e1b8e7ad6e356b7186731aed48c83c08072a888",
+  "new_selectors": [
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary"
+  ],
+  "new_cases": 4,
+  "literal_parameters": {
+    "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account": [],
+    "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": [],
+    "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores": [],
+    "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": []
+  },
+  "test_arguments": {
+    "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": [
+      "initial_inputs",
+      "monkeypatch"
+    ]
+  },
+  "reserved_request": 0,
+  "runtime": "UNRUN",
+  "affected_existing_scope": [
+    "existing market_refresh original path preserved, original pass reuse subject to changed dependency qualification",
+    "tests/unit/service/test_native_paper_operating_recovery.py original startup, physical census, GENESIS refusal and debt controls",
+    "original failed E2 commit (Root selector packet) after same first-primary composition helper changed"
+  ],
+  "architecture": "REQUIRED affected architecture before expensive authoritative gate; not qualified here"
+}

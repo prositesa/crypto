@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-14T11:03:15.048815+00:00",
+  "source_claim_sha256": "8d8d3961bb64556e3b9ea9c21b83ec3e65de710c726843dce4c3a8200d1d07ce",
+  "canonical_main_claim": "414881158df855aa5d18ccbea328fa91dcab4124",
+  "own_branch_before_source_claim": "8a19d8f010fe31503c19c7fc075459589a46ad92",
+  "original_sync_host_session": 21671,
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "scripts/sync_state.py",
+    "sync"
+  ],
+  "exit": 1,
+  "observed_tool_terminal": "sync: the sync lock is held (C:\\Users\\NSDAA\\CRYPTO\\.git\\sync-state\\lock)",
+  "evidence_kind": "Actual terminal tool observation; no raw stdout artifact claimed",
+  "interpretation": "Original sync attempted aftertrackedclaim/push and beforeproductsource; same originalwatchowner4920 activeprogress7b81, no lockbreak. Trackedmain+taskclaims verified separately; ignoredfullmirror UNCONFIRMED. Source7 released underexactclaim, Rootarchitecture2 held."
+}

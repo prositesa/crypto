@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "operation": "safe-fix",
+      "rc": 0,
+      "stderr": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "operation": "format-cache",
+      "rc": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "operation": "check",
+      "rc": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "operation": "format --check",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "operation": "safe-fix",
+      "rc": 0,
+      "stderr": "All checks passed!\n"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "operation": "format-cache",
+      "rc": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "operation": "check",
+      "rc": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "operation": "format --check",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "operation": "safe-fix",
+      "rc": 1,
+      "stderr": "line-too-long: Line too long (107 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:264:101\n    |\n262 | def _collection_and_drain_entered() -> Iterator[tuple[asyncio.Event, asyncio.Event]]:\n263 |     events = (asyncio.Event(), asyncio.Event())\n264 |     codes = (RiskCollector._capture_native_paper.__code__, paper_inputs.NativePaperInputs.quiesce.__code__)\n    |                                                                                                     ^^^^^^^\n265 |     monitor = sys.monitoring\n266 |     before = tuple(monitor.get_tool(index) for index in range(6))\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:307:101\n    |\n307 | def test_real_factory_observer_cancellation_retains_full_collection_loan_until_original_read_returns(\n    |                                                                                                     ^\n308 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n309 | ) -> None:\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:319:101\n    |\n317 |             with _collection_and_drain_entered() as (collect_entered, drain_entered):\n318 |                 async with _held_actual_paper_writer(runtime):\n319 |                     collect = asyncio.create_task(preview.collect(_closing_intent(), snapshot.stamp))\n    |                                                                                                     ^\n320 |                     await collect_entered.wait()\n321 |                     assert preview._pending\n    |\n\nFound 5 errors (2 fixed, 3 remaining).\n"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "operation": "format-cache",
+      "rc": 0,
+      "stdout": "1 file reformatted\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "operation": "check",
+      "rc": 1,
+      "stdout": "line-too-long: Line too long (101 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:310:101\n    |\n310 | def test_real_factory_observer_cancellation_retains_full_collection_loan_until_original_read_returns(\n    |                                                                                                     ^\n311 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n312 | ) -> None:\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "operation": "format --check",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "operation": "safe-fix",
+      "rc": 0,
+      "stderr": "All checks passed!\n"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "operation": "format-cache",
+      "rc": 0,
+      "stdout": "1 file left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "operation": "check",
+      "rc": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "operation": "format --check",
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "compile_source_no_imports": "PASS",
+  "mypy_runtime_run": false
+}

@@ -1,0 +1,46 @@
+{
+  "before": {
+    "tests/unit/dash/test_assets.py": "72bcad15ba4b2029381bc21b3e0c85e766c912a233ac69b25dcfac265f1d7dda"
+  },
+  "after": {
+    "tests/unit/dash/test_assets.py": "72bcad15ba4b2029381bc21b3e0c85e766c912a233ac69b25dcfac265f1d7dda"
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "9aa889f01412785d6afe2da374d0018da9cf385833eafb274b14b80d7a66af74",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 1,
+      "stdout_sha256": "3dcaaf04479d596c2381792362d8f4ee33c51df747b401f2def62f85ca5516a5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-author-v1\\actual-pregate-runner2-repair-v1\\static-002-source1\\mypy-cache",
+        "tests/unit/dash/test_assets.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "status": "STATIC_REFUSAL",
+  "limits": "AST/compile/static tools only; no product/test import or execution/build/native/gate."
+}

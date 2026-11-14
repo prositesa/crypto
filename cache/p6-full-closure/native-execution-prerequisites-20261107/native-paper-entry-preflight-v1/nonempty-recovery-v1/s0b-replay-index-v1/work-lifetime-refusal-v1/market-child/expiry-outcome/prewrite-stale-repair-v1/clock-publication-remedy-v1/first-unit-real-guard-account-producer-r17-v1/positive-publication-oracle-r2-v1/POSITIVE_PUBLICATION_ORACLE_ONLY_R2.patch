@@ -1,0 +1,30 @@
+--- r1/tests/unit/service/test_native_paper_market_refresh.py
++++ r2/tests/unit/service/test_native_paper_market_refresh.py
+@@ -837,7 +837,11 @@
+             assert seen
+             assert observed.revision == saved.revision + 1
+             assert observed.transition.expected_revision == saved.revision
+-            assert case.owner.machine_snapshot() is machine
++            installed = case.owner.machine_snapshot()
++            assert installed.publication_id != machine.publication_id
++            assert installed.orders == machine.orders
++            assert installed.dispatches == machine.dispatches
++            assert installed.dispatch_states == machine.dispatch_states
+             await _assert_flat_market_pair(actual, observed)
+ 
+     asyncio.run(scenario())
+--- r1/tests/unit/service/test_native_paper_primary_observed.py
++++ r2/tests/unit/service/test_native_paper_primary_observed.py
+@@ -905,7 +905,11 @@
+     assert saved.revision == before.revision + 1
+     assert saved.transition.expected_revision == before.revision
+     assert saved.transition.utc_ns >= before.transition.utc_ns
+-    assert case.owner.machine_snapshot() is machine
++    installed = case.owner.machine_snapshot()
++    assert installed.publication_id != machine.publication_id
++    assert installed.orders == machine.orders
++    assert installed.dispatches == machine.dispatches
++    assert installed.dispatch_states == machine.dispatch_states
+     assert not case.owner._works
+     assert not venue._lock.locked()
+     _origin, binding = defining_source._economic_bound(source)

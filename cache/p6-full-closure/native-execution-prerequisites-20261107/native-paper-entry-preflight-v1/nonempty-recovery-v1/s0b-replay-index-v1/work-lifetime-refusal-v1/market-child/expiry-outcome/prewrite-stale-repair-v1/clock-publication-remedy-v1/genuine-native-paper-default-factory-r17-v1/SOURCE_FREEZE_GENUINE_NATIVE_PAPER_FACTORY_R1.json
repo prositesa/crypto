@@ -1,0 +1,82 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_STATIC_PASS; INDEPENDENT_REVIEW_TYPE_RUNTIME_OPEN",
+  "owner": "Root01a1d35d/PR181/win-naji",
+  "author": "native_quote_integrated_review",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "amendment": "P5 AMENDMENT 5; E17/E19 prerequisite only",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "f247df38183286241611ecaa06ce3b981c85d21e007b10aa9c2dec7699c8fd89",
+      "bytes": 22057,
+      "lines": 547,
+      "crlf": 0
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "new": false,
+      "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "lines": 1435,
+      "crlf": 0
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "a73c913f636cd1672785aeedcd2c098d00716b236c04c596e1dde3ecd0e82bf1",
+      "bytes": 13900,
+      "lines": 350,
+      "crlf": 0
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "new": false,
+      "base_sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "lines": 1152,
+      "crlf": 0
+    }
+  ],
+  "patch_sha256": "89ead06f7f796f86080212e1b3bc683b97ff910d2485c2d09c1ab8a1e56798fa",
+  "static_R6_sha256": "4eb3a229ccf5fdc7c699f2813e4e17f240bfad8315e65dabd25387fb02526754",
+  "static_changed_test_R7_sha256": "f4637758673090c2dc8523a4b27ea38596661f883889b8f856f608052d914799",
+  "raw_inverse_sha256": "c14e2cc4bf8526cb495bde1204e5dd439582b1de10f73c25460ac519192ce815",
+  "selectors_sha256": "227183785a139441fa6ee29288f480114a8b1f65b70fd9013ade5b2c1a44ccee",
+  "functions": "Original RiskCollector _collect/_read RAW untouched; new subtype overrides ONLY _read; no extra financial capture or early StageA; genuine quote/funding/depth refresh all required keys before original read",
+  "lifetime": "Scope Future drains original collect only; actual caller Task held as owner, never awaited; drain precedes finance/cache/Hub/clock/runtime",
+  "runtime_identity": "Service constructs native factory in actual new helper and returns SAME original NativePaperRuntime; no Durable join",
+  "core_health": "UNKNOWN binding: actual PAPER writer may deny; original Core operand ConfigurationOrigin.owner exists but authenticated read/current-loader access requires parent disposition, no snapshot-issued origin",
+  "unknown_producers": [
+    "Core writer binding access",
+    "OwnedSeries original observation timestamp",
+    "venue network/degradation/inconsistency/withdrawal/live-lock facts",
+    "AI response state"
+  ],
+  "functional_controls_authored": [
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_refuses_changed_new_callback_before_any_read_and_restores",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+    "tests/unit/service/test_native_paper_inputs.py::test_factory_rejects_nonparts_before_reading_donated_attributes",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns"
+  ],
+  "functional_debt": [
+    "Genuine multi-key refresh test not yet authored",
+    "All authored tests unrun; type and independent integrated review OPEN"
+  ],
+  "held": [
+    "No PFS/Native/Engine/lower/app/IMAGE/router edits",
+    "Financial first-flat MARKET remains postcommit_controls before admission, outside collect",
+    "Core OMS/admin routing OPEN",
+    "Old formatting/clock/pre-first-PFS and peer7926 debt OPEN"
+  ],
+  "base_none_fix_sha256": "2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511",
+  "historical_failures": "Preserved R1-R6 Ruff artifacts and baseline initial CRLF candidate (UNQUALIFIED) plus normalized-text inverse claim withdrawn",
+  "phase5_closed": false
+}

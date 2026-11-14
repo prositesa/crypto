@@ -1,0 +1,58 @@
+[
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_inputs.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "err": ""
+  },
+  {
+    "logical": "src/trader/sys/service/paper_service.py",
+    "kind": "check",
+    "rc": 1,
+    "out": "private-member-access: Private member accessed: `_preview_inputs`\n   --> src\\trader\\sys\\service\\paper_service.py:819:15\n    |\n817 | async def _quiesce_service_preview_inputs(owner: NativePaperService) -> None:\n818 |     _service_inputs(owner)\n819 |     preview = owner._preview_inputs\n    |               ^^^^^^^^^^^^^^^^^^^^^\n820 |     if preview is not None:\n821 |         require_native_paper_inputs(preview, owner._runtime, owner._quote_inputs)\n    |\n\nprivate-member-access: Private member accessed: `_runtime`\n   --> src\\trader\\sys\\service\\paper_service.py:821:46\n    |\n819 |     preview = owner._preview_inputs\n820 |     if preview is not None:\n821 |         require_native_paper_inputs(preview, owner._runtime, owner._quote_inputs)\n    |                                              ^^^^^^^^^^^^^^\n822 |         await preview.quiesce()\n    |\n\nprivate-member-access: Private member accessed: `_quote_inputs`\n   --> src\\trader\\sys\\service\\paper_service.py:821:62\n    |\n819 |     preview = owner._preview_inputs\n820 |     if preview is not None:\n821 |         require_native_paper_inputs(preview, owner._runtime, owner._quote_inputs)\n    |                                                              ^^^^^^^^^^^^^^^^^^^\n822 |         await preview.quiesce()\n    |\n\nFound 3 errors.\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file reformatted\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "format",
+    "rc": 0,
+    "out": "1 file left unchanged\n",
+    "err": ""
+  },
+  {
+    "logical": "tests/unit/service/test_native_paper_service.py",
+    "kind": "check",
+    "rc": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  }
+]

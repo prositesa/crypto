@@ -1,0 +1,27 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\unit\dash\test_assets.py:1258:9
+     |
+1256 |           "-I",
+1257 |           "-c",
+1258 | /         "import sys; print('stdout', flush=True); "
+1259 | |         "print('stderr', file=sys.stderr, flush=True); sys.exit(7)",
+     | |___________________________________________________________________^
+1260 |       ]
+1261 |       native_close = os.close
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (103 > 100)
+    --> tests\unit\dash\test_assets.py:1265:101
+     |
+1263 |         item
+1264 |         for item in _asset_command.__code__.co_consts
+1265 |         if isinstance(item, CodeType) and item.co_name == "<lambda>" and item.co_freevars == ("pidfd",)
+     |                                                                                                     ^^^
+1266 |     )
+1267 |     secondary = OSError("synthetic owned pidfd-close DATA")
+     |
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

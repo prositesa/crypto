@@ -1,0 +1,12 @@
+line-too-long: Line too long (109 > 100)
+    --> tests\unit\dash\test_assets.py:1256:101
+     |
+1254 |         "-I",
+1255 |         "-c",
+1256 |         "import sys; print('stdout', flush=True); print('stderr', file=sys.stderr, flush=True); sys.exit(7)",
+     |                                                                                                     ^^^^^^^^^
+1257 |     ]
+1258 |     native_close = os.close
+     |
+
+Found 1 error.

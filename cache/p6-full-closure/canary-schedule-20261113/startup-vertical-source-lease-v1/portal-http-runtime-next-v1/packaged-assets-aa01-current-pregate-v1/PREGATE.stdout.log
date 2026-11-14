@@ -1,0 +1,5 @@
+base origin/main merge-base b2af3ff87, HEAD b8f2f2357, 110 changed files (99 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - guard (lesson 6): tests/unit/dash/test_assets.py:545 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner
+ - guard (lesson 6): tests/unit/dash/test_assets.py:609 subprocess.run(timeout=...) with captured pipes waits forever when a grandchild holds them; use a bounded own-session runner

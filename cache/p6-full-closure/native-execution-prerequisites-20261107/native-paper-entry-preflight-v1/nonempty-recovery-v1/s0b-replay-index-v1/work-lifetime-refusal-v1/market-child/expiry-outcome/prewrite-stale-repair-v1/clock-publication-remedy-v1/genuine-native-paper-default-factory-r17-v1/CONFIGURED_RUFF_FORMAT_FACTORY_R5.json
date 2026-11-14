@@ -1,0 +1,110 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "kind": "safe_fix",
+    "returncode": 0,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "kind": "format_write_cache",
+    "returncode": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "kind": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "kind": "format --check",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "kind": "safe_fix",
+    "returncode": 0,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "kind": "format_write_cache",
+    "returncode": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "kind": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "kind": "format --check",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "safe_fix",
+    "returncode": 1,
+    "stderr": "line-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:240:101\n    |\n239 |     with pytest.raises(CollectorUnavailable, match=\"PAPER_INPUTS_ORIGINAL_PARTS_REQUIRED\"):\n240 |         paper_inputs.construct_native_paper_inputs(cast(\"paper_inputs.NativePaperInputParts\", Donor()))\n    |                                                                                                     ^^^\n241 |     assert calls == []\n    |\n\nFound 2 errors (1 fixed, 1 remaining).\n"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "format_write_cache",
+    "returncode": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "kind": "format --check",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "kind": "safe_fix",
+    "returncode": 0,
+    "stderr": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "kind": "format_write_cache",
+    "returncode": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "kind": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "kind": "format --check",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,59 @@
+--- a/src/trader/sys/service/paper_financial_source.py
++++ b/src/trader/sys/service/paper_financial_source.py
+@@ -7477,11 +7477,26 @@
+     return candidate
+ 
+ 
++def _native_quote_consumer_tuple(
++    owner: object,
++    name: str,
++    slots: tuple[object, ...],
++    error: type[NativePaperFinancialUnavailableError],
++) -> tuple[object, ...]:
++    if name != "quote" or type(owner) is not tuple or len(owner) != len(slots):
++        raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
++    return owner
++
++
+ def _make_native_quote_consumer_carrier(
+     functions: Callable[
+         [dict[str, Any], type[object]], tuple[FunctionType, ...]
+     ] = _native_quote_consumer_functions,
+     defining: Callable[[object], FunctionType] = _native_quote_consumer_function,
++    tuple_read: Callable[
++        [object, str, tuple[object, ...], type[NativePaperFinancialUnavailableError]],
++        tuple[object, ...],
++    ] = _native_quote_consumer_tuple,
+     actual_reading: Callable[..., FunctionType] = _native_quote_actual_adapter,
+     refreshing: Callable[..., FunctionType] = _native_quote_refresh_adapter,
+     quoting: Callable[..., FunctionType] = _native_quote_quote_adapter,
+@@ -7581,7 +7596,7 @@
+             fn.__defaults__,
+             fn.__kwdefaults__,
+         )
+-        for fn in (*adapter_functions, native_require)
++        for fn in (*adapter_functions, defining(native_require), defining(tuple_read))
+     )
+     context_role = (
+         source_context,
+@@ -7633,9 +7648,9 @@
+         for model in format_surfaces:
+             model.check()
+         if raw_type(owner) is tuple_kind:
+-            if name != "quote" or size(owner) != size(slots):
+-                raise error("PAPER_QUOTE_ORIGINAL_CONSTRUCTION_REQUIRED")
+-            actual_source, actual_hub, actual_repository, actual_clock = owner
++            actual_source, actual_hub, actual_repository, actual_clock = tuple_read(
++                owner, name, slots, error
++            )
+         else:
+             if raw_type(owner) is not kind:
+                 raise error("PAPER_QUOTE_ORIGINAL_CONSUMER_REQUIRED")
+@@ -7688,6 +7703,7 @@
+     _make_native_quote_consumer_carrier,
+     _native_quote_consumer_functions,
+     _native_quote_consumer_function,
++    _native_quote_consumer_tuple,
+     _native_quote_actual_adapter,
+     _native_quote_refresh_adapter,
+     _native_quote_quote_adapter,

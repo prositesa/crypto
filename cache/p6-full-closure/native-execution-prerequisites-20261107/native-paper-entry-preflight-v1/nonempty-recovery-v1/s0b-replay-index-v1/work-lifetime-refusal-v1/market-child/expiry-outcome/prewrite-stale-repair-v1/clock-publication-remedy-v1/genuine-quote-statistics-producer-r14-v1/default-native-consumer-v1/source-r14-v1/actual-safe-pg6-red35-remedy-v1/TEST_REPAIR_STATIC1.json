@@ -1,0 +1,46 @@
+[
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "sha256": "d9b8f40aa1da8ee4afbc6877f98d88a3dada16f5dc5de04421f7695f66709773",
+    "action": "check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 106,\n      \"row\": 452\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_runtime_inputs.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 452\n    },\n    \"message\": \"Line too long (105 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 452,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "logical": "tests/unit/service/test_runtime_inputs.py",
+    "sha256": "d9b8f40aa1da8ee4afbc6877f98d88a3dada16f5dc5de04421f7695f66709773",
+    "action": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_runtime_inputs.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+]

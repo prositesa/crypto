@@ -1,0 +1,53 @@
+{
+  "status": "SOURCE_ONLY",
+  "market_whole_RAW_inverse": true,
+  "all_original_top_defs_AST_exact": [
+    "_actual_primary",
+    "_deadline",
+    "_original_market_horizon",
+    "test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+    "_assert_actual_market_repeat",
+    "_cancel_original_market_pre_effect",
+    "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+    "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "test_actual_bound_source_refuses_market_donors_before_effect_and_restores",
+    "_change_current_digest",
+    "test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+    "test_cold_defining_clock_donation_refuses_before_constructor_or_getter",
+    "_pause_original_market_read",
+    "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+    "test_actual_positive_rtt_market_call_cost_diagnostic",
+    "test_actual_positive_rtt_market_copy_contributor_diagnostic",
+    "test_actual_positive_rtt_market_stack_location_diagnostic"
+  ],
+  "old_assertions": "EXACT_UNCHANGED",
+  "new_case_count": 4,
+  "new_test_arguments": {
+    "test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores": [
+      "initial_inputs",
+      "monkeypatch"
+    ],
+    "test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary": [
+      "initial_inputs",
+      "monkeypatch"
+    ]
+  },
+  "all_literal_parametrize_names": [
+    [
+      "boundary"
+    ],
+    [
+      "boundary"
+    ]
+  ],
+  "reserved_request": 0,
+  "runtime": "UNRUN"
+}

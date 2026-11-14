@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "-"
+      ],
+      "rc": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "-"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "sha256": "a73c913f636cd1672785aeedcd2c098d00716b236c04c596e1dde3ecd0e82bf1",
+  "change": "Only one new literal test function name shortened; payload/assertions unchanged",
+  "reuse": "Other three files retain exact R6 checked bytes; R6 failures retained, fixed only changed new test file",
+  "product_imports": false,
+  "mypy_runtime": false
+}

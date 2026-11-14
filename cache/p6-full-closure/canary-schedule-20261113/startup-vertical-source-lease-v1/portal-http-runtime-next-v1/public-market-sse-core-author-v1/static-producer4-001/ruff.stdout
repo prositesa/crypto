@@ -1,0 +1,905 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_domain\contract_family.py:55:1
+   |
+53 |   """
+54 |
+55 | / from dataclasses import dataclass
+56 | | from decimal import ROUND_DOWN, Context, Decimal
+57 | | from enum import StrEnum
+58 | | from types import MappingProxyType, FunctionType
+59 | | from typing import Annotated, Final, cast
+60 | |
+61 | | from pydantic import AfterValidator, BeforeValidator, Field, model_validator
+62 | |
+63 | | from trader_domain.exchange_models import (
+64 | |     MARKET_EXCHANGE_MODELS_ORIGINALS,
+65 | |     DECIMAL_MAX_DIGITS,
+66 | |     DECIMAL_MAX_EXPONENT,
+67 | |     Asset,
+68 | |     ContractType,
+69 | |     ExchangeModel,
+70 | |     NonNegative,
+71 | |     RawText,
+72 | |     Symbol,
+73 | |     SymbolStatus,
+74 | |     TimeMs,
+75 | |     to_decimal,
+76 | | )
+   | |_^
+77 |
+78 |   COIN_VALUE_QUANTUM: Final = Decimal("1E-8")
+   |
+help: Organize imports
+   |
+57 | from enum import StrEnum
+   - from types import MappingProxyType, FunctionType
+58 + from types import FunctionType, MappingProxyType
+59 | from typing import Annotated, Final, cast
+--------------------------------------------------------------------------------
+63 | from trader_domain.exchange_models import (
+   -     MARKET_EXCHANGE_MODELS_ORIGINALS,
+64 |     DECIMAL_MAX_DIGITS,
+65 |     DECIMAL_MAX_EXPONENT,
+66 +     MARKET_EXCHANGE_MODELS_ORIGINALS,
+67 |     Asset,
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader_domain\contract_family.py:731:101
+    |
+729 |             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+730 |             or len(current) != len(bindings)
+731 |             or any(current.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^^^
+732 |         ):
+733 |             raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader_domain\contract_family.py:739:101
+    |
+737 |             or function.__globals__ is not namespace
+738 |             or function.__closure__ is not closure
+739 |             or any(namespace.get(key, _MARKET_CONTRACT_FAMILY_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^^^^^
+740 |         ):
+741 |             raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader_domain\contract_family.py:743:101
+    |
+741 |             raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+742 |         try:
+743 |             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+    |                                                                                                     ^^^^^^^^^^^^^
+744 |                 raise _MARKET_CONTRACT_FAMILY_ERROR("MARKET_SOURCE_REFUSED")
+745 |         except ValueError:
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader_domain\contract_family.py:753:101
+    |
+751 | _MARKET_CONTRACT_FAMILY_DEPENDENCIES: Final = (MARKET_EXCHANGE_MODELS_ORIGINALS,)
+752 | _MARKET_CONTRACT_FAMILY_CLASSES: Final = tuple(
+753 |     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+754 |     for owner in (ContractRecord, ContractVenue, ContractFamily, SessionGroup, _SegmentSizes,)
+755 | )
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\contract_family.py:758:44
+    |
+756 | _MARKET_CONTRACT_FAMILY_METHODS: Final = tuple(
+757 |     function
+758 |     for owner, names in ((ContractRecord, ('_consistent',)),)
+    |                                            ^^^^^^^^^^^^^
+759 |     for name in names
+760 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+757 |     function
+    -     for owner, names in ((ContractRecord, ('_consistent',)),)
+758 +     for owner, names in ((ContractRecord, ("_consistent",)),)
+759 |     for name in names
+    |
+
+line-too-long: Line too long (168 > 100)
+   --> src\trader_domain\contract_family.py:769:101
+    |
+767 | …
+768 | …
+769 | …AMILY_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_CONTRACT_FAMILY_FUNCTIONS"),
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+770 | …
+771 | … ()),
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader_domain\contract_family.py:773:101
+    |
+771 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+772 |     )
+773 |     for raw in (market_contract_family_check, _above_zero, _size_problem, *_MARKET_CONTRACT_FAMILY_METHODS)
+    |                                                                                                     ^^^^^^^
+774 |     for function in (cast("FunctionType", raw),)
+775 | )
+    |
+
+line-too-long: Line too long (158 > 100)
+   --> src\trader_domain\contract_family.py:780:101
+    |
+778 | …
+779 | …
+780 | …y, _MARKET_CONTRACT_FAMILY_ABSENT)) for key in market_contract_family_check.__code__.co_names),
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+781 | …
+782 | …
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader_domain\exchange_models.py:861:101
+    |
+859 |             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+860 |             or len(current) != len(bindings)
+861 |             or any(current.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^^^
+862 |         ):
+863 |             raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader_domain\exchange_models.py:869:101
+    |
+867 |             or function.__globals__ is not namespace
+868 |             or function.__closure__ is not closure
+869 |             or any(namespace.get(key, _MARKET_EXCHANGE_MODELS_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^^^^^
+870 |         ):
+871 |             raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader_domain\exchange_models.py:873:101
+    |
+871 |             raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+872 |         try:
+873 |             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+    |                                                                                                     ^^^^^^^^^^^^^
+874 |                 raise _MARKET_EXCHANGE_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+875 |         except ValueError:
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader_domain\exchange_models.py:883:101
+    |
+881 | _MARKET_EXCHANGE_MODELS_DEPENDENCIES: Final = ()
+882 | _MARKET_EXCHANGE_MODELS_CLASSES: Final = tuple(
+883 |     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+884 |     for owner in (ExchangeModel, ContractType, SymbolStatus,)
+885 | )
+    |
+
+line-too-long: Line too long (168 > 100)
+   --> src\trader_domain\exchange_models.py:899:101
+    |
+897 | …
+898 | …
+899 | …ODELS_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_EXCHANGE_MODELS_FUNCTIONS"),
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+900 | …
+901 | … ()),
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> src\trader_domain\exchange_models.py:903:101
+    |
+901 | …n.__closure__ or ()),
+902 | …
+903 | …imal, _non_negative, _valid_symbol, _valid_asset, *_MARKET_EXCHANGE_MODELS_METHODS)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+904 | …
+905 | …
+    |
+
+line-too-long: Line too long (158 > 100)
+   --> src\trader_domain\exchange_models.py:910:101
+    |
+908 | …
+909 | …
+910 | …y, _MARKET_EXCHANGE_MODELS_ABSENT)) for key in market_exchange_models_check.__code__.co_names),
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+911 | …
+912 | …
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\market_models.py:792:101
+    |
+790 |             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+791 |             or len(current) != len(bindings)
+792 |             or any(current.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^
+793 |         ):
+794 |             raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader_domain\market_models.py:800:101
+    |
+798 |             or function.__globals__ is not namespace
+799 |             or function.__closure__ is not closure
+800 |             or any(namespace.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value for key, value in bindings)
+    |                                                                                                     ^^^^^^^^
+801 |         ):
+802 |             raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader_domain\market_models.py:804:101
+    |
+802 |             raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+803 |         try:
+804 |             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+    |                                                                                                     ^^^^^^^^^^^^^
+805 |                 raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+806 |         except ValueError:
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader_domain\market_models.py:814:101
+    |
+812 | _MARKET_MARKET_MODELS_DEPENDENCIES: Final = (MARKET_CONTRACT_FAMILY_ORIGINALS,)
+813 | _MARKET_MARKET_MODELS_CLASSES: Final = tuple(
+814 |     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+815 |     for owner in (BookTop, MarkPriceTick, SessionState, SymbolSnapshot, DataSource, SessionType,)
+816 | )
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:37
+    |
+817 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+818 |     function
+819 |     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__se…
+    |                                     ^^^^^^^^^^
+820 |     for name in names
+821 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ("__init__", '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:49
+    |
+817 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+818 |     function
+819 |     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__se…
+    |                                                 ^^^^^^^^^^^^^^^
+820 |     for name in names
+821 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', "__post_init__", '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:66
+    |
+817 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+818 |     function
+819 |     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__se…
+    |                                                                  ^^^^^^^^^^^^^
+820 |     for name in names
+821 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', "__setattr__")), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:100
+    |
+817 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+818 |     function
+819 |     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__se…
+    |                                                                                                    ^^^^^^^^^^
+820 |     for name in names
+821 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ("__init__", '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+line-too-long: Line too long (270 > 100)
+   --> src\trader_domain\market_models.py:819:101
+    |
+817 | …
+818 | …
+819 | …k, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+820 | …
+821 | …
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:112
+    |
+817 | _MARKET_MARKET_MODELS_METHODS: Final = tuple(
+818 |     function
+819 |     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__se…
+    |                                                                                                                ^^^^^^^^^^^^^^^
+820 |     for name in names
+821 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', "__post_init__", '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:129
+    |
+817 | …
+818 | …
+819 | …etattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr_…
+    |                                                             ^^^^^^^^^^^^^
+820 | …
+821 | …ame),)
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', "__setattr__")), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:162
+    |
+817 | …
+818 | …
+819 | …__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init…
+    |                                                               ^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ("__init__", '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:174
+    |
+817 | …
+818 | …
+819 | …ost_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_in…
+    |                                                            ^^^^^^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', "__post_init__", '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:191
+    |
+817 | …
+818 | …
+819 | …setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setatt…
+    |                                                             ^^^^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', "__setattr__")), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:226
+    |
+817 | …
+818 | …
+819 | …init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+    |                                                               ^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ("__init__", '__post_init__', '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:238
+    |
+817 | …
+818 | …
+819 | …t_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+    |                                                            ^^^^^^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', "__post_init__", '__setattr__')))
+820 |     for name in names
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> src\trader_domain\market_models.py:819:255
+    |
+817 | …
+818 | …
+819 | …tattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+    |                                                             ^^^^^^^^^^^^^
+820 | …
+821 | …
+    |
+help: Replace single quotes with double quotes
+    |
+818 |     function
+    -     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', '__setattr__')))
+819 +     for owner, names in ((BookTop, ('__init__', '__post_init__', '__setattr__')), (MarkPriceTick, ('__init__', '__post_init__', '__setattr__')), (SessionState, ('__init__', '__post_init__', '__setattr__')), (SymbolSnapshot, ('__init__', '__post_init__', "__setattr__")))
+820 |     for name in names
+    |
+
+line-too-long: Line too long (164 > 100)
+   --> src\trader_domain\market_models.py:830:101
+    |
+828 | …
+829 | …
+830 | …ODELS_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_MARKET_MODELS_FUNCTIONS"),
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+831 | …
+832 | …or ()),
+    |
+
+line-too-long: Line too long (181 > 100)
+   --> src\trader_domain\market_models.py:834:101
+    |
+832 | …
+833 | …
+834 | …l_fault, _decimal_fault, _int_fault, _optional_int_fault, _instance_fault, *_MARKET_MARKET_MODELS_METHODS)
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+835 | …
+836 | …
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> src\trader_domain\market_models.py:841:101
+    |
+839 | …
+840 | …
+841 | …ey, _MARKET_MARKET_MODELS_ABSENT)) for key in market_market_models_check.__code__.co_names),
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+842 | …
+843 | …
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_domain\market_quality.py:64:1
+   |
+62 |   """
+63 |
+64 | / import math
+65 | | from collections import deque
+66 | | from collections.abc import Iterable, Mapping, Sequence
+67 | | from dataclasses import dataclass, replace
+68 | | from decimal import Context, Decimal, InvalidOperation
+69 | | from enum import StrEnum
+70 | | from types import MappingProxyType, FunctionType
+71 | | from typing import Annotated, Final, Self, cast
+72 | |
+73 | | from pydantic import BaseModel, ConfigDict, Field, model_validator
+74 | |
+75 | | from trader_domain.candles import Timeframe, last_closed_open_ms
+76 | | from trader_domain.clock import (
+77 | |     DEFAULT_DRIFT_BOUND_PPM,
+78 | |     NS_PER_MS,
+79 | |     NS_PER_S,
+80 | |     PPM_DIVISOR,
+81 | |     WALL_CLOCK_ALLOWANCE_NS,
+82 | |     ClockOffsetState,
+83 | |     OffsetEstimate,
+84 | |     OffsetReason,
+85 | | )
+86 | | from trader_domain.contract_family import ContractFamily, ContractRecord, SessionGroup
+87 | | from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
+88 | | from trader_domain.market_models import BookTop, MarkPriceTick, MARKET_MARKET_MODELS_ORIGINALS
+89 | | from trader_domain.order_book import BookState
+   | |______________________________________________^
+90 |
+91 |   # ---------------------------------------------------------------------------------------------
+   |
+help: Organize imports
+   |
+69 | from enum import StrEnum
+   - from types import MappingProxyType, FunctionType
+70 + from types import FunctionType, MappingProxyType
+71 | from typing import Annotated, Final, Self, cast
+--------------------------------------------------------------------------------
+87 | from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
+   - from trader_domain.market_models import BookTop, MarkPriceTick, MARKET_MARKET_MODELS_ORIGINALS
+88 + from trader_domain.market_models import MARKET_MARKET_MODELS_ORIGINALS, BookTop, MarkPriceTick
+89 | from trader_domain.order_book import BookState
+   |
+
+line-too-long: Line too long (107 > 100)
+    --> src\trader_domain\market_quality.py:2595:101
+     |
+2593 |             or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+2594 |             or len(current) != len(bindings)
+2595 |             or any(current.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value for key, value in bindings)
+     |                                                                                                     ^^^^^^^
+2596 |         ):
+2597 |             raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> src\trader_domain\market_quality.py:2603:101
+     |
+2601 |             or function.__globals__ is not namespace
+2602 |             or function.__closure__ is not closure
+2603 |             or any(namespace.get(key, _MARKET_MARKET_QUALITY_ABSENT) is not value for key, value in bindings)
+     |                                                                                                     ^^^^^^^^^
+2604 |         ):
+2605 |             raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> src\trader_domain\market_quality.py:2607:101
+     |
+2605 |             raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+2606 |         try:
+2607 |             if any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True)):
+     |                                                                                                     ^^^^^^^^^^^^^
+2608 |                 raise _MARKET_MARKET_QUALITY_ERROR("MARKET_SOURCE_REFUSED")
+2609 |         except ValueError:
+     |
+
+line-too-long: Line too long (122 > 100)
+    --> src\trader_domain\market_quality.py:2617:101
+     |
+2615 | _MARKET_MARKET_QUALITY_DEPENDENCIES: Final = (MARKET_MARKET_MODELS_ORIGINALS,)
+2616 | _MARKET_MARKET_QUALITY_CLASSES: Final = tuple(
+2617 |     (owner, type(owner), type.__getattribute__(owner, "__mro__"), tuple(type.__getattribute__(owner, "__dict__").items()))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+2618 |     for owner in (InputVerdict, ConnectionVerdict, GlobalVerdict, SymbolVerdict, DataState, InputKind, VerdictStatus, GlobalState, R…
+2619 | )
+     |
+
+line-too-long: Line too long (170 > 100)
+    --> src\trader_domain\market_quality.py:2618:101
+     |
+2616 | …
+2617 | …e(type.__getattribute__(owner, "__dict__").items()))
+2618 | …olVerdict, DataState, InputKind, VerdictStatus, GlobalState, Reason, NoTradeCode, ClockOffsetState,)
+     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2619 | …
+2620 | …
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:42
+     |
+2620 | _MARKET_MARKET_QUALITY_METHODS: Final = tuple(
+2621 |     function
+2622 |     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init…
+     |                                          ^^^^^^^^^^
+2623 |     for name in names
+2624 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ("__init__", '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:54
+     |
+2620 | _MARKET_MARKET_QUALITY_METHODS: Final = tuple(
+2621 |     function
+2622 |     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init…
+     |                                                      ^^^^^^^^^^^^^^^
+2623 |     for name in names
+2624 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', "__post_init__", '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:71
+     |
+2620 | _MARKET_MARKET_QUALITY_METHODS: Final = tuple(
+2621 |     function
+2622 |     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init…
+     |                                                                       ^^^^^^^^^^^^^
+2623 |     for name in names
+2624 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', "__setattr__")), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+line-too-long: Line too long (303 > 100)
+    --> src\trader_domain\market_quality.py:2622:101
+     |
+2620 | …
+2621 | …
+2622 | …ionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:109
+     |
+2620 | _MARKET_MARKET_QUALITY_METHODS: Final = tuple(
+2621 |     function
+2622 |     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init…
+     |                                                                                                             ^^^^^^^^^^
+2623 |     for name in names
+2624 |     for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ("__init__", '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:121
+     |
+2620 | …
+2621 | …
+2622 | …nit__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_in…
+     |                                                            ^^^^^^^^^^^^^^^
+2623 | …
+2624 | …).get(name),)
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', "__post_init__", '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:138
+     |
+2620 | …
+2621 | …
+2622 | …tr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setatt…
+     |                                                             ^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', "__setattr__")), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:172
+     |
+2620 | …
+2621 | …
+2622 | …init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init_…
+     |                                                              ^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ("__init__", '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:184
+     |
+2620 | …
+2621 | …
+2622 | …st_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_in…
+     |                                                            ^^^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', "__post_init__", '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:201
+     |
+2620 | …
+2621 | …
+2622 | …etattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setatt…
+     |                                                             ^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', "__setattr__")), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:235
+     |
+2620 | …
+2621 | …
+2622 | …init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+     |                                                              ^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ("__init__", '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:247
+     |
+2620 | …
+2621 | …
+2622 | …st_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+     |                                                            ^^^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', "__post_init__", '__setattr__')), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:264
+     |
+2620 | …
+2621 | …
+2622 | …etattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+     |                                                             ^^^^^^^^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', "__setattr__")), (DataState, ('rank',)))
+2623 |     for name in names
+     |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+    --> src\trader_domain\market_quality.py:2622:294
+     |
+2620 | …
+2621 | …
+2622 | …, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+     |                                                                ^^^^^^
+2623 | …
+2624 | …
+     |
+help: Replace single quotes with double quotes
+     |
+2621 |     function
+     -     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ('rank',)))
+2622 +     for owner, names in ((InputVerdict, ('__init__', '__post_init__', '__setattr__')), (ConnectionVerdict, ('__init__', '__post_init__', '__setattr__')), (GlobalVerdict, ('__init__', '__post_init__', '__setattr__')), (SymbolVerdict, ('__init__', '__post_init__', '__setattr__')), (DataState, ("rank",)))
+2623 |     for name in names
+     |
+
+line-too-long: Line too long (166 > 100)
+    --> src\trader_domain\market_quality.py:2633:101
+     |
+2631 | …
+2632 | …
+2633 | …LITY_ABSENT)) for key in function.__code__.co_names if key != "_MARKET_MARKET_QUALITY_FUNCTIONS"),
+     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2634 | …
+2635 | … ()),
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> src\trader_domain\market_quality.py:2637:101
+     |
+2635 |         tuple(cell.cell_contents for cell in function.__closure__ or ()),
+2636 |     )
+2637 |     for raw in (market_market_quality_check, status_of, _is_member, _check_evidence, *_MARKET_MARKET_QUALITY_METHODS)
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+2638 |     for function in (cast("FunctionType", raw),)
+2639 | )
+     |
+
+line-too-long: Line too long (155 > 100)
+    --> src\trader_domain\market_quality.py:2644:101
+     |
+2642 | …
+2643 | …
+2644 | …y, _MARKET_MARKET_QUALITY_ABSENT)) for key in market_market_quality_check.__code__.co_names),
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2645 | …
+2646 | …
+     |
+
+Found 59 errors.
+[*] 28 fixable with the `--fix` option.

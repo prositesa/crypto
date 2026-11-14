@@ -1,0 +1,42 @@
+{
+  "candidate_sha256": "320c8f47a10302b15fd833edd86f2b5995a3ea909aeb985af2be1e052ff36a53",
+  "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+  "raw_inverse_exact": false,
+  "stdin": "exact UTF8 bytes, no Windows text-mode newline translation",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "previous_text_mode_format_check_red_preserved": "CONFIGURED_FORMAT_INITIAL_RED.json; no source delta, binary stdin removes CRLF translation",
+  "no_source_mutation": true,
+  "no_mypy_or_runtime": true
+}

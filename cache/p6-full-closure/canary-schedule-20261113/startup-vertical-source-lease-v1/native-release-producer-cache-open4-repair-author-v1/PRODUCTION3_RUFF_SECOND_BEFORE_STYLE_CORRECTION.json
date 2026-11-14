@@ -1,0 +1,1372 @@
+[
+  {
+    "path": "deploy/router/supervisor.py",
+    "exit_code": 1,
+    "errors": [
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 2851
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 2851
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 2851,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 74,
+          "row": 2904
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 2904
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 2904,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 78,
+          "row": 2957
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 21,
+          "row": 2957
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 2957,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 74,
+          "row": 2972
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 2972
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 2972,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 57,
+          "row": 2984
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 130,
+                "row": 2984
+              },
+              "location": {
+                "column": 41,
+                "row": 2984
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 43,
+          "row": 2984
+        },
+        "message": "Unused `noqa` directive (unused: `BLE001`)",
+        "name": "unused-noqa",
+        "noqa_row": 2984,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 102,
+          "row": 4217
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 4217
+        },
+        "message": "Line too long (101 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 4217,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 71,
+          "row": 4220
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 4220
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4220,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 78,
+          "row": 4250
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 21,
+          "row": 4250
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4250,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 14,
+          "row": 4296
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 4296
+        },
+        "message": "`serve` is too complex (17 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 4296,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 14,
+          "row": 4296
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 4296
+        },
+        "message": "Too many branches (14 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 4296,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 4372
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 4372
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 4372,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "BLE001",
+        "end_location": {
+          "column": 33,
+          "row": 4376
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 4376
+        },
+        "message": "Do not catch blind exception: `BaseException`",
+        "name": "blind-except",
+        "noqa_row": 4376,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/blind-except"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 24,
+          "row": 4815
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4815
+        },
+        "message": "`_release_exec_probe` is too complex (22 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 4815,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 24,
+          "row": 4815
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4815
+        },
+        "message": "Too many branches (22 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 4815,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 24,
+          "row": 4815
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4815
+        },
+        "message": "Too many statements (70 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 4815,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 53,
+          "row": 4869
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 126,
+                "row": 4869
+              },
+              "location": {
+                "column": 37,
+                "row": 4869
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 39,
+          "row": 4869
+        },
+        "message": "Unused `noqa` directive (unused: `BLE001`)",
+        "name": "unused-noqa",
+        "noqa_row": 4869,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 46,
+          "row": 4962
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 20,
+          "row": 4962
+        },
+        "message": "Private member accessed: `_release_retire`",
+        "name": "private-member-access",
+        "noqa_row": 4962,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      },
+      {
+        "cell": null,
+        "code": "SLF001",
+        "end_location": {
+          "column": 74,
+          "row": 4962
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor.py",
+        "fix": null,
+        "location": {
+          "column": 48,
+          "row": 4962
+        },
+        "message": "Private member accessed: `_release_retire`",
+        "name": "private-member-access",
+        "noqa_row": 4962,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+      }
+    ]
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "exit_code": 1,
+    "errors": [
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 59,
+          "row": 3771
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 3771
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 3771,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 59,
+          "row": 3779
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 3779
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 3779,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 53,
+          "row": 3781
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 126,
+                "row": 3781
+              },
+              "location": {
+                "column": 37,
+                "row": 3781
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 39,
+          "row": 3781
+        },
+        "message": "Unused `noqa` directive (unused: `BLE001`)",
+        "name": "unused-noqa",
+        "noqa_row": 3781,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "B904",
+        "end_location": {
+          "column": 26,
+          "row": 3793
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 3793
+        },
+        "message": "Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling",
+        "name": "raise-without-from-inside-except",
+        "noqa_row": 3793,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-without-from-inside-except"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 69,
+          "row": 4054
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4054
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4054,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 71,
+          "row": 4058
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4058
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4058,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 71,
+          "row": 4075
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4075
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4075,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 66,
+          "row": 4078
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4078
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4078,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 70,
+          "row": 4080
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4080
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4080,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 53,
+          "row": 4092
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 126,
+                "row": 4092
+              },
+              "location": {
+                "column": 37,
+                "row": 4092
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 39,
+          "row": 4092
+        },
+        "message": "Unused `noqa` directive (unused: `BLE001`)",
+        "name": "unused-noqa",
+        "noqa_row": 4092,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 34,
+          "row": 4131
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4131
+        },
+        "message": "`_release_candidate_executable` is too complex (20 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 4131,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 34,
+          "row": 4131
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4131
+        },
+        "message": "Too many branches (20 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 4131,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 34,
+          "row": 4131
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 5,
+          "row": 4131
+        },
+        "message": "Too many statements (63 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 4131,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 70,
+          "row": 4151
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4151
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4151,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 68,
+          "row": 4162
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4162
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4162,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 70,
+          "row": 4172
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4172
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4172,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "TRY301",
+        "end_location": {
+          "column": 68,
+          "row": 4180
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": null,
+        "location": {
+          "column": 13,
+          "row": 4180
+        },
+        "message": "Abstract `raise` to an inner function",
+        "name": "raise-within-try",
+        "noqa_row": 4180,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 53,
+          "row": 4182
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\supervisor_image.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 126,
+                "row": 4182
+              },
+              "location": {
+                "column": 37,
+                "row": 4182
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 39,
+          "row": 4182
+        },
+        "message": "Unused `noqa` directive (unused: `BLE001`)",
+        "name": "unused-noqa",
+        "noqa_row": 4182,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      }
+    ]
+  },
+  {
+    "path": "deploy/router/trader_release.py",
+    "exit_code": 1,
+    "errors": [
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 15,
+          "row": 555
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 555
+        },
+        "message": "`_facts` is too complex (14 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 555,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 15,
+          "row": 555
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 555
+        },
+        "message": "Too many branches (13 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 555,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 86,
+          "row": 562
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 151,
+                "row": 562
+              },
+              "location": {
+                "column": 70,
+                "row": 562
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 72,
+          "row": 562
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 562,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 86,
+          "row": 572
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 151,
+                "row": 572
+              },
+              "location": {
+                "column": 70,
+                "row": 572
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 72,
+          "row": 572
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 572,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "E501",
+        "end_location": {
+          "column": 124,
+          "row": 1024
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 101,
+          "row": 1024
+        },
+        "message": "Line too long (123 > 100)",
+        "name": "line-too-long",
+        "noqa_row": 1024,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1032
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1032
+              },
+              "location": {
+                "column": 66,
+                "row": 1032
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1032
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1032,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1045
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1045
+              },
+              "location": {
+                "column": 66,
+                "row": 1045
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1045
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1045,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1121
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1121
+              },
+              "location": {
+                "column": 66,
+                "row": 1121
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1121
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1121,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "C901",
+        "end_location": {
+          "column": 18,
+          "row": 1125
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 1125
+        },
+        "message": "`_exchange` is too complex (16 > 12)",
+        "name": "complex-structure",
+        "noqa_row": 1125,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+      },
+      {
+        "cell": null,
+        "code": "PLR0912",
+        "end_location": {
+          "column": 18,
+          "row": 1125
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 1125
+        },
+        "message": "Too many branches (16 > 12)",
+        "name": "too-many-branches",
+        "noqa_row": 1125,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+      },
+      {
+        "cell": null,
+        "code": "PLR0915",
+        "end_location": {
+          "column": 18,
+          "row": 1125
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 1125
+        },
+        "message": "Too many statements (53 > 50)",
+        "name": "too-many-statements",
+        "noqa_row": 1125,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1130
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1130
+              },
+              "location": {
+                "column": 66,
+                "row": 1130
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1130
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1130,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1136
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1136
+              },
+              "location": {
+                "column": 66,
+                "row": 1136
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1136
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1136,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1179
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1179
+              },
+              "location": {
+                "column": 66,
+                "row": 1179
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1179
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1179,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1188
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1188
+              },
+              "location": {
+                "column": 66,
+                "row": 1188
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1188
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1188,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "B904",
+        "end_location": {
+          "column": 70,
+          "row": 1194
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": null,
+        "location": {
+          "column": 17,
+          "row": 1194
+        },
+        "message": "Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling",
+        "name": "raise-without-from-inside-except",
+        "noqa_row": 1194,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/raise-without-from-inside-except"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 86,
+          "row": 1194
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 151,
+                "row": 1194
+              },
+              "location": {
+                "column": 70,
+                "row": 1194
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 72,
+          "row": 1194
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1194,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1199
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1199
+              },
+              "location": {
+                "column": 66,
+                "row": 1199
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1199
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1199,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1239
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1239
+              },
+              "location": {
+                "column": 66,
+                "row": 1239
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1239
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1239,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      },
+      {
+        "cell": null,
+        "code": "RUF100",
+        "end_location": {
+          "column": 82,
+          "row": 1255
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\trader_release.py",
+        "fix": {
+          "applicability": "safe",
+          "edits": [
+            {
+              "content": "",
+              "end_location": {
+                "column": 147,
+                "row": 1255
+              },
+              "location": {
+                "column": 66,
+                "row": 1255
+              }
+            }
+          ],
+          "message": "Remove unused `noqa` directive"
+        },
+        "location": {
+          "column": 68,
+          "row": 1255
+        },
+        "message": "Unused `noqa` directive (unused: `TRY301`)",
+        "name": "unused-noqa",
+        "noqa_row": 1255,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+      }
+    ]
+  }
+]

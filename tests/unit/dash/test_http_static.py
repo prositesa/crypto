@@ -8,8 +8,10 @@ The resource-only Runtime controls do not start or bypass native PairUnix.
 from __future__ import annotations
 
 import asyncio
+import gc
 import os
 import sys
+import weakref
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -19,6 +21,7 @@ from typing import TYPE_CHECKING
 import pytest
 from starlette.routing import Mount
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_app import resource_runtime
 from trader_dash import app, assets, core, security
@@ -666,6 +669,51 @@ class HeldProbe:
                 raise self.primary
 
 
+@dataclass
+class HeldErrors:
+    """Bounded new-control observation, never used by the lifetime control."""
+
+    created: list[CustodyHeldError] = field(default_factory=list)
+    refused: list[CustodyHeldError] = field(default_factory=list)
+
+
+@contextmanager
+def original_held_errors(
+    owner: security.PortalSecurity, runtime: app._Runtime
+) -> Iterator[HeldErrors]:
+    previous = sys.getprofile()
+    create_code = security.PortalSecurity._static_error_current.__code__
+    refused_code = app._Runtime._refused.__code__
+    observed = HeldErrors()
+
+    def observe(frame: FrameType, event: str, argument: object) -> None:
+        if (
+            event == "return"
+            and frame.f_code is create_code
+            and frame.f_locals.get("self") is owner
+        ):
+            error = frame.f_locals.get("held_error")
+            if type(error) is CustodyHeldError:
+                observed.created.append(error)
+        if (
+            event == "call"
+            and frame.f_code is refused_code
+            and frame.f_locals.get("self") is runtime
+        ):
+            error = frame.f_locals.get("error")
+            if type(error) is CustodyHeldError:
+                observed.refused.append(error)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        yield observed
+    finally:
+        sys.setprofile(previous)
+    assert sys.getprofile() is previous
+
+
 @pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
 @pytest.mark.parametrize("body_primary", [False, True])
 def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
@@ -680,7 +728,6 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
             primary = LookupError("actual body or send primary DATA")
             transport = HeldProbe(placement=placement, body_primary=body_primary, primary=primary)
             foreign: list[str] = []
-            held = value.security._original_static_held
 
             task: asyncio.Task[reads.Result] | None = None
             try:
@@ -688,6 +735,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
                     with (
                         held_constructor_drift(monkeypatch, foreign),
                         calls_to_original_io() as calls,
+                        original_held_errors(value.security, runtime) as held_observed,
                     ):
                         task = asyncio.create_task(
                             probe(application, receiver=transport.receive, delivery=transport.send)
@@ -704,6 +752,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
                     with (
                         held_constructor_drift(monkeypatch, foreign),
                         calls_to_original_io() as calls,
+                        original_held_errors(value.security, runtime) as held_observed,
                     ):
                         transport.release.set()
                         async with asyncio.timeout(3):
@@ -711,10 +760,18 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
                         observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
                 assert observed == ((), (), before, fds)
                 assert len(result) == 1
-                if body_primary and placement != "pre-entry":
+                if placement == "pre-entry":
+                    assert type(result[0]) is reads.Result
+                    fixed_api_refusal(result[0].messages)
+                    assert not transport.entered.is_set()
+                    assert len(held_observed.refused) == 1
+                    assert any(error is held_observed.refused[0] for error in held_observed.created)
+                    assert runtime._failure is None
+                elif body_primary:
                     assert result[0] is primary
                 else:
-                    assert result[0] is held
+                    assert type(result[0]) is CustodyHeldError
+                    assert any(error is result[0] for error in held_observed.created)
                 if placement == "send":
                     assert [row["type"] for row in transport.sent] == ["http.response.start"]
                 else:
@@ -763,7 +820,12 @@ def test_native_held_constructor_is_qualified_before_any_new_security_owner_fiel
             # A new genuine constructor after exact namespace restoration is a native control,
             # not proof that any C slot was reset.
             fresh = security.PortalSecurity(value.custody)
-            assert type(fresh._original_static_held) is CustodyHeldError
+            first, second = fresh._static_error_current(), fresh._static_error_current()
+            assert type(first) is CustodyHeldError
+            assert type(second) is CustodyHeldError
+            assert first is not second
+            assert "_static_held" not in vars(fresh)
+            assert "_original_static_held" not in vars(fresh)
             exact_asset(await probe(value.application), "/", "GET")
 
     asyncio.run(run())
@@ -788,7 +850,10 @@ def test_changed_held_constructor_cannot_block_original_runtime_resource_retirem
             try:
                 async with asyncio.timeout(3):
                     await transport.entered.wait()
-                with held_constructor_drift(monkeypatch, foreign):
+                with (
+                    held_constructor_drift(monkeypatch, foreign),
+                    original_held_errors(value.security, runtime) as held_observed,
+                ):
                     async with asyncio.timeout(3):
                         result = await asyncio.gather(runtime.close(), return_exceptions=True)
                     caller = await asyncio.gather(task, return_exceptions=True)
@@ -810,10 +875,11 @@ def test_changed_held_constructor_cannot_block_original_runtime_resource_retirem
                     True,
                     True,
                     True,
-                    value.security._original_static_held,
+                    result[0],
                 )
                 assert len(result) == 1
-                assert result[0] is value.security._original_static_held
+                assert type(result[0]) is CustodyHeldError
+                assert any(error is result[0] for error in held_observed.created)
                 assert len(caller) == 1
                 assert isinstance(caller[0], asyncio.CancelledError)
             finally:
@@ -881,5 +947,147 @@ def test_started_static_send_header_drift_keeps_primary_without_retransmitting(
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
                 await runtime.close()
+
+    asyncio.run(run())
+
+
+@dataclass(slots=True, weakref_slot=True)
+class RequestLifetimeMarker:
+    received: int = 0
+    sent: int = 0
+
+
+def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        outer_fds = descriptors()
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            runtime = resource_runtime(value)
+            application = app._framework(runtime)
+            exact_asset(await probe(application), "/", "GET")
+            before, fds, tasks_before = value.observation(), descriptors(), asyncio.all_tasks()
+            foreign: list[str] = []
+            markers: list[weakref.ReferenceType[RequestLifetimeMarker]] = []
+            # Only scalar identity/depth data escapes this observer. No frame,
+            # traceback, exception or marker is saved in the profile or probe.
+            refusals: list[tuple[int, bool, int]] = []
+            wave_ids: set[int] = set()
+            previous = sys.getprofile()
+            refused_code = app._Runtime._refused.__code__
+
+            def observe(frame: FrameType, event: str, argument: object) -> None:
+                if (
+                    event == "call"
+                    and frame.f_code is refused_code
+                    and frame.f_locals.get("self") is runtime
+                ):
+                    error = frame.f_locals.get("error")
+                    assert isinstance(error, BaseException)
+                    if id(error) not in wave_ids:
+                        wave_ids.add(id(error))
+                        depth = 0
+                        trace = error.__traceback__
+                        while trace is not None:
+                            depth += 1
+                            trace = trace.tb_next
+                        refusals.append((id(error), type(error) is CustodyHeldError, depth))
+                if previous is not None:
+                    previous(frame, event, argument)
+
+            async def one_request(
+                entered: asyncio.Event, release: asyncio.Event
+            ) -> tuple[reads.Result, int, int]:
+                marker = RequestLifetimeMarker()
+                markers.append(weakref.ref(marker))
+
+                async def receive() -> Message:
+                    marker.received += 1
+                    return {"type": "http.request", "body": b"", "more_body": False}
+
+                async def send(_message: Message) -> None:
+                    marker.sent += 1
+                    entered.set()
+                    await release.wait()
+
+                reply = await probe(application, receiver=receive, delivery=send)
+                return reply, marker.received, marker.sent
+
+            waves: list[
+                tuple[
+                    list[tuple[reads.Result, int, int]],
+                    bool,
+                    tuple[int, ...],
+                    tuple[bool, ...],
+                    tuple[object, ...],
+                ]
+            ] = []
+            pending: list[asyncio.Task[tuple[reads.Result, int, int]]] = []
+            release = asyncio.Event()
+            try:
+                with held_constructor_drift(monkeypatch, foreign), calls_to_original_io() as calls:
+                    previous = sys.getprofile()
+                    sys.setprofile(observe)
+                    try:
+                        for _wave in range(3):
+                            wave_ids.clear()
+                            entered = [asyncio.Event(), asyncio.Event()]
+                            release = asyncio.Event()
+                            pending = [
+                                asyncio.create_task(one_request(signal, release))
+                                for signal in entered
+                            ]
+                            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                                await asyncio.gather(*(signal.wait() for signal in entered))
+                                # Both actual original refusals are live simultaneously.
+                                live_ids = tuple(wave_ids)
+                                release.set()
+                                results = await asyncio.gather(*pending)
+                            completed = all(task.done() for task in pending)
+                            pending = []
+                            gc.collect()
+                            waves.append(
+                                (
+                                    results,
+                                    completed,
+                                    live_ids,
+                                    tuple(reference() is None for reference in markers),
+                                    (
+                                        value.observation(),
+                                        descriptors(),
+                                        asyncio.all_tasks() == tasks_before,
+                                        runtime._operation,
+                                        runtime._failure,
+                                        runtime._http is not None and runtime._http._busy,
+                                    ),
+                                )
+                            )
+                        observed = tuple(foreign), tuple(calls), tuple(refusals)
+                    finally:
+                        sys.setprofile(previous)
+                assert observed[:2] == ((), ())
+                assert len(observed[2]) == 6
+                assert all(typed for _identity, typed, _depth in observed[2])
+                depths = tuple(depth for _identity, _typed, depth in observed[2])
+                assert min(depths) > 0
+                assert max(depths) == min(depths)
+                for index, row in enumerate(waves, 1):
+                    results, completed, identities, retired, state = row
+                    assert completed is True
+                    assert len(identities) == len(set(identities)) == 2
+                    assert retired == (True,) * (2 * index)
+                    assert state == (before, fds, True, None, None, False)
+                    for reply, received, sent in results:
+                        assert type(reply) is reads.Result
+                        fixed_api_refusal(reply.messages)
+                        assert (received, sent) == (0, 2)
+                exact_asset(await probe(application), "/", "GET")
+            finally:
+                release.set()
+                for task in pending:
+                    task.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+                await runtime.close()
+        assert descriptors() == outer_fds
 
     asyncio.run(run())

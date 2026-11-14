@@ -245,7 +245,6 @@ class PortalSecurity:
             native_policy = _POLICY(policy.host, policy.allowed_clients)
         except (ValueError, TypeError):
             raise _SourceHeldError from None
-        self._static_held = self._original_static_held = static_held
         self._custody = self._original_custody = custody
         self._policy = self._original_policy = native_policy
         self._policy_values = (native_policy.host, native_policy.allowed_clients)
@@ -431,28 +430,29 @@ class PortalSecurity:
             hold()
 
     def _static_error_current(self) -> CustodyHeldError:
+        """A fresh operation-local error; no owner retains request traceback history."""
         if type(self) is not PortalSecurity:
             raise _SourceHeldError
-        held = inspect.getattr_static(self, "_original_static_held", _ABSENT)
-        if type(held) is not _HTTP_STATIC_ERRORS[-1][0]:
-            raise _SourceHeldError
-        held_error = cast("CustodyHeldError", held)
+        error_class = _HTTP_STATIC_ERRORS[-1][0]
         if (
-            inspect.getattr_static(self, "_static_held", _ABSENT) is not held_error
-            or CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
-            or type(CustodyHeldError) is not type
+            type(error_class) is not type
             or _NATIVE_ERROR_BASE is not RuntimeError
             or _NATIVE_ERROR_NEW is not RuntimeError.__new__
             or _NATIVE_ERROR_INIT is not BaseException.__init__
-            or type.__getattribute__(CustodyHeldError, "__mro__")
-            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
-            or any(
-                name in type.__getattribute__(CustodyHeldError, "__dict__")
-                for name in ("__new__", "__init__")
-            )
+            or type.__getattribute__(error_class, "__mro__")
+            != (error_class, RuntimeError, Exception, BaseException, object)
+        ):
+            raise _SourceHeldError
+        # Native allocation never dispatches a mutable subclass constructor. Class
+        # storage is inspected only after an independent typed error exists.
+        held_error = _NATIVE_ERROR_NEW(error_class, "PORTAL_STATIC_SOURCE_HELD")
+        _NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")
+        if CustodyHeldError is not error_class or any(
+            name in type.__getattribute__(error_class, "__dict__")
+            for name in ("__new__", "__init__")
         ):
             raise held_error
-        return cast("CustodyHeldError", held)
+        return cast("CustodyHeldError", held_error)
 
     def _static_current(self, facts: retained.RequestFacts) -> None:
         self._check()
@@ -861,7 +861,6 @@ _HTTP_HEALTH_FACTORY: Final = (
     ),
     _health_scope.__closure__,
 )
-_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
 _HTTP_STATIC_CURRENT: Final = _Definition.of(PortalSecurity, "_static_current")
 _HTTP_STATIC_ERRORS: Final = tuple(
     (
@@ -871,6 +870,7 @@ _HTTP_STATIC_ERRORS: Final = tuple(
     )
     for error_class in (SecurityEvent, AdmissionRefusedError, _SourceHeldError, CustodyHeldError)
 )
+_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
 _HTTP_STATIC_PATH: Final = tuple(
     (
         definition,

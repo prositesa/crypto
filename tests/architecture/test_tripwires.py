@@ -6219,9 +6219,6 @@ def _assert_static_native_held_error(source: str) -> None:
     initialize = _portal_core_statements(
         ctor.body, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
     )[0]
-    binding = _portal_core_statements(
-        ctor.body, "self._static_held = self._original_static_held = static_held"
-    )[0]
     guards = [
         node
         for node in ctor.body
@@ -6229,7 +6226,14 @@ def _assert_static_native_held_error(source: str) -> None:
     ]
     assert len(guards) == 1
     assert ctor.body.index(guards[0]) < ctor.body.index(allocation) < ctor.body.index(initialize)
-    assert ctor.body.index(initialize) < ctor.body.index(binding)
+    assert ctor.body.index(initialize) < next(
+        index
+        for index, node in enumerate(ctor.body)
+        if any(
+            isinstance(item, ast.Attribute) and isinstance(item.ctx, ast.Store)
+            for item in ast.walk(node)
+        )
+    )
     for expression in [
         "CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]",
         "type(CustodyHeldError) is not type",
@@ -6249,10 +6253,29 @@ def _assert_static_native_held_error(source: str) -> None:
             for node in ast.walk(guards[0].test)
         )
     current = _portal_core_function(owner, "_static_error_current")
-    _portal_core_statements(
-        current.body, 'held = inspect.getattr_static(self, "_original_static_held", _ABSENT)'
-    )
-    _portal_core_calls(current, 'cast("CustodyHeldError", held)')
+    _portal_core_statements(current.body, "error_class = _HTTP_STATIC_ERRORS[-1][0]")
+    fresh = _portal_core_statements(
+        current.body,
+        'held_error = _NATIVE_ERROR_NEW(error_class, "PORTAL_STATIC_SOURCE_HELD")',
+    )[0]
+    initialize_fresh = _portal_core_statements(
+        current.body, '_NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")'
+    )[0]
+    native_guard = [
+        node
+        for node in current.body
+        if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
+    ]
+    assert len(native_guard) == 1
+    assert current.body.index(native_guard[0]) < current.body.index(fresh)
+    assert current.body.index(fresh) < current.body.index(initialize_fresh)
+    _portal_core_calls(current, 'cast("CustodyHeldError", held_error)')
+    for method in (ctor, current):
+        assert not any(
+            isinstance(node, ast.Attribute)
+            and node.attr in {"_static_held", "_original_static_held"}
+            for node in ast.walk(method)
+        )
     assert not any(
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)

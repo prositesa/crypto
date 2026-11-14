@@ -888,6 +888,15 @@ they stay where Claude Code keeps them and on claude.ai.
   claim that an unreached body primary ran. Keep actual primary, no-second-start and physical
   task/FD retirement oracles, and keep source checks separate from runtime acceptance.
 
+- Before an import-time origin capsule captures function globals, every consumed module
+  binding must already have its final declared value. Compile the actual original function
+  CodeType and inspect its complete co_names against the finite module declaration graph;
+  reject forward definitions and later rebindings, including fallback/admission delegates.
+  Topologically reorder the SAME capsule statements, preserving their full expression census
+  and function bodies. Never accept an undefined sentinel, add a matcher exclusion or recapture
+  current values at request time to repair bad initialization. Prove original/normalized
+  positives and same-raw forward-order mutants, then qualify the actual failed healthy path.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

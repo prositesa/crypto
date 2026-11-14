@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stats-failed15c-bc37",
+ "label": "DIAG-HUB-STATS-FAILED15-R14C-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-HUB-STATS-FAILED15-R14C-A",
+  "--",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_old_seven_read_hub_without_optional_statistics_stays_explicitly_unavailable",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[tuple-operation]",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-operation]",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_original_hub_supports_slots_and_one_property_clock_getter_over_real_http",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_retained_clock_callback_code_change_after_actual_port_is_refused_before_use",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch"
+ ],
+ "before": {
+  "utc": "2026-11-14T04:19:13Z",
+  "head": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+  "tree": "4480f3412f22f4c04b2cf000892dfd1af559a1e7",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "2092b7037cfbaec4dd5f9098990cb89233cf4f855bd1a1b3d244feffcb0f3b1f"
+ },
+ "after": {
+  "utc": "2026-11-14T04:23:11Z",
+  "head": "bc37cdbefa3cfcf15f66ea16b8c6a1406d5fb52e",
+  "tree": "4480f3412f22f4c04b2cf000892dfd1af559a1e7",
+  "status_porcelain": [],
+  "tracked_files": 2591,
+  "tracked_index_sha256": "2092b7037cfbaec4dd5f9098990cb89233cf4f855bd1a1b3d244feffcb0f3b1f"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-HUB-STATS-FAILED15-R14C-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

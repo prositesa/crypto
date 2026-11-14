@@ -6008,12 +6008,30 @@ def _assert_portal_static_security(source: str) -> None:
     assert ast.unparse(origins.iter) == "_HTTP_STATIC_PATH"
     _portal_core_statements(
         origins.body,
-        "if (original is not function or function.__code__ is not definition.code or function.__globals__ is not namespace or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings) or (definition.owner is PortalSecurity and inspect.getattr_static(security, definition.name, _ABSENT) is not function) or function.__closure__ is not closure):\n    raise held_error",
+        "if (original is not function or function.__code__ is not def"
+        "inition.code or function.__globals__ is not namespace or any"
+        "(namespace.get(key, _ABSENT) is not value for key, value in "
+        "definition.bindings) or (definition.owner is PortalSecurity "
+        "and inspect.getattr_static(security, definition.name, _ABSEN"
+        "T) is not function) or function.__closure__ is not closure):"
+        "\n    raise held_error",
     )
     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
     path = _portal_core_statements(
         tree.body,
-        '_HTTP_STATIC_PATH: Final = tuple((definition, definition.function.__closure__, tuple(cell.cell_contents for cell in definition.function.__closure__ or ())) for definition in (_HTTP_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _Definition.of(PortalSecurity, "_refuse"), _Definition.of(_Definition, "check"), _Definition(None, "_status", cast("FunctionType", _status), _status.__code__, _status.__globals__, tuple((key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names)), _Definition.of(SecurityEvent, "__init__"), _Definition.of(AdmissionRefusedError, "__init__"), _Definition.of(_SourceHeldError, "__init__"), _Definition.of(PortalSecurity, "static"), _Definition.of(PortalSecurity.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
+        "_HTTP_STATIC_PATH: Final = tuple((definition, definition.fun"
+        "ction.__closure__, tuple(cell.cell_contents for cell in defi"
+        "nition.function.__closure__ or ())) for definition in (_HTTP"
+        '_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _'
+        'Definition.of(PortalSecurity, "_refuse"), _Definition.of(_De'
+        'finition, "check"), _Definition(None, "_status", cast("Funct'
+        'ionType", _status), _status.__code__, _status.__globals__, t'
+        "uple((key, _status.__globals__.get(key, _ABSENT)) for key in"
+        " _status.__code__.co_names)), _Definition.of(SecurityEvent, "
+        '"__init__"), _Definition.of(AdmissionRefusedError, "__init__'
+        '"), _Definition.of(_SourceHeldError, "__init__"), _Definitio'
+        'n.of(PortalSecurity, "static"), _Definition.of(PortalSecurit'
+        'y.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
     )
     assert len(path) == 1
 
@@ -6172,7 +6190,8 @@ def _assert_static_fixed_failure_sender(source: str) -> None:
         'if scope.get("path") in _STATIC_ROUTES:\n'
         '    await cast("Awaitable[None]", _HTTP_STATIC_REFUSED.original()(self, send, status))\n'
         "else:\n"
-        '    await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, status))',
+        '    await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.origi'
+        "nal()(self, scope, send, status))",
     )
     failed = _portal_core_function(http, "_request_failed")
     _portal_core_calls(failed, "_HTTP_STATIC_REFUSED.original()(self, send, 503)")
@@ -6216,8 +6235,14 @@ def _assert_static_native_held_error(source: str) -> None:
         "type(CustodyHeldError) is not type",
         "_NATIVE_ERROR_NEW is not RuntimeError.__new__",
         "_NATIVE_ERROR_INIT is not BaseException.__init__",
-        'type.__getattribute__(CustodyHeldError, "__mro__") != (CustodyHeldError, RuntimeError, Exception, BaseException, object)',
-        'any(name in type.__getattribute__(CustodyHeldError, "__dict__") for name in ("__new__", "__init__"))',
+        (
+            'type.__getattribute__(CustodyHeldError, "__mro__") != (Custo'
+            "dyHeldError, RuntimeError, Exception, BaseException, object)"
+        ),
+        (
+            'any(name in type.__getattribute__(CustodyHeldError, "__dict_'
+            '_") for name in ("__new__", "__init__"))'
+        ),
     ]:
         assert any(
             ast.dump(node) == ast.dump(ast.parse(expression, mode="eval").body)

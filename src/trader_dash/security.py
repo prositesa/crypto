@@ -452,7 +452,7 @@ class PortalSecurity:
             )
         ):
             raise held_error
-        return held_error
+        return cast("CustodyHeldError", held)
 
     def _static_current(self, facts: retained.RequestFacts) -> None:
         self._check()

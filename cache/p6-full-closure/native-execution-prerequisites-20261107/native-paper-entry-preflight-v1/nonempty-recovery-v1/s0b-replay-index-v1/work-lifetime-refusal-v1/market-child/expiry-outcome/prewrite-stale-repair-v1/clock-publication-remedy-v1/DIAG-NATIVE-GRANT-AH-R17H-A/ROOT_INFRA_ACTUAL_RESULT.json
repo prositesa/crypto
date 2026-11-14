@@ -1,0 +1,96 @@
+{
+  "status": "ACTUAL_INFRA_RED_BEFORE_ANY_PYTEST_SOURCE_IDENTITY_HELD",
+  "at": "2026-11-14T12:12:25.610250+00:00",
+  "label": "DIAG-NATIVE-GRANT-AH-R17H-A",
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "source_tree": "72d4eccb6f620494efead9e8d653fcf81939762c",
+  "original_outer_result_sha256": "31272945294cd7e7a9582e05ee7550e2c08285ed4a58f8c8e49f76e734d9e92f",
+  "original_receipt_sha256": "3f97187e3a04d23ab3e3659860f052f9e771948a5e04fa76c0aa489482b4337f",
+  "canonical_receipt_byte_exact": true,
+  "before_after_sha256": "4b92d1098b743615abe58ac75a07e4884fd17c227cc9051c8e2d7babe87e34fb",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "source_counts": {
+    "git_metadata": 2591,
+    "public_RAW": 2590,
+    "protected": "NAME/OID metadata only, unread/unqualified physicalcontent"
+  },
+  "source_CLEAN": "PROVEN_CLEAN_AND_UNCHANGED original845receipt; source before/after and trackedindex held",
+  "exit_domains": {
+    "original_outer_wrapper_exit": 3,
+    "original845_receipt_exit": 3,
+    "image_build_child_exit_reported": 1,
+    "pytest_step_exit": null,
+    "pytest_report_exit_status": null,
+    "no_cross_domain_equality_inferred": true
+  },
+  "actual_test_execution": {
+    "started": false,
+    "executed_test_bodies": 0,
+    "collected_tests": null,
+    "pytest_report_present": false,
+    "pytest_log_present": false,
+    "run_directory_present": false,
+    "summary_present": false,
+    "reason": "Original gate aborted while building image before any run directory/pytest invocation; originalresultlines +exactimagelog +absence of run/report preserved",
+    "outcomes": null
+  },
+  "infra": {
+    "image": "trader-linux-test:c4c2f8cdce5c",
+    "log_sha256": "4c96646b1622d7e0a1ef3a78abf39cb1c552c33fd7f10d80e46fa937fea0f8cc",
+    "sole_original_error": "ERROR: open C:\\Users\\NSDAA\\.docker\\buildx\\.lock: Access is denied.",
+    "classification": "Docker Buildx lock access refusal; no product/test assertion reached",
+    "no_inference": "No financial/TTL/guard/Source failure attributed, no static rerun needed from this infra result"
+  },
+  "pins": {
+    "receipt.json": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-grant-ah-r17h-a\\.cache\\linux-gate\\DIAG-NATIVE-GRANT-AH-R17H-A\\receipt.json",
+      "archive": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\ARCHIVED_INFRA_receipt.json",
+      "sha256": "3f97187e3a04d23ab3e3659860f052f9e771948a5e04fa76c0aa489482b4337f",
+      "bytes": 1272
+    },
+    "image_build.log": {
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-grant-ah-r17h-a\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log",
+      "archive": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\ARCHIVED_INFRA_image_build.log",
+      "sha256": "4c96646b1622d7e0a1ef3a78abf39cb1c552c33fd7f10d80e46fa937fea0f8cc",
+      "bytes": 67
+    },
+    "OUTER.stdout.log": {
+      "source": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\OUTER.stdout.log",
+      "archive": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\ARCHIVED_INFRA_OUTER.stdout.log",
+      "sha256": "09f485a6b81487f9951300595bdee61c8ba837af520f03921f213381bab28bd3",
+      "bytes": 396
+    },
+    "OUTER.stderr.log": {
+      "source": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\OUTER.stderr.log",
+      "archive": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\DIAG-NATIVE-GRANT-AH-R17H-A\\ARCHIVED_INFRA_OUTER.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "selected_scope": [
+    "tests/architecture",
+    "tests/hardening"
+  ],
+  "planned_case_count": null,
+  "original_staticPG": {
+    "sha256": "1185fb7ee0da7d23f5b20b640ce69bc3b6005c317e5ac83caf39cc7544b18b7e",
+    "static_process_exit": 0,
+    "mapping_wrapper_exit": 1,
+    "hardening_not_auto_detected": true,
+    "qualification_still_OPEN": true
+  },
+  "container_cleanup": {
+    "producer_label_absent": null,
+    "probe_performed_by_this_archiver": false,
+    "reason": "Offline-only archive; no Docker/resource probe authorized or run. SourceCLEAN is independently proven by actualreceipt, containercleanup not fabricated."
+  },
+  "additive_qualification_join": "NOT_CREATED; AH did not execute/pass, union19 remainsblocked",
+  "phase5": "OPEN",
+  "archive_mode": "ADDITIVE_INFRA_ONLY_OFFLINE; original report-assuming archiver not invoked",
+  "actions_not_taken": [
+    "No Docker/probe/build/compile/Mypy/test/productimport",
+    "No global ACL/config/credentials read or change",
+    "No Git/W source edits/ARM/router/API",
+    "No relabel1185 or AH asGREEN/no pytest outcome invented"
+  ]
+}

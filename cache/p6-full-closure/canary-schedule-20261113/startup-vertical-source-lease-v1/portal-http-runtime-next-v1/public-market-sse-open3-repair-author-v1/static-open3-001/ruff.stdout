@@ -1,0 +1,89 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:333:21
+    |
+331 |                     # Observe actual native state while the corrupt input remains.
+332 |                     assert calls == []
+333 |                     assert channel._writer is None and channel._reader is None
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+334 |                     assert channel._operation is None and channel._cleanup is None
+335 |                     assert endpoint.directories == [] and foreign.directories == []
+    |
+help: Break down assertion into multiple parts
+    |
+332 |                     assert calls == []
+    -                     assert channel._writer is None and channel._reader is None
+333 +                     assert channel._writer is None
+334 +                     assert channel._reader is None
+335 |                     assert channel._operation is None and channel._cleanup is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:334:21
+    |
+332 |                     assert calls == []
+333 |                     assert channel._writer is None and channel._reader is None
+334 |                     assert channel._operation is None and channel._cleanup is None
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+335 |                     assert endpoint.directories == [] and foreign.directories == []
+336 |                     assert subscriptions == []
+    |
+help: Break down assertion into multiple parts
+    |
+333 |                     assert channel._writer is None and channel._reader is None
+    -                     assert channel._operation is None and channel._cleanup is None
+334 +                     assert channel._operation is None
+335 +                     assert channel._cleanup is None
+336 |                     assert endpoint.directories == [] and foreign.directories == []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:335:21
+    |
+333 |                     assert channel._writer is None and channel._reader is None
+334 |                     assert channel._operation is None and channel._cleanup is None
+335 |                     assert endpoint.directories == [] and foreign.directories == []
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+336 |                     assert subscriptions == []
+337 |                     assert value.service.active_clients == 0
+    |
+help: Break down assertion into multiple parts
+    |
+334 |                     assert channel._operation is None and channel._cleanup is None
+    -                     assert endpoint.directories == [] and foreign.directories == []
+335 +                     assert endpoint.directories == []
+336 +                     assert foreign.directories == []
+337 |                     assert subscriptions == []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\dash\test_core_market.py:368:13
+    |
+366 |             pending = await _waiting_next(channel)
+367 |             operation = channel._operation
+368 |             assert operation is not None and not operation.done()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+369 |             _STREAM_FOREIGN_CALLS.clear()
+370 |             try:
+    |
+help: Break down assertion into multiple parts
+    |
+367 |             operation = channel._operation
+    -             assert operation is not None and not operation.done()
+368 +             assert operation is not None
+369 +             assert not operation.done()
+370 |             _STREAM_FOREIGN_CALLS.clear()
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_core_market.py:440:101
+    |
+438 |                     mutation.setattr(check, "__code__", donor.__code__)
+439 |                     if body_primary:
+440 |                         with pytest.raises(LookupError, match="original stream consumer DATA") as caught:
+    |                                                                                                     ^^^^^
+441 |                             await channel.__aexit__(type(primary), primary, None)
+442 |                         assert caught.value is primary
+    |
+
+Found 5 errors.
+[*] 4 fixable with the `--fix` option.

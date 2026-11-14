@@ -1,0 +1,23 @@
+unformatted: File would be reformatted
+   --> src\trader_dash\core.py:637:28
+    |
+636 |     check_namespace = check_function.__globals__
+    -     check_bindings = tuple(
+    -         (key, check_namespace.get(key, _ABSENT)) for key in check_code.co_names
+    -     )
+637 +     check_bindings = tuple((key, check_namespace.get(key, _ABSENT)) for key in check_code.co_names)
+638 |     check_closure = check_function.__closure__
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\dash\test_core_market.py:440:44
+    |
+439 |                     if body_primary:
+    -                         with pytest.raises(LookupError, match="original stream consumer DATA") as caught:
+440 +                         with pytest.raises(
+441 +                             LookupError, match="original stream consumer DATA"
+442 +                         ) as caught:
+443 |                             await channel.__aexit__(type(primary), primary, None)
+    |
+
+2 files would be reformatted

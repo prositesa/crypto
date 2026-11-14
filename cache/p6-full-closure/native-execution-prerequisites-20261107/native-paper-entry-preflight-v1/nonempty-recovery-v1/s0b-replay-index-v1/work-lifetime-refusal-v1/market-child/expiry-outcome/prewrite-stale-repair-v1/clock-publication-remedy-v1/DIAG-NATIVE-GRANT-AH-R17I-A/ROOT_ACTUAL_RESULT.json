@@ -1,0 +1,232 @@
+{
+  "at": "2026-11-14T13:00:20.472413+00:00",
+  "source_head": "cdae8ce6922270d5574cba0fad74aa0abee2676d",
+  "status": "ACTUAL_TERMINAL_PYTEST_REPORT_AND_SOURCE_IDENTITY_HELD",
+  "label": "DIAG-NATIVE-GRANT-AH-R17I-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "pregate_tool_sha256": "8c6ff00bde9f8059eaf5806725433d9d02d1cf862634bf95fce0b58686f111bc",
+  "pregate_tool_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\pregate_public_source_safe_r3_candidate_20261114.py",
+  "pregate_tool_kind": "PUBLIC_SOURCE_SAFE_REVISION_FROM3DA9",
+  "original_pregate_tool_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "selector_packet_sha256": "e6e5e15157fea6ec2eec6d93f54080ab1b40ce1b5f89089bd0b2db51fd6425c4",
+  "required_architecture_status": "MANDATORY_ARCHITECTURE_AND_HARDENING_EXPLICIT_DIRECTORY_SCOPE",
+  "outcomes": {
+    "failed": 4,
+    "passed": 2835
+  },
+  "seconds": 2202.9,
+  "pins": {
+    "receipt.json": {
+      "sha256": "1f6c9523ec9c485611877e56b5ff0c45ba7fb223a294a4db612cca028288961d",
+      "bytes": 1630
+    },
+    "summary.json": {
+      "sha256": "7900c8e31a9651fdc7abf48e2ec2e8d633d7acc883800169530d790eca991103",
+      "bytes": 12128
+    },
+    "pytest-A.log": {
+      "sha256": "0e18939d21b63b06b8b80d025908573ede3c9429c81d9701458530af63c1c0dc",
+      "bytes": 35014
+    }
+  },
+  "exit_domains": {
+    "outer_wrapper_exit": 1,
+    "original_receipt_exit": 1,
+    "original_pytest_step_exit": 1,
+    "original_pytest_report_exit_status": 1,
+    "same_domain_equalities_checked": true,
+    "cross_domain_equality_required": false
+  },
+  "execution_classification": {
+    "status": "TERMINAL_ORIGINAL_TEST_OR_GATE_REPORT",
+    "actual_test_execution_count": null,
+    "actual_outcomes": {
+      "failed": 4,
+      "passed": 2835
+    },
+    "reported_deselected": 0,
+    "reported_collected_count": null,
+    "collection_count_status": "PUBLISHED_REPORT_DOES_NOT_EXPOSE_COLLECTED_COUNT",
+    "selected_directories": [
+      "tests/architecture",
+      "tests/hardening"
+    ],
+    "planned_selected_cases": null,
+    "planned_uncollected_cases": null,
+    "planned_count_source": "UNCONDITIONAL_TWO_MANDATORY_DIRECTORIES_NO_PLANNED_TESTCOUNT_INFERENCE",
+    "selector_packet_sha256": "e6e5e15157fea6ec2eec6d93f54080ab1b40ce1b5f89089bd0b2db51fd6425c4",
+    "actual_collection_error_ids": [],
+    "phase_limit": "Only original report and observations establish the reached phase; planned count grants no execution credit."
+  },
+  "source2591meta2590RAWexact": true,
+  "correct_producer_label_absent": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-NATIVE-GRANT-AH-R17I-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "frozen_labels_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "actual_observations": {},
+  "original_failures": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "9fe91d5057ea575512a1e15d872e2b3819bc3845e1fb067ab719fbb57ffe5c6b",
+      "lines": [
+        "E       assert [\"src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal 'Binance USD-M 24hr Ticker Price Change Statistics, official '\"] == []",
+        "E",
+        "E         Left contains one more item: \"src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal 'Binance USD-M 24hr Ticker Price Change Statistics, official '\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal '",
+        "E         +     \"'Binance USD-M 24hr Ticker Price Change Statistics, official '\",",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "kind": "failed",
+      "fingerprint": "a32771e0631f6a80b18fd34aecbbc7e329b37396a0c09d9b45820b33d541fd75",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] statement runs at import', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',",
+        "E",
+        "E         Left contains 87 more items, first extra item: 'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] statement runs at '",
+        "E         +     'import',",
+        "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module '",
+        "E         +     'level',",
+        "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Delete at module '",
+        "E         +     'level',",
+        "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] AugAssign at module '",
+        "E         +     'level',",
+        "E         +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '",
+        "E         +     'level',",
+        "E         +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '",
+        "E         +     'level',",
+        "E         +     'src/trader/marketdata/session.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/marketdata/session.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/marketdata/session.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/marketdata/universe.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/recon/recovery.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/__init__.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/memory_store.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/memory_store.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/store/repos/paper.py:N [HYG-1] statement runs at import',",
+        "E         +     'src/trader/store/repos/paper_risk.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/sys/service/paper_clock.py:N [HYG-1] For at module level',",
+        "E         +     'src/trader/sys/service/paper_clock.py:N [HYG-1] Delete at module level',",
+        "E         +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] Raise at '",
+        "E         +     'module level',",
+        "E         +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] statement '",
+        "E         +     'runs at import',",
+        "E         +     'src/trader/sys/service/paper_entry_publication.py:N [HYG-1] Raise at '",
+        "E         +     'module level',"
+      ]
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "1474e025539b33cb7fea1b510d9ccda8fca60220e8b7f12b1ed398558ec63ea3",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted branch in NativePaperFinancialSource._check_flat_market_source', 'src/trader_domain/market_models.py:N [VEN-1] unlisted branch in UsdMQuoteStatistics24h.__post_init__', 'src/trader_domain/market_models.py:N [VEN-1] unlisted branch in HubQuoteStatistics24hRead.__post_init__'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted branch in NativePaperFinancialSource._check_flat_market_source'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/sys/service/paper_financial_source.py:N [VEN-1] unlisted '",
+        "E         +     'branch in NativePaperFinancialSource._check_flat_market_source',",
+        "E         +     'src/trader_domain/market_models.py:N [VEN-1] unlisted branch in '",
+        "E         +     'UsdMQuoteStatistics24h.__post_init__',",
+        "E         +     'src/trader_domain/market_models.py:N [VEN-1] unlisted branch in '",
+        "E         +     'HubQuoteStatistics24hRead.__post_init__',",
+        "E         + ]"
+      ]
+    },
+    {
+      "id": "tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin",
+      "kind": "failed",
+      "fingerprint": "9fe91d5057ea575512a1e15d872e2b3819bc3845e1fb067ab719fbb57ffe5c6b",
+      "lines": [
+        "E       assert [\"src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal 'Binance USD-M 24hr Ticker Price Change Statistics, official '\"] == []",
+        "E",
+        "E         Left contains one more item: \"src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal 'Binance USD-M 24hr Ticker Price Change Statistics, official '\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/adapters/binance/market_endpoints.py:N [SCOPE-URL] literal '",
+        "E         +     \"'Binance USD-M 24hr Ticker Price Change Statistics, official '\",",
+        "E         + ]"
+      ]
+    }
+  ],
+  "gate_failure_assertion_data": {
+    "expected_wait_failure": false,
+    "rows": [],
+    "parse_errors": [],
+    "present_and_complete": false,
+    "actual_unknown": false,
+    "scope": "ORIGINAL_ASSERTION_STRING_JSON_DATA_NOT_AUTHORITY"
+  },
+  "cause_limit": "Only emitted original observations establish cause at their actual reached phase. No timeout/freshness relaxation, approval default, unexecuted oracle or whole-gate credit.",
+  "phase5": "OPEN"
+}

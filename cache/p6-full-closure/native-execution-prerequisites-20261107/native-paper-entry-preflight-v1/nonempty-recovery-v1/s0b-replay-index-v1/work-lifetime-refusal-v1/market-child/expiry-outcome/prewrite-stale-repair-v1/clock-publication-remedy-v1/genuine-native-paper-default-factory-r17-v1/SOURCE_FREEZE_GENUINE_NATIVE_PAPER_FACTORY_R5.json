@@ -1,0 +1,64 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_ONLY; INDEPENDENT_REVIEW_TYPE_RUNTIME_OPEN",
+  "owner": "Root01a1d35d/PR181/win-naji",
+  "author": "native_quote_integrated_review",
+  "lease_sha256": "4e53ede859cf4618649fea6652ba4dbb12f6e82f6ec91b2a271040dac04a9e14",
+  "plan_sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "effective_scope": "E17/E19 P5 AMENDMENT5; genuine existing native PAPER read consumer factory, keyless; no Core private exchange writes",
+  "records": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "0071997ef3c351388b987fb270493324c1b44c09dc37dc51276f0ee5f9abf9aa",
+      "bytes": 73911,
+      "base_sha256": null,
+      "changed_from_R4": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "59220970b39f0bab0792388c6a02996ceb6049f5c08d287dbe6f7295b7d32c79",
+      "bytes": 79481,
+      "base_sha256": "58a2b8e828d56d2de2242437bfc7e67dc8957994d1a750dd6d084a5b4788e625",
+      "changed_from_R4": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "ae62336937b07ab2cedf55add801a8027c10b0ec1537079ca19ee6148530d03e",
+      "bytes": 29871,
+      "base_sha256": null,
+      "changed_from_R4": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "base_sha256": "16559b25d90359c48031b1f095b283a23ccfc95ea9bc75d1390d05719c2d1ecb",
+      "changed_from_R4": false
+    }
+  ],
+  "full_patch_sha256": "2bbae29cc03b7ed1e95779bf80e661fe5ac45b08d18a21d835860ff65460353c",
+  "R4_delta_sha256": "b5188ed0ca9becdf1348c3925a73fe4551807e0710dfa44bd9211a46434e7997",
+  "whole_RAW_inverse_sha256": "f6ce21e2e7184975b19f615ece8bc5df9d9feb45aea6856280ed9fee9bf52a5c",
+  "old_function_census_sha256": "d76d35deef355e76e1b32999a9616d120e49f3a8555b741085d4c38ae49fbea5",
+  "guard_ABI_lifetime_trace_sha256": "2c160c3e50e9eb472b356612b219bf6f6a71f6082bf51f23fa32001f04590547",
+  "configured_full_static_sha256": "96ea0306956a5398b1b07d44976f237999e547e8828b8a55835f68b7a7397c8e",
+  "selectors_sha256": "1fe32bd4b0eec63da64e2ea3cc28e26eb066297a7459a122603f7fe7088c6cb2",
+  "functional_functions": 15,
+  "functional_cases": 16,
+  "control_runs": 0,
+  "F17_families_addressed_by_author": [
+    "F17-01 wrapper/core/postcapture callback custody",
+    "F17-02 issued parts and lookup before fields",
+    "F17-03 original Funding and pending ledger lifetime",
+    "F17-04 earlier Source Core identity before healthy facts"
+  ],
+  "still_OPEN": [
+    "Independent integrated factory SOURCE review",
+    "Mypy/type and actual runtime gates for exact candidate",
+    "ALL-registered multi-key positive",
+    "Genuine candle observation timestamp producer",
+    "Actual CoreOMS/Admin native route",
+    "Whole default-production/Phase5 acceptance and merge/release"
+  ],
+  "physical_source_edits_by_author": false,
+  "phase5_closed": false
+}

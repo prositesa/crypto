@@ -1,0 +1,11 @@
+{
+  "after_raw_sha256": "5e82fea2b99d7c49a3615bf8fa54d4aa221e3f038590c6b9c5cd7c7a3bfb5c1c",
+  "before_raw_sha256": "a083cfe20e53034dd2eeebd07e7afe5872587643504bf20f9aa909e111a174dd",
+  "canonical_after_sha256": "2bddc6c68cf9768e21fcea253c3aceb85b049c18fb93b36d716519c7fef6c08c",
+  "canonical_before_sha256": "2bddc6c68cf9768e21fcea253c3aceb85b049c18fb93b36d716519c7fef6c08c",
+  "cause": "Snapshot overlay rows appended after base; after snapshot rows read in sorted order. JSON object insertion order differed. No input byte drift. Original receipts retained.",
+  "mypy_started": false,
+  "remedy": "Runner writes JSON with sort_keys=True and compares full observed structures before and after; no source/toolconfig/test changes.",
+  "semantic_equal": true,
+  "status": "PREPARATION_ONLY_SERIALIZATION_ASSERTION_FAILED_PRESERVED_NOT_CHECK_FAILURE"
+}

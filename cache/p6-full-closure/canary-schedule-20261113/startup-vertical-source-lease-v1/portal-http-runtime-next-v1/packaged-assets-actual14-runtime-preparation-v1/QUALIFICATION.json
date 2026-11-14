@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-14T12:29:02.518599+00:00",
+  "head": "6f1409d02e6fb758d5e9d2e5f5fe52b05b980399",
+  "tree": "0ab7da36375aa664685ec9fbd1c1034f0017c3f3",
+  "count": 2551,
+  "current_original_pregate_sha256": "566208edc6ca92c071b57b54c2539a67d7c20c38c2c0aa9202513ddd577d373b",
+  "source_checkpoint_sha256": "91af4832c864792e68a29968c065db387f50309fd3e621406e3b14ed5e39106b",
+  "nonauthor_fixture_delta_sha256": "4d542e7005d56344e94ec65f601732233d2b2ebaa36120cad805d30e689bd468",
+  "failed_source_result_sha256": "fc82e34d0f555ffe6ba3702a9e5ee6c2c92c2b2a862ffd0d8d3987b9ef91e4c2",
+  "exact_failed_ids": [
+    "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-handle]",
+    "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[False-asset]",
+    "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-handle]",
+    "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open[True-asset]",
+    "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[constructor]",
+    "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor[receipt]",
+    "tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt",
+    "tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors",
+    "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-False]",
+    "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_call-True]",
+    "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-False]",
+    "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias[c_return-True]",
+    "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire",
+    "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors"
+  ],
+  "selected_function_cases": {
+    "tests/unit/dash/test_assets.py::test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open": 4,
+    "tests/unit/dash/test_assets.py::test_post_open_allocation_failure_retires_the_actual_acquired_descriptor": 2,
+    "tests/unit/dash/test_assets.py::test_open_allocation_primary_keeps_native_close_secondary_and_owned_debt": 1,
+    "tests/unit/dash/test_assets.py::test_actual_read_primary_and_close_secondary_retire_all_other_parent_descriptors": 1,
+    "tests/unit/dash/test_assets.py::test_first_actual_root_stat_never_adopts_a_changed_cleanup_alias": 4,
+    "tests/unit/dash/test_assets.py::test_open_entry_checks_originals_before_capture_and_any_native_acquire": 1,
+    "tests/unit/dash/test_assets.py::test_later_anchor_open_entry_refuses_drift_and_retires_all_original_anchors": 1
+  },
+  "functions": 7,
+  "literal_cases": 14,
+  "selectors_sha256": "c188b69835f41a0508970d99a33e08125595b18615ae3a2716d3dc2e58702c99",
+  "source_diff_since_actual88": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "tests/unit/dash/test_assets.py"
+  ],
+  "source_input_qualification": "Onlyfourcasefixture body/processscope +AGENTSlesson/HF changed; allother21fns/helpers/package/assets/config/grants/product bytes andsamecanonicaltestinputs held. Actual74passes (includingwheel/extracted/runner4) andoriginalFIRST1PASS6472 reused only on their unchangedcode/input paths; no fresh88/89 receipt. Class__new__ mutation nowisolatedinactualchild; unchangedten previouslypoisonedcases mustactuallyexecute again.",
+  "runtime_authority": "PENDING P5 x86 AH+union19 WINDOW RELEASE. No pytest/Docker/native launch untilexplicitcoordinatorrelease andallchecksqualified.",
+  "not_done": "Currentwhole68/wholegates/native/default/HTTP/SSE/finalphasebatch/verifiedmainmerge/release/full6"
+}

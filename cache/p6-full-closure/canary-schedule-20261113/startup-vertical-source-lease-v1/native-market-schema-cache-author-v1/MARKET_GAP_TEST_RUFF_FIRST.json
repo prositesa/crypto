@@ -1,0 +1,5 @@
+{
+  "exit_code": 1,
+  "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT018\",\n    \"end_location\": {\n      \"column\": 59,\n      \"row\": 400\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\store\\\\test_market_schema.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"            assert type(actual) is Store\\n            assert actual.closed\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 401\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 400\n          }\n        }\n      ],\n      \"message\": \"Break down assertion into multiple parts\"\n    },\n    \"location\": {\n      \"column\": 13,\n      \"row\": 400\n    },\n    \"message\": \"Assertion should be broken down into multiple parts\",\n    \"name\": \"pytest-composite-assertion\",\n    \"noqa_row\": 400,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-composite-assertion\"\n  }\n]",
+  "stderr": ""
+}

@@ -1,0 +1,1123 @@
+line-too-long: Line too long (112 > 100)
+   --> src\trader\sys\service\paper_inputs.py:169:101
+    |
+169 | def _financial_owner(parts: NativePaperInputParts) -> tuple[object, object, object, Mapping[str, FunctionType]]:
+    |                                                                                                     ^^^^^^^^^^^^
+170 |     _context(parts)
+171 |     ports = vars(paper_financial_source)["_NATIVE_FLAT_SOURCE_PORTS"]
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader\sys\service\paper_inputs.py:186:101
+    |
+184 |     origin, binding = operation(source)
+185 |     store = _runtime_call(parts.runtime, "require_configuration_store")
+186 |     if binding.runtime() is not parts.runtime or origin.store is not store or origin.clock is not parts.clock:
+    |                                                                                                     ^^^^^^^^^^
+187 |         raise CollectorUnavailable("PAPER_INPUTS_SAME_FINANCIAL_SOURCE_REQUIRED")
+188 |     funding = origin.funding
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:212:101
+    |
+210 |     def __init__(self, parts: NativePaperInputParts) -> None:
+211 |         self.parts = parts
+212 |         self.accounts: ContextVar[tuple[PaperAccountState, ...]] = ContextVar("paper_input_accounts")
+    |                                                                                                     ^
+213 |         self.depths: ContextVar[Mapping[InstrumentKey, DepthSample | None]] = ContextVar("paper_input_depths")
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader\sys\service\paper_inputs.py:213:101
+    |
+211 |         self.parts = parts
+212 |         self.accounts: ContextVar[tuple[PaperAccountState, ...]] = ContextVar("paper_input_accounts")
+213 |         self.depths: ContextVar[Mapping[InstrumentKey, DepthSample | None]] = ContextVar("paper_input_depths")
+    |                                                                                                     ^^^^^^^^^^
+214 |
+215 |     async def refresh(self, keys: tuple[InstrumentKey, ...]) -> Mapping[InstrumentKey, DepthSample | None]:
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\sys\service\paper_inputs.py:215:101
+    |
+213 |         self.depths: ContextVar[Mapping[InstrumentKey, DepthSample | None]] = ContextVar("paper_input_depths")
+214 |
+215 |     async def refresh(self, keys: tuple[InstrumentKey, ...]) -> Mapping[InstrumentKey, DepthSample | None]:
+    |                                                                                                     ^^^^^^^
+216 |         import sys
+217 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:216:9
+    |
+215 |     async def refresh(self, keys: tuple[InstrumentKey, ...]) -> Mapping[InstrumentKey, DepthSample | None]:
+216 |         import sys
+    |         ^^^^^^^^^^
+217 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:217:9
+    |
+215 |     async def refresh(self, keys: tuple[InstrumentKey, ...]) -> Mapping[InstrumentKey, DepthSample | None]:
+216 |         import sys
+217 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+218 |
+219 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:225:101
+    |
+223 |         binding_home, store_home = vars(binding_module), vars(store_module)
+224 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+225 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+226 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+227 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:227:101
+    |
+225 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+226 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+227 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+228 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+229 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:229:101
+    |
+227 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+228 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+229 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+230 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+231 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:230:101
+    |
+228 | …SERVICE_ROOT_REQUIRED")
+229 | …declaration, index) for index in (4, 5, 6))
+230 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 | …SERVICE_ROOT_REQUIRED")
+232 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:233:101
+    |
+231 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+232 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+233 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+234 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+235 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:236:101
+    |
+234 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+235 |             fn, code, home, cells, values = role
+236 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+237 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+238 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:238:101
+    |
+236 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+237 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+238 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+239 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+240 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:247:9
+    |
+245 |         operations = require_bridge(declaration)
+246 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+247 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+248 |         entry_current(state)
+249 |         parts = state.parts
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (115 > 100)
+   --> src\trader\sys\service\paper_inputs.py:250:101
+    |
+248 |         entry_current(state)
+249 |         parts = state.parts
+250 |         if type(keys) is not tuple or any(type(key) is not InstrumentKey or key not in parts.keys for key in keys):
+    |                                                                                                     ^^^^^^^^^^^^^^^
+251 |             raise CollectorUnavailable("PAPER_INPUTS_UNREGISTERED_BOOK_KEY")
+252 |         deadline = parts.clock.monotonic_ns() + parts.settings.get(EXEC_REPORT_WAIT_MS) * NS_PER_MS
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> src\trader\sys\service\paper_inputs.py:259:101
+    |
+257 |             await _quote_operation(parts, "refresh")(parts.quotes, key)
+258 |             _context(parts)
+259 |             await state.funding_methods["refresh"](state.funding, key, deadline_ns=deadline, max_age_ns=terms.max_guard_age_ns)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+260 |             context = _context(parts)
+261 |             reading = await context.source["_hub"].depth_snapshot(key.symbol, _DEPTH_LIMIT)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:279:9
+    |
+278 |     def funding(self, key: InstrumentKey) -> FundingSample | None:
+279 |         import sys
+    |         ^^^^^^^^^^
+280 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:280:9
+    |
+278 |     def funding(self, key: InstrumentKey) -> FundingSample | None:
+279 |         import sys
+280 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+281 |
+282 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:288:101
+    |
+286 |         binding_home, store_home = vars(binding_module), vars(store_module)
+287 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+288 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+289 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+290 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:290:101
+    |
+288 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+289 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+290 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+291 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+292 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:292:101
+    |
+290 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+291 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+292 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+293 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+294 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:293:101
+    |
+291 | …SERVICE_ROOT_REQUIRED")
+292 | …declaration, index) for index in (4, 5, 6))
+293 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+294 | …SERVICE_ROOT_REQUIRED")
+295 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:296:101
+    |
+294 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+295 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+296 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+297 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+298 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:299:101
+    |
+297 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+298 |             fn, code, home, cells, values = role
+299 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+300 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+301 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:301:101
+    |
+299 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+300 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+301 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+302 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+303 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:310:9
+    |
+308 |         operations = require_bridge(declaration)
+309 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+310 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+311 |         entry_current(state)
+312 |         age = policy_terms_from_settings(state.parts.settings).max_guard_age_ns
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:381:9
+    |
+380 |     def operating(self) -> OperatingFacts | None:
+381 |         import sys
+    |         ^^^^^^^^^^
+382 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:382:9
+    |
+380 |     def operating(self) -> OperatingFacts | None:
+381 |         import sys
+382 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+383 |
+384 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:390:101
+    |
+388 |         binding_home, store_home = vars(binding_module), vars(store_module)
+389 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+390 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+391 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+392 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:392:101
+    |
+390 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+391 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+392 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+393 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+394 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:394:101
+    |
+392 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+393 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+394 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+395 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+396 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:395:101
+    |
+393 | …SERVICE_ROOT_REQUIRED")
+394 | …declaration, index) for index in (4, 5, 6))
+395 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+396 | …SERVICE_ROOT_REQUIRED")
+397 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:398:101
+    |
+396 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+397 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+398 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+399 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+400 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:401:101
+    |
+399 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+400 |             fn, code, home, cells, values = role
+401 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+402 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+403 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:403:101
+    |
+401 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+402 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+403 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+404 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+405 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:412:9
+    |
+410 |         operations = require_bridge(declaration)
+411 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+412 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+413 |         entry_current(state)
+414 |         parts = state.parts
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:419:9
+    |
+417 | …         raise CollectorUnavailable("PAPER_INPUTS_ORIGINAL_FUNDING_OWNER_REQUIRED")
+418 | …     store = _runtime_call(parts.runtime, "require_configuration_store")
+419 | …     from trader.store.runtime import _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+420 | …     original, code, home = _NATIVE_OPERATING_STORE_HEALTH_DEFINITION
+421 | …     if original.__code__ is not code or original.__globals__ is not home or vars(ExecutionStoreRuntime).get("health_snapshot") is n…
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> src\trader\sys\service\paper_inputs.py:421:101
+    |
+419 | …_STORE_HEALTH_DEFINITION
+420 | …LTH_DEFINITION
+421 | …bals__ is not home or vars(ExecutionStoreRuntime).get("health_snapshot") is not original:
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+422 | …NAL_STORE_HEALTH_REQUIRED")
+423 | …
+    |
+
+too-many-statements: Too many statements (64 > 50)
+   --> src\trader\sys\service\paper_inputs.py:460:15
+    |
+459 | class _RefreshingCollector(RiskCollector):
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+    |               ^^^^^^^^^^^^^^^^^^^^^
+461 |         import sys
+462 |         from types import FunctionType, ModuleType
+    |
+
+complex-structure: `_capture_native_paper` is too complex (18 > 12)
+   --> src\trader\sys\service\paper_inputs.py:460:15
+    |
+459 | class _RefreshingCollector(RiskCollector):
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+    |               ^^^^^^^^^^^^^^^^^^^^^
+461 |         import sys
+462 |         from types import FunctionType, ModuleType
+    |
+
+too-many-branches: Too many branches (17 > 12)
+   --> src\trader\sys\service\paper_inputs.py:460:15
+    |
+459 | class _RefreshingCollector(RiskCollector):
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+    |               ^^^^^^^^^^^^^^^^^^^^^
+461 |         import sys
+462 |         from types import FunctionType, ModuleType
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader\sys\service\paper_inputs.py:460:101
+    |
+459 | class _RefreshingCollector(RiskCollector):
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+461 |         import sys
+462 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:461:9
+    |
+459 | class _RefreshingCollector(RiskCollector):
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+461 |         import sys
+    |         ^^^^^^^^^^
+462 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:462:9
+    |
+460 |     async def _capture_native_paper(self, book: RiskBook, expected: AdmissionStamp) -> PaperNativeProjection | None:
+461 |         import sys
+462 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+463 |
+464 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:470:101
+    |
+468 |         binding_home, store_home = vars(binding_module), vars(store_module)
+469 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+470 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+471 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+472 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:472:101
+    |
+470 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+471 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+472 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+473 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+474 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:474:101
+    |
+472 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+473 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+474 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+475 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+476 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:475:101
+    |
+473 | …SERVICE_ROOT_REQUIRED")
+474 | …declaration, index) for index in (4, 5, 6))
+475 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+476 | …SERVICE_ROOT_REQUIRED")
+477 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:478:101
+    |
+476 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+477 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+478 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+479 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+480 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:481:101
+    |
+479 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+480 |             fn, code, home, cells, values = role
+481 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+482 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+483 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:483:101
+    |
+481 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+482 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+483 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+484 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+485 |         checker = checker_role[0]
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:497:9
+    |
+495 |         repository = state.repository
+496 |         source = await state.capture_source(repository, expected)
+497 |         import sys
+    |         ^^^^^^^^^^
+498 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:498:9
+    |
+496 |         source = await state.capture_source(repository, expected)
+497 |         import sys
+498 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+499 |
+500 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:506:101
+    |
+504 |         binding_home, store_home = vars(binding_module), vars(store_module)
+505 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+506 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+507 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+508 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:508:101
+    |
+506 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+507 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+508 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+509 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+510 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:510:101
+    |
+508 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+509 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+510 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+511 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+512 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:511:101
+    |
+509 | …SERVICE_ROOT_REQUIRED")
+510 | …declaration, index) for index in (4, 5, 6))
+511 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+512 | …SERVICE_ROOT_REQUIRED")
+513 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:514:101
+    |
+512 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+513 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+514 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+515 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+516 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:517:101
+    |
+515 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+516 |             fn, code, home, cells, values = role
+517 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+518 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+519 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:519:101
+    |
+517 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+518 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+519 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+520 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+521 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:528:9
+    |
+526 |         operations = require_bridge(declaration)
+527 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+528 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+529 |         state.require(state.repository is repository, "native PAPER collector owner changed")
+530 |         current = state.read_repository(repository, book)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `entry_current` is never used
+   --> src\trader\sys\service\paper_inputs.py:528:25
+    |
+526 |         operations = require_bridge(declaration)
+527 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+528 |         service, state, entry_current = core_guard(self)
+    |                         ^^^^^^^^^^^^^
+529 |         state.require(state.repository is repository, "native PAPER collector owner changed")
+530 |         current = state.read_repository(repository, book)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader\sys\service\paper_inputs.py:531:101
+    |
+529 | …     state.require(state.repository is repository, "native PAPER collector owner changed")
+530 | …     current = state.read_repository(repository, book)
+531 | …     state.require(current is not None and current.stamp == expected, "native PAPER book moved during source capture")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^
+532 | …     projection = state.project_source(source)
+533 | …     state.require({row.venue_id for row in projection.accounts} <= set(object.__getattribute__(state.collector, "_venues")), "nativ…
+    |
+
+line-too-long: Line too long (185 > 100)
+   --> src\trader\sys\service\paper_inputs.py:533:101
+    |
+531 | …ive PAPER book moved during source capture")
+532 | …
+533 | …ject.__getattribute__(state.collector, "_venues")), "native PAPER source lacks configured venue read ports")
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+534 | …
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> src\trader\sys\service\paper_inputs.py:536:101
+    |
+534 | …
+535 | …
+536 | …InstrumentKey, ...], accounts: tuple[AccountState | PaperAccountState, ...]) -> _Read:
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+537 | …
+538 | …
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:537:9
+    |
+536 |     async def _read(self, book: RiskBook, keys: tuple[InstrumentKey, ...], accounts: tuple[AccountState | PaperAccountState, ...]) ->…
+537 |         import sys
+    |         ^^^^^^^^^^
+538 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:538:9
+    |
+536 |     async def _read(self, book: RiskBook, keys: tuple[InstrumentKey, ...], accounts: tuple[AccountState | PaperAccountState, ...]) ->…
+537 |         import sys
+538 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+539 |
+540 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:546:101
+    |
+544 |         binding_home, store_home = vars(binding_module), vars(store_module)
+545 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+546 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+547 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+548 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:548:101
+    |
+546 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+547 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+548 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+549 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+550 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:550:101
+    |
+548 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+549 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+550 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+551 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+552 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:551:101
+    |
+549 | …SERVICE_ROOT_REQUIRED")
+550 | …declaration, index) for index in (4, 5, 6))
+551 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+552 | …SERVICE_ROOT_REQUIRED")
+553 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:554:101
+    |
+552 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+553 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+554 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+555 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+556 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:557:101
+    |
+555 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+556 |             fn, code, home, cells, values = role
+557 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+558 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+559 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:559:101
+    |
+557 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+558 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+559 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+560 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+561 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:568:9
+    |
+566 |         operations = require_bridge(declaration)
+567 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+568 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+569 |         entry_current(state)
+570 |         ports = state.ports
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\sys\service\paper_inputs.py:571:101
+    |
+569 |         entry_current(state)
+570 |         ports = state.ports
+571 |         if book is not RiskBook.PAPER or any(type(account) is not PaperAccountState for account in accounts):
+    |                                                                                                     ^^^^^^^^^
+572 |             raise CollectorUnavailable("PAPER_INPUTS_COMPLETE_NATIVE_ACCOUNT_CUT_REQUIRED")
+573 |         account_token = ports.accounts.set(cast("tuple[PaperAccountState, ...]", accounts))
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:644:9
+    |
+642 |         )
+643 |         source, _origin, funding, funding_methods = _financial_owner(parts)
+644 |         from trader_domain.paper_financial import native_paper_projection
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+645 |         native_kind = type(repository)
+646 |         self._construction = NativePaperInputState(
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\sys\service\paper_inputs.py:647:101
+    |
+645 |         native_kind = type(repository)
+646 |         self._construction = NativePaperInputState(
+647 |             parts, repository, self.collector, self.ports, object.__getattribute__(self.collector, "_operating"),
+    |                                                                                                     ^^^^^^^^^^^^^
+648 |             pending, self.loop, [False], source, funding, funding_methods,
+649 |             vars(native_kind)["capture_source_async"], vars(native_kind)["read"], native_paper_projection,
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\sys\service\paper_inputs.py:649:101
+    |
+647 |             parts, repository, self.collector, self.ports, object.__getattribute__(self.collector, "_operating"),
+648 |             pending, self.loop, [False], source, funding, funding_methods,
+649 |             vars(native_kind)["capture_source_async"], vars(native_kind)["read"], native_paper_projection,
+    |                                                                                                     ^^^^^^
+650 |             _ORIGINAL_COLLECT.__globals__["_require"], _ORIGINAL_READ, _ORIGINAL_COLLECT,
+651 |         )
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:655:9
+    |
+654 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+655 |         import sys
+    |         ^^^^^^^^^^
+656 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:656:9
+    |
+654 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+655 |         import sys
+656 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+657 |
+658 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:664:101
+    |
+662 |         binding_home, store_home = vars(binding_module), vars(store_module)
+663 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+664 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+665 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+666 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:666:101
+    |
+664 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+665 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+666 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+667 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+668 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:668:101
+    |
+666 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+667 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+668 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+669 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+670 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:669:101
+    |
+667 | …SERVICE_ROOT_REQUIRED")
+668 | …declaration, index) for index in (4, 5, 6))
+669 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+670 | …SERVICE_ROOT_REQUIRED")
+671 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:672:101
+    |
+670 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+671 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+672 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+673 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+674 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:675:101
+    |
+673 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+674 |             fn, code, home, cells, values = role
+675 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+676 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+677 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:677:101
+    |
+675 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+676 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+677 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+678 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+679 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:686:9
+    |
+684 |         operations = require_bridge(declaration)
+685 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+686 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+687 |         if state.closed[0] or asyncio.get_running_loop() is not state.loop:
+688 |             raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `entry_current` is never used
+   --> src\trader\sys\service\paper_inputs.py:686:25
+    |
+684 |         operations = require_bridge(declaration)
+685 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+686 |         service, state, entry_current = core_guard(self)
+    |                         ^^^^^^^^^^^^^
+687 |         if state.closed[0] or asyncio.get_running_loop() is not state.loop:
+688 |             raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:696:101
+    |
+694 |         pending[scope] = caller
+695 |         try:
+696 |             return cast("PreviewPacket", await state.original_collect(state.collector, intent, expected, offline_guard=None))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+697 |         finally:
+698 |             pending.pop(scope)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:703:9
+    |
+702 |     async def quiesce(self) -> None:
+703 |         import sys
+    |         ^^^^^^^^^^
+704 |         from types import FunctionType, ModuleType
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\sys\service\paper_inputs.py:704:9
+    |
+702 |     async def quiesce(self) -> None:
+703 |         import sys
+704 |         from types import FunctionType, ModuleType
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+705 |
+706 |         binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\sys\service\paper_inputs.py:712:101
+    |
+710 |         binding_home, store_home = vars(binding_module), vars(store_module)
+711 |         declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+712 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+713 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+714 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> src\trader\sys\service\paper_inputs.py:714:101
+    |
+712 |         if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+713 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+714 |         if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+715 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+716 |         definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\sys\service\paper_inputs.py:716:101
+    |
+714 | …     if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+715 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+716 | …     definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+    |                                                                                                   ^^^^
+717 | …     if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role"))…
+718 | …         raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> src\trader\sys\service\paper_inputs.py:717:101
+    |
+715 | …SERVICE_ROOT_REQUIRED")
+716 | …declaration, index) for index in (4, 5, 6))
+717 | …t tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+718 | …SERVICE_ROOT_REQUIRED")
+719 | … row in rows)):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\sys\service\paper_inputs.py:720:101
+    |
+718 |             raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+719 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+720 |             if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+    |                                                                                                     ^^
+721 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+722 |             fn, code, home, cells, values = role
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_inputs.py:723:101
+    |
+721 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+722 |             fn, code, home, cells, values = role
+723 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+    |                                                                                                     ^
+724 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+725 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\sys\service\paper_inputs.py:725:101
+    |
+723 |             if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+724 |                 or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+725 |                 or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+726 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+727 |         checker = checker_role[0]
+    |
+
+unused-unpacked-variable: Unpacked variable `service` is never used
+   --> src\trader\sys\service\paper_inputs.py:734:9
+    |
+732 |         operations = require_bridge(declaration)
+733 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+734 |         service, state, entry_current = core_guard(self)
+    |         ^^^^^^^
+735 |         if asyncio.get_running_loop() is not state.loop:
+736 |             raise CollectorUnavailable("PAPER_INPUTS_LOOP_CHANGED")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+unused-unpacked-variable: Unpacked variable `entry_current` is never used
+   --> src\trader\sys\service\paper_inputs.py:734:25
+    |
+732 |         operations = require_bridge(declaration)
+733 |         core_guard = vars(operations.kind)["_native_inputs_core_current"]
+734 |         service, state, entry_current = core_guard(self)
+    |                         ^^^^^^^^^^^^^
+735 |         if asyncio.get_running_loop() is not state.loop:
+736 |             raise CollectorUnavailable("PAPER_INPUTS_LOOP_CHANGED")
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+Found 103 errors.
+No fixes available (10 hidden fixes can be enabled with the `--unsafe-fixes` option).

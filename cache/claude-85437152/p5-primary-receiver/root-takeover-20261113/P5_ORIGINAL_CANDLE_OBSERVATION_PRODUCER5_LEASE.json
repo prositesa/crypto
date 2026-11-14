@@ -1,0 +1,125 @@
+{
+  "at": "2026-11-14T12:41:59.335557+00:00",
+  "status": "CLAIMED_CACHE_SOURCE_ONLY_WAIT_ROOT_PUBLISH_SYNC_ATTEMPT_AND_RELEASE",
+  "owner": "/root/postcommit_controls; Root Codex01a1d35d / win-naji physical integrator; same PR181 actual native PAPER default prerequisite",
+  "proposal_sha256": "fb1b59c12631a97e3d6230a5152ee54b5b62b2ebd406a2ec31445c533d0eb117",
+  "files_before": {
+    "src/trader/marketdata/candle_store.py": {
+      "sha256": "d7bb488c4fe4e731b0d9669b85416b3baa00d8947eb09e744dee7d0b384aa2cf",
+      "bytes": 71279
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "bytes": 166396
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "sha256": "f58c29e9d33c4e0c1409bf234a126c94a473217d472926fcdca82532c2ef09b5",
+      "bytes": 18485
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "sha256": "c8034e93c6bfe6af45964de4527ba6f9bc3c82e283d7777c32fe4acb02854660",
+      "bytes": 48563
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+      "bytes": 122459,
+      "scope": "OPTIONAL exact compile-proven PAGE co_firstlineno literals ONLY"
+    }
+  },
+  "effective_owner": {
+    "original": "Phase3 AR-P-03 / decision D1 / task T14 original CandleStore read-side owner; docs/ARCHITECTURE.md370 and docs/MARKET_INTELLIGENCE.md314.",
+    "current": "Root coordinates this original marketdata prerequisite of Phase5 E17/E19; it is outside the factory4 lease and outside P6 Portal/Domain exports. No active source lease is inferred from this proposal.",
+    "p1_separate_original_plan": {
+      "status": "NOT_LINKED_NOT_FOUND_IN_BOUNDED_REFERENCES",
+      "searched_scope": "Existing ROADMAP references plus Root bounded top-level .cache directory names only. No cache-wide scan, no invented hash, no blocker to this P5 producer proposal."
+    },
+    "mv": {
+      "sha256": "a7f9d9be9bac82a3b80fff0b757ed3ab0b36df4c0b7e94342d1b94588c960a08",
+      "clauses": [
+        "551 accepted Phase3 candle_store reuse",
+        "MV12 1280-1303 one per-venue Hub and existing candle_store1292",
+        "MV5-8/MV12 and counterparts remain actual channel/receipt/gap/reconnect owners",
+        "EXTERNAL-COMPONENTS 2232-2260 preserves those owners and phase acceptance"
+      ]
+    },
+    "p5": {
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "clauses": [
+        "E17 1682-1711 genuine service composition",
+        "E19 1742-1765 original campaigns/restart/exit/egress",
+        "AMENDMENT5 2121-2129 applies E0-E19",
+        "2141-2142 signed requests only SafeBox, Core no secrets",
+        "E17/E19 amendments2282-2295 preserve actual egress and categorical refusal"
+      ]
+    },
+    "precedence": "M13 eight timeframes; M66 reconnect unknown; M73 no invented data; M75 closed bars/no look-ahead; M84/M85 unchanged. External-component allocation grants no new data/write/receipt authority."
+  },
+  "canonical_authoritative_specs": {
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057"
+  },
+  "canonical_vs_branch_review": "Master prompt and RULES-PRECEDENCE exact; AR-P-03 rows exact. Canonical readme has later user amendments (no Windows product tests; AnyIO maintenance isolated PR188; actual handover/continue/document rules; no provider signins before P7/P8; OBSERVE/PAPER/SHADOW never skipped). Read applicable additions; no new Candle/Core write/authority scope. Branch old readme is not authority over canonical.",
+  "implementation_scope": {
+    "producer": "Add one bounded private immutable observation witness per actual existing (Store incarnation, venue, symbol, timeframe). Construct only inside original closed/history/REST-complete verification, after exact closed/coverage/gaps/count/facts capture; sample the already-injected actual Clock there. Retain exact snapshot content plus original operation lineage/Clock domain, not a nominated caller timestamp or favorable completeness bit.",
+    "publication": "Carry the observation through existing OwnedSeries.original_observed_mono_ns and existing _SeriesUpdate/SourceOperations/controller CAS. Preserve terminal2 and all public/Domain DTOs. A stale/aborted/no-sink completion cannot fabricate a governing Root publication. Store validation itself may be recorded without implying a Source publication; StageA must still require its exact published same snapshot.",
+    "reader": "New finite readonly Store accessor, if necessary, only returns the recorded witness for the exact unchanged native snapshot. _series/_observe_series must not sample Clock, renew age, clear gaps, substitute quality since-time, or use the last receipt/bar event time as observation time. Missing/malformed/foreign/stale snapshot witness is unavailable, not repaired by read.",
+    "clock": "Bind the observation to the original injected Clock and actual monotonic epoch before accepting it. If UTC projection is needed by SeriesCompleteness, preserve a genuine producer-side host/mono bracket privately and use the existing owned clock projection/chronology, or another already-proven same-epoch mapping; no current-now restamp or wall-step guess. Any unavailable/reversed/future/mismatched clock provenance remains NativeStageAUnavailable/unknown. No Domain/clock-plan edits are requested.",
+    "lifetime": "Track/untrack/retrack, reconnect/recheck, gap/coverage/facts mutation, failed/abandoned read and malformed page cannot reuse a witness for different content/incarnation. Duplicated live SAME data alone is not fresh verification. Actual REST verification of unchanged data may produce a new observation because it genuinely rechecked the same full snapshot. Aggregated frames are stamped only when their actual same-frame data is verified/captured, not all frames on any tick.",
+    "custody": "Extend only existing CandleStore/Source defining original code/layout/Clock callback metadata census before new helper dispatch. No first-use matching helper/table root, raw mutator/getter grant, public enrollment API, registry/history, owner cycle or GC debt erasure. Preserve original call/error/abort/end order and all existing data rules.",
+    "non_goal": "No keeper heartbeat/extra REST requests needed or proposed; no new age3s policy. Original risk_stats.series_quality424-447 judges exact completeness/minimum bars/last closed bar/zero-range quality; observation age must remain truthful, never silently renewed."
+  },
+  "tests": [
+    "Genuine positive: original make_rig/live closed and real add_history/complete emit exact snapshot-bound original mono; original native _world parsed HTTP bootstrap publishes H1/D1; StageA and its completeness retain producer time.",
+    "Getter no refresh: advance actual ManualClock and read repeatedly; recorded stamp unchanged. Duplicate same live message does not renew it. A real later validated changed or REST-verified same snapshot can advance it.",
+    "Stale semantics: advance clock without production; keep exact old observation time, preserve existing last-closed-bar/quality/unknown rules. Do not invent a new completeness-age limit.",
+    "Incomplete: missing minute/partial bucket/gaps/recheck pending remain incomplete or unavailable, with actual coverage exactly matching publication; timestamp alone never changes quality.",
+    "Cross-series/incarnation: two genuinely tracked symbols and distinct timeframes; foreign witness cannot be accepted for another key/frame/clock/retracked store; unrelated production does not refresh its stamp.",
+    "Future/reversed/malformed observation: explicit hostile MODEL witness boundary only (not a fabricated admitted producer and not relabelled forming-bar test); refusal before callback and healthy original restoration. Real positive path remains original Clock/store/source.",
+    "Publication loss: genuine stale Root/CAS or abort keeps original failure and cannot create a new governing observation. Existing after-derivation Root publication refusal stays unchanged.",
+    "Clock/code donation: exact new used producer/reader/Clock callback shape donation refuses before donor; restore original and retain genuine publication/reader outcome."
+  ],
+  "old_test_exceptions": "Only explicitly affected StageA assertions expecting None/original completeness as_of=now; all unrelated tests/old guard/coverage/Root/oracle semantics remain. Preserve original pre-change evidence. No source-body relocation.",
+  "optional_metadata_scope": {
+    "path": "tests/unit/service/test_native_paper_order_records.py",
+    "sha256": "389621347e101ee9539aae31a73f37485f8cdc4ddf0e92565fb17e4faff8ae53",
+    "bytes": 122459,
+    "sites": [
+      {
+        "line": 1173,
+        "kind": "CandleStore.add_history",
+        "old_co_firstlineno": 816
+      },
+      {
+        "line": 1188,
+        "kind": "CandleStore._complete_source_series",
+        "old_co_firstlineno": 686
+      }
+    ],
+    "held_separate_domain_pin": {
+      "line": 1177,
+      "kind": "_SourceOperations._complete",
+      "co_firstlineno": 803,
+      "unchanged": "Domain source excluded; must remain803"
+    },
+    "allowed_delta": "ONLY exact new compile-proven co_firstlineno literals after four substantive candidate bytes freeze; no masks, event kinds, monitor callbacks, original failure/oracles, stream/payload/call/control changes. Published original PAGE pin helper remains authoritative. No edit before Root claim.",
+    "qualification": "No production import or compile occurred for this proposal; future bytecode extraction must be compile-only and pin exact frozen candidate, before relevant native runs."
+  },
+  "excluded": [
+    "Core",
+    "paper_financial_source",
+    "Native",
+    "Runtime",
+    "app",
+    "StoreRuntime",
+    "P6 Portal trader_dash/core.py",
+    "CandleKeeper/Hub/ReadClient/REST routing/budgets",
+    "factory4 source files",
+    "Domain DTO/export sources (including _SourceOperations._complete803)"
+  ],
+  "dispatch": "CACHE source/text patches only after Root release. No physical W/main edits, Git mutations, Docker/pytest/Mypy/product imports/router/jobs. Configured Ruff/format and stdlib AST/compile-only permitted when source candidates freeze; preserve every initial failure. Root owns actual configured types/runtime gates.",
+  "integration": "Do not physically integrate these files before terminal required evidence for current cdae AH/new19. New candidates must preserve original product limits/data/lineage and original error/abort/end; no witness from getter or unrelated frame. No new age3s policy, Domain DTO or polling.",
+  "qualified_history": "Accepted Phase1-3 report is historical provenance, not current changed-source acceptance. P1 separate plan NOT_LINKED in bounded references; effective AR-P-03/T14, MV a7f9, P5 d89 apply.",
+  "sync": "Exact sync6797 attempted and terminal LOCK_HELD1. Claim is published by ordinary tracked Git push; a new exact sync attempt follows this commit. Ignored cache/shared-memory GitHub mirror remains unconfirmed until actual successful sync; never override live lock."
+}

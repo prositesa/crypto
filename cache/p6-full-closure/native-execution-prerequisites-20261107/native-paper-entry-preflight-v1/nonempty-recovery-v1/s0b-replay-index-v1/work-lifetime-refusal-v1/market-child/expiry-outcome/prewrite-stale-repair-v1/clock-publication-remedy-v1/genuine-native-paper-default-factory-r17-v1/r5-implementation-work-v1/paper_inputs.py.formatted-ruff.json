@@ -1,0 +1,199 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 56,
+      "row": 51
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\n\nimport asyncio\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import dataclass\nfrom types import FunctionType, MappingProxyType, ModuleType\nfrom typing import TYPE_CHECKING, NoReturn, cast\n\nfrom trader.admin.ctl import market_source\nfrom trader.admin.ctl.virtual_account import policy_terms_from_settings, risk_release_sha256\nfrom trader.config.keys import EXEC_REPORT_WAIT_MS\nfrom trader.risk.engine import PreviewPacket, RiskEngine\nfrom trader.risk.inputs import (\n    CollectorUnavailable,\n    GuardSources,\n    OwnedInstruments,\n    RepositoryClock,\n    RiskCollector,\n    SyntheticBrackets,\n    VenueSources,\n)\nfrom trader.risk.paper_config import NativePaperConfigurationOwner\nfrom trader.risk.paper_leverage import PaperLeverageBound\nfrom trader.risk.paper_prepared import _RuntimeMetadata\nfrom trader.store.repos.paper import _NATIVE_FLAT_PORTS_CANONICAL\nfrom trader.store.runtime import _NATIVE_OPERATING_STORE_HEALTH_DEFINITION, ExecutionStoreRuntime\nfrom trader.sys.service import paper_financial_source, paper_runtime\nfrom trader_domain.clock import NS_PER_MS\nfrom trader_domain.paper_financial import native_paper_projection\nfrom trader_domain.risk_inputs import (\n    DEPTH_BAND_FRACTION,\n    FundingSample,\n    GlobalQuality,\n    OperatingFacts,\n    PaperAccountState,\n    ReconciliationStatus,\n    VenueOperatingFacts,\n    depth_sample,\n)\nfrom trader_domain.risk_intent import RiskBook\nfrom trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet\nfrom trader_domain.risk_ports import GuardUnavailable\nfrom trader_domain.venues import InstrumentKey, VenueId\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 53
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 36,
+      "row": 562
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 562
+    },
+    "message": "`_capture_native_paper` is too complex (18 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 562,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 36,
+      "row": 562
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 562
+    },
+    "message": "Too many branches (17 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 562,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 36,
+      "row": 562
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 562
+    },
+    "message": "Too many statements (60 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 562,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 39,
+      "row": 666
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_entry_current",
+          "end_location": {
+            "column": 39,
+            "row": 666
+          },
+          "location": {
+            "column": 26,
+            "row": 666
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 26,
+      "row": 666
+    },
+    "message": "Unpacked variable `entry_current` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 666,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 39,
+      "row": 880
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_entry_current",
+          "end_location": {
+            "column": 39,
+            "row": 880
+          },
+          "location": {
+            "column": 26,
+            "row": 880
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 26,
+      "row": 880
+    },
+    "message": "Unpacked variable `entry_current` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 880,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 39,
+      "row": 947
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_inputs.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_entry_current",
+          "end_location": {
+            "column": 39,
+            "row": 947
+          },
+          "location": {
+            "column": 26,
+            "row": 947
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 26,
+      "row": 947
+    },
+    "message": "Unpacked variable `entry_current` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 947,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  }
+]

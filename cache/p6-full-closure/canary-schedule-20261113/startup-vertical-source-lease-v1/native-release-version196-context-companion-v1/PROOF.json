@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-14T12:32:57.193500+00:00",
+  "claim_sha256": "e62c8cb09a47e4ebc60d5e673230f0079b73fdf1288fe97691022f473ca79c3f",
+  "status": "CONTEXT_TARGET_LITERAL_COMPANION_STATIC_PASS",
+  "target_context_sha256": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8",
+  "target_source9": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "other8_bytes_reference": "Immutablec64candidate, no copied/changed source",
+  "actualVersionModule": {
+    "path": "deploy/router/brain_account_homes.py",
+    "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "base": "6b080609c48cf7a9b10988c2608d802302b50b48"
+  },
+  "inverses": {
+    "original_to_actualVersion196_only1pin": true,
+    "nativeC64_to_target_onlysame1pin": true,
+    "whole_AST_inverse_constant1_only": true,
+    "oldsource_tree_not_relabelled": true
+  },
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/deploy/test_image_context.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_image_context.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-version-durable-status",
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "static_reuse": "OriginalconfiguredstrictMypy8e90 onc64 reusedONLYsame64hexstr literaltype/value-input delta; no functions/controlflow/import/config/ABI changes. RootstaticAST/compile/Ruff-format actualtarget validated. Actual affectedcontext integration tests/currentgates remainUNRUN.",
+  "physical_sources": "AllVersion196 andcanonicalactual9 unchanged, c64immutable",
+  "review": "NonauthorliteralcompanionreviewPENDING beforeP5physicalhandover; Source9reviewa050 onlyoldc64 notretagged",
+  "runtime": "ALL155 nativeproposal testsUNRUN; genuineRootlifecycle/schema/export/targetbranch/gates/merge/release/full6OPEN"
+}

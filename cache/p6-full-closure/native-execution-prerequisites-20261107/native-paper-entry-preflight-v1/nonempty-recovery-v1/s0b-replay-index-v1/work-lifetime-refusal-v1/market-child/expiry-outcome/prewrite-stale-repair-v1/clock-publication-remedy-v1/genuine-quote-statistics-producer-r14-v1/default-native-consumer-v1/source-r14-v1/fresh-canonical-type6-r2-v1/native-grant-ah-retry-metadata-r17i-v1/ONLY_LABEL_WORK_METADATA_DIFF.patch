@@ -1,0 +1,22 @@
+--- run_native_grant_ah_r17h.py
++++ run_native_grant_ah_r17i.py
+@@ -49,7 +49,7 @@
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+ assert sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA
+ assert HEAD == 'cdae8ce6922270d5574cba0fad74aa0abee2676d' and TREE == '72d4eccb6f620494efead9e8d653fcf81939762c' and expected_count == 2591
+-assert label == 'DIAG-NATIVE-GRANT-AH-R17H-A' and work_name == 'p5-native-grant-ah-r17h-a'
++assert label == 'DIAG-NATIVE-GRANT-AH-R17I-A' and work_name == 'p5-native-grant-ah-r17i-a'
+ assert pg_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/current-native-quote9-pfs1-delta-pregate-r17-5' and selector_rel == '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1/NATIVE_GRANT_AH_R17H_SELECTORS.json'
+ assert pg['tool_sha256'] == TSHA and pg['scope'] == 'PUBLIC_SOURCE_SAFE_DELTA_STATIC_DIAGNOSTIC_NOT_WHOLE_GATE'
+ # Original static process GREEN, wrapper remains RED for missing hardening.
+--- archive_native_grant_ah_r17h.py
++++ archive_native_grant_ah_r17i.py
+@@ -13,7 +13,7 @@
+ C = R / '.cache/p6-full-closure/native-execution-prerequisites-20261107/native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/work-lifetime-refusal-v1/market-child/expiry-outcome/prewrite-stale-repair-v1/clock-publication-remedy-v1'
+ C = Path('\\\\?\\' + str(C.resolve()))
+ label = sys.argv[1]
+-heads = {name: 'cdae8ce6922270d5574cba0fad74aa0abee2676d' for name in ['DIAG-NATIVE-GRANT-AH-R17H-A']}
++heads = {name: 'cdae8ce6922270d5574cba0fad74aa0abee2676d' for name in ['DIAG-NATIVE-GRANT-AH-R17I-A']}
+ assert label in heads
+ N = C / label
+ sha = lambda b: hashlib.sha256(b).hexdigest()

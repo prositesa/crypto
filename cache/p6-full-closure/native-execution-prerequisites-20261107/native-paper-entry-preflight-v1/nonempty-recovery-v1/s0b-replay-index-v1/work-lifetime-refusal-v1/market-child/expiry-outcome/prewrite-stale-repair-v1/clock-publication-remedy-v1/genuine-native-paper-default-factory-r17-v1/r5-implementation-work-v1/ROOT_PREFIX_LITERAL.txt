@@ -1,0 +1,32 @@
+import sys
+from types import FunctionType, ModuleType
+
+binding_module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
+store_module = sys.modules.get("trader.store.runtime")
+if type(binding_module) is not ModuleType or type(store_module) is not ModuleType:
+    raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+binding_home, store_home = vars(binding_module), vars(store_module)
+declaration = binding_home.get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
+if type(declaration) is not store_home.get("_PaperServiceProviderDeclaration") or not isinstance(declaration, tuple):
+    raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+if tuple.__len__(declaration) != len(("tag", "home", "name", "image", "definitions", "operations", "checker")):
+    raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+definitions, rows, checker_role = (tuple.__getitem__(declaration, index) for index in (4, 5, 6))
+if type(definitions) is not tuple or type(rows) is not tuple or any(type(row) is not tuple or len(row) != len(("name", "role")) for row in rows):
+    raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+for role in (checker_role, *definitions, *(row[1] for row in rows)):
+    if type(role) is not tuple or len(role) != len(("fn", "code", "home", "cells", "values")):
+        raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    fn, code, home, cells, values = role
+    if (type(fn) is not FunctionType or fn.__code__ is not code or fn.__globals__ is not home
+        or fn.__closure__ is not cells or len(fn.__closure__ or ()) != len(values)
+        or any(cell.cell_contents is not value for cell, value in zip(fn.__closure__ or (), values, strict=True))):
+        raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+checker = checker_role[0]
+if store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not checker:
+    raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+checker(declaration)
+require_bridge = next(role[0] for name, role in rows if name == "require")
+operations = require_bridge(declaration)
+core_guard = vars(operations.kind)["_native_inputs_core_current"]
+service, state, entry_current = core_guard(self)

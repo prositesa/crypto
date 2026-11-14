@@ -1,0 +1,54 @@
+{
+  "sources": {
+    "src/trader_dash/core.py": "e37649e7860d14d2d46c698cc03b7978d173153b36d2fe244f54ef2ee90bb169",
+    "tests/unit/dash/test_core_market.py": "04b62f1a9e4fa9eaa7dc3793bcdba2ceb6c558c6527e5530c10ae14b97d6165a"
+  },
+  "source_before_after_exact": true,
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-market-stream\\src",
+  "checks": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 151276,
+      "exit": 1,
+      "stdout_sha256": "380210a64b613c07cff8d4dc57e9e211944344d8c23e57f4f1a3df121071f06d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:333:21\n    |\n331 |                     # Observe actual native state while the corrupt input remains.\n332 |                     assert calls == []\n333 |                     assert channel._writer is None and channel._reader is None\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n334 |                     assert channel._operation is None and channel._cleanup is None\n335 |                     assert endpoint.directories == [] and foreign.directories == []\n    |\nhelp: Break down assertion into multiple parts\n    |\n332 |                     assert calls == []\n    -                     assert channel._writer is None and channel._reader is None\n333 +                     assert channel._writer is None\n334 +                     assert channel._reader is None\n335 |                     assert channel._operation is None and channel._cleanup is None\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:334:21\n    |\n332 |                     assert calls == []\n333 |                     assert channel._writer is None and channel._reader is None\n334 |                     assert channel._operation is None and channel._cleanup is None\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n335 |                     assert endpoint.directories == [] and foreign.directories == []\n336 |                     assert subscriptions == []\n    |\nhelp: Break down assertion into multiple parts\n    |\n333 |                     assert channel._writer is None and channel._reader is None\n    -                     assert channel._operation is None and channel._cleanup is None\n334 +                     assert channel._operation is None\n335 +                     assert channel._cleanup is None\n336 |                     assert endpoint.directories == [] and foreign.directories == []\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:335:21\n    |\n333 |                     assert channel._writer is None and channel._reader is None\n334 |                     assert channel._operation is None and channel._cleanup is None\n335 |                     assert endpoint.directories == [] and foreign.directories == []\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n336 |                     assert subscriptions == []\n337 |                     assert value.service.active_clients == 0\n    |\nhelp: Break down assertion into multiple parts\n    |\n334 |                     assert channel._operation is None and channel._cleanup is None\n    -                     assert endpoint.directories == [] and foreign.directories == []\n335 +                     assert endpoint.directories == []\n336 +                     assert foreign.directories == []\n337 |                     assert subscriptions == []\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\dash\\test_core_market.py:368:13\n    |\n366 |             pending = await _waiting_next(channel)\n367 |             operation = channel._operation\n368 |             assert operation is not None and not operation.done()\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n369 |             _STREAM_FOREIGN_CALLS.clear()\n370 |             try:\n    |\nhelp: Break down assertion into multiple parts\n    |\n367 |             operation = channel._operation\n    -             assert operation is not None and not operation.done()\n368 +             assert operation is not None\n369 +             assert not operation.done()\n370 |             _STREAM_FOREIGN_CALLS.clear()\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\dash\\test_core_market.py:440:101\n    |\n438 |                     mutation.setattr(check, \"__code__\", donor.__code__)\n439 |                     if body_primary:\n440 |                         with pytest.raises(LookupError, match=\"original stream consumer DATA\") as caught:\n    |                                                                                                     ^^^^^\n441 |                             await channel.__aexit__(type(primary), primary, None)\n442 |                         assert caught.value is primary\n    |\n\nFound 5 errors.\n[*] 4 fixable with the `--fix` option.\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 141124,
+      "exit": 1,
+      "stdout_sha256": "5a3881b9ce35458b88b10bfd03e03b05dcbccc6f6c7f2fd1f554d22c6e1d1eb7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "unformatted: File would be reformatted\n   --> src\\trader_dash\\core.py:637:28\n    |\n636 |     check_namespace = check_function.__globals__\n    -     check_bindings = tuple(\n    -         (key, check_namespace.get(key, _ABSENT)) for key in check_code.co_names\n    -     )\n637 +     check_bindings = tuple((key, check_namespace.get(key, _ABSENT)) for key in check_code.co_names)\n638 |     check_closure = check_function.__closure__\n    |\n\nunformatted: File would be reformatted\n   --> tests\\unit\\dash\\test_core_market.py:440:44\n    |\n439 |                     if body_primary:\n    -                         with pytest.raises(LookupError, match=\"original stream consumer DATA\") as caught:\n440 +                         with pytest.raises(\n441 +                             LookupError, match=\"original stream consumer DATA\"\n442 +                         ) as caught:\n443 |                             await channel.__aexit__(type(primary), primary, None)\n    |\n\n2 files would be reformatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-open3-repair-author-v1\\mypy",
+        "src/trader_dash/core.py",
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "pid": 150012,
+      "exit": 1,
+      "stdout_sha256": "0d42f50ec9dbb9984f6641fc358312c2ab99fab25c1ac79a5aa860b389433802",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "src\\trader_dash\\core.py:710: error: Non-overlapping identity check (left operand type: \"type[function]\", right operand type: \"type[MethodType]\")  [comparison-overlap]\r\nsrc\\trader_dash\\core.py:710: error: Subclass of \"function\" and \"MethodType\" cannot exist: \"MethodType\" is final  [unreachable]\r\nsrc\\trader_dash\\core.py:710: error: Subclass of \"function\" and \"MethodType\" cannot exist: \"function\" is final  [unreachable]\r\nsrc\\trader_dash\\core.py:711: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nFound 4 errors in 1 file (checked 2 source files)\r\n"
+    }
+  },
+  "runtime_or_product_imports": false
+}

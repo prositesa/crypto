@@ -1,0 +1,18 @@
+--- a/src/trader/store/migrate.py
++++ b/src/trader/store/migrate.py
+@@ -32,6 +32,7 @@
+         (4, "0004_dispatch_order_guards.sql"),
+     ),
+     "paper.db": ((2, "0002_paper.sql"),),
++    "market.db": ((5, "0005_market.sql"),),
+ }
+ _SQL_OBJECTS: Final = (
+     "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT L"
+@@ -46,6 +47,7 @@
+ class SchemaKind(StrEnum):
+     CORE = "core.db"
+     PAPER = "paper.db"
++    MARKET = "market.db"
+ 
+ 
+ @dataclass(frozen=True, slots=True)

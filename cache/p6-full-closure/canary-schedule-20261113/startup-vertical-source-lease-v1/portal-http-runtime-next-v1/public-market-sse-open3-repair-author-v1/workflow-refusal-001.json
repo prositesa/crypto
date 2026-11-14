@@ -1,0 +1,6 @@
+{
+  "status": "WORKFLOW_PREPARATION_REFUSED_BEFORE_STATIC",
+  "cause": "PowerShell doublequoted Python -c quoting produced SyntaxError before helper creation; subsequent missing-helper invocation exit2, no tool/test import or static process started.",
+  "source_or_handoff_effects": false,
+  "correction": "Use literal PowerShell here-string to create host-only runner from exact existing runner; preserve first refusal and run actual static only after creation."
+}

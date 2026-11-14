@@ -1,0 +1,345 @@
+undefined-name: Undefined name `_native_inputs_construct`
+   --> src\trader\sys\service\paper_service.py:850:15
+    |
+848 |     if type(source) is not BinanceMarketSource:
+849 |         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_PUBLIC_SOURCE_REQUIRED")
+850 |     preview = _native_inputs_construct(owner,
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+851 |         NativePaperInputParts(
+852 |             inputs.settings,
+    |
+
+complex-structure: `_complete_service_lifetime` is too complex (36 > 12)
+   --> src\trader\sys\service\paper_service.py:870:5
+    |
+870 | def _complete_service_lifetime() -> tuple[
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+871 |     Callable[[NativePaperService, _Inputs], None],
+872 |     Callable[..., _Inputs | None],
+    |
+
+too-many-statements: Too many statements (139 > 50)
+   --> src\trader\sys\service\paper_service.py:870:5
+    |
+870 | def _complete_service_lifetime() -> tuple[
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+871 |     Callable[[NativePaperService, _Inputs], None],
+872 |     Callable[..., _Inputs | None],
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> src\trader\sys\service\paper_service.py:967:101
+    |
+965 | …
+966 | …
+967 | …, tuple[weakref.ReferenceType[_Inputs], object | None, object | None, object | None]] = (
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+968 | …
+969 | …
+    |
+
+line-too-long: Line too long (145 > 100)
+    --> src\trader\sys\service\paper_service.py:1047:101
+     |
+1045 | …r original Service completion.
+1046 | …
+1047 | …me] for name in ("NativePaperInputs", "NativePaperInputParts", "NativePaperInputState"))
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1048 | …
+1049 | …"], input_home["_Operating"]
+     |
+
+unused-variable: Local variable `port_storage` is assigned to but never used
+    --> src\trader\sys\service\paper_service.py:1052:5
+     |
+1050 |     preview_storage = vars(preview_kind)["__dict__"]
+1051 |     collector_storage = vars(collector_kind.__mro__[1])["__dict__"]
+1052 |     port_storage = vars(ports_kind)["__dict__"]
+     |     ^^^^^^^^^^^^
+1053 |     state_names = ("parts", "repository", "collector", "ports", "operating", "pending", "loop", "closed", "financial_source", "fundi…
+1054 |     state_slots = tuple((name, vars(state_kind)[name]) for name in state_names)
+     |
+help: Remove assignment to unused variable `port_storage`
+
+line-too-long: Line too long (258 > 100)
+    --> src\trader\sys\service\paper_service.py:1053:101
+     |
+1051 | …
+1052 | …
+1053 | … "closed", "financial_source", "funding", "funding_methods", "capture_source", "read_repository", "project_source", "require", "original_read", "original_collect")
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1054 | …
+1055 | …
+     |
+
+line-too-long: Line too long (147 > 100)
+    --> src\trader\sys\service\paper_service.py:1057:101
+     |
+1055 | …
+1056 | …
+1057 | …_getattr__", "parts", "collector", "loop", "_closed", "_pending", "collect", "quiesce")),
+     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1058 | …tattr__")),
+1059 | …_getattr__")),
+     |
+
+line-too-long: Line too long (140 > 100)
+    --> src\trader\sys\service\paper_service.py:1062:101
+     |
+1060 | …ad", "__getattribute__", "__getattr__")),
+1061 | …
+1062 | …me, vars(kind).get(name, absent)) for name in names)) for kind, names in core_fields)
+     |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1063 | …
+1064 | …
+     |
+
+line-too-long: Line too long (181 > 100)
+    --> src\trader\sys\service\paper_service.py:1065:101
+     |
+1063 | …
+1064 | …
+1065 | …_globals__[name]) for name in ("classify_effect", "_inputs", "reservation_views", "_require", "venue_of"))
+     |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1066 | …
+1067 | …
+     |
+
+line-too-long: Line too long (187 > 100)
+    --> src\trader\sys\service\paper_service.py:1074:101
+     |
+1072 | …
+1073 | …..], ...]:
+1074 | …ell.cell_contents for cell in fn.__closure__ or ()), fn.__defaults__, fn.__kwdefaults__) for fn in functions)
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1075 | …
+1076 | …
+     |
+
+line-too-long: Line too long (146 > 100)
+    --> src\trader\sys\service\paper_service.py:1081:101
+     |
+1079 | …"__getattribute__", "__getattr__")
+1080 | …
+1081 | …n input_home.items() if type(value) is FunctionType and value.__globals__ is input_home)
+     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1082 | …erFunding"]
+1083 | …G"]
+     |
+
+collection-literal-concatenation: Consider iterable unpacking instead of concatenation
+    --> src\trader\sys\service\paper_service.py:1086:28
+     |
+1084 | …ple(funding_fields.items())
+1085 | …les_of(tuple(fn for _, fn in funding_items))
+1086 | …s_of((vars(base)["_read"],) + tuple(fn for _, fn in entry_bindings) + tuple(fn for kind in entry_classes for fn in vars(kind).values() if type(fn) is FunctionType))
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1087 | … _runtime_metadata()
+1088 | …ime_storage = runtime_metadata.runtime.cls, runtime_metadata.storage
+     |
+help: Replace with iterable unpacking
+
+line-too-long: Line too long (186 > 100)
+    --> src\trader\sys\service\paper_service.py:1086:101
+     |
+1084 | …
+1085 | …
+1086 | …y_bindings) + tuple(fn for kind in entry_classes for fn in vars(kind).values() if type(fn) is FunctionType))
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1087 | …
+1088 | …data.storage
+     |
+
+line-too-long: Line too long (121 > 100)
+    --> src\trader\sys\service\paper_service.py:1094:101
+     |
+1092 |                    and fn.__defaults__ is defaults and fn.__kwdefaults__ is keywords
+1093 |                    and len(fn.__closure__ or ()) == len(values)
+1094 |                    and all(cell.cell_contents is value for cell, value in zip(fn.__closure__ or (), values, strict=True))
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+1095 |                    for fn, code, home, cells, values, defaults, keywords in roles)
+     |
+
+line-too-long: Line too long (154 > 100)
+    --> src\trader\sys\service\paper_service.py:1099:101
+     |
+1097 | …
+1098 | … entry_bindings)
+1099 | …ame, absent) is not value for name, value in layout) for kind, mro, layout in entry_layouts)
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1100 | …ions_current(funding_roles)
+1101 | …nding") is not funding_kind
+     |
+
+line-too-long: Line too long (128 > 100)
+    --> src\trader\sys\service\paper_service.py:1104:101
+     |
+1102 |             or vars(paper_financial_source).get("_FUNDING") is not funding_fields
+1103 |             or len(funding_fields) != len(funding_items)
+1104 |             or any(funding_fields.get(name) is not fn or vars(funding_kind).get(name) is not fn for name, fn in funding_items)):
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1105 |             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+1106 |         if state is not None:
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\sys\service\paper_service.py:1108:101
+     |
+1106 | …     if state is not None:
+1107 | …         if type(state) is not state_kind:
+1108 | …             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+     |                                                                                                   ^^
+1109 | …         values = dict((name, slot.__get__(state, state_kind)) for name, slot in state_slots)
+1110 | …         if type(values["ports"]) is not ports_kind or type(values["operating"]) is not operating_kind or type(values["funding"]) i…
+     |
+
+unnecessary-generator-dict: Unnecessary generator (rewrite as a dict comprehension)
+    --> src\trader\sys\service\paper_service.py:1109:22
+     |
+1107 | …     if type(state) is not state_kind:
+1108 | …         raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+1109 | …     values = dict((name, slot.__get__(state, state_kind)) for name, slot in state_slots)
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1110 | …     if type(values["ports"]) is not ports_kind or type(values["operating"]) is not operating_kind or type(values["funding"]) is no…
+1111 | …         raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+     |
+help: Rewrite as a dict comprehension
+
+line-too-long: Line too long (153 > 100)
+    --> src\trader\sys\service\paper_service.py:1110:101
+     |
+1108 | …ER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+1109 | …nd)) for name, slot in state_slots)
+1110 | …e(values["operating"]) is not operating_kind or type(values["funding"]) is not funding_kind:
+     |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1111 | …ER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\sys\service\paper_service.py:1111:101
+     |
+1109 |             values = dict((name, slot.__get__(state, state_kind)) for name, slot in state_slots)
+1110 |             if type(values["ports"]) is not ports_kind or type(values["operating"]) is not operating_kind or type(values["funding"])…
+1111 |                 raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+     |                                                                                                     ^^
+1112 |
+1113 |     def core_current(preview_or_port: object) -> tuple[object, object, Callable[[object | None], None]]:
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\sys\service\paper_service.py:1113:101
+     |
+1111 |                 raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED")
+1112 |
+1113 |     def core_current(preview_or_port: object) -> tuple[object, object, Callable[[object | None], None]]:
+     |                                                                                                     ^^^^
+1114 |         if (not functions_current(core_roles)
+1115 |             or any(scope.get(name) is not fn for scope, name, fn in core_bindings)
+     |
+
+line-too-long: Line too long (155 > 100)
+    --> src\trader\sys\service\paper_service.py:1116:101
+     |
+1114 | …
+1115 | …fn in core_bindings)
+1116 | …ame, absent) is not value for name, value in layout) for kind, mro, layout in core_layouts)):
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1117 | …PUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
+1118 | …
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> src\trader\sys\service\paper_service.py:1124:101
+     |
+1122 |                 continue
+1123 |             actual_preview = reference()
+1124 |             if any(preview_or_port is item for item in (actual_preview, values[2], values[3], values[4])):
+     |                                                                                                     ^^^^^^
+1125 |                 found = service, actual_preview, actual_state, values
+1126 |                 break
+     |
+
+line-too-long: Line too long (123 > 100)
+    --> src\trader\sys\service\paper_service.py:1133:101
+     |
+1131 |         if type(preview) is not preview_kind or type(state) is not state_kind:
+1132 |             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+1133 |         if any(slot.__get__(state, state_kind) is not value for (_, slot), value in zip(state_slots, values, strict=True)):
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+1134 |             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+1135 |         fields = preview_storage.__get__(preview, preview_kind)
+     |
+
+line-too-long: Line too long (163 > 100)
+    --> src\trader\sys\service\paper_service.py:1147:101
+     |
+1145 | …_ORIGINAL_CORE_CHAIN_REQUIRED")
+1146 | …
+1147 | …w_collector.get("_repository") is not values[1] or values[1] is not raw_runtime.get("repository")
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1148 | …
+1149 | …tive_paper", "_read", "_reduction_moment"))):
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> src\trader\sys\service\paper_service.py:1149:101
+     |
+1147 | …     if (type(values[1]) is not NativePaperRiskRepository or raw_collector.get("_repository") is not values[1] or values[1] is not …
+1148 | …         or values[1] is not raw_runtime.get("_startup_result")
+1149 | …         or any(name in raw_collector for name in ("_capture_native_paper", "_read", "_reduction_moment"))):
+     |                                                                                                   ^^^^^^^^^^^
+1150 | …         raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
+1151 | …     return service, state, entry_current
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\sys\service\paper_service.py:1154:101
+     |
+1153 |     constructor = input_home["construct_native_paper_inputs"]
+1154 |     def construct_inputs(service: NativePaperService, parts: NativePaperInputParts) -> NativePaperInputs:
+     |                                                                                                     ^^^^^
+1155 |         owned(service)
+1156 |         entry_current(None)
+     |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+    --> src\trader\sys\service\paper_service.py:1176:5
+     |
+1175 |     namespace["_native_inputs_construct"] = construct_inputs
+1176 |     setattr(kind, "_native_inputs_core_current", core_current)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1177 |     # Refresh this SAME original service completion after the additive core-only method.
+1178 |     slots = tuple((name, vars(kind).get(name, absent)) for name in (*tuple(vars(kind)), *fields))
+     |
+help: Replace `setattr` with assignment
+     |
+1175 |     namespace["_native_inputs_construct"] = construct_inputs
+     -     setattr(kind, "_native_inputs_core_current", core_current)
+1176 +     kind._native_inputs_core_current = core_current
+1177 |     # Refresh this SAME original service completion after the additive core-only method.
+     |
+
+undefined-name: Undefined name `_native_inputs_construct`
+    --> src\trader\sys\service\paper_service.py:1482:38
+     |
+1480 |         ("require_native_paper_inputs", require_native_paper_inputs),
+1481 |         ("_service_read_origin", _service_read_origin),
+1482 |         ("_native_inputs_construct", _native_inputs_construct),
+     |                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+1483 |     )
+1484 |     core_operation = vars(kind)["_native_inputs_core_current"]
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> src\trader\sys\service\paper_service.py:1487:101
+     |
+1485 |     core_helpers = tuple(
+1486 |         cell.cell_contents
+1487 |         for name, cell in zip(core_operation.__code__.co_freevars, core_operation.__closure__ or (), strict=True)
+     |                                                                                                     ^^^^^^^^^^^^^
+1488 |         if name in ("entry_current", "functions_current", "owned", "original")
+1489 |     )
+     |
+
+Found 31 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

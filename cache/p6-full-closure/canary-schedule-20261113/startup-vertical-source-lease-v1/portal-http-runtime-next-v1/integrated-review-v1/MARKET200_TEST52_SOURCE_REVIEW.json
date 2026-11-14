@@ -1,0 +1,419 @@
+{
+  "at": "2026-11-14T12:53:41.997106+00:00",
+  "reviewer": "/root/p6_transport_continuation nonauthor of SSE200 source/test",
+  "status": "OPEN1_TEST_RESTORATION_SOURCE_ONLY",
+  "scope": {
+    "whole_test": "All18 functions/52 literal cases plus every helper/import/role DATA companion read from immutable checkpoint",
+    "product_read": "Only original called API/fixture hooks needed to trace the subject; not production6 C0 or architecture2 review. Existing producer reviewer owns production disposition.",
+    "no_execution": "No product/test imports, pytest/static reruns/build/Docker/native/router/Git/HF/source edits/private files. One bounded final evidence JSON only.",
+    "provided_source_identity": {
+      "head": "15908cd650f3f321e52c3a1cc55c79083a2fc9ed",
+      "tree": "629b28dd79c12a8eddaa8e6059c4634e0591b547",
+      "tracked_count": 2545,
+      "origin": "Root frozen-source assignment, not queried Git or installed runtime."
+    }
+  },
+  "inputs": {
+    "checkpoint": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-open3-repair-author-v1\\checkpoint-002-final-source2\\CHECKPOINT.json",
+      "sha256": "92e00bfdeac5dc3c4d6ca6999909803e9429c9854ec6eb9180efa96938f303ab"
+    },
+    "test": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-open3-repair-author-v1\\checkpoint-002-final-source2\\tests\\unit\\dash\\test_core_market.py",
+      "sha256": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8"
+    },
+    "source_proof": "54908211e5946ce32d050bb8f3ba07bf1604ed1d62fab082c384f5f2afcc3a4b",
+    "static_source_only": "b1cf1259706928438bdf46fb29e9b8d884441aebce3338a7d7b98cb35ea3f34a",
+    "primary_claim": "8d8d3961bb64556e3b9ea9c21b83ec3e65de710c726843dce4c3a8200d1d07ce",
+    "contract": "7c8b486f896ad764052ee94dc104d68982583e8b4b281e80579bd261956e298f",
+    "repair_claim": "ac77b4a399856b91f450937568cdf4cdf5e88ab918839c6fa38afc5fdcc49b29",
+    "authorized_old_oracle_companion": "da048349028451d532ac55f3d2340db52ee00d385724d294b7a3194ddf7fd99f",
+    "original_fixtures_and_API_inputs": {
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792",
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "AGENTS.md": "12d270b0204a7770041b5481c77ca872417509b2f73adc299f7aa97ed083d3d6"
+    },
+    "matching_pinned_pytest_primary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-actual14-constructor-diagnosis-v1\\pytest_monkeypatch_9_1_1.py",
+      "sha256": "b5c405ed57dbd58adfb7f0fae44f84d62402993c50058e07f03387285c03df33",
+      "upstream": "https://github.com/pytest-dev/pytest/blob/9.1.1/src/_pytest/monkeypatch.py",
+      "reused_source": "Already preserved official primary source, no second lookup or import."
+    }
+  },
+  "findings": [
+    {
+      "id": "MARKET200_TEST01_INHERITED_INSTANCE_METHOD_UNDO_LEAVES_OWN_ALIAS",
+      "priority": "MEDIUM",
+      "classification": "Predictable test restoration gap, source-only; not an executed RED or product vulnerability.",
+      "paths": [
+        "tests/unit/dash/test_core_market.py"
+      ],
+      "affected": [
+        {
+          "function": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+          "call_lines": [
+            642
+          ],
+          "cases": 8
+        },
+        {
+          "function": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+          "call_lines": [
+            677
+          ],
+          "cases": 1
+        },
+        {
+          "function": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+          "call_lines": [
+            837
+          ],
+          "cases": 5
+        },
+        {
+          "function": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+          "call_lines": [
+            867
+          ],
+          "cases": 1
+        },
+        {
+          "function": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+          "call_lines": [
+            945
+          ],
+          "cases": 1
+        },
+        {
+          "function": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+          "call_lines": [
+            993
+          ],
+          "cases": 1
+        },
+        {
+          "function": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+          "call_lines": [
+            1053
+          ],
+          "cases": 2
+        }
+      ],
+      "case_membership": 19,
+      "exact_cause": "These hooks use MonkeyPatch.setattr on original instances whose selected _send/wait_closed methods are inherited. Pytest9.1.1 saves getattr(instance,name), and undo setattr restores that bound method as an own dictionary key. It does not remove the originally absent key. The subsequent healthy _send control therefore runs with an own alias left by the attack fixture instead of the original instance namespace. The cleanup-secondary test likewise calls its callable restored but leaves a new own wait_closed key on the retained writer.",
+      "source_relations": [
+        "Original CoreServer.__init__ server.py141-181 has no own _send; _send is class-defined at452. portal_case74-116 constructs that genuine CoreServer and does not assign _send.",
+        "Matching pytest9.1.1 monkeypatch.py240-248 saves getattr for an instance; only classes use their own dictionary. undo407-411 writes saved nonmissing value with setattr.",
+        "Calls at test_core_market.py642/677/837/867/945/1053 hook _send; line993 hooks writer.wait_closed.",
+        "Existing AGENTS inherited-instance restoration lesson requires restoring an originally absent key through the actual owner namespace."
+      ],
+      "bounded_remedy": "Use original instance namespace setitem hooks for these seven selected overrides, preserving original callback bodies, scalar arguments, frames/payloads, decorators/IDs, assertions and deadlines. Retain namespace identity/absent-key witnesses as needed before mutation, then prove exact namespace restoration before the existing healthy original call. Preserve the known failed-cleanup Task debt; removing a test shadow does not clear it. No production/role/grant/runner change or new fake owner.",
+      "causal_qualification": "Static cause from actual declared constructors plus matching pytest semantics; no class/instance or native experiment run. A namespace observation after context can distinguish original absence from restored bound alias without invoking a donor. Existing true transport/refusal paths remain useful, but their exact-restoration claim is not closed until this narrow companion is corrected."
+    }
+  ],
+  "census": {
+    "functions": 18,
+    "literal_cases": 52,
+    "all_runtime": "UNRUN",
+    "reserved_request_absent": true,
+    "nodes": [
+      {
+        "name": "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+        "line": 256,
+        "end_line": 295,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open",
+        "line": 301,
+        "end_line": 349,
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "placement"
+            ],
+            "literal_rows": 5
+          }
+        ]
+      },
+      {
+        "name": "test_unrelated_business_source_refusal_cannot_skip_original_native_retirement",
+        "line": 354,
+        "end_line": 401,
+        "literal_cases": 4,
+        "parameters": [
+          {
+            "names": [
+              "binding"
+            ],
+            "literal_rows": 2
+          },
+          {
+            "names": [
+              "exit_owner"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      },
+      {
+        "name": "test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires",
+        "line": 416,
+        "end_line": 467,
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "body_primary"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      },
+      {
+        "name": "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+        "line": 484,
+        "end_line": 503,
+        "literal_cases": 9,
+        "parameters": [
+          {
+            "names": [
+              "symbols"
+            ],
+            "literal_rows": 9
+          }
+        ]
+      },
+      {
+        "name": "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+        "line": 506,
+        "end_line": 521,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+        "line": 525,
+        "end_line": 561,
+        "literal_cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "action"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "name": "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+        "line": 564,
+        "end_line": 585,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+        "line": 601,
+        "end_line": 655,
+        "literal_cases": 8,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 8
+          }
+        ]
+      },
+      {
+        "name": "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+        "line": 658,
+        "end_line": 703,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+        "line": 712,
+        "end_line": 746,
+        "literal_cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "name": "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+        "line": 750,
+        "end_line": 795,
+        "literal_cases": 3,
+        "parameters": [
+          {
+            "names": [
+              "placement"
+            ],
+            "literal_rows": 3
+          }
+        ]
+      },
+      {
+        "name": "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+        "line": 799,
+        "end_line": 846,
+        "literal_cases": 5,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 5
+          }
+        ]
+      },
+      {
+        "name": "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+        "line": 849,
+        "end_line": 889,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+        "line": 892,
+        "end_line": 921,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+        "line": 924,
+        "end_line": 962,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+        "line": 965,
+        "end_line": 1022,
+        "literal_cases": 1,
+        "parameters": []
+      },
+      {
+        "name": "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss",
+        "line": 1026,
+        "end_line": 1069,
+        "literal_cases": 2,
+        "parameters": [
+          {
+            "names": [
+              "attack"
+            ],
+            "literal_rows": 2
+          }
+        ]
+      }
+    ],
+    "old_functions": 15,
+    "old_cases": 41,
+    "held_old14_functions38": [
+      "test_genuine_market_updates_keep_original_values_and_scalar_read_independent",
+      "test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel",
+      "test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription",
+      "test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription",
+      "test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "test_changed_real_update_frames_refuse_and_close_before_healthy_restoration",
+      "test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap",
+      "test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream",
+      "test_real_ack_is_required_once_before_any_stream_update_is_consumed",
+      "test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup",
+      "test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable",
+      "test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds",
+      "test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt",
+      "test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss"
+    ],
+    "helpers_original_AST_exact": [
+      "_role_rows",
+      "_role_guard",
+      "_role_companion",
+      "_subscriptions",
+      "_idle_suspension",
+      "_waiting_next",
+      "_market_case",
+      "_effects",
+      "_descriptors",
+      "_closed",
+      "_retired_service_clients",
+      "_healthy",
+      "_foreign_message"
+    ],
+    "explicit_old3_companion": {
+      "authorization": "da048349028451d532ac55f3d2340db52ee00d385724d294b7a3194ddf7fd99f",
+      "from": "test_changed_current_delegate_during_idle_read_never_dispatches_and_retains_cleanup_debt",
+      "to": "test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources",
+      "decorators_payloads_exact": true,
+      "reason": "Known business-source change now denies consumption while original physical retirement remains possible. Old native-retirement assertions were not executed or credited before adjustment.",
+      "accepted_source_scope": "Only captured original operation/writer plus physical task/socket/directory/parent-slot retirement before namespace restoration; original refusal/zeroForeign/finally/healthy oracles retained."
+    },
+    "new_functions": 3,
+    "new_cases": 11
+  },
+  "meaningfulness_assessment": {
+    "genuine_positive": "Each test constructs hubrig.make_hub synchronously outside its async scenario. run_hub starts the genuine MarketHub; its captured scripted transport/REST and original decoder/catalog are explicit offline DATA. _market_case awaits original rig.hold12, then native CoreServer/Unix and same Brain runtime/settings/journal. It swaps only test server._hub to the original rig hub before subscriptions; FakePublicHub supplies none of the stream-positive events.",
+    "actual_publication_order": "Original subscribe original CoreServer._stream subscribes EventBroker, sends original Subscribed, then awaits subscription.get. Tests await native channel.__aenter__ and observe actual broker return/no pending replay before rig.hold publishes original decoded events. No direct broker publication or fake MarketUpdate supplies positive tests.",
+    "role_DATA": "Finite tables captured at test module initialization from original declarations. _role_rows changes only original literal1001/1002 fields to actual ordinary getuid; guard/table identity companions preserve original function/code/globals/closure/cells/other bindings. Real path/FD/kernel SO_PEERCRED still used. This is ordinary-UID mechanics, never physical Core1001/Portal1002 admission.",
+    "scalar_and_limits": "Positive actual scalar Brain projection runs while native market channel idle, original scalar busy clears, current journal/settings/outbox/budget/owners unchanged. One child slot refuses a second native reservation then genuinely cleans/reopens.",
+    "framing": "Malformed actual Core sender wrappers independently encode original reply DATA, preserving real socket/ACK/decoder. request ID, native version bool, sequence, negative loss, duplicate ACK, cap/partial header/body and EOF branches target actual reader/codec. Later repeat sequence and decreasing loss first accept a genuine frame before target refusal. Exact inherited sender namespace restoration is finding01.",
+    "loss_256": "Actual ACK precedes held original first MarketUpdate send. Further rig.hold300 drives original decoded Hub publication while sender awaits. Exact Core queue256 and counted drops observed; resumed delivery sequence1->2 is distinct from counters. GenericMAX_EVENT_QUEUE is not claimed product queue.",
+    "timing": "_waiting_next uses actual original coroutine/profile suspension and bounded Event wait rather than sleep0 loop. Idle test waits real5.2 seconds with original5s setting untouched; separate first-byte partial test sends one real byte then waits original5s under outer8s test bound. No fabricated heartbeat/virtual-clock timeout or deadline increase.",
+    "primary_cleanup_debt": "Actual original socket wait_closed runs before synthetic secondary. Known directory FDs checked retired, original cleanupTask retains exact exception and parent channel pointer, exact primary preserved as object/cause. Restoring callback cannot erase failedTask; extra.close returns same retained secondary without retry.",
+    "repair_controls": "Actual genuine healthy channels precede endpoint instance/raw-storage/other-bound-self mutations. Business next/subscribe changes occur with original read operation suspended, and both parent/context original close physically retire before restoration. Selected created-check same function CodeType donor is changed in actual retained closer, explicit primary variant preserves object while native retirement still runs. Zero-foreign assertions are useful direct causal oracles.",
+    "observation_limit": "Physical task/socket/FD/debt and effects are asserted before test repair/restoration on target source/cleanup cases. Like ordinary sequential test assertions, a first failing oracle can leave downstream oracles unreached; no downstream pass is claimed by source review. All52 remain UNRUN."
+  },
+  "physical_before": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "physical_after": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8",
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "effective6": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "boundaries": [
+    "Production6 corrected source review is separate; this test review does not close its native/runtime acceptance.",
+    "Architecture fourth-purpose grants/scanner/currentPG remain Root authority, hash equality alone is not grant acceptance.",
+    "Native roles/default/cohort/HTTP paired STREAM/revocation/SSE/fullL12/nativehardware/gates/train/merge/release/full6 remain OPEN.",
+    "No paid provider/signin/account capture or P5 exclusive-window permission supplied."
+  ],
+  "preparation_refusal": "One shell rg expression had a quoting/regex parse error before source search; preserved tool result, then exact Python AST reads supplied original constructors. No source change, runtime, or empty-inventory inference."
+}

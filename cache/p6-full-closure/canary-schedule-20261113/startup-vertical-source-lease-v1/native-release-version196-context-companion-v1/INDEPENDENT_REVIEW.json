@@ -1,0 +1,90 @@
+{
+  "format": "p6.native-release-version196-context-literal-independent-review.v1",
+  "at_utc": "2026-11-14T12:35:36.870722+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; no authorship of this target literal companion",
+  "status": "C0_LITERAL_COMPANION_SOURCE_ONLY",
+  "open_findings": [],
+  "scope": "Exactly one SHA string in test_image_context across original-main→Version196 and frozen-Nativec64→target axes. No full Native9/context-test oracle review repeated, no physical activation.",
+  "inputs": {
+    "claim_sha256": "e62c8cb09a47e4ebc60d5e673230f0079b73fdf1288fe97691022f473ca79c3f",
+    "proof_sha256": "52fdabe407f5be925a32de74b993ac756e176532c794ed776aa3c04cda66236f",
+    "native_checkpoint_sha256": "c64f8f44c284ceb77d5c6ef9e84dbc54afb4fc979efca6e31be75949dc3ee200",
+    "prior_joined_source_review_sha256": "a050be62815e673c08163a48d51555aa2860bd65df424950825cb40f1e887551",
+    "prospective_base_head": "6b080609c48cf7a9b10988c2608d802302b50b48",
+    "saved_git_identity_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\version-runtime-next-v1\\actual-old11-plus-mf3-preparation-v1\\TERMINAL_RECORD.json",
+    "saved_git_identity_record_sha256": "1ccbb504c69cf9bc08c4f7cdca69cbc21b2427871ba2fdf2d2b7e5371cf1c72f",
+    "identity_record_remote_verified": true
+  },
+  "four_context_inputs": {
+    "ORIGINAL_MAIN.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "VERSION196_BEFORE.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "NATIVE_C64_BEFORE.py": "107e14146d083e41510ba74876ae2563d1fc7b6cc397e95e81343e2afa7597bb",
+    "target/tests/unit/deploy/test_image_context.py": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8"
+  },
+  "module_input": {
+    "path": "deploy/router/brain_account_homes.py",
+    "canonical_main_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "actual_Version196_sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "actual_file_hashes_verified": true,
+    "module_not_modified_by_companion": true
+  },
+  "proof": {
+    "old_and_new_occurrence_count_each_axis": 1,
+    "whole_byte_forward_reverse_both_axes_exact": true,
+    "whole_AST_inverse_one_native_str_Constant_only_both_axes": true,
+    "Native_context_delta_preserved_exactly_against_Version196_input": true,
+    "all_other_function_signatures_body_payload_decorator_assertion_controlflow_import_AST": true,
+    "actual_canonical_context_matches_ORIGINAL_MAIN_snapshot": true,
+    "actual_Version196_context_matches_VERSION196_BEFORE_snapshot": true,
+    "other8_physical_Root_and_Version196_sources_match_original_c64_beforepins": true,
+    "other8_frozen_candidates_match_c64_and_target_reference_table": true
+  },
+  "target_source9": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "physical9_original_before": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "add4a790597313ee35e56f569675a0f5211b28e2c629f524d0480bab665bafec",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "actual_Version196_before9": {
+    "deploy/router/supervisor.py": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+    "deploy/router/supervisor_image.py": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+    "deploy/router/Dockerfile": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+    "scripts/deploy/build_image_context.py": "09b381939a3efe9b3af12c190fe6258aa38befff915e8be05855d5ada5c7e640",
+    "tests/unit/deploy/test_supervisor.py": "17920908302dd03995089a066ae3bfeff2c4b391d5160165a2b3541b53a7fb1f",
+    "tests/unit/deploy/test_image_supervisor.py": "d5d169dc75741317b807e2c57e906af4ffae32d93d5c176deebfcee5c89baa1d",
+    "tests/unit/deploy/test_image_context.py": "5383cb280e3631a180e06fe2d2f2e98592777924bd89560ab89b4583158bbe9c",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "tests/unit/deploy/test_release_tool.py": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c"
+  },
+  "static_qualification": {
+    "Ruff_and_format": "Root original saved exit0/raw outputs hashchecked; not rerun",
+    "mypy": "Original exact c64 strictMypy8e90 retained on identical code/types except a single64hex native str literal value. No type shape/control-flow/import/config/ABI addition. Reuse is qualified only for this type-identical literal; target-context value behaviour and full combined gates remain unrun.",
+    "static8_receipt_sha256": "8e90aa916b38694c9e2278f677f2c58334812ad9790edc6740744eb23260732b",
+    "new_checks_performed": "AST/hash only, no imports/compile/formatter/Mypy execution"
+  },
+  "disposition": "The target correctly retains the actual delivered Version196 brain_account_homes module hash1764 while preserving every Native context delta. It does not relabel canonical main e17 or immutable Nativec64 inputs. No additional algorithm/model/policy/grant/capability/Root16/CheckV2 change is present.",
+  "debt": [
+    "Candidate target9 exists only in ignored cache; actual target taskbranch is not created by this review and physical9 remain original/frozen.",
+    "P5 explicit physical-source handover, actual branch integration/ownership and current source/input qualification remain required.",
+    "Original Native c64 whole9/test review evidence is retained with its own identity, not retagged as target runtime evidence.",
+    "Actual affected context/integration tests/current gates/runtime155/nativeRoot/Core/export/schema/default/cohort/rollback/release/fullphase6 remain OPEN/UNRUN."
+  ],
+  "operations": "Only exact file/metadata/AST/hash reads and this unique ignored review JSON; no physical product/source/HANDOFF/Git/import/tests/build/Docker/native/private/credential operations.",
+  "after_identity_recheck": "Fourcontext bytes/modules/other8 actuals+candidate references unchanged; all physical9 remain frozen."
+}

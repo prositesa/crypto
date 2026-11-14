@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/trader/store/market_schema.py",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/store/test_market_schema.py",
+    "exit_code": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"I001\",\n    \"end_location\": {\n      \"column\": 42,\n      \"row\": 29\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\store\\\\test_market_schema.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"from __future__ import annotations\\n\\nimport os\\nimport sys\\nimport threading\\nfrom concurrent.futures import ThreadPoolExecutor\\nfrom contextlib import contextmanager\\nfrom types import CodeType\\nfrom typing import TYPE_CHECKING, cast\\n\\nimport pytest\\n\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom trader.store import DatabaseSettings, Store, SynchronousMode\\nfrom trader.store.connection import ReaderConnection, WriterConnection\\nfrom trader.store.errors import ReadOnlyViolationError, WriterLockHeldError\\nfrom trader.store.market_schema import MarketSchemaError, MarketSchemaOwner\\nfrom trader.store.migrate import (\\n    MigrationError,\\n    SchemaFact,\\n    SchemaKind,\\n    migrate,\\n    migration,\\n    observe_schema,\\n    schema_digest,\\n)\\nfrom trader_domain.clock import NS_PER_MS\\n\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 31\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 3\n          }\n        }\n      ],\n      \"message\": \"Organize imports\"\n    },\n    \"location\": {\n      \"column\": 1,\n      \"row\": 3\n    },\n    \"message\": \"Import block is un-sorted or un-formatted\",\n    \"name\": \"unsorted-imports\",\n    \"noqa_row\": 3,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unsorted-imports\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 90,\n      \"row\": 373\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\store\\\\test_market_schema.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 373\n    },\n    \"message\": \"Too many statements (51 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 373,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": ""
+  }
+]

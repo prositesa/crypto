@@ -218,8 +218,9 @@ class MarketSchemaOwner:
     def _call(self, operation: str) -> SchemaFact:
         settings, clock, budget = self._original
         with self._state:
-            if self._closed or self._failed or self._active_cancel is not None:
+            if self._closed or self._failed:
                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+            self._reconcile_completed()
             if self.settings is not settings or self.clock is not clock:
                 raise MarketSchemaError("MARKET_OWNER_CHANGED")
             admitted = clock.monotonic_ns()
@@ -245,6 +246,9 @@ class MarketSchemaOwner:
         def finished(done: Future[SchemaFact]) -> None:
             with self._state:
                 if self._active is done and self._active_cancel is cancelled:
+                    if done.cancelled() or done.exception() is not None:
+                        self._failed = True
+                        cancelled.set()
                     self._active = None
                     self._active_cancel = None
 
@@ -271,6 +275,26 @@ class MarketSchemaOwner:
                 self._failed = True
             raise TimeoutError("MARKET_SCHEMA_RESULT_REVOKED")
         return result
+
+    def _reconcile_completed(self) -> None:
+        """Actual FINISHED work retires admission even if its original callback is delayed."""
+        cancelled = self._active_cancel
+        if cancelled is None:
+            return
+        previous = self._active
+        if previous is None or not previous.done():
+            raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
+        if previous.cancelled():
+            self._failed = True
+            cancelled.set()
+            raise MarketSchemaError("MARKET_SCHEMA_JOB_CANCELLED")
+        error = previous.exception()
+        self._active = None
+        self._active_cancel = None
+        if error is not None:
+            self._failed = True
+            cancelled.set()
+            raise error
 
     def _result_current(self, settings: DatabaseSettings, clock: Clock) -> bool:
         # Re-read mutable lifetime under its lock after the actual future wait.

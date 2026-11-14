@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-14T03:58:33.351001+00:00
+  modified: 2026-11-14T12:43:37.055502+00:00
 ---
 
 When I or Codex find a class of error (a RED gate cause, a review finding, a router-only failure, a cleanup slip), write one short rule for it in AGENTS.md section 4 ("Lessons" list after the three test-authoring mistakes) in the same commit as the fix, and tell Codex in HANDOFF. Read that list at session start before writing tests or running gates.
@@ -78,3 +78,14 @@ A helper that requires undecorated methods must keep that rule. A new contextman
 The release receiver is native deploy1003; it cannot report itself as Root0. Genuine Root facts and candidate selfcheck asCore1001 need the existing Root supervisor/control/child lifecycle. Use existing live.status/AuthorityState only when actually composed; unavailability is not false. E4 currently observes core.db/paper.db, not market.db; never substitute paper.db, generic SQLite schema_version, constants, logs or absentDB zero for the manifest's exact market.db schema fact. IMAGE identity must come from the verified original build/installation path, not a candidate claim or an OCI label guessed inside the container. Keep any missing producer explicit and preserve HOLD. Respect a cache-proposal-only release: physical originals stay frozen until independent review and the owner's explicit physical handover.
 
 An original synchronization lock can belong to a live watcher doing substantial work. Compare its actual PID/image/start and bounded progress before calling it stale; do not break or kill it because a new sync reports LOCK_HELD. Active progress does not prove that cache or shared memory finished mirroring.
+
+### Phase6 constructor slots, cleanup observations and host execution, 2026-11-14
+
+Restoring Python class namespace metadata after replacing an inherited __new__ does not prove CPython native allocation slots were restored. Actual Linux source2e first reached the refused mutation and then failed at the restored healthy constructor; thirteen later cases inherited that polluted interpreter. Isolate the genuine hook mutation in a bounded fresh interpreter using the existing file-backed owned-session runner. Observe refusal, zero foreign/native-open calls and FD effects inside that child before oracles; the untouched parent proves its own healthy-before/after and FD state. Preserve the original donor/parameter payloads and keep product guards strict. Do not reset C memory, reload or substitute product classes, infer child native-slot restoration, or compare FD integers across processes. The repaired fixture has source review/current static evidence; actual failed14 runtime remains governed by HANDOFF. Original74 passes and the separate first1 receipt are not a synthetic fresh89 result.
+
+A signal request is not a completion observation. For a known same-birth child, wait on its actual pidfd within the existing finite retirement budget before the test oracle; a forced repair after timeout must leave the failed original observation false. Preserve the unreaped leader through the owned group signal, and never turn an unconfirmed native close into a successful retry.
+
+Use the approved C:/Python314/python.exe to orchestrate the original gates on this laptop. A venv Python may receive Docker pipe denial even when the same command, cwd and environment work through that approved interpreter. A swallowed nonzero image probe can resemble an absent image and trigger a misleading later Buildx-lock failure. Compare exact commands/host identities and preserve actual failures before rebuilding, changing a recipe or claiming a cause. Keep venv tools for their qualified static jobs; do not retag an unrelated image, copy Docker credentials, change broad ACLs or alter HOME. The task-local BUILDX_CONFIG metadata check was a documented unused fallback, not the confirmed fix.
+
+Consumption-source refusal must not prevent the retained original operations from attempting known owned physical cleanup merely because an unrelated business method changed. Authenticate the finite cleanup operations and actual owner fields they consume. A runtime-created check function inside a retained closer needs its own code/global/closure/cell origin before exposure and before call; holding only its cell object does not authenticate in-place code changes. A test oracle requiring resource retention for an unrelated business-source fault needs an explicit before-edit companion, with zero foreign dispatch, genuine physical observations and unknown-close debt still strict. These are bounded source-review lessons; native/gate/default acceptance remains separate.
+

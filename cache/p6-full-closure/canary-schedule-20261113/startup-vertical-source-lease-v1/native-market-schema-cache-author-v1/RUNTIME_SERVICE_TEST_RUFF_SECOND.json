@@ -1,0 +1,14 @@
+[
+  {
+    "path": "tests/unit/store/test_execution_runtime.py",
+    "exit_code": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_app.py",
+    "exit_code": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"I001\",\n    \"end_location\": {\n      \"column\": 54,\n      \"row\": 96\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_app.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"    from trader.marketdata.session import MarketHub\\n    from trader.store.writer_thread import WriterThread\\n    from trader_domain.market_ports import MarketRest, Waiter\\n    from trader_domain.venue_ports import VenueWrites\\n\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 97\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 93\n          }\n        }\n      ],\n      \"message\": \"Organize imports\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 93\n    },\n    \"message\": \"Import block is un-sorted or un-formatted\",\n    \"name\": \"unsorted-imports\",\n    \"noqa_row\": 93,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unsorted-imports\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 94,\n      \"row\": 1073\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\tests\\\\unit\\\\service\\\\test_app.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 1073\n    },\n    \"message\": \"Too many statements (53 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 1073,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": ""
+  }
+]

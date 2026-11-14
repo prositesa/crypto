@@ -1,0 +1,180 @@
+{
+  "status": "INDEPENDENT_INTEGRATED_SOURCE_REVIEW_OPEN4_RUNTIME_UNRUN",
+  "reviewer": "/root/postcommit_controls",
+  "author": "native_quote_integrated_review (external sibling; Root relayed exact freeze)",
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\SOURCE_FREEZE_GENUINE_NATIVE_PAPER_FACTORY_R4.json",
+    "sha256": "88cc376a6f4756c2fe65ff69904f32be9215e70379af9a98cafa1a1bad327000"
+  },
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "801a57847d6912ff4b5109577631b57c820ff1d6b76eedaefbb863785f07d806",
+      "bytes": 27214,
+      "identity": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "identity": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "5448b10d9a30eef74340a7b43707415c99858257e815be3de71a6d5cf8bc75d5",
+      "bytes": 17044,
+      "identity": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "identity": true
+    }
+  ],
+  "review_scope": "full delivered4 delta/source semantics, original lower collector/classifier and service lifetime; no own R17 authored source review",
+  "findings": [
+    {
+      "id": "F17-01",
+      "status": "OPEN",
+      "severity": "source custody / callback-before-auth",
+      "sites": [
+        "paper_inputs.py:412-431 captures old operation in roles",
+        "paper_inputs.py:444-462 self metadata precheck",
+        "paper_inputs.py:485 invokes live operation cell",
+        "paper_inputs.py:546-561 original scope/collect operation",
+        "risk/inputs.py:1798-1800 await source then _require",
+        "risk/inputs.py:1599 classifier after capture"
+      ],
+      "cause": [
+        "After genuine construction, replacing ONLY wrapper operation closure cell leaves every original fn in roles unchanged; checks pass and donated operation executes before scope registration/native capture/classification.",
+        "Core aliases/classifier metadata are checked only before whole awaited collect; classifier or _require can change while original native read is outstanding. Outer post-capture check alone is too late for _require inside original capture after await.",
+        "General _check_definition would detect wrapper cell changes but is intentionally absent from CLOSE collection; service property cannot substitute for per-call guarding of retained preview/risk._source.",
+        "Constructor/require still invoke mutable module _check_definition alias before proving its original binding; service imported construct/require Fn7 globals-pointer alone does not pin that alias."
+      ],
+      "minimal_scope_remedy": "Root actual wrapper/operation/core supplier metadata through the existing earlier defining Service/core completion before invocation/metadata iteration, not a matching mutable operation+roles pair. Revalidate after actual native await BEFORE first postawait callback. Keep entry-only checks after original classification; preserve original lower RAW or request exact necessary source scope if no lawful four-file leaf exists.",
+      "control_needed": "Genuine owned facade single operation-cell and coherent role donation donor0/restoration; actual native read-return classifier/_require donation donor0 with one capture retained."
+    },
+    {
+      "id": "F17-02",
+      "status": "OPEN",
+      "severity": "foreign getter before exact kind",
+      "sites": [
+        "paper_inputs.py:465 reads owner.parts",
+        "paper_inputs.py:472 parts.runtime before parts kind",
+        "paper_inputs.py:547 owner self._closed via live lookup"
+      ],
+      "cause": [
+        "After genuine construction, ownfield preview.parts=hostile object reaches runtime property before exact NativePaperInputParts/class-lookup check. Constructor validation does not authenticate later replacement.",
+        "Core slots omit NativePaperInputs own lookup infrastructure; changing its __getattribute__ can execute at original operation self._closed after wrapper bypass reads."
+      ],
+      "minimal_scope_remedy": "Authenticate original/issued parts and owner lookup layout/type before any parts.runtime or normal self field getter, with core-only metadata that does not consult entry port availability. No first-seen nominal value becomes origin.",
+      "control_needed": "Same genuine facade foreign parts runtime getter0 and owner getter0/refusal/restoration."
+    },
+    {
+      "id": "F17-03",
+      "status": "OPEN",
+      "severity": "owned resource/callback and debt ledger custody",
+      "sites": [
+        "paper_inputs.py:172 global NativePaperFunding constructor",
+        "paper_inputs.py:196 mutable funding owner refresh",
+        "paper_inputs.py:228 mutable owner capture/validate",
+        "paper_inputs.py:501 mutable collection ledger",
+        "paper_inputs.py:553/560 ledger across await",
+        "paper_inputs.py:571-574 ledger drain then owners.close"
+      ],
+      "cause": [
+        "New module metadata does not capture defining NativePaperFunding class/callback origin before constructor; module alias proxy can run then return genuine owner.",
+        "Replacing one funding_owners map value after construction reaches proxy refresh/capture/validate/close before authentic actual original funding owner/method code. _context authenticates market/runtime, not nominated funding map value.",
+        "Replacing _pending with empty dict during genuine held read makes quiesce inspect a different ledger while original finally later pops from current map. This proves tracking/drain condition is bypassable, not that all lower resource guards release physical debt."
+      ],
+      "minimal_scope_remedy": "Retain and authenticate actual constructor-owned ports/funding/ledger references using the existing source/service lifetime, invoke retained original callbacks after their defining/code checks, and keep original ledger local across await/drain. No raw mutable map becomes authority and no weak-GC debt erasure. Preserve Native funding binding to the actual intended market Source; do not silently reuse the financial public-Memory funding object for native-market inputs.",
+      "control_needed": "Actual owned funding proxy-return-originalDATA donor0/restoration and map/ledger replacement during held real read; original debt remains until actual original return."
+    },
+    {
+      "id": "F17-04",
+      "status": "OPEN",
+      "severity": "positive Core health without earlier Core ownership join",
+      "sites": [
+        "paper_inputs.py:307-334 Operating snapshot pair",
+        "paper_runtime.py:69-158 StorePaperOrigin only Store/Paper/clock",
+        "paper_runtime.py:461-473 configuration Store origin",
+        "store/runtime.py:142-183 health snapshot accepts current Core writer"
+      ],
+      "cause": [
+        "R4 checks Paper writer/clock/runtime repository but not earlier actual Core writer. Health snapshot itself only observes currently held genuine Core writer; that tuple cannot nominate expected Core.",
+        "Code returns favorable db_ok/audit_ok if both current health scalars True despite freeze declaring original Core ownership UNKNOWN. Another healthy current Core with same clock is not the original configuration Core proof."
+      ],
+      "minimal_scope_remedy": "Compare against earlier original PFS Source5-owned origin.core through authentic original Source checker/finite methods before interpreting positive Core health, or keep Core-dependent facts None. Do not obtain expected Core from the first health tuple or require pre-Plans economic binding in the default factory.",
+      "control_needed": "Genuine same original Core positive plus current/foreign healthy Core refusal or explicit UNKNOWN; original health flags and no SQL/observation restamp."
+    }
+  ],
+  "source_dispositions_closed": [
+    "R3 healthy-path missing NOT is correctly fixed in R4; historical R3 remains unqualified",
+    "Held original RiskCollector._collect direct invocation removes previous virtual self._collect lookup in original collect wrapper",
+    "For honest constructed graph, original classifier precedes entry-only _read; changed refresh is deferred to entry branch in new control",
+    "Original native financial source capture remains one through native account ingress; no second capture in new _read",
+    "New module performs no financial MARKET/GENESIS/order/publication writes inside collect; financial producer remains separate pre-admission scope",
+    "Candle completeness stays None; no fabricated observed candle timestamp",
+    "Venue network/private/LIVE facts remain None; reconciliation tied to same native account cut",
+    "All registered key set is checked against policy with exact tuple/key barriers before hash/iteration; genuine multi-key positive still OPEN",
+    "Service hooks preserve same Runtime/quote instances and put preview drain before financial/runtime/transport retirement"
+  ],
+  "original_contract": {
+    "inputs_sha256": "5f4b5f751fbdf95d5430fe00489f6438fcf32bf6955269514fb7f2798884d52b",
+    "classifier_sha256": "ae6272b65abe9ed4dd6bcaca9a08de16823ed559938b4b16d4d3b872773a7132",
+    "test_collector_sha256": "0d655cd77448edced32b184fb02e29d07559d19ea1fe1d38c890e47bb45f698e",
+    "test_engine_rules_sha256": "8abf89e07bb3a958a52093b67c7902c936b4192f55bee7d0a1bbc3c67e1e9057",
+    "CLOSE": "Native same-cut account/source and stamp ingress first; valid reduction skips all entry callbacks/limits/policy/stageA. Well-typed DI construction and mandatory source custody remain required; no general code tamper waiver."
+  },
+  "controls": {
+    "authored_tests": [
+      "test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+      "test_real_factory_scope_drains_before_caller_lifetime_ends",
+      "test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+      "test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+      "test_factory_rejects_nonparts_before_reading_donated_attributes",
+      "test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+      "test_real_factory_censuses_every_book_key_before_any_public_refresh"
+    ],
+    "authored": 7,
+    "runs_by_reviewer": 0,
+    "gaps": [
+      "findings adversarial controls",
+      "all-registered multi-key genuine positive",
+      "actual type/runtime/phase acceptance"
+    ]
+  },
+  "source_identity_after": [
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "sha256": "801a57847d6912ff4b5109577631b57c820ff1d6b76eedaefbb863785f07d806",
+      "bytes": 27214,
+      "identity": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "50843a6a8ce1b94f793c0eddd1ff1c90d702f7f9f0add7228d4ae2868f5594cd",
+      "bytes": 63288,
+      "identity": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "sha256": "5448b10d9a30eef74340a7b43707415c99858257e815be3de71a6d5cf8bc75d5",
+      "bytes": 17044,
+      "identity": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "identity": true
+    }
+  ],
+  "actions": [
+    "read-only UTF8 exact frozen4 and original source AST/text",
+    "No product imports/product execution, qualification checks/Mypy/runtime/Git/source writes",
+    "One sibling messaging notfound due subtree visibility; Root relayed owner/freeze; no permission issue"
+  ],
+  "next": "Author actual narrow repair and final immutable full4; reuse this full review and recheck only real delta/controls. No whole phase readiness or acceptance."
+}

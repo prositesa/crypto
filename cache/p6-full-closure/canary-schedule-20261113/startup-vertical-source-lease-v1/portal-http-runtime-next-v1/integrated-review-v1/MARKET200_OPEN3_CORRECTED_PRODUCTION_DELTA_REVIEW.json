@@ -1,0 +1,118 @@
+{
+  "format": "p6.market200-open3-corrected-production-delta-independent-review.v1",
+  "at_utc": "2026-11-14T12:47:55.428256+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored none of corrected production delta",
+  "status": "C0_PRODUCTION_DELTA_SOURCE_ONLY",
+  "closed_prior_findings": 3,
+  "open_findings": [],
+  "scope": "Only immutable corrected core.py delta and directly consumed prior declarations. Prior c330 production6 review reused; Domain5/old Endpoint/scalar/peer business source not re-reviewed. ALL test contents/oracles including authorized da048 old3case companion excluded, Root reviews separately.",
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-open3-repair-author-v1\\checkpoint-002-final-source2\\CHECKPOINT.json",
+    "checkpoint_sha256": "92e00bfdeac5dc3c4d6ca6999909803e9429c9854ec6eb9180efa96938f303ab",
+    "source_proof_sha256": "54908211e5946ce32d050bb8f3ba07bf1604ed1d62fab082c384f5f2afcc3a4b",
+    "static_sha256": "b1cf1259706928438bdf46fb29e9b8d884441aebce3338a7d7b98cb35ea3f34a",
+    "claim_sha256": "ac77b4a399856b91f450937568cdf4cdf5e88ab918839c6fa38afc5fdcc49b29",
+    "prior_checkpoint_sha256": "9caf1c6d73067dab85a35d86b84baf8c9c8a2a2bedbb4d2239b3eaa7faad982e",
+    "prior_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\integrated-review-v1\\MARKET200_PRODUCTION6_SOURCE_REVIEW.json",
+    "prior_review_sha256": "c3302cc129bf70c3f3338672ea0a575c967b037d4200c064979e11632bf27635"
+  },
+  "before_source7": {
+    "src/trader_dash/core.py": "4091c0f27be24bdefa5e0d318690e5e39c4a8b19a6d709146159afb77da96c32",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "0939f7578ff0f4995177b11261aec99fe5665873bad03318661bc712ac266f00"
+  },
+  "after_source7": {
+    "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "21eff551faeb1a8074d4865b0c3bfba39e8f01b7c669e6ae0c4fa329290165c8"
+  },
+  "raw_domain5_reference": "Current immutable CP references byte-identical prior9caf Domain5; each original retained raw hash independently compared. No mutable working tree read.",
+  "Root_architecture2_held_reference": {
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "effective6_held_reference": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "finite_core_delta": {
+    "changed_prior_definitions_including_class_wrapper": [
+      "_market_cleanup_check",
+      "_market_closer",
+      "_market_closer.close",
+      "_market_close_exchange",
+      "_MarketChannel",
+      "_MarketChannel.__init__",
+      "_MarketChannel._current",
+      "_MarketChannel._open",
+      "_MarketChannel.__aexit__",
+      "_MarketChannel.close"
+    ],
+    "new_definitions": [
+      "_market_endpoint_storage",
+      "_market_endpoint"
+    ],
+    "all_other_prior_definition_AST_exact": true,
+    "original_prefix_byte_exact_after_only_MethodType_ImportFrom_companion_inverse": true,
+    "old_Endpoint_peer_scalar_lifetime_bodies_exact": true
+  },
+  "closure_dispositions": [
+    {
+      "prior_id": "MARKET200_01_ENDPOINT_INSTANCE_BEFORE_DISPATCH",
+      "status": "CLOSED_SOURCE_ONLY",
+      "source_refs": [
+        "core.py:_market_endpoint_storage exact endpoint/rawdict/path/type joins",
+        "core.py:_market_endpoint exact rawkeyset/original directory-list identity and selected/bound MethodType self+function joins",
+        "core.py:_MarketChannel.__init__ retains endpoint/method origins before exposure",
+        "core.py:_MarketChannel._current checks endpoint witness",
+        "core.py:_MarketChannel._open validates endpoint then uses _MARKET_ENDPOINT_FUNCTIONS[0](endpoint) before actual Unix connect; stores connection before source postcheck"
+      ],
+      "disposition": "Own endpoint open/check/_open_directory/close shadows and another endpoint bound method are refused by the actual original raw owner/namespace/bound-self checks before dispatch. The original defining open is invoked only after the checks. Retained endpoint/peer business bodies are unchanged; no caller UID/path/DTO authority or namespace recapture was added."
+    },
+    {
+      "prior_id": "MARKET200_02_BUSINESS_SOURCE_CHANGE_BLOCKS_RETAINED_CLEANUP",
+      "status": "CLOSED_SOURCE_ONLY",
+      "source_refs": [
+        "core.py:_MARKET_CLEANUP_CLASSES finite actual field/interception namespace roots, no whole business class key count",
+        "core.py:_market_cleanup_check consumes only finite cleanup roots/functions",
+        "core.py:_MarketChannel.__aexit__ uses retained cleanup scope instead of whole business class dictionary check",
+        "core.py:_MarketChannel.close uses retained raw endpoint storage and one cleanup Task",
+        "core.py:_market_close_exchange uses retained defining endpoint.close despite own unrelated instance shadows"
+      ],
+      "disposition": "Replacing unrelated current/next/subscribe still fails full consumption sources but no longer prevents retained physical close. Cleanup guards retain only classes/MRO/interception/actual owned field roots and original operations necessary for retirement. Added endpoint instance method shadows do not get called by known cleanup; original close uses actual owned raw storage. Existing cancellation/join, shielded cleanup Task, primary/secondary and failed native-close debt remain. No clean flag or numeric/native retry is invented."
+    },
+    {
+      "prior_id": "MARKET200_03_DYNAMIC_CLOSER_CHECK_CODE_NOT_BOUND",
+      "status": "CLOSED_SOURCE_ONLY",
+      "source_refs": [
+        "core.py:_market_closer captures created check function/code/globals/selected namespace/closure+cell contents before returning closer",
+        "core.py:_market_closer.close validates exact selected created callback before invocation",
+        "core.py:_market_closer.close valid=False skips changed check, invokes original retained physical channel closer, then raises fixed refusal"
+      ],
+      "disposition": "The same check FunctionType CodeType donor from prior review now fails before callback execution. It cannot be re-adopted as original by first-use capture. The outer closer retains its known original guard/physical function, attempts legitimate retirement when only the created checker changed and raises the source refusal afterward. Original context primary remains primary if that refusal/cleanup is secondary."
+    }
+  ],
+  "unchanged_contract": "Actual selected protected core.sock/native peer/one Subscribe+ACK/exact future sequence and nondecreasing counters/cap-before-read/idle first-byte cancellation versus original5s partial frame/one retained channel/task and connection storage-before-postcheck remain prior source contract; no new route/purpose/schema/UID/permission/broker/framework introduced.",
+  "review_not_runtime": "No actual callback/native retirement/control execution performed. Source closure does not prove physical cleanup, native roles, HTTP/SSE payload/auth, or default acceptance.",
+  "Git_publication_boundary": "Author Git/HF publication was still ongoing when assigned; this review binds immutable CP bytes only and does not assert a new published head/tree, handover or remote status. Root binds actual published identity later without blocking this source delta review.",
+  "remaining_debt": [
+    "Root independent complete tests review; all52 cases UNRUN.",
+    "Original scanner/fourth-purpose architecture2/current pregate/meaningful Linux qualification remain unqualified.",
+    "Actual native roles/default/cohort/cleanup/cancel/EOF and full paired HTTP STREAM/idle revoke/SSE formatting/redaction/fullL12 payload/final gates/train/merge/release/full6 OPEN.",
+    "Original prior OPEN3 artifact remains historical unchanged; no runtimeRED/closure or fake CLEAN inferred."
+  ],
+  "activity": "Only immutable source/checkpoint/metadata/AST/hash reads plus unique ignored review JSON. No mutable working tree read, source/Git/HANDOFF edits, imports/tests/static/build/Docker/native/private file operations.",
+  "before_after_identity_exact": true
+}

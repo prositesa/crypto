@@ -1,0 +1,69 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_inputs.py",
+    "rc": 0,
+    "rows": []
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "rc": 0,
+    "rows": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "rc": 1,
+    "rows": [
+      {
+        "cell": null,
+        "code": "PT007",
+        "end_location": {
+          "column": 67,
+          "row": 427
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_inputs.py",
+        "fix": {
+          "applicability": "unsafe",
+          "edits": [
+            {
+              "content": "[",
+              "end_location": {
+                "column": 37,
+                "row": 427
+              },
+              "location": {
+                "column": 36,
+                "row": 427
+              }
+            },
+            {
+              "content": "]",
+              "end_location": {
+                "column": 67,
+                "row": 427
+              },
+              "location": {
+                "column": 66,
+                "row": 427
+              }
+            }
+          ],
+          "message": "Use `list` for parameter values"
+        },
+        "location": {
+          "column": 36,
+          "row": 427
+        },
+        "message": "Wrong values type in `pytest.mark.parametrize` expected `list`",
+        "name": "pytest-parametrize-values-wrong-type",
+        "noqa_row": 427,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-values-wrong-type"
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "rc": 0,
+    "rows": []
+  }
+]

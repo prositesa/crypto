@@ -1,0 +1,430 @@
+{
+  "format": "p6.native-market-schema-cache10-source-proof.v1",
+  "at_utc": "2026-11-14T12:55:42.427038+00:00",
+  "original7_and_new3": {
+    "docs/ARCHITECTURE.md": "f1618cc3e6f9de5c1a14136e8ef4ff66de3b9b88b3cf7d06197851c38f947057",
+    "src/trader/store/migrations/0005_market.sql": "ABSENT_NEW_PATH",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "tests/unit/store/test_e4_migrate.py": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+    "src/trader/store/market_schema.py": "ABSENT_NEW_PATH",
+    "src/trader/store/runtime.py": "f4d471c7590aaa2369df2517d82ba70d57e925fc6c44ede2fd2ab622c8dba805",
+    "src/trader/sys/service/app.py": "fed03744bb28ddff8f4ef9bf95ff1157d1bdc030c097a3b189092cb9785c3c36",
+    "tests/unit/store/test_market_schema.py": "ABSENT_NEW_PATH",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "bb4b510079a4c68d99703ef68fdd8da7b3bcdf820bd32fa8ca99433831007566"
+  },
+  "candidate10_sha256": {
+    "docs/ARCHITECTURE.md": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04",
+    "src/trader/store/migrations/0005_market.sql": "02237cbcd731836559ae22bda48ab215578874584fbbf117b80b7af85bb248a0",
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "src/trader/store/market_schema.py": "5ee030904714933855b30de2c489d80729b0e546d1235d5810ae941872bfce40",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_market_schema.py": "7b751c28c2c7c28138a637fb201870f62026d483e31d7e331059b881d2bfc9b5",
+    "tests/unit/store/test_execution_runtime.py": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c",
+    "tests/unit/service/test_app.py": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+  },
+  "physical_original7_raw_and_new3_absence_held": true,
+  "effective_plans_master_reverified": true,
+  "all_fixed_Core_Paper_Store_Reader_Writer_selfcheck_manifest_sources_held": {
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/connection.py": "71e2fd9a1e95645bb54e5bcf5362053709783e6e9200ed429a3427ce3df07b83",
+    "src/trader/store/writer_thread.py": "7887da6347b0fb228f0a0c5776335d42d2aa939837dadc769212530fa8b81af4",
+    "src/trader/store/reader_thread.py": "c22838a3c71e72156ddc0d00ff16dfddfb479502da711ffb909a83df1d3e8f99",
+    "src/trader/store/audit_db.py": "c714bd7211a2cd8db2ca6ccaf1b4289b8e252707cf181c309523e76544ffc848",
+    "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "src/trader/store/migrations/0002_paper.sql": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+    "src/trader/store/migrations/0003_risk_publication.sql": "bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812",
+    "src/trader/store/migrations/0004_dispatch_order_guards.sql": "54b4fb1c8a9be8917fc0facbbb16f4179a7f95cd5baa9ff4241e1ba62dd12139",
+    "src/trader/sys/service/selfcheck.py": "5a9c1feb0542b0f0e86689a9fe43395d135eb03bb018894f7d765914f02a5fa3",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+  },
+  "definition_census_and_original_body_guards": {
+    "src/trader/store/migrate.py": {
+      "old_definition_count": 14,
+      "old_changed_exact_allowlist": [
+        "SchemaKind"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 13,
+      "new_definitions": []
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "old_definition_count": 6,
+      "old_changed_exact_allowlist": [
+        "test_unknown_market_schema_is_not_assumed_zero"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 5,
+      "new_definitions": [
+        "test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+        "test_actual_market_migration_contains_only_original_strict_append_only_metadata"
+      ]
+    },
+    "src/trader/store/market_schema.py": {
+      "old_definition_count": 0,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 0,
+      "new_definitions": [
+        "MarketSchemaError",
+        "_Failures",
+        "_Failures.__init__",
+        "_Failures.record",
+        "_Failures.capture",
+        "_Failures.finish",
+        "_Capture",
+        "_Capture.__init__",
+        "_Capture.__enter__",
+        "_Capture.__exit__",
+        "validate_market_settings",
+        "_schema_key",
+        "_metadata_layout",
+        "MarketSchemaOwner",
+        "MarketSchemaOwner.__init__",
+        "MarketSchemaOwner.closed",
+        "MarketSchemaOwner._thread",
+        "MarketSchemaOwner._check",
+        "MarketSchemaOwner._work",
+        "MarketSchemaOwner._call",
+        "MarketSchemaOwner._reconcile_completed",
+        "MarketSchemaOwner._result_current",
+        "MarketSchemaOwner.open",
+        "MarketSchemaOwner.schema_fact",
+        "MarketSchemaOwner._close_store",
+        "MarketSchemaOwner._provision_close",
+        "MarketSchemaOwner._open",
+        "MarketSchemaOwner._normal_check",
+        "MarketSchemaOwner._read_fact",
+        "MarketSchemaOwner._observe",
+        "MarketSchemaOwner._retire",
+        "MarketSchemaOwner.close",
+        "MarketSchemaOwner.__enter__",
+        "MarketSchemaOwner.__exit__"
+      ]
+    },
+    "src/trader/store/runtime.py": {
+      "old_definition_count": 30,
+      "old_changed_exact_allowlist": [
+        "ExecutionStoreRuntime",
+        "ExecutionStoreRuntime.__init__",
+        "ExecutionStoreRuntime.market_schema_fact",
+        "ExecutionStoreRuntime.close"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 26,
+      "new_definitions": [
+        "ExecutionStoreRuntime.open_market_schema"
+      ]
+    },
+    "src/trader/sys/service/app.py": {
+      "old_definition_count": 57,
+      "old_changed_exact_allowlist": [
+        "StorePort",
+        "run_service"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 55,
+      "new_definitions": [
+        "StorePort.open_market_schema",
+        "_ServicePrimary",
+        "_ServicePrimary.__init__",
+        "_ServicePrimary.__enter__",
+        "_ServicePrimary.__exit__"
+      ]
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "old_definition_count": 0,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 0,
+      "new_definitions": [
+        "test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+        "test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+        "test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+        "test_market_owner_keeps_exact_native_normal_market_settings",
+        "test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+        "test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+        "test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+        "test_market_normal_lifetime_holds_original_single_writer_lock",
+        "test_actual_native_market_history_and_registered_layout_refuse_tampering",
+        "test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+        "test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+        "_blocked_original_reader",
+        "test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+        "test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+        "_delayed_original_callback_profiles",
+        "test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback"
+      ]
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "old_definition_count": 14,
+      "old_changed_exact_allowlist": [],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 14,
+      "new_definitions": [
+        "test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+        "test_actual_market_foreign_home_refuses_before_any_new_file",
+        "test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+        "test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+        "test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry"
+      ]
+    },
+    "tests/unit/service/test_app.py": {
+      "old_definition_count": 55,
+      "old_changed_exact_allowlist": [
+        "FakeStore"
+      ],
+      "all_other_old_definitions_byte_AST_exact": true,
+      "unchanged_original_count": 54,
+      "new_definitions": [
+        "FakeStore.open_market_schema",
+        "test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+        "_observe_s1_market_failure",
+        "_make_original_legacy_market",
+        "test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running"
+      ]
+    }
+  },
+  "module_AST_inverses": {
+    "src/trader/store/migrate.py": {
+      "old_module_AST_sha256": "7c9f77676b9837ad4fcc4146abd0ec82dfea968cc35c10310fcd7d912514c4df",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    },
+    "src/trader/store/runtime.py": {
+      "old_module_AST_sha256": "1ca8f50af344f8c0073f00961ef48cf7cc49af5577bb1c47c6160781d0dd485d",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    },
+    "src/trader/sys/service/app.py": {
+      "old_module_AST_sha256": "b4a89fc0d468d225c24b5357fa9ad9dbc8434bd3e80b663b7fca0e0e06d4e855",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "old_module_AST_sha256": "1159318bcd191c3a8c5988017bf3172d562da4acbe8739af88997ec96807d6aa",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "old_module_AST_sha256": "f339fe1d90334723632ae77218f7834b6d874aa91461afc8e89453ddf407e826",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    },
+    "tests/unit/service/test_app.py": {
+      "old_module_AST_sha256": "563d3b3c2e5c6f2378a83527662acafe08bef55c8c780cb8fc0162dc0ea73888",
+      "whole_module_AST_inverse": true,
+      "only_claimed_modified_definitions_restored": true
+    }
+  },
+  "architecture_two_slice_byte_inverse": true,
+  "new_SQL_exact_original_ledger_plus_triggers_only": true,
+  "patch10_forward_reverse_byte_inverse": true,
+  "new3_reverse_empty_bytes_PLUS_original_physical_absence_proved": true,
+  "patch_sha256": {
+    "docs/ARCHITECTURE.md": "0b473416f8cbc8f4f15a13f5eaba284998d73681c9879e0146ad94ded1aba53e",
+    "src/trader/store/migrations/0005_market.sql": "4a10d340e6ae42e3a19e28cd7d6137b2944cdb59da2278605d701f5fe6a9179e",
+    "src/trader/store/migrate.py": "a70855816e9d18a8cd1d303b79c1da40867313a85e2d77dd739af2ea7e858b9a",
+    "tests/unit/store/test_e4_migrate.py": "4c2bfd74480c86088693cebce547706d1061c0f6a2c7c5a9e90e8ca3a1bf21b0",
+    "src/trader/store/market_schema.py": "78769b7da47179a0e861c03b345d418b9f4406534131b78c246365bd6918ee06",
+    "src/trader/store/runtime.py": "3a6735bed0274790fc1f44e0f9632a911be642215d4a6a2f2da3253d2bfa41da",
+    "src/trader/sys/service/app.py": "163503fbdd4fb8e211c206ce5a4f0421a694feeef54632806ffcf48a66b88d2b",
+    "tests/unit/store/test_market_schema.py": "560fd5446c50230c77e5994103541014254abc1cb0765d32d47d174412b25ac8",
+    "tests/unit/store/test_execution_runtime.py": "da7340e5a38b4c294706afc86673052becef7027a5fd8606966e27210f681b9d",
+    "tests/unit/service/test_app.py": "7e4f54763c78da687bb656ecdecdecdbe9afd2d537f48262eee138d3ed0ba07c"
+  },
+  "original_old_test_functions": 42,
+  "new_test_functions": 23,
+  "new_literal_cases": 45,
+  "new_case_rows": [
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 166,
+      "source_sha256": "cdf151072b7cb956a4e64c506d4e3d61a88db5590864156691db674e0520b7cb"
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 179,
+      "source_sha256": "851c0ec834b99f316cf87c757cb8ed12048ac9a56fbe1ef2e00662a70741b9cb"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 41,
+      "source_sha256": "359f68c6de24c46b6b48d07da892706784896cc51ee79439faa4aa4140a66770"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 58,
+      "source_sha256": "805a60f82bf048a6d13c2f73ce9d0522679c25a00a1dcb682728b5938b53834e"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+      "literal_cases": 6,
+      "parameters": [
+        "budget"
+      ],
+      "line": 119,
+      "source_sha256": "46be656d495a622b1c4588aa492e2600de65cb109ffb75be0ede784db472e88b"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings",
+      "literal_cases": 4,
+      "parameters": [
+        "basename",
+        "mode"
+      ],
+      "line": 136,
+      "source_sha256": "79e7349fa081b29e9a663fe6f3e78160f54e206d1e067019dabdb356fd0d5e30"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+      "literal_cases": 4,
+      "parameters": [
+        "wait"
+      ],
+      "line": 146,
+      "source_sha256": "68555308d5d5adb2ecdef039abdba017b09b0da8c9e0d9986a6ae972e1ef2e39"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 159,
+      "source_sha256": "942aff718aaf32397fd0e7cc76d7f39125e551630b1bdeb5f7a636ae59496312"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 181,
+      "source_sha256": "d09d621ef8e39ed10f629b3f2987f60ec5e81fb3ac081903e1b5e4bf5bedad85"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 195,
+      "source_sha256": "67730bc5e575f93de492c2cc402199352b8f37f1c3163958a723d7a88b5cd243"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering",
+      "literal_cases": 5,
+      "parameters": [
+        "damage"
+      ],
+      "line": 210,
+      "source_sha256": "5201f67d546de6d8d5f69e6b414d71a6a541c46e15e3a8a86b14aa769132c107"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 247,
+      "source_sha256": "c0d5108a0467ba5b7d04a39dd7cc5a357a9edefec4b37b436c87444d40873895"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 268,
+      "source_sha256": "99a608f5132650650284d0124999dcd4e6289d6f7531c80acbe2d87140b1d16c"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+      "literal_cases": 2,
+      "parameters": [
+        "action"
+      ],
+      "line": 338,
+      "source_sha256": "7400e8f72ce77c284005c863e4dbf3679226d0e3c9fc608b7071b3df9fa38fd6"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+      "literal_cases": 2,
+      "parameters": [
+        "change"
+      ],
+      "line": 373,
+      "source_sha256": "154ba2201c7a11ba4d78362595c386c76b546ce4409495712d9e5df0062ad9c5"
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 496,
+      "source_sha256": "f9047f40fcbed2ec1948ae6e9f1914c3a3be3417c93f0e24fd814d8d23e6d5a8"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 297,
+      "source_sha256": "8b7764309fe12eed5657cca907f4a21896fae5f13ee70d6344419786bc861b07"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 322,
+      "source_sha256": "b4a462dde8e555a78ebe6d0d69211fba9c81c815d878025105e846ada453db3e"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+      "literal_cases": 3,
+      "parameters": [
+        "wait"
+      ],
+      "line": 337,
+      "source_sha256": "625eb70b695437b69689bcc196077ef2e267b35e3344c71aeba8bc93e7055d4c"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 351,
+      "source_sha256": "80edfea1fb6c43166424a63cd8d15544816ab6af16d804411db615c4bf2f67af"
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry",
+      "literal_cases": 3,
+      "parameters": [
+        "fault"
+      ],
+      "line": 376,
+      "source_sha256": "47eeee11cdbeee7fbe541fcfd1ffcfd033b0ccc50ad6f06ed709676693a3058c"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 985,
+      "source_sha256": "b73c795af0cec5b41240e09432639ae3478656b096ca7510e6f24c2af7311d58"
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running",
+      "literal_cases": 2,
+      "parameters": [
+        "cleanup_failure"
+      ],
+      "line": 1083,
+      "source_sha256": "4dd8681b5145953e28ae630b05313a9c72aea73613684534b195c1d4ecc4f60e"
+    }
+  ],
+  "reserved_request_parametrize": false,
+  "old_E4_amendment": "Exactly beforeclaimed market registration expectation; pre-migrationNone kept, actual FULL native ledger required; arbitrary unsupported DB NO_MIGRATION remains in genuine added control. No old core/paper payload/oracle change.",
+  "old_fixture_companion": "Only FakeStore.open_market_schema added as explicit DATA seam; every old method/body/assertion held. Genuine added runtime/service positives use actual ExecutionStoreRuntime and original Store.",
+  "runtime": "ALL45_UNRUN; no collection/product import/SQLite execution/build/gate/native/default/Root acceptance",
+  "independent_review": "OPEN; author cannot self-C0"
+}

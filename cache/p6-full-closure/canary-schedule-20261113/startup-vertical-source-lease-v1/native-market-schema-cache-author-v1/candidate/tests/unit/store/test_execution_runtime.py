@@ -11,13 +11,14 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.support import make_intent
-from trader.store import DatabaseSettings, core_database_settings, market_database_settings
+from trader.store import DatabaseSettings, Store, core_database_settings, market_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
-from trader.store.migrate import SchemaKind, migration, paper_database_settings
+from trader.store.market_schema import MarketSchemaOwner
+from trader.store.migrate import MigrationError, SchemaKind, migration, paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.settings import SynchronousMode
-from trader.store.writer_thread import WriterClosedError
+from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exec_journal import SinkFailureError
@@ -291,3 +292,140 @@ def test_startup_boundary_includes_actual_owner_close_and_leaves_writer_closed(
             owner.call(lambda writer: writer.query("SELECT 1"))
     finally:
         monkeypatch.setattr(runtime, "close", real_close)
+
+
+def test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read(
+    runtime: ExecutionStoreRuntime,
+    core_settings: DatabaseSettings,
+    market_settings: DatabaseSettings,
+    clock: ManualClock,
+) -> None:
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    original_core = runtime.core_writer
+    assert runtime.market_schema_fact() is None
+    assert not market_settings.path.exists()
+    first = runtime.open_market_schema(market_settings, wait_for_dead_holder=True)
+    owner = runtime._market
+    assert type(owner) is MarketSchemaOwner
+    assert first.database_name == "market.db"
+    assert first.checksum == migration(SchemaKind.MARKET).checksum
+    clock.step_utc_ns(23)
+    fresh = runtime.market_schema_fact()
+    assert fresh is not None
+    assert fresh.observed_utc_ns == first.observed_utc_ns + 23
+    assert runtime.open_market_schema(market_settings, wait_for_dead_holder=True) == fresh
+    assert runtime._market is owner
+    assert runtime.core_writer is original_core
+    assert runtime.paper_schema_fact() is None
+
+
+def test_actual_market_foreign_home_refuses_before_any_new_file(
+    runtime: ExecutionStoreRuntime, core_settings: DatabaseSettings, tmp_path: Path
+) -> None:
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    core = runtime.core_writer
+    other = tmp_path / "other-market"
+    other.mkdir()
+    with pytest.raises(ValueError, match="MARKET_DATABASE_HOME"):
+        runtime.open_market_schema(market_database_settings(other), wait_for_dead_holder=True)
+    assert list(other.iterdir()) == []
+    assert runtime._market is None
+    assert runtime.core_writer is core
+
+
+@pytest.mark.parametrize("wait", [False, None, 1])
+def test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal(
+    runtime: ExecutionStoreRuntime,
+    core_settings: DatabaseSettings,
+    market_settings: DatabaseSettings,
+    wait: object,
+) -> None:
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    with pytest.raises(ValueError, match="MARKET_RECOVERY_WAIT"):
+        runtime.open_market_schema(market_settings, wait_for_dead_holder=cast("bool", wait))
+    assert runtime.market_schema_fact() is None
+    assert not market_settings.path.exists()
+    assert runtime.open_market_schema(market_settings, wait_for_dead_holder=True).version == 5
+
+
+def test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner(
+    runtime: ExecutionStoreRuntime,
+    core_settings: DatabaseSettings,
+    market_settings: DatabaseSettings,
+    clock: ManualClock,
+) -> None:
+    full = market_settings.model_copy(update={"synchronous": SynchronousMode.FULL})
+    with Store(clock) as old:
+        writer = old.open_writer(full)
+        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
+        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    core = runtime.core_writer
+    with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY"):
+        runtime.open_market_schema(market_settings, wait_for_dead_holder=True)
+    assert runtime._market is None
+    assert runtime.market_schema_fact() is None
+    assert runtime.core_writer is core
+    with Store(clock) as old:
+        reader = old.open_reader(market_settings)
+        assert reader.query("SELECT value FROM retained_fact") == [("retained",)]
+        assert reader.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []
+
+
+@pytest.mark.parametrize("fault", ["market", "core", "both"])
+def test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry(
+    core_settings: DatabaseSettings,
+    market_settings: DatabaseSettings,
+    clock: ManualClock,
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    attempted = False
+    try:
+        actual.open_writer(core_settings, wait_for_dead_holder=True)
+        actual.open_market_schema(market_settings, wait_for_dead_holder=True)
+        core, market = actual.core_writer, actual._market
+        assert type(market) is MarketSchemaOwner
+        assert actual.market_schema_fact() is not None
+        original_core, original_market = WriterThread.close, MarketSchemaOwner.close
+        core_error = OSError("injected after actual core owner retirement")
+        market_error = OSError("injected after actual market owner retirement")
+        seen: list[str] = []
+
+        def close_core(owner: WriterThread) -> None:
+            assert owner is core
+            original_core(owner)
+            seen.append("core")
+            if fault in {"core", "both"}:
+                raise core_error
+
+        def close_market(owner: MarketSchemaOwner) -> None:
+            assert owner is market
+            original_market(owner)
+            seen.append("market")
+            if fault in {"market", "both"}:
+                raise market_error
+
+        expected = core_error if fault == "core" else market_error
+        with monkeypatch.context() as patch:
+            patch.setattr(WriterThread, "close", close_core)
+            patch.setattr(MarketSchemaOwner, "close", close_market)
+            attempted = True
+            with pytest.raises(OSError, match=r"actual .* owner retirement") as caught:
+                actual.close()
+            with pytest.raises(OSError, match=r"actual .* owner retirement") as again:
+                actual.close()
+        assert caught.value is again.value is expected
+        assert seen == ["market", "core"]
+        assert actual._close_failure is expected
+        if fault == "both":
+            errors = vars(expected).get("market_secondary_errors", ())
+            assert any(error is core_error for _phase, error in errors)
+        assert all(not thread.is_alive() for thread in core._executor._threads)
+        assert all(not thread.is_alive() for thread in market._executor._threads)
+        with pytest.raises(WriterClosedError):
+            _ = actual.core_writer
+    finally:
+        if not attempted:
+            actual.close()

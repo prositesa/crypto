@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-14T12:14:08.462528+00:00",
+  "status": "TASK_LOCAL_BUILDX_METADATA_INSPECTION_ONLY",
+  "prior_successful_image": {
+    "id": "sha256:d91606a560efe3c4bcbb520caf2a32bfbf815255ec4d563f9faab4e96cec201d",
+    "tag": "trader-linux-test:fdb408989ec3",
+    "BUILDX_CONFIG": null,
+    "DOCKER_CONTEXT": null,
+    "basis": "Actual imageinspect after qualified6472/fc82; ensure_image reused cachedtag, no prior workingnewbuild/dispatcher claim"
+  },
+  "new_process_only_BUILDX_CONFIG": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\p5-buildx-lock-coordination-v1\\buildx-state",
+  "checks": {
+    "version": {
+      "argv": [
+        "docker",
+        "buildx",
+        "version"
+      ],
+      "exit": 0,
+      "stdout_sha256": "d9cf3efe6fd516633e6deaa14313c3c8f4871ad6afb520815fee9ef161901bdc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "inspect": {
+      "argv": [
+        "docker",
+        "buildx",
+        "inspect"
+      ],
+      "exit": 0,
+      "stdout_sha256": "7f15085207f76b84b63b401488e71f74fbd917f8351a4306044058e8b1eaf3d1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "constraints": "Fresh empty taskstate; no defaultDocker credential/config file read/copied byassistant, no ACL/globalenv/defaults/scripts/imagekey/retag. Version+inspect only, no--bootstrap/create/build/run/test/ARM/router. P5 ownsactualimagebuild/gate retry withcurrent recipekey c4c2.",
+  "primary_sources": [
+    "https://docs.docker.com/build/building/variables/#buildx_config",
+    "https://docs.docker.com/reference/cli/docker/buildx/inspect/"
+  ]
+}

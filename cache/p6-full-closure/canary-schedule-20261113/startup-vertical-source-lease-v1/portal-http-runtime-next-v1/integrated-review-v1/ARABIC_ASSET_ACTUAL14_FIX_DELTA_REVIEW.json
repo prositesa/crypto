@@ -1,0 +1,101 @@
+{
+  "format": "p6.assets-actual14-constructor-fixture-delta-independent-review.v1",
+  "at_utc": "2026-11-14T12:21:25.322915+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored none of this changed constructor function/new literal child/delta. Earlier separately authored initial unrelated asset controls are not recertified.",
+  "status": "C0_FIXTURE_DELTA_SOURCE_ONLY",
+  "open_findings": [],
+  "scope": "Only one changed parametrized function4cases, its literal child code and one AGENTS lesson. Other21 tests/helpers and product8 are identity/inverse checked only; old74/runtime/product review is not repeated.",
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\packaged-assets-author-v1\\actual14-constructor-fix-v1\\checkpoint-001-final-source6\\CHECKPOINT.json",
+    "checkpoint_sha256": "91af4832c864792e68a29968c065db387f50309fd3e621406e3b14ed5e39106b",
+    "source_proof_sha256": "ed6d2683dbce5dbd3ed82d4c6bdc9d2c91065e4af18dfcc608fd8ec195a6c3d1",
+    "source_commit_receipt_sha256": "ede8cd815016c0a799c2bd7b6519b2e7c85122a384baf9e4de885c83b737c7eb",
+    "static_sha256": "d65d0632185e3619527b77ddcb9f6c0ac10cf803799c5185779c1533757f5687",
+    "claim_sha256": "0183214662d337adba7c0130aa05dfbb7ddfe09020e1a9fcd1a2f34431df21db",
+    "diagnosis_sha256": "19606679a5ac6a93530b3d21495b24d270beec93a17924e07905b25424bfda2e",
+    "published_head": "6f1409d02e6fb758d5e9d2e5f5fe52b05b980399",
+    "published_tree": "0ab7da36375aa664685ec9fbd1c1034f0017c3f3",
+    "tracked_count": 2551,
+    "prior_actual_RED_sha256": "fc82e34d0f555ffe6ba3702a9e5ee6c2c92c2b2a862ffd0d8d3987b9ef91e4c2"
+  },
+  "before_after6": {
+    "src/trader_dash/assets.py": {
+      "before": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+      "after": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c"
+    },
+    "tests/unit/dash/test_assets.py": {
+      "before": "5e8438a30f7d20aa8c5163bdbce40b60df4c47ac406cd234650ac6943ff7f9eb",
+      "after": "5cc8d2bbea189d5300ca46955251b673316b67bd1fa657449dc4cd91350bccff"
+    },
+    "pyproject.toml": {
+      "before": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "after": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+    },
+    "src/trader_dash/static/index.html": {
+      "before": "a5a462e4aae4357790eca7de8002e8e56741676e24d552565c8aee47318ad41e",
+      "after": "a5a462e4aae4357790eca7de8002e8e56741676e24d552565c8aee47318ad41e"
+    },
+    "src/trader_dash/static/app.css": {
+      "before": "d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da",
+      "after": "d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da"
+    },
+    "src/trader_dash/static/PROVENANCE.json": {
+      "before": "2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776",
+      "after": "2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776"
+    }
+  },
+  "fixed3_before_after": {
+    "src/trader_dash/static/app.js": {
+      "before": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+      "after": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642"
+    },
+    "src/trader_dash/static/fonts/ArabicSans.woff2": {
+      "before": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "after": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669"
+    },
+    "src/trader_dash/static/fonts/OFL.txt": {
+      "before": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "after": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    }
+  },
+  "proof": {
+    "only_changed_top_level_definition": [
+      "test_internal_constructor_new_is_refused_before_any_foreign_hook_or_native_open"
+    ],
+    "whole_file_byte_inverse": true,
+    "whole_module_AST_inverse": true,
+    "all_original_decorators_literal_IDs_and_param_order_exact": true,
+    "literal_parametrize": "kind=[handle,asset], raises=[False,True]; same4 actual IDs, reserved request absent",
+    "other21_test_function_AST_held": true,
+    "child_script_sha256": "cfbb930d0cbcb036e4a498988d3f25e9de99f9354b99e8243c5108091de5515f",
+    "child_syntax": "AST read only; author compile/static evidence reused, no child import/execution by reviewer",
+    "original_donor_and_profile_observer_bodies_AST_exact": true,
+    "original_asset_command_AST_and120_5_5_bounds_unchanged": true,
+    "AGENTS_lesson_byte_inverse_exact": true,
+    "AGENTS_before_sha256": "389e9af7a0a4de7b8885c4cceffa83364195f6dc108a7a8cacbbae3e2ab02f07",
+    "AGENTS_after_sha256": "c127ef29eb7b13754019aefbd8717e9b81f84ed54057c915270c22aa4b63398c",
+    "AGENTS_lesson_before_section5": true,
+    "initial_AST_comparison_recipe_refusal": "A first comparison rebuilt the source-segment node without its decorators, which yielded False despite exact byte inverse. No output/source was written; corrected check replaces the full original AST node including decorators and passes. No source relaxation."
+  },
+  "causal_assessment": [
+    "The real hostile __new__ mutation is isolated to an original bounded child session. Parent never mutates either production class, so Python namespace undo cannot poison the continuing parent C constructor slot or later unrelated cases.",
+    "Child loads the actual product import, checks resolved source path and SHA against exact parent-selected frozen source before subject execution, and reports that identity again after mutation. kind and raises are passed as original closed literal DATA and echoed; parent requires raises native bool identity and exactkind/path/SHA/closed result keys.",
+    "Child performs genuine healthy original loader first, then installs the SAME donor and original native-open profile observer. Actual constructor refusal, donor/native-open counts, child FD state, namespace/profile restoration are all captured before parent assertions. The profile restores in finally and pytest namespace undo is genuine context cleanup.",
+    "Original guard refusal/zeroDonor/noOpen/FD oracles are retained as strictly checked child observations. A crash/unknown outcome yields no valid closed report and cannot turn into success. The ordinary original child runner exit/capture/cleanup must succeed first.",
+    "Healthy-before/after and FD equality in the pristine parent are genuine parent-only observations. Child before/after FD equality is internal to the same child. No FD number or identity equality is compared across processes.",
+    "The child reports only Python namespace restoration for __new__, not CPython C-slot reset. It deliberately performs no post-undo child constructor and no C-memory repair/reload. The added lesson explicitly preserves this limit; parent healthy restoration does not claim the mutated child slot was reset.",
+    "Original _asset_command uses its unchanged file-backed output and native own-session/unreaped-anchor kill/reap lifecycle with120s+5s bounds, not capture pipes/new subprocess manager.",
+    "Isolated -I child import has a concrete original gate input: linux_gate.py247-250 and1344-1358 perform offline editable install into that same pytest VENV before leg execution; child reuses sys.executable and -I still uses its environment site installation. Expected path+SHA then fail closed against a stale/different installation. No assumed PYTHONPATH/currentdirectory import or new package installation is introduced."
+  ],
+  "review_debt_and_runtime": [
+    "Changed4 remain UNRUN on this source; original OTHER88 terminal74PASS14FAIL/CLEAN fc82 and separate FIRST1PASS6472 remain unchanged receipts, not whole89GREEN.",
+    "Root current original PG/source qualification and explicit P5 Docker window release precede only actual failed14 followup; no old74/FIRST1 replay is authorized here.",
+    "No child native-slot reset/nativeUID/cohort/package/HTTP/default/TLS/fullPhase6 acceptance is implied. Root owns source preservation and next actual run."
+  ],
+  "operations": "Read-only source/AST/hash/metadata plus unique ignored review JSON write only; no product imports, child execution, pytest/static/gates/build/Docker/native/DB/ops/Git/HANDOFF/source edits.",
+  "named_additional_input": {
+    "scripts/linux_gate.py_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "read_bounds": "Only fixed offline editable-install interpreter/setup lines to resolve -I child import input, no whole gate review or execution."
+  },
+  "after_identity_recheck": true
+}

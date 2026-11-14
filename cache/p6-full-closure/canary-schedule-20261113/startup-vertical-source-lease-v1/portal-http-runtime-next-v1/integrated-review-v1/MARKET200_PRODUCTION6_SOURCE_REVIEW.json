@@ -1,0 +1,164 @@
+{
+  "format": "p6.market200-production6-independent-source-review.v1",
+  "at_utc": "2026-11-14T12:14:20.790183+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored none of production6 or SSE200 tests",
+  "status": "OPEN3_PRODUCTION6_SOURCE_ONLY",
+  "findings": [
+    {
+      "id": "MARKET200_01_ENDPOINT_INSTANCE_BEFORE_DISPATCH",
+      "priority": "HIGH",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/core.py"
+      ],
+      "source_refs": [
+        "core.py:702-727 original endpoint created/held on channel",
+        "core.py:729-742 _current checks only channel key set and parent/native peer",
+        "core.py:762-773 actual endpoint.open dynamic dispatch",
+        "core.py:675-680 endpoint own storage check occurs only at cleanup"
+      ],
+      "cause": "The source capsule seals class dictionaries/functions but does not bind the actual endpoint instance namespace or its selected delegate before the first call. Before connection there is no writer, so _current never reaches _peer/endpoint.check. Adding only an own open attribute to the original _Endpoint leaves every class/function capsule and channel field set exact, and _open calls the foreign body at767.",
+      "concrete_causal_path": "Reserve the original channel from a genuine PortalCoreClient, retain its original endpoint, install only endpoint.__dict__[open] as a recording donor, and invoke the original async enter. _market_scope/_current pass and the donor executes before any native endpoint proof. A donor that delegates to the original defining open can even allow real native peer/ACK flow; no synthetic socket or auth flag is needed. Endpoint extra keys are discovered only during later cleanup, after the forbidden callback.",
+      "minimal_boundary": "Retain and validate the exact original endpoint owner/raw instance storage and finite selected bound methods before its first dynamic open/check use, and after suspension; invoke the retained defining operations only after those checks. Preserve the old _Endpoint/_peer business bodies and actual native role/path policy. Do not expand to a generic object/library crawler.",
+      "future_control": "Genuine native Unix Core/Hub healthy channel first with role DATA explicitly bounded; original endpoint instance shadow/open, original bound method from another endpoint and exact restoration. Capture donor calls, sent frames, active connection/FD/debt before final refusal/zero-call oracles, then restore and perform original cleanup and healthy control. Root native UID1001/1002 qualification is still separate."
+    },
+    {
+      "id": "MARKET200_02_BUSINESS_SOURCE_CHANGE_BLOCKS_RETAINED_CLEANUP",
+      "priority": "HIGH",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/core.py"
+      ],
+      "source_refs": [
+        "core.py:559-576 _market_cleanup_check compares whole _MARKET_NATIVE_CLASSES dictionaries",
+        "core.py:625-639 retained closer checks that cleanup guard before original close",
+        "core.py:813-832 __aexit__ class checks refuse before close",
+        "core.py:902-904 original channel close guard before cancel/join/cleanup",
+        "core.py:971-979 native class capsule includes full client/channel/endpoint classes"
+      ],
+      "cause": "The cleanup guard depends on complete business class dictionaries, including delegates that cleanup does not consume. After a healthy native channel is open, replacing only _MarketChannel.next (or PortalCoreClient.subscribe) makes both parent close and context exit refuse before cancelling/joining the owned read or closing the actual writer/endpoint. The retained original closer remains unchanged but is prevented from running by the unrelated business source check.",
+      "concrete_causal_path": "Open/ACK an original healthy channel, replace only its declaring class next method with a recording donor without calling it, then call the original parent.close or original context exit. _MARKET_CLOSE_FACTORY/_market_closer enters _market_cleanup_check; the full class namespace mismatch raises at575 before actual resource retirement. __aexit__ likewise exits at829. No foreign callback has to run, and no unknown native close caused this hold; original cleanup was skipped.",
+      "minimal_boundary": "Separate admission/decoder/business-source refusal from the finite original cleanup operations and raw owner fields actually needed for physical retirement. A changed next/subscribe must revoke consumption while original retained native cleanup still cancels/joins/attempts all owned resources, preserving primary and unknown native-close debt. Never invoke the changed delegate or claim clean when native retirement is unconfirmed.",
+      "future_control": "Original Core/Hub channel and retained task/FDs, mutate one unrelated business class binding during a real await, call original parent close and context exit variants, capture all task/socket/directory attempts and primary/cause before oracles. Require zero donor call, actual cleanup attempts and no resurrection/retry. Restore exact class namespace and prove healthy original lifetime; do not substitute successful cleanup booleans."
+    },
+    {
+      "id": "MARKET200_03_DYNAMIC_CLOSER_CHECK_CODE_NOT_BOUND",
+      "priority": "HIGH",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "paths": [
+        "src/trader_dash/core.py"
+      ],
+      "source_refs": [
+        "core.py:602-622 dynamic cleanup check returned as FunctionType closure",
+        "core.py:625-641 closer captures check object then calls it",
+        "core.py:715-723 closer origin retains outer close code and closure contents only",
+        "core.py:833-855 __aexit__ validates cell object identity but not contained check function CodeType",
+        "core.py:980-1043 finite native function list omits created inner check callable"
+      ],
+      "cause": "The per-channel closer origin validates its own outer code and the identities of closure-cell contents. One content is the dynamically created cleanup check function; changing only that same function object.__code__ keeps its cell identity and every declared producer function/class unchanged. Original __aexit__ therefore accepts the capsule and the closer calls the foreign check body before invoking the original close.",
+      "concrete_causal_path": "After genuine channel construction/open, take only the check FunctionType held in the retained closer closure and replace its __code__ with a recording compatible donor. Do not change the cell, outer close function/code, class dictionaries or defining _market_cleanup_scope. The origin comparisons at835-843 pass; check() at638 executes the donor. This is the selected runtime-created cleanup callback itself, not an arbitrary heap or library callback.",
+      "minimal_boundary": "Retain the exact code/globals/closure/cell origin of this selected dynamically created check before it can be exposed or awaited, then validate it before call; alternatively inline its retained original guard logic in the already source-bound closer so no unchecked callback remains. Keep actual native cleanup usable under business-source failure as finding02 requires.",
+      "future_control": "Use actual original channel/closer, same-function CodeType donor during original await, original context exit, capture donor count and actual cleanup/task/FD outcomes before refusal oracle, restore exact code/closure and complete healthy original retirement. No late recapture, fabricated native owner or success token."
+    }
+  ],
+  "scope": "Six production files only, actual delta against base6380/before-source-v1. All new41 test contents/oracles and Root architecture2 excluded. Existing health198 original endpoint/peer/close and old scalar bodies reused unchanged; no whole-market algorithm audit.",
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\public-market-sse-core-author-v1\\checkpoint-003-final-source7\\CHECKPOINT.json",
+    "checkpoint_sha256": "9caf1c6d73067dab85a35d86b84baf8c9c8a2a2bedbb4d2239b3eaa7faad982e",
+    "source_proof_sha256": "d4dab563981063ea721140610a8abc31fb3c3aa219dab13eafb9527bf8b7ffc2",
+    "static_sha256": "a026cdd1c98af1e2446dd97607510b69ec4da72df7612faf1065d7d396c6276d",
+    "git_identity_sha256": "8b3c11fd066f31249091c7d3c70141e018d5ee292fe15aeae7e3534b686b7891",
+    "claim_sha256": "8d8d3961bb64556e3b9ea9c21b83ec3e65de710c726843dce4c3a8200d1d07ce",
+    "contract_sha256": "7c8b486f896ad764052ee94dc104d68982583e8b4b281e80579bd261956e298f",
+    "source_head": "e5263170da9d25eaacd84708a637bd041f0f48bb",
+    "source_tree": "b535e0d5390463e1a2ac509ebddb1c6c11d66314",
+    "published_carrier": "a0bb049568bb26cdf67a97308e582108a6d66da1",
+    "published_tree": "a255613ebe7cae26b9f3323574ab4531b027d117",
+    "tracked_count": 2545
+  },
+  "source7_before": {
+    "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+    "src/trader_domain/health_wire.py": "83a3920f61b21bc60afff81c7dcda38d8fe2dbba76fedd27d41fb77a1c8078a2",
+    "src/trader_domain/exchange_models.py": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "tests/unit/dash/test_core_market.py": "NEW_ABSENT_IN_ROOT_CLAIM"
+  },
+  "source7_after": {
+    "src/trader_dash/core.py": "4091c0f27be24bdefa5e0d318690e5e39c4a8b19a6d709146159afb77da96c32",
+    "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+    "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+    "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+    "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+    "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+    "tests/unit/dash/test_core_market.py": "0939f7578ff0f4995177b11261aec99fe5665873bad03318661bc712ac266f00"
+  },
+  "Root_architecture2_held": {
+    "tests/architecture/rules/scope_portal.py": "80e8a200581d55145b23731c56fbb0697c48c840a816e08e63ff3e6ec9e58956",
+    "tests/architecture/test_tripwires.py": "48c1dd730151d4847f088f15c24e77a361929e1796d9f48cc1aa683d300d5c80"
+  },
+  "effective6_before_after_exact": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+    ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "independent_old_definition_AST_delta": {
+    "src/trader_dash/core.py": {
+      "old_definitions_including_classes": 22,
+      "changed_old_definitions": [
+        "PortalCoreClient",
+        "PortalCoreClient.__init__",
+        "PortalCoreClient.close"
+      ],
+      "old_definition_AST_held": 19
+    },
+    "src/trader_domain/health_wire.py": {
+      "old_definitions_including_classes": 32,
+      "changed_old_definitions": [],
+      "old_definition_AST_held": 32
+    },
+    "src/trader_domain/exchange_models.py": {
+      "old_definitions_including_classes": 63,
+      "changed_old_definitions": [],
+      "old_definition_AST_held": 63
+    },
+    "src/trader_domain/contract_family.py": {
+      "old_definitions_including_classes": 35,
+      "changed_old_definitions": [],
+      "old_definition_AST_held": 35
+    },
+    "src/trader_domain/market_models.py": {
+      "old_definitions_including_classes": 52,
+      "changed_old_definitions": [],
+      "old_definition_AST_held": 52
+    },
+    "src/trader_domain/market_quality.py": {
+      "old_definitions_including_classes": 130,
+      "changed_old_definitions": [],
+      "old_definition_AST_held": 130
+    }
+  },
+  "observed_preserved_contracts": [
+    "One generated original SubscribeRequest/ACK and strict future MarketUpdate helpers; no caller verb/account/provider/auth DTO/default endpoint.",
+    "Original frame header4/cap256KiB validated before body read; open/write/ACK use original5s, future idle first-byte wait remains cancellable, one5s partial header/body budget begins after first byte.",
+    "Actual connection reader/writer stored immediately after open await before source postcheck, and actual peer/endpoint proof precedes write; one subscribed stream slot is separate from scalar _busy.",
+    "Future sequence requires first1 and exact+1; dropped/conflated/rejected are original nonnegative strict native values and must not decrease. None/UNKNOWN remains original model DATA.",
+    "New domain defining roots are declared at producer module initialization and consumed before wire/model dispatch; five domain old definition ASTs remain exact, original codecs/schemas/market algorithms unchanged.",
+    "Parent lifetime retains the channel; post-native-cleanup failure keeps cleanup Task/slot debt instead of claiming clean or retrying native IO. The concrete guard-before-cleanup defects are recorded above, not hidden by that hold.",
+    "No HTTP/SSE formatting/paired STREAM/idle revoke/fullL12 browser payload or actual UID1001/1002/default/phase acceptance is supplied by lower transport source."
+  ],
+  "native_callback_origin_limit": "Domain/source FunctionType/CodeType/global/closure capsules were read only for actual new transport/model paths. No new library/heap crawler or generalized same-process threat model. Finding03 is one exact newly created callback consumed by the returned closer.",
+  "acceptance_debts": [
+    "ALL41 runtime cases UNRUN; Root separately reviews all test content.",
+    "Root original scanner/fourth-purpose architecture2/current PG and meaningful Linux source-specific controls not yet qualified.",
+    "Actual native roles/default endpoint/cohort/cancel/EOF/cleanup still require governed qualification.",
+    "HTTP paired STREAM authentication/1s idle revocation/SSE formatting/redaction/fullL12 payloads/final gates/train/merge/release/fullPhase6 remain OPEN."
+  ],
+  "activity": "Only named source/metadata/AST/hash reads and this unique ignored evidence JSON. No product/test import, static rerun, pytest/build/Docker/native/DB/router/ops/Git/HANDOFF/source/private credential action.",
+  "before_after_identity": "Frozen checkpoint/worktree all7 and Root architecture2 verified exact before evidence; effective6 equal. Rechecked after review below.",
+  "after_identity_exact": true
+}

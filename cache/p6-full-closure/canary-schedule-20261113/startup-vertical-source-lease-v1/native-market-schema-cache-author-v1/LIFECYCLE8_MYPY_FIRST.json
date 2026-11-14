@@ -1,0 +1,84 @@
+{
+  "at_utc": "2026-11-14T12:19:15.059679+00:00",
+  "tool": "Installed original mypy.build; unmodified configured process_options; existing6 ordinary shadows +new2 exact standard BuildSource text inputs under original logical module IDs. No config/strictness waiver or extra project files.",
+  "argv_options": [
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--platform",
+    "linux",
+    "--python-version",
+    "3.14",
+    "--no-incremental",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\migrate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\src\\trader\\store\\migrate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\src\\trader\\store\\runtime.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\sys\\service\\app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\src\\trader\\sys\\service\\app.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\store\\test_e4_migrate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\tests\\unit\\store\\test_e4_migrate.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\store\\test_execution_runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\tests\\unit\\store\\test_execution_runtime.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-cache-author-v1\\candidate\\tests\\unit\\service\\test_app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\migrate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\sys\\service\\app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\store\\test_e4_migrate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\store\\test_execution_runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\service\\test_app.py"
+  ],
+  "new_source_inputs": {
+    "src/trader/store/market_schema.py": {
+      "logical_path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\market_schema.py",
+      "module": "trader.store.market_schema",
+      "source_sha256": "72ab2266ea624763dec5105f1829ece3c70e715acce4da67ccec612fc0bf08bf"
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "logical_path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\store\\test_market_schema.py",
+      "module": "tests.unit.store.test_market_schema",
+      "source_sha256": "7344278ee942b072b8345f570f9441a448e99273257e1ea90f5a7f9d0cec0022"
+    }
+  },
+  "effective_strict_options": {
+    "disallow_untyped_defs": true,
+    "disallow_incomplete_defs": true,
+    "check_untyped_defs": true,
+    "warn_return_any": true,
+    "warn_unused_ignores": true,
+    "implicit_optional": false,
+    "strict_equality": true
+  },
+  "source_before": {
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "55deb1bcdaae123689ba8f173df891d79540b7f9572eb22cdb1a4e41d76c4dc3",
+    "src/trader/store/market_schema.py": "72ab2266ea624763dec5105f1829ece3c70e715acce4da67ccec612fc0bf08bf",
+    "tests/unit/store/test_market_schema.py": "7344278ee942b072b8345f570f9441a448e99273257e1ea90f5a7f9d0cec0022"
+  },
+  "source_after": {
+    "src/trader/store/migrate.py": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d",
+    "src/trader/store/runtime.py": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb",
+    "src/trader/sys/service/app.py": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_app.py": "55deb1bcdaae123689ba8f173df891d79540b7f9572eb22cdb1a4e41d76c4dc3",
+    "src/trader/store/market_schema.py": "72ab2266ea624763dec5105f1829ece3c70e715acce4da67ccec612fc0bf08bf",
+    "tests/unit/store/test_market_schema.py": "7344278ee942b072b8345f570f9441a448e99273257e1ea90f5a7f9d0cec0022"
+  },
+  "identity_held": true,
+  "errors": [],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "runtime": "No product/test import or execution; mypy tool only."
+}

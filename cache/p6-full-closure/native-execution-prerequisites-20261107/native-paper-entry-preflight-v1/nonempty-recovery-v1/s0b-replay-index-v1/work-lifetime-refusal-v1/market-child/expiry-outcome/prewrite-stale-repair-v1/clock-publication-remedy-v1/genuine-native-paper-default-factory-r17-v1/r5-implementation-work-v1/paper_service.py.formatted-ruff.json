@@ -1,0 +1,186 @@
+[
+  {
+    "cell": null,
+    "code": "PLR0913",
+    "end_location": {
+      "column": 35,
+      "row": 899
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 899
+    },
+    "message": "Too many arguments in function definition (8 > 7)",
+    "name": "too-many-arguments",
+    "noqa_row": 899,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+  },
+  {
+    "cell": null,
+    "code": "PLR0917",
+    "end_location": {
+      "column": 35,
+      "row": 899
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 899
+    },
+    "message": "Too many positional arguments (8 > 7)",
+    "name": "too-many-positional-arguments",
+    "noqa_row": 899,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-positional-arguments"
+  },
+  {
+    "cell": null,
+    "code": "RUF005",
+    "end_location": {
+      "column": 10,
+      "row": 935
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(vars(base)[\"_read\"], *tuple(fn for _, fn in entry_bindings), *tuple(fn for kind in entry_classes for fn in vars(kind).values() if type(fn) is FunctionType))",
+          "end_location": {
+            "column": 10,
+            "row": 935
+          },
+          "location": {
+            "column": 9,
+            "row": 931
+          }
+        }
+      ],
+      "message": "Replace with iterable unpacking"
+    },
+    "location": {
+      "column": 9,
+      "row": 931
+    },
+    "message": "Consider iterable unpacking instead of concatenation",
+    "name": "collection-literal-concatenation",
+    "noqa_row": 931,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collection-literal-concatenation"
+  },
+  {
+    "cell": null,
+    "code": "C402",
+    "end_location": {
+      "column": 97,
+      "row": 962
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{name: slot.__get__(state, state_kind) for name, slot in state_slots}",
+          "end_location": {
+            "column": 97,
+            "row": 962
+          },
+          "location": {
+            "column": 22,
+            "row": 962
+          }
+        }
+      ],
+      "message": "Rewrite as a dict comprehension"
+    },
+    "location": {
+      "column": 22,
+      "row": 962
+    },
+    "message": "Unnecessary generator (rewrite as a dict comprehension)",
+    "name": "unnecessary-generator-dict",
+    "noqa_row": 962,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-generator-dict"
+  },
+  {
+    "cell": null,
+    "code": "PLR0913",
+    "end_location": {
+      "column": 39,
+      "row": 975
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 975
+    },
+    "message": "Too many arguments in function definition (8 > 7)",
+    "name": "too-many-arguments",
+    "noqa_row": 975,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+  },
+  {
+    "cell": null,
+    "code": "PLR0917",
+    "end_location": {
+      "column": 39,
+      "row": 975
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 975
+    },
+    "message": "Too many positional arguments (8 > 7)",
+    "name": "too-many-positional-arguments",
+    "noqa_row": 975,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-positional-arguments"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 32,
+      "row": 1013
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1013
+    },
+    "message": "`_complete_native_input_core` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1013,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 32,
+      "row": 1013
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1013
+    },
+    "message": "Too many statements (54 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1013,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  }
+]

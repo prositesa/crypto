@@ -802,6 +802,11 @@ they stay where Claude Code keeps them and on claude.ai.
 - Checked retained callable typing (2026-11-14): a heterogeneous original metadata table yields object, and a standalone module guard does not narrow that global inside later functions. Keep the original table expression/key and exact retained callable identity: check an unused private temporary with exact FunctionType before publishing its existing retained binding, then delete the temporary. New precompletion type guards must not consult hostile __class__; preserve existing original method bodies, tuple ABIs and callbacks. No casts/Any/suppression as a replacement for the runtime check.
 - Instruction position evidence (2026-11-14): dis.Instruction.positions may be None. Narrow that field before reading lineno when selecting an original monitored instruction; keep the intended opcode/line and assertion unchanged rather than choosing another target. Recheck only the previously failed scope after a test-only correction and retain the original failure.
 
+
+- Cross-venue MODEL fixtures (2026-11-14): changing a fixture segment also changes its real quantity unit and every correlated parent venue/pool/position scope. Build valid typed MODEL inputs before asserting the intended predicate, retain those assertions, and never relax product validators to repair a fixture.
+- New fixture import cycles (2026-11-14): a new test module dependency must not import its own partially initialized existing fixture helper indirectly. Resolve only the new test/fixture import after module initialization, preserve the original generator and cleanup, and avoid new global pytest plugin hooks or moved old helpers. Mypy success alone does not prove runtime collection.
+- Venue metadata names (2026-11-14): when capturing an original defining function name, use that actual function name metadata instead of a prohibited venue package/host string in a domain module. Keep the original identifier/API and scanner unchanged; string obfuscation or scanner exemptions are not repairs.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

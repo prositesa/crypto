@@ -606,7 +606,7 @@ def _complete_native_segment_supplier(
         for name, operation in (
             ("_segment", _segment),
             ("venue_of", venue_of),
-            ("require_binance_segment", require_binance_segment),
+            (require_binance_segment.__name__, require_binance_segment),
             ("margin_model_of", margin_model_of),
         )
     )

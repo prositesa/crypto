@@ -19,7 +19,7 @@ from tests.unit.recon.test_decisions import projection, projection_fact, protect
 from trader.recon.account import ReconAccountReader
 from trader_domain import recon_model as model
 from trader_domain.clock import ManualClock
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractVenue, quantity_unit_of
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.recon_model import (
     AccountLifetime,
@@ -276,6 +276,7 @@ def test_v3_usdm_config_qualification_refuses_other_typed_margin_models(
         {
             **original.model_dump(mode="python"),
             "scope": scope,
+            "qty_unit": quantity_unit_of(segment),
             "key": InstrumentKey(segment, original.key.symbol),
         },
         strict=True,
@@ -302,6 +303,7 @@ def test_projection_margin_selection_keeps_known_models_and_does_not_default_unk
         {
             **original.model_dump(mode="python"),
             "scope": scope,
+            "qty_unit": quantity_unit_of(segment),
             "key": key,
             "margin_type": MarginType.UNKNOWN if unknown else MarginType.ISOLATED,
             "leverage": None if unknown else 2,
@@ -312,7 +314,17 @@ def test_projection_margin_selection_keeps_known_models_and_does_not_default_unk
     position = HeldPosition.model_validate(
         {**fact.position.model_dump(mode="python"), "venue": segment}, strict=True
     )
-    changed_facts = replace(facts, positions=(replace(fact, scope=scope, position=position),))
+    changed_facts = replace(
+        facts,
+        venue_id=scope.venue_id,
+        pools=tuple(
+            PoolBalance.model_validate(
+                {**pool.model_dump(mode="python"), "venue": segment}, strict=True
+            )
+            for pool in facts.pools
+        ),
+        positions=(replace(fact, scope=scope, position=position),),
+    )
     projection = model._Projection(local, read, changed_facts, model.compare(local, read))
     if unknown and segment is not ContractVenue.USD_M:
         with pytest.raises(ValueError, match=r"^RECON_POSITION_FACT_MISMATCH$"):

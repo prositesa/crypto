@@ -14,9 +14,11 @@ import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
+from importlib import import_module
+from inspect import unwrap
 from pathlib import Path
 from types import CodeType, FunctionType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -28,11 +30,6 @@ from tests.unit.ctl.test_risk_instrument_source import _body, _read, _serve
 from tests.unit.marketdata.support import run_async
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.service.test_app import settings_at
-from tests.unit.service.test_native_paper_initial_state import (
-    InitialInputs,
-    actual_initial_case,
-    initial_inputs,
-)
 from tests.unit.service.test_paper_runtime import (
     _existing_financial_store,
     _functional_native_configuration_settings,
@@ -75,6 +72,10 @@ from trader_domain.risk_records import plain
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import OrderRequest, RespType, StpMode
 from trader_domain.venues import InstrumentKey
+
+if TYPE_CHECKING:
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+
 
 _KEY = InstrumentKey(USD, "BTCUSDT")
 _FUNCTIONAL_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
@@ -1093,10 +1094,24 @@ def _actual_constructor_enum_truth_observer() -> Iterator[list[int]]:
         sys.monitoring.free_tool_id(tool)
 
 
+@pytest.fixture
+def initial_inputs(tmp_path: Path) -> Iterator["InitialInputs"]:
+    """Reuse the exact original generator after this module's _core exists."""
+    original_inputs = import_module(
+        "tests.unit.service.test_native_paper_initial_state"
+    ).initial_inputs
+
+    yield from unwrap(original_inputs)(tmp_path)
+
+
 def test_actual_original_financial_constructor_never_truth_tests_guard_enum(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+    initial_inputs: "InitialInputs", monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Original complete producer graph; observer grants no native permission."""
+
+    actual_initial_case = import_module(
+        "tests.unit.service.test_native_paper_initial_state"
+    ).actual_initial_case
 
     async def scenario() -> None:
         with _actual_constructor_enum_truth_observer() as counts:

@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_ONLY_CND01_REPAIR_CANDIDATE_ROOT_REVIEW_PENDING",
+  "causal_finding": "Original R1 mapper reread invocation.expected_root after actual CAS and could map a later substituted legitimate snapshot. Existing revalidator did not interpose after getter, and original Source layout omitted Frame lookup/setattr.",
+  "new_order": [
+    "Original context before any new read; retain mapper, exact expectedRoot and expectedRoot.clock.snapshot BEFORE _consume",
+    "Actual original CAS returns same original status; context revalidated before held mapper call",
+    "Mapper requires invocation.expected_root IS held expected and held expected.clock.snapshot IS held snapshot; never takes currentRoot clock for timestamp",
+    "Real observation getter is held; original context revalidated immediately on return before held original projector; both pointer checks repeat",
+    "Original context after pure projection and before dependent Sym/Frame lookup/write; completed Source layout includes exact original Frame/Sym slots and getattribute/getattr/setattr",
+    "Frame mapping uses only held snapshot +actual corrected original bracket +actual governing same row; actual current clock publication may differ, but original UTC persists"
+  ],
+  "genuine_controls": [
+    "Post-_consume mutate actual issued expected pointer to an actual prior Root with a different genuine clock, assert mapping absent and restore pointer then real healthy producer",
+    "Post-_consume original clock_source().invalidate() publication while same market/history retained; assert mapping holds original before.clock.snapshot and existing completeness retains that UTC",
+    "Original mapper observation getter return donates projection alias or sameFunctionCode; assert original History FAILED/ValueError, donor AssertionError unreachable, restore then original healthy repeat",
+    "Same original getter return donates actual _Sym.__getattribute__, _Frame.__getattribute__, _Frame.__setattr__; same exact original report/refusal/healthy restoration"
+  ],
+  "bounded_child_audit": "Readonly audit identified original History error classification and post-getter Frame descriptor gap before freeze; final exact4996594e/9703bbc9 no additional setup mismatch found. Not independent integrated acceptance, no imports/checks/runtime.",
+  "new_source_not_accepted": "Root must independently review CND01 delta and actual current Source/StageA types/native scope. No previous immutable packet relabelled GREEN."
+}

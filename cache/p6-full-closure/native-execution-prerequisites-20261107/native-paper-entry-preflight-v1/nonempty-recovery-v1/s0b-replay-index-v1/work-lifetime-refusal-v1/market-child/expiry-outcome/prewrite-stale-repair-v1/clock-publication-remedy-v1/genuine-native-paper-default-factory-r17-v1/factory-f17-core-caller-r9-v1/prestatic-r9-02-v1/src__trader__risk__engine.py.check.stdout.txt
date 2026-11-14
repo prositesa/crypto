@@ -1,0 +1,445 @@
+undefined-name: Undefined name `RiskEngine`
+   --> src\trader\risk\engine.py:215:13
+    |
+214 | async def _collect_preview_packet(
+215 |     engine: RiskEngine,
+    |             ^^^^^^^^^^
+216 |     intent: TradeIntent,
+217 |     stamp: AdmissionStamp,
+    |
+
+private-member-access: Private member accessed: `_source`
+   --> src\trader\risk\engine.py:501:14
+    |
+499 |         native_source, collect_original = native_collection
+500 |         return await collect_original(native_source, intent, stamp)
+501 |     source = engine._source
+    |              ^^^^^^^^^^^^^^
+502 |     if offline_guard is not None and type(source) is RiskCollector:
+503 |         return await source.collect_preview(intent, stamp, offline_guard=offline_guard)
+    |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:1570:101
+     |
+1568 |                 snapshot = _increasing_view(repository, original.book)
+1569 |                 stage = "collection"
+1570 |                 native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+     |                                                                                                     ^^^^
+1571 |                 if (
+1572 |                     (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> src\trader\risk\engine.py:1616:101
+     |
+1614 |                     )
+1615 |                     or (
+1616 |                         native_type(_prepare_native_paper_entry) is not (native_function := native_kinds[1])
+     |                                                                                                     ^^^^^^^^
+1617 |                     )
+1618 |                     or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:1620:101
+     |
+1618 |                     or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+1619 |                     or (
+1620 |                         (source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__")) is None
+     |                                                                                                     ^^^^
+1621 |                         or native_type(source_body) is not native_function
+1622 |                     )
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\engine.py:1650:101
+     |
+1648 |                     )
+1649 |                     or (
+1650 |                         "_NATIVE_OPERATING_EXECUTION_PARENT_METADATA" not in canonical_native.__dict__
+     |                                                                                                     ^^
+1651 |                         or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"]
+1652 |                         is not parent_metadata
+     |
+
+line-too-long: Line too long (108 > 100)
+    --> src\trader\risk\engine.py:1672:101
+     |
+1670 |                     or (
+1671 |                         "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+1672 |                         or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"] is not parent_metadata
+     |                                                                                                     ^^^^^^^^
+1673 |                     )
+1674 |                     or (
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\engine.py:1706:101
+     |
+1704 |                                 ).__len__()
+1705 |                             )
+1706 |                             or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+     |                                                                                                     ^
+1707 |                             for pair in parent_metadata[5]
+1708 |                         )
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> src\trader\risk\engine.py:1774:101
+     |
+1772 |                     or (
+1773 |                         "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+1774 |                         or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"] is not native_origin[2]
+     |                                                                                                     ^^^^^^^
+1775 |                     )
+1776 |                     or (native_type(native_origin[3]) is not native_tuple)
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1837:21
+     |
+1835 |                     or (actual_native_current(), False)[1]
+1836 |                 ):
+1837 |                     raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1838 |                 origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+1839 |                 if origin is None:
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\risk\engine.py:1838:101
+     |
+1836 |                 ):
+1837 |                     raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+1838 |                 origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+     |                                                                                                     ^
+1839 |                 if origin is None:
+1840 |                     raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1840:21
+     |
+1838 |                 origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+1839 |                 if origin is None:
+1840 |                     raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1841 |                 surface = origin[0]
+1842 |                 carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |
+
+line-too-long: Line too long (110 > 100)
+    --> src\trader\risk\engine.py:1842:101
+     |
+1840 |                     raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+1841 |                 surface = origin[0]
+1842 |                 carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |                                                                                                     ^^^^^^^^^^
+1843 |                 if native_type(carrier) is not preparation_home["MethodType"]:
+1844 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1844:21
+     |
+1842 |                 carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+1843 |                 if native_type(carrier) is not preparation_home["MethodType"]:
+1844 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1845 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+1846 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1846:21
+     |
+1844 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+1845 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+1846 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1847 |                 native_collection = carrier.__func__(self)
+1848 |                 if native_collection is None:
+     |
+
+trailing-whitespace: [*] Trailing whitespace
+    --> src\trader\risk\engine.py:1854:67
+     |
+1852 |                 else:
+1853 |                     native_source, collect_original = native_collection
+1854 |                     packet = await collect_original(native_source, 
+     |                                                                   ^
+1855 |                                         _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
+1856 |                                     )
+     |
+help: Remove trailing whitespace
+     |
+1853 |                     native_source, collect_original = native_collection
+     -                     packet = await collect_original(native_source, 
+1854 +                     packet = await collect_original(native_source,
+1855 |                                         _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:2010:101
+     |
+2008 |                 )
+2009 |                 or (
+2010 |                     native_type(_prepare_native_paper_entry) is not (native_function := native_kinds[1])
+     |                                                                                                     ^^^^
+2011 |                 )
+2012 |                 or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:2066:101
+     |
+2064 |                 or (
+2065 |                     "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+2066 |                     or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"] is not parent_metadata
+     |                                                                                                     ^^^^
+2067 |                 )
+2068 |                 or (
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\engine.py:2168:101
+     |
+2166 |                 or (
+2167 |                     "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+2168 |                     or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"] is not native_origin[2]
+     |                                                                                                     ^^^
+2169 |                 )
+2170 |                 or (native_type(native_origin[3]) is not native_tuple)
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2231:17
+     |
+2229 |                 or (actual_native_current(), False)[1]
+2230 |             ):
+2231 |                 raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2232 |             origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+2233 |             if origin is None:
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2234:17
+     |
+2232 |             origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+2233 |             if origin is None:
+2234 |                 raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2235 |             surface = origin[0]
+2236 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> src\trader\risk\engine.py:2236:101
+     |
+2234 |                 raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+2235 |             surface = origin[0]
+2236 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |                                                                                                     ^^^^^^
+2237 |             if native_type(carrier) is not preparation_home["MethodType"]:
+2238 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2238:17
+     |
+2236 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+2237 |             if native_type(carrier) is not preparation_home["MethodType"]:
+2238 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2239 |             if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2240 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2240:17
+     |
+2238 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+2239 |             if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2240 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2241 |             native_collection = carrier.__func__(self)
+2242 |             if native_collection is None:
+     |
+
+trailing-whitespace: [*] Trailing whitespace
+    --> src\trader\risk\engine.py:2248:63
+     |
+2246 |             else:
+2247 |                 native_source, collect_original = native_collection
+2248 |                 packet = await collect_original(native_source, 
+     |                                                               ^
+2249 |                                 _model(TradeIntent, original), _copied_stamp(expected)
+2250 |                             )
+     |
+help: Remove trailing whitespace
+     |
+2247 |                 native_source, collect_original = native_collection
+     -                 packet = await collect_original(native_source, 
+2248 +                 packet = await collect_original(native_source,
+2249 |                                 _model(TradeIntent, original), _copied_stamp(expected)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:2651:101
+     |
+2649 |                 )
+2650 |                 or (
+2651 |                     native_type(_prepare_native_paper_entry) is not (native_function := native_kinds[1])
+     |                                                                                                     ^^^^
+2652 |                 )
+2653 |                 or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\risk\engine.py:2707:101
+     |
+2705 |                 or (
+2706 |                     "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+2707 |                     or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"] is not parent_metadata
+     |                                                                                                     ^^^^
+2708 |                 )
+2709 |                 or (
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> src\trader\risk\engine.py:2809:101
+     |
+2807 |                 or (
+2808 |                     "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+2809 |                     or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"] is not native_origin[2]
+     |                                                                                                     ^^^
+2810 |                 )
+2811 |                 or (native_type(native_origin[3]) is not native_tuple)
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2872:17
+     |
+2870 |                 or (actual_native_current(), False)[1]
+2871 |             ):
+2872 |                 raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2873 |             origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+2874 |             if origin is None:
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2875:17
+     |
+2873 |             origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+2874 |             if origin is None:
+2875 |                 raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2876 |             surface = origin[0]
+2877 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> src\trader\risk\engine.py:2877:101
+     |
+2875 |                 raise InvalidCommit("PAPER_PREPARATION_UNISSUED_self_METADATA")
+2876 |             surface = origin[0]
+2877 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |                                                                                                     ^^^^^^
+2878 |             if native_type(carrier) is not preparation_home["MethodType"]:
+2879 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2879:17
+     |
+2877 |             carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+2878 |             if native_type(carrier) is not preparation_home["MethodType"]:
+2879 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2880 |             if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2881 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2881:17
+     |
+2879 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+2880 |             if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2881 |                 raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2882 |             native_collection = carrier.__func__(self)
+2883 |             if native_collection is None:
+     |
+
+trailing-whitespace: [*] Trailing whitespace
+    --> src\trader\risk\engine.py:2889:63
+     |
+2887 |             else:
+2888 |                 native_source, collect_original = native_collection
+2889 |                 packet = await collect_original(native_source, 
+     |                                                               ^
+2890 |                                 _model(TradeIntent, original), _copied_stamp(expected)
+2891 |                             )
+     |
+help: Remove trailing whitespace
+     |
+2888 |                 native_source, collect_original = native_collection
+     -                 packet = await collect_original(native_source, 
+2889 +                 packet = await collect_original(native_source,
+2890 |                                 _model(TradeIntent, original), _copied_stamp(expected)
+     |
+
+complex-structure: `_read_native_paper_setting_inputs` is too complex (16 > 12)
+    --> src\trader\risk\engine.py:3657:11
+     |
+3657 | async def _read_native_paper_setting_inputs(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3658 |     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+3659 | ) -> PaperSettingInputs:
+     |
+
+too-many-branches: Too many branches (16 > 12)
+    --> src\trader\risk\engine.py:3657:11
+     |
+3657 | async def _read_native_paper_setting_inputs(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3658 |     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+3659 | ) -> PaperSettingInputs:
+     |
+
+too-many-statements: Too many statements (60 > 50)
+    --> src\trader\risk\engine.py:3657:11
+     |
+3657 | async def _read_native_paper_setting_inputs(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3658 |     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+3659 | ) -> PaperSettingInputs:
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\risk\engine.py:3965:101
+     |
+3963 |             raise InvalidCommit("PAPER_PREPARATION_UNISSUED_engine_METADATA")
+3964 |         surface = origin[0]
+3965 |         carrier = next(value for name, value in surface.slots if name == "_native_collection_carrier")
+     |                                                                                                     ^^
+3966 |         if native_type(carrier) is not preparation_home["MethodType"]:
+3967 |             raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> src\trader\risk\engine.py:3975:101
+     |
+3973 |         else:
+3974 |             native_source, collect_original = native_collection
+3975 |             packet = await collect_original(native_source, _model(TradeIntent, original), _copied_stamp(expected))
+     |                                                                                                     ^^^^^^^^^^^^^^
+3976 |     try:
+3977 |         unchanged = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
+     |
+
+Found 39 errors.
+[*] 3 fixable with the `--fix` option.

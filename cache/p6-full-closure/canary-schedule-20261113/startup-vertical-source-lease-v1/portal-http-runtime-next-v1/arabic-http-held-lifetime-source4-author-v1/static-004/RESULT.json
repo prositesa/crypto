@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-14T15:23:31.352421+00:00",
+  "status": "SOURCE_ONLY_STATIC_PASS",
+  "paths": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "eb94148ac4a3b0ac25cf85d58ade9b9df30113f47d857c226b4dd68161d6ce2e",
+    "tests/unit/dash/test_http_static.py": "9aee9d46cd5df40e78aa534398f109fb3ee3500898f93a5e97a5301b31111e83",
+    "tests/architecture/test_tripwires.py": "afce9af271b50f781b413db4d90269f0334ea01645341126bcf39dd76d508b24"
+  },
+  "all4_AST_compile": true,
+  "results": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "All checks passed!\n"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "4 files already formatted\n"
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "Success: no issues found in 4 source files\r\n"
+    }
+  ],
+  "runtime": "ALL85UNRUN; no product/test imports/pytest/Docker/native/build"
+}

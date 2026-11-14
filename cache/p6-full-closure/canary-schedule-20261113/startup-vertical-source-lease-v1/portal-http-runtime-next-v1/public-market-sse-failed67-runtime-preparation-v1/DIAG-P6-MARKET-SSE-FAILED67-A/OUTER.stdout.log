@@ -1,0 +1,50 @@
+n_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:659: in main
+    await scenario()
+tests/unit/dash/test_core_market.py:584: in scenario
+    await channel.next()
+src/trader_dash/core.py:939: in next
+    check()
+src/trader_dash/core.py:746: in check
+    current(channel)
+src/trader_dash/core.py:828: in _current
+    _require(condition=_peer(self._writer, self._endpoint) == self._peer_identity)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/core.py:200: in _peer
+    endpoint.check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = _Endpoint()
+
+    def check(self) -> None:
+        _require(condition=os.geteuid() == _PORTAL_UID and bool(self.directories))
+        for index, (descriptor, original) in enumerate(self.directories):
+            info = os.fstat(descriptor)
+            _directory(info)
+            _require(condition=_identity(info) == original)
+            path_info = (
+                Path("/").stat(follow_symlinks=False)
+                if index == 0
+                else os.stat(
+                    self.path.parts[index],
+                    dir_fd=self.directories[index - 1][0],
+                    follow_symlinks=False,
+                )
+            )
+            _require(condition=_identity(path_info) == original)
+>       info = os.stat(self.path.name, dir_fd=self.directories[-1][0], follow_symlinks=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'
+
+src/trader_dash/core.py:175: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay
+1 failed, 66 passed in 82.60s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T15:22:52.316820+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 223048, "steps": {"snapshot": {"exit": 0, "seconds": 28.2, "tail": "{\"files\": 2546, \"directories\": 204, \"skipped\": 0}", "files": 2546, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 84.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 66}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay", "kind": "failed", "fingerprint": "39136d36ab87a0b901597f15e3b3c5bd712cc75def0a643591973f9a900b752b", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay
+RED DIAG-P6-MARKET-SSE-FAILED67-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED e91e738f1 DIAG-P6-MARKET-SSE-FAILED67-A (DIAGNOSTIC, not qualifying)

@@ -1,0 +1,42 @@
+{
+  "source_sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522",
+  "test_sha256": "9703bbc9ee2be43fb0ff6ec8618d56c2659104930ac1bb4b6284eeb6fab85506",
+  "rows": [
+    {
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": true,
+  "source_static2_exact_reused": true,
+  "all_checks": "AST/compile/configured Ruff/format only; no actualtype/runtime"
+}

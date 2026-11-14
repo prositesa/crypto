@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-14T16:06:56.807646+00:00",
+  "status": "HOST_NATIVE_SOURCE_COMPILE_PREFLIGHT_PASS",
+  "sources": {
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8"
+  },
+  "rows": [
+    {
+      "target": "PortalSecurity.static",
+      "donor": "NativeCodeDonors.static_body",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_co_flags": 218103843,
+      "donor_co_flags": 218103843,
+      "exact_flags_equal": true,
+      "argcount_equal": true
+    },
+    {
+      "target": "_static_scope",
+      "donor": "static_scope_code_donor",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_co_flags": 83886083,
+      "donor_co_flags": 83886083,
+      "exact_flags_equal": true,
+      "argcount_equal": true
+    },
+    {
+      "target": "_Definition.check",
+      "donor": "NativeCodeDonors.definition_check",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_co_flags": 150994947,
+      "donor_co_flags": 150994947,
+      "exact_flags_equal": true,
+      "argcount_equal": true
+    }
+  ],
+  "limits": "Only compile original source into CodeType, no eval/exec/module import or actual assignment. Host3.14.6 source-only. Genuine Linux controls test original/donor closure/freevars/exact flags before each __code__ assignment. No product/test/native runtime credit."
+}

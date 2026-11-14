@@ -1,0 +1,38 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas",
+      "literal_cases": 1,
+      "paramnames": [],
+      "line": 1547
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication",
+      "literal_cases": 1,
+      "paramnames": [],
+      "line": 1581
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter",
+      "literal_cases": 2,
+      "paramnames": [
+        "damage"
+      ],
+      "line": 1612
+    },
+    {
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter",
+      "literal_cases": 3,
+      "paramnames": [
+        "target"
+      ],
+      "line": 1646
+    }
+  ],
+  "new_literal_cases": 7,
+  "reserved_request": 0,
+  "Source2_accessor20_UNCHANGED": true,
+  "total_new_accessor_plus_CND_cases": 27,
+  "R1_snapshot_MODEL_setup_affected_case": "...restores_the_original[clock] unchanged from accessor2",
+  "no_runtime": true
+}

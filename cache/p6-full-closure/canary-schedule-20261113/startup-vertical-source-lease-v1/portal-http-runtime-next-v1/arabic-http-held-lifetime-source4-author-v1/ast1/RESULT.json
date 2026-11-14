@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-14T15:24:12.593552+00:00",
+  "status": "RED_ORIGINAL_PURE_SOURCE_AST_ONLY",
+  "source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "eb94148ac4a3b0ac25cf85d58ade9b9df30113f47d857c226b4dd68161d6ce2e",
+    "tests/unit/dash/test_http_static.py": "9aee9d46cd5df40e78aa534398f109fb3ee3500898f93a5e97a5301b31111e83",
+    "tests/architecture/test_tripwires.py": "afce9af271b50f781b413db4d90269f0334ea01645341126bcf39dd76d508b24"
+  },
+  "original_helpers": [
+    "_portal_core_class",
+    "_portal_core_function",
+    "_portal_core_statements",
+    "_portal_core_calls",
+    "_assert_portal_static_security",
+    "_assert_static_native_held_error",
+    "_assert_static_fixed_failure_sender",
+    "_assert_static_import_capture_order"
+  ],
+  "results": [
+    {
+      "error_type": "AssertionError",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-held-lifetime-source4-author-v1\\PURE_SOURCE_AST.py\", line 21, in <module>\n    namespace[\"_assert_static_import_capture_order\"](app_text,security_text)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-arabic-assets\\tests\\architecture\\test_tripwires.py::<original-selected-pure-AST>\", line 6404, in _assert_static_import_capture_order\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-arabic-assets\\tests\\architecture\\test_tripwires.py::<original-selected-pure-AST>\", line 5980, in _assert_portal_static_security\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-portal-arabic-assets\\tests\\architecture\\test_tripwires.py::<original-selected-pure-AST>\", line 4053, in _portal_core_function\nAssertionError\n"
+    }
+  ],
+  "qualification": "Selected original pure AST definitions and exact original mutation branch compiled/executed in isolated stdlib ast namespace; no test-module or product imports, scanner/grants not executed, no pytest/native/runtime credit. All85 runtime cases UNRUN."
+}

@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-14T15:13:22.479576+00:00",
+  "source_sha256": "5af8eebe522fc94d9c353ea8bd721522544a62ff898dc574c0f8afdbcbf58c18",
+  "rows": [
+    {
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "pass": true,
+  "scope": "configured Ruff/format+stdlib AST/compile only; actualMypyUNRUN"
+}

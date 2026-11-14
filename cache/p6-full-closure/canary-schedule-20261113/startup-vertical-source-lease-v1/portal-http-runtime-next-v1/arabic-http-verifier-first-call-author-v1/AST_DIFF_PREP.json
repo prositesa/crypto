@@ -1,0 +1,48 @@
+{
+  "src/trader_dash/app.py": {
+    "changed": [],
+    "removed": [],
+    "added": []
+  },
+  "src/trader_dash/security.py": {
+    "changed": [
+      "http_source_check"
+    ],
+    "removed": [],
+    "added": []
+  },
+  "tests/unit/dash/test_http_static.py": {
+    "changed": [
+      "test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch.run",
+      "test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch"
+    ],
+    "removed": [
+      "test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch.run.donor"
+    ],
+    "added": [
+      "HeldErrors.check_handled",
+      "NativeCodeDonors.definition_check",
+      "NativeCodeDonors.static_body",
+      "compatible_native_code",
+      "definition_verifier_drift",
+      "definition_verifier_drift.alias",
+      "original_verifier_errors",
+      "original_verifier_errors.observe",
+      "source_code_data",
+      "static_scope_code_donor",
+      "test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch",
+      "test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch.run"
+    ]
+  },
+  "tests/architecture/test_tripwires.py": {
+    "changed": [
+      "_assert_static_native_held_error"
+    ],
+    "removed": [],
+    "added": [
+      "_assert_definition_verifier_first_call",
+      "test_selected_definition_verifier_has_raw_origin_before_first_asgi_check",
+      "test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants"
+    ]
+  }
+}

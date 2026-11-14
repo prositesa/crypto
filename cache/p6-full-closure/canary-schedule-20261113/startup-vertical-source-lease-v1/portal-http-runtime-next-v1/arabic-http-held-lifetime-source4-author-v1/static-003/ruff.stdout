@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\dash\test_http_static.py:1142:5
+     |
+1141 | @pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
+1142 | def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1143 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+1144 | ) -> None:
+     |
+
+Found 1 error.

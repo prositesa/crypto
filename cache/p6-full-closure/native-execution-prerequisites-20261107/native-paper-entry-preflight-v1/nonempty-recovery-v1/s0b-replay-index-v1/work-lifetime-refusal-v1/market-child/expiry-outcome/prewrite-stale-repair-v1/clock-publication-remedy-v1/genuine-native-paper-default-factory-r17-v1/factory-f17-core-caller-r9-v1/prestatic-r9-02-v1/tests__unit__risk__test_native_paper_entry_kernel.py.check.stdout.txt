@@ -1,0 +1,71 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\risk\test_native_paper_entry_kernel.py:3:1
+   |
+ 1 |   """Pure retained ENTRY DATA/kernel controls; no owner, FULL or approval issuance."""
+ 2 |
+ 3 | / from dataclasses import replace
+ 4 | | from hashlib import sha256
+ 5 | | from types import FunctionType
+ 6 | |
+ 7 | | import pytest
+ 8 | | from pydantic import TypeAdapter
+ 9 | |
+10 | | from tests.unit.execution.test_journal_model import make_record
+11 | | from tests.unit.marketdata.support import run_async
+12 | | from tests.unit.risk.engine_support import entry_case
+13 | | from tests.unit.risk.test_engine_app import Source, _unchanged, _witness, _world
+14 | | from trader.risk import engine as engine_module
+15 | | from tests.unit.risk.support import TRADE_ID
+16 | | from tests.unit.risk.test_paper_native_issuer import (
+17 | |     _native_decision_calculation_data,
+18 | |     _paper_dispatch_record,
+19 | | )
+20 | | from tests.unit.risk.test_reservations import _reserved, _spec
+21 | | from trader.risk import paper_prepared as prepared_module
+22 | | from trader.risk.memory_store import (
+23 | |     Committed,
+24 | |     DecisionReceipt,
+25 | |     InvalidCommit,
+26 | |     MemoryRiskRepository,
+27 | |     _lifecycle,
+28 | |     _lifecycle_unit,
+29 | |     _Root,
+30 | |     _transition,
+31 | | )
+32 | | from trader.risk.native_paper import (
+33 | |     encode_paper_root,
+34 | |     prepare_native_paper_decision,
+35 | |     prepare_native_paper_entry,
+36 | |     replay_paper_step,
+37 | | )
+38 | | from trader.risk.reservations import Dispatch
+39 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+40 | | from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+41 | | from trader_domain.exec_journal import DispatchRecord
+42 | | from trader_domain.risk_inputs import NativePaperSourceV2
+43 | | from trader_domain.risk_intent import RiskBook
+44 | | from trader_domain.risk_records import content_hash
+45 | | from trader_domain.risk_reservations import (
+46 | |     OrderBinding,
+47 | |     ReservationEvent,
+48 | |     ReservationEventKind,
+49 | |     ReservationLedger,
+50 | | )
+51 | | from trader_domain.venue_models import VenueScope
+   | |_________________________________________________^
+help: Organize imports
+   |
+12 | from tests.unit.risk.engine_support import entry_case
+13 + from tests.unit.risk.support import TRADE_ID
+14 | from tests.unit.risk.test_engine_app import Source, _unchanged, _witness, _world
+   - from trader.risk import engine as engine_module
+   - from tests.unit.risk.support import TRADE_ID
+15 | from tests.unit.risk.test_paper_native_issuer import (
+--------------------------------------------------------------------------------
+19 | from tests.unit.risk.test_reservations import _reserved, _spec
+20 + from trader.risk import engine as engine_module
+21 | from trader.risk import paper_prepared as prepared_module
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,67 @@
+line-too-long: Line too long (109 > 100)
+    --> tests\architecture\test_tripwires.py:6569:101
+     |
+6567 |     _portal_core_statements(
+6568 |         checker.body,
+6569 |         "owner, mro, class_bindings, verifier, code, namespace, bindings, closure = _HTTP_DEFINITION_ORIGIN",
+     |                                                                                                     ^^^^^^^^^
+6570 |     )
+6571 |     guards = [
+     |
+
+line-too-long: Line too long (120 > 100)
+    --> tests\architecture\test_tripwires.py:6594:101
+     |
+6592 |         'type.__getattribute__(owner, "__mro__") is not mro',
+6593 |         'len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)',
+6594 |         'any(type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not value for key, value in class_bindings)',
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+6595 |         'inspect.getattr_static(owner, "check", _ABSENT) is not verifier',
+6596 |         "verifier.__code__ is not code",
+     |
+
+line-too-long: Line too long (310 > 100)
+    --> tests\architecture\test_tripwires.py:6600:101
+     |
+6598 | …
+6599 | …
+6600 | …NT) is not verifier for definition in (_HTTP_STATIC_ERROR_CURRENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STATIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values()))',
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6601 | …
+6602 | …
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> tests\architecture\test_tripwires.py:6608:101
+     |
+6606 |     _portal_core_calls(
+6607 |         guard,
+6608 |         '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTTP_VERIFIER_SOURCE_HELD")',
+     |                                                                                                     ^^^^^^^^^
+6609 |     )
+6610 |     _portal_core_calls(guard, '_NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")')
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\architecture\test_tripwires.py:6675:77
+     |
+6673 |             or (fault != "receiver-origin" and ast.unparse(node) == expected[fault])
+6674 |         )
+6675 |         guard.test.values[guard.test.values.index(selected)] = ast.Constant(False)
+     |                                                                             ^^^^^
+6676 |     elif fault == "native-fallback":
+6677 |         call = _portal_core_calls(
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> tests\architecture\test_tripwires.py:6679:101
+     |
+6677 |         call = _portal_core_calls(
+6678 |             guard,
+6679 |             '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTTP_VERIFIER_SOURCE_HELD")',
+     |                                                                                                     ^^^^^^^^^^^^^
+6680 |         )[0]
+6681 |         call.func = ast.Name("CustodyHeldError", ast.Load())
+     |
+
+Found 6 errors.

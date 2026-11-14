@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-14T15:40:19.448470+00:00",
+  "reviewer": "/root/recovery_source",
+  "status": "SOURCE_ONLY_GRANT_RECOMMENDED_FINITE_DESIGN_CLOSED_NO_IMPLEMENTATION_ACCEPTANCE",
+  "inputs": {
+    "PACK_SCOPE_PROOF.json": "93aca4304ff2631afa9aa23c4b1f73e7666b16a891a793687f7aca558aad4b81",
+    "P5_REQUEST.json": "6d22015be86b91d69d2c3a7d8d5202ba7041edabaa097bf48d8aa49788cc7d09",
+    "p5-readonly-authorization-audit-v1/SOURCE3_AUTHORIZATION_REVIEW.json": "835c8cb1214790e840c310e078de0c061b26f25066cccc5ae6556a90e76ce167",
+    "ARTIFICIAL_METADATA_PROOF.json": "b01376310bbab0894127aecbc466d552218bb7ccc1e32e851f7587c897385745"
+  },
+  "before3_match_request": true,
+  "public_original_read": {
+    "path": "scripts/linux_gate.py",
+    "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "scope": "Actual original _router_role_run4873–4902 and _role_fresh_artifacts3421–3485 read only, pin held"
+  },
+  "audit_PACK_PUBLIC_ONLY_resolution": [
+    {
+      "boundary": "All routes metadata before content",
+      "required_design": "Fixed ls-tree/name-mode-type-OID plus staged/index metadata is fully parsed first; refused-name and already-known denied OIDs form a complete deny set before any admitted blob selection. Reverse enumeration cannot admit an alias seen before its denied name.",
+      "assessment": "Explicit in two-pass_filter; resolves late-filter ordering at design level. No claim to identify unknown secrets under unrelated unclassified OIDs."
+    },
+    {
+      "boundary": "Original _router_role_run before write_pack/venv_key",
+      "required_design": "For old two exact sbox cases, immutable all-public metadata guard at entry before write_pack, venv_key or any source content; reject any refused name/OID alias, malformed metadata or source/index drift.",
+      "assessment": "Covers actual earlier write_pack4883, not merely the later archive. Public-only all-public old case retains original v2 meanings."
+    },
+    {
+      "boundary": "Original _role_fresh_artifacts direct callers",
+      "required_design": "Repeat same all-public metadata guard after original packet grammar and before archive3454. Refused/alias metadata means no archive/cat-file/zip member/hash/content fallback.",
+      "assessment": "Closes direct old-helper route; packet grammar read3434 remains original bounded artifact metadata and occurs before source materialization. Original entire-HEAD archive is lawful only once every current tree member is admitted public."
+    },
+    {
+      "boundary": "One new release-native-observe-hold route",
+      "required_design": "Explicit branch bypasses both old courier helpers. Read only validated immutable admitted blob OIDs with fixed cat-file blob argv or strict capped batch; no names/pathspec/full-HEAD archive. Build fresh public-only snapshot from exact leaves then unchanged write_pack.",
+      "assessment": "Addresses both protected literal names and renamed aliases of known refused OIDs before source blob read. Existing write_pack name filter alone was not sufficient; new route no longer relies on it for OID custody."
+    },
+    {
+      "boundary": "Dedicated new provenance and post-capture identity",
+      "required_design": "Bind own new public inventory/HEAD/tree/OID/content/count/artifact pins, recheck immutable metadata/head/index before Root upload/start. Keep old v2 full-inventory/archive hashes/counts unchanged; never retag old packet as filtered public.",
+      "assessment": "Explicit; no relabel/waiver of old source or packet failure."
+    }
+  ],
+  "finite_claim_scope": {
+    "paths": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "case": "release-native-observe-hold",
+    "no_fourth_path_needed_for_written_plan": true,
+    "stop_and_request_exact_extra_path_if": "Implementation changes external packet/image/native producers, sync policy, product modules or source owner beyond requested3 instead of passing already verified public mappings to existing producers."
+  },
+  "required_causal_controls_not_executed": [
+    "Artificial refused-name/OID-alias rows in both enumeration orders, denied-IO failure sentinels, old entry and direct fresh-helper both refuse before archive/read.",
+    "Known denied OID alias without a currently named protected entry refuses without any denied blob content.",
+    "New case dispatch makes both old helper/full-HEAD archive paths fail-if-called; actual tiny public temp pack uses original write_pack and exact member/content manifest.",
+    "Malformed modes/symlink/submodule/control/path/host aliases/duplicate/prefix collision/OID option injection fail before content.",
+    "All-public old v2 data preserves original hash/count/zip meaning; mixed case refuses before zip request.",
+    "HEAD/index/admitted OID drift aborts before Root upload/start and preserves independent cleanup evidence."
+  ],
+  "retained_limits": [
+    "This is review of a finite plan. Source3 fix/code/static/integrated review remain OPEN until implemented and qualified.",
+    "Root must claim exact3 and effective P6 scope before edits; no code/docs changed by this reviewer.",
+    "No runtime/root/SSH/RouterOS/deploy/LIVE/image/build availability or permission follows. Future target proof must be genuine native aarch64 trader-test .3 only; no ARM emulation or x86 retag.",
+    "Existing ordinary155/source gates remain exactly scoped, not Root healthy or L10/P6 completion.",
+    "No new arbitrary Root commands/caller selectors/path/UID/daemon/endpoint/SetUID/sudo/credentials authority."
+  ],
+  "actions": {
+    "metadata_JSON_reads_and_hashes": true,
+    "public_linux_gate_source_read_and_hash": true,
+    "protected_file_stat_read_or_hash": false,
+    "git_archive_or_cat_file": false,
+    "Git_or_Docker_or_SSH_commands": false,
+    "product_import_or_checks_or_runtime": false,
+    "source_or_docs_edit": false
+  },
+  "recommendation": "Root may grant SOURCE-ONLY isolated3 implementation with these exact packing/dispatch/direct-old-helper conditions in its claim. Current implementation is not declared safe/complete by this metadata receipt."
+}

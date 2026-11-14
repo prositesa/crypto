@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-14T15:51:53.686568+00:00",
+  "status": "CND02_CONFIRMED_OPEN_SOURCE_FINDING_NO_RUNTIME",
+  "inputs": {
+    "Store": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\store-typing-r1-v1\\delivery-store-typing-r1\\src\\trader\\marketdata\\candle_store.py",
+      "sha256": "5af8eebe522fc94d9c353ea8bd721522544a62ff898dc574c0f8afdbcbf58c18"
+    },
+    "Source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\publication-predecessor-remedy-r3-v1\\delivery-publication-r3\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522"
+    },
+    "Memory": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\memory_store.py",
+      "sha256": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703"
+    }
+  },
+  "finding": "One mutable CandleStore._observation_clock field can be replaced by native tuple7 containing actualClock, actualMRO, empty layout/images/links and arbitrary callable mono/utc. _series_clock_current accepts these vacuously, and _observation_reading invokes tuple[4] at772. No changed Clock class/controller/function metadata needed.",
+  "prior_guards": "_complete_source_series invokes original current(store), whose Source context authenticates configured controller and actualClock callback definitions. Neither it nor Source context pins raw observation_clock value/callback membership to earlier original supplier values. Later guard after first mono is too late.",
+  "earlier_actual_root": "Original _require_owned_clock_controller authenticates original checker+private issued() WeakKeyDictionary origin ref before readonly MethodType payload. ConfiguredClock is payload[2], callback declaration/own/slot metadata is payload[12], minted only actual controller ctor. Already invoked by Source before native-predicate None.",
+  "bounded_absence": "Original controller callback snapshot intentionally does NOT invoke property getters and does NOT retain their returned callable VALUES. It retains direct own/slot operation values and class/getter definitions. No general earlier immutable callback-value witness exists for every Clock DI form; cached tuple7 is DATA, cannot be promoted to original issuance.",
+  "constraints": "No new registry, Memory/Native/Domain edit, concreteClock allowlist, fake function+matchingtuple root, getter restamp or protected-path work. Generic standalone DATA clock behavior must remain separate from governing Source supplier authenticity.",
+  "minimal_dispatch_direction": "A remedy must stop selecting callable operations from the caller-replaceable DATA tuple. Reuse original Source/controller supplier authentication BEFORE actual configuredClock lookup, retain the real lookup result once per producer and ordinary callback metadata only for continuity across the bracket. Keep exactly mono/UTC/mono samples, no read-time recapture on observation/completeness getters. Literal schema completeness alone is only refusal strengthening, never issuance authority.",
+  "Root_review_required_before_claim": "Exact generic/property producer lookup behavior and constructor-vs-lookup continuity boundaries must be explicit. No source edits or new checker/type/runtime execution have occurred yet.",
+  "immutable_prior_artifacts": "R1 69b6/Store1 8fff(actualtypePASSd0e2)/Accessor2 234705/CND01 f162 all preserved; no acceptance upgrade."
+}

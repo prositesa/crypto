@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection
+..                                                                       [100%]
+2 passed in 0.60s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T16:15:11.195239+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78472, "steps": {"snapshot": {"exit": 0, "seconds": 26.1, "tail": "{\"files\": 2491, \"directories\": 203, \"skipped\": 0}", "files": 2491, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-MARKET-SCHEMA-FAILED2-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED e557f36fc DIAG-P6-MARKET-SCHEMA-FAILED2-A (DIAGNOSTIC, not qualifying)

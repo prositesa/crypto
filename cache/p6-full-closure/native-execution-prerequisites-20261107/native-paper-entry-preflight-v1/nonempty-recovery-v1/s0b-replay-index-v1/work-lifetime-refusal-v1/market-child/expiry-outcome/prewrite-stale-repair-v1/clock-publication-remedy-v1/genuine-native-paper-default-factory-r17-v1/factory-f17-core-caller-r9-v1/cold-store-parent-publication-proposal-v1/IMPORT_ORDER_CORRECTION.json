@@ -1,0 +1,11 @@
+{
+  "actual_dependency": "store/runtime.py imports PaperRepository -> paper.py imports native_paper; Native can already be issued when Store reaches EOF.",
+  "meaningful_top_level_import_orders": [
+    "import trader.store.runtime then engine",
+    "import trader.risk.native_paper then Store/engine"
+  ],
+  "no_code_extra_path": true,
+  "prior_sha256": "f03d1ffc2eade8510048c3c451935976bc02fa333cf753989f2cf6e05156c6f6",
+  "required_order": "Store branch BEFORE original Native issued-list refusal, independent completed[store] once-only slot. Original Native branch unchanged.",
+  "status": "READ_ONLY_CORRECTION_TO_F03D"
+}

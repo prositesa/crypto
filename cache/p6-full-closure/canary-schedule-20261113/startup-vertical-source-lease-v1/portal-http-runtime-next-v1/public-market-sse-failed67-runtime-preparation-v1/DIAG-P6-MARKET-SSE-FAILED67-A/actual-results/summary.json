@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P6-MARKET-SSE-FAILED67-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay"
+ ],
+ "started_utc": "2026-11-14T15:22:52.316820+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 223048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.2,
+   "tail": "{\"files\": 2546, \"directories\": 204, \"skipped\": 0}",
+   "files": 2546,
+   "directories": 204,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 84.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 66
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "kind": "failed",
+      "fingerprint": "39136d36ab87a0b901597f15e3b3c5bd712cc75def0a643591973f9a900b752b",
+      "lines": [
+       "E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

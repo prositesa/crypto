@@ -1,0 +1,154 @@
+{
+  "pass": false,
+  "rows": [
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "sha256": "0186d38c78fc9e5cf344ba97d5323bc9a85c3d29df434a139c5aa099a6411405",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/marketdata/candle_store.py",
+      "sha256": "0186d38c78fc9e5cf344ba97d5323bc9a85c3d29df434a139c5aa099a6411405",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "f1f6ae1b4c4cf8e59aec31f441f7c4baf3ea9c4053a3586a2a3bed916a7c8bc4",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n   --> src\\trader\\admin\\ctl\\market_source.py:8:1\n    |\n  6 |   \"\"\"\n  7 |\n  8 | / import sys as _quality_sys\n  9 | | from _thread import LockType\n 10 | | from collections import deque as _nq_deque\n 11 | | from collections.abc import Callable, Mapping\n 12 | | from dataclasses import dataclass, replace\n 13 | | from math import isfinite as _nq_isfinite\n 14 | | from types import (\n 15 | |     FunctionType,\n 16 | |     GetSetDescriptorType,\n 17 | |     MappingProxyType,\n 18 | |     MemberDescriptorType,\n 19 | |     MethodType,\n 20 | |     ModuleType,\n 21 | | )\n 22 | | from typing import TYPE_CHECKING, Any, Final, Protocol, cast\n 23 | |\n 24 | | from pydantic import BaseModel\n 25 | |\n 26 | | import trader_domain as _quality_parent\n 27 | | from trader.adapters.binance import market_client as _quote_statistics_client_module\n 28 | | from trader.adapters.binance.client import ReadClient\n 29 | | from trader.adapters.binance.market_client import BinanceMarketClient\n 30 | | from trader.adapters.binance.parse_market_rest import parse_usdm_quote_statistics_24h\n 31 | | from trader.admin.ctl.clock_service import BinanceClockBundle, DurableBinanceClockBundle\n 32 | | from trader.admin.ctl.paper_clock_binding import (\n 33 | |     _NATIVE_PAPER_MARKET_CLOSED_ROLES as _CONTRACT_CLOCK_ROLES,\n 34 | | )\n 35 | | from trader.admin.ctl.paper_clock_binding import (\n 36 | |     NativePaperMarketBundle,\n 37 | | )\n 38 | | from trader.admin.ctl.paper_clock_binding import (\n 39 | |     _original_is_native_paper_market_bundle as is_native_paper_market_bundle,\n 40 | | )\n 41 | | from trader.admin.ctl.paper_clock_binding import (\n 42 | |     _original_native_paper_market_bundle_values as native_paper_market_bundle_values,\n 43 | | )\n 44 | | from trader.config import keys\n 45 | | from trader.config.settings import Settings\n 46 | | from trader.marketdata import session as _quote_statistics_hub_module\n 47 | | from trader.marketdata.book_sync import BookSynchroniser\n 48 | | from trader.marketdata.book_sync import (\n 49 | |     BookTarget as _NQTarget,\n 50 | | )\n 51 | | from trader.marketdata.book_sync import (\n 52 | |     _Build as _NQBuild,\n 53 | | )\n 54 | | from trader.marketdata.book_sync import (\n 55 | |     _Entry as _NQEntry,\n 56 | | )\n 57 | | from trader.marketdata.book_sync import (\n 58 | |     _Generation as _NQGeneration,\n 59 | | )\n 60 | | from trader.marketdata.candle_keeper import CandleKeeper\n 61 | | from trader.marketdata.candle_store import (\n 62 | |     _CONTRACT_CANDLE_DICT,\n 63 | |     _CONTRACT_CANDLE_READ_ROLE,\n 64 | |     _CONTRACT_CANDLE_ROLES,\n 65 | |     CandleStore,\n 66 | | )\n 67 | | from trader.marketdata.candle_store import (\n 68 | |     _Frame as _ObservedCandleFrame,\n 69 | | )\n 70 | | from trader.marketdata.candle_store import (\n 71 | |     _Sym as _ObservedCandleSymbol,\n 72 | | )\n 73 | | from trader.risk.memory_store import _OwnedClock as _CandleOwnedClock\n 74 | | from trader.marketdata.ingest import (\n 75 | |     _NATIVE_CONTRACT_INGEST_DICT,\n 76 | |     _NATIVE_CONTRACT_INGEST_ROLES,\n 77 | |     FrameIngest,\n 78 | |     IngestSource,\n 79 | | )\n 80 | | from trader.marketdata.link import (\n 81 | |     MAX_RECONNECT_LOG,\n 82 | | )\n 83 | | from trader.marketdata.link import (\n 84 | |     ConnectionWatch as _NQWatch,\n 85 | | )\n 86 | | from trader.marketdata.link import (\n 87 | |     LinkPolicy as _NQLinkPolicy,\n 88 | | )\n 89 | | from trader.marketdata.loopmon import LagMonitor as _NQLag\n 90 | | from trader.marketdata.loopmon import LoopLagMonitor as _NQLoop\n 91 | | from trader.marketdata.publisher import UNIVERSE_MARK_LINK, UNIVERSE_TOP_LINK, VerdictPublisher\n 92 | | from trader.marketdata.reconcile import ProofLedger as _NQLedger\n 93 | | from trader.marketdata.reconcile import Reconciler\n 94 | | from trader.marketdata.reconcile import RestRow as _NQRestRow\n 95 | | from trader.marketdata.refresh import SCHEDULE_STREAM, ScheduleKeeper, UniverseRefresher\n 96 | | from trader.marketdata.resync import ResyncPolicy as _NQResync\n 97 | | from trader.marketdata.resync import ResyncSettings as _NQResyncSettings\n 98 | | from trader.marketdata.session import MarketHub, _CandleLinks\n 99 | | from trader.marketdata.session import _Books as _NQBooks\n100 | | from trader.marketdata.state import MarketStateStore\n101 | | from trader.marketdata.state import _Meta as _NQMeta\n102 | | from trader.marketdata.subscriptions import ConnectionKey as _NQKey\n103 | | from trader.marketdata.supervisor import ConnectionSupervisor, SupervisorParts\n104 | | from trader.marketdata.supervisor import _Connection as _ContractConnection\n105 | | from trader.marketdata.supervisor import _LinkRunner as _NQRunner\n106 | | from trader.marketdata.supervisor import _Shared as _ContractShared\n107 | | from trader.marketdata.topcheck import TopCrossCheck as _NQTopCheck\n108 | | from trader.marketdata.universe import UniverseTracker\n109 | | from trader.risk.durable_repository import DurableRiskRepository\n110 | | from trader.risk.inputs import NativeStageA, NativeStageAUnavailable\n111 | | from trader.risk.market_source import (\n112 | |     _CONTRACT_CONTROLLER_ROLES,\n113 | |     _CONTRACT_REDUCER_ROLES,\n114 | |     OwnedMarketController,\n115 | |     _market_blocked,\n116 | | )\n117 | | from trader.risk.memory_store import (\n118 | |     InvalidCommit as CandleClockRefusal,\n119 | | )\n120 | | from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root\n121 | | from trader.risk.memory_store import (\n122 | |     _require_owned_clock_controller as _candle_clock_controller_original,\n123 | | )\n124 | | from trader.risk.native_paper import NativePaperRiskRepository\n125 | | from trader.risk.paper_config import (\n126 | |     _NATIVE_PAPER_ACCOUNT_KEYS,\n127 | |     _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION,\n128 | |     NativePaperConfigurationOwner,\n129 | |     PaperConfigurationOwner,\n130 | |     PaperConfigurationUnavailable,\n131 | |     _ConfigActive,\n132 | | )\n133 | | from trader.risk.stage_a import _decision_rows, _series\n134 | | from trader.risk.virtual_account import _OwnedVirtual\n135 | | from trader_domain.candles import TIMEFRAMES, Timeframe, parse_timeframe\n136 | | from trader_domain.clock import (\n137 | |     NS_PER_MS,\n138 | |     ClockBracketRead,\n139 | |     ClockOffsetSnapshot,\n140 | |     ClockOffsetState,\n141 | |     SystemClock,\n142 | | )\n143 | | from trader_domain.clock_plan import (\n144 | |     ClockDependency,\n145 | |     ClockMismatch,\n146 | |     CompiledClockPlan,\n147 | |     check_clock_plan,\n148 | |     compile_clock_plan,\n149 | | )\n150 | | from trader_domain.coin_map import CoinListing, CoinMap, CoinMapPolicy, MatchState, build_coin_map\n151 | | from trader_domain.contract_family import ContractRecord, ContractVenue\n152 | | from trader_domain.market_models import (\n153 | |     BookTop,\n154 | |     DataSource,\n155 | |     HubQuoteStatistics24hRead,\n156 | |     SymbolSnapshot,\n157 | | )\n158 | | from trader_domain.market_models import StreamHost as _NQHost\n159 | | from trader_domain.market_quality import (\n160 | |     BASELINE_STEP_NS,\n161 | |     MAX_LAG_SAMPLES,\n162 | |     MAX_REST_HOSTS,\n163 | |     REST_RTT_SAMPLES,\n164 | |     BookFacts,\n165 | |     BookPolicy,\n166 | |     ConnectionFacts,\n167 | |     LinkPhase,\n168 | |     QualityPolicy,\n169 | |     RestProof,\n170 | | )\n171 | | from trader_domain.market_quality import (\n172 | |     ActivityRate as _NQActivity,\n173 | | )\n174 | | from trader_domain.market_quality import (\n175 | |     LatencyTracker as _NQLatency,\n176 | | )\n177 | | from trader_domain.market_quality import (\n178 | |     RestRttWindow as _NQRtt,\n179 | | )\n180 | | from trader_domain.market_quality import (\n181 | |     SampleWindow as _NQWindow,\n182 | | )\n183 | | from trader_domain.market_source import (\n184 | |     _BIND_NATIVE_QUALITY_OPERATIONS,\n185 | |     MarketControlKind,\n186 | |     MarketQualityPass,\n187 | |     MarketSeriesSource,\n188 | |     MarketSourceFrame,\n189 | |     MarketSourcePublishStatus,\n190 | |     MarketSourceRead,\n191 | |     MarketSourceWriter,\n192 | |     OriginalTimeBasis,\n193 | |     OwnedBook,\n194 | |     OwnedConnection,\n195 | |     OwnedInstrument,\n196 | |     OwnedInvalidation,\n197 | |     OwnedListing,\n198 | |     OwnedRiskListing,\n199 | |     OwnedSchedule,\n200 | |     OwnedSeries,\n201 | |     OwnedSession,\n202 | |     _BookUpdate,\n203 | |     _ConnectionUpdate,\n204 | |     _copy_market_value,\n205 | |     _InstrumentUpdate,\n206 | |     _InvalidationUpdate,\n207 | |     _ListingUpdate,\n208 | |     _MarketDelta,\n209 | |     _MarketUpdate,\n210 | |     _NativeOperationLease,\n211 | |     _NativeQualityLease,\n212 | |     _NativeQualityRun,\n213 | |     _NativeQualityUpdate,\n214 | |     _NativeQualityValidate,\n215 | |     _ProducerCompletion,\n216 | |     _ProducerInvocation,\n217 | |     _ProducerSlot,\n218 | |     _QualityPassOperations,\n219 | |     _RiskListingUpdate,\n220 | |     _SeriesBindingUpdate,\n221 | |     _SeriesContractPriceUpdate,\n222 | |     _SeriesUpdate,\n223 | |     _SourceFamily,\n224 | |     _SourceOperations,\n225 | |     _WatchUpdate,\n226 | | )\n227 | | from trader_domain.order_book import BookState\n228 | | from trader_domain.order_book import LocalOrderBook as _NQBook\n229 | | from trader_domain.paper_config import PaperRiskSelection, _same_risk_native\n230 | | from trader_domain.quality_publication import (\n231 | |     NativeQualityPassPublication,\n232 | |     NativeQualityTime,\n233 | |     NativeQualityUnavailableError,\n234 | |     _copy_native_history,\n235 | |     _NativeQualityRaw,\n236 | |     _NativeSymbolRaw,\n237 | |     _NativeWindow,\n238 | |     _snapshot,\n239 | |     copy_native_quality_pass,\n240 | | )\n241 | | from trader_domain.risk_evaluate import derive_inputs\n242 | | from trader_domain.risk_inputs import (\n243 | |     CoinMappingFacts,\n244 | |     CoinMatch,\n245 | |     InstrumentRiskListing,\n246 | |     SeriesCompleteness,\n247 | | )\n248 | | from trader_domain.risk_intent import RiskBook, TradeIntent\n249 | | from trader_domain.risk_limits import RiskMethod\n250 | | from trader_domain.risk_stats import BarClock, CoinSeries\n251 | | from trader_domain.stream_seam import StreamRoute as _NQRoute\n252 | | from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey, VenueId\n    | |_________________________________________________________________________^\n253 |\n254 |   if TYPE_CHECKING:\n    |\nhelp: Organize imports\n    |\n72  | )\n    - from trader.risk.memory_store import _OwnedClock as _CandleOwnedClock\n73  | from trader.marketdata.ingest import (\n--------------------------------------------------------------------------------\n119 | from trader.risk.memory_store import MemoryRiskRepository, NativeRiskRepository, _Root\n120 + from trader.risk.memory_store import _OwnedClock as _CandleOwnedClock\n121 | from trader.risk.memory_store import (\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "f1f6ae1b4c4cf8e59aec31f441f7c4baf3ea9c4053a3586a2a3bed916a7c8bc4",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "91b2bac6e69507d0ba183dd1e83f42b8b7e24e72de38809a332bf4aeb928d3fe",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "91b2bac6e69507d0ba183dd1e83f42b8b7e24e72de38809a332bf4aeb928d3fe",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "sha256": "17ca4eea34f652bba00abdad810482be9bf87a9e059c8c237f5e28c29353a3ab",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "unnecessary-lambda: Lambda may be unnecessary; consider inlining inner function\n   --> tests\\unit\\marketdata\\test_candle_store_stream.py:627:20\n    |\n625 |     def monotonic_ns(self) -> Callable[[], int]:\n626 |         if self.form == \"fresh-function\":\n627 |             return lambda: self.clock.monotonic_ns()\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n628 |         return self.mono if self.form == \"functor\" else self.clock.monotonic_ns\n    |\nhelp: Inline function call\n\nunnecessary-lambda: Lambda may be unnecessary; consider inlining inner function\n   --> tests\\unit\\marketdata\\test_candle_store_stream.py:633:20\n    |\n631 |     def now_utc_ns(self) -> Callable[[], int]:\n632 |         if self.form == \"fresh-function\":\n633 |             return lambda: self.clock.now_utc_ns()\n    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n634 |         return self.utc if self.form == \"functor\" else self.clock.now_utc_ns\n    |\nhelp: Inline function call\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/marketdata/test_candle_store_stream.py",
+      "sha256": "17ca4eea34f652bba00abdad810482be9bf87a9e059c8c237f5e28c29353a3ab",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\marketdata\\test_candle_store_stream.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "scope": "actual configured Ruff/format plus AST/compile only, no type/test/runtime"
+}

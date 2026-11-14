@@ -1,0 +1,175 @@
+{
+  "at": "2026-11-14T16:01:10.047797+00:00",
+  "status": "OPEN4_SOURCE_PLUS2_TEST_CHECKPOINT_WIP",
+  "reviewer": "/root/recovery_source",
+  "checkpoint_sha256": "c352ca431eaf565699753ab0b1b72afea7598d774f073edf8d9be7e6fc361426",
+  "patch_sha256": "a77b0cbe3c6d93ac7b6af7b78520aa0f47cf60add2da9ef9dc868b3185889324",
+  "rows": {
+    "src/trader/risk/__init__.py": {
+      "after": "61cd8092a8fd194b9459ba473588d22fe732b58ef315731c8dff4a947b3a004a",
+      "before": "df326b0f94909d0ce17d215ce82df9f61193461911e6a34494017c7885af02be",
+      "bytes": 6978,
+      "changed": true
+    },
+    "src/trader/risk/engine.py": {
+      "after": "e34f89a7e40668847e1f8bd2ffb17e41d736ed5505f2f213f286e6ca0276006f",
+      "before": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "bytes": 180408,
+      "changed": true
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "after": "936d1022a83d4c4eb05e6e7034e898b258b226646ae139a08de014c9e027e063",
+      "before": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "bytes": 196767,
+      "changed": true
+    },
+    "src/trader/store/runtime.py": {
+      "after": "c99579a22d0351c8252ddafb79b683252afd151399abbed1700f5f6fe2644349",
+      "before": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+      "bytes": 46171,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "after": "06282c3810f8bbc6aae94fa87133f6a69b1b253d27a72a8472c06e9f6849cab0",
+      "before": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+      "bytes": 69869,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "after": "6ce4fc182eda96171892cd0eadaeba5ca660bc368cbc960e6d1a1f8037cd32d8",
+      "before": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+      "bytes": 55429,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "after": "99eef23ae1330fec769086d010ba043dff7c011d9255a20599f93791adabe2aa",
+      "before": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "bytes": 84569,
+      "changed": true
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "after": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf",
+      "before": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 11370,
+      "changed": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after": "3004ad87b7704f92b8abcb6a96da8b84e2074c29b04b8ee4fee1264c34f6fdea",
+      "before": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "bytes": 42555,
+      "changed": true
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "after": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "before": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "changed": false
+    }
+  },
+  "baseline_reused": "e78a review01e70bef / priorR8 core-health and bounded Service/lifetime source trace; original findings preserved, no readiness inferred",
+  "closed_source_deltas": [
+    {
+      "family": "Original F17-C9-02 transport getter/index order",
+      "evidence": "Runtime SAME issued dictionary value now stores (weak original origin, original actual transport); require_original compares origin.collector IS retained transport before collector helper. Helper checks native MethodType before __self__, tuple/width before role index. Donated-field getter refused before access."
+    },
+    {
+      "family": "Original direct Core-Code call after await",
+      "evidence": "Actual censed refresh creates local refresh_core via _retain_service_core_current before await; local closure retains original Service require metadata and checks Code/globals/cells/defaults before calling it. Original Service require reauthenticates Core/Entry before held core_guard dispatch. Remaining Store alias after-await leaf is reported separately, not treated closed."
+    },
+    {
+      "family": "Original primitive type/next direct sites",
+      "evidence": "Input sys/ModuleType guard uses literal native operations; Service original require checks exact consumed primitive bindings before builtin calls; Engine next selections and Service initial tuple/next ingress now use native tuple/iteration. Remaining Store range leaf separately OPEN."
+    },
+    {
+      "family": "Actual identity-first Engine ownership",
+      "evidence": "Same Service origins Engine row scanned IS before hash or _source classification; actual registered Engine with changed source/repo refuses, unowned Engine reaches original collection. All5 original collection routes plus public preview helper retained actual dispatch paths."
+    },
+    {
+      "family": "Native/Store publication architecture",
+      "evidence": "Parent adds Store branch using SAME completed[store] before old Native issued refusal; no new map/issuer. Native3932 remains claimed RAW. Prepared now retrieves parent-published immutable original canonical/constructor/collector roles before checking live Store aliases and first canonical call; new Store ingress root authenticity still OPEN below."
+    }
+  ],
+  "source_findings": [
+    {
+      "id": "C352-S1",
+      "family": "finite consumed primitives",
+      "status": "OPEN",
+      "sites": [
+        "Store canonical native_tuple.__getitem__(declaration,index) for index in range(width)"
+      ],
+      "cause": "range still resolves module-global before row authentication; parent/canonical full8 proves function/globals identity, not that alias. Only range donation to recording builtins.range wrapper reaches donor.",
+      "remedy": "Retain original range or use fixed intrinsic indices in this exact existing canonical closure. Author accepted."
+    },
+    {
+      "id": "C352-S2",
+      "family": "new helper first-dispatch",
+      "status": "OPEN",
+      "sites": [
+        "prepared._runtime_metadata_issued.contains -> global _runtime_collection_current",
+        "declare -> global _runtime_collection_snapshot"
+      ],
+      "cause": "New helper names are absent from unchanged Native3932 _operating_preparation_data original names2996+. Actual original contains Full8 does not capture globals helper metadata, so helper alias or same-function Code donor executes before it can check Runtime rows.",
+      "remedy": "Retain/cense actual helper aliases+Full8 in SAME original declare/contains closure before each helper call, no Native catalogue expansion. Author accepted."
+    },
+    {
+      "id": "C352-S3",
+      "family": "new parent Store publication before first candidate iteration/call",
+      "status": "OPEN",
+      "sites": [
+        "Store EOF live parent metadata retrieval",
+        "first operations pair unpack/role[0]",
+        "final live declare invocation"
+      ],
+      "cause": "Store EOF checks coherent current parent metadata but does not IS-join it to already genuine Native3932 retained parent metadata before candidate data consumption. Native-first then parent metadata+declare coherent donation before Store import can enter donated declare. Malformed operations pair can invoke iterator/getitem before later shape checks.",
+      "remedy": "Join existing Native-held actual parent witness before any candidate inner access; exact native pair/role/key kind/arity before unpack/hash/call. Parent branch independent of Native issued refusal is already correct. Author accepted."
+    },
+    {
+      "id": "C352-S4",
+      "family": "after-await original Store callback identity",
+      "status": "OPEN",
+      "sites": [
+        "refresh_core after original quote await",
+        "later original lower _instrument2053 sources.funding.funding -> NativePorts prefix naked live canonical"
+      ],
+      "cause": "Original collection selector authenticates Store alias only before whole collect. Donation of only Store._PAPER_SERVICE_PROVIDER_CANONICAL during original quote await is not checked by retained Service require/Core/Entry; later original NativePorts prefix reloads and calls that alias. Full7 Service metadata does not pin Store namespace alias.",
+      "remedy": "Retained postawait original boundary must reauthenticate SAME parent-issued original Store canonical/root plus live alias before subsequent port callback dispatch, or supply exact existing earlier guard. No new registry/Root required. Sent author."
+    }
+  ],
+  "test_findings": [
+    {
+      "id": "C352-T1",
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "function": "test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+      "cause": "New control expects original EntryGraph error for both cases, but Core Code donation is first refused by original Service require roles with PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED; Funding case uses PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED.",
+      "remedy": "Exact target-specific expected error; no arbitrary error alternatives. Author confirmed repair in derivative."
+    },
+    {
+      "id": "C352-T2",
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "function": "test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+      "cause": "Compared actual e78a original test AST: c352 accidentally replaced old fixed error string with condition on undefined target. Would NameError before intended original refusal oracle.",
+      "remedy": "Restore original whole old function RAW/AST. Author independently identified and confirmed restoration in derivative."
+    }
+  ],
+  "new_control_source_review": [
+    "Genuine issued Engine source/descriptor/lookup/hash donor0 with original read observation, restored positive and native financial history conservation.",
+    "Unissued genuine declaration tuple shell with hostile values len is checked by canonical issuance before row consumption.",
+    "Real original quote-return monitor injects Funding/Core same-object Code mutation; exact expected refusal correction remains above.",
+    "Actual Runtime origin collector field donation expects SAME original witness refusal before __self__ getter.",
+    "Cold subprocess imports both top-level orders and checks canonical-only/paired Store alias refusal before Engine import, old Native origin4/metadata7/op2 widths and late application declaration refusal. It does not cover newly reported parent coherent ingress yet.",
+    "Unowned original legacy Engine positive preserves same request/stamp/source calls/packet/math/ledger witness."
+  ],
+  "author_coordination": "Author accepted S1–S3 and T1/T2, preparing repaired derivative; S4 delivered while review continued. c352 remains immutable historical WIP.",
+  "limitations": [
+    "No donor entry establishes financial grant.",
+    "No static/type/runtime/wholephase acceptance.",
+    "No HYG effect proof from function custody.",
+    "Current reviewed Parent source only; future repaired derivative requires exact frozen pins before CLOSED disposition."
+  ],
+  "actions": {
+    "metadata_hashes_AST_parsing_public_source_reads": true,
+    "product_scanner_import": false,
+    "Ruff_Mypy_compile_pytest_runtime": false,
+    "source_W_Git_docs_edit": false
+  }
+}

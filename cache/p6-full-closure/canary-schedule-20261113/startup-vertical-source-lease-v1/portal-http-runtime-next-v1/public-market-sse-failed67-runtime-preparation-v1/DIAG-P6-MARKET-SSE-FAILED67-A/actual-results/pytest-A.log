@@ -1,0 +1,92 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_core_market.py::test_genuine_market_updates_keep_original_values_and_scalar_read_independent tests/unit/dash/test_core_market.py::test_original_endpoint_owner_and_bound_self_are_checked_before_first_native_open tests/unit/dash/test_core_market.py::test_unrelated_business_source_refusal_cannot_skip_original_native_retirement tests/unit/dash/test_core_market.py::test_selected_cleanup_check_same_object_code_never_dispatches_and_still_retires tests/unit/dash/test_core_market.py::test_invalid_symbol_data_refuses_before_reserving_or_opening_native_channel tests/unit/dash/test_core_market.py::test_one_child_reservation_is_exclusive_but_close_allows_a_fresh_real_subscription tests/unit/dash/test_core_market.py::test_idle_read_cancellation_and_close_retire_actual_stream_fds_and_subscription tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay tests/unit/dash/test_core_market.py::test_changed_real_update_frames_refuse_and_close_before_healthy_restoration tests/unit/dash/test_core_market.py::test_real_hub_drop_oldest_256_loss_is_not_relabelled_as_a_sequence_gap tests/unit/dash/test_core_market.py::test_original_wire_origins_refuse_before_foreign_dispatch_and_restore_genuine_stream tests/unit/dash/test_core_market.py::test_changed_current_delegate_during_idle_read_refuses_then_retires_known_resources tests/unit/dash/test_core_market.py::test_real_ack_is_required_once_before_any_stream_update_is_consumed tests/unit/dash/test_core_market.py::test_parent_close_during_real_ack_wait_joins_original_open_and_native_cleanup tests/unit/dash/test_core_market.py::test_idle_first_byte_has_no_five_second_heartbeat_timeout_and_remains_cancellable tests/unit/dash/test_core_market.py::test_first_byte_starts_one_original_partial_frame_deadline_and_closes_owned_fds tests/unit/dash/test_core_market.py::test_consumer_primary_survives_actual_socket_cleanup_secondary_with_honest_debt tests/unit/dash/test_core_market.py::test_contiguous_stream_requires_next_sequence_and_nondecreasing_native_loss tests/architecture/test_tripwires.py::test_portal_disable_method_rows_and_all_original_raw_findings_are_closed tests/architecture/test_tripwires.py::test_portal_disable_same_raw_method_rows_refuse_changed_consumption tests/architecture/test_tripwires.py::test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings
+.........................F.........................................      [100%]
+=================================== FAILURES ===================================
+_ test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay _
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_core_close_between_u0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72bfb763cf30>
+
+    def test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        rig = hubrig.make_hub()
+    
+        async def scenario() -> None:
+            async with _market_case(rig, tmp_path, monkeypatch) as value:
+                await _healthy(value, rig)
+                with _subscriptions() as subscriptions:
+                    channel = value.client.subscribe(("BTCUSDT",))
+                    await channel.__aenter__()
+                    descriptors = _descriptors(channel)
+                    await value.service.close()
+                    with pytest.raises(StopAsyncIteration):
+                        async with asyncio.timeout(3):
+                            await channel.next()
+                    _closed(channel, descriptors)
+                    assert len(subscriptions) == 1
+                    assert subscriptions[0].closed
+                    assert value.service.active_clients == 0
+    
+>       hubrig.run_hub(rig, scenario)
+
+tests/unit/dash/test_core_market.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/hubrig.py:664: in run_hub
+    run_async(main())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:659: in main
+    await scenario()
+tests/unit/dash/test_core_market.py:584: in scenario
+    await channel.next()
+src/trader_dash/core.py:939: in next
+    check()
+src/trader_dash/core.py:746: in check
+    current(channel)
+src/trader_dash/core.py:828: in _current
+    _require(condition=_peer(self._writer, self._endpoint) == self._peer_identity)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_dash/core.py:200: in _peer
+    endpoint.check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = _Endpoint()
+
+    def check(self) -> None:
+        _require(condition=os.geteuid() == _PORTAL_UID and bool(self.directories))
+        for index, (descriptor, original) in enumerate(self.directories):
+            info = os.fstat(descriptor)
+            _directory(info)
+            _require(condition=_identity(info) == original)
+            path_info = (
+                Path("/").stat(follow_symlinks=False)
+                if index == 0
+                else os.stat(
+                    self.path.parts[index],
+                    dir_fd=self.directories[index - 1][0],
+                    follow_symlinks=False,
+                )
+            )
+            _require(condition=_identity(path_info) == original)
+>       info = os.stat(self.path.name, dir_fd=self.directories[-1][0], follow_symlinks=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'
+
+src/trader_dash/core.py:175: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay
+1 failed, 66 passed in 82.60s (0:01:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T15:22:52.316820+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 223048, "steps": {"snapshot": {"exit": 0, "seconds": 28.2, "tail": "{\"files\": 2546, \"directories\": 204, \"skipped\": 0}", "files": 2546, "directories": 204, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 84.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 66}, "deselected": 0, "failures": [{"id": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay", "kind": "failed", "fingerprint": "39136d36ab87a0b901597f15e3b3c5bd712cc75def0a643591973f9a900b752b", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'"]}], "skips": {}, "skip_ids": {}}}}}

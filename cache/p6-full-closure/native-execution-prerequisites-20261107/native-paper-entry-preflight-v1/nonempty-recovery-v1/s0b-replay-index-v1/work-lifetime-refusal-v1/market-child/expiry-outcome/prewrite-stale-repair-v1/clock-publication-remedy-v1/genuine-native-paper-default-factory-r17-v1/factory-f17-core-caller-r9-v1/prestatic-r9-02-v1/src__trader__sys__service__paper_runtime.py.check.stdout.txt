@@ -1,0 +1,67 @@
+complex-structure: `_make_store_paper_origin` is too complex (13 > 12)
+  --> src\trader\sys\service\paper_runtime.py:86:5
+   |
+86 | def _make_store_paper_origin() -> tuple[
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+87 |     Callable[[NativePaperRuntime], PaperRepository],
+88 |     Callable[[NativePaperRuntime], ExecutionStoreRuntime],
+   |
+
+unused-unpacked-variable: Unpacked variable `fn` is never used
+   --> src\trader\sys\service\paper_runtime.py:126:9
+    |
+124 |         ):
+125 |             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+126 |         fn, code, home, cells, values, defaults, keywords, items = constructor_role
+    |         ^^
+127 |         if (
+128 |             _STORE_OPEN_PAPER is not constructor
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\paper_runtime.py:148:101
+    |
+146 |             financial_source=request.source,
+147 |         )
+148 |         transport = object.__getattribute__(store, "__dict__").get("_paper_input_constructor_origin")
+    |                                                                                                     ^
+149 |         if type(transport) is not MethodType:
+150 |             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> src\trader\sys\service\paper_runtime.py:152:50
+    |
+150 |             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+151 |         raw = transport.__self__
+152 |         if type(raw) is not tuple or len(raw) != 4 or raw[0] is not store or raw[1] is not paper:
+    |                                                  ^
+153 |             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+154 |         origin = _StorePaperOrigin(store, paper, paper.owner, runtime._clock, transport)  # noqa: SLF001
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\sys\service\paper_runtime.py:192:101
+    |
+190 |         return origin.store
+191 |
+192 |     def collector_original(runtime: NativePaperRuntime, selector: FunctionType) -> ExecutionStoreRuntime:
+    |                                                                                                     ^^^^^
+193 |         store = require_original(runtime)
+194 |         origin = runtime._store_paper_origin  # noqa: SLF001 -- Same original constructor witness.
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> src\trader\sys\service\paper_runtime.py:202:28
+    |
+200 |             type(carrier) is not MethodType
+201 |             or type(raw) is not tuple
+202 |             or len(raw) != 4
+    |                            ^
+203 |             or raw[0] is not store
+204 |             or raw[1] is not origin.paper
+    |
+
+Found 6 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

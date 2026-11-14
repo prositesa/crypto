@@ -1,0 +1,33 @@
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\service\test_native_paper_inputs.py:717:101
+    |
+716 | @pytest.mark.parametrize(
+717 |     "target", ["input_sys", "source_getter", "source_lookup", "engine_source", "engine_repository", "engine_hash"]
+    |                                                                                                     ^^^^^^^^^^^^^^
+718 | )
+719 | def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_inputs.py:769:101
+    |
+767 |                     changed.setattr(paper_inputs, "sys", SysDonor())
+768 |                 elif target == "source_getter":
+769 |                     changed.setattr(paper_inputs.NativePaperInputs, "collect", property(source_getter))
+    |                                                                                                     ^^^
+770 |                 elif target == "source_lookup":
+771 |                     changed.setattr(paper_inputs.NativePaperInputs, "__getattribute__", source_lookup)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_native_paper_inputs.py:771:101
+    |
+769 |                     changed.setattr(paper_inputs.NativePaperInputs, "collect", property(source_getter))
+770 |                 elif target == "source_lookup":
+771 |                     changed.setattr(paper_inputs.NativePaperInputs, "__getattribute__", source_lookup)
+    |                                                                                                     ^^
+772 |                 elif target == "engine_source":
+773 |                     changed.setattr(engine, "_source", SourceDonor())
+    |
+
+Found 3 errors.

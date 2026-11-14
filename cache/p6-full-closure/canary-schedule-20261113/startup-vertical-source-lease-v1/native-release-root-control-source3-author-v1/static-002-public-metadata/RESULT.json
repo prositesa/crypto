@@ -1,0 +1,44 @@
+{
+  "source3": {
+    "scripts/linux_gate.py": "a51d523698d0bb6d4fa50c19181051cf69a82dda4538d5327ba685bf06de6886",
+    "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+    "tests/unit/scaffold/test_linux_gate_router.py": "af5a61007061bde909db7834d2b4deb4a57c6472b6ae09e89feb66b76f4cff31"
+  },
+  "checks": [
+    {
+      "check": "ruff",
+      "argv": [
+        ".venv/Scripts/ruff.exe",
+        "check",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "argv": [
+        ".venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "argv": [
+        ".venv/Scripts/mypy.exe",
+        "--strict",
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "runtime": "UNRUN"
+}

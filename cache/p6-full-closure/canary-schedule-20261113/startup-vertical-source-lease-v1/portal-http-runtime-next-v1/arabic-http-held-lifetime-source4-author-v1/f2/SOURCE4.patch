@@ -1,0 +1,826 @@
+diff --git a/src/trader_dash/security.py b/src/trader_dash/security.py
+index ba4520b915..ebbe1c6afd 100644
+--- a/src/trader_dash/security.py
++++ b/src/trader_dash/security.py
+@@ -245,7 +245,6 @@ class PortalSecurity:
+             native_policy = _POLICY(policy.host, policy.allowed_clients)
+         except (ValueError, TypeError):
+             raise _SourceHeldError from None
+-        self._static_held = self._original_static_held = static_held
+         self._custody = self._original_custody = custody
+         self._policy = self._original_policy = native_policy
+         self._policy_values = (native_policy.host, native_policy.allowed_clients)
+@@ -431,28 +430,31 @@ class PortalSecurity:
+             hold()
+ 
+     def _static_error_current(self) -> CustodyHeldError:
++        """A fresh operation-local error; no owner retains request traceback history."""
+         if type(self) is not PortalSecurity:
+             raise _SourceHeldError
+-        held = inspect.getattr_static(self, "_original_static_held", _ABSENT)
+-        if type(held) is not _HTTP_STATIC_ERRORS[-1][0]:
+-            raise _SourceHeldError
+-        held_error = cast("CustodyHeldError", held)
++        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
+         if (
+-            inspect.getattr_static(self, "_static_held", _ABSENT) is not held_error
+-            or CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
+-            or type(CustodyHeldError) is not type
++            type(error_class) is not type
+             or _NATIVE_ERROR_BASE is not RuntimeError
+             or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+             or _NATIVE_ERROR_INIT is not BaseException.__init__
+-            or type.__getattribute__(CustodyHeldError, "__mro__")
+-            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
+-            or any(
+-                name in type.__getattribute__(CustodyHeldError, "__dict__")
+-                for name in ("__new__", "__init__")
+-            )
++            or type.__getattribute__(error_class, "__mro__")
++            != (error_class, RuntimeError, Exception, BaseException, object)
++        ):
++            raise _SourceHeldError
++        # Native allocation never dispatches a mutable subclass constructor. Class
++        # storage is inspected only after an independent typed error exists.
++        held_error = _NATIVE_ERROR_NEW(
++            cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD"
++        )
++        _NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")
++        if CustodyHeldError is not error_class or any(
++            name in type.__getattribute__(error_class, "__dict__")
++            for name in ("__new__", "__init__")
+         ):
+             raise held_error
+-        return cast("CustodyHeldError", held)
++        return held_error
+ 
+     def _static_current(self, facts: retained.RequestFacts) -> None:
+         self._check()
+@@ -470,9 +472,9 @@ class PortalSecurity:
+     @contextmanager
+     def static(self, facts: retained.RequestFacts) -> Iterator[None]:
+         """Original STATIC metadata on both sides of one actual consumption."""
+-        guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
+         _HTTP_STATIC_ERROR_CURRENT.check()
+         held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)
++        guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
+         if (
+             guard is not _static_scope
+             or guard.__code__ is not code
+@@ -861,7 +863,6 @@ _HTTP_HEALTH_FACTORY: Final = (
+     ),
+     _health_scope.__closure__,
+ )
+-_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
+ _HTTP_STATIC_CURRENT: Final = _Definition.of(PortalSecurity, "_static_current")
+ _HTTP_STATIC_ERRORS: Final = tuple(
+     (
+@@ -871,6 +872,8 @@ _HTTP_STATIC_ERRORS: Final = tuple(
+     )
+     for error_class in (SecurityEvent, AdmissionRefusedError, _SourceHeldError, CustodyHeldError)
+ )
++_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
++_HTTP_STATIC_GENERATOR: Final = _Definition.of(PortalSecurity.static, "__wrapped__").function
+ _HTTP_STATIC_PATH: Final = tuple(
+     (
+         definition,
+@@ -896,7 +899,21 @@ _HTTP_STATIC_PATH: Final = tuple(
+         _Definition.of(AdmissionRefusedError, "__init__"),
+         _Definition.of(_SourceHeldError, "__init__"),
+         _Definition.of(PortalSecurity, "static"),
+-        _Definition.of(PortalSecurity.static, "__wrapped__"),
++        # Only the cyclic table name is excluded here. The complete original
++        # body/global binding is independently captured below and by app._SOURCES
++        # after module import; HTTP checks it before STATIC entry and after awaits.
++        _Definition(
++            PortalSecurity.static,
++            "__wrapped__",
++            _HTTP_STATIC_GENERATOR,
++            _HTTP_STATIC_GENERATOR.__code__,
++            _HTTP_STATIC_GENERATOR.__globals__,
++            tuple(
++                (key, _HTTP_STATIC_GENERATOR.__globals__.get(key, _ABSENT))
++                for key in _HTTP_STATIC_GENERATOR.__code__.co_names
++                if key != "_HTTP_STATIC_GUARD"
++            ),
++        ),
+         _HTTP_STATIC_ERROR_CURRENT,
+     )
+ )
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 411bb46647..2d2bff254f 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -5977,7 +5977,11 @@ def _assert_portal_static_security(source: str) -> None:
+         and node.attr in {"lookup", "_cookie", "_ordinary", "check_csrf"}
+         for node in ast.walk(current)
+     )
+-    context = _portal_core_function(owner, "static")
++    contexts = [
++        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "static"
++    ]
++    assert len(contexts) == 1
++    context = contexts[0]
+     assert isinstance(context, ast.FunctionDef)
+     assert [ast.dump(node) for node in context.decorator_list] == [
+         ast.dump(ast.Name("contextmanager", ast.Load()))
+@@ -6019,19 +6023,20 @@ def _assert_portal_static_security(source: str) -> None:
+     _portal_core_calls(scope, "_HTTP_STATIC_CURRENT.function(security, facts)")
+     path = _portal_core_statements(
+         tree.body,
+-        "_HTTP_STATIC_PATH: Final = tuple((definition, definition.fun"
+-        "ction.__closure__, tuple(cell.cell_contents for cell in defi"
+-        "nition.function.__closure__ or ())) for definition in (_HTTP"
+-        '_STATIC_CURRENT, _Definition.of(PortalSecurity, "_check"), _'
+-        'Definition.of(PortalSecurity, "_refuse"), _Definition.of(_De'
+-        'finition, "check"), _Definition(None, "_status", cast("Funct'
+-        'ionType", _status), _status.__code__, _status.__globals__, t'
+-        "uple((key, _status.__globals__.get(key, _ABSENT)) for key in"
+-        " _status.__code__.co_names)), _Definition.of(SecurityEvent, "
+-        '"__init__"), _Definition.of(AdmissionRefusedError, "__init__'
+-        '"), _Definition.of(_SourceHeldError, "__init__"), _Definitio'
+-        'n.of(PortalSecurity, "static"), _Definition.of(PortalSecurit'
+-        'y.static, "__wrapped__"), _HTTP_STATIC_ERROR_CURRENT))',
++        "_HTTP_STATIC_PATH: Final = tuple(((definition, definition.function.__closure__"
++        ", tuple((cell.cell_contents for cell in definition.function.__closure__ or ())"
++        ")) for definition in (_HTTP_STATIC_CURRENT, _Definition.of(PortalSecurity, '_c"
++        "heck'), _Definition.of(PortalSecurity, '_refuse'), _Definition.of(_Definition,"
++        " 'check'), _Definition(None, '_status', cast('FunctionType', _status), _status"
++        ".__code__, _status.__globals__, tuple(((key, _status.__globals__.get(key, _ABS"
++        "ENT)) for key in _status.__code__.co_names))), _Definition.of(SecurityEvent, '"
++        "__init__'), _Definition.of(AdmissionRefusedError, '__init__'), _Definition.of("
++        "_SourceHeldError, '__init__'), _Definition.of(PortalSecurity, 'static'), _Defi"
++        "nition(PortalSecurity.static, '__wrapped__', _HTTP_STATIC_GENERATOR, _HTTP_STA"
++        "TIC_GENERATOR.__code__, _HTTP_STATIC_GENERATOR.__globals__, tuple(((key, _HTTP"
++        "_STATIC_GENERATOR.__globals__.get(key, _ABSENT)) for key in _HTTP_STATIC_GENER"
++        "ATOR.__code__.co_names if key != '_HTTP_STATIC_GUARD'))), _HTTP_STATIC_ERROR_C"
++        "URRENT)))",
+     )
+     assert len(path) == 1
+ 
+@@ -6219,9 +6224,6 @@ def _assert_static_native_held_error(source: str) -> None:
+     initialize = _portal_core_statements(
+         ctor.body, '_NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")'
+     )[0]
+-    binding = _portal_core_statements(
+-        ctor.body, "self._static_held = self._original_static_held = static_held"
+-    )[0]
+     guards = [
+         node
+         for node in ctor.body
+@@ -6229,7 +6231,14 @@ def _assert_static_native_held_error(source: str) -> None:
+     ]
+     assert len(guards) == 1
+     assert ctor.body.index(guards[0]) < ctor.body.index(allocation) < ctor.body.index(initialize)
+-    assert ctor.body.index(initialize) < ctor.body.index(binding)
++    assert ctor.body.index(initialize) < next(
++        index
++        for index, node in enumerate(ctor.body)
++        if any(
++            isinstance(item, ast.Attribute) and isinstance(item.ctx, ast.Store)
++            for item in ast.walk(node)
++        )
++    )
+     for expression in [
+         "CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]",
+         "type(CustodyHeldError) is not type",
+@@ -6249,10 +6258,32 @@ def _assert_static_native_held_error(source: str) -> None:
+             for node in ast.walk(guards[0].test)
+         )
+     current = _portal_core_function(owner, "_static_error_current")
+-    _portal_core_statements(
+-        current.body, 'held = inspect.getattr_static(self, "_original_static_held", _ABSENT)'
+-    )
+-    _portal_core_calls(current, 'cast("CustodyHeldError", held)')
++    _portal_core_statements(current.body, "error_class: object = _HTTP_STATIC_ERRORS[-1][0]")
++    fresh = _portal_core_statements(
++        current.body,
++        (
++            'held_error = _NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), '
++            '"PORTAL_STATIC_SOURCE_HELD")'
++        ),
++    )[0]
++    initialize_fresh = _portal_core_statements(
++        current.body, '_NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")'
++    )[0]
++    native_guard = [
++        node
++        for node in current.body
++        if isinstance(node, ast.If) and "_NATIVE_ERROR_NEW" in ast.unparse(node.test)
++    ]
++    assert len(native_guard) == 1
++    assert current.body.index(native_guard[0]) < current.body.index(fresh)
++    assert current.body.index(fresh) < current.body.index(initialize_fresh)
++    _portal_core_statements(current.body, "return held_error")
++    for method in (ctor, current):
++        assert not any(
++            isinstance(node, ast.Attribute)
++            and node.attr in {"_static_held", "_original_static_held"}
++            for node in ast.walk(method)
++        )
+     assert not any(
+         isinstance(node, ast.Call)
+         and isinstance(node.func, ast.Name)
+@@ -6355,3 +6386,159 @@ def test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants(fa
+     assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
+     with pytest.raises(AssertionError):
+         check(changed)
++
++
++def _assert_static_import_capture_order(app_source: str, security_source: str) -> None:
++    tree = ast.parse(security_source)
++    anchors = {
++        node.target.id: index
++        for index, node in enumerate(tree.body)
++        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
++    }
++    assert (
++        anchors["_HTTP_STATIC_ERRORS"]
++        < anchors["_HTTP_STATIC_ERROR_CURRENT"]
++        < anchors["_HTTP_STATIC_GENERATOR"]
++        < anchors["_HTTP_STATIC_PATH"]
++        < anchors["_HTTP_STATIC_GUARD"]
++        < anchors["_HTTP_STATIC_BODY"]
++    )
++    # The path-local duplicate excludes exactly one cyclic name. The complete
++    # importer/body capsules retain it; generic matchers never exclude it.
++    _assert_portal_static_security(security_source)
++    owner = _portal_core_class(tree, "PortalSecurity")
++    context = next(
++        node for node in owner.body if isinstance(node, ast.FunctionDef) and node.name == "static"
++    )
++    assert [ast.dump(node) for node in context.body[1:4]] == [
++        ast.dump(node)
++        for node in ast.parse(
++            "_HTTP_STATIC_ERROR_CURRENT.check()\n"
++            "held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)\n"
++            "guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD"
++        ).body
++    ]
++    checker = _portal_core_function(tree, "http_source_check")
++    _portal_core_calls(checker, "_HTTP_STATIC_BODY.check()")
++    _portal_core_statements(
++        tree.body, '_HTTP_STATIC_BODY: Final = _Definition.of(PortalSecurity.static, "__wrapped__")'
++    )
++    definition = _portal_core_class(tree, "_Definition")
++    capture = next(
++        node for node in definition.body if isinstance(node, ast.FunctionDef) and node.name == "of"
++    )
++    _portal_core_calls(capture, "namespace.get(key, _ABSENT)")
++    assert not any(isinstance(node, ast.comprehension) and node.ifs for node in ast.walk(capture))
++    app_tree = ast.parse(app_source)
++    sources = _portal_core_function(app_tree, "_sources")
++    checked = _portal_core_calls(sources, "operation.check()")[0]
++    selected = _portal_core_calls(sources, "http_source_check(owner)")[0]
++    assert checked.lineno < selected.lineno
++    source_table = next(
++        node
++        for node in app_tree.body
++        if isinstance(node, ast.AnnAssign)
++        and isinstance(node.target, ast.Name)
++        and node.target.id == "_SOURCES"
++    )
++    for row in [
++        '(security_source, ("http_source_check", "http_source_declarations"))',
++        '(PortalSecurity.static, ("__wrapped__",))',
++    ]:
++        assert any(
++            ast.dump(node) == ast.dump(ast.parse(row, mode="eval").body)
++            for node in ast.walk(source_table)
++        )
++    operation = _portal_core_class(app_tree, "_Operation")
++    capture = next(
++        node for node in operation.body if isinstance(node, ast.FunctionDef) and node.name == "of"
++    )
++    filters = [node for node in ast.walk(capture) if isinstance(node, ast.comprehension)]
++    assert len(filters) == 1
++    assert [ast.dump(node) for node in filters[0].ifs] == [
++        ast.dump(ast.parse('key != "_SOURCES"', mode="eval").body)
++    ]
++    http = _portal_core_class(app_tree, "_HTTP")
++    _portal_core_calls(
++        _portal_core_function(http, "_static_check"), "source(self, self._security, self._client)"
++    )
++    for name in ("_static", "_static_select", "_static_send"):
++        method = _portal_core_function(http, name)
++        check_calls = (
++            _portal_core_calls(method, "_HTTP_STATIC_CHECK.original()(self, bundle=bundle)")
++            if name != "_static_send"
++            else _portal_core_calls(method, "_HTTP_STATIC_SELECT.original()(self, value, bundle)")
++        )
++        contexts = [node for node in ast.walk(method) if isinstance(node, ast.With)]
++        assert check_calls[0].lineno < contexts[0].lineno
++    sender = _portal_core_function(http, "_static_send")
++    sends = _portal_core_calls(sender, 'send(cast("Message", message))')
++    checks = _portal_core_calls(sender, "_HTTP_STATIC_CHECK.original()(self, asset, bundle)", 2)
++    assert checks[0].lineno < sends[0].lineno < checks[1].lineno
++
++
++def test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use() -> None:
++    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
++    _assert_static_import_capture_order(app_source, security_source)
++    _assert_static_import_capture_order(
++        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(security_source))
++    )
++
++
++@pytest.mark.parametrize(
++    "fault", ["factory-order", "body-anchor", "wrapper-exclusion", "importer-origin"]
++)
++def test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants(fault: str) -> None:
++    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
++    _assert_static_import_capture_order(app_source, security_source)
++    source = app_source if fault == "importer-origin" else security_source
++    relative = (
++        "src/trader_dash/app.py" if fault == "importer-origin" else "src/trader_dash/security.py"
++    )
++    tree = ast.parse(source)
++    original = scan_scope_law(tree, relative)
++    if fault == "factory-order":
++        anchors = {
++            node.target.id: node
++            for node in tree.body
++            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
++        }
++        chosen = anchors["_HTTP_STATIC_ERROR_CURRENT"]
++        tree.body.remove(chosen)
++        tree.body.insert(tree.body.index(anchors["_HTTP_STATIC_ERRORS"]), chosen)
++    elif fault == "body-anchor":
++        checker = _portal_core_function(tree, "http_source_check")
++        call = _portal_core_calls(checker, "_HTTP_STATIC_BODY.check()")[0]
++        call.func = ast.Name("http_source_declarations", ast.Load())
++    elif fault == "wrapper-exclusion":
++        filters = [
++            node
++            for node in ast.walk(tree)
++            if isinstance(node, ast.Compare) and ast.unparse(node) == "key != '_HTTP_STATIC_GUARD'"
++        ]
++        assert len(filters) == 1
++        filters[0].comparators[0] = ast.Constant("different_name_DATA")
++    else:
++        rows = [
++            node
++            for node in ast.walk(tree)
++            if isinstance(node, ast.Tuple)
++            and ast.dump(node)
++            == ast.dump(ast.parse('(PortalSecurity.static, ("__wrapped__",))', mode="eval").body)
++        ]
++        assert len(rows) == 1
++        assert isinstance(rows[0].elts[0], ast.Attribute)
++        rows[0].elts[0].attr = "healthz"
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    findings = scan_scope_law(ast.parse(changed), relative)
++    assert [(row.rule, row.detail) for row in findings] == [
++        (row.rule, row.detail) for row in original
++    ]
++    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
++    with pytest.raises(AssertionError):
++        _assert_static_import_capture_order(
++            changed if fault == "importer-origin" else app_source,
++            security_source if fault == "importer-origin" else changed,
++        )
+diff --git a/tests/unit/dash/test_http_static.py b/tests/unit/dash/test_http_static.py
+index b2cd7f1863..ea84e98876 100644
+--- a/tests/unit/dash/test_http_static.py
++++ b/tests/unit/dash/test_http_static.py
+@@ -8,8 +8,10 @@ The resource-only Runtime controls do not start or bypass native PairUnix.
+ from __future__ import annotations
+ 
+ import asyncio
++import gc
+ import os
+ import sys
++import weakref
+ from contextlib import contextmanager
+ from dataclasses import dataclass, field
+ from hashlib import sha256
+@@ -19,6 +21,7 @@ from typing import TYPE_CHECKING
+ import pytest
+ from starlette.routing import Mount
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.dash import test_http_reads as reads
+ from tests.unit.dash.test_app import resource_runtime
+ from trader_dash import app, assets, core, security
+@@ -28,6 +31,7 @@ from trader_domain import portal_security as policy
+ if TYPE_CHECKING:
+     from collections.abc import Iterator
+     from types import FrameType
++    from typing import Literal
+ 
+     from fastapi import FastAPI
+     from starlette.types import Message, Receive, Scope, Send
+@@ -666,6 +670,71 @@ class HeldProbe:
+                 raise self.primary
+ 
+ 
++@dataclass
++class HeldErrors:
++    """Bounded new-control observation, never used by the lifetime control."""
++
++    created: list[CustodyHeldError] = field(default_factory=list)
++    refused: list[CustodyHeldError] = field(default_factory=list)
++
++    def check_result(
++        self, outcome: reads.Result | BaseException, transport: HeldProbe, runtime: app._Runtime
++    ) -> None:
++        if transport.placement == "pre-entry":
++            assert type(outcome) is reads.Result
++            fixed_api_refusal(outcome.messages)
++            assert not transport.entered.is_set()
++            assert len(self.refused) == 1
++            assert any(error is self.refused[0] for error in self.created)
++            assert runtime._failure is None
++        elif transport.body_primary:
++            assert outcome is transport.primary
++        else:
++            assert type(outcome) is CustodyHeldError
++            assert any(error is outcome for error in self.created)
++
++
++@contextmanager
++def original_held_errors(
++    owner: security.PortalSecurity, runtime: app._Runtime
++) -> Iterator[HeldErrors]:
++    previous = sys.getprofile()
++    create_code = security.PortalSecurity._static_error_current.__code__
++    refused_code = app._Runtime._refused.__code__
++    observed = HeldErrors()
++
++    def observe(
++        frame: FrameType,
++        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
++        argument: object,
++    ) -> None:
++        if (
++            event == "return"
++            and frame.f_code is create_code
++            and frame.f_locals.get("self") is owner
++        ):
++            error = frame.f_locals.get("held_error")
++            if type(error) is CustodyHeldError:
++                observed.created.append(error)
++        if (
++            event == "call"
++            and frame.f_code is refused_code
++            and frame.f_locals.get("self") is runtime
++        ):
++            error = frame.f_locals.get("error")
++            if type(error) is CustodyHeldError:
++                observed.refused.append(error)
++        if previous is not None:
++            previous(frame, event, argument)
++
++    sys.setprofile(observe)
++    try:
++        yield observed
++    finally:
++        sys.setprofile(previous)
++    assert sys.getprofile() is previous
++
++
+ @pytest.mark.parametrize("placement", ["pre-entry", "body", "send"])
+ @pytest.mark.parametrize("body_primary", [False, True])
+ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+@@ -680,7 +749,6 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+             primary = LookupError("actual body or send primary DATA")
+             transport = HeldProbe(placement=placement, body_primary=body_primary, primary=primary)
+             foreign: list[str] = []
+-            held = value.security._original_static_held
+ 
+             task: asyncio.Task[reads.Result] | None = None
+             try:
+@@ -688,6 +756,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+                     with (
+                         held_constructor_drift(monkeypatch, foreign),
+                         calls_to_original_io() as calls,
++                        original_held_errors(value.security, runtime) as held_observed,
+                     ):
+                         task = asyncio.create_task(
+                             probe(application, receiver=transport.receive, delivery=transport.send)
+@@ -704,6 +773,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+                     with (
+                         held_constructor_drift(monkeypatch, foreign),
+                         calls_to_original_io() as calls,
++                        original_held_errors(value.security, runtime) as held_observed,
+                     ):
+                         transport.release.set()
+                         async with asyncio.timeout(3):
+@@ -711,10 +781,7 @@ def test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor(
+                         observed = tuple(foreign), tuple(calls), value.observation(), descriptors()
+                 assert observed == ((), (), before, fds)
+                 assert len(result) == 1
+-                if body_primary and placement != "pre-entry":
+-                    assert result[0] is primary
+-                else:
+-                    assert result[0] is held
++                held_observed.check_result(result[0], transport, runtime)
+                 if placement == "send":
+                     assert [row["type"] for row in transport.sent] == ["http.response.start"]
+                 else:
+@@ -763,7 +830,12 @@ def test_native_held_constructor_is_qualified_before_any_new_security_owner_fiel
+             # A new genuine constructor after exact namespace restoration is a native control,
+             # not proof that any C slot was reset.
+             fresh = security.PortalSecurity(value.custody)
+-            assert type(fresh._original_static_held) is CustodyHeldError
++            first, second = fresh._static_error_current(), fresh._static_error_current()
++            assert type(first) is CustodyHeldError
++            assert type(second) is CustodyHeldError
++            assert first is not second
++            assert "_static_held" not in vars(fresh)
++            assert "_original_static_held" not in vars(fresh)
+             exact_asset(await probe(value.application), "/", "GET")
+ 
+     asyncio.run(run())
+@@ -788,7 +860,10 @@ def test_changed_held_constructor_cannot_block_original_runtime_resource_retirem
+             try:
+                 async with asyncio.timeout(3):
+                     await transport.entered.wait()
+-                with held_constructor_drift(monkeypatch, foreign):
++                with (
++                    held_constructor_drift(monkeypatch, foreign),
++                    original_held_errors(value.security, runtime) as held_observed,
++                ):
+                     async with asyncio.timeout(3):
+                         result = await asyncio.gather(runtime.close(), return_exceptions=True)
+                     caller = await asyncio.gather(task, return_exceptions=True)
+@@ -810,10 +885,11 @@ def test_changed_held_constructor_cannot_block_original_runtime_resource_retirem
+                     True,
+                     True,
+                     True,
+-                    value.security._original_static_held,
++                    result[0],
+                 )
+                 assert len(result) == 1
+-                assert result[0] is value.security._original_static_held
++                assert type(result[0]) is CustodyHeldError
++                assert any(error is result[0] for error in held_observed.created)
+                 assert len(caller) == 1
+                 assert isinstance(caller[0], asyncio.CancelledError)
+             finally:
+@@ -883,3 +959,263 @@ def test_started_static_send_header_drift_keeps_primary_without_retransmitting(
+                 await runtime.close()
+ 
+     asyncio.run(run())
++
++
++@dataclass(slots=True, weakref_slot=True)
++class RequestLifetimeMarker:
++    received: int = 0
++    sent: int = 0
++
++
++@dataclass
++class ScalarRefusals:
++    rows: list[tuple[int, bool, int]] = field(default_factory=list)
++    wave_ids: set[int] = field(default_factory=set)
++
++
++@contextmanager
++def scalar_original_refusals(runtime: app._Runtime) -> Iterator[ScalarRefusals]:
++    """Never retain an exception, frame, traceback, request marker or caller closure."""
++    observed = ScalarRefusals()
++    previous = sys.getprofile()
++    refused_code = app._Runtime._refused.__code__
++
++    def observe(
++        frame: FrameType,
++        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
++        argument: object,
++    ) -> None:
++        if (
++            event == "call"
++            and frame.f_code is refused_code
++            and frame.f_locals.get("self") is runtime
++        ):
++            error = frame.f_locals.get("error")
++            if isinstance(error, BaseException) and id(error) not in observed.wave_ids:
++                observed.wave_ids.add(id(error))
++                depth = 0
++                trace = error.__traceback__
++                while trace is not None:
++                    depth += 1
++                    trace = trace.tb_next
++                observed.rows.append((id(error), type(error) is CustodyHeldError, depth))
++        if previous is not None:
++            previous(frame, event, argument)
++
++    sys.setprofile(observe)
++    try:
++        yield observed
++    finally:
++        sys.setprofile(previous)
++    assert sys.getprofile() is previous
++
++
++async def lifetime_request(
++    application: FastAPI,
++    entered: asyncio.Event,
++    release: asyncio.Event,
++    markers: list[weakref.ReferenceType[RequestLifetimeMarker]],
++) -> tuple[reads.Result, int, int]:
++    marker = RequestLifetimeMarker()
++    markers.append(weakref.ref(marker))
++
++    async def receive() -> Message:
++        marker.received += 1
++        return {"type": "http.request", "body": b"", "more_body": False}
++
++    async def send(_message: Message) -> None:
++        marker.sent += 1
++        entered.set()
++        await release.wait()
++
++    reply = await probe(application, receiver=receive, delivery=send)
++    return reply, marker.received, marker.sent
++
++
++@dataclass(frozen=True)
++class LifetimeWave:
++    results: list[tuple[reads.Result, int, int]]
++    completed: bool
++    identities: tuple[int, ...]
++    retired: tuple[bool, ...]
++    resources: tuple[object, ...]
++
++    def check(self, index: int, expected: tuple[object, ...]) -> None:
++        assert self.completed
++        assert len(self.identities) == len(set(self.identities)) == 2
++        assert self.retired == (True,) * (2 * index)
++        assert self.resources == expected
++        for reply, received, sent in self.results:
++            assert type(reply) is reads.Result
++            fixed_api_refusal(reply.messages)
++            assert (received, sent) == (0, 2)
++
++
++async def lifetime_wave(
++    value: reads.HTTPData,
++    application: FastAPI,
++    runtime: app._Runtime,
++    refusals: ScalarRefusals,
++    markers: list[weakref.ReferenceType[RequestLifetimeMarker]],
++    tasks_before: set[asyncio.Task[object]],
++) -> LifetimeWave:
++    refusals.wave_ids.clear()
++    entered = [asyncio.Event(), asyncio.Event()]
++    release = asyncio.Event()
++    pending = [
++        asyncio.create_task(lifetime_request(application, signal, release, markers))
++        for signal in entered
++    ]
++    try:
++        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++            await asyncio.gather(*(signal.wait() for signal in entered))
++            # Both original typed refusals are still alive in actual sends.
++            identities = tuple(refusals.wave_ids)
++            release.set()
++            results = await asyncio.gather(*pending)
++        completed = all(task.done() for task in pending)
++    finally:
++        release.set()
++        for task in pending:
++            task.cancel()
++        await asyncio.gather(*pending, return_exceptions=True)
++    pending = []
++    gc.collect()
++    return LifetimeWave(
++        results,
++        completed,
++        identities,
++        tuple(reference() is None for reference in markers),
++        (
++            value.observation(),
++            descriptors(),
++            asyncio.all_tasks() == tasks_before,
++            runtime._operation,
++            runtime._failure,
++            runtime._http is not None and runtime._http._busy,
++        ),
++    )
++
++
++def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        outer_fds = descriptors()
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds, tasks_before = value.observation(), descriptors(), asyncio.all_tasks()
++            foreign: list[str] = []
++            markers: list[weakref.ReferenceType[RequestLifetimeMarker]] = []
++            try:
++                with (
++                    held_constructor_drift(monkeypatch, foreign),
++                    calls_to_original_io() as calls,
++                    scalar_original_refusals(runtime) as refusals,
++                ):
++                    waves = [
++                        await lifetime_wave(
++                            value, application, runtime, refusals, markers, tasks_before
++                        )
++                        for _wave in range(3)
++                    ]
++                    observed = tuple(foreign), tuple(calls), tuple(refusals.rows)
++                assert observed[:2] == ((), ())
++                assert len(observed[2]) == 6
++                assert all(typed for _identity, typed, _depth in observed[2])
++                depths = tuple(depth for _identity, _typed, depth in observed[2])
++                assert min(depths) > 0
++                assert max(depths) == min(depths)
++                for index, wave in enumerate(waves, 1):
++                    wave.check(index, (before, fds, True, None, None, False))
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                await runtime.close()
++        assert descriptors() == outer_fds
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
++def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            foreign: list[str] = []
++            transport = HeldProbe(
++                placement="pre-entry", body_primary=False, primary=LookupError("unused DATA")
++            )
++            wrapper, original_guard, original_body = (
++                security.PortalSecurity.static,
++                security._HTTP_STATIC_GUARD,
++                security._HTTP_STATIC_BODY.function,
++            )
++            closure = wrapper.__closure__
++            assert closure is not None
++            assert len(closure) == 1
++            original_cell, original_code, guard_code = (
++                closure[0].cell_contents,
++                original_body.__code__,
++                security._static_scope.__code__,
++            )
++
++            def donor(*_arguments: object) -> None:
++                foreign.append("foreign-static-source")
++
++            def generator_donor(*_arguments: object) -> Iterator[None]:
++                foreign.append("foreign-static-body")
++                yield None
++
++            try:
++                with monkeypatch.context() as mutation, calls_to_original_io() as calls:
++                    if fault == "guard-alias":
++                        replacement = [*original_guard]
++                        mutation.setattr(security, "_HTTP_STATIC_GUARD", tuple(replacement))
++                    elif fault == "body-code":
++                        mutation.setattr(original_body, "__code__", donor.__code__)
++                    elif fault == "wrapper-closure":
++                        mutation.setattr(closure[0], "cell_contents", generator_donor)
++                    else:
++                        mutation.setattr(security._static_scope, "__code__", donor.__code__)
++                    task = asyncio.create_task(
++                        probe(application, receiver=transport.receive, delivery=transport.send)
++                    )
++                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                        outcomes = await asyncio.gather(task, return_exceptions=True)
++                    observed = (
++                        tuple(foreign),
++                        tuple(calls),
++                        value.observation(),
++                        descriptors(),
++                        runtime._operation,
++                        runtime._failure,
++                        task.done(),
++                        runtime._http is not None and runtime._http._busy,
++                    )
++                assert observed == ((), (), before, fds, None, None, True, False)
++                assert not transport.entered.is_set()
++                fixed_api_refusal(transport.sent)
++                if fault == "guard-code":
++                    assert type(outcomes[0]) is CustodyHeldError
++                else:
++                    assert type(outcomes[0]) is reads.Result
++                    fixed_api_refusal(outcomes[0].messages)
++                assert (
++                    security._HTTP_STATIC_GUARD is original_guard,
++                    wrapper.__closure__ is closure,
++                    closure[0].cell_contents is original_cell,
++                    original_body.__code__ is original_code,
++                    security._static_scope.__code__ is guard_code,
++                ) == (True,) * 5
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                await runtime.close()
++
++    asyncio.run(run())

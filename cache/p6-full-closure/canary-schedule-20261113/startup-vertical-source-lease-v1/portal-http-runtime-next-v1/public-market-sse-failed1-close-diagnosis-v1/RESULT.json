@@ -1,0 +1,196 @@
+{
+  "format": "p6.market-sse-failed1-close-readonly-causal-diagnosis.v1",
+  "at_utc": "2026-11-14T15:40:52.506335+00:00",
+  "owner": "/root/p6_disable_role_review readonly under Root current200 continuation; no code lease",
+  "status": "CONCRETE_SINGLE_FAILURE_CONTRACT_AND_SOURCE_DIAGNOSIS_MINIMAL_REPAIR_PROPOSED_NO_CODE",
+  "current_claim_context": "Root message: main c2eeaf5704 / own e8a1cae4cf; sourcefiles held. No independent Git read/verification or new task lane.",
+  "inputs": {
+    "actual_result_sha256": "8243bc59a65ad172db1a83e114dc3bfa54a994e79f3ef94bd257e6443670a032",
+    "actual_pytest_log_sha256": "9b4d99a32a341f0cd1ed86dd0cf9f3145c26a71e35e4f364a4348c309910824f",
+    "source_checkpoint_sha256": "a7210baac24194a2f31861d76e796a50a163fe0a472ed31b65a4d2c8ecc83d69",
+    "current_original_PG_sha256": "59b477b4cd7a96b713a371a1cb3f493335c27a69860ed579901bcddb7f29adef",
+    "source2_delta_review_sha256": "2db17efaa0900c0908b3afebc68219b1e21ee41ee2e8c3b3630c29cc18830a33",
+    "transport_Root_claim_sha256": "8d8d3961bb64556e3b9ea9c21b83ec3e65de710c726843dce4c3a8200d1d07ce",
+    "accepted_source_proposal_sha256": "7c8b486f896ad764052ee94dc104d68982583e8b4b281e80579bd261956e298f",
+    "frozen_source9": {
+      "src/trader_dash/core.py": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+      "src/trader_domain/health_wire.py": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "src/trader_domain/exchange_models.py": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "src/trader_domain/contract_family.py": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "src/trader_domain/market_models.py": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "src/trader_domain/market_quality.py": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+      "tests/unit/dash/test_core_market.py": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+      "tests/architecture/rules/scope_portal.py": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+      "tests/architecture/test_tripwires.py": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742"
+    },
+    "effective6_actual_held": {
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "named_original_dependencies_held": {
+      "src/trader/sys/service/server.py": "8e791a1a5478884b5ae1a9e64ab2ddf5835a565a81eaf82a6e25988aff528c53",
+      "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "src/trader/marketdata/feeds.py": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/marketdata/hubrig.py": "9e7dc61babbaad10d7a79d80cd08c01b541510b48eb36392b61d49621f371792"
+    }
+  },
+  "actual_preserved": {
+    "head": "e91e738f10288dac6ce8fc0b97e6a46f11d0f078",
+    "tree": "930c3c89362b419f3e20b28d81a19710d9170bfe",
+    "count": 2545,
+    "verdict": "RED",
+    "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+    "outcomes": {
+      "failed": 1,
+      "passed": 66
+    },
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "seconds": 84.5,
+    "failure": {
+      "id": "tests/unit/dash/test_core_market.py::test_real_core_close_between_updates_is_clean_eof_without_reconnect_or_replay",
+      "kind": "failed",
+      "fingerprint": "39136d36ab87a0b901597f15e3b3c5bd712cc75def0a643591973f9a900b752b",
+      "lines": [
+        "E       FileNotFoundError: [Errno 2] No such file or directory: 'core.sock'"
+      ]
+    },
+    "source_RAW_metadata_exact": true,
+    "qualification": "CLEAN means source/archive/metadata identity is clean and unchanged. It is not proof that the failed unit reached its later client-FD/cleanup assertions. Original failed67 result66P1F remains RED."
+  },
+  "accepted_contract_interpretation": {
+    "L12_refs": ".cache/linux-design/PLAN.md586-623: real market.subscribe SSE relay; authenticated portal/native access and separate actual acceptance, not an EOF/path-unlink exception.",
+    "B11_refs": ".cache/brain-design/PLAN.md1140-1198: use same L12 Unix relay, no new network purpose; paired and typed original projections, no extra runner/authority.",
+    "transport_contract": {
+      "endpoint": "Same explicit absolute protected core.sock; original _Endpoint ancestry/heldFD/lstat/uid/mode660/nlink, actual portal1002 and Core1001 SO_PEERCRED/native descriptor PID/UID/GID/peername. No path default/callback/UID knob or alternate transport.",
+      "request": "Original v1 SubscribeRequest with generated original request_id, fixed market.subscribe, explicit tuple of 1..64 unique SymbolName strings (ASCII grammar, max128 each). No provider/account, topic/verb configuration, watch/replan, snapshot or retry.",
+      "ack": "Exactly one strict original Subscribed matching request_id/v1/market.subscribe before any update is returned. Original ErrorReply code BAD_REQUEST/UNAVAILABLE/LIMIT is a fixed local refusal, no foreign text or invented enum.",
+      "updates": "Only original MarketUpdate v1, same request_id, first sequence1 then exact +1, kind TOP/MARK/VERDICT/GLOBAL/UNIVERSE/INVALIDATED; current server increments delivered-frame sequence, while dropped/conflated/rejected are separate native cumulative nonnegative counters. Require nondecreasing counters; no fake gaps/resume cursor/coalescing/relabeling. None/UNKNOWN/EXCLUDED and monotonic source times preserved.",
+      "native_bounds": "Original header4 and frame256KiB, Core max64 concurrent clients globally, event broker max64 subscriptions, Core per-subscription queue256 DROP_OLDEST_COUNTED. MAX_EVENT_QUEUE100000 is generic test/Hub ceiling, not product channel queue. No client buffering queue: pull at most one decoded frame; inherited StreamReader bounded explicitly by original cap/watermark.",
+      "timing": "Use existing fixed5s for connect/write/ack and a partial frame after its first byte; use original cap before body read and preserve bounded native close. A legitimately idle stream has no heartbeat and must NOT be killed every5s. Wait for first byte with cancellation/parent close available; after first byte, bound remaining header/body together. No global timeout increase/new endpoint setting.",
+      "EOF": "EOF before ack or partial frame is fixed refusal; clean EOF between complete updates terminates this channel without reconnect, success replay or inferred cleanup. Do not wait for EOF after each update as one-shot health/read currently do. No bytes are sent after one subscribe frame.",
+      "cleanup": "Reuse original _close_exchange and retained _Endpoint ownership/peer primitives. Stream child has separate operation/cleanup debt from scalar _busy/_operation/_cleanup. Cancellation/source/EOF/parent close cancels and joins actual owned read task, shields original socket close/wait_closed and closes its owned directory FDs; first primary preserved and failed/unconfirmed cleanup remains held. No hidden retry/refund/clean flag."
+    },
+    "reading": "The accepted 7c8b transport contract combines original protected current endpoint/held-FD/native peer checks with clean EOF handling and physical cleanup. It does not say a missing/replaced endpoint can be treated as authenticated EOF. Clean EOF means original reader returned empty bytes between complete frames while original currentness checks still succeed; before-ACK/partial EOF is refusal. Missing selected pathname leaves active native currentness unconfirmed, so fail closed/HOLD.",
+    "no_FD_only_exception": "Retained original descriptor/peer ownership is enough to retire that known owner safely. It is not, under this contract, a replacement acceptance proof for current pathname/ancestry/UID/identity after unlink. Client has no authenticated original Root/Core unlink-cause witness and cannot infer genuine shutdown from FileNotFound. No cached identity -> EOF, reconnect, source recapture or alternative authority is proposed."
+  },
+  "exact_causal_chain": [
+    {
+      "step": 1,
+      "source": "test_core_market.py569-590",
+      "observed_or_source": "Actual traceback shows healthy original fixture, separate channel subscribed/ACKed, descriptors retained, and await value.service.close() returned before next. The test then expected StopAsyncIteration."
+    },
+    {
+      "step": 2,
+      "source": "server.py382-391,398-412,414-434,436-450",
+      "observed_or_source": "Original CoreServer.close shields once-owned _finish_close -> _close_owned, closes listener/cancels and joins owned connections/writers, then _unlink_endpoint in finally removes only its own exact inode/native socket/UID pathname. Actual later FileNotFound confirms selected core.sock absent."
+    },
+    {
+      "step": 3,
+      "source": "core.py937-945",
+      "observed_or_source": "The sole actual failure starts at next939 initial check(), outside and before the owned task result try945. No _frame_read task/read(1) has been created or awaited by this next call. It is incorrect to describe this run as observed EOF followed by rejection."
+    },
+    {
+      "step": 4,
+      "source": "core.py720-748,814-828,199-214,159-181",
+      "observed_or_source": "Retained check authenticates sources -> original _current -> original _peer -> Endpoint.check; original held ancestor FDs/path identities precede current selected socket stat. Actual os.stat(core.sock) at175 raises FileNotFoundError before _peer consumes socket credentials or next reads a frame."
+    },
+    {
+      "step": 5,
+      "source": "core.py957-976 versus939",
+      "observed_or_source": "Existing typed known-error mapping/retained close and primary-preserving unexpected-error cleanup only wrap the later actual task result/decoder/counter body. The initial currentness exception escapes as raw OSError, bypassing next-owned refusal retirement. The test outer _market_case finally has separate client/service cleanup, but its _closed/subscription/active-client assertions585-588 were not reached and have no execution credit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "SSE_CLOSE_01_EOF_ORACLE_WITHOUT_CURRENT_ENDPOINT",
+      "classification": "UNQUALIFIED_TEST_EXPECTATION_SOURCE_PROVEN",
+      "refs": "test_core_market.py581-584; 7c8b endpoint+EOF contract; core.py175/939",
+      "finding": "Fully closing/unlinking genuine Core is not a qualified clean-EOF fixture under mandatory current pathname checks. Do not change oracle merely to accept the observed raw FileNotFound, and do not weaken active currentness to force StopAsyncIteration. Preserve this exact old failure and distinguish shutdown-currentness refusal from genuine current-peer EOF."
+    },
+    {
+      "id": "SSE_CLOSE_02_INITIAL_CURRENTNESS_OUTSIDE_TYPED_RETIREMENT",
+      "classification": "BOUNDED_PRODUCTION_ERROR_BOUNDARY_DEFECT_SOURCE_AND_ACTUAL_TRACE",
+      "refs": "core.py938-945 versus957-968",
+      "finding": "After genuine check/closer acquisition, an initial native currentness OSError escapes before the existing fixed PortalCoreRefused/retained-retirement fence. Public next leaks a raw filesystem exception and does not itself invoke its known physical closer for this failure. A test-only oracle change would conceal this real boundary gap."
+    }
+  ],
+  "minimal_exact_repair_proposal": {
+    "authorization": "Proposal only. Root must publish an exact before-edit source claim before any implementation. No authoring, helper imports, tests or source mutations done by this diagnosis.",
+    "recommended_boundary": "Keep _market_scope acquisition/source authentication outside any blind dynamic fallback. Once it returns the genuine retained check/close pair, put initial currentness check inside a finite owned admission exception boundary BEFORE reserving/creating a new read task. Reuse the existing next known-error -> fixed PortalCoreRefused plus awaited retained close pattern, and existing unexpected BaseException/consumer-primary semantics. Preserve fixed refusal as the public mapped primary; retain cleanup secondary and actual unknown debt through original closer. No dynamic self.close fallback after source authentication failure.",
+    "minimal_shape": "A small separate admission try around the existing initial check after obtaining the retained pair is preferable to altering _Endpoint/_peer or frame EOF order. Keep the later next task/decoder/counter/EOF/error/finally code byte-held when possible. This avoids inventing an optional fake task or weakening task.done clearing. Existing _MarketChannel.close/_market_cleanup_scope/_market_endpoint_storage/_Endpoint.close can retire known owned descriptors even when active path validation fails; no new closer/Root API required.",
+    "public_result": "When initial native endpoint validation fails, caller receives exactly original PortalCoreRefusedError/fixed PORTAL_CORE_READ_REFUSED after actual once-only known retirement. It receives no StopAsyncIteration or fabricated EOF. If retirement fails/unconfirmed, retain actual cleanup task/writer/reader/endpoint/parent reservation debt and preserve mapped primary with secondary cause as the existing code does; do not claim fully closed, clear unknown owners, retry numeric FDs or silently retry I/O.",
+    "test_repair": "Rename/restate the one old full-Core-close test as current-endpoint refusal + owned retirement. Retain healthy-before, real CoreServer.close/path disappearance, no new subscription/request/retry/replay, actual descriptor EBADF/resource/subscription/client retirement assertions and fixed error type/message. Pair this with a separate real EOF-positive scenario below, so clean EOF is not lost or relabelled.",
+    "prospective_exact_source3": {
+      "src/trader_dash/core.py": {
+        "before": "a4383c33a104f352fd7271352205ad45c6c014b55ea6eb13cb91632c95bbe5c5",
+        "scope": "Only _MarketChannel.next admission error/retirement fence, reusing retained check/close and original exception policy. Keep Endpoint.check/peer/source guards/close/frame-read/5s/cap/original scalar methods exact."
+      },
+      "tests/unit/dash/test_core_market.py": {
+        "before": "93d36a54b8562bf63c138c52ce8c7d52cdfa4decb47bca184eacbd79747b0f18",
+        "scope": "Exact sole failed scenario correction plus genuine current-peer EOF and causal early-refusal/cleanup-primary-debt controls. Keep existing other51 payloads/oracles/role helpers/limits exact unless Root explicitly names a measured companion."
+      },
+      "tests/architecture/test_tripwires.py": {
+        "before": "c137ad99538ffcf6f8e92aea5e02d87ca433edc0360f7a14bdfa2dfe0a815742",
+        "scope": "Finite _assert_portal_market_updates/_portal_market_owned_try companion for the real additional admission try; identify actual later owned try by its exact task-await shape instead of accepting any arbitrary try or relaxing generic context. Require admission check covered, retained close awaited and fixed refusal/primary mapping; add same-raw mutants that move/remove/neutralize this exact fence or cleanup. Keep original31 payloads where possible, rawfinding14/6/6 and all grant rows exact."
+      }
+    },
+    "other6_paths": "Domain5 and scope_portal grant remain exact, no source outside claimed3. No new server/Hub/Feed algorithm, generic error wrapper/framework, endpoint/default/Root protocol, credentials, privilege/native-role policy or authority.",
+    "retained_cleanup_basis": [
+      "core.py675-689 _market_endpoint_storage authenticates known storage, not acceptance by pathname",
+      "core.py601-621/624-672 cleanup-only source/retained closer remains usable after active owner revocation",
+      "core.py978-1020 cancel/join + shield one cleanup + success-only clear/debt",
+      "core.py751-769 original writer.close/bounded wait_closed + endpoint close with primary/secondary",
+      "core.py183-196 owned directory FD fstat-identity check/once close; no path-currentness acceptance shortcut"
+    ],
+    "rejected_shortcuts": [
+      "Changing only expected StopAsyncIteration to FileNotFoundError/OSError.",
+      "Returning None/StopAsyncIteration on missing/replaced core.sock before a genuine read/currentness check.",
+      "Skipping _current/_peer/_Endpoint.check after first empty read or trusting cached peer identity/old fd as current endpoint proof.",
+      "Patching CoreServer.close to keep its product socket pathname, suppressing unlink errors or replacing original producer/transport/EOF.",
+      "Retry/reconnect/replay, raising limits/timeout, fake native UID or a new Root unlink-cause fact/API."
+    ]
+  },
+  "causal_before_after_controls_UNRUN": [
+    {
+      "control": "Observed failure regression",
+      "source": "Same genuine Core/Hub healthy setup and ACK; capture actual owned FDs; await original CoreServer.close/unlink BEFORE next.",
+      "before": "Observed raw FileNotFound at939; no actual frame read or next-retirement, no later client cleanup oracle credit.",
+      "after_required": "Fixed original typed refusal, no first-byte read/extra subscribe/send/connect, original retained close actual once, actual client FD EBADF, native subscription closed/active clients0 and honest resource fields. Unknown-currentness stays HOLD, not EOF."
+    },
+    {
+      "control": "Genuine EOF with selected endpoint current",
+      "source": "Use existing _subscriptions profile to obtain the actual original EventSubscription created by Core. After selected channel ACK and at least one genuine update from original Hub, close only that actual original subscription while Core listener/native socket pathname/ancestry/UID identity remain unchanged.",
+      "causal_original_path": "EventSubscription.close206-209 -> original BoundedFeed.close249-255 wakes actual get; get277-287 raises original FeedClosedError after any real pending frames drain; Core._stream583-635 finally retires owned tasks/subscription; Core._serve493-500 closes original server-side writer while listener/path stays. No fake b-empty decoder/Hub/replacement server frame.",
+      "after_required": "Consume any original pending complete frames under original queue/budget bounds, then witness original _frame_read actually returns None with first==b-empty and all original current/peer checks succeeding, followed only then by StopAsyncIteration and actual client retirement. No reconnect/replay/additional subscribe; listener/path still native-current until normal fixture teardown. This prospective causal path is source-backed, not an observed native outcome."
+    },
+    {
+      "control": "Unlink during genuine idle read",
+      "source": "Suspend actual _frame_read at first-byte await, then original CoreServer.close unlinks/wakes it.",
+      "after_required": "Even if reader truly observes empty bytes, post-await currentness rejection must win; fixed refusal + known retirement, no accepted clean EOF when pathname is gone. Original no idle5s heartbeat and partial-frame5s unchanged."
+    },
+    {
+      "control": "Primary and unknown retirement debt",
+      "source": "Healthy original channel, actual early native-currentness refusal, then a finite test-only original-close-delegating secondary failure. Preserve selected actual primary/secondary objects and physical effects before final assertions.",
+      "after_required": "Public fixed refusal remains top mapped primary; unexpected/caller primary remains exact per original policy. Independent known retirement still attempted once, actual cleanup secondary/debt retained, no unsafe close retry/fake success/ownership clear. Restore original sources/fixture and prove a fresh genuine cohort works."
+    },
+    {
+      "control": "Architecture causal context",
+      "source": "Original unchanged raw rows/grants with admission-check-outside-fence, unawaited retained close, omitted/neutralized handler, or primary/secondary inversion mutations only.",
+      "after_required": "Healthy actual source/reformatted source accepted; selected same-raw unsafe contexts refuse for exact new admission/retirement reason. All selectors/params validated as source before governed runtime; no predicate execution by this diagnosis."
+    }
+  ],
+  "source_specific_pass_reuse_and_affected_scope": {
+    "retain": "Keep actual e91 failed67 receipt66PASS1FAIL and original21ef first12053PASS67FAIL separately. The latter53 input paths were qualified unchanged by 2db; never combine them into a synthetic whole120 GREEN or retag an old receipt.",
+    "current_source_unchanged": "This diagnosis changes zero source; original66 and old53 evidence remain valid only for their exact source/input qualification.",
+    "future_change_concern": "A next admission fence and architecture predicate companion create a concrete changed dependency for next/currentness/owned-retirement consumers and predicates traversing that shape. Qualify that exact delta, run the sole failed/new controls and concretely affected architecture/source-fence/cleanup controls under Root current source/window. Do not blanket replay unrelated66/53, and do not claim all prior passes cover the changed product merely because test bodies stayed byte-equal.",
+    "mandatory_still_OPEN": "Root source claim/integrated review/current original PG for new source, meaningful runtime/architecture/native UID1001/1002/default/HTTP STREAM/SSE/full payload/gates/merge/release/deploy/full6 remain OPEN. No implementation or acceptance from this proposal."
+  },
+  "activity": "Read-only exact source/effective plans/contracts/actual receipts and stdlib AST/bytes review. Sole write H/public-market-sse-failed1-close-diagnosis-v1/RESULT.json. No product/test imports, calling predicates, static reruns, tests/Git/HF/source changes/Docker/native/SSH/network/config/protected bootstrap/credentials. No new mapping, task lane, source release or authority."
+}

@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-14T15:19:24.465470+00:00",
+  "status": "SOURCE_ONLY_STATIC_RESULT",
+  "paths": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "c13d7b68922e33eff42714092b4e39689829884e079d7a5056c6811fb77b4cbb",
+    "tests/unit/dash/test_http_static.py": "2e024969cc074ed1d6914db35a14d9d8af3a7f48bf9342f61fbe202222437bca",
+    "tests/architecture/test_tripwires.py": "6e42ef5884a0a2ec6e889bb04325ff2ef757584f5c416933c6845b90f6228125"
+  },
+  "all4_AST_compile": true,
+  "results": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "901da8f0c502381f79da362b4309b76d2288993b7121df22f0c24b955b7ee3b1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "line-too-long: Line too long (115 > 100)\n    --> tests\\architecture\\test_tripwires.py:6261:101\n     |\n6259 |     fresh = _portal_core_statements(\n6260 |         current.body,\n6261 |         'held_error = _NATIVE_ERROR_NEW(cast(\"type[CustodyHeldError]\", error_class), \"PORTAL_STATIC_SOURCE_HELD\")',\n     |                                                                                                     ^^^^^^^^^^^^^^^\n6262 |     )[0]\n6263 |     initialize_fresh = _portal_core_statements(\n     |\n\nmanual-list-comprehension: Use `list.extend` to create a transformed list\n    --> tests\\unit\\dash\\test_http_static.py:1120:25\n     |\n1118 |                   ):\n1119 |                       for _wave in range(3):\n1120 | /                         waves.append(\n1121 | |                             await lifetime_wave(\n1122 | |                                 value, application, runtime, refusals, markers, tasks_before\n1123 | |                             )\n1124 | |                         )\n     | |_________________________^\n1125 |                       observed = tuple(foreign), tuple(calls), tuple(refusals.rows)\n1126 |                   assert observed[:2] == ((), ())\n     |\nhelp: Replace for loop with list.extend\n\ntoo-many-statements: Too many statements (53 > 50)\n    --> tests\\unit\\dash\\test_http_static.py:1143:5\n     |\n1142 | @pytest.mark.parametrize(\"fault\", [\"guard-alias\", \"body-code\", \"wrapper-closure\", \"guard-code\"])\n1143 | def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1144 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str\n1145 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (51 > 50)\n    --> tests\\unit\\dash\\test_http_static.py:1146:15\n     |\n1144 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str\n1145 | ) -> None:\n1146 |     async def run() -> None:\n     |               ^^^\n1147 |         async with reads.http_data(tmp_path, monkeypatch) as value:\n1148 |             runtime = resource_runtime(value)\n     |\n\nunnecessary-double-cast-or-process: Unnecessary `list()` call within `tuple()`\n    --> tests\\unit\\dash\\test_http_static.py:1176:61\n     |\n1174 |                     if fault == \"guard-alias\":\n1175 |                         mutation.setattr(\n1176 |                             security, \"_HTTP_STATIC_GUARD\", tuple(list(original_guard))\n     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1177 |                         )\n1178 |                     elif fault == \"body-code\":\n     |\nhelp: Remove the inner `list()` call\n\nFound 5 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "4 files already formatted\n"
+    },
+    {
+      "tool": "mypy",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "ead1ab21666a6507582b9fab45b546dc44ee429e1b7833082905efd4ed50b608",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "src\\trader_dash\\security.py:457: error: Redundant cast to \"CustodyHeldError\"  [redundant-cast]\r\nsrc\\trader_dash\\security.py:907: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\nsrc\\trader_dash\\security.py:908: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\nsrc\\trader_dash\\security.py:909: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\nsrc\\trader_dash\\security.py:911: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\nsrc\\trader_dash\\security.py:912: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\ntests\\unit\\dash\\test_http_static.py:1158: error: \"Callable[[PortalSecurity, RequestFacts], _GeneratorContextManager[None, None, None]]\" has no attribute \"__wrapped__\"  [attr-defined]\r\nFound 7 errors in 2 files (checked 4 source files)\r\n"
+    }
+  ],
+  "runtime": "ALL85UNRUN; no product/test imports/pytest/Docker/native/build"
+}

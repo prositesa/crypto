@@ -1,0 +1,31 @@
+{
+  "format": "p6.source3.finite-artificial-data.v1",
+  "source_sha256": "a51d523698d0bb6d4fa50c19181051cf69a82dda4538d5327ba685bf06de6886",
+  "checks": [
+    "two-pass-alias-order-False",
+    "two-pass-alias-order-True",
+    "invalid-name-'../escape'",
+    "invalid-name-'public\\\\alias'",
+    "invalid-name-'public/NUL.txt'",
+    "invalid-name-'public/trailing.'",
+    "invalid-name-'public/control\\nname'",
+    "invalid-name-'--option'",
+    "invalid-name-'public//child'",
+    "invalid-name-'/absolute'",
+    "invalid-name-'public/a:stream'",
+    "invalid-mode-framing-11",
+    "invalid-mode-framing-12",
+    "invalid-mode-framing-13",
+    "invalid-mode-framing-14",
+    "invalid-mode-framing-15",
+    "invalid-collision-('x', 'X')",
+    "invalid-collision-('x', 'x/y')",
+    "all-public-guard-precontent-refusal",
+    "literal-public-oid-only-final-metadata"
+  ],
+  "passed": 20,
+  "project_or_test_imports": false,
+  "real_git_archive_or_blob": false,
+  "protected_path_operations": false,
+  "native_runtime_acceptance": "UNRUN"
+}

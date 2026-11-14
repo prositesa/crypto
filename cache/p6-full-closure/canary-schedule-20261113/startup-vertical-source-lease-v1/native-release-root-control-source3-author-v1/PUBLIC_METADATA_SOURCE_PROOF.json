@@ -1,0 +1,48 @@
+{
+  "status": "PUBLIC_METADATA_SOURCE2_STATIC_PASS_FULL_SOURCE3_OPEN",
+  "source3": {
+    "scripts/linux_gate.py": "a51d523698d0bb6d4fa50c19181051cf69a82dda4538d5327ba685bf06de6886",
+    "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+    "tests/unit/scaffold/test_linux_gate_router.py": "af5a61007061bde909db7834d2b4deb4a57c6472b6ae09e89feb66b76f4cff31"
+  },
+  "gate_modified_original_functions": [
+    "_role_fresh_artifacts",
+    "_router_role_run"
+  ],
+  "whole_gate_finite_byte_inverse_exact": true,
+  "all_original_scaffold_named_defs_exact": 134,
+  "root_control_held": true,
+  "product9_current_before_pins_held": {
+    "deploy/router/supervisor.py": "546ee318df944e1de25d7ad0aa318ef80698e410ba3e52157f6fd3d75b139dda",
+    "deploy/router/supervisor_image.py": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac",
+    "deploy/router/Dockerfile": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9",
+    "scripts/deploy/build_image_context.py": "8b2e2753cc988d319045d4417a46d26858bdaa5bc3348e71b67bd6704a327530",
+    "tests/unit/deploy/test_supervisor.py": "9010764bd8246cfb618c85e3b8da2119892ec8d233a478a715b85e6c04784a04",
+    "tests/unit/deploy/test_image_supervisor.py": "79ec90007631e756793708bba566ff0ea3f58cacdc3e1d31707d0ee73242c13a",
+    "tests/unit/deploy/test_image_context.py": "97ad347bae92d27be2834ef77762ab9a473f831661fabd7f83aebf4009ada9a8",
+    "deploy/router/trader_release.py": "a3b0a6930a2f2ff7e6f82ff0fac99089867ba9e950a69968103ac20dc7ed1a09",
+    "tests/unit/deploy/test_release_tool.py": "f27fc375dc59c26c01cb65b7287e9dafd45f85d552a7dc3b6704c82aa8d61872"
+  },
+  "effective5": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "new_test_selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_excludes_denied_oid_alias_before_any_content",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_host_or_prefix_collisions_refuse",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_release_public_pack_reuses_original_writer_with_exact_public_members"
+  ],
+  "static_result_sha256": "acea4186b3521addd20194c636e3185664b839a2d01a280146d18333d6902eb0",
+  "data20_result_sha256": "6bfc8dc0d7a3f63df3ded5e550ebef2396437903c70d1d8c326ff8a2f138e6cb",
+  "all_runtime": "UNRUN",
+  "prior_static_and_harness_RED_refusals": "PRESERVED",
+  "proof_preflight_refusals": "First byte-inverse preflight and second historical CP9 fixture pin refusal preserved; current source10 pins verified against actual beforeHEAD bcf0, no source waiver."
+}

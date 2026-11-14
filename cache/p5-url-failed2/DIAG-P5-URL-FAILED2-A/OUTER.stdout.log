@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/hardening/h3/test_tripwire_mutations.py::test_m04_code_plus_its_grant_silences_the_scope_test_but_not_the_pin
+..                                                                       [100%]
+2 passed in 65.52s (0:01:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T15:59:50.127543+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159384, "steps": {"snapshot": {"exit": 0, "seconds": 32.4, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 1}", "files": 2593, "directories": 203, "skipped": 1}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 67.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5-URL-FAILED2-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 02624771e DIAG-P5-URL-FAILED2-A (DIAGNOSTIC, not qualifying)

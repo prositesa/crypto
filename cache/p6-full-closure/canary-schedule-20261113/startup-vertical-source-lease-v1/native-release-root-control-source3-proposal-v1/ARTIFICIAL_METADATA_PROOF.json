@@ -1,0 +1,266 @@
+{
+  "format": "p6.artificial-public-metadata-cover-proof.v1",
+  "status": "PURE_ARTIFICIAL_DATA_NO_GIT_ARCHIVE_BLOB_FILESYSTEM_OR_PROJECT_CODE_EXECUTION",
+  "original_policy_source_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+  "policy_projection": "Existing literal SECRET_NAMES/SECRET_DIRS and explicit literal PRUNED_DIRECTORY entries parsed by AST only; original project functions not imported or executed. This proves set/filter ordering, not full runtime original-helper acceptance.",
+  "mixed": {
+    "input": [
+      {
+        "path": "docs/renamed-bootstrap.txt",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+        "path": "src/a.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "1111111111111111111111111111111111111111"
+      },
+      {
+        "path": "deploy/router/bootstrap.toml",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      {
+        "path": "deploy/router/bootstrap.example.toml",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "2222222222222222222222222222222222222222"
+      },
+      {
+        "path": "secrets/session.json",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      {
+        "path": "docs/public-copy.txt",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      {
+        "path": ".cache/generated.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "3333333333333333333333333333333333333333"
+      },
+      {
+        "path": ".env",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "dddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+        "path": "src/env-copy.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "dddddddddddddddddddddddddddddddddddddddd"
+      },
+      {
+        "path": "docs/readme.md",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "4444444444444444444444444444444444444444"
+      },
+      {
+        "path": "src/sub/b.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "5555555555555555555555555555555555555555"
+      },
+      {
+        "path": ".github/workflows/test.yml",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "6666666666666666666666666666666666666666"
+      },
+      {
+        "path": "src/generated-copy.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "3333333333333333333333333333333333333333"
+      }
+    ],
+    "plan": {
+      "all_names": [
+        ".cache/generated.py",
+        ".env",
+        ".github/workflows/test.yml",
+        "deploy/router/bootstrap.example.toml",
+        "deploy/router/bootstrap.toml",
+        "docs/public-copy.txt",
+        "docs/readme.md",
+        "docs/renamed-bootstrap.txt",
+        "secrets/session.json",
+        "src/a.py",
+        "src/env-copy.py",
+        "src/generated-copy.py",
+        "src/sub/b.py"
+      ],
+      "refused_names": {
+        "deploy/router/bootstrap.toml": "secret name",
+        "secrets/session.json": "secret directory",
+        ".cache/generated.py": "pruned directory",
+        ".env": "secret name"
+      },
+      "banned_opaque_oids": [
+        "3333333333333333333333333333333333333333",
+        "dddddddddddddddddddddddddddddddddddddddd",
+        "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "ffffffffffffffffffffffffffffffffffffffff"
+      ],
+      "admitted_leaves": [
+        ".github/workflows/test.yml",
+        "deploy/router/bootstrap.example.toml",
+        "docs/readme.md",
+        "src/a.py",
+        "src/sub/b.py"
+      ],
+      "excluded_names_and_oid_aliases": [
+        ".cache/generated.py",
+        ".env",
+        "deploy/router/bootstrap.toml",
+        "docs/public-copy.txt",
+        "docs/renamed-bootstrap.txt",
+        "secrets/session.json",
+        "src/env-copy.py",
+        "src/generated-copy.py"
+      ],
+      "old_v2_full_archive_permitted": false,
+      "mathematical_public_prefix_cover_NOT_USED_AS_GIT_PATHSPEC": [
+        ".github",
+        "deploy/router/bootstrap.example.toml",
+        "docs/readme.md",
+        "src/a.py",
+        "src/sub"
+      ],
+      "cover_exact_all_public_and_no_excluded": true,
+      "blob_reads_executed": 0
+    },
+    "reverse_inventory_same_admitted": true
+  },
+  "all_public": {
+    "input": [
+      {
+        "path": "docs/readme.md",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "1111111111111111111111111111111111111111"
+      },
+      {
+        "path": "src/a.py",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "2222222222222222222222222222222222222222"
+      },
+      {
+        "path": "deploy/router/bootstrap.example.toml",
+        "mode": "100644",
+        "type": "blob",
+        "oid": "3333333333333333333333333333333333333333"
+      }
+    ],
+    "plan": {
+      "all_names": [
+        "deploy/router/bootstrap.example.toml",
+        "docs/readme.md",
+        "src/a.py"
+      ],
+      "refused_names": {},
+      "banned_opaque_oids": [],
+      "admitted_leaves": [
+        "deploy/router/bootstrap.example.toml",
+        "docs/readme.md",
+        "src/a.py"
+      ],
+      "excluded_names_and_oid_aliases": [],
+      "old_v2_full_archive_permitted": true,
+      "mathematical_public_prefix_cover_NOT_USED_AS_GIT_PATHSPEC": [
+        "deploy",
+        "docs",
+        "src"
+      ],
+      "cover_exact_all_public_and_no_excluded": true,
+      "blob_reads_executed": 0
+    }
+  },
+  "known_opaque_denied_oid_without_named_private_entry": {
+    "all_names": [
+      "docs/renamed-old.txt",
+      "src/a.py"
+    ],
+    "refused_names": {},
+    "banned_opaque_oids": [
+      "ffffffffffffffffffffffffffffffffffffffff"
+    ],
+    "admitted_leaves": [
+      "src/a.py"
+    ],
+    "excluded_names_and_oid_aliases": [
+      "docs/renamed-old.txt"
+    ],
+    "old_v2_full_archive_permitted": false,
+    "mathematical_public_prefix_cover_NOT_USED_AS_GIT_PATHSPEC": [
+      "src"
+    ],
+    "cover_exact_all_public_and_no_excluded": true,
+    "blob_reads_executed": 0
+  },
+  "malformed_cases": {
+    "symlink": {
+      "refused_before_any_blob": true,
+      "reason": "MODE_TYPE_OID"
+    },
+    "submodule": {
+      "refused_before_any_blob": true,
+      "reason": "MODE_TYPE_OID"
+    },
+    "traversal": {
+      "refused_before_any_blob": true,
+      "reason": "PATH_INJECTION"
+    },
+    "absolute": {
+      "refused_before_any_blob": true,
+      "reason": "PATH_INJECTION"
+    },
+    "pathspec_like_drive": {
+      "refused_before_any_blob": true,
+      "reason": "PATH_INJECTION"
+    },
+    "linebreak": {
+      "refused_before_any_blob": true,
+      "reason": "PATH_INJECTION"
+    },
+    "backslash": {
+      "refused_before_any_blob": true,
+      "reason": "PATH_INJECTION"
+    },
+    "duplicate": {
+      "refused_before_any_blob": true,
+      "reason": "DUPLICATE_OR_HOST_ALIAS"
+    },
+    "hostcasealias": {
+      "refused_before_any_blob": true,
+      "reason": "DUPLICATE_OR_HOST_ALIAS"
+    },
+    "prefixcollision": {
+      "refused_before_any_blob": true,
+      "reason": "FILE_DIRECTORY_PREFIX_COLLISION"
+    },
+    "oid_argument_injection": {
+      "refused_before_any_blob": true,
+      "reason": "MODE_TYPE_OID"
+    }
+  },
+  "proof_invariants": [
+    "Complete metadata first pass before content: OIDaliases preceding blockedname are still excluded.",
+    "No admitted opaqueOID occurs among refused-name/known-denied OIDs.",
+    "Exact public leaf enumeration covers every admitted name once; no rejected name is covered.",
+    "Directory headers may exist for a public leaf ancestor but never imply recursive content collection.",
+    "Prefix cover is mathematical only; no unverified Git pathspec selection semantics are used.",
+    "Actual selected new-route blob argv must be fixed cat-file plus validated40hexOID, no filename/selector/root path arguments supplied by caller."
+  ]
+}

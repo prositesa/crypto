@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-14T16:02:17.540590+00:00",
+  "status": "SOURCE_ONLY_CODE_ASSIGNMENT_PREFLIGHT_RED",
+  "rows": [
+    {
+      "target": "PortalSecurity.static",
+      "donor": "static_body_code_donor",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_flags": 218103843,
+      "donor_flags": 16777251,
+      "xor_flags": 201326592,
+      "target_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS",
+        "CO_GENERATOR",
+        "CO_HAS_DOCSTRING",
+        "CO_METHOD"
+      ],
+      "donor_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS",
+        "CO_GENERATOR"
+      ]
+    },
+    {
+      "target": "_static_scope",
+      "donor": "static_scope_code_donor",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_flags": 83886083,
+      "donor_flags": 16777219,
+      "xor_flags": 67108864,
+      "target_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS",
+        "CO_HAS_DOCSTRING"
+      ],
+      "donor_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS"
+      ]
+    },
+    {
+      "target": "_Definition.check",
+      "donor": "definition_check_code_donor",
+      "target_freevars": [],
+      "donor_freevars": [],
+      "target_flags": 150994947,
+      "donor_flags": 16777219,
+      "xor_flags": 134217728,
+      "target_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS",
+        "CO_METHOD"
+      ],
+      "donor_flag_names": [
+        "CO_OPTIMIZED",
+        "CO_NEWLOCALS"
+      ]
+    }
+  ],
+  "note": "Earlier assertion occurred before writing result; this exact measurement preserves all rows. No actual assignment/product/test import/runtime. Source fix only after measured flags."
+}

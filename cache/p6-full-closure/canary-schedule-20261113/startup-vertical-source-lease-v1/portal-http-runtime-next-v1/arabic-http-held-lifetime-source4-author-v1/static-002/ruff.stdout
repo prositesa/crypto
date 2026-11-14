@@ -1,0 +1,62 @@
+line-too-long: Line too long (115 > 100)
+    --> tests\architecture\test_tripwires.py:6261:101
+     |
+6259 |     fresh = _portal_core_statements(
+6260 |         current.body,
+6261 |         'held_error = _NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD")',
+     |                                                                                                     ^^^^^^^^^^^^^^^
+6262 |     )[0]
+6263 |     initialize_fresh = _portal_core_statements(
+     |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+    --> tests\unit\dash\test_http_static.py:1120:25
+     |
+1118 |                   ):
+1119 |                       for _wave in range(3):
+1120 | /                         waves.append(
+1121 | |                             await lifetime_wave(
+1122 | |                                 value, application, runtime, refusals, markers, tasks_before
+1123 | |                             )
+1124 | |                         )
+     | |_________________________^
+1125 |                       observed = tuple(foreign), tuple(calls), tuple(refusals.rows)
+1126 |                   assert observed[:2] == ((), ())
+     |
+help: Replace for loop with list.extend
+
+too-many-statements: Too many statements (53 > 50)
+    --> tests\unit\dash\test_http_static.py:1143:5
+     |
+1142 | @pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
+1143 | def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1144 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+1145 | ) -> None:
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\dash\test_http_static.py:1146:15
+     |
+1144 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+1145 | ) -> None:
+1146 |     async def run() -> None:
+     |               ^^^
+1147 |         async with reads.http_data(tmp_path, monkeypatch) as value:
+1148 |             runtime = resource_runtime(value)
+     |
+
+unnecessary-double-cast-or-process: Unnecessary `list()` call within `tuple()`
+    --> tests\unit\dash\test_http_static.py:1176:61
+     |
+1174 |                     if fault == "guard-alias":
+1175 |                         mutation.setattr(
+1176 |                             security, "_HTTP_STATIC_GUARD", tuple(list(original_guard))
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1177 |                         )
+1178 |                     elif fault == "body-code":
+     |
+help: Remove the inner `list()` call
+
+Found 5 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,22 @@
+{
+  "AST_module": "tests/unit/boundary/test_hygiene_rule.py",
+  "gate_sha256": "f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+  "head": "de4ec4b951c03630bac055a99601ef04d692ac5b",
+  "label": "DIAG-P5-HYG-R2-FIRST-UNIT-A",
+  "literal_request_absent": true,
+  "review": "0e45e1f5c32ddbfb8d39068154645a0d05188d666f2669a4bf92087628f57960",
+  "scope": "DIAGNOSTIC_CHANGED_HYG_UNIT_MODULE_NOT_ACTUAL82_OR_PHASE_ACCEPTANCE",
+  "test_functions": [
+    "test_violating_snippet_is_flagged",
+    "test_clean_snippet_is_not_flagged",
+    "test_suppression_of_a_code_rule_is_flagged",
+    "test_proven_native_local_definition_effects_are_not_runtime_work",
+    "test_definition_proof_refuses_unseen_effects_and_matching_metadata",
+    "test_definition_cleanup_does_not_approve_operational_mutable_state",
+    "test_definition_proof_does_not_cross_unproved_eager_context",
+    "test_module_string_binder_cannot_nominate_a_builtin_error_constructor"
+  ],
+  "tree": "06189609bcd73280ecc4874dffb10d692621178b",
+  "type_result": "fc2b3ff23ebefac3073f2a214fa37a0202a431970256ae0719ae4803ff085c35",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+}

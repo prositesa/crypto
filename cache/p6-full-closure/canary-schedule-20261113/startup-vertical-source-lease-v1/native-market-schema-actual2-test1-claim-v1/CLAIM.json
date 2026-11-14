@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-14T16:01:33.655498+00:00",
+  "owner": "RootP6Codex01a1d35d-6f16 / win-naji",
+  "status": "BEFORE_ACTUAL_FAILED2_TEST1_REPAIR",
+  "branch": "codex/p6-market-schema-metadata",
+  "head": "d00af43c7f6638779bd6df14f70c263027e0bd6c",
+  "source_head": "a886cb93f0337f71206a21b1a404517dd619bc0b",
+  "actual46_result_sha256": "586b559e529e571c3c6c475d3c8f1afa65ee7cf9b56e1a129f8cbf6ce298c00d",
+  "owned_label_absence_sha256": "3c4f0fca83af798dacbdd67e746f04466d13ee5b1d6d26e2fad508a839106212",
+  "files": {
+    "tests/unit/store/test_market_schema.py": "ad298a3ab70c76085942c3af1aae93eac1e5a24503c5b6395755febf2cfc0cc4"
+  },
+  "effective6": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "diagnosis": [
+    "Actual original WriterConnection.open returns FULL then NORMAL, but test query-return observer sees only explicit FULL query; NORMAL original pragma_problems uses direct SQLite operations. Observe genuine returned writer query on its own worker thread at original open return, preserving FULL/NORMAL actual values and order.",
+    "Python3.14 Future.result explicitly clears frame self in finally before actual return. Capture exact native Future at original result call, correlate same original caller future and cancellation object at actual return, then arm one-shot original Clock fault. No monkeypatch of production/Future/Clock state."
+  ],
+  "scope": "Only failed positive test and _FinalCallerClockFault observation helper; all product10, other test declarations, payloads/oracles/deadlines and source identity held. Original44 passes not replayed without concrete changed dependency. Preserve RED44P2F; failed2 remain UNRUN on future fix.",
+  "next": "Exact test1 repair + AST declaration inverse/static1/freeze/independent source review/current original PG and only actual failed2 runtime in separately coordinated window.",
+  "not_authorized": "No product/source guard change, Docker/build/native/SSH/router/Root/LIVE or full6 acceptance."
+}

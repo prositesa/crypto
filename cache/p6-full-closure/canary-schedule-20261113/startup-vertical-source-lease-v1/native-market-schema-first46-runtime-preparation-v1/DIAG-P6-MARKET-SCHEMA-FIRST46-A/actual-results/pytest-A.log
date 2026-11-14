@@ -1,0 +1,137 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running
+...F.............................F............                           [100%]
+=================================== FAILURES ===================================
+_ test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema _
+
+market_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_genuine_market_full_provi0/data/market.db'), synchronous=<SynchronousMode.NORMAL: 'NORMAL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+clock = <trader_domain.clock.ManualClock object at 0x78e84b0fed70>
+
+    def test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema(
+        market_settings: DatabaseSettings, clock: ManualClock
+    ) -> None:
+        opened: list[tuple[SynchronousMode, int]] = []
+        pragmas: list[object] = []
+        original_profile = threading.getprofile()
+        opening = vars(WriterConnection)["open"].__func__.__code__
+        query = WriterConnection.query.__code__
+        main_thread = threading.get_ident()
+    
+        def observe(frame: FrameType, event: str, argument: object) -> None:
+            if (
+                event == "return"
+                and frame.f_code is opening
+                and type(argument) is WriterConnection
+                and argument.settings.path == market_settings.path
+            ):
+                opened.append((argument.settings.synchronous, threading.get_ident()))
+            if (
+                event == "return"
+                and frame.f_code is query
+                and frame.f_locals.get("sql") == "PRAGMA synchronous"
+            ):
+                pragmas.append(argument)
+    
+        threading.setprofile(observe)
+        try:
+            with MarketSchemaOwner(
+                market_settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            ) as owner:
+                first = owner.open(wait_for_dead_holder=True)
+                assert type(first) is SchemaFact
+                assert first.database_name == "market.db"
+                assert first.version == migration(SchemaKind.MARKET).version
+                assert first.checksum == migration(SchemaKind.MARKET).checksum
+                normal_store, normal_writer = owner._store, owner._writer
+                clock.step_utc_ns(17)
+                fresh = owner.schema_fact()
+                assert fresh is not None
+                assert fresh.observed_utc_ns == first.observed_utc_ns + 17
+                assert fresh.schema_sha256 == first.schema_sha256
+                assert owner.open(wait_for_dead_holder=True) == fresh
+                assert owner._store is normal_store
+                assert owner._writer is normal_writer
+                with Store(clock) as reader_store:
+                    reader = reader_store.open_reader(market_settings)
+                    with reader.snapshot(lambda: None):
+                        assert observe_schema(reader, clock) == fresh
+                    with pytest.raises(ReadOnlyViolationError):
+                        reader.query("DELETE FROM schema_migrations")
+        finally:
+            threading.setprofile(original_profile)
+        assert [mode for mode, _thread in opened] == [SynchronousMode.FULL, SynchronousMode.NORMAL]
+        assert all(thread != main_thread for _mode, thread in opened)
+>       assert [(1,)] in pragmas
+E       assert [(1,)] in [[(2,)]]
+
+tests/unit/store/test_market_schema.py:113: AssertionError
+_ test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection _
+
+market_settings = DatabaseSettings(path=PosixPath('/scratch/basetemp/test_actual_final_caller_clock0/data/market.db'), synchronous=<SynchronousMode.NORMAL: 'NORMAL'>, busy_timeout_ms=5000, wal_autocheckpoint_pages=1000)
+clock = <trader_domain.clock.ManualClock object at 0x78e84742bd70>
+
+    def test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection(
+        market_settings: DatabaseSettings, clock: ManualClock
+    ) -> None:
+        fault = _FinalCallerClockFault(clock)
+        owner = MarketSchemaOwner(market_settings, fault, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        fault.owner = owner
+        previous_worker, previous_caller = threading.getprofile(), sys.getprofile()
+        threading.setprofile(fault.worker)
+        sys.setprofile(fault.caller)
+        try:
+>           with owner:
+                 ^^^^^
+
+tests/unit/store/test_market_schema.py:623: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/market_schema.py:515: in __exit__
+    failures.finish()
+src/trader/store/market_schema.py:64: in finish
+    raise self.primary
+tests/unit/store/test_market_schema.py:634: in test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection
+    owner.schema_fact()
+src/trader/store/market_schema.py:327: in schema_fact
+    return self._call("observe")
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/market_schema.py:265: in _call
+    failures.finish()
+src/trader/store/market_schema.py:64: in finish
+    raise self.primary
+src/trader/store/market_schema.py:258: in _call
+    result = future.result(timeout=budget / 1000)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:459: in result
+    self = None
+    ^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.store.test_market_schema._FinalCallerClockFault object at 0x78e8474eacf0>
+frame = <frame at 0x78e8474727a0, file '/usr/local/lib/python3.14/concurrent/futures/_base.py', line 459, code result>
+event = 'return'
+argument = SchemaFact(database_name='market.db', version=5, migration_name='0005_market.sql', checksum='f2fbfa4fca37872131f921864... schema_sha256='3b7c98d9cb5814b89efbf06d70f068ca00b6ca22d4c3777aa656d1bf621f5ffe', observed_utc_ns=1791504000000000017)
+
+    def caller(self, frame: FrameType, event: str, argument: object) -> None:
+        caller = frame.f_back
+        if (
+            self.enabled
+            and event == "return"
+            and frame.f_code is Future.result.__code__
+            and caller is not None
+            and caller.f_code is MarketSchemaOwner._call.__code__
+            and caller.f_locals.get("self") is self.owner
+            and caller.f_locals.get("operation") == "observe"
+        ):
+            future, cancelled = frame.f_locals["self"], caller.f_locals["cancelled"]
+>           assert type(future) is Future
+E           AssertionError: assert <class 'NoneType'> is Future
+E            +  where <class 'NoneType'> = type(None)
+
+tests/unit/store/test_market_schema.py:565: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema
+FAILED tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection
+2 failed, 44 passed in 11.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-14T15:50:57.553372+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 174536, "steps": {"snapshot": {"exit": 0, "seconds": 30.0, "tail": "{\"files\": 2491, \"directories\": 203, \"skipped\": 0}", "files": 2491, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 13.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 44}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema", "kind": "failed", "fingerprint": "15fec9615f093a44e775997bb525cf5fd24e22ee0477894b04bb3c73e3f6f808", "lines": ["E       assert [(1,)] in [[(2,)]]"]}, {"id": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection", "kind": "failed", "fingerprint": "8d08de9ea02f1f4e73c3cacd32c74729a68e0ccde1d7d64831ac09c5e803ff77", "lines": ["E           AssertionError: assert <class 'NoneType'> is Future", "E            +  where <class 'NoneType'> = type(None)"]}], "skips": {}, "skip_ids": {}}}}}

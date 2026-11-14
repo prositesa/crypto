@@ -1,0 +1,170 @@
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> src\trader\risk\engine.py:507:29
+    |
+505 |         native_source, collect_original = native_collection
+506 |         return await collect_original(native_source, intent, stamp)
+507 |     source: PreviewSource = getattr(engine, "_source")
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+508 |     if offline_guard is not None and type(source) is RiskCollector:
+509 |         return await source.collect_preview(intent, stamp, offline_guard=offline_guard)
+    |
+help: Replace `getattr` with attribute access
+    |
+506 |         return await collect_original(native_source, intent, stamp)
+    -     source: PreviewSource = getattr(engine, "_source")
+507 +     source: PreviewSource = engine._source
+508 |     if offline_guard is not None and type(source) is RiskCollector:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1867:25
+     |
+1865 |                         or (actual_native_current(), False)[1]
+1866 |                     ):
+1867 |                         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1868 |                     origin = preparation_home["_engine_metadata_origin"](
+1869 |                         _NATIVE_PAPER_ENTRY_PREPARATION
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1872:25
+     |
+1870 |                     )
+1871 |                     if origin is None:
+1872 |                         raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1873 |                     surface = origin[0]
+1874 |                     carrier = (
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1880:25
+     |
+1878 |                     ).__next__()
+1879 |                     if native_type(carrier) is not preparation_home["MethodType"]:
+1880 |                         raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1881 |                     if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+1882 |                         raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:1882:25
+     |
+1880 |                         raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+1881 |                     if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+1882 |                         raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1883 |                     result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+1884 |                     return result
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2282:21
+     |
+2280 |                     or (actual_native_current(), False)[1]
+2281 |                 ):
+2282 |                     raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2283 |                 origin = preparation_home["_engine_metadata_origin"](
+2284 |                     _NATIVE_PAPER_ENTRY_PREPARATION
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2287:21
+     |
+2285 |                 )
+2286 |                 if origin is None:
+2287 |                     raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2288 |                 surface = origin[0]
+2289 |                 carrier = (
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2293:21
+     |
+2291 |                 ).__next__()
+2292 |                 if native_type(carrier) is not preparation_home["MethodType"]:
+2293 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2294 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2295 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2295:21
+     |
+2293 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+2294 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2295 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2296 |                 result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+2297 |                 return result
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2942:21
+     |
+2940 |                     or (actual_native_current(), False)[1]
+2941 |                 ):
+2942 |                     raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2943 |                 origin = preparation_home["_engine_metadata_origin"](
+2944 |                     _NATIVE_PAPER_ENTRY_PREPARATION
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2947:21
+     |
+2945 |                 )
+2946 |                 if origin is None:
+2947 |                     raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2948 |                 surface = origin[0]
+2949 |                 carrier = (
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2953:21
+     |
+2951 |                 ).__next__()
+2952 |                 if native_type(carrier) is not preparation_home["MethodType"]:
+2953 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2954 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2955 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader\risk\engine.py:2955:21
+     |
+2953 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+2954 |                 if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+2955 |                     raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2956 |                 result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+2957 |                 return result
+     |
+
+complex-structure: `_read_native_paper_setting_inputs` is too complex (17 > 12)
+    --> src\trader\risk\engine.py:3734:11
+     |
+3734 | async def _read_native_paper_setting_inputs(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3735 |     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+3736 | ) -> PaperSettingInputs:
+     |
+
+too-many-statements: Too many statements (62 > 50)
+    --> src\trader\risk\engine.py:3734:11
+     |
+3734 | async def _read_native_paper_setting_inputs(
+     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3735 |     engine: RiskEngine, intent: TradeIntent, *, deadline_ns: int
+3736 | ) -> PaperSettingInputs:
+     |
+
+Found 15 errors.
+[*] 1 fixable with the `--fix` option.

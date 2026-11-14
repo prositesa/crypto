@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-14T16:06:42.025304+00:00",
+  "results": [
+    {
+      "exit": 1,
+      "path": "src/trader/risk/__init__.py",
+      "stderr": "",
+      "stdout": "complex-structure: `_complete_native_operating_execution_origin` is too complex (15 > 12)\n  --> src\\trader\\risk\\__init__.py:20:5\n   |\n20 | def _complete_native_operating_execution_origin() -> tuple[_OperatingAny, ...]:\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n21 |     native_type, native_tuple, native_vars = type, tuple, vars\n22 |     native_len, native_any, original_error = len, any, RuntimeError\n   |\n\ntoo-many-statements: Too many statements (55 > 50)\n  --> src\\trader\\risk\\__init__.py:20:5\n   |\n20 | def _complete_native_operating_execution_origin() -> tuple[_OperatingAny, ...]:\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n21 |     native_type, native_tuple, native_vars = type, tuple, vars\n22 |     native_len, native_any, original_error = len, any, RuntimeError\n   |\n\nFound 2 errors.\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/risk/engine.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 1,
+      "path": "src/trader/risk/paper_prepared.py",
+      "stderr": "",
+      "stdout": "too-many-statements: Too many statements (67 > 50)\n   --> src\\trader\\risk\\paper_prepared.py:374:5\n    |\n374 | def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witne\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^\n375 |     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]\n376 | ]:\n    |\n\ncomplex-structure: `contains` is too complex (15 > 12)\n   --> src\\trader\\risk\\paper_prepared.py:546:9\n    |\n544 |         return result\n545 |\n546 |     def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected gett\u2026\n    |         ^^^^^^^^\n547 |         if metadata not in issued:\n548 |             return False\n    |\n\ntoo-many-branches: Too many branches (14 > 12)\n   --> src\\trader\\risk\\paper_prepared.py:546:9\n    |\n544 |         return result\n545 |\n546 |     def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected gett\u2026\n    |         ^^^^^^^^\n547 |         if metadata not in issued:\n548 |             return False\n    |\n\ncomplex-structure: `_complete_engine_collection_selector` is too complex (14 > 12)\n   --> src\\trader\\risk\\paper_prepared.py:778:5\n    |\n778 | def _complete_engine_collection_selector() -> tuple[FunctionType, _PreparedFunction]:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n779 |     # Earlier parent-issued Store publication, never a matching first-consumer export.\n780 |     declaration_role = _operating_metadata[5][0][1]\n    |\n\ncomplex-structure: `_make_engine_completion` is too complex (13 > 12)\n   --> src\\trader\\risk\\paper_prepared.py:905:5\n    |\n905 | def _make_engine_completion(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^\n906 |     registry_current: FunctionType,\n907 |     registry_role: _PreparedFunction,\n    |\n\ntoo-many-statements: Too many statements (51 > 50)\n   --> src\\trader\\risk\\paper_prepared.py:905:5\n    |\n905 | def _make_engine_completion(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^\n906 |     registry_current: FunctionType,\n907 |     registry_role: _PreparedFunction,\n    |\n\nFound 6 errors.\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/store/runtime.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 0,
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 1,
+      "path": "src/trader/sys/service/paper_service.py",
+      "stderr": "",
+      "stdout": "complex-structure: `_complete_native_store_custody` is too complex (13 > 12)\n    --> src\\trader\\sys\\service\\paper_service.py:1777:5\n     |\n1777 | def _complete_native_store_custody() -> Callable[[], None]:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1778 |     original_error = NativePaperServiceUnavailableError\n1779 |     custody_native_type, custody_native_tuple = ().__class__.__class__, ().__class__\n     |\n\nunused-variable: Local variable `values` is assigned to but never used\n    --> src\\trader\\sys\\service\\paper_service.py:2069:5\n     |\n2067 |         ),\n2068 |     )\n2069 |     values = tuple(\n     |     ^^^^^^\n2070 |         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__\n2071 |     )\n     |\nhelp: Remove assignment to unused variable `values`\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+    },
+    {
+      "exit": 0,
+      "path": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "exit": 1,
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "stderr": "",
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_native_paper_inputs.py:3:1\n   |\n 1 |   \"\"\"Real service factory controls; only the external public peer supplies test DATA.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import asyncio\n 6 | | import sys\n 7 | | import subprocess\n 8 | | import threading\n 9 | | from contextlib import asynccontextmanager, contextmanager\n10 | | from dataclasses import replace\n11 | | from pathlib import Path\n12 | | from types import FunctionType\n13 | | from typing import TYPE_CHECKING, cast\n14 | |\n15 | | import pytest\n16 | |\n17 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\n18 | | from tests.unit.binance_read.rig import loopback_rig\n19 | | from tests.unit.ctl import test_market_loopback_hub as peer\n20 | | from tests.unit.marketdata.support import run_async\n21 | | from tests.unit.risk.engine_support import entry_case, on_book\n22 | | from tests.unit.risk.support import TRADE_ID, make_intent\n23 | | from tests.unit.service import test_native_paper_service as service_cases\n24 | | from tests.unit.service.test_native_paper_financial_source import actual_core\n25 | | from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure\n26 | | from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure\n27 | | from trader.risk import engine as risk_engine\n28 | | from trader.risk import inputs as risk_inputs\n29 | | from trader.risk.inputs import CollectorUnavailable\n30 | | from trader.risk.native_paper import NativeMarketQuotes\n31 | | from trader.store import runtime as store_runtime\n32 | | from trader.store.repos.paper import PaperRepository\n33 | | from trader.sys.service import paper_financial_source, paper_inputs, paper_service\n34 | | from trader.sys.service.paper_funding import NativePaperFunding\n35 | | from trader.sys.service.paper_runtime import NativePaperRuntime\n36 | | from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError\n37 | | from trader_domain.candles import Timeframe\n38 | | from trader_domain.clock import SystemClock\n39 | | from trader_domain.contract_family import ContractVenue\n40 | | from trader_domain.paper_financial import native_paper_projection\n41 | | from trader_domain.risk_inputs import ReconciliationStatus\n42 | | from trader_domain.risk_intent import RiskBook\n43 | | from trader_domain.venues import InstrumentKey\n   | |______________________________________________^\n44 |\n45 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n  |\n5 | import asyncio\n6 + import subprocess\n7 | import sys\n  - import subprocess\n8 | import threading\n  |\n\ncomplex-structure: `test_issued_engine_authenticates_before_source_lookup_or_candidate_hash` is too complex (14 > 12)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:730:5\n    |\n728 |     ],\n729 | )\n730 | def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n732 | ) -> None:\n    |\n\ntoo-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:730:5\n    |\n728 |     ],\n729 | )\n730 | def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n732 | ) -> None:\n    |\n\ncomplex-structure: `scenario` is too complex (13 > 12)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:733:15\n    |\n731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n732 | ) -> None:\n733 |     async def scenario() -> None:\n    |               ^^^^^^^^\n734 |         async with _factory_case(tmp_path, monkeypatch) as service:\n735 |             preview, runtime = service.preview_inputs, service.runtime\n    |\n\nline-too-long: Line too long (112 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:991:101\n    |\n989 |         declaration = store._PAPER_SERVICE_OPEN_ORIGINALS\n990 |         cells = donor.__closure__\n991 |         checker = (donor, donor.__code__, donor.__globals__, cells, tuple(c.cell_contents for c in cells or ()))\n    |                                                                                                     ^^^^^^^^^^^^\n992 |         store._PAPER_SERVICE_OPEN_ORIGINALS = tuple.__new__(type(declaration), (*declaration[:6], checker))\n993 |     store._PAPER_SERVICE_PROVIDER_CANONICAL = donor\n    |\n\nline-too-long: Line too long (107 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:992:101\n    |\n990 |         cells = donor.__closure__\n991 |         checker = (donor, donor.__code__, donor.__globals__, cells, tuple(c.cell_contents for c in cells or ()))\n992 |         store._PAPER_SERVICE_OPEN_ORIGINALS = tuple.__new__(type(declaration), (*declaration[:6], checker))\n    |                                                                                                     ^^^^^^^\n993 |     store._PAPER_SERVICE_PROVIDER_CANONICAL = donor\n994 | try:\n    |\n\nFound 6 errors.\n[*] 1 fixable with the `--fix` option.\n"
+    }
+  ],
+  "rows": {
+    "src/trader/risk/__init__.py": {
+      "after": "8d21fe3c31ff6f9a805ab1df50d9a86a10c6a6c2e2e2769f85fcc0ac03336747",
+      "ast_exact": true,
+      "before": "61cd8092a8fd194b9459ba473588d22fe732b58ef315731c8dff4a947b3a004a"
+    },
+    "src/trader/risk/engine.py": {
+      "after": "5010869f42f2dc084680d951dcd09e9fa985868479f2b4d30ad09ceea667c724",
+      "ast_exact": true,
+      "before": "e34f89a7e40668847e1f8bd2ffb17e41d736ed5505f2f213f286e6ca0276006f"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "after": "fecd7184853e0f14d4c49e3a97cec4add8cd1f581c665944674f63d7bcbdf69a",
+      "ast_exact": true,
+      "before": "3b06db32775c198e4876f18c2393de7f54ced0b223cd19da5a4f5260802f12de"
+    },
+    "src/trader/store/runtime.py": {
+      "after": "92a75869ceb19af1cdcfd6160047f37858999e4f85cb956862dc5bf2a70d2507",
+      "ast_exact": true,
+      "before": "8121a75ec5959cd8a72da38e2831c00cab95a6294126f5963793d1d91eb47dc3"
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "after": "7d12d5b5213048387c1fe5cf85ad7d5d823143148c8deefc33309fd7cc2e31d2",
+      "ast_exact": true,
+      "before": "06282c3810f8bbc6aae94fa87133f6a69b1b253d27a72a8472c06e9f6849cab0"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "after": "6ce4fc182eda96171892cd0eadaeba5ca660bc368cbc960e6d1a1f8037cd32d8",
+      "ast_exact": true,
+      "before": "6ce4fc182eda96171892cd0eadaeba5ca660bc368cbc960e6d1a1f8037cd32d8"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "after": "2c4f867923a9f02838713dc6574ef40fbda13c8254c290ebdd0d745d9fa37924",
+      "ast_exact": true,
+      "before": "ecb266a15e3005f045d775665e465dcc476cff59e292266a22eb2fd9eeae15ef"
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "after": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf",
+      "ast_exact": true,
+      "before": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after": "7d411b7b1ab12964448e947636977fb1b5276fdf22c5d9a1fa6a0cec52ded074",
+      "ast_exact": true,
+      "before": "62e5c82bd0900e8f0d7b313d880a0a62931c3e8fe9d7252da547109ad0330220"
+    }
+  }
+}

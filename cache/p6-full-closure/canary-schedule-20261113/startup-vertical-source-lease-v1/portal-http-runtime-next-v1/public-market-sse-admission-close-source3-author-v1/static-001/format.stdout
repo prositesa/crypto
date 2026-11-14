@@ -1,0 +1,38 @@
+unformatted: File would be reformatted
+    --> tests\architecture\test_tripwires.py:5997:29
+     |
+5996 |     terminal = "task is not None and task.done()" if method.name == "next" else "task.done()"
+     -     _portal_core_statements(
+     -         owned[0].finalbody, f'if {terminal}:\n    storage["_operation"] = None'
+     -     )
+5997 +     _portal_core_statements(owned[0].finalbody, f'if {terminal}:\n    storage["_operation"] = None')
+5998 |     _portal_market_sequence(owned[0].body, (awaited, "check()"))
+--------------------------------------------------------------------------------
+6413 |     assert replaced.replace(after, before, 1) == span
+     -     changed = "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+6414 +     changed = (
+6415 +         "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+6416 +     )
+6417 |     original = scan_scope_law(tree, "src/trader_dash/core.py")
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\dash\test_core_market.py:586:40
+     |
+585  |                 with _channel_trace(channel) as trace:
+     -                     with pytest.raises(core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"):
+586  +                     with pytest.raises(
+587  +                         core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"
+588  +                     ):
+589  |                         async with asyncio.timeout(_ADMISSION_WAIT_S):
+--------------------------------------------------------------------------------
+1282 | def _assert_admission_cleanup_debt(
+     -     channel: core._MarketChannel, descriptors: tuple[int, ...], secondary: OSError, trace: _ChannelTrace
+1283 +     channel: core._MarketChannel,
+1284 +     descriptors: tuple[int, ...],
+1285 +     secondary: OSError,
+1286 +     trace: _ChannelTrace,
+1287 | ) -> None:
+     |
+
+2 files would be reformatted, 1 file already formatted

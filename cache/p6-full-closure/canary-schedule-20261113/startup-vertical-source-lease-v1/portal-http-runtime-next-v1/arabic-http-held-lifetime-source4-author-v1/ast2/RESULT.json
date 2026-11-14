@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-14T15:25:15.531963+00:00",
+  "status": "PASS_ORIGINAL_PURE_SOURCE_AST_ONLY",
+  "source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "eb94148ac4a3b0ac25cf85d58ade9b9df30113f47d857c226b4dd68161d6ce2e",
+    "tests/unit/dash/test_http_static.py": "9aee9d46cd5df40e78aa534398f109fb3ee3500898f93a5e97a5301b31111e83",
+    "tests/architecture/test_tripwires.py": "9a1e4cf895db4d4ab18ebe3d2db074475c9760647198c2fcdb2f562accabe795"
+  },
+  "original_helpers": [
+    "_portal_core_class",
+    "_portal_core_function",
+    "_portal_core_statements",
+    "_portal_core_calls",
+    "_assert_portal_static_security",
+    "_assert_static_native_held_error",
+    "_assert_static_fixed_failure_sender",
+    "_assert_static_import_capture_order"
+  ],
+  "results": [
+    {
+      "kind": "positive",
+      "form": "original",
+      "guards": 3,
+      "status": "PASS"
+    },
+    {
+      "kind": "positive",
+      "form": "normalized",
+      "guards": 3,
+      "status": "PASS"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "factory-order",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "body-anchor",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "wrapper-exclusion",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "importer-origin",
+      "status": "REFUSED"
+    }
+  ],
+  "qualification": "Selected original pure AST definitions and exact original mutation branch compiled/executed in isolated stdlib ast namespace; no test-module or product imports, scanner/grants not executed, no pytest/native/runtime credit. All85 runtime cases UNRUN."
+}

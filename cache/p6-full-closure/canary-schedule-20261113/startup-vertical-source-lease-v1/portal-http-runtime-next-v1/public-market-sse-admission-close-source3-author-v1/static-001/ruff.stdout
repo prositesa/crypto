@@ -1,0 +1,194 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6363:13
+     |
+6361 |           (
+6362 |               "        try:\n            check()\n            task = self._operation",
+6363 | /             "        try:\n            if False:\n                check()\n"
+6364 | |             "            task = self._operation",
+     | |________________________________________________^
+6365 |           ),
+6366 |           (
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6367:13
+     |
+6365 |           ),
+6366 |           (
+6367 | /             "            check()\n            task = self._operation = "
+6368 | |             "asyncio.create_task(self._frame_read())",
+     | |_____________________________________________________^
+6369 |               "            task = self._operation = asyncio.create_task(self._frame_read())\n"
+6370 |               "            check()",
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6369:13
+     |
+6367 |               "            check()\n            task = self._operation = "
+6368 |               "asyncio.create_task(self._frame_read())",
+6369 | /             "            task = self._operation = asyncio.create_task(self._frame_read())\n"
+6370 | |             "            check()",
+     | |_________________________________^
+6371 |           ),
+6372 |           (
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6373:13
+     |
+6371 |           ),
+6372 |           (
+6373 | /             "        _require(condition=self._entered and self._operation is None)\n"
+6374 | |             "        task: asyncio.Task[bytes | None] | None = None\n"
+6375 | |             "        update: hw.MarketUpdate | None = None\n        try:\n            check()",
+     | |______________________________________________________________________________________________^
+6376 |               "        pass\n        task: asyncio.Task[bytes | None] | None = None\n"
+6377 |               "        update: hw.MarketUpdate | None = None\n        try:\n"
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6376:13
+     |
+6374 |               "        task: asyncio.Task[bytes | None] | None = None\n"
+6375 |               "        update: hw.MarketUpdate | None = None\n        try:\n            check()",
+6376 | /             "        pass\n        task: asyncio.Task[bytes | None] | None = None\n"
+6377 | |             "        update: hw.MarketUpdate | None = None\n        try:\n"
+6378 | |             "            _require(condition=self._entered and self._operation is None)\n"
+6379 | |             "            check()",
+     | |_________________________________^
+6380 |           ),
+6381 |           ("if task is not None and task.done():", "if task.done():"),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6383:13
+     |
+6381 |           ("if task is not None and task.done():", "if task.done():"),
+6382 |           (
+6383 | /             "        except (OSError, TimeoutError, WireError, ValueError, "
+6384 | |             "asyncio.IncompleteReadError):\n            try:\n                await close()",
+     | |____________________________________________________________________________________________^
+6385 |               "        except (OSError, TimeoutError, WireError, ValueError, "
+6386 |               "asyncio.IncompleteReadError):\n            try:\n                close()",
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+    --> tests\architecture\test_tripwires.py:6385:13
+     |
+6383 |               "        except (OSError, TimeoutError, WireError, ValueError, "
+6384 |               "asyncio.IncompleteReadError):\n            try:\n                await close()",
+6385 | /             "        except (OSError, TimeoutError, WireError, ValueError, "
+6386 | |             "asyncio.IncompleteReadError):\n            try:\n                close()",
+     | |______________________________________________________________________________________^
+6387 |           ),
+6388 |           ("raise refused from secondary", "raise secondary from refused"),
+     |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_tripwires.py:6416:101
+     |
+6414 |     replaced = span.replace(before, after, 1)
+6415 |     assert replaced.replace(after, before, 1) == span
+6416 |     changed = "".join(lines[: selected.lineno - 1]) + replaced + "".join(lines[selected.end_lineno :])
+     |                                                                                                     ^^
+6417 |     original = scan_scope_law(tree, "src/trader_dash/core.py")
+6418 |     findings = scan_scope_law(ast.parse(changed), "src/trader_dash/core.py")
+     |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\dash\test_core_market.py:585:17
+    |
+583 |                   await value.service.close()
+584 |                   assert not value.path.exists()
+585 | /                 with _channel_trace(channel) as trace:
+586 | |                     with pytest.raises(core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"):
+    | |_________________________________________________________________________________________________________^
+587 |                           async with asyncio.timeout(_ADMISSION_WAIT_S):
+588 |                               await channel.next()
+    |
+help: Combine `with` statements
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\dash\test_core_market.py:586:101
+    |
+584 |                 assert not value.path.exists()
+585 |                 with _channel_trace(channel) as trace:
+586 |                     with pytest.raises(core.PortalCoreRefusedError, match=r"^PORTAL_CORE_READ_REFUSED$"):
+    |                                                                                                     ^^^^^
+587 |                         async with asyncio.timeout(_ADMISSION_WAIT_S):
+588 |                             await channel.next()
+    |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+    --> tests\unit\dash\test_core_market.py:1182:29
+     |
+1180 |                         sequences = [first.sequence]
+1181 |                         for _ in range(delivered - 1):
+1182 |                             sequences.append((await channel.next()).sequence)
+     |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1183 |                         channel._endpoint.check()
+1184 |                         assert core._identity(value.path.lstat()) == identity
+     |
+help: Replace for loop with list.extend
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\dash\test_core_market.py:1281:101
+     |
+1280 | def _assert_admission_cleanup_debt(
+1281 |     channel: core._MarketChannel, descriptors: tuple[int, ...], secondary: OSError, trace: _ChannelTrace
+     |                                                                                                     ^^^^
+1282 | ) -> None:
+1283 |     writer = channel._writer
+     |
+
+too-many-statements: Too many statements (52 > 50)
+    --> tests\unit\dash\test_core_market.py:1302:5
+     |
+1301 | @pytest.mark.parametrize("consumer_primary", [False, True])
+1302 | def test_initial_currentness_refusal_keeps_native_cleanup_secondary_and_once_debt(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1303 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, consumer_primary: bool
+1304 | ) -> None:
+     |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+    --> tests\unit\dash\test_core_market.py:1335:25
+     |
+1333 |                       value.path.rename(preserved)
+1334 |                       try:
+1335 | /                         with _channel_trace(channel) as trace:
+1336 | |                             with pytest.raises(core.PortalCoreRefusedError) as refused:
+     | |_______________________________________________________________________________________^
+1337 |                                   async with asyncio.timeout(_ADMISSION_WAIT_S):
+1338 |                                       await channel.next()
+     |
+help: Combine `with` statements
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+    --> tests\unit\dash\test_core_market.py:1355:32
+     |
+1353 |                 assert attempts == [None]
+1354 |             assert "wait_closed" not in namespace
+1355 |             with pytest.raises(OSError) as debt:
+     |                                ^^^^^^^
+1356 |                 await extra.close()
+1357 |             assert debt.value is secondary
+     |
+
+Found 15 errors.
+No fixes available (8 hidden fixes can be enabled with the `--unsafe-fixes` option).

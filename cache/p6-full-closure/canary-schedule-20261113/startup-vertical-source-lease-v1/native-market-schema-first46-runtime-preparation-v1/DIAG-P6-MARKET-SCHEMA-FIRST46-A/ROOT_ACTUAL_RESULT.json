@@ -1,0 +1,80 @@
+{
+  "head": "a886cb93f0337f71206a21b1a404517dd619bc0b",
+  "tree": "0acc6da450f8b6b11de23f8b4227f2070c4f8052",
+  "label": "DIAG-P6-MARKET-SCHEMA-FIRST46-A",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "exit": 1,
+  "verdict": "RED",
+  "outcomes": {
+    "failed": 2,
+    "passed": 44
+  },
+  "deselected": 0,
+  "failures": [
+    {
+      "id": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "kind": "failed",
+      "fingerprint": "15fec9615f093a44e775997bb525cf5fd24e22ee0477894b04bb3c73e3f6f808",
+      "lines": [
+        "E       assert [(1,)] in [[(2,)]]"
+      ]
+    },
+    {
+      "id": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+      "kind": "failed",
+      "fingerprint": "8d08de9ea02f1f4e73c3cacd32c74729a68e0ccde1d7d64831ac09c5e803ff77",
+      "lines": [
+        "E           AssertionError: assert <class 'NoneType'> is Future",
+        "E            +  where <class 'NoneType'> = type(None)"
+      ]
+    }
+  ],
+  "skips": {},
+  "seconds": 13.4,
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "included_RAW_and_all_metadata_before_after_exact": true,
+  "protected_physical": null,
+  "actual_artifacts": {
+    "pytest-A.log": {
+      "bytes": 11451,
+      "sha256": "9693740402ebdbf7fdb82db0ccb3200a73a3dca9a89ed3baa4dcf552a6505e7a"
+    },
+    "summary.json": {
+      "bytes": 1895,
+      "sha256": "cd55cebeaed2237c9be528c3787cef4316a392a89056f9a5cb4299f91610b13d"
+    },
+    "receipt.json": {
+      "bytes": 4421,
+      "sha256": "0a944e59b5673765150af4985337a1e8a6848ad188c21e1727437f518bae2713"
+    },
+    "ROOT_START.json": {
+      "bytes": 3839,
+      "sha256": "e0e5193d3ca6da376ce58016e6d7d93083ee070cdcabd97fce0614cadbff613e"
+    },
+    "ROOT_BEFORE.json": {
+      "bytes": 755312,
+      "sha256": "5ee9dbe83ff3f243c1c7aed06a4c5d9a1b2955e99ed47a70512fc5f7c2b4fb42"
+    },
+    "ROOT_AFTER.json": {
+      "bytes": 755312,
+      "sha256": "5ee9dbe83ff3f243c1c7aed06a4c5d9a1b2955e99ed47a70512fc5f7c2b4fb42"
+    },
+    "ROOT_OUTER_RESULT.json": {
+      "bytes": 463,
+      "sha256": "83110903af5c484620b06434e70257ebe93e12d9262f63bcdfee14b621c19b85"
+    },
+    "ROOT_OUTER.stdout.log": {
+      "bytes": 3137,
+      "sha256": "192ee291357c1eeb3d57d0ed54500e4f5a9778305645c2d20dc2bb8b5867065f"
+    },
+    "ROOT_OUTER.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "not_done": [
+    "Required final whole gates, integrated acceptance, verified merges, deployment and full phases5/6"
+  ]
+}

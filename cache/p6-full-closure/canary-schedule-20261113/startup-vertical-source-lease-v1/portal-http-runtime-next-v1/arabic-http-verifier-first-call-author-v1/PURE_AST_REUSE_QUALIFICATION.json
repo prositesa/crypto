@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-14T16:06:56.988470+00:00",
+  "status": "PURE_AST_RECEIPT_REUSE_QUALIFIED_AFTER_TEST_ONLY_NATIVE_DONOR_FIX",
+  "original_pure_ast_sha256": "883db923f56ee22684d6bc8ef5c4ad8ce88534888c6ef4137fa814b14d4704cd",
+  "current_source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+    "tests/architecture/test_tripwires.py": "184d4256aba76ab1542f11164aa7159f82a71f782cd4ef377ac5974ad7213ca1"
+  },
+  "unchanged_executed_source_inputs": [
+    "src/trader_dash/app.py",
+    "src/trader_dash/security.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "only_changed_unexecuted_identity_file": "tests/unit/dash/test_http_static.py",
+  "reason": "The pure original AST runner only compiles selected architecture helpers/mutation branches and parses app/security, all exact current. Test file was identity-only, never imported or executed. Native donor shape/docstrings are qualified by current s4 static4 plus final CodeType compile proof. No fresh AST/runtime pass claimed.",
+  "earlier_preparation_refusal": "Initial qualification assert correctly stopped because s4 formatting changed test raw pin versus preformat CODE proof8c6; entire AST unchanged measured, no source edits or readiness. Final compile proof renewed solely for that changed frozen raw identity.",
+  "code_assignment_final_sha256": "ea748386ecb8146c3f20c265726a1d99dc1c8a761e9cb51953d3590b7ac2af8e",
+  "runtime": "ALL103UNRUN"
+}

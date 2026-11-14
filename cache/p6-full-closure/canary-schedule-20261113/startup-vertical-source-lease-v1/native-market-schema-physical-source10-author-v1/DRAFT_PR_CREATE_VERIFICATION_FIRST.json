@@ -1,0 +1,18 @@
+{
+  "actual": {
+    "autoMergeRequest": null,
+    "baseRefName": "main",
+    "body": "The market store had no registered metadata schema or startup owner. Register migration 5 and a metadata-only owner that provisions with FULL, closes that owner, reopens NORMAL and validates a fresh schema fact before startup can reach RUNNING. Failure poisons the owner and retains actual cleanup debt.\r\n\r\nValidation: actual physical-file Ruff, format and strict Mypy passed for all eight Python files. Exact reviewed source10 is integrated with the claimed one-byte SQL EOF companion; the dynamic migration checksum follows the new resource bytes. Git diff checks passed, 2,490 tracked files were measured, and all 2,479 unrelated files excluding HANDOFF remain byte-identical.\r\n\r\nDraft: all 46 new test cases are unrun. Current authoritative pre-gate, affected architecture/hardening, SQL/ledger runtime, PAPER/Store integration, native/default acceptance, integrated review and Core schema Root export remain open. This is source integration only.\r\n",
+    "headRefName": "codex/p6-market-schema-metadata",
+    "headRefOid": "2a47b1e3f6f14bf815d37c8a3e3a753f7eb28436",
+    "isDraft": true,
+    "number": 202,
+    "state": "OPEN",
+    "title": "Add metadata-only market schema startup ownership",
+    "url": "https://github.com/prositesa/crypto/pull/202"
+  },
+  "expected_head": "2a47b1e3f6f14bf815d37c8a3e3a753f7eb28436",
+  "body_exact_strip": false,
+  "body_CRLF_normalized_exact": true,
+  "original_verification": "AssertionError observed after successfulcreate, no PRsource mutation/merge/readiness; verifyboundedfield before any correction"
+}

@@ -1,0 +1,80 @@
+{
+  "pass": false,
+  "rows": [
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "source": "src/trader/admin/ctl/market_source.py",
+      "sha256": "4996594e2a2b65e9a6f30eaec09d85899f319de732fa6dfb7052c618a0f48522",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "5dec1db125287186b2dc4390a369919c2a99e9b2551a77254fe541f4710d53d0",
+      "mode": "check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\ctl\\test_stage_a_wiring.py:65:5\n   |\n64 |   if TYPE_CHECKING:\n65 | /     from trader.marketdata.history import HistoryReport\n66 | |\n67 | |     from trader_domain.risk_inputs import AccountState, FeeRates\n68 | |     from trader_domain.risk_limits import RiskMethod\n   | |____________________________________________________^\n69 |\n70 |   D = Decimal\n   |\nhelp: Organize imports\n   |\n65 |     from trader.marketdata.history import HistoryReport\n   -\n66 |     from trader_domain.risk_inputs import AccountState, FeeRates\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "source": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "5dec1db125287186b2dc4390a369919c2a99e9b2551a77254fe541f4710d53d0",
+      "mode": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "scope": "CND01 Source+causal tests configured AST/compile/Ruff/format only; no imports/type/runtime"
+}

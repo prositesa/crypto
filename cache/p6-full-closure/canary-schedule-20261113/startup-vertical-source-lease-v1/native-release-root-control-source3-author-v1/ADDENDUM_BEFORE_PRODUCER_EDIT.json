@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-14T16:18:15.809875+00:00",
+  "status": "BEFORE_NONROOT_PRODUCER_EDIT_CUSTODY_PATH_RECIPE_PENDING",
+  "authority": "Root explicit P5 source-only addendum message 2026-11-14; exact parent record pending",
+  "exact3": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "backend": {
+    "requirement": "setuptools==84.0.0",
+    "sha256": "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670"
+  },
+  "native_uid": 1000,
+  "target": "FUTURE actual aarch64 CP314 glibc2.41 trader-test .3",
+  "original_build_api": [
+    "snapshot_of",
+    "offline_project_wheel",
+    "qualify_project",
+    "pack_bundle"
+  ],
+  "fixed_download": [
+    "python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "download",
+    "--require-hashes",
+    "--only-binary=:all:",
+    "--no-deps",
+    "--dest",
+    "<fixed runtime-wheels>",
+    "-r",
+    "<admitted requirements.lock>"
+  ],
+  "controller_seconds": 180,
+  "unchanged_builder_max_seconds": 300,
+  "outer_expiry_wins": true,
+  "path_issue": "Existing protected run/source0700 cannot be traversed by UID1000. Root resolving original /data/s private mechanism before producer code; no chmod711/chroot/Root cachedvenv import.",
+  "no_network_build_or_native_run": true
+}

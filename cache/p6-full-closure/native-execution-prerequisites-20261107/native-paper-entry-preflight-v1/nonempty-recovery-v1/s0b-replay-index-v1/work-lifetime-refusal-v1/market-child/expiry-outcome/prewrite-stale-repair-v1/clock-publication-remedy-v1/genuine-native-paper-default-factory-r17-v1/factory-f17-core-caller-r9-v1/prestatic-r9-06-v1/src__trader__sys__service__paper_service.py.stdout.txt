@@ -1,0 +1,23 @@
+complex-structure: `_complete_native_store_custody` is too complex (13 > 12)
+    --> src\trader\sys\service\paper_service.py:1777:5
+     |
+1777 | def _complete_native_store_custody() -> Callable[[], None]:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1778 |     original_error = NativePaperServiceUnavailableError
+1779 |     custody_native_type, custody_native_tuple = ().__class__.__class__, ().__class__
+     |
+
+unused-variable: Local variable `values` is assigned to but never used
+    --> src\trader\sys\service\paper_service.py:2069:5
+     |
+2067 |         ),
+2068 |     )
+2069 |     values = tuple(
+     |     ^^^^^^
+2070 |         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__
+2071 |     )
+     |
+help: Remove assignment to unused variable `values`
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

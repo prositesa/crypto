@@ -1,0 +1,579 @@
+diff --git a/src/trader_dash/security.py b/src/trader_dash/security.py
+index ebbe1c6afd..b8cee60481 100644
+--- a/src/trader_dash/security.py
++++ b/src/trader_dash/security.py
+@@ -139,6 +139,23 @@ class _Definition:
+             raise _SourceHeldError
+ 
+ 
++# This raw declaring capsule never calls the verifier it authenticates. The
++# ASGI importer retains this table binding only after this module is complete.
++_HTTP_DEFINITION_ORIGIN: Final = (
++    _Definition,
++    type.__getattribute__(_Definition, "__mro__"),
++    tuple(type.__getattribute__(_Definition, "__dict__").items()),
++    _Definition.check,
++    _Definition.check.__code__,
++    _Definition.check.__globals__,
++    tuple(
++        (key, _Definition.check.__globals__.get(key, _ABSENT))
++        for key in _Definition.check.__code__.co_names
++    ),
++    _Definition.check.__closure__,
++)
++
++
+ _OPERATIONS: Final = MappingProxyType(
+     {
+         name: _Definition.of(_CUSTODY, name)
+@@ -1012,6 +1029,63 @@ def http_source_declarations() -> None:
+ 
+ def http_source_check(security: PortalSecurity) -> None:
+     """Same actual owner/delegates, not a cached paired or metadata verdict."""
++    owner: object
++    verifier: object
++    owner, mro, class_bindings, verifier, code, namespace, bindings, closure = (
++        _HTTP_DEFINITION_ORIGIN
++    )
++    # Native/raw inspection precedes every dynamic _Definition.check lookup.
++    # Complete class storage also retains native instance method lookup, while
++    # the finite actual receivers reject instance-level check shadows.
++    if (
++        _Definition is not owner
++        or type(owner) is not type
++        or type(verifier) is not FunctionType
++        or type.__getattribute__(owner, "__mro__") is not mro
++        or len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)
++        or any(
++            type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not value
++            for key, value in class_bindings
++        )
++        or inspect.getattr_static(owner, "check", _ABSENT) is not verifier
++        or verifier.__code__ is not code
++        or verifier.__globals__ is not namespace
++        or verifier.__closure__ is not closure
++        or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
++        or any(
++            type(definition) is not owner
++            or inspect.getattr_static(definition, "check", _ABSENT) is not verifier
++            for definition in (
++                _HTTP_STATIC_ERROR_CURRENT,
++                *_HTTP_METHOD_SOURCES,
++                _HTTP_WRITE_BODY,
++                _HTTP_HEALTH_BODY,
++                _HTTP_STATIC_BODY,
++                _HTTP_JSON_LOADS,
++                _HTTP_HEADERS,
++                *_GRAMMAR,
++                *_OPERATIONS.values(),
++            )
++        )
++    ):
++        # A verifier cannot attest to its own first invocation. This source-only
++        # refusal uses the independent native error boundary, never that verifier
++        # or a mutable error constructor/header callback.
++        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
++        if (
++            type(error_class) is not type
++            or _NATIVE_ERROR_BASE is not RuntimeError
++            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
++            or _NATIVE_ERROR_INIT is not BaseException.__init__
++            or type.__getattribute__(error_class, "__mro__")
++            != (error_class, RuntimeError, Exception, BaseException, object)
++        ):
++            raise _SourceHeldError
++        held_error = _NATIVE_ERROR_NEW(
++            cast("type[CustodyHeldError]", error_class), "PORTAL_HTTP_VERIFIER_SOURCE_HELD"
++        )
++        _NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")
++        raise held_error
+     _HTTP_STATIC_ERROR_CURRENT.check()
+     _HTTP_STATIC_ERROR_CURRENT.function(security)
+     http_source_declarations()
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index 2d2bff254f..08a9dc47eb 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -6299,13 +6299,12 @@ def _assert_static_native_held_error(source: str) -> None:
+         for node in ast.walk(scope)
+     )
+     checker = _portal_core_function(tree, "http_source_check")
+-    assert ast.dump(checker.body[1]) == ast.dump(
+-        ast.parse("_HTTP_STATIC_ERROR_CURRENT.check()").body[0]
+-    )
+-    assert ast.dump(checker.body[2]) == ast.dump(
+-        ast.parse("_HTTP_STATIC_ERROR_CURRENT.function(security)").body[0]
+-    )
+-    assert ast.dump(checker.body[3]) == ast.dump(ast.parse("http_source_declarations()").body[0])
++    entry = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
++    selected_allocation = _portal_core_calls(
++        checker, "_HTTP_STATIC_ERROR_CURRENT.function(security)"
++    )[0]
++    declarations = _portal_core_calls(checker, "http_source_declarations()")[0]
++    assert entry.lineno < selected_allocation.lineno < declarations.lineno
+ 
+ 
+ def test_static_failure_producers_keep_fixed_operands_and_native_constructor_origin() -> None:
+@@ -6542,3 +6541,183 @@ def test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants(fault:
+             changed if fault == "importer-origin" else app_source,
+             security_source if fault == "importer-origin" else changed,
+         )
++
++
++def _assert_definition_verifier_first_call(app_source: str, security_source: str) -> None:
++    tree = ast.parse(security_source)
++    owner = _portal_core_class(tree, "_Definition")
++    checker = _portal_core_function(tree, "http_source_check")
++    origins = _portal_core_statements(
++        tree.body,
++        "_HTTP_DEFINITION_ORIGIN: Final = (_Definition, "
++        'type.__getattribute__(_Definition, "__mro__"), '
++        'tuple(type.__getattribute__(_Definition, "__dict__").items()), '
++        "_Definition.check, _Definition.check.__code__, _Definition.check.__globals__, "
++        "tuple((key, _Definition.check.__globals__.get(key, _ABSENT)) "
++        "for key in _Definition.check.__code__.co_names), _Definition.check.__closure__)",
++    )
++    assert owner.end_lineno is not None
++    assert owner.end_lineno < origins[0].lineno
++    operations = next(
++        node
++        for node in tree.body
++        if isinstance(node, ast.AnnAssign)
++        and isinstance(node.target, ast.Name)
++        and node.target.id == "_OPERATIONS"
++    )
++    assert origins[0].lineno < operations.lineno
++    _portal_core_statements(
++        checker.body,
++        (
++            "owner, mro, class_bindings, verifier, code, namespace, bindings, closure ="
++            " _HTTP_DEFINITION_ORIGIN"
++        ),
++    )
++    guards = [
++        node
++        for node in checker.body
++        if isinstance(node, ast.If) and "_Definition is not owner" in ast.unparse(node.test)
++    ]
++    assert len(guards) == 1
++    guard = guards[0]
++    first = _portal_core_calls(checker, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
++    assert guard.end_lineno is not None
++    assert guard.end_lineno < first.lineno
++    assert not any(
++        isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Attribute)
++        and node.func.attr == "check"
++        and node.lineno < first.lineno
++        for node in ast.walk(checker)
++    )
++    for expression in [
++        "_Definition is not owner",
++        "type(owner) is not type",
++        "type(verifier) is not FunctionType",
++        'type.__getattribute__(owner, "__mro__") is not mro',
++        'len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)',
++        (
++            'any(type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not valu'
++            "e for key, value in class_bindings)"
++        ),
++        'inspect.getattr_static(owner, "check", _ABSENT) is not verifier',
++        "verifier.__code__ is not code",
++        "verifier.__globals__ is not namespace",
++        "verifier.__closure__ is not closure",
++        "any(namespace.get(key, _ABSENT) is not value for key, value in bindings)",
++        (
++            'any(type(definition) is not owner or inspect.getattr_static(definition, "c'
++            'heck", _ABSENT) is not verifier for definition in (_HTTP_STATIC_ERROR_CURR'
++            "ENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STA"
++            "TIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values("
++            ")))"
++        ),
++    ]:
++        assert any(
++            ast.dump(node) == ast.dump(ast.parse(expression, mode="eval").body)
++            for node in ast.walk(guard.test)
++        )
++    _portal_core_calls(
++        guard,
++        (
++            '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTT'
++            'P_VERIFIER_SOURCE_HELD")'
++        ),
++    )
++    _portal_core_calls(guard, '_NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")')
++    _portal_core_statements(guard.body, "raise held_error")
++    assert not any(
++        isinstance(node, ast.Call)
++        and isinstance(node.func, ast.Name)
++        and node.func.id in {"CustodyHeldError", "verifier"}
++        for node in ast.walk(guard)
++    )
++    _assert_static_import_capture_order(app_source, security_source)
++
++
++def test_selected_definition_verifier_has_raw_origin_before_first_asgi_check() -> None:
++    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
++    _assert_definition_verifier_first_call(app_source, security_source)
++    _assert_definition_verifier_first_call(
++        ast.unparse(ast.parse(app_source)), ast.unparse(ast.parse(security_source))
++    )
++
++
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "late-guard",
++        "class-binding",
++        "verifier-code",
++        "verifier-closure",
++        "receiver-origin",
++        "native-fallback",
++        "declaring-origin",
++    ],
++)
++def test_selected_verifier_guard_refuses_same_raw_pre_dispatch_origin_mutants(fault: str) -> None:
++    app_source = (SRC_ROOT / "trader_dash/app.py").read_text(encoding="utf-8")
++    security_source = (SRC_ROOT / "trader_dash/security.py").read_text(encoding="utf-8")
++    _assert_definition_verifier_first_call(app_source, security_source)
++    tree = ast.parse(security_source)
++    original = scan_scope_law(tree, "src/trader_dash/security.py")
++    checker = _portal_core_function(tree, "http_source_check")
++    guard = next(
++        node
++        for node in checker.body
++        if isinstance(node, ast.If) and "_Definition is not owner" in ast.unparse(node.test)
++    )
++    if fault == "late-guard":
++        statement = _portal_core_statements(checker.body, "_HTTP_STATIC_ERROR_CURRENT.check()")[0]
++        checker.body.remove(guard)
++        checker.body.insert(checker.body.index(statement) + 1, guard)
++    elif fault in {"class-binding", "verifier-code", "verifier-closure", "receiver-origin"}:
++        assert isinstance(guard.test, ast.BoolOp)
++        expected = {
++            "class-binding": "_Definition is not owner",
++            "verifier-code": "verifier.__code__ is not code",
++            "verifier-closure": "verifier.__closure__ is not closure",
++        }
++        selected = next(
++            node
++            for node in guard.test.values
++            if (
++                fault == "receiver-origin"
++                and isinstance(node, ast.Call)
++                and any(
++                    isinstance(item, ast.Name) and item.id == "definition"
++                    for item in ast.walk(node)
++                )
++            )
++            or (fault != "receiver-origin" and ast.unparse(node) == expected[fault])
++        )
++        guard.test.values[guard.test.values.index(selected)] = ast.Constant(value=False)
++    elif fault == "native-fallback":
++        call = _portal_core_calls(
++            guard,
++            (
++                '_NATIVE_ERROR_NEW(cast("type[CustodyHeldError]", error_class), "PORTAL_HTT'
++                'P_VERIFIER_SOURCE_HELD")'
++            ),
++        )[0]
++        call.func = ast.Name("CustodyHeldError", ast.Load())
++        call.args = call.args[1:]
++    else:
++        origin = next(
++            node
++            for node in tree.body
++            if isinstance(node, ast.AnnAssign)
++            and isinstance(node.target, ast.Name)
++            and node.target.id == "_HTTP_DEFINITION_ORIGIN"
++        )
++        assert isinstance(origin.value, ast.Tuple)
++        origin.value.elts[0] = ast.Name("PortalSecurity", ast.Load())
++    changed = ast.unparse(ast.fix_missing_locations(tree))
++    findings = scan_scope_law(ast.parse(changed), "src/trader_dash/security.py")
++    assert [(row.rule, row.detail) for row in findings] == [
++        (row.rule, row.detail) for row in original
++    ]
++    assert apply_grants(findings, PORTAL_HTTP_GRANTS) == []
++    with pytest.raises(AssertionError):
++        _assert_definition_verifier_first_call(app_source, changed)
+diff --git a/tests/unit/dash/test_http_static.py b/tests/unit/dash/test_http_static.py
+index ea84e98876..cd4c533c18 100644
+--- a/tests/unit/dash/test_http_static.py
++++ b/tests/unit/dash/test_http_static.py
+@@ -16,6 +16,7 @@ from contextlib import contextmanager
+ from dataclasses import dataclass, field
+ from hashlib import sha256
+ from pathlib import Path
++from types import FunctionType
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+@@ -30,7 +31,7 @@ from trader_domain import portal_security as policy
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator
+-    from types import FrameType
++    from types import CodeType, FrameType
+     from typing import Literal
+ 
+     from fastapi import FastAPI
+@@ -677,6 +678,13 @@ class HeldErrors:
+     created: list[CustodyHeldError] = field(default_factory=list)
+     refused: list[CustodyHeldError] = field(default_factory=list)
+ 
++    def check_handled(self, outcome: reads.Result | BaseException, *, typed: bool) -> None:
++        assert type(outcome) is reads.Result
++        fixed_api_refusal(outcome.messages)
++        if typed:
++            assert len(self.refused) == 1
++            assert any(error is self.refused[0] for error in self.created)
++
+     def check_result(
+         self, outcome: reads.Result | BaseException, transport: HeldProbe, runtime: app._Runtime
+     ) -> None:
+@@ -1138,6 +1146,46 @@ def test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tr
+     asyncio.run(run())
+ 
+ 
++_HTTP4_SOURCE_CALLS: list[str] = []
++
++
++def static_scope_code_donor(_owner: object, _facts: object, _error: object) -> None:
++    """Native module-function negative DATA matches the original docstring flag."""
++    _HTTP4_SOURCE_CALLS.append("foreign-static-source")
++
++
++class NativeCodeDonors:
++    def static_body(self, _facts: object) -> Iterator[None]:
++        """Native method-shaped negative DATA, not an installed product callback."""
++        _HTTP4_SOURCE_CALLS.append("foreign-static-source")
++        yield None
++
++    def definition_check(self) -> None:
++        _HTTP4_SOURCE_CALLS.append("foreign-definition-check")
++
++
++def compatible_native_code(target: object, donor: object) -> CodeType:
++    assert type(target) is FunctionType
++    assert type(donor) is FunctionType
++    assert target.__closure__ is None
++    assert donor.__closure__ is None
++    assert target.__code__.co_freevars == donor.__code__.co_freevars == ()
++    assert target.__code__.co_flags == donor.__code__.co_flags
++    return donor.__code__
++
++
++@contextmanager
++def source_code_data(
++    patch: pytest.MonkeyPatch, namespace: dict[str, object], foreign: list[str]
++) -> Iterator[None]:
++    absent = object()
++    prior = namespace.get("_HTTP4_SOURCE_CALLS", absent)
++    with patch.context() as mutation:
++        mutation.setitem(namespace, "_HTTP4_SOURCE_CALLS", foreign)
++        yield
++    assert namespace.get("_HTTP4_SOURCE_CALLS", absent) is prior
++
++
+ @pytest.mark.parametrize("fault", ["guard-alias", "body-code", "wrapper-closure", "guard-code"])
+ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+@@ -1166,24 +1214,34 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
+                 security._static_scope.__code__,
+             )
+ 
+-            def donor(*_arguments: object) -> None:
+-                foreign.append("foreign-static-source")
+-
+             def generator_donor(*_arguments: object) -> Iterator[None]:
+                 foreign.append("foreign-static-body")
+                 yield None
+ 
+             try:
+-                with monkeypatch.context() as mutation, calls_to_original_io() as calls:
++                with (
++                    monkeypatch.context() as mutation,
++                    calls_to_original_io() as calls,
++                    source_code_data(monkeypatch, vars(security), foreign),
++                    original_held_errors(value.security, runtime) as held_observed,
++                ):
+                     if fault == "guard-alias":
+                         replacement = [*original_guard]
+                         mutation.setattr(security, "_HTTP_STATIC_GUARD", tuple(replacement))
+                     elif fault == "body-code":
+-                        mutation.setattr(original_body, "__code__", donor.__code__)
++                        mutation.setattr(
++                            original_body,
++                            "__code__",
++                            compatible_native_code(original_body, NativeCodeDonors.static_body),
++                        )
+                     elif fault == "wrapper-closure":
+                         mutation.setattr(closure[0], "cell_contents", generator_donor)
+                     else:
+-                        mutation.setattr(security._static_scope, "__code__", donor.__code__)
++                        mutation.setattr(
++                            security._static_scope,
++                            "__code__",
++                            compatible_native_code(security._static_scope, static_scope_code_donor),
++                        )
+                     task = asyncio.create_task(
+                         probe(application, receiver=transport.receive, delivery=transport.send)
+                     )
+@@ -1202,11 +1260,7 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
+                 assert observed == ((), (), before, fds, None, None, True, False)
+                 assert not transport.entered.is_set()
+                 fixed_api_refusal(transport.sent)
+-                if fault == "guard-code":
+-                    assert type(outcomes[0]) is CustodyHeldError
+-                else:
+-                    assert type(outcomes[0]) is reads.Result
+-                    fixed_api_refusal(outcomes[0].messages)
++                held_observed.check_handled(outcomes[0], typed=fault == "guard-code")
+                 assert (
+                     security._HTTP_STATIC_GUARD is original_guard,
+                     wrapper.__closure__ is closure,
+@@ -1219,3 +1273,142 @@ def test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign
+                 await runtime.close()
+ 
+     asyncio.run(run())
++
++
++@contextmanager
++def definition_verifier_drift(
++    patch: pytest.MonkeyPatch, fault: str, foreign: list[str]
++) -> Iterator[None]:
++    owner = security._Definition
++    original = owner.check
++    original_code, original_closure = original.__code__, original.__closure__
++    namespace = type.__getattribute__(owner, "__dict__")
++    before = dict(namespace)
++
++    def alias(definition: security._Definition) -> None:
++        foreign.append("foreign-definition-check")
++        original(definition)
++
++    with patch.context() as mutation, source_code_data(patch, vars(security), foreign):
++        if fault == "alias":
++            mutation.setattr(owner, "check", alias)
++        else:
++            mutation.setattr(
++                original,
++                "__code__",
++                compatible_native_code(original, NativeCodeDonors.definition_check),
++            )
++        yield
++    current = type.__getattribute__(owner, "__dict__")
++    assert current.keys() == before.keys()
++    assert all(current[key] is value for key, value in before.items())
++    assert owner.check is original
++    assert original.__code__ is original_code
++    assert original.__closure__ is original_closure
++
++
++@contextmanager
++def original_verifier_errors(runtime: app._Runtime) -> Iterator[HeldErrors]:
++    previous = sys.getprofile()
++    checker_code = security.http_source_check.__code__
++    refused_code = app._Runtime._refused.__code__
++    observed = HeldErrors()
++
++    def observe(
++        frame: FrameType,
++        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
++        argument: object,
++    ) -> None:
++        if event == "return" and frame.f_code is checker_code:
++            error = frame.f_locals.get("held_error")
++            if type(error) is CustodyHeldError:
++                observed.created.append(error)
++        if (
++            event == "call"
++            and frame.f_code is refused_code
++            and frame.f_locals.get("self") is runtime
++        ):
++            error = frame.f_locals.get("error")
++            if type(error) is CustodyHeldError:
++                observed.refused.append(error)
++        if previous is not None:
++            previous(frame, event, argument)
++
++    sys.setprofile(observe)
++    try:
++        yield observed
++    finally:
++        sys.setprofile(previous)
++    assert sys.getprofile() is previous
++
++
++@pytest.mark.parametrize("fault", ["alias", "code"])
++@pytest.mark.parametrize(
++    ("placement", "body_primary"),
++    [("pre-entry", False), ("body", False), ("body", True), ("send", False), ("send", True)],
++)
++def test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++    placement: str,
++    *,
++    body_primary: bool,
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            runtime = resource_runtime(value)
++            application = app._framework(runtime)
++            exact_asset(await probe(application), "/", "GET")
++            before, fds = value.observation(), descriptors()
++            foreign: list[str] = []
++            transport = HeldProbe(
++                placement=placement,
++                body_primary=body_primary,
++                primary=LookupError("actual verifier await primary DATA"),
++            )
++            task: asyncio.Task[reads.Result] | None = None
++            try:
++                if placement != "pre-entry":
++                    task = asyncio.create_task(
++                        probe(application, receiver=transport.receive, delivery=transport.send)
++                    )
++                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                        await transport.entered.wait()
++                with (
++                    definition_verifier_drift(monkeypatch, fault, foreign),
++                    calls_to_original_io() as calls,
++                    original_verifier_errors(runtime) as held_observed,
++                ):
++                    if task is None:
++                        task = asyncio.create_task(
++                            probe(application, receiver=transport.receive, delivery=transport.send)
++                        )
++                    transport.release.set()
++                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                        outcomes = await asyncio.gather(task, return_exceptions=True)
++                    observed = (
++                        tuple(foreign),
++                        tuple(calls),
++                        value.observation(),
++                        descriptors(),
++                        runtime._operation,
++                        runtime._failure,
++                        task.done(),
++                        runtime._http is not None and runtime._http._busy,
++                    )
++                assert observed == ((), (), before, fds, None, None, True, False)
++                held_observed.check_result(outcomes[0], transport, runtime)
++                if placement == "send":
++                    assert [row["type"] for row in transport.sent] == ["http.response.start"]
++                else:
++                    fixed_api_refusal(transport.sent)
++                exact_asset(await probe(application), "/", "GET")
++            finally:
++                transport.release.set()
++                if task is not None:
++                    task.cancel()
++                    await asyncio.gather(task, return_exceptions=True)
++                await runtime.close()
++
++    asyncio.run(run())

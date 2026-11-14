@@ -1,0 +1,46 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\store\runtime.py:525:5
+    |
+523 |   ]:
+524 |       import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
+525 | /     from types import (
+526 | |         FunctionType,
+527 | |         GetSetDescriptorType,
+528 | |         MemberDescriptorType,
+529 | |         MethodType,
+530 | |         ModuleType,
+531 | |     )  # noqa: PLC0415
+    | |_____^
+532 |       from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLC0415`)
+   --> src\trader\store\runtime.py:531:8
+    |
+529 |         MethodType,
+530 |         ModuleType,
+531 |     )  # noqa: PLC0415
+    |        ^^^^^^^^^^^^^^^
+532 |     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    |
+help: Remove unused `noqa` directive
+    |
+530 |         ModuleType,
+    -     )  # noqa: PLC0415
+531 +     )
+532 |     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    |
+
+unused-variable: Local variable `native_function` is assigned to but never used
+   --> src\trader\store\runtime.py:535:17
+    |
+534 |     native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+535 |     native_any, native_function, native_method = any, FunctionType, MethodType
+    |                 ^^^^^^^^^^^^^^^
+536 |     declaration_kind = _PaperServiceProviderDeclaration
+537 |     completed: dict[str, _PaperServiceProviderDeclaration] = {}
+    |
+help: Remove assignment to unused variable `native_function`
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

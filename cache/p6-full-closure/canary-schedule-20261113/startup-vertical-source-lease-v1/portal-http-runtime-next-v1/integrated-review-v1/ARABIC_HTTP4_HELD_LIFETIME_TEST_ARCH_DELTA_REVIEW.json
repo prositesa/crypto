@@ -1,0 +1,246 @@
+{
+  "format": "p6.arabic-http4-held-lifetime-test-architecture-independent-delta-review.v1",
+  "at_utc": "2026-11-14T15:43:13.052992+00:00",
+  "reviewer": "/root/p6_transport_continuation/old81_failure_diagnosis; authored neither current test/architecture nor production delta",
+  "status": "PREVIOUS_OPEN1_CLOSED_NEW_OPEN2_TEST_SOURCE_ONLY_ARCH_DELTA_C0",
+  "scope": "Current test_http_static.py + architecture test_tripwires.py delta only. Production2 read solely for actual ASGI causal trace; separate production reviewer owns its disposition. Prior old53 and source-qualified22 reused as detailed, no standalone/allheap/native/runtime/full-phase acceptance.",
+  "previous_finding_disposition": {
+    "id": "ARABIC_HTTP4_TEST_01_PREENTRY_HOLD_EXPECTS_UNCAUGHT_ERROR_AFTER_HANDLED_RESPONSE",
+    "prior_review_sha256": "8c4b485cfc752a20e06c62df88be0cbbb5eefa69f31ca04cc7d10949c7801cd9",
+    "status": "CLOSED_SOURCE_ONLY",
+    "refs": [
+      "test_http_static.py670-734 HeldErrors/original_held_errors",
+      "735-799 actual original pre-entry/body/send test"
+    ],
+    "reason": "Pre-entry now requires original reads.Result+fixed SAFE503 and transport.entered remainsFalse; it observes original Runtime._refused(error) by exact original code/self and proves that actual error was created by original current source. body_primary is explicitly not claimed executed for pre-entry. Body/send retain exact actual primary or actual freshly created typed error identity. This fixes the old external-oracle mismatch without changing production/default or removing primary oracles."
+  },
+  "open_findings": [
+    {
+      "id": "HTTP4_LIFETIME_TEST_01_INPLACE_DONOR_CLOSURE_ARITY_BLOCKS_ACTUAL_SUBJECT",
+      "priority": "MEDIUM",
+      "status": "OPEN_SOURCE_ONLY_UNRUN",
+      "path": "tests/unit/dash/test_http_static.py",
+      "refs": [
+        "1169-1170 nested donor closes over foreign",
+        "1181-1186 code replacement on original generator/static_scope occurs before ASGI task creation1187",
+        "security.py473 static original module/class definition has no closure cells",
+        "security.py673 _static_scope original module definition has no closure cells"
+      ],
+      "cause": "Nested donor has one compiler free variable foreign, while both original selected functions have zero free variables. CPython function __code__ replacement requires matching closure cell count. The body-code and guard-code setup therefore refuses assignment before actual ASGI subject/task; zero-foreign/refusal oracles cannot measure those intended source code substitutions. This is static symbol/call-order analysis, not a measured runtime/collection RED.",
+      "symbol_proof": {
+        "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch.run.donor": [
+          "foreign"
+        ],
+        "src/trader_dash/security.py::PortalSecurity.static": [],
+        "src/trader_dash/security.py::_static_scope": []
+      },
+      "minimal_boundary": "Test-only donor with zero free variables matching actual originals, using a bounded module-global DATA recording operand installed/restored in the defining function namespace (existing header-code donor pattern), then preserve original mutation, actual ASGI invocation, zeroForeign/resource/primary/restoration/fresh healthy oracles. Do not change product closure/source guards, replace the original helper, or merely accept assignment failure as protected ASGI refusal.",
+      "affected_literal_rows": [
+        "body-code",
+        "guard-code"
+      ]
+    },
+    {
+      "id": "HTTP4_LIFETIME_TEST_02_GUARD_CODE_PREENTRY_EXPECTS_ESCAPED_ERROR",
+      "priority": "MEDIUM",
+      "status": "OPEN_SOURCE_ONLY_UNRUN_CONDITIONAL_AFTER_TEST01_SETUP_REPAIR",
+      "path": "tests/unit/dash/test_http_static.py",
+      "refs": [
+        "1186-1189 guard code changed before creating original Runtime ASGI request",
+        "1203-1209 no receive entered but guard-code expects escaped CustodyHeldError",
+        "app.py602-614 _admit enters original security.static for known STATIC during admission",
+        "app.py905-913 Runtime._prepare calls admission before installing operation",
+        "app.py938-963 typed HOLD before started is handled via _RUNTIME_REFUSED",
+        "app.py921-936 fixed API sender returns normally"
+      ],
+      "cause": "After making code mutation reachable, changed _static_scope code is rejected by original security.static during Runtime._prepare/_admit before any actual send. Runtime catches that typed refusal with startedFalse and emits safe503 normally, so probe yields reads.Result. The special guard-code branch at1205-1206 demands an uncaught CustodyHeldError despite taking the same handled pre-entry path fixed in the prior finding. No alternative secondary failure or post-start step in this actual source makes it escape.",
+      "minimal_boundary": "Keep this pre-entry code control on genuine Runtime and assert external original reads.Result+SAFE503 as for the other importer faults; if typed error identity must be witnessed, observe original Runtime._refused error argument as in the corrected old control. Retain all zeroForeign/noIO/state/FD/task/lifetime/restoration checks. Do not force production to rethrow handled refusal or bypass Runtime.",
+      "affected_literal_rows": [
+        "guard-code; currently first blocked by TEST01, later oracle remains independently incorrect"
+      ]
+    }
+  ],
+  "inputs": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\portal-http-runtime-next-v1\\arabic-http-held-lifetime-source4-author-v1\\f2\\CHECKPOINT.json",
+    "checkpoint_sha256": "7e91845ae3d6e2e69375515b678a524c879952f80c43dbfa0b23ceef1ec74406",
+    "source_proof_sha256": "684416b12d5db21835cb139cbbfca44e1ba2fc2f73ac510793d6fc9bce75fe43",
+    "input_qualification_sha256": "7eaa2be24468d64e240e3a97030561ffe86315de512972be7715c452e6730d23",
+    "static005_sha256": "57a48c0a3e403ee1bcc66ade2e7dc8b2de0c3a47b7aebda437101f495bd64c4d",
+    "pure_original_AST2_sha256": "fcd0e246818419717f398a2b89c53cee56abfb6b05698a462069b0308dd6a7ed",
+    "claim_sha256": "9dd006ed1e7a48600f3b8773561774641898b11b3b7a0abfbb6bb88dad6442f9",
+    "prior_TEST_ARCH_source53_sha256": "37cf6d6657c4d833fa3b3c44f4c8b40d3940d5845d3cf3f119d889639d0f0683",
+    "prior_TEST_ARCH_delta22_sha256": "8c4b485cfc752a20e06c62df88be0cbbb5eefa69f31ca04cc7d10949c7801cd9",
+    "head": "57af6cc9b3da2dc65d129f0e2b253849276df635",
+    "tree": "152535b74e46b1b953a76f5d8d535bf5f25f6bae",
+    "tracked_count_declared": 2553,
+    "doc_carrier": "e4a062 (Root-provided; saved identities only, no Git commands)"
+  },
+  "before4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "019990034df0cb47b7ebed0c8c89203eb2ab402630c4f7e56746839916140276",
+    "tests/unit/dash/test_http_static.py": "06e1909022df00785bac7da45d0c1da8e8477fed3583ce014d2cb27655475adc",
+    "tests/architecture/test_tripwires.py": "95790c59d6aac1d20d8595cd95ca86daa4ade6984c22cb507e074afd7c378c40"
+  },
+  "current4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "eb94148ac4a3b0ac25cf85d58ade9b9df30113f47d857c226b4dd68161d6ce2e",
+    "tests/unit/dash/test_http_static.py": "9aee9d46cd5df40e78aa534398f109fb3ee3500898f93a5e97a5301b31111e83",
+    "tests/architecture/test_tripwires.py": "9a1e4cf895db4d4ab18ebe3d2db074475c9760647198c2fcdb2f562accabe795"
+  },
+  "inverses": {
+    "independently_applied_saved_patch_reverse_in_memory": {
+      "src/trader_dash/security.py": {
+        "whole_byte_inverse_exact": true,
+        "whole_AST_inverse_exact": true,
+        "restored_sha256": "019990034df0cb47b7ebed0c8c89203eb2ab402630c4f7e56746839916140276"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "whole_byte_inverse_exact": true,
+        "whole_AST_inverse_exact": true,
+        "restored_sha256": "95790c59d6aac1d20d8595cd95ca86daa4ade6984c22cb507e074afd7c378c40"
+      },
+      "tests/unit/dash/test_http_static.py": {
+        "whole_byte_inverse_exact": true,
+        "whole_AST_inverse_exact": true,
+        "restored_sha256": "06e1909022df00785bac7da45d0c1da8e8477fed3583ce014d2cb27655475adc"
+      }
+    },
+    "all4_inv_snapshots_match_prior_dafa_source": true,
+    "changed_old_top_level_definitions": {
+      "tests/unit/dash/test_http_static.py": [
+        "test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor",
+        "test_native_held_constructor_is_qualified_before_any_new_security_owner_fields",
+        "test_changed_held_constructor_cannot_block_original_runtime_resource_retirement"
+      ],
+      "tests/architecture/test_tripwires.py": [
+        "_assert_portal_static_security",
+        "_assert_static_native_held_error"
+      ]
+    },
+    "old53_test_bodies_payloads_decorators_IDs_oracles_AST_exact": true,
+    "old22_decorators_literal_case_ID_payloads_exact": true,
+    "old22_necessary_test_body_companions": "Only3 original tests: original-code observation class/context for fresh typed errors + corrected handled preentry503; direct fresh error difference/no retained fields after real constructor; shutdown error matched to actually created fresh original error instead of obsolete owner cache pointer. No body/send primary oracle deleted.",
+    "architecture_companions": "Only static decorated-method exact-one local selector and fresh error/cyclic body/global capture literal mappings. Generic _portal_core_function decorator ban and all other old predicates/test bodies remain AST exact; fixed native contextlib import held as actual unchanged source input."
+  },
+  "lifetime_control_assessment": {
+    "refs": "test_http_static.py964-1137",
+    "status": "NO_ADDITIONAL_SOURCE_FINDING_SOURCE_ONLY",
+    "causality": [
+      "Real Runtime/HTTP/nativeDATA owners healthy first. Changed own HeldError.__init__ makes genuine pre-entry refusal; no fake healthy flag, callback-method replacement or synthetic manually raised product error.",
+      "Three waves each start two real ASGI requests and suspend actual safe response sends concurrently before release. Scalar profile observes exact original Runtime._refused self/code, stores only numeric error IDs/type bool/traceback depth and wave-local numeric dedup set; it retains no exception, traceback, frame or marker. It chains/restores previous profile.",
+      "Within each wave both errors are simultaneously alive in actual send waits, so two distinct IDs test real operation-local errors without demanding global IDs never reused. Across waves clear only numeric wave IDs; equal positive depth measures no accumulated traceback history.",
+      "Each request creates weakref-capable marker captured by actual receive/send closures. Returned results hold only genuine response and scalar receive/send counts. Original tasks are joined, pending roots cleared, then normal gc.collect; weak refs from all completed waves must retire. No observer list of exceptions/tracebacks masks or creates retention.",
+      "Before final oracles record real native FD/state, all_tasks equality, Runtime operation/failureNone and HTTP busyFalse; require exact SAFE503, receive0/send2, six scalar refusals/no foreign/Core/asset IO. Source namespace restores and actual healthy ASGI follows; original Runtime and native fixtures close with outer FD equality."
+    ],
+    "limits": "Measures actual ASGI importer/pre-entry error request lifetime under explicit ordinary-UID DATA only. gc.collect/weak refs are test observations, not proof of all Python heap/class/library lifetime or standalone security consumer cleanup. No native C-slot reset/declaring-class identity export/physical role approval inferred."
+  },
+  "architecture_delta_assessment": {
+    "status": "C0_SOURCE_ONLY_NEW5_ARCH_CASES_UNRUN",
+    "refs": "test_tripwires.py5965-6041,6215-6308,6391-6544",
+    "reason": "Specific static context selector requires exactly one native contextmanager-shaped method while generic no-decorator helper stays unchanged. Fresh error predicate checks native proof before allocation/init and no owner-retained error fields. New order predicate anchors ERRORtable before CURRENT/GENERATOR/PATH/GUARD/BODY, permits only explicit wrapped-body self-GUARD cyclic exclusion, keeps complete generic capture/importer anchors, before-call and post-send checks. Actual source and normalized source positive plus four sameRAW order/body-anchor/wrapper-exclusion/importer-origin mutants preserve original scanner findings/grants before new guard rejection. No generic scanner/decorator/grant/oldhealth/disable weakening."
+  },
+  "new10_census": [
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks",
+      "literal_cases": 1,
+      "parameters": [],
+      "source_lines": [
+        1100,
+        1138
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ],
+      "source_lines": [
+        1142,
+        1221
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_import_capsules_capture_defined_inputs_before_actual_asgi_guard_use",
+      "literal_cases": 1,
+      "parameters": [],
+      "source_lines": [
+        6480,
+        6486
+      ]
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 4
+        }
+      ],
+      "source_lines": [
+        6492,
+        6544
+      ]
+    }
+  ],
+  "counts": {
+    "old_functions": 12,
+    "old_cases": 53,
+    "prior_delta_functions": 7,
+    "prior_delta_cases": 22,
+    "new_functions": 4,
+    "new_cases": 10,
+    "all_functions": 23,
+    "all_cases": 85
+  },
+  "identity": {
+    "source4_frozen_and_physical_before_after_exact": true,
+    "effective_plans_before_after_exact": {
+      ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+      ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      ".cache/ROADMAP.md": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2",
+      ".cache/p17-design/PLAN.md": "3cfa1dfea864ff2e80f8a112d457369431bb14134e6dc9041bb68038c491f85c",
+      "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+    },
+    "fixed_product_inputs_before_after_exact": {
+      "src/trader_dash/assets.py": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+      "src/trader_dash/static/index.html": "a5a462e4aae4357790eca7de8002e8e56741676e24d552565c8aee47318ad41e",
+      "src/trader_dash/static/app.css": "d42250794fd630e17fe5eb0b353b87730f4fafc7134afc7c662623f2a20cc9da",
+      "src/trader_dash/static/app.js": "ade5dd008f28f825e4a530105efc51b9564596eb0b7ec45b1ab91375151ec642",
+      "src/trader_dash/static/fonts/ArabicSans.woff2": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669",
+      "src/trader_dash/static/fonts/OFL.txt": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "src/trader_dash/static/PROVENANCE.json": "2eb296b7f6b6dc48e2929be225390d85d956244faf4fb36287440a5b51a68776",
+      "pyproject.toml": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+      "src/trader_domain/portal_security.py": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+      "src/trader_dash/devices.py": "cc80ac630954878b9da4257bd5751ae76c19b8e5bff148624e6ccfc69a486b5a",
+      "src/trader_dash/_device_files.py": "439b31fd7e140b142a9eecfdf891e92209ae75e422fcbc1b6077207eab947384",
+      "src/trader_dash/core.py": "27706e088892c637a76d64b6e6fb8891c401d5252d04ff064db2aae38b26f8e1",
+      "src/trader_dash/pairing.py": "ab9b1433e216376dd0468e332c830ea3395065957aa295fa5fb6fe1367ff19bf"
+    },
+    "fixed_existing_native_fixtures_before_after_exact": {
+      "tests/unit/dash/test_http_reads.py": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "tests/unit/dash/test_app.py": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "tests/unit/dash/test_core.py": "c61d70ad70d7fd07c93be0284fe1be15f2a4325b1d2c1b3a7dc28527afa82459",
+      "tests/unit/dash/test_security.py": "376547d9cffcecf30151f93db3bf12ab94a2abdfe12cc5e200db89007cdf89c6"
+    },
+    "all85_selector_sha256": "0331d4fcbafeffddabade344fec958c1fb07de3b5a1cb4933bce5c07a6b91d53",
+    "census_sha256": "fe975a3b5b207fa0e8c6681a4b3faafd242ea654972e4b208746ea4a3419170f"
+  },
+  "runtime": "ALL85_UNRUN. New5 ASGI+new5 architecture cases unrun. Supplied current static57a48/pure-ASTfcd0 receipts read/hashed only; no predicates/static checks/import/collection/pytest/native execution by reviewer.",
+  "limits_and_debt": [
+    "Production2 delta disposition is separate; no whole source4 C0 from this artifact.",
+    "Root must preserve/disposition exact two new test findings and release bounded test-only correction; no author source edits implied.",
+    "Actual current gate/affected old contexts/ASGI/native UID1002/1003/PairUnix/default/TLS/provision/install/rollback/release/verified merges/fullPhase6 remain OPEN.",
+    "No standalone security/caller/allheap/native C-slot reset/Root authority/phase acceptance. Source6/SSE/nativecache/P5 tasks are unrelated and not reviewed."
+  ],
+  "operations": "Only immutable source/causal trace/metadata/std-stdlib AST+symtable/hash reads, in-memory patch inverse and this one unique ignored review JSON. No source/Git/HF/product or test import/predicate execution/static rerun/pytest/Docker/native/build/router/DB/private operations."
+}

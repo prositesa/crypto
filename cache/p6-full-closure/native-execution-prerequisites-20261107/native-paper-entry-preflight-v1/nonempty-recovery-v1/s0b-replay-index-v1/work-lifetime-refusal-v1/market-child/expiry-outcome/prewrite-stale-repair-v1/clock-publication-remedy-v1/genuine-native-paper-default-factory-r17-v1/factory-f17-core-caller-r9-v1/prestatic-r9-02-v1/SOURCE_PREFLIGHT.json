@@ -1,0 +1,69 @@
+{
+  "at": "2026-11-14T15:24:28.798014+00:00",
+  "known_review_debt": "Independent exact producer/callback/lifetime review OPEN; no acceptance inferred",
+  "literal_new_selectors": [
+    "tests/unit/risk/test_native_paper_entry_kernel.py::test_unowned_legacy_engine_keeps_original_collection_without_native_financial_join",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+    "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call"
+  ],
+  "product_imports_runtime_tests_types": false,
+  "reserved_request_absent": true,
+  "rows": {
+    "src/trader/risk/engine.py": {
+      "after": "5a131d6b24751ece87a7b976ae9fcb8e1c791a64afbea1ade13b661e11d98f8e",
+      "before": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "bytes": 191374,
+      "changed": true
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "after": "0f0882d631fd0fbe7d235122c5507b9878376e43bf2ca5293c1be02e1cc14ac0",
+      "before": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "bytes": 194514,
+      "changed": true
+    },
+    "src/trader/store/runtime.py": {
+      "after": "d3b745199ec3ff35e3e765c3b3f753c1e1225ba218a49852051522051099e605",
+      "before": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+      "bytes": 41405,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "after": "f97bd06f1894041ae0fa10d9d39158846e7244b3dbba8770746ed846c4ba49a1",
+      "before": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+      "bytes": 95524,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "after": "3476439e8315485660697a316a69e0d0052fa2f5744a8ba4ba989e711934fb58",
+      "before": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+      "bytes": 54570,
+      "changed": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "after": "f0a71be90847035ce0a4d3576c9b53bd82baa43570f16198ff0f238c6371d001",
+      "before": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "bytes": 82848,
+      "changed": true
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "after": "18d82283a56a3db0651b9b1230cce21d6a8925736087fa724d80f26fd88db70e",
+      "before": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "bytes": 11370,
+      "changed": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after": "62dc3735fd18478f5ac4d9867e79a396f81da61470f9fb1b33d8ab7b5568450d",
+      "before": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "bytes": 37972,
+      "changed": true
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "after": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "before": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134,
+      "changed": false
+    }
+  },
+  "status": "SOURCE_ONLY_PRESTATIC_UNQUALIFIED"
+}

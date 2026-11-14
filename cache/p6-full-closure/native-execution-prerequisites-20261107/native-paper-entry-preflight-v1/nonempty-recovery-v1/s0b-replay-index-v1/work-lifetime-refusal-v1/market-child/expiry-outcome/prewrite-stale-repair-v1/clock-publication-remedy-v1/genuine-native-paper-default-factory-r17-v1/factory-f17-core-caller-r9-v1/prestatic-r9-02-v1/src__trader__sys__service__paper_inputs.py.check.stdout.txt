@@ -1,0 +1,152 @@
+complex-structure: `refresh` is too complex (13 > 12)
+   --> src\trader\sys\service\paper_inputs.py:242:15
+    |
+240 |         )
+241 |
+242 |     async def refresh(
+    |               ^^^^^^^
+243 |         self, keys: tuple[InstrumentKey, ...]
+244 |     ) -> Mapping[InstrumentKey, DepthSample | None]:
+    |
+
+too-many-statements: Too many statements (59 > 50)
+   --> src\trader\sys\service\paper_inputs.py:242:15
+    |
+240 |         )
+241 |
+242 |     async def refresh(
+    |               ^^^^^^^
+243 |         self, keys: tuple[InstrumentKey, ...]
+244 |     ) -> Mapping[InstrumentKey, DepthSample | None]:
+    |
+
+complex-structure: `operating` is too complex (14 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1112:9
+     |
+1110 |         self.parts = parts
+1111 |
+1112 |     def operating(self) -> OperatingFacts | None:
+     |         ^^^^^^^^^
+1113 |         native_type = ().__class__.__class__
+1114 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1112:9
+     |
+1110 |         self.parts = parts
+1111 |
+1112 |     def operating(self) -> OperatingFacts | None:
+     |         ^^^^^^^^^
+1113 |         native_type = ().__class__.__class__
+1114 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+too-many-statements: Too many statements (52 > 50)
+    --> src\trader\sys\service\paper_inputs.py:1112:9
+     |
+1110 |         self.parts = parts
+1111 |
+1112 |     def operating(self) -> OperatingFacts | None:
+     |         ^^^^^^^^^
+1113 |         native_type = ().__class__.__class__
+1114 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+complex-structure: `_capture_native_paper` is too complex (14 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1322:15
+     |
+1321 | class _RefreshingCollector(RiskCollector):
+1322 |     async def _capture_native_paper(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+1323 |         self, book: RiskBook, expected: AdmissionStamp
+1324 |     ) -> PaperNativeProjection | None:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1322:15
+     |
+1321 | class _RefreshingCollector(RiskCollector):
+1322 |     async def _capture_native_paper(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+1323 |         self, book: RiskBook, expected: AdmissionStamp
+1324 |     ) -> PaperNativeProjection | None:
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> src\trader\sys\service\paper_inputs.py:1322:15
+     |
+1321 | class _RefreshingCollector(RiskCollector):
+1322 |     async def _capture_native_paper(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+1323 |         self, book: RiskBook, expected: AdmissionStamp
+1324 |     ) -> PaperNativeProjection | None:
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1433:15
+     |
+1431 |         return projection
+1432 |
+1433 |     async def _read(
+     |               ^^^^^
+1434 |         self,
+1435 |         book: RiskBook,
+     |
+
+too-many-statements: Too many statements (52 > 50)
+    --> src\trader\sys\service\paper_inputs.py:1433:15
+     |
+1431 |         return projection
+1432 |
+1433 |     async def _read(
+     |               ^^^^^
+1434 |         self,
+1435 |         book: RiskBook,
+     |
+
+complex-structure: `collect` is too complex (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1609:15
+     |
+1607 |         self.risk = RiskEngine(repository, self, release_sha256=risk_release_sha256())
+1608 |
+1609 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+     |               ^^^^^^^
+1610 |         native_type = ().__class__.__class__
+1611 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1609:15
+     |
+1607 |         self.risk = RiskEngine(repository, self, release_sha256=risk_release_sha256())
+1608 |
+1609 |     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+     |               ^^^^^^^
+1610 |         native_type = ().__class__.__class__
+1611 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+complex-structure: `quiesce` is too complex (14 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1700:15
+     |
+1698 |             scope.set_result(None)
+1699 |
+1700 |     async def quiesce(self) -> None:
+     |               ^^^^^^^
+1701 |         native_type = ().__class__.__class__
+1702 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\sys\service\paper_inputs.py:1700:15
+     |
+1698 |             scope.set_result(None)
+1699 |
+1700 |     async def quiesce(self) -> None:
+     |               ^^^^^^^
+1701 |         native_type = ().__class__.__class__
+1702 |         sys_module = (lambda: None).__globals__.get("sys")
+     |
+
+Found 14 errors.

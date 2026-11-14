@@ -1,0 +1,116 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_inputs.py:3:1
+   |
+ 1 |   """Real service factory controls; only the external public peer supplies test DATA."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import asyncio
+ 6 | | import sys
+ 7 | | import subprocess
+ 8 | | import threading
+ 9 | | from contextlib import asynccontextmanager, contextmanager
+10 | | from dataclasses import replace
+11 | | from pathlib import Path
+12 | | from types import FunctionType
+13 | | from typing import TYPE_CHECKING, cast
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+18 | | from tests.unit.binance_read.rig import loopback_rig
+19 | | from tests.unit.ctl import test_market_loopback_hub as peer
+20 | | from tests.unit.marketdata.support import run_async
+21 | | from tests.unit.risk.engine_support import entry_case, on_book
+22 | | from tests.unit.risk.support import TRADE_ID, make_intent
+23 | | from tests.unit.service import test_native_paper_service as service_cases
+24 | | from tests.unit.service.test_native_paper_financial_source import actual_core
+25 | | from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
+26 | | from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
+27 | | from trader.risk import engine as risk_engine
+28 | | from trader.risk import inputs as risk_inputs
+29 | | from trader.risk.inputs import CollectorUnavailable
+30 | | from trader.risk.native_paper import NativeMarketQuotes
+31 | | from trader.store import runtime as store_runtime
+32 | | from trader.store.repos.paper import PaperRepository
+33 | | from trader.sys.service import paper_financial_source, paper_inputs, paper_service
+34 | | from trader.sys.service.paper_funding import NativePaperFunding
+35 | | from trader.sys.service.paper_runtime import NativePaperRuntime
+36 | | from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
+37 | | from trader_domain.candles import Timeframe
+38 | | from trader_domain.clock import SystemClock
+39 | | from trader_domain.contract_family import ContractVenue
+40 | | from trader_domain.paper_financial import native_paper_projection
+41 | | from trader_domain.risk_inputs import ReconciliationStatus
+42 | | from trader_domain.risk_intent import RiskBook
+43 | | from trader_domain.venues import InstrumentKey
+   | |______________________________________________^
+44 |
+45 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+  |
+5 | import asyncio
+6 + import subprocess
+7 | import sys
+  - import subprocess
+8 | import threading
+  |
+
+complex-structure: `test_issued_engine_authenticates_before_source_lookup_or_candidate_hash` is too complex (14 > 12)
+   --> tests\unit\service\test_native_paper_inputs.py:730:5
+    |
+728 |     ],
+729 | )
+730 | def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+732 | ) -> None:
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\service\test_native_paper_inputs.py:730:5
+    |
+728 |     ],
+729 | )
+730 | def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+732 | ) -> None:
+    |
+
+complex-structure: `scenario` is too complex (13 > 12)
+   --> tests\unit\service\test_native_paper_inputs.py:733:15
+    |
+731 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+732 | ) -> None:
+733 |     async def scenario() -> None:
+    |               ^^^^^^^^
+734 |         async with _factory_case(tmp_path, monkeypatch) as service:
+735 |             preview, runtime = service.preview_inputs, service.runtime
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\service\test_native_paper_inputs.py:991:101
+    |
+989 |         declaration = store._PAPER_SERVICE_OPEN_ORIGINALS
+990 |         cells = donor.__closure__
+991 |         checker = (donor, donor.__code__, donor.__globals__, cells, tuple(c.cell_contents for c in cells or ()))
+    |                                                                                                     ^^^^^^^^^^^^
+992 |         store._PAPER_SERVICE_OPEN_ORIGINALS = tuple.__new__(type(declaration), (*declaration[:6], checker))
+993 |     store._PAPER_SERVICE_PROVIDER_CANONICAL = donor
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_native_paper_inputs.py:992:101
+    |
+990 |         cells = donor.__closure__
+991 |         checker = (donor, donor.__code__, donor.__globals__, cells, tuple(c.cell_contents for c in cells or ()))
+992 |         store._PAPER_SERVICE_OPEN_ORIGINALS = tuple.__new__(type(declaration), (*declaration[:6], checker))
+    |                                                                                                     ^^^^^^^
+993 |     store._PAPER_SERVICE_PROVIDER_CANONICAL = donor
+994 | try:
+    |
+
+Found 6 errors.
+[*] 1 fixable with the `--fix` option.

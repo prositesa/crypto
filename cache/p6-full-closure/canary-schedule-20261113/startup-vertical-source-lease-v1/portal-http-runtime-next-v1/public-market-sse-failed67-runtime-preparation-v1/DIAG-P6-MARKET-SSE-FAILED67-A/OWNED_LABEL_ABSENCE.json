@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-14T15:27:36.898132+00:00",
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-MARKET-SSE-FAILED67-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "owned_label_absent": true,
+  "no_other_container_mutation": true
+}

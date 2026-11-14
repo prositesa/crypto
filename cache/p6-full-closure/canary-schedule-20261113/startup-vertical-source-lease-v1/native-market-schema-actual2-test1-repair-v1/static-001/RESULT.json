@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-14T16:05:42.440576+00:00",
+  "status": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "seconds": 1.0240881000063382,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "seconds": 0.7720212999847718,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--strict",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-market-schema-actual2-test1-repair-v1\\static-001\\mypy-cache",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "exit": 0,
+      "seconds": 10.868936799990479,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    }
+  ],
+  "before_sha256": "baa46e1cf66ba17ce523b47db62b0980e04c1defb1b0b69e02d6b5ddd462f9a3",
+  "after_sha256": "baa46e1cf66ba17ce523b47db62b0980e04c1defb1b0b69e02d6b5ddd462f9a3",
+  "all_static_inputs_index_held": true,
+  "runtime": "UNRUN_FAILED2",
+  "product_imports": false
+}

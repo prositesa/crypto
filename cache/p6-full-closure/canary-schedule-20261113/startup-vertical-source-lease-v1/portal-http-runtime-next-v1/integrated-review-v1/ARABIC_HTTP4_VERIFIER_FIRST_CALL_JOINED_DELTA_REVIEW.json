@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-14T16:13:37.523927+00:00",
+  "reviewer": "RootP6Codex01a1d35d-6f16 / nonauthor exact source4 delta",
+  "status": "CLOSED3_OPEN0_SOURCE_ONLY",
+  "source_head": "f3da1020605569d356fc69fa3f364276ef955098",
+  "tree": "c5c7acb7ac91917afcf34b56fe5ef0998e174d8e",
+  "checkpoint_sha256": "dd0182a382e80d8cfafbb0909f8abdddd3c6fbeecc12c83958189af288e3a559",
+  "source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+    "tests/architecture/test_tripwires.py": "184d4256aba76ab1542f11164aa7159f82a71f782cd4ef377ac5974ad7213ca1"
+  },
+  "closed": [
+    {
+      "id": "HIGH04_SELECTED_VERIFIER_FIRST_CALL",
+      "evidence": "_HTTP_DEFINITION_ORIGIN captured after complete _Definition class and before operation capsules. App original importer Operation closure retains this binding; http_source_check now checks original native class/MRO/storage, selected function/code/globals/closure/finite used global bindings and actual receiver lookup before first dynamic .check. No recursive verifier invocation. Native fresh RuntimeError allocator boundary bypasses selected mutable verifier/constructor; app byteheld and generic _Definition.of/check byteheld."
+    },
+    {
+      "id": "TEST_CODE_DONOR_COMPATIBILITY",
+      "evidence": "Native module function for _static_scope, method generator for static wrapped body, native method for _Definition.check; zero closure plus exact co_flags proved before assignment. CodeType source preflightea748386 and explicit FunctionType/co_freevars/co_flags predicate. Foreign DATA global namespace restored through original mapping patch with original absence identity postcheck; no synthetic product callback or code flags rewriting."
+    },
+    {
+      "id": "TEST_PREENTRY_GUARD_CODE_ORACLE",
+      "evidence": "Actual healthy ASGI first, mutate after owner setup, preentry handled fixed503 normal Result checked. Original Runtime._refused profile observes genuine fresh typed refusal. Suspended body/send primary/secondary paths preserve actual original Runtime result and lifetime/FD/task controls. New10 actual-ASGI verifier controls plus8 finite architecture cases; original85 control payloads retained outside explicit four-case companion."
+    }
+  ],
+  "architecture": "Finite first-call origin predicate and same-RAW seven mutant cases; existing native-held-error helper replaces absolute statement positions with actual call ordering because prelude added, retaining exact ERROR_CURRENT->allocation->declarations order and all prior constraints. No source grant or generic matcher relaxation.",
+  "preservation": {
+    "app_bytes_held": true,
+    "generic_definition_matcher_held": true,
+    "old85_preserved_except_claimed_four_case_companion": true,
+    "new_total103": "UNRUN",
+    "source_inverse_proof_sha256": "0508df58a7c673bf7537ac7e8509fcb6f8db334f5a1a8ae735f7667d18db306f",
+    "static_source4_sha256": "b45a0998bcce2f0f7fb8950fe5e8ec5167b25d122c1b432d3cc1e9a14f71a033",
+    "original_AST_proof_sha256": "883db923f56ee22684d6bc8ef5c4ad8ce88534888c6ef4137fa814b14d4704cd"
+  },
+  "not_proven": [
+    "Actual current ASGI103 execution",
+    "Affected inherited fixture/context checks",
+    "Whole original architecture/hardening and gates",
+    "Native UID/TLS/cohort/default/fullPhase6 acceptance"
+  ],
+  "notes": "Bounded source delta review only, reuses prior reviews37cf/f6cb/59ae with explicit changed inputs. Later docs companion is not same-fix-commit credit. No source/test/import/pytest/Docker execution by reviewer."
+}

@@ -1,0 +1,103 @@
+{
+  "format": "p6.native-release-source3-public-pack-scope-proof.v1",
+  "at_utc": "2026-11-14T15:34:41.961779+00:00",
+  "owner": "/root/p6_sse_fixture_fix readonly source-scope auditor; Root01a1d35d-6f16/win-naji",
+  "status": "SOURCE3_PROPOSAL_ONLY_EXACT_SAFE_ROUTING_DESIGN; OWNER_GRANT_IMPLEMENTATION_RUNTIME_OPEN",
+  "request_sha256": "6d22015be86b91d69d2c3a7d8d5202ba7041edabaa097bf48d8aa49788cc7d09",
+  "literal_case": "release-native-observe-hold",
+  "before_source3": {
+    "scripts/linux_gate.py": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+    "scripts/linux_si9_root_control.py": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464",
+    "tests/unit/scaffold/test_linux_gate_router.py": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811"
+  },
+  "effective5_unchanged": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+    "docs/spec/readme-answers.md": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9"
+  },
+  "authority_scope": "Same Native201 first actual Root partialHOLD component, existing runner/Root courier/lock/timer/retirement; no source edit grant has been received. No product10/Core schema/UID/guard/deadline/LIVE/authority change.",
+  "audit4122_path_clarification": {
+    "artifact": "B/native-release-root-controls-audit-v1/RESULT.json SHA412278ecf5105c895bd6e2d8d430561c78ee739203a109b480f21dc54cd78650",
+    "new_case_route": "Explicit release-native-observe-hold branch -> metadata-first public source preparer -> original write_pack on owned PUBLIC-ONLY snapshot -> dedicated release courier/manifest -> existing protected Root courier. The new branch NEVER _role_prepare_courier -> _role_fresh_artifacts and NEVER fullHEADarchive.",
+    "old_route": "sbox-installed-role/metadata retain old producer-v2 route only after an all-public metadata guard; the bad archive route is FIXED by failing closed before source pack/materialization and again before direct full archive. It is not borrowed by the new purpose.",
+    "recovery_correction": "The two exact top-level local .cache/image-integration-v1/{core-real-runtime-v1,release-root-group-repair-v1} were absent at prior audit time. This NEVER means global missing/unrecoverable. Root has now found existing SYNC metadata under cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/... (591 names). No restoration or reinterpretation of old source/receipts occurs in this audit."
+  },
+  "actual_unsafe_callgraph": [
+    "Existing _router_role_run4873..4947: write_pack(ROOT,snapshot_files(ROOT),...)4883 BEFORE _role_prepare_courier4887/4889.",
+    "write_pack4647..4658 calls snapshot_refusal BEFORE path.lstat/read_bytes; this protects refused literal paths. It does NOT inspect Git OIDs, so it cannot itself exclude a renamed public alias of a known refused blob.",
+    "_role_prepare_courier3579 reads own source pack and then invokes _role_fresh_artifacts3581/3583.",
+    "_role_fresh_artifacts3453 getsHEAD;3454 invokes _role_git_bytes(archive,--format=zip,HEAD) without source-name filtering. frozen.read3469 materializes all entries. snapshot_refusal filtering is only3470, and old original full-inventory hashes are built3473..3476.",
+    "snapshot_refusal4610..4623 and SECRET_NAMES466 explicitly exclude basename bootstrap.toml, but postarchive filtering cannot undo materialization or hashing.",
+    "_role_git_bytes3087..3096 forwards its literal argv via subprocess; it supplies no public metadata guard or automatic archive filtering.",
+    "_role_pack_inputs3521..3566 validates member names/types before extractfile/read, but is downstream of pack creation. It cannot make an earlier unfiltered archive safe."
+  ],
+  "minimal_source1_helper_and_callsite_design": {
+    "metadata_parser": "Add one closed host-side metadata helper in scripts/linux_gate.py: validate pinned40hexHEAD then fixed ls-tree -r --full-tree -z HEAD (names/modes/types/OIDs ONLY); also compare fixed ls-files --stage -z/index and ignored-name metadata for exact frozen public source and no staged/untracked expansion. Reject duplicate/nonzero-stage/malformed fields, unsupported blob modes/symlinks/submodules, unsafe/control/path/host-alias or file-directory-prefix collisions BEFORE content. No protected path stat/read/hash, no blob size lookup for refused OIDs.",
+    "two_pass_filter": "First complete ALL metadata and classify existing snapshot_refusal/ignored/pruned names plus literal deploy/router/bootstrap.toml. Collect opaqueOID set from all refused-name entries and trusted already-known denied OIDs. Only after that pass select exact regular public leaves whose names and OIDs are both admitted; filter all aliases even when alias occurs before refused name. Known protected OID policy is opaque metadata, not a request to open/read/hash that blob. Do not claim detection of every unknown secret ever stored under an unclassified different OID.",
+    "old_route_preflight": "At _router_role_run entry BEFORE write_pack, venv_key and any source content read, old two sbox cases require NO refused metadata names/OIDaliases and no malformed paths/modes/index drift. Repeat same immutable metadata guard at _role_fresh_artifacts after existing packet grammar but immediately BEFORE3454 archive, covering direct callers. Any refusal raises before archive/cat-file/zip/content; no fallback. No partial filtering followed by fullHEADarchive.",
+    "old_allpublic_compatibility": "When frozen tree/index is entirely admitted public regular source, retain EXACT existing git archive --format=zip HEAD and original v2 full-inventory/source_files/source_zip_sha256/source_inventory_sha256 semantics. No bytes/hash/count meanings are changed for that all-public case. Existing packet readiness may still fail for its original reasons; this proposal does not promise a packet matches currentHEAD.",
+    "new_case_public_source": "For ONLY new closed case, bypass _role_prepare_courier/_role_fresh_artifacts with a separate fixed release courier. Load content only for admitted immutable OIDs after metadata set is sealed. Preferred literal argv is git -C <canonicalrepo> cat-file blob <validated40hexOID> per admitted blob, or fixed --batch with only those validated OIDs on stdin and exactOID/type/size/framing caps. No filenames/Git pathspec arguments, no wildcard/prefix/wholeHEADarchive. All allowed blob type/size/content pins and final metadata/head/index must match before use.",
+    "original_pack_reuse": "Materialize ONLY those verified public blobs in a fresh private public-only host snapshot under the canonical cache; no .git/credential/protected file is restored there. Invoke unchanged write_pack(public_snapshot, exact_public_leaf_names, ...) so its existing pre-read filter and native tar writer are reused, with exact expected count/zero skipped/refused and pack->source equality. Directory headers are derived from admitted leaves only and never recurse into unenumerated ancestors. If implementation chooses working-tree bytes instead, it needs a separately proved O_NOFOLLOW/hardlink/identity/currentHEAD contract before content; do not silently substitute that weaker route.",
+    "new_case_binding": "New dedicated public payload provenance has its own exact format/case/currentsource HEAD+tree/name-mode-OID/public-content inventory/artifact pins/target. Never compare a filtered public inventory against an old v2 fullHEADhash/count, relabel a v2 packet, regenerate its old zip including refused content, or reuse old source acceptance. Existing original IMAGE/context/native bundle producers receive verified public Mapping inputs only; imported/executed code and native wheels must be independently source-pinned/root-owned.",
+    "dispatch": "_router_role_run must branch explicitly: new exactcase -> newpublicpreparer; old exact2cases -> guardedoldcourier; anyother case refuses. A generic else fallback to the old courier would reintroduce the bug. Source/head/index drift after packing aborts before Root upload/start; cleanup retains ownership proofs.",
+    "unchanged_boundaries": "Existing write_pack default behavior, snapshot_refusal policy, old Root case schemas/result grammar/custody, product release mechanisms120s/5s and Native10 remain held except the exact closed new test-purpose registration/validation required by the separately requested SOURCE3 grant."
+  },
+  "source3_paths_and_fourth_path_decision": {
+    "scripts/linux_gate.py": "Metadata parser/filter/all-public guard, oldroute entry+direct_fresh guard, explicit newcase public pack/courier branch, exact newpurpose source/Root/results registration. All in already requested runner path.",
+    "scripts/linux_si9_root_control.py": "Exact new public manifest/case validation and already planned first native observe-hold lifecycle; import/execute only protected current public cohort. No oldpacket relabelling, arbitrary caller commands/UID/path or tester-venv imports.",
+    "tests/unit/scaffold/test_linux_gate_router.py": "Finite DATA sentinel/real public tmp pack regression cases for guard ordering, OIDaliasing, dispatch separation, v2all-public compatibility and exact source/result bindings. No protected test file/blob is created or read; blocked paths/OIDs exist only as artificial metadata.",
+    "fourth_source_path_required_for_this_limited_design": false,
+    "when_fourth_release_would_be_required": "If author edits external packet producers/build_image_context/sync policy or product/source metadata owner rather than adding these finite guards/newpubliccourier inside current3, stop before that edit and request exact extra-path ownership. This scope proof does not authorize such edits."
+  },
+  "minimal_test_data_companions_proposed_only": [
+    {
+      "case": "Refused metadata is an early refusal",
+      "test": "Feed artificial bootstrap/secrets/.env metadata and aliases before/after their denied entry; archive/cat-file/path-content/read-stat of refused targets are recording failure sentinels. Require zero such dispatch and no Root staging/start. Test both _router_role_run old-entry boundary and direct _role_fresh_artifacts archive boundary."
+    },
+    {
+      "case": "Public OIDalias exclusion",
+      "test": "Use safe-looking public names with same opaqueOID as a refused filename or predeclared known protectedOID, including when no private leaf is in this synthetic current inventory. Require aliases absent from admitted snapshot and loader called only for allowed OIDs; no fake blob content is supplied for denied IDs."
+    },
+    {
+      "case": "No pathspec bypass",
+      "test": "Malformedmode/symlink/submodule/path traversal/backslash/control/duplicate/host alias/opaqueOID option injection and file-prefix collision all refuse before allowed-content loader. Validate exact fixed argv and no full archive for newcase; mathematical prefix proof alone is not Git feature acceptance."
+    },
+    {
+      "case": "New closedcase avoids oldfunction entirely",
+      "test": "Patch old _role_fresh_artifacts/_role_prepare_courier and fullHEADarchive call as fail-if-dispatched sentinels; invoke new actual public preparer with actual temp public leaves and original write_pack/parser. Verify exact members/count/source pins and dedicated new provenance, not a synthetic Root/native success."
+    },
+    {
+      "case": "Old v2 all-public semantics held",
+      "test": "Artificial all-public metadata plus tiny public zip DATA preserve existing original fullinventory hash/count/v2comparison exactly. Refusedmetadata variant aborts before requesting that zip. Existing malformed-target packet grammar test2286..2313 can stay unchanged when direct prearchive guard is placed after old grammar; no legitimate malformed-packet failfast is moved behind Git."
+    },
+    {
+      "case": "Metadata/source identity drift",
+      "test": "Change HEAD/index/allowed OID between preflight and final capture; require refusal before Root upload/start and retain exact cleanup/source evidence. Do not reuse an old immutable packet by changing its sourcehead/count meaning."
+    }
+  ],
+  "artificial_metadata_proof": {
+    "path": ".cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-release-root-control-source3-proposal-v1\\ARTIFICIAL_METADATA_PROOF.json",
+    "sha256": "b01376310bbab0894127aecbc466d552218bb7ccc1e32e851f7587c897385745",
+    "mixed_admitted_public_leaves": 5,
+    "mixed_blocked_names_and_aliases": 8,
+    "all_public_oldroute_allowed": true,
+    "invalid_metadata_cases": 11,
+    "coverage": "All admitted leaves exactly covered and no refused/knownOIDalias leaf selected; reverse enumeration gives same result. Pure artificial data, not actual Git or runtime acceptance."
+  },
+  "compatibility_and_pending_work": [
+    "Current Native frozen65cf source was previously proven public2546 by PGf4b99 and actual155b612; no new current Git query or content run is performed here. That prior evidence does not prove old artifact packet now matches current producer.",
+    "Repositories/heads containing refused metadata will intentionally refuse the old full-inventory v2 path before source materialization. The new purpose can proceed with a separately pinned public-only snapshot; old packets remain historical with their original meaning.",
+    "Owner has not granted source3. Root must amend/request this exact guard/dispatch/public-snapshot design, claim before editing, preserve existing failures, then run original static/source/architecture guards and independent review before any separately coordinated native window.",
+    "The pure proof and proposal do not close nativeRoot controls, source3 code, packet build/currentIMAGE installation, Root result grammar, cleanup, L10 or Phase6 acceptance."
+  ],
+  "no_operations": {
+    "source_Git_HANDOFF_tool_edits": true,
+    "project_imports_test_static_reruns_pytest_Docker_SSH_native_DB_build": true,
+    "real_protected_name_blob_stat_read_archive_hash": true,
+    "old_artifact_restoration_retagging": true,
+    "only_outputs": "PACK_SCOPE_PROOF.json and ARTIFICIAL_METADATA_PROOF.json in the requested existing proposal folder"
+  },
+  "source3_before_after_exact": true
+}

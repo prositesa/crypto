@@ -1,0 +1,19 @@
+complex-structure: `_complete_native_operating_execution_origin` is too complex (15 > 12)
+  --> src\trader\risk\__init__.py:20:5
+   |
+20 | def _complete_native_operating_execution_origin() -> tuple[_OperatingAny, ...]:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     native_type, native_tuple, native_vars = type, tuple, vars
+22 |     native_len, native_any, original_error = len, any, RuntimeError
+   |
+
+too-many-statements: Too many statements (55 > 50)
+  --> src\trader\risk\__init__.py:20:5
+   |
+20 | def _complete_native_operating_execution_origin() -> tuple[_OperatingAny, ...]:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     native_type, native_tuple, native_vars = type, tuple, vars
+22 |     native_len, native_any, original_error = len, any, RuntimeError
+   |
+
+Found 2 errors.

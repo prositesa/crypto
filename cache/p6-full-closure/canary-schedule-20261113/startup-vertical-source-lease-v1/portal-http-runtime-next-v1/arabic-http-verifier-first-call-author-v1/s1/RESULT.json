@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-14T15:58:09.031038+00:00",
+  "status": "SOURCE_ONLY_STATIC_RED",
+  "paths": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "3bdca7320f98e5b51abe731f08074d2664f866150a0509d092e2c93169e7e46c",
+    "tests/architecture/test_tripwires.py": "2939934eafae5c483f262ec25ea67182c72887655e651257a5e1a384f637e13f"
+  },
+  "all4_AST_compile": true,
+  "results": [
+    {
+      "tool": "ruff",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "a2ffab314ec4be161a512c29645ba28f59d6ea0f12c058a6248842da9439189a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "line-too-long: Line too long (109 > 100)\n    --> tests\\architecture\\test_tripwires.py:6569:101\n     |\n6567 |     _portal_core_statements(\n6568 |         checker.body,\n6569 |         \"owner, mro, class_bindings, verifier, code, namespace, bindings, closure = _HTTP_DEFINITION_ORIGIN\",\n     |                                                                                                     ^^^^^^^^^\n6570 |     )\n6571 |     guards = [\n     |\n\nline-too-long: Line too long (120 > 100)\n    --> tests\\architecture\\test_tripwires.py:6594:101\n     |\n6592 |         'type.__getattribute__(owner, \"__mro__\") is not mro',\n6593 |         'len(type.__getattribute__(owner, \"__dict__\")) != len(class_bindings)',\n6594 |         'any(type.__getattribute__(owner, \"__dict__\").get(key, _ABSENT) is not value for key, value in class_bindings)',\n     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^\n6595 |         'inspect.getattr_static(owner, \"check\", _ABSENT) is not verifier',\n6596 |         \"verifier.__code__ is not code\",\n     |\n\nline-too-long: Line too long (310 > 100)\n    --> tests\\architecture\\test_tripwires.py:6600:101\n     |\n6598 | \u2026\n6599 | \u2026\n6600 | \u2026NT) is not verifier for definition in (_HTTP_STATIC_ERROR_CURRENT, *_HTTP_METHOD_SOURCES, _HTTP_WRITE_BODY, _HTTP_HEALTH_BODY, _HTTP_STATIC_BODY, _HTTP_JSON_LOADS, _HTTP_HEADERS, *_GRAMMAR, *_OPERATIONS.values()))',\n     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n6601 | \u2026\n6602 | \u2026\n     |\n\nline-too-long: Line too long (109 > 100)\n    --> tests\\architecture\\test_tripwires.py:6608:101\n     |\n6606 |     _portal_core_calls(\n6607 |         guard,\n6608 |         '_NATIVE_ERROR_NEW(cast(\"type[CustodyHeldError]\", error_class), \"PORTAL_HTTP_VERIFIER_SOURCE_HELD\")',\n     |                                                                                                     ^^^^^^^^^\n6609 |     )\n6610 |     _portal_core_calls(guard, '_NATIVE_ERROR_INIT(held_error, \"PORTAL_HTTP_VERIFIER_SOURCE_HELD\")')\n     |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n    --> tests\\architecture\\test_tripwires.py:6675:77\n     |\n6673 |             or (fault != \"receiver-origin\" and ast.unparse(node) == expected[fault])\n6674 |         )\n6675 |         guard.test.values[guard.test.values.index(selected)] = ast.Constant(False)\n     |                                                                             ^^^^^\n6676 |     elif fault == \"native-fallback\":\n6677 |         call = _portal_core_calls(\n     |\n\nline-too-long: Line too long (113 > 100)\n    --> tests\\architecture\\test_tripwires.py:6679:101\n     |\n6677 |         call = _portal_core_calls(\n6678 |             guard,\n6679 |             '_NATIVE_ERROR_NEW(cast(\"type[CustodyHeldError]\", error_class), \"PORTAL_HTTP_VERIFIER_SOURCE_HELD\")',\n     |                                                                                                     ^^^^^^^^^^^^^\n6680 |         )[0]\n6681 |         call.func = ast.Name(\"CustodyHeldError\", ast.Load())\n     |\n\nFound 6 errors.\n"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "4 files already formatted\n"
+    },
+    {
+      "tool": "mypy",
+      "exit": 1,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_dash/app.py",
+        "src/trader_dash/security.py",
+        "tests/unit/dash/test_http_static.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "stdout_sha256": "f93d20b8ca8e9ce3dc0641de2f8943d00ec40f3be294c79ce5f330d5e10dae4d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": "tests\\architecture\\test_tripwires.py:6303: error: Incompatible types in assignment (expression has type \"Call\", variable has type \"stmt\")  [assignment]\r\nFound 1 error in 1 file (checked 4 source files)\r\n"
+    }
+  ],
+  "runtime": "ALL103UNRUN; no product/test imports/pytest/Docker/native/build"
+}

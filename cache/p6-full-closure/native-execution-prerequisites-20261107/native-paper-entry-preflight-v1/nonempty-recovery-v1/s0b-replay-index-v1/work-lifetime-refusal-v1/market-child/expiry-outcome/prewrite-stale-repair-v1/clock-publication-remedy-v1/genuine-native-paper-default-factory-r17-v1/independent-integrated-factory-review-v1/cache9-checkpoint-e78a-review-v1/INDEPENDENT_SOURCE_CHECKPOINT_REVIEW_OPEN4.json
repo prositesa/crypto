@@ -1,0 +1,151 @@
+{
+  "at": "2026-11-14T15:31:59.069026+00:00",
+  "status": "OPEN4_SOURCE_ONLY_WIP",
+  "reviewer": "/root/recovery_source",
+  "checkpoint_sha256": "e78a250398d6f83918b534cd25a050bb5b6bffcad6dc68fb9086c53b22db1eaa",
+  "patch_sha256": "9d4d3e40aa24c03fbd2bc558e058b33316d444bc6d84e7c18e85d13638136c78",
+  "lease_sha256": "4cad995483bcb27c19b08c9a3da7880f08fb0883744fc01d709d67fb84ff696e",
+  "rows": [
+    {
+      "path": "src/trader/risk/engine.py",
+      "before": "afa52b13059dd8652072616dbcf4117d758a7ab3a3202b0f22f1ad437eb06da3",
+      "after": "5a131d6b24751ece87a7b976ae9fcb8e1c791a64afbea1ade13b661e11d98f8e",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "src/trader/risk/paper_prepared.py",
+      "before": "ab6d7cd6380f56e14354a15d5f307babd0f943e98a36c823cd4c035c985469c7",
+      "after": "0f0882d631fd0fbe7d235122c5507b9878376e43bf2ca5293c1be02e1cc14ac0",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "before": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+      "after": "d3b745199ec3ff35e3e765c3b3f753c1e1225ba218a49852051522051099e605",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "before": "176df597e918e7148cd8169489b404b3b4a28559e1e30d387e748a97435bda40",
+      "after": "f97bd06f1894041ae0fa10d9d39158846e7244b3dbba8770746ed846c4ba49a1",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "before": "5d8ad7520f0e9827f4ba9ca202881b0f8eca0d7a82dae2245b216486c19b9144",
+      "after": "3476439e8315485660697a316a69e0d0052fa2f5744a8ba4ba989e711934fb58",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before": "e35c38e5bcbaff565a7a978a83efdfee423be067b446166f0510f707cd5a24c6",
+      "after": "ef0c3bd05399908bba6e407f3ab4c4ba8747b28ca604e24e09e5cc6b7fddfb3a",
+      "original_and_checkpoint_verified": true,
+      "changed": true
+    },
+    {
+      "path": "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "before": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "after": "3098fae68ba800c5d73d6dfe84675dd3452a268e6df821a282bb2556ee8211fc",
+      "original_and_checkpoint_verified": true,
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "before": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "after": "ad2003f9629192384fb5546d1b880b73ffd3d427636a3d29b906f69253fc7146",
+      "original_and_checkpoint_verified": true,
+      "changed": false
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "after": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "original_and_checkpoint_verified": true,
+      "changed": false
+    }
+  ],
+  "checks": {
+    "source_bytes_and_original_pins": true,
+    "AST_parse_and_read_only_function_diff": true,
+    "product_imports": false,
+    "runtime": false,
+    "pytest": false,
+    "Mypy": false,
+    "compile_or_scanner_execution": false
+  },
+  "bounded_positive_trace": [
+    "Store selector is genuinely defined inside SAME completed/canonical factory, not a new public registry. Original repository function body retained; wrapper publishes only after actual original return.",
+    "Runtime captures new transport in SAME _StorePaperOrigin / existing issued weak origin. Metadata issuer now supplements original Surface3 with retained callback closure/default/kwdefault checks.",
+    "Engine actual5 collect paths plus public preview helper now select held original operation before candidate source.collect lookup. Common selection does not call full runtime ENTRY/horizon capture.",
+    "Service adds actual Engine key to SAME weak origins, scans by IS before hashing/current-source classification, and keeps weak Service relation while Engine lives. Source/repository swap cannot simply fall back as generic for registered Engine.",
+    "Three checkpoint tests are original byte-exact; new controls are explicitly unauthored at this WIP checkpoint. No runtime or phase completion inferred.",
+    "Prior F17-04 original SourceOrigin.core-before-health evidence remains reused; no new favorable UNKNOWN conversion found in this checkpoint delta."
+  ],
+  "findings": [
+    {
+      "id": "F17-C9-01",
+      "status": "OPEN_SOURCE",
+      "topic": "New consumed primitive aliases precede original callback authority",
+      "sites": [
+        "paper_inputs.py:1626 type(binding_module), before canonical1641; same17 bootstrap prefixes",
+        "store/runtime.py:660 tuple.__getitem__,661 next, after canonical only checks row/function identities",
+        "paper_service.py:1243 next/tuple before core_current1254",
+        "engine.py:492 next(surface.slots), replicated1842/2236/2877/3965 before actual carrier dispatch"
+      ],
+      "cause": "Function full7/globals-dict identity does not authenticate consumed names in that dict. Existing Service core_primitives includes sys/asyncio/FunctionType/ModuleType/MappingProxyType/cast/CollectorUnavailable/RiskEngine, not these primitive aliases. Native original current censes prepared/native metadata, not the Engine next alias.",
+      "causal_control": "One scope at a time replace only a new consumed type/next alias with recording wrapper returning original native result, preserve actual issued Engine/Store/Service/Source and all function metadata. Original path must refuse before donor entry or dispatch independently via fixed original primitive; restore then genuine healthy dispatch.",
+      "bounded_remedy": "Use retained native operations/literal tuple iterators for only newly introduced prefix/selector dependencies, or an already original earlier guard that authenticates exact operands before first call. No broad stdlib census/new registry."
+    },
+    {
+      "id": "F17-C9-02",
+      "status": "OPEN_SOURCE",
+      "topic": "New constructor transport reads fields before native kind/shape refusal",
+      "sites": [
+        "paper_runtime.py:197 collector slot;198 carrier.__self__ before MethodType guard200",
+        "paper_runtime.py:206 raw[2][0] before native inner-role kind/arity"
+      ],
+      "cause": "The same original issued _StorePaperOrigin is retained, but require_original159 checks old store/paper/writer/clock fields and does not protect the new collector field. A replacement collector object can execute __self__; a genuine MethodType containing a proxy raw[2] can execute __getitem__. Frozen dataclass alone does not make the slot unmodifiable by object.__setattr__.",
+      "causal_control": "Actual issued Runtime/origin/Store/Paper unchanged; replace only collector with __self__ donor, then native MethodType containing inner-role getitem donor. Require donor0 and same original refusal; restore actual constructor carrier and positive dispatch.",
+      "bounded_remedy": "Retain actual constructor transport in SAME issued witness, check native carrier kind before __self__, and exact native tuple/arity before each new subscription. Preserve existing origin lifetime/row ABIs."
+    },
+    {
+      "id": "F17-C9-03",
+      "status": "OPEN_SOURCE",
+      "topic": "Post-await original guard object is called before its Code is reauthenticated",
+      "sites": [
+        "paper_inputs.py:329 quote await ->330 core_guard(self) ->331 entry_current",
+        "paper_inputs.py:333 funding await ->336 core_guard",
+        "paper_inputs.py:339 depth await ->340 core_guard"
+      ],
+      "cause": "Earlier Service require authenticates original function metadata before await; held FunctionType identity does not prevent same-object __code__ donation during awaited original read. The immediate core_guard call enters a donated body before entry_current can authenticate Funding or other callbacks.",
+      "causal_control": "Suspend original quote read, change only original _native_inputs_core_current.__code__ to matching-closure recording donor, resume. Guard must refuse before donor entry, preserve actual first error and scope retirement; restore genuine refresh positive. Include corresponding original Funding Code mutation refusal after await.",
+      "bounded_remedy": "Before calling held post-await guards, use a local operation issued by already censed original refresh code with retained original Service require full7 and fixed operands; authenticate that original require before invocation, then original require reauthenticates Core/Entry before dispatch. No self-matching live pair."
+    },
+    {
+      "id": "F17-C9-04",
+      "status": "OPEN_SOURCE",
+      "topic": "Defining capture calls mutable Store canonical before any earlier original Store anchor",
+      "sites": [
+        "paper_prepared.py:671 original Store import;673-675 live Store home/declaration/canonical lookup;676 first canonical call"
+      ],
+      "cause": "Fresh captured full7 is created only after the callable is first invoked. Cold genuine Store import followed by donation of only _PAPER_SERVICE_PROVIDER_CANONICAL before first Engine/paper_prepared import reaches donated function at676, before the later Native completion can census captured cells. Static direct import trace found no eager Store runtime -> Engine/paper_prepared edge in its immediate risk dependencies; no product import was executed.",
+      "causal_control": "Cold process imports original Store runtime, donates only canonical alias to recording function, then imports original Engine. Expected donor0/refusal from already rooted producer; restore and healthy original import/Service dispatch. Do not erase module cache to fake coldness.",
+      "bounded_remedy": "Identify/reuse a genuine earlier original Store constructor/provider publication rooted before this defining call; otherwise keep exact origin leaf OPEN and request literal necessary earlier path with Root. No new issuer/registry or newly nominated expected pair."
+    }
+  ],
+  "coordination": "All concrete findings sent directly to source author and Root. Author acknowledged first three and is repairing; fourth earlier capture leaf sent for actual earlier-root proof. e78a retained unchanged.",
+  "limitations": [
+    "Checkpoint source-only WIP, no configured-static or type acceptance.",
+    "No claim of financial authority obtained from any donor entry.",
+    "No new factory or whole Phase5 acceptance.",
+    "No edit to source checkpoint, physical W, Native ownership, HYG frozen source, or existing original artifacts."
+  ],
+  "preparation_failure": "One PowerShell rg regex quoting attempt did not execute rg and was corrected to single-quoted literal; source reads only, no product/check/process mutation.",
+  "line_reference_correction": "Initial direct messages cited prepared671–672 from diff offset; actual source positions verified: alias675, call676. Same cause, corrected before report handoff."
+}

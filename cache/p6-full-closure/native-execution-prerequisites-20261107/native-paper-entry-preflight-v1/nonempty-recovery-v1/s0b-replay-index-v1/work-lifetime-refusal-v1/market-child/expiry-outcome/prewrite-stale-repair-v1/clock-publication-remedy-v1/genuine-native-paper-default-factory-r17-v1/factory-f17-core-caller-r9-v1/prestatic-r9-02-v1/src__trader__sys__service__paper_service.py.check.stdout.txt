@@ -1,0 +1,49 @@
+complex-structure: `_complete_native_input_core` is too complex (15 > 12)
+    --> src\trader\sys\service\paper_service.py:1084:5
+     |
+1084 | def _complete_native_input_core(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1085 |     origins: weakref.WeakKeyDictionary[
+1086 |         object,
+     |
+
+too-many-statements: Too many statements (64 > 50)
+    --> src\trader\sys\service\paper_service.py:1084:5
+     |
+1084 | def _complete_native_input_core(
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1085 |     origins: weakref.WeakKeyDictionary[
+1086 |         object,
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> src\trader\sys\service\paper_service.py:1129:101
+     |
+1127 |     parts_runtime = vars(parts_kind)["runtime"]
+1128 |     core_fields = (
+1129 |         (input_home["RiskEngine"], ("__dict__", "__getattribute__", "__getattr__", "__hash__", "__eq__")),
+     |                                                                                                     ^^^^^^
+1130 |         (
+1131 |             preview_kind,
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\sys\service\paper_service.py:1478:101
+     |
+1476 |     preview_owned = _complete_native_preview_owner(origins, owned)
+1477 |
+1478 |     core_current, construct_inputs, for_engine = _complete_native_input_core(origins, owned, original)
+     |                                                                                                     ^^
+1479 |     quote_bindings = (
+1480 |         *quote_bindings,
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> src\trader\sys\service\paper_service.py:1488:101
+     |
+1486 |     quote_roles = _native_input_roles(tuple(fn for _, fn in quote_bindings))
+1487 |
+1488 |     return register, owned, holders_current, core_current, construct_inputs, preview_owned, for_engine
+     |                                                                                                     ^^
+
+Found 5 errors.

@@ -1,0 +1,91 @@
+{
+  "at": "2026-11-14T16:01:35.887838+00:00",
+  "status": "PASS_ORIGINAL_PURE_SOURCE_AST_ONLY",
+  "source4": {
+    "src/trader_dash/app.py": "130c2f4e9f959c3f3803aef842c3e280890242385dba83edcb57b7038226cb30",
+    "src/trader_dash/security.py": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+    "tests/unit/dash/test_http_static.py": "3bdca7320f98e5b51abe731f08074d2664f866150a0509d092e2c93169e7e46c",
+    "tests/architecture/test_tripwires.py": "184d4256aba76ab1542f11164aa7159f82a71f782cd4ef377ac5974ad7213ca1"
+  },
+  "original_helpers": [
+    "_portal_core_class",
+    "_portal_core_function",
+    "_portal_core_statements",
+    "_portal_core_calls",
+    "_assert_portal_static_security",
+    "_assert_static_native_held_error",
+    "_assert_static_fixed_failure_sender",
+    "_assert_static_import_capture_order",
+    "_assert_definition_verifier_first_call"
+  ],
+  "results": [
+    {
+      "kind": "positive",
+      "form": "original",
+      "guards": 4,
+      "status": "PASS"
+    },
+    {
+      "kind": "positive",
+      "form": "normalized",
+      "guards": 4,
+      "status": "PASS"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "factory-order",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "body-anchor",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "wrapper-exclusion",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-order-mutant",
+      "fault": "importer-origin",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "late-guard",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "class-binding",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "verifier-code",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "verifier-closure",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "receiver-origin",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "native-fallback",
+      "status": "REFUSED"
+    },
+    {
+      "kind": "original-causal-verifier-mutant",
+      "fault": "declaring-origin",
+      "status": "REFUSED"
+    }
+  ],
+  "qualification": "Selected original pure AST definitions and exact original mutation branch compiled/executed in isolated stdlib ast namespace; no test-module or product imports, scanner/grants not executed, no pytest/native/runtime credit. All103 runtime cases UNRUN."
+}

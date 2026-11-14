@@ -1,0 +1,10 @@
+complex-structure: `_make_store_paper_origin` is too complex (14 > 12)
+  --> src\trader\sys\service\paper_runtime.py:86:5
+   |
+86 | def _make_store_paper_origin() -> tuple[
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+87 |     Callable[[NativePaperRuntime], PaperRepository],
+88 |     Callable[[NativePaperRuntime], ExecutionStoreRuntime],
+   |
+
+Found 1 error.

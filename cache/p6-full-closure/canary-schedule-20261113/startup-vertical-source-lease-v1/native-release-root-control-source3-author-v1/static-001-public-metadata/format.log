@@ -1,0 +1,112 @@
+unformatted: File would be reformatted
+    --> scripts\linux_gate.py:3121:17
+     |
+3120 |             or part.partition(".")[0].upper()
+     -             in {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)),
+     -                 *(f"LPT{i}" for i in range(10))}
+3121 +             in {
+3122 +                 "CON",
+3123 +                 "PRN",
+3124 +                 "AUX",
+3125 +                 "NUL",
+3126 +                 *(f"COM{i}" for i in range(10)),
+3127 +                 *(f"LPT{i}" for i in range(10)),
+3128 +             }
+3129 |         ):
+--------------------------------------------------------------------------------
+3160 |     for name in rows:
+     -         if any("/".join(name.split("/")[:i]).lower() in aliases
+     -                for i in range(1, name.count("/") + 1)):
+3161 +         if any(
+3162 +             "/".join(name.split("/")[:i]).lower() in aliases for i in range(1, name.count("/") + 1)
+3163 +         ):
+3164 |             raise InfraError("public source file directory collision refused")
+--------------------------------------------------------------------------------
+3168 | def _public_metadata_filter(
+     -     rows: tuple[tuple[str, str, str], ...], ignored: bytes,
+     -     *, denied_oids: frozenset[str] = frozenset(),
+3169 +     rows: tuple[tuple[str, str, str], ...],
+3170 +     ignored: bytes,
+3171 +     *,
+3172 +     denied_oids: frozenset[str] = frozenset(),
+3173 | ) -> tuple[tuple[str, str, str], ...]:
+--------------------------------------------------------------------------------
+3188 |             raise InfraError("public source ignored inventory drift")
+     -     refused = {name for name, _mode, _oid in rows
+     -                if name in names or snapshot_refusal(name) is not None}
+3189 +     refused = {
+3190 +         name for name, _mode, _oid in rows if name in names or snapshot_refusal(name) is not None
+3191 +     }
+3192 |     blocked = denied_oids | {oid for name, _mode, oid in rows if name in refused}
+     |
+
+unformatted: File would be reformatted
+    --> tests\unit\scaffold\test_linux_gate_router.py:2726:14
+     |
+2725 | def test_public_metadata_excludes_denied_oid_alias_before_any_content(reverse: bool) -> None:
+     -     names = {"public/alias.py": b"opaque DATA", "deploy/router/bootstrap.toml": b"opaque DATA",
+     -              "scripts/public.py": b"admitted DATA"}
+2726 +     names = {
+2727 +         "public/alias.py": b"opaque DATA",
+2728 +         "deploy/router/bootstrap.toml": b"opaque DATA",
+2729 +         "scripts/public.py": b"admitted DATA",
+2730 +     }
+2731 |     if reverse:
+--------------------------------------------------------------------------------
+2808 |         gate._router_role_run(
+     -             RouterLink(TARGET), LABEL, RouterJob("pytest", "A", root_control="sbox-installed-role"),
+2809 +             RouterLink(TARGET),
+2810 +             LABEL,
+2811 +             RouterJob("pytest", "A", root_control="sbox-installed-role"),
+2812 |             tmp_path,
+--------------------------------------------------------------------------------
+2820 | ) -> None:
+     -     names = {"public/alias": b"opaque", "deploy/router/bootstrap.toml": b"opaque",
+     -              "scripts/public.py": b"current public DATA"}
+2821 +     names = {
+2822 +         "public/alias": b"opaque",
+2823 +         "deploy/router/bootstrap.toml": b"opaque",
+2824 +         "scripts/public.py": b"current public DATA",
+2825 +     }
+2826 |     seen, _blobs = _public_git_data(monkeypatch, names)
+--------------------------------------------------------------------------------
+2833 |
+     - def test_public_loader_refuses_oid_mismatch_and_metadata_drift(monkeypatch: pytest.MonkeyPatch) -> None:
+2834 + def test_public_loader_refuses_oid_mismatch_and_metadata_drift(
+2835 +     monkeypatch: pytest.MonkeyPatch,
+2836 + ) -> None:
+2837 |     _seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"DATA"})
+--------------------------------------------------------------------------------
+2855 | def test_release_public_pack_reuses_original_writer_with_exact_public_members(
+     -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+2856 +     tmp_path: Path,
+2857 +     monkeypatch: pytest.MonkeyPatch,
+2858 | ) -> None:
+     -     names = {"public/alias": b"opaque", "deploy/router/bootstrap.toml": b"opaque",
+     -              "scripts/public.py": b"actual public DATA", "requirements.lock": b"lock DATA",
+     -              "requirements-dev.lock": b"dev lock DATA"}
+2859 +     names = {
+2860 +         "public/alias": b"opaque",
+2861 +         "deploy/router/bootstrap.toml": b"opaque",
+2862 +         "scripts/public.py": b"actual public DATA",
+2863 +         "requirements.lock": b"lock DATA",
+2864 +         "requirements-dev.lock": b"dev lock DATA",
+2865 +     }
+2866 |     seen, _blobs = _public_git_data(monkeypatch, names)
+--------------------------------------------------------------------------------
+2871 |     captured, _rows = gate._role_pack_inputs(pack)
+     -     assert captured == source == {name: data for name, data in names.items()
+     -                                  if name not in {"public/alias", "deploy/router/bootstrap.toml"}}
+2872 +     assert (
+2873 +         captured
+2874 +         == source
+2875 +         == {
+2876 +             name: data
+2877 +             for name, data in names.items()
+2878 +             if name not in {"public/alias", "deploy/router/bootstrap.toml"}
+2879 +         }
+2880 +     )
+2881 |     assert counts["files"] == len(sealed.public) == 3
+     |
+
+2 files would be reformatted, 1 file already formatted

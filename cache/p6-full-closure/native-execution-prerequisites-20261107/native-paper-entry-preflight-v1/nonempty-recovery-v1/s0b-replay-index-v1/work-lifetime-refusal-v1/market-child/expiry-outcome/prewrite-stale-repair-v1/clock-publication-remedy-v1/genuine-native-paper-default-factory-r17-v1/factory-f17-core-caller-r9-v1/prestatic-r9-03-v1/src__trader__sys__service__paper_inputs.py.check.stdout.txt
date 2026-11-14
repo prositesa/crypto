@@ -1,0 +1,68 @@
+unused-import: [*] `sys` imported but unused
+  --> src\trader\sys\service\paper_inputs.py:11:8
+   |
+10 | import asyncio
+11 | import sys
+   |        ^^^
+12 | from contextvars import ContextVar
+13 | from dataclasses import dataclass
+   |
+help: Remove unused import: `sys`
+   |
+10 | import asyncio
+   - import sys
+11 | from contextvars import ContextVar
+   |
+
+unused-import: [*] `types.ModuleType` imported but unused
+  --> src\trader\sys\service\paper_inputs.py:14:51
+   |
+12 | from contextvars import ContextVar
+13 | from dataclasses import dataclass
+14 | from types import FunctionType, MappingProxyType, ModuleType
+   |                                                   ^^^^^^^^^^
+15 | from typing import TYPE_CHECKING, NoReturn, cast
+   |
+help: Remove unused import: `types.ModuleType`
+   |
+13 | from dataclasses import dataclass
+   - from types import FunctionType, MappingProxyType, ModuleType
+14 + from types import FunctionType, MappingProxyType
+15 | from typing import TYPE_CHECKING, NoReturn, cast
+   |
+
+undefined-name: Undefined name `checker_role`
+   --> src\trader\sys\service\paper_inputs.py:981:22
+    |
+979 |         repository = state.repository
+980 |         source = await state.capture_source(repository, expected)
+981 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+    |                      ^^^^^^^^^^^^
+982 |             fn, code, home, cells, values = role
+983 |             if (
+    |
+
+undefined-name: Undefined name `definitions`
+   --> src\trader\sys\service\paper_inputs.py:981:37
+    |
+979 |         repository = state.repository
+980 |         source = await state.capture_source(repository, expected)
+981 |         for role in (checker_role, *definitions, *(row[1] for row in rows)):
+    |                                     ^^^^^^^^^^^
+982 |             fn, code, home, cells, values = role
+983 |             if (
+    |
+
+undefined-name: Undefined name `retained_checker`
+   --> src\trader\sys\service\paper_inputs.py:994:9
+    |
+992 |             ):
+993 |                 raise CollectorUnavailable("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+994 |         retained_checker(declaration)
+    |         ^^^^^^^^^^^^^^^^
+995 |         require_bridge(declaration)
+996 |         _service, state, _entry_current = core_guard(self)
+    |
+
+Found 5 errors.
+[*] 2 fixable with the `--fix` option.

@@ -1,0 +1,94 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\store\runtime.py:524:5
+    |
+522 |       Callable[[_PaperServiceProviderDeclaration], None],
+523 |   ]:
+524 | /     import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
+525 | |     from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType  # noqa: PLC0415
+526 | |     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    | |________________________________^
+527 |
+528 |       declaration_kind = _PaperServiceProviderDeclaration
+    |
+help: Organize imports
+    |
+524 |     import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
+    -     from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType  # noqa: PLC0415
+525 +     from types import (  # noqa: PLC0415
+526 +         FunctionType,
+527 +         GetSetDescriptorType,
+528 +         MemberDescriptorType,
+529 +         MethodType,
+530 +         ModuleType,
+531 +     )
+532 |     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\runtime.py:525:101
+    |
+523 | ]:
+524 |     import sys  # noqa: PLC0415 -- Defining completion after every original Store definition.
+525 |     from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, MethodType, ModuleType  # noqa: PLC0415
+    |                                                                                                     ^^
+526 |     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
+    |
+
+unused-variable: Local variable `native_tuple` is assigned to but never used
+   --> src\trader\store\runtime.py:641:18
+    |
+640 |     # Defined by the SAME completed provider owner, before Runtime imports its constructor.
+641 |     native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+    |                  ^^^^^^^^^^^^
+642 |     native_any, native_function, native_method = any, FunctionType, MethodType
+643 |     store_kind = ExecutionStoreRuntime
+    |
+help: Remove assignment to unused variable `native_tuple`
+
+unused-variable: Local variable `native_vars` is assigned to but never used
+   --> src\trader\store\runtime.py:641:32
+    |
+640 |     # Defined by the SAME completed provider owner, before Runtime imports its constructor.
+641 |     native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+    |                                ^^^^^^^^^^^
+642 |     native_any, native_function, native_method = any, FunctionType, MethodType
+643 |     store_kind = ExecutionStoreRuntime
+    |
+help: Remove assignment to unused variable `native_vars`
+
+unused-variable: Local variable `native_zip` is assigned to but never used
+   --> src\trader\store\runtime.py:641:57
+    |
+640 |     # Defined by the SAME completed provider owner, before Runtime imports its constructor.
+641 |     native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+    |                                                         ^^^^^^^^^^
+642 |     native_any, native_function, native_method = any, FunctionType, MethodType
+643 |     store_kind = ExecutionStoreRuntime
+    |
+help: Remove assignment to unused variable `native_zip`
+
+unused-variable: Local variable `native_function` is assigned to but never used
+   --> src\trader\store\runtime.py:642:17
+    |
+640 |     # Defined by the SAME completed provider owner, before Runtime imports its constructor.
+641 |     native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+642 |     native_any, native_function, native_method = any, FunctionType, MethodType
+    |                 ^^^^^^^^^^^^^^^
+643 |     store_kind = ExecutionStoreRuntime
+644 |     store_storage = vars(store_kind)["__dict__"]
+    |
+help: Remove assignment to unused variable `native_function`
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\store\runtime.py:690:101
+    |
+688 |             original_repository.__defaults__ is not None
+689 |             or original_repository.__kwdefaults__ is not constructor_defaults
+690 |             or native_len(original_repository.__kwdefaults__ or {}) != native_len(constructor_keywords)
+    |                                                                                                     ^^^
+691 |             or native_any(
+692 |                 (original_repository.__kwdefaults__ or {}).get(name) is not value
+    |
+
+Found 7 errors.
+[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

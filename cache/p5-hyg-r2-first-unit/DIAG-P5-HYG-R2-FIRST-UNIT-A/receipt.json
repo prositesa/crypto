@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-hyg-r2-first-unit-a",
+ "label": "DIAG-P5-HYG-R2-FIRST-UNIT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-HYG-R2-FIRST-UNIT-A",
+  "--",
+  "tests/unit/boundary/test_hygiene_rule.py"
+ ],
+ "before": {
+  "utc": "2026-11-14T15:46:40Z",
+  "head": "de4ec4b951c03630bac055a99601ef04d692ac5b",
+  "tree": "06189609bcd73280ecc4874dffb10d692621178b",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "225d9ec2aac1d0d0e00a31579e4df95d7326a157139970875f9444da0537e6b9"
+ },
+ "after": {
+  "utc": "2026-11-14T15:47:27Z",
+  "head": "de4ec4b951c03630bac055a99601ef04d692ac5b",
+  "tree": "06189609bcd73280ecc4874dffb10d692621178b",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "225d9ec2aac1d0d0e00a31579e4df95d7326a157139970875f9444da0537e6b9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-HYG-R2-FIRST-UNIT-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

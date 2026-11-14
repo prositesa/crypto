@@ -1,0 +1,193 @@
+{
+  "at": "2026-11-14T15:53:25.077061+00:00",
+  "status": "FINITE_EFFECT_PROOF_IMPLEMENTATION_PROPOSAL_ONLY_NO_82_ACCEPTANCE",
+  "reviewer": "/root/recovery_source",
+  "basis": {
+    "catalog_sha256": "023beeef3bc1ae61f01f9cc3fcfba50c8787f69f97bfa14b221a7de0e94c7a9e",
+    "triage_sha256": "e7d21e6a2818a231add4f76723e49a313c00f317d3d196dd7ea9ca7c3663db68",
+    "actual_source": "cdae8ce/72d4 baseline",
+    "actual_HYG1": 82,
+    "other_HYG2_mutable_maps": 5,
+    "current_partial_rule_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "baseline_not_current_factory_cache": "Current factory cache10 changes relevant producer paths; its graph must be recomputed from actual integrated bytes, never reuse old AST proof by name/hash."
+  },
+  "needed_source_paths": {
+    "tests/architecture/rules/hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "tests/unit/boundary/test_hygiene_rule.py": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+    "tests/architecture/test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42"
+  },
+  "three_existing_leases_sufficient": true,
+  "no_sources_py_edit_needed": "Tripwire can parse its existing public SRC_CODE once into explicit label->AST map and pass directly to scanner; lexical resolver/summary logic stays inside owned hygiene.py. Existing sources.Resolver is flow-insensitive and must not authorize source calls.",
+  "semantic_delta": [
+    "Keep scan_import_time_state(tree,label) conservative existing behavior; optional explicit source-map enables structural definition-effect proof. HYG2/HYG3/HYG4 original algorithms untouched.",
+    "Tripwire passes actual public source-map including package __init__ modules; root tree must equal corresponding current map AST. Missing/ambiguous/different root, unresolved alias or stale proof refuses. Hashes identify evidence only; never authorize effects.",
+    "Maintain lexical ordered bindings per module/function, including string binders, defaults, decorators, annotations according to future-import semantics, class bases/metaclass/classbody. Imported callable resolves to actual source FunctionDef plus closure environment produced by actual proved factory return; not a dotted name allowlist.",
+    "Follow actual eager reachable bodies only. Returning a function does not execute its body, but constructing it executes defaults/decorators/eager annotations; constructing a class executes bases/metaclass/decorators/body. All these edges must be proved before any fact survives.",
+    "Abstract values distinguish native literals/containers, SourceModule namespace, exact class/function/code/closure/cell metadata, finite tuple rows, fresh local metadata container, existing definition-only closure state, and operational/unknown values. A tuple containing a function proves no purity.",
+    "A call is admitted only when its original source callee/receiver has been resolved BEFORE it and recursively all reached effects pass. Finite function-valued rows are derived through actual source factory/table construction, not trusted because a full7 row matches. All possible branches/targets must be pure or failclosed.",
+    "Allowed effects: local binds/native immutable construction; pure native metadata reads; finite loops over proved native metadata tuples/maps/MRO; failclosed construction+Raise of proved pure exception classes; writes to original definition class/function metadata owned by this completion; update same existing defining-only issued metadata state with immutable original definition records. No actual Task/Future/Clock/Writer/Socket/Source observation data may become a definition-state payload.",
+    "Receiver provenance and write footprint are mandatory: class/function target derives from actual original definition in same proved module/family, not caller parameter/foreign live object; exact native lookup/kind before metadata fields. Imported class completion requires proved declaring ownership and original constructor/metaclass effects.",
+    "Unknown call/eager condition/import initialization/descriptor/metaclass/equality/truthiness invalidates dependent facts and remains HYG1. Cyclic import SCC is processed only for already established prefix bindings; do not assume module fully initialized or converge optimistically. Unbounded recursion/iteration and dynamic exec/eval/import remain unknown.",
+    "Memoize summaries by actual AST node plus abstract arguments/closure/module-prefix state, not function path/name/hash alone. Mutating a reachable body invalidates/reanalyzes caller proof and reports the original eager root with call chain.",
+    "Allow Delete only after its current value is proved native owned definition metadata with no unknown callback/rebind since ownership; tuple += only proved native immutable metadata; definition cache writes require actual native class/type/slot layout proof. No moving statements into assignments/functions to avoid scanner."
+  ],
+  "actual_representatives": [
+    {
+      "path": "src/trader/admin/ctl/clock_service.py",
+      "line": 2421,
+      "source_sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+      "statement_sha256": "468002b103322a59e279ff0a8888dc4acf9f694f2c557d08eb5308a35261b0b0",
+      "actual_chain": [
+        "_complete_clock_provider",
+        "_provider_base_values",
+        "local _provider_build_* functions"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "fresh local records/lists",
+        "build returned functions without executing their runtime bodies",
+        "write __name__/__qualname__ of NEW functions and replace methods on same-module original _Provider/_BinanceClockService",
+        "slot cache only on original known kinds"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 2669,
+      "source_sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "statement_sha256": "ecf047a79becb3aba00b8206e9a3f45692dc031f7d17763155812cce93c39102",
+      "actual_chain": [
+        "_paper_hub_origin",
+        "trader.marketdata._paper_read_declare(HUB)"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "local metadata predicates",
+        "fixed native function/class images",
+        "existing parent issued[tag]=immutable definition record"
+      ]
+    },
+    {
+      "path": "src/trader/marketdata/universe.py",
+      "line": 731,
+      "source_sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+      "statement_sha256": "7b2b120cc1fbac2f30589ea46e7a9a82693e70162cafc35a019e17287b75a2d6",
+      "actual_chain": [
+        "_paper_universe_origin",
+        "trader.marketdata._paper_read_declare(UNIVERSE)"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "same parent-issued original metadata-only record, not Hub runtime observation"
+      ]
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "line": 6389,
+      "source_sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+      "statement_sha256": "e792d53bc52b58206c8ee1a7095a4aa770bb66a598a376e40b9e5d0b4eb8009d",
+      "actual_chain": [
+        "import paper_risk._DECLARE_PRIMARY_EFFECT_REPLAY",
+        "_make_primary_effect_replay_frame.declare"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "native defining frame metadata read",
+        "append fixed original class/MRO/method Code/globals/closure/defaults to existing definition-issued list",
+        "returned current runtime frame traversal is NOT called by this statement"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry_publication.py",
+      "line": 46,
+      "source_sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "statement_sha256": "7a6f2dcc7a33ab0de18242427164e6362c3923420b748f4093d0e908d9ac9d9c",
+      "actual_chain": [
+        "_RuntimeMetadata.check",
+        "_runtime_metadata_issued/contains",
+        "_Surface.check"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "original definition metadata reads and refusal only; no actual Runtime horizon/Writer/Clock call"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "line": 105,
+      "source_sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "statement_sha256": "7a6f2dcc7a33ab0de18242427164e6362c3923420b748f4093d0e908d9ac9d9c",
+      "actual_chain": [
+        "_RuntimeMetadata.check",
+        "same reached metadata-only chain"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "same abstract receiver must be actual definition metadata, not any instance with a check method"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "line": 1000,
+      "source_sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+      "statement_sha256": "decaf4c8ec93e4638199a517bddfa6637ccb72e0289c172d12963b7697a85c5d",
+      "actual_chain": [
+        "native_paper._economic_backend_originals"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "native class/MRO/method metadata compare plus original refusal; following assignment calls must also be proved, never hidden"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "line": 1371,
+      "source_sha256": "2b76491095c51a53d5abb197325e6767a3fad2e55eba83d0a8679147b34b7511",
+      "statement_sha256": "49313673db0fda284a846ad08976687562596b99532d490d852edc0dd9167d22",
+      "actual_chain": [
+        "_service_bridge_operation(declare)",
+        "Store completed/canonical declaration operation",
+        "paper_clock_binding defining Service completion"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "finite actual imported closure chain; prove every reached body and receiver; indirect row Fn7 alone is insufficient"
+      ]
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 2218,
+      "source_sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "statement_sha256": "5cd7955e95effc5c2a80804403c97ed6cd790162012001118d8d38941982a183",
+      "actual_chain": [
+        "copyreg._slotnames(NativePaperSystemCommitReceipt)"
+      ],
+      "effects_to_prove_not_yet_accepted": [
+        "exact original native class layout cache write only, conditional on complete stdlib helper proof and metaclass lookup purity"
+      ]
+    }
+  ],
+  "finite_groups_to_close_semantically_not_counted_as_pass": {
+    "Delete": 42,
+    "guarded_Raise": 19,
+    "finite_For": 8,
+    "tuple_metadata_AugAssign": 1,
+    "bare_Expr": 12
+  },
+  "negative_mutation_families": [
+    "Keep all existing original101 HYG unit/boundary semantics; unknown If/Try/finally and Except/Match binders remain barriers.",
+    "Imported original metadata helper gains open/network/subprocess/Clock/current_task/Writer call; caller must acquire HYG1 even if every Fn7/table identity remains matching.",
+    "Returned runtime function with IO not called at import is permitted as deferred body, but same IO in its default/decorator/annotation/classbase/metaclass must be rejected.",
+    "Helper writes to caller object/foreign class/operational map or stores Task/observation in issued metadata record: reject; same genuine own definition-method sealing positive remains accepted.",
+    "Alias rebind/shadowing, unresolved star/dynamic import, partial import cycle before definition, missing source module and stale source-map root reject.",
+    "Copied function-role tuple/hostile descriptor/custom __bool__/__eq__/metaclass/getitem cannot manufacture a proven native receiver or pure function; added callback in predicate refuses.",
+    "Dynamic/empty/unknown loops, mutable tuple replacement, late callback after own definition capture, class/function finalizer opportunity and false one-shot declaration state refuse.",
+    "Actual reached-callee mutation produces caller-chain HYG1; unrelated uncalled runtime body mutation does not create a false eager effect claim.",
+    "Original HYG2 maps/HYG3 global statements/HYG4 suppressions continue failing independently; no private-name/path grant."
+  ],
+  "explicit_unresolved_before_any_82_claim": [
+    "copyreg._slotnames must have actual original stdlib source/effect proof; a host CPython3.14.6 source was read (SHA b4fc88bc9f9ac782175728099b309f9818e29be635b97104f80dea52f8c95316) for design, not adopted as Linux3.14.8 proof. It reads class dict/MRO/slots and writes __slotnames__, but hasattr and metaclass setter may call code on unproved kinds. Unknown stdlib/metaclass remains RED.",
+    "dataclass/Protocol/custom metaclass/decorator construction and imported exception constructors need real reachable source/finite semantic contracts before ownership is established; do not label all class definitions pure by syntax.",
+    "Dynamic sys.modules/role-table dispatch resolves only when source initialization proves actual original callee and receiver; otherwise keep exact root statement RED.",
+    "Every actual module prefix effect needed by a root must be qualified, including calls hidden in assignments. Partial1307 currently clears facts at imports/unknown eager work, so it closes no actual82 merely from MODEL passes.",
+    "Implementation must produce actual per-root proof/reason ledger against latest physical source graph; 82baseline count and hashes are evidence only, not acceptance targets."
+  ],
+  "actions": {
+    "AST_parse_and_source_read": true,
+    "product_or_scanner_import_execution": false,
+    "tests_Ruff_Mypy_compile_runtime": false,
+    "code_docs_edit": false
+  },
+  "next": "Root records actual finite source3 author claim (same listed scanner/unit/tripwire) then implement structural lexical source graph/effect summaries and causal controls. No blanket whitelist/refactor of26 product files. Current factory10 independent source review has priority after saving this checkpoint."
+}

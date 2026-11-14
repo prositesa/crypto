@@ -1,0 +1,313 @@
+{
+  "at": "2026-11-14T15:34:17.341303+00:00",
+  "status": "NEW46_AST_SOURCE_QUALIFIED_PENDING_SEPARATE_P5_X86_WINDOW",
+  "head": "a886cb93f0337f71206a21b1a404517dd619bc0b",
+  "tree": "0acc6da450f8b6b11de23f8b4227f2070c4f8052",
+  "count": 2490,
+  "current_original_pregate_sha256": "a3b0fd2ee31b7b312a031df9292ecdc53c684b4b881ea6a46d062e29d10d38b1",
+  "original_affected54": [
+    "tests/architecture",
+    "tests/hardening/h2",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h5/test_patient_kills.py",
+    "tests/integration/brain/test_core_runner_loopback.py",
+    "tests/integration/service/test_emergency_entry.py",
+    "tests/unit/adapters/test_face_production_context.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/bus/test_outbox.py",
+    "tests/unit/execution/test_dispatch.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_oms.py",
+    "tests/unit/execution/test_oms_fills.py",
+    "tests/unit/execution/test_ownership_supplier.py",
+    "tests/unit/execution/test_rc_ft.py",
+    "tests/unit/execution/test_reservations_handoff.py",
+    "tests/unit/execution/test_risk_delta.py",
+    "tests/unit/paper",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_controls.py",
+    "tests/unit/service/test_admin_native.py",
+    "tests/unit/service/test_admin_read_isolation.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_wiring.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_control_runtime.py",
+    "tests/unit/service/test_core_shutdown_owner.py",
+    "tests/unit/service/test_current_safety_owner_integration.py",
+    "tests/unit/service/test_execution_store.py",
+    "tests/unit/service/test_financial_owner.py",
+    "tests/unit/service/test_native_risk_reads.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "tests/unit/service/test_safety_boot.py",
+    "tests/unit/service/test_safety_boot_causal.py",
+    "tests/unit/service/test_safety_provision_entry.py",
+    "tests/unit/service/test_safety_runtime.py",
+    "tests/unit/service/test_safety_shutdown_deadline.py",
+    "tests/unit/service/test_selfcheck.py",
+    "tests/unit/store/test_amendments.py",
+    "tests/unit/store/test_configuration_generation.py",
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_e4_paper.py",
+    "tests/unit/store/test_execution_runtime.py",
+    "tests/unit/store/test_market_schema.py",
+    "tests/unit/store/test_paper_startup_repository.py",
+    "tests/unit/store/test_reader_thread.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/store/test_runtime_startup_loan.py"
+  ],
+  "actual_hardening_subscopes": [
+    "tests/hardening/h2",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/hardening/h5/test_patient_kills.py"
+  ],
+  "source_checkpoint_sha256": "1b1b11bbef99551ab85216e1ea4ceede36c60787e9cffc298cf1fc7ac2bb590f",
+  "physical_source_proof_sha256": "01402f7f7ec9e4556906d4b3ac84a7873aee2c8e25308b194dbad41e761d6fbd",
+  "physical_static8_sha256": "8735fa9848816514fa0004f78aa016f2860e7d1ed039b32dce1fcaa2c7da5e4d",
+  "source10_all_pins_exact": true,
+  "selectors_sha256": "42b0b2829f833a46f166f3db40f7e999d672dc804eb93cedbe94bf2046031d8b",
+  "functions24": [
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_arbitrary_unregistered_database_keeps_original_no_migration_refusal",
+      "line": 166,
+      "end_line": 176,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_actual_market_migration_contains_only_original_strict_append_only_metadata",
+      "line": 179,
+      "end_line": 209,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_unopened_and_closed_market_getter_never_creates_or_provisions_a_file",
+      "line": 42,
+      "end_line": 56,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "line": 59,
+      "end_line": 116,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_refuses_non_native_or_non_positive_wait_before_any_store",
+      "line": 120,
+      "end_line": 125,
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "names": [
+            "budget"
+          ],
+          "literal_rows": 6
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_owner_keeps_exact_native_normal_market_settings",
+      "line": 137,
+      "end_line": 143,
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "basename",
+            "mode"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_startup_requires_original_recovery_wait_then_genuine_restoration",
+      "line": 147,
+      "end_line": 157,
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_nonempty_unversioned_rows_survive_refused_startup_without_adoption",
+      "line": 160,
+      "end_line": 179,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_writer_cannot_run_durable_migration_before_explicit_full_startup",
+      "line": 182,
+      "end_line": 193,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_normal_lifetime_holds_original_single_writer_lock",
+      "line": 196,
+      "end_line": 205,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_native_market_history_and_registered_layout_refuse_tampering",
+      "line": 211,
+      "end_line": 245,
+      "literal_cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "damage"
+          ],
+          "literal_rows": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_alias_refusal_cannot_resurrect_a_cached_fact_after_path_restoration",
+      "line": 248,
+      "end_line": 266,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_market_close_keeps_real_unknown_cleanup_debt_and_never_retries_an_uncertain_owner",
+      "line": 269,
+      "end_line": 303,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_market_reader_expiration_or_close_waits_owned_work_and_returns_no_late_fact",
+      "line": 339,
+      "end_line": 370,
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "action"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_original_full_to_normal_gap_rechecks_actual_identity_and_schema_without_adoption",
+      "line": 374,
+      "end_line": 448,
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "change"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_completed_market_job_retires_admission_before_delayed_original_done_callback",
+      "line": 497,
+      "end_line": 522,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+      "line": 613,
+      "end_line": 665,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_version_requires_explicit_same_home_startup_and_fresh_native_read",
+      "line": 297,
+      "end_line": 319,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_foreign_home_refuses_before_any_new_file",
+      "line": 322,
+      "end_line": 333,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_market_recovery_wait_is_native_and_does_not_create_on_refusal",
+      "line": 337,
+      "end_line": 348,
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "wait"
+          ],
+          "literal_rows": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_unversioned_market_refusal_closes_only_its_failed_startup_owner",
+      "line": 351,
+      "end_line": 372,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_close_attempts_market_and_core_and_retains_first_debt_without_retry",
+      "line": 376,
+      "end_line": 431,
+      "literal_cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_rows": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_opens_and_observes_market_metadata_before_server_and_running",
+      "line": 985,
+      "end_line": 1029,
+      "literal_cases": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running",
+      "line": 1083,
+      "end_line": 1136,
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "cleanup_failure"
+          ],
+          "literal_rows": 2
+        }
+      ]
+    }
+  ],
+  "literal_cases": 46,
+  "census_sha256": "d9c0cf9f6387d8fd92e60175ecb80f8d7dd32e585e00108f8ff69d1f2d6675c9",
+  "SQL_delta": "Rootd91e/exactlastLF/tokenstreamsame/actualf2fbchecksum/dynamicloaderproof6aba; original02237/RED2retained, no appliedmigrationrewritten",
+  "scope": "Firstnew46 only, genuineSQL/Storeowner-FULLNORMAL/realFuture/freshreadonly/same-lifetime/S1controls withdeclaredservice-gradeDATAseams; no nativeRoot/R8/defaultPAPERacceptance",
+  "runtime": "NOT_STARTED P5windowpending/no extraDockerjob/build/ARM/SSH/router/deploy/LIVE; whole54affected/currentarchitecture-hardening/fullgates/mutations/integratedreview/native/default/CoreRootexport/full5-6OPEN"
+}

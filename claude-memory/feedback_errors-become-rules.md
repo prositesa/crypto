@@ -95,3 +95,15 @@ A completed worker Future is not the end of the consuming owner call. When the s
 
 An uncollected native IMAGE fixture can still pin the exact supervisor module. After its producer changes, claim its necessary single digest companion explicitly, prove the complete byte/AST inverse and preserve every callback, UID, capability, deadline and oracle. A corrected pin establishes source identity only: unchanged test AST does not preserve behaviour across changed producer/package/grant inputs. Prior native CLOCK/Root passes remain tied to their old source; current ordinary-UID decoder, HOLD and cleanup passes do not establish genuine Root0-to-Core1001 lifecycle or native acceptance.
 
+### Phase6 refusal lifetime and verifier origin, 2026-11-14
+
+An owner-rooted exception reused across handled refusals retains and grows traceback references to completed requests. Allocate a fresh native typed refusal per operation, keep no owner exception root, preserve the original safe response operands and primary/secondary cleanup semantics. Prove actual concurrent handled ASGI requests release their markers and tasks; source review alone is not runtime acceptance.
+
+Capture source tables only after their declaring definitions exist, and let the actual importer capture complete-module bindings. Where a wrapped function and its guard table form a capture cycle, qualify only the specifically owned table exclusion with a retained independent importer anchor; do not relax the generic source matcher. A selected verifier cannot authenticate its own first invocation: native raw class/function/code/globals/closure and finite receiver lookup checks must precede the first .check. The refusal path must not dispatch the changed verifier, constructor or response callback.
+
+A negative __code__ donor must match the original native closure shape and code flags before assignment. Python 3.14 distinguishes method-shaped and docstring flags even for zero-freevar donors; construct native literal donors with the actual shape rather than rewriting flags. Preserve global DATA absence when restoring the namespace. A pre-entry refusal handled by the original Runtime is a fixed503 Result, not an escaped exception; observe the original refusal argument to prove typed error identity.
+
+### Phase6 actual native observations in tests, 2026-11-14
+
+Read each genuine FULL/NORMAL writer's actual PRAGMA on its own worker thread after original open returns. Observing one higher-level query site does not prove that another validation path used it. Python 3.14 Future.result clears frame self in finally before its return profile event. Capture the exact Future and cancellation object at the original call, correlate with the genuine caller at return, clear the retained pair, then arm the one-shot Clock fault. Keep original poison, primary identity, once-only physical retirement and no-resurrection assertions. Original failures and later bounded receipts remain separate; never aggregate them into a new whole-suite pass.
+

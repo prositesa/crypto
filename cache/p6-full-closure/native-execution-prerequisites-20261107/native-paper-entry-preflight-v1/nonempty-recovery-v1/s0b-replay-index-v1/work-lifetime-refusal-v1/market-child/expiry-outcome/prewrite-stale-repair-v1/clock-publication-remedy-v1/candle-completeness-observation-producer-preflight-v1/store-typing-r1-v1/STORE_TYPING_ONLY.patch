@@ -1,0 +1,58 @@
+--- a/src/trader/marketdata/candle_store.py
++++ b/src/trader/marketdata/candle_store.py
+@@ -742,7 +742,7 @@
+         origin = self._observation_clock
+         _series_clock_current(self._clock, origin)
+         guard, _code, _home = _CONTRACT_CANDLE_READ_ROLE
+-        functions = [guard]
++        functions: list[object] = [guard]
+         functions.extend(
+             cell.cell_contents
+             for cell in guard.__closure__ or ()
+@@ -839,7 +839,7 @@
+         body = self._observation_body(symbol, timeframe)
+         if body is None:
+             return None
+-        held = body[2].observation
++        held: object = body[2].observation
+         if (
+             type(held) is not tuple
+             or len(held) != _SERIES_OBSERVATION_ARITY
+@@ -1507,7 +1507,9 @@
+     return original
+ 
+ 
+-def _series_function_image(function: FunctionType) -> _SeriesFunction:
++def _series_function_image(function: object) -> _SeriesFunction:
++    if type(function) is not FunctionType:
++        raise TypeError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+     return (
+         function,
+         function.__code__,
+@@ -1529,7 +1531,7 @@
+     )
+ 
+ 
+-def _series_function_current(image: _SeriesFunction) -> bool:
++def _series_function_current(image: object) -> bool:
+     if (
+         type(image) is not tuple
+         or len(image) != _SERIES_FUNCTION_ARITY
+@@ -1605,7 +1607,7 @@
+     return tuple((name, item) for name, item in fields.items() if callable(item))
+ 
+ 
+-def _series_observation_fence(functions: Sequence[FunctionType]) -> Callable[[], None]:
++def _series_observation_fence(functions: Sequence[object]) -> Callable[[], None]:
+     """Private caller-local DATA comparison across the three real Clock callbacks."""
+     images = tuple(_series_function_image(function) for function in functions)
+     kind_of, get_native, module_kind, error, zip_of = (
+@@ -1700,7 +1702,7 @@
+     return clock, lineage, layout, images, mono, utc, links
+ 
+ 
+-def _series_clock_current(clock: Clock, origin: _SeriesClock) -> None:
++def _series_clock_current(clock: Clock, origin: object) -> None:
+     if type(origin) is not tuple or len(origin) != _SERIES_CLOCK_ARITY or origin[0] is not clock:
+         raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+     _clock, lineage, layout, images, mono, utc, links = origin

@@ -1,0 +1,41 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `20_000` with a constant variable
+    --> scripts\linux_gate.py:3147:33
+     |
+3145 |                 or name in rows
+3146 |                 or name.lower() in aliases
+3147 |                 or len(rows) >= 20_000
+     |                                 ^^^^^^
+3148 |             ):
+3149 |                 raise InfraError("public source metadata entry refused")
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\scaffold\test_linux_gate_router.py:2826:101
+     |
+2826 | def test_public_loader_refuses_oid_mismatch_and_metadata_drift(monkeypatch: pytest.MonkeyPatch) -> None:
+     |                                                                                                     ^^^^
+2827 |     _seen, _blobs = _public_git_data(monkeypatch, {"public/keep": b"DATA"})
+2828 |     sealed = gate._public_source_metadata()
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\scaffold\test_linux_gate_router.py:2860:5
+     |
+2858 |                                  if name not in {"public/alias", "deploy/router/bootstrap.toml"}}
+2859 |     assert counts["files"] == len(sealed.public) == 3
+2860 |     assert counts["skipped"] == 0 and counts["refused"] == {}
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2861 |     assert not list(tmp_path.glob("release-public-*"))
+2862 |     assert not any(args[0] in {"archive", "show"} for args in seen)
+     |
+help: Break down assertion into multiple parts
+     |
+2859 |     assert counts["files"] == len(sealed.public) == 3
+     -     assert counts["skipped"] == 0 and counts["refused"] == {}
+2860 +     assert counts["skipped"] == 0
+2861 +     assert counts["refused"] == {}
+2862 |     assert not list(tmp_path.glob("release-public-*"))
+     |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-14T16:06:51.932795+00:00",
+  "status": "SOURCE_AST_FAILED2_QUALIFIED_RUNTIME_UNRUN",
+  "selector_case_count": 2,
+  "selectors": [
+    "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+    "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection"
+  ],
+  "only_changed_test_body": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+  "clock_helper_changes": [
+    "__init__",
+    "caller",
+    "assert_completed_result"
+  ],
+  "all_other_top_level_test_bodies_AST_exact": true,
+  "all_other_clock_helper_methods_AST_exact": true,
+  "all_other_9_source10_bytes_held": true,
+  "original44_not_replayed": true,
+  "static1_sha256": "0ed00b2a55aec21b1bfcfddb4ce9bc8c759b50c13b40923e8def9a7a4705630f",
+  "source_proof_sha256": "daab0e17eb9a127623926717326f59745642099ec69b215aaa1400ed0530c259",
+  "product_gates": "OPEN",
+  "independent_review": "PENDING_NOT_A_PER_SLICE_BLOCKER",
+  "actual_failed2": "UNRUN_ON_NEW_SOURCE"
+}

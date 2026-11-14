@@ -1,0 +1,63 @@
+{
+ "label": "DIAG-P6-MARKET-SCHEMA-FIRST46-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+  "failed: tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection"
+ ],
+ "started_utc": "2026-11-14T15:50:57.553372+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 174536,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.0,
+   "tail": "{\"files\": 2491, \"directories\": 203, \"skipped\": 0}",
+   "files": 2491,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 13.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 44
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_market_schema.py::test_genuine_market_full_provision_reopens_normal_and_returns_fresh_readonly_schema",
+      "kind": "failed",
+      "fingerprint": "15fec9615f093a44e775997bb525cf5fd24e22ee0477894b04bb3c73e3f6f808",
+      "lines": [
+       "E       assert [(1,)] in [[(2,)]]"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_market_schema.py::test_actual_final_caller_clock_failure_poisons_completed_market_owner_without_resurrection",
+      "kind": "failed",
+      "fingerprint": "8d08de9ea02f1f4e73c3cacd32c74729a68e0ccde1d7d64831ac09c5e803ff77",
+      "lines": [
+       "E           AssertionError: assert <class 'NoneType'> is Future",
+       "E            +  where <class 'NoneType'> = type(None)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

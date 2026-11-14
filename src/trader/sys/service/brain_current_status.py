@@ -1,7 +1,7 @@
-"""Same-owner STARTUP STATUS admission; never a synthetic sign-in or paid call.
+"""Same-owner current STATUS admission; never a synthetic sign-in or paid call.
 
 The original runtime owns all sending, host capacity, reports and uncertain debt.
-This owner has no pump/task and makes no installation/version/default selection.
+VERSION requires the same native history's qualified, permanently consumed event.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from trader.sys.service.brain_admin import SettingsFile
 from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_status_current import (
     CoreStatusCurrentProducer,
-    StatusCurrentUnavailableError,
     StartupStatusSeed,
+    StatusCurrentUnavailableError,
     VersionStatusSeed,
 )
 from trader_domain.brain_ids import current_status_operation_id_of
@@ -50,7 +50,7 @@ def _method(owner: object, name: str, source: FunctionType) -> bool:
 
 
 class CurrentStatusOwner:
-    """Original four-owner binding, one stable attempt, no SID authority."""
+    """Original owners and native history, one stable attempt, no SID authority."""
 
     def __init__(
         self,
@@ -66,7 +66,8 @@ class CurrentStatusOwner:
             or type(files) is not SettingsFile
             or type(contexts) is not AccountContextPublisher
             or type(producer) is not CoreStatusCurrentProducer
-            or type(history) is not NativeHistory or history.runtime is not runtime
+            or type(history) is not NativeHistory
+            or history.runtime is not runtime
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         self.runtime, self.files, self.contexts, self.producer = runtime, files, contexts, producer
@@ -98,7 +99,8 @@ class CurrentStatusOwner:
                 self.runtime is not runtime
                 or self.files is not files
                 or self.contexts is not contexts
-                or self.producer is not producer or self.history is not history
+                or self.producer is not producer
+                or self.history is not history
             )
             or type(self._journal) is not BrainJournal
             or runtime.journal is not self._journal
@@ -178,13 +180,21 @@ class CurrentStatusOwner:
             current_status_operation_id_of(seed.operation)
             operation = seed.operation
             attempt_key = (
-                seed.transition.event_id() if type(seed) is VersionStatusSeed
-                else canonical_sha256((
-                    operation.provider.value, operation.account_id,
-                    operation.account_add_record_hash, operation.activation_record_hash,
-                    operation.context_generation, operation.start_nonce, operation.boot_id,
-                    operation.time_namespace, operation.stable_installation_sha256,
-                ))
+                seed.transition.event_id()
+                if type(seed) is VersionStatusSeed
+                else canonical_sha256(
+                    (
+                        operation.provider.value,
+                        operation.account_id,
+                        operation.account_add_record_hash,
+                        operation.activation_record_hash,
+                        operation.context_generation,
+                        operation.start_nonce,
+                        operation.boot_id,
+                        operation.time_namespace,
+                        operation.stable_installation_sha256,
+                    )
+                )
             )
             del self._waiting[provider]
             if attempt_key in self._attempts:
@@ -218,7 +228,10 @@ class CurrentStatusOwner:
         if transition is None:
             return startup
         return CoreStatusCurrentProducer.prepare_version(
-            self.producer, session, self.history, transition,
+            self.producer,
+            session,
+            self.history,
+            transition,
         )
 
     def _consume_version(self, seed: VersionStatusSeed, intent: CurrentStatusIntent) -> None:
@@ -226,22 +239,28 @@ class CurrentStatusOwner:
         AccountContextPublisher.check_current_status(self.contexts, intent)
         operation, transition = intent.operation, seed.transition
         record = VersionStatusConsumptionRecordV1(
-            at_utc_ns=self.clock.now_utc_ns(), provider_id=operation.provider,
+            at_utc_ns=self.clock.now_utc_ns(),
+            provider_id=operation.provider,
             source_event_id=transition.event_id(),
             previous_installation_sha256=transition.previous_installation_sha256,
             stable_installation_sha256=transition.stable_installation_sha256,
             old_accepted_record_hash=transition.old_accepted_record_hash,
             old_retired_record_hash=transition.old_retired_record_hash,
             new_accepted_record_hash=transition.new_accepted_record_hash,
-            purpose="VERIFIED_VERSION", account_id=operation.account_id,
+            purpose="VERIFIED_VERSION",
+            account_id=operation.account_id,
             account_add_record_hash=operation.account_add_record_hash,
             activation_record_hash=operation.activation_record_hash,
-            context_generation=operation.context_generation, start_nonce=operation.start_nonce,
-            boot_id=operation.boot_id, time_namespace=operation.time_namespace,
-            operation_id=intent.operation_id, context_ref=intent.context_ref,
+            context_generation=operation.context_generation,
+            start_nonce=operation.start_nonce,
+            boot_id=operation.boot_id,
+            time_namespace=operation.time_namespace,
+            operation_id=intent.operation_id,
+            context_ref=intent.context_ref,
             context_sha256=intent.context_sha256,
             observed_installation_sha256=intent.observed_installation_sha256,
-            issued_mono_ns=intent.issued_mono_ns, expires_mono_ns=intent.expires_mono_ns,
+            issued_mono_ns=intent.issued_mono_ns,
+            expires_mono_ns=intent.expires_mono_ns,
         )
         NativeHistory.consume(self.history, record)
         # The native returned permit and original seed are rechecked after fsync.
@@ -288,7 +307,8 @@ class CurrentStatusOwner:
             type(self) is not CurrentStatusOwner
             or self.runtime is not runtime
             or self.contexts is not contexts
-            or self.producer is not producer or self.history is not history
+            or self.producer is not producer
+            or self.history is not history
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         NativeHistory.check_binding(history)

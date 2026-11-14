@@ -809,10 +809,14 @@ class BrainServer(CoreServer):
         if self._installation is None or owner is not self._installation:
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         return not (
-            self._retirements or self._cleanups
-            or any(session.provider_id in providers for session, _channel, _task in self._connections.values())
+            self._retirements
+            or self._cleanups
+            or any(
+                session.provider_id in providers
+                for session, _channel, _task in self._connections.values()
+            )
             or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
-            or any(provider in self.runtime._sessions for provider in providers)
+            or any(provider in self.runtime._sessions for provider in providers)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
         )
 
     async def _retire_connection(

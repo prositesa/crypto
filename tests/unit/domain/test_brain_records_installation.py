@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from tests.unit.brain import record_builders as old
 from trader_domain import brain_records as codec
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_records import (
     GENESIS_HASH,
     MAX_LINE_BYTES,
@@ -271,3 +271,66 @@ def test_new_kinds_are_unknown_to_literal_old_reader_seven_vocabulary(
     restored = read_entry(entry.line())
     assert caught.value.fault is ChainFault.UNKNOWN_KIND
     assert restored == entry
+
+
+@pytest.mark.parametrize("field", ["cli_uid", "measured_mono_ns"])
+def test_historical_native_row_integer_refusal_is_not_a_later_time_or_hash_failure(
+    field: str,
+) -> None:
+    value = old.installation_source()
+    row = cast("list[dict[str, object]]", value["observations"])[0]
+    row[field] = True
+    with pytest.raises(ValidationError, match="native integer"):
+        InstallationObservationRecordV1.model_validate(_source_fields(_encoded(value)), strict=True)
+
+
+def test_historical_rows_require_original_sorted_unique_provider_order() -> None:
+    value = old.installation_source()
+    rows = cast("list[dict[str, object]]", value["observations"])
+    claude = dict(rows[0])
+    claude.update(
+        provider_id=ProviderId.CLAUDE_CLI.value,
+        cli_uid=UID_OF[ProviderId.CLAUDE_CLI],
+        runner_uid=UID_OF[ProviderId.CLAUDE_CLI] + 30,
+    )
+    value["observations"] = [claude, rows[0]]
+    good = InstallationObservationRecordV1.model_validate(
+        _source_fields(_encoded(value)), strict=True
+    )
+    value["observations"] = [rows[0], claude]
+    with pytest.raises(ValidationError, match="sorted unique"):
+        InstallationObservationRecordV1.model_validate(_source_fields(_encoded(value)), strict=True)
+    value["observations"] = [claude, rows[0]]
+    restored = InstallationObservationRecordV1.model_validate(
+        _source_fields(_encoded(value)), strict=True
+    )
+    assert restored == good
+
+
+def test_original4096_row_bound_is_reached_before_version_text_validation() -> None:
+    value = old.installation_source()
+    row = cast("list[dict[str, object]]", value["observations"])[0]
+    original = row["cli_version"]
+    row["cli_version"] = "v" * 4097
+    source = _encoded(value)
+    assert len(source.encode("utf-8")) < 65536
+    with pytest.raises(ValidationError, match="bounded historical observation"):
+        InstallationObservationRecordV1.model_validate(_source_fields(source), strict=True)
+    row["cli_version"] = original
+    restored = InstallationObservationRecordV1.model_validate(
+        _source_fields(_encoded(value)), strict=True
+    )
+    assert restored == old.installation_observation(at=100)
+
+
+def test_retained_old_cli_version_is_syntax_data_not_current_compiled_pin_approval() -> None:
+    value = old.installation_source()
+    row = cast("list[dict[str, object]]", value["observations"])[0]
+    row["cli_version"] = "retained.prior.native"
+    record = InstallationObservationRecordV1.model_validate(
+        _source_fields(_encoded(value)), strict=True
+    )
+    assert record.source_json is not None
+    facts = installation_source_data(record.source_json, ProviderId.CODEX_CLI)
+    assert facts.cli_version == "retained.prior.native"
+    assert "ready" not in record.body()

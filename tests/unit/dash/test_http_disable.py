@@ -456,3 +456,38 @@ def test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners(
         app._sources()
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault", ["empty", "replaced"])
+def test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    async def run() -> None:
+        async with reads.http_data(tmp_path, monkeypatch) as value:
+            cookie, csrf = await value.pair()
+            closure = PortalSecurity.paired_write.__closure__
+            assert closure is not None
+            assert len(closure) == 1
+            cell = closure[0]
+            original = cell.cell_contents
+            calls: list[str] = []
+
+            def foreign(*_args: object, **_kwargs: object) -> None:
+                calls.append("FOREIGN_SCOPE_DATA")
+
+            before = value.observation()
+            try:
+                if fault == "empty":
+                    del cell.cell_contents
+                else:
+                    cell.cell_contents = foreign
+                reply = await disable(value, cookie, csrf)
+            finally:
+                cell.cell_contents = original
+            assert reply.status == 503
+            assert reply.body == PUBLIC_REFUSAL
+            assert calls == []
+            assert value.observation() == before
+            app._sources()
+
+    asyncio.run(run())

@@ -576,8 +576,13 @@ def http_source_declarations() -> None:
             PortalSecurity.paired_write.__closure__ is not _HTTP_WRITE_CLOSURE
             or _HTTP_WRITE_CLOSURE is None
             or len(_HTTP_WRITE_CLOSURE) != 1
-            or _HTTP_WRITE_CLOSURE[0].cell_contents is not _HTTP_WRITE_BODY.function
         ):
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+        try:
+            write_body = _HTTP_WRITE_CLOSURE[0].cell_contents
+        except ValueError as error:
+            raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
+        if write_body is not _HTTP_WRITE_BODY.function:
             raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
         for name, function, code, bindings in _HTTP_JSON_SOURCES:
             if (

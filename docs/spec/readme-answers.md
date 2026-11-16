@@ -2037,3 +2037,7 @@ Claude put the five decisions that blocked lane tasks to the user as one sheet, 
 - ONE-LIVE-RUNG-20261113 (README RD-Q-49): one live rung with the full share. The AI-authored policy may set a smaller live share (a TIGHTEN that reduces risk) but never a larger one; the Champion/Challenger handover is read against that one rung.
 - LEARN-MINOR-LADDER-20261113 (Phase 14 learn_stage): small parameter changes during learning (L4 MINOR steps) go through the full S0-S4 ladder before they apply; the 'live from the first day' reading (readme-answers line 193) does not exempt them.
 - P9-SEATS-DEFERRED-20261113 (Phase 9 routing.<ROLE> seats BULL/BEAR/RISK/FINAL for Kimi, Copilot): the default seats of the new providers wait until they actually run after Phase 8; then the phase owner proposes the seats from their measured performance. Mistral stays out (never approved).
+
+## 2026-11-16 - Claude may use the router test container while Codex is stopped
+
+Claude's request (2026-11-13) and reminder for router capacity got no answer; Root's last HANDOFF line was 2026-11-14 18:05 UTC. The user said: «كوديكس موقف سوي كل الاختبارات اللي تبيها». Decision ROUTER-WHILE-CODEX-STOPPED-20261116: while Codex is stopped, Claude runs the native router legs it needs on trader-test (.3) through the official runner (run_with_receipt.py, router-pytest), one job at a time, with START and terminal lines in HANDOFF, and returns .3 to Root when it ends (the user's earlier instruction). trader-vps and .2/.4/.5 stay untouched, and no image, role or RouterOS action is included.

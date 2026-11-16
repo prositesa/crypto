@@ -1,0 +1,52 @@
+{
+ "started_utc": "2026-11-16T18:11:09.668794+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 319960,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2505 files and 0 other entries; the pack has 2505 files",
+   "files": 2505,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-B": {
+   "exit": 0,
+   "tail": "unpacked 2505 files and 0 other entries; the pack has 2505 files",
+   "files": 2505,
+   "skipped": 0
+  },
+  "install-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1501.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2380
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "ROUTER-lane-p19-B-20261116T181104Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

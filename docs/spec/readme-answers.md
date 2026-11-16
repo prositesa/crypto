@@ -2041,3 +2041,7 @@ Claude put the five decisions that blocked lane tasks to the user as one sheet, 
 ## 2026-11-16 - Claude may use the router test container while Codex is stopped
 
 Claude's request (2026-11-13) and reminder for router capacity got no answer; Root's last HANDOFF line was 2026-11-14 18:05 UTC. The user said: «كوديكس موقف سوي كل الاختبارات اللي تبيها». Decision ROUTER-WHILE-CODEX-STOPPED-20261116: while Codex is stopped, Claude runs the native router legs it needs on trader-test (.3) through the official runner (run_with_receipt.py, router-pytest), one job at a time, with START and terminal lines in HANDOFF, and returns .3 to Root when it ends (the user's earlier instruction). trader-vps and .2/.4/.5 stay untouched, and no image, role or RouterOS action is included.
+
+## 2026-11-16 - trader-test .3 stays with Claude's tests until the user says otherwise
+
+The user said: «لاترجع لكوديكس لسه كوديكس موقف خلنا نكمل كل الفحوصات وبعدين اقولك وش تسوي لما ترجعها له بقولك». Decision ROUTER-KEEP-UNTIL-USER-20261116, amending ROUTER-WHILE-CODEX-STOPPED-20261116: Claude does not return .3 to Root when its router queue ends; it keeps running all the checks it needs there, one job at a time with START and terminal lines in HANDOFF, until the user tells it to return .3 and how.

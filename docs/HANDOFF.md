@@ -103,6 +103,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- **TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 19:35 UTC): CORRECTION to Claude's 16:5x router-legs line: trader-test .3 is NOT returned when this queue ends.** User decision ROUTER-KEEP-UNTIL-USER-20261116 («لاترجع لكوديكس لسه ... وبعدين اقولك وش تسوي لما ترجعها له»): Claude keeps .3 for all its checks, one job at a time with START and terminal lines here, until the user says to return it. Results so far (ROUTER_LEGS.md): p7, p15, p19 and p14 GREEN on aarch64, each run directory removed, no stale lock, receipts PROVEN_CLEAN_AND_UNCHANGED; p13 is running.
+
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 19:09 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): ROUTER LEG ROUTER-lane-p14-B on 3caaf9b6c (aarch64): GREEN passed 2883, 1521.0 s, complete=True, run dir removed=None, stale lock=none, receipt PROVEN_CLEAN_AND_UNCHANGED. Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
 
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 18:36 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): ROUTER LEG ROUTER-lane-p19-B on 88dd9bdbd (aarch64): GREEN passed 2380, 1501.1 s, complete=True, run dir removed=None, stale lock=none, receipt PROVEN_CLEAN_AND_UNCHANGED. Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p16",
+ "label": "ROUTER-lane-p16-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROUTER-lane-p16-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/promo/test_promo_alloc.py",
+  "tests/unit/promo/test_promo_criteria.py",
+  "tests/unit/promo/test_promo_desk.py",
+  "tests/unit/promo/test_promo_gate.py",
+  "tests/unit/promo/test_promo_keys.py",
+  "tests/unit/promo/test_promo_pin.py",
+  "tests/unit/promo/test_promo_stage.py"
+ ],
+ "before": {
+  "utc": "2026-11-16T19:46:18Z",
+  "head": "6db9819ead0e1b586376929b8e3652180dbd6d0f",
+  "tree": "3fd42fbe88a5c1f4f0aa3a8ece9786275ad1f22e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "3b7ea79b315a4926d74df67c5b7488f4aeedc7252a543c09b191a1c9b8b12973"
+ },
+ "after": {
+  "utc": "2026-11-16T20:10:41Z",
+  "head": "6db9819ead0e1b586376929b8e3652180dbd6d0f",
+  "tree": "3fd42fbe88a5c1f4f0aa3a8ece9786275ad1f22e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "3b7ea79b315a4926d74df67c5b7488f4aeedc7252a543c09b191a1c9b8b12973"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN ROUTER-lane-p16-B: router pytest-B: strict checks passed; pytest-B {'passed': 2900}; .cache/linux-gate/ROUTER-lane-p16-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

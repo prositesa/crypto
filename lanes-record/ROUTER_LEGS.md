@@ -9,4 +9,5 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 | p19 | 88dd9bdbd | GREEN | passed 2380 | 1501.1 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p14 | 3caaf9b6c | GREEN | passed 2883 | 1521.0 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p13 | cae1880dc | GREEN | passed 2824 | 1402.9 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p16 | 6db9819ea | GREEN | passed 2900 | 1410.1 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 

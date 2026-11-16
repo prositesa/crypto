@@ -1,0 +1,88 @@
+{
+ "started_utc": "2026-11-16T19:15:16.316046+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 317152,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2511 files and 0 other entries; the pack has 2511 files",
+   "files": 2511,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-B": {
+   "exit": 0,
+   "tail": "unpacked 2511 files and 0 other entries; the pack has 2511 files",
+   "files": 2511,
+   "skipped": 0
+  },
+  "install-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1402.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2824
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "/data/test-runs/ROUTER-lane-p13-B-20261116T191511Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.3",
+  "removed": true
+ },
+ "label": "ROUTER-lane-p13-B",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/architecture",
+   "tests/unit/domain/test_fill_calibration.py",
+   "tests/unit/domain/test_latency_measurement.py",
+   "tests/unit/domain/test_live_ladder.py",
+   "tests/unit/domain/test_paper_evidence.py",
+   "tests/unit/domain/test_paper_feed_plan.py",
+   "tests/unit/domain/test_paper_gate.py",
+   "tests/unit/domain/test_paper_readiness.py",
+   "tests/unit/domain/test_paper_twin.py",
+   "tests/unit/domain/test_phase13_exit.py",
+   "tests/unit/domain/test_phase13_exit_facts.py",
+   "tests/unit/domain/test_shadow_admission.py",
+   "tests/unit/domain/test_shadow_thinning.py"
+  ],
+  "floor": 1
+ },
+ "pack": {
+  "files": 2511,
+  "directories": 203,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "GREEN",
+ "findings": []
+}

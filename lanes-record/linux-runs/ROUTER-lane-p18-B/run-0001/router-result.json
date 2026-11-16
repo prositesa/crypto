@@ -1,0 +1,127 @@
+{
+ "started_utc": "2026-11-16T20:16:08.721092+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 442560,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2505 files and 0 other entries; the pack has 2505 files",
+   "files": 2505,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-B": {
+   "exit": 0,
+   "tail": "unpacked 2505 files and 0 other entries; the pack has 2505 files",
+   "files": 2505,
+   "skipped": 0
+  },
+  "install-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6653.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 3927
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files",
+      "kind": "failed",
+      "fingerprint": "770ef0053f6c8313936b53b3fcacba1a73952e2a65f1d9e44e41d8918c6b596a",
+      "lines": [
+       "E       AssertionError: assert {('ENVIRON', 6), ('ENVIRON', 3), ('ENVIRON', 9), ('CMDLINE', 7), ('CMDLINE', 10), ('CMDLINE', 13), ('ENVIRON', 2), ('ENVIRON', 8), ('ENVIRON', 5), ('CMDLINE', 0), ('CMDLINE', 9), ('CMDLINE', 6), ('CMDLINE', 12), ('CMDLINE', 15), ('ENVIRON', 1), ('ENVIRON', 4), ('ENVIRON', 7), ('CMDLINE', 8), ('CMDLINE', 14), ('CMDLINE', 11)} <= {('ENVIRON', 6), ('ENVIRON', 3), ('ENVI",
+       "E",
+       "E         Extra items in the left set:",
+       "E         ('CMDLINE', 0)"
+      ]
+     },
+     {
+      "id": "tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid",
+      "kind": "failed",
+      "fingerprint": "e4c96753ef561dc86c39223371fe00f04a00ee46334791798b9871655dea7560",
+      "lines": [
+       "E       AssertionError: assert (SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91),) == ()",
+       "E",
+       "E         Left contains one more item: SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91)",
+       "E",
+       "E         Full diff:",
+       "E         - ()",
+       "E         + (",
+       "E         +     SecretFinding(",
+       "E         +         kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>,",
+       "E         +         start=0,",
+       "E         +         end=91,",
+       "E         +     ),",
+       "E         + )"
+      ]
+     },
+     {
+      "id": "tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept",
+      "kind": "failed",
+      "fingerprint": "1a9d5b79e218eb82047f6b42bb446c351270a011915f8ef5faa68ff7e9723f77",
+      "lines": [
+       "E           AssertionError: /data/test-venv/de24d827a1395d018160d884",
+       "E           assert (SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91),) == ()",
+       "E",
+       "E             Left contains one more item: SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91)",
+       "E",
+       "E             Full diff:",
+       "E             - ()",
+       "E             + (",
+       "E             +     SecretFinding(",
+       "E             +         kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>,",
+       "E             +         start=0,",
+       "E             +         end=91,",
+       "E             +     ),",
+       "E             + )"
+      ]
+     },
+     {
+      "id": "tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read",
+      "kind": "failed",
+      "fingerprint": "1a9d5b79e218eb82047f6b42bb446c351270a011915f8ef5faa68ff7e9723f77",
+      "lines": [
+       "E           AssertionError: /data/test-venv/de24d827a1395d018160d884",
+       "E           assert (SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91),) == ()",
+       "E",
+       "E             Left contains one more item: SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=0, end=91)",
+       "E",
+       "E             Full diff:",
+       "E             - ()",
+       "E             + (",
+       "E             +     SecretFinding(",
+       "E             +         kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>,",
+       "E             +         start=0,",
+       "E             +         end=91,",
+       "E             +     ),",
+       "E             + )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "ROUTER-lane-p18-B-20261116T201604Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

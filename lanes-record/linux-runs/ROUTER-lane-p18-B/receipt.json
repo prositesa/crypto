@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane-p18",
+ "label": "ROUTER-lane-p18-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROUTER-lane-p18-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/security/test_byte_sweep.py",
+  "tests/security/test_faulthandler_sink.py",
+  "tests/security/test_log_sink.py",
+  "tests/security/test_ms_round.py",
+  "tests/security/test_proc_sweep.py",
+  "tests/security/test_prompt_guard.py",
+  "tests/security/test_secret_sinks.py",
+  "tests/security/test_sqlite_sweep.py",
+  "tests/security/test_untrusted_text.py"
+ ],
+ "before": {
+  "utc": "2026-11-16T20:15:32Z",
+  "head": "bf9069ae6bb2fc9b2794d31a54f03a249807f8b4",
+  "tree": "c820da4fc3be1ebd30c062bb9c277b97bfed1c79",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "bd164a943ad35c8627892e8630f56a2df034f9c59dba8d4a310ab07c331ae335"
+ },
+ "after": {
+  "utc": "2026-11-16T22:07:10Z",
+  "head": "bf9069ae6bb2fc9b2794d31a54f03a249807f8b4",
+  "tree": "c820da4fc3be1ebd30c062bb9c277b97bfed1c79",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "bd164a943ad35c8627892e8630f56a2df034f9c59dba8d4a310ab07c331ae335"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept",
+  "  - new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files",
+  "  - new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid",
+  "  - new pytest failed in leg B: tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read",
+  "RED ROUTER-lane-p18-B: router pytest-B: 4 strict finding(s); pytest-B {'failed': 4, 'passed': 3927}; .cache/linux-gate/ROUTER-lane-p18-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

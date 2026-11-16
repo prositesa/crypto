@@ -10,4 +10,11 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 | p14 | 3caaf9b6c | GREEN | passed 2883 | 1521.0 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p13 | cae1880dc | GREEN | passed 2824 | 1402.9 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p16 | 6db9819ea | GREEN | passed 2900 | 1410.1 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p18 | bf9069ae6 | RED | failed 4, passed 3927 | 6653.6 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+
+## p18 failed tests
+- tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files
+- tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid
+- tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept
+- tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read
 

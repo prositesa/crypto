@@ -112,5 +112,35 @@
   "failures": [],
   "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
   "findings": []
+ },
+ {
+  "lane": "p18",
+  "head": "bf9069ae6bb2fc9b2794d31a54f03a249807f8b4",
+  "label": "ROUTER-lane-p18-B",
+  "recorded": "2026-11-16 22:07 UTC",
+  "verdict": "RED",
+  "outcomes": {
+   "failed": 4,
+   "passed": 3927
+  },
+  "seconds": 6653.6,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p18-B-20261116T201604Z",
+  "machine": "aarch64",
+  "failures": [
+   "tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files",
+   "tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid",
+   "tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept",
+   "tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read"
+  ],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": [
+   "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept",
+   "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files",
+   "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid",
+   "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read"
+  ]
  }
 ]

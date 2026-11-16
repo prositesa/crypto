@@ -10,7 +10,14 @@ row = {"lane": lane, "head": head, "label": label, "recorded": datetime.datetime
        "router_run": None, "machine": None, "failures": [], "receipt": None, "findings": []}
 if os.path.exists(d + "/summary.json"):
     s = json.load(open(d + "/summary.json", encoding="utf-8"))
-    row["verdict"] = s.get("verdict"); row["removed"] = s.get("removed"); row["findings"] = (s.get("findings") or [])[:10]
+    def _find(o, k):
+        if isinstance(o, dict):
+            if k in o: return o[k]
+            for v in o.values():
+                r = _find(v, k)
+                if r is not None: return r
+        return None
+    row["verdict"] = s.get("verdict"); row["removed"] = _find(s, "removed"); row["findings"] = (s.get("findings") or [])[:10]
     row["machine"] = s.get("machine")
     st = (s.get("steps") or {}).get("pytest-B") or {}
     rep = st.get("report") or {}

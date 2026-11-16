@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader_domain/plan_eval.py b/src/trader_domain/plan_eval.py
-index 4b4bdbbbc..4459be667 100644
+index 4b4bdbbbc7..4459be6678 100644
 --- a/src/trader_domain/plan_eval.py
 +++ b/src/trader_domain/plan_eval.py
 @@ -89,11 +89,14 @@ Lead readings, part 2 (PLAN amendment LR-5 with LR-10 item 4 (a) and (b); LR-7 i
@@ -32,7 +32,7 @@ index 4b4bdbbbc..4459be667 100644
  
  # ---------------------------------------------------------------------------------------------
 diff --git a/tests/unit/trigger/oracles/fraction_eval.py b/tests/unit/trigger/oracles/fraction_eval.py
-index 130f475ce..bb3805f55 100644
+index 130f475ce4..bb3805f556 100644
 --- a/tests/unit/trigger/oracles/fraction_eval.py
 +++ b/tests/unit/trigger/oracles/fraction_eval.py
 @@ -73,6 +73,27 @@ here from the amendment's text, not from the product:
@@ -275,7 +275,7 @@ index 130f475ce..bb3805f55 100644
          return None
  
 diff --git a/tests/unit/trigger/support/bridge.py b/tests/unit/trigger/support/bridge.py
-index 9968ca9ab..52dc92232 100644
+index 9968ca9abe..52dc922325 100644
 --- a/tests/unit/trigger/support/bridge.py
 +++ b/tests/unit/trigger/support/bridge.py
 @@ -7,7 +7,9 @@ maps one oracle event onto one product event (a CELL guard keeps its place in th
@@ -321,7 +321,7 @@ index 9968ca9ab..52dc92232 100644
          scope = CELL_SCOPE_PREFIX + event.symbol
          return GuardUpdate(*head, scope, GuardName.DATA_OK, event.value == "ON")
 diff --git a/tests/unit/trigger/support/events.py b/tests/unit/trigger/support/events.py
-index 52110fcdd..7a04559e4 100644
+index 52110fcdd8..7a04559e4c 100644
 --- a/tests/unit/trigger/support/events.py
 +++ b/tests/unit/trigger/support/events.py
 @@ -100,7 +100,7 @@ class Stream:
@@ -375,7 +375,7 @@ index 52110fcdd..7a04559e4 100644
  
 diff --git a/tests/unit/trigger/test_state_frames.py b/tests/unit/trigger/test_state_frames.py
 new file mode 100644
-index 000000000..a5cc9cc3b
+index 0000000000..a5cc9cc3b9
 --- /dev/null
 +++ b/tests/unit/trigger/test_state_frames.py
 @@ -0,0 +1,377 @@

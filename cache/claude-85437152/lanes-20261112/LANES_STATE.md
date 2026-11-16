@@ -1,6 +1,6 @@
 # Claude 85437152 agent lanes: state record
 
-Refreshed 2026-11-13 11:44 UTC. 889 agents finished, 38 running or cut off, 255 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `0f73989498ab49540616a0f60311c9882e75c363`.
+Refreshed 2026-11-15 21:20 UTC. 889 agents finished, 38 running or cut off, 256 branches on origin. P5 PRIMARY receiver branch `claude/p5-primary-receiver` on origin: `79187ebd38fcacf5ef7b14bba2cfa0e764997e67`.
 
 This is a record, not a handover (readme-answers NO-HANDOVER-NOW-20261112). How to read it and how to continue a lane from its exact stopping point: README.md in this folder. Evidence level of every lane: the pre-gate static part only. Any Windows host test run an agent made before the 18:10 UTC restart is UNQUALIFIED and never cited (AGENTS lesson 82, readme-answers NO-WINDOWS-TESTS-20261112); since the restart lane tests are UNRUN-PENDING-LINUX. Nothing merged to main, no Docker leg, no native run.
 
@@ -1466,7 +1466,8 @@ An installation hold (runtime._installation_hold and _installation_check) clears
   - remaining [BLOCKED] Phase 13 acceptance: BT17-BT22 GREEN on x86 and arm64, integrated review, merge and release. | blocked by: Phase 12 is not accepted, and P5 E15, E16 and E17 are not complete. The shells above, the router legs, a PR and a merge to main are outside this lane's mandate.
 
 ## p14  (runs wf_b0f54b57-31f, wf_741a4312-39c, wf_87c750d3-cef)
-- Lane branch `claude/p14-lane` on origin: `97aad5dbeb0294b1f2ddcf0302866cef8b829bda`
+- Lane branch `claude/p14-lane` on origin: `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`
+  - slice branch `claude/p14-diag-trial-main-merge-03c5` `03c57dcbffdf`
   - slice branch `claude/p14-gate-properties-r2c` `7c1b73ba6db8`
   - slice branch `claude/p14-gate-stage-harden-r5a` `09f93619a0fb`
   - slice branch `claude/p14-learn-admission-r3b` `1c6fe5a4962c`

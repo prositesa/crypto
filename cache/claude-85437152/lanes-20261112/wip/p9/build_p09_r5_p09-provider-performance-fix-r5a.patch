@@ -1,6 +1,6 @@
 # ---- uncommitted tracked changes (git diff HEAD) ----
 diff --git a/src/trader/agent/brain/provperf.py b/src/trader/agent/brain/provperf.py
-index 19ded78c5..829229570 100644
+index 19ded78c54..8292295708 100644
 --- a/src/trader/agent/brain/provperf.py
 +++ b/src/trader/agent/brain/provperf.py
 @@ -46,24 +46,58 @@ reads the all-time paired skill (``skill_all``) only: whether recent performance
@@ -297,7 +297,7 @@ index 19ded78c5..829229570 100644
      rows: list[PerfRow] = []
      members: list[_Member] = []
 diff --git a/tests/unit/brain/test_provperf.py b/tests/unit/brain/test_provperf.py
-index 4ba36cb74..0eb85d301 100644
+index 4ba36cb744..0eb85d301b 100644
 --- a/tests/unit/brain/test_provperf.py
 +++ b/tests/unit/brain/test_provperf.py
 @@ -11,6 +11,7 @@ concrete journal and is shown RED on one in-memory mutant of ``provperf.py`` or

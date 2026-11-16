@@ -1,0 +1,78 @@
+{
+ "started_utc": "2026-11-16T17:09:31.129782+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 308944,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2506 files and 0 other entries; the pack has 2506 files",
+   "files": 2506,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-B": {
+   "exit": 0,
+   "tail": "unpacked 2506 files and 0 other entries; the pack has 2506 files",
+   "files": 2506,
+   "skipped": 0
+  },
+  "install-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1377.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1521
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "/data/test-runs/ROUTER-lane-p7-B-20261116T170926Z",
+  "stale_lock": "",
+  "swept": [],
+  "host": "root@172.31.0.3",
+  "removed": true
+ },
+ "label": "ROUTER-lane-p7-B",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/architecture",
+   "tests/unit/deploy/test_build_claude_bundle.py",
+   "tests/unit/deploy/test_verify_claude_bundle.py"
+  ],
+  "floor": 1
+ },
+ "pack": {
+  "files": 2506,
+  "directories": 204,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "GREEN",
+ "findings": []
+}

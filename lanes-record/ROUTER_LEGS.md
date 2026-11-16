@@ -1,0 +1,8 @@
+# Native router legs of Claude's phase-lane branches (trader-test .3, leg B, measurement only)
+
+User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run_with_receipt.py --diagnostic router-pytest --leg B from each lane's frozen worktree. Logs: linux-runs/<label>/; receipts: .cache/integration/receipts/.
+
+| lane | head | verdict | outcomes | seconds | complete | run dir removed | receipt |
+|---|---|---|---|---|---|---|---|
+| p7 | 0eb40fd6b | GREEN | passed 1521 | 1377.6 | True | None | PROVEN_CLEAN_AND_UNCHANGED |
+

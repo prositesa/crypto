@@ -1,0 +1,166 @@
+===== install: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work
+===== pytest-B: /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /data/s/B/report-pytest-B.json --basetemp=/data/s/B/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/learn/support tests/unit/learn/test_adapt.py tests/unit/learn/test_learn_admission.py tests/unit/learn/test_learn_autopsy.py tests/unit/learn/test_learn_gate.py tests/unit/learn/test_learn_memory.py tests/unit/learn/test_learn_pack.py tests/unit/learn/test_learn_properties_adapt.py tests/unit/learn/test_learn_properties_authority.py tests/unit/learn/test_learn_properties_stats.py tests/unit/learn/test_learn_report.py tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_stage.py tests/unit/learn/test_learn_static.py tests/unit/learn/test_record_base.py tests/unit/learn/test_records.py tests/unit/learn/test_seq.py tests/unit/learn/test_stats.py tests/unit/learn/test_vocab.py tests/unit/learn/test_worlds.py
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+.................................................Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/ast.py", line 397 in walk
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1687 in _kraken_findings
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1714 in scan_scope_law
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/test_tripwires.py", line 345 in test_step_1b_scope_law_holds_in_src
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/ast.py", line 285 in iter_child_nodes
+  File "/usr/local/lib/python3.14/ast.py", line 396 in walk
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1357 in <genexpr>
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1355 in _literal_findings
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1710 in scan_scope_law
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/test_tripwires.py", line 354 in test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1515 in _identifiers
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1605 in _stream_findings
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/scope.py", line 1713 in scan_scope_law
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/rules/sources.py", line 69 in scan_files
+  File "/data/test-runs/ROUTER-lane-p14-B-20261116T184403Z/B/work/tests/architecture/test_tripwires.py", line 382 in test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.................... [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+2883 passed in 1517.80s (0:25:17)
+
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-16T18:44:07.825508+00:00", "machine": "aarch64", "python": "3.14.8", "max_rss_kib": 341788, "steps": {"snapshot": {"exit": 0, "tail": "unpacked 2526 files and 0 other entries; the pack has 2526 files", "files": 2526, "skipped": 0}, "venv": {"exit": 0, "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817", "reused": true, "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"}, "tree-B": {"exit": 0, "tail": "unpacked 2526 files and 0 other entries; the pack has 2526 files", "files": 2526, "skipped": 0}, "install-B": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 1521.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2883}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}, "complete": true, "router": {"run": "ROUTER-lane-p14-B-20261116T184403Z", "stale_lock": "", "swept": []}}

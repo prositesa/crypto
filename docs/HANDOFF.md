@@ -103,6 +103,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 22:07 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): ROUTER LEG ROUTER-lane-p18-B on bf9069ae6 (aarch64): RED failed 4, passed 3927, 6653.6 s, complete=True, run dir removed=True, stale lock=none, receipt PROVEN_CLEAN_AND_UNCHANGED. Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
+
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 20:10 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): ROUTER LEG ROUTER-lane-p16-B on 6db9819ea (aarch64): GREEN passed 2900, 1410.1 s, complete=True, run dir removed=True, stale lock=none, receipt PROVEN_CLEAN_AND_UNCHANGED. Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).
 
 - TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152 (2026-11-16 19:38 UTC, LANE LINUX LEGS, measurement only, after HANDOVER EXECUTED): ROUTER LEG ROUTER-lane-p13-B on cae1880dc (aarch64): GREEN passed 2824, 1402.9 s, complete=True, run dir removed=True, stale lock=none, receipt PROVEN_CLEAN_AND_UNCHANGED. Table and failed test ids: .cache/claude-85437152/lanes-20261112/LINUX_LEGS.md (also in branch claude/lanes-record-20261112).

@@ -638,6 +638,32 @@ def test_real_source_mutants_defeat_the_named_controls(built: Built, kind: str) 
         del sys.modules[name]
 
 
+def test_bundle_limit_exact_boundary_and_divisor_mutant(built: Built) -> None:
+    """A doubled compressed allowance admits the first byte beyond the independent bound."""
+    tar_bound = len(built.wrapper) + len(built.platform) + 65536 + 20480
+    bundle_bound = tar_bound + tar_bound // 512 + 1048576
+    assert verifier._bundle_limit() == bundle_bound
+    boundary = built.root / "at-bound.bundle"
+    too_large = built.root / "beyond-bound.bundle"
+    boundary.write_bytes(bytes(bundle_bound))
+    too_large.write_bytes(bytes(bundle_bound + 1))
+    # An exact-bound regular file reaches the next validator; it is not a valid gzip.
+    _refused(boundary, "GZIP_ENVELOPE")
+    _refused(too_large, "INPUT_SIZE")
+    source = Path(verifier.__file__).read_text(encoding="utf-8")
+    old = "return limit + limit // BLOCK + BUNDLE_MARGIN"
+    new = "return limit + limit // (BLOCK // 2) + BUNDLE_MARGIN"
+    assert source.count(old) == 1
+    name = "scripts.deploy._grok_verifier_bound_mutant"
+    module = _mutant(source.replace(old, new), name)
+    try:
+        # This is the same +1 file; the increased allowance wrongly lets it reach gzip.
+        with pytest.raises(QualificationError, match=r"^GZIP_ENVELOPE$"):
+            module.verify_bundle(too_large)
+    finally:
+        del sys.modules[name]
+
+
 def test_cli_success_and_failure_are_data_only(
     built: Built, capsys: pytest.CaptureFixture[str]
 ) -> None:

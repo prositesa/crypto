@@ -2875,7 +2875,7 @@ def test_release_public_pack_reuses_original_writer_with_exact_public_members(
         "requirements-dev.lock": b"dev lock DATA",
     }
     seen, _blobs = _public_git_data(monkeypatch, names)
-    pack = tmp_path / gate.ROUTER_PACK
+    pack = tmp_path / "router-pack.tar.gz"
     counts, sealed, source = gate._release_public_pack(
         tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control="sbox-installed-role")
     )
@@ -3014,7 +3014,7 @@ def test_new_native_courier_has_dedicated_public_provenance_and_never_old_archiv
         "deploy/router/bootstrap.example.toml": b"public template DATA",
     }
     seen, _blobs = _public_git_data(monkeypatch, names)
-    pack = tmp_path / gate.ROUTER_PACK
+    pack = tmp_path / "router-pack.tar.gz"
     _counts, sealed, source = gate._release_public_pack(
         tmp_path, pack, LABEL, RouterJob("pytest", "A", root_control=gate.RELEASE_NATIVE_CASE)
     )
@@ -3024,7 +3024,7 @@ def test_new_native_courier_has_dedicated_public_provenance_and_never_old_archiv
     document = json.loads((tmp_path / "role-payload.json").read_bytes())
     binding = json.loads((tmp_path / "binding.json").read_bytes())
     assert document["format"] == "linux-gate.release-native-payload.v1"
-    assert document["case"] == gate.RELEASE_NATIVE_CASE
+    assert document["case"] == "release-native-observe-hold"
     assert binding["format"] == "linux-gate.release-native-bootstrap-binding.v1"
     assert inputs["current_producer"]["native_bundle"] == "UNBUILT_UNOBSERVED"
     assert inputs["root_control_source"] == {
@@ -3092,7 +3092,7 @@ def _native_release_report_data() -> tuple[dict[str, Any], dict[str, Any], str]:
     }
     report = {
         "format": "linux-gate.root-control.release-native-observe-hold.v1",
-        "case": gate.RELEASE_NATIVE_CASE,
+        "case": "release-native-observe-hold",
         "root_uid": [0, 0, 0],
         "root_gid": [0, 0, 0],
         "root_pid": 10,

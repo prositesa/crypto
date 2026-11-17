@@ -61,3 +61,82 @@ Mypy against the assembled source, independently review this correction, then
 run the actual new/affected Linux scope with exact source receipts. Native
 qualification, release-channel composition, image/installer invocation,
 activation and Phase7 acceptance remain OPEN.
+
+
+## R2: complete CLI-owned resource custody (2026-11-17)
+
+R1 `61bb0b784` remains historical, not accepted source. Review
+`r4c-cleanup-review.json` (SHA256
+`8e394fd21b92f9a75c45d97de5330a3a82c373f84dfbcd631de85902f3951463`)
+found two remaining boundaries: file/outer directory/lock/root closes could
+replace the primary, and the first stage mkdir/stat happened before the
+annotated boundary. This revision resolves both in the CLI path only.
+
+`_CliResources` owns every new CLI descriptor before dependent syscalls and
+records the first exception immediately. Closing relinquishes the numeric fd
+before the single close attempt; later close failures join the first error
+and mark the corresponding named resource unknown. `_CliDirectory` is a
+private CLI-only counterpart with the original directory/file/transaction
+predicates. The shared `Directory` class and every pre-existing non-CLI
+Receiver method remain exact AST matches to the original release module.
+
+Creation records its pending name before mkdir and leaves identity null until
+its first real stat succeeds. Unknown identity is never removed. Stage cleanup
+retains only its original inode; successful rename followed by failed fsync
+remains `PUBLISHED_DURABILITY_UNKNOWN`. The public CLI owns the final root close
+and completes all retirement before emitting one result. A failed teardown is
+nonzero HOLD with installed UNKNOWN and bounded resource evidence, with no
+arbitrary exception text. The same primary exception and original cause remain
+available to the local caller, including BaseException cancellation. Existing
+unrelated exception notes are preserved.
+
+Guard and durability parity against the actual original source:
+
+- The transaction already used `LOCK_EX | LOCK_NB` and BUSY on contention. The
+  private path uses these exact flags, regular-file/owner/single-link checks
+  and exact mode0600. It adds no waiting/locking policy.
+- Directory no-follow/open flags, inode/path/owner/group/write-bit checks remain;
+  a child group argument is selected before the first check, as originally.
+- Read retains regular-file/owner/single-link/write-bit/size checks, maximum+1
+  and the original nine before/after stat fields. New guards exercise type,
+  owner, mode, links, size and a changed snapshot (not nine separate witnesses).
+- Write retains exclusive/no-follow creation, original0640 mode, fchown and
+  fsync. Explicit bounded short-write completion replaces buffered write/flush.
+- Parent fsync remains in `_cli_make`; filefsync, stagefsync and original
+  `_rename_new` parentfsync remain. The shared atomic rename implementation is
+  unchanged.
+
+New R2 tests cover four failing resource classes times ordinary/cancelled
+primary (8 cases), unknown first-stat creation, chown/child-open with cleanup
+failure (2), root close before stdout, private read guard cases (6), private
+transaction-file guard cases (3), real flock contention and exact flock flags.
+R1's ten added functions keep their assertions and target the actual new
+private writer where needed. All original pre-R1 test/helper ASTs stay intact.
+All runtime tests remain UNRUN-PENDING-LINUX.
+
+| R2 final item | SHA256 |
+|---|---|
+| Applied trader_release.py (1452 lines) | `4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427` |
+| Applied test_release_tool_cli.py (1109 lines) | `4e9b0ffab51592e57efa4abe63a6deee0275f4040b16372d384fb9ffa1baa2c7` |
+| Source patch | `03613c278860423014261980bda9bc923cce07dfb540310789e97bbc5ac61ff9` |
+| Test patch | `1e31416fd485bc9d420611f9a62b53d5662396430f9a67fa2b923e030972291c` |
+
+Target Ruff/format, AST and apply checks pass. Strict Mypy with the actual
+`deploy/router/trader_release.py` shadow path passes both source and test.
+Independent R2 source review CLOSED0 is
+`r4c-cleanup-r2-review.json` SHA256
+`a2434a546bd30a276cb76106102685caad849f5207247a59e975b477378f6a7c`.
+The original review failures and earlier source remain preserved. Next: Root
+integrates into its unfrozen hunk candidate and obtains current pre-gate and
+meaningful new/affected Linux/runtime evidence; no passed old scope is replayed.
+
+Patch validation uses standard unified-diff context spaces; `git apply --check` passes.
+The diff-file whitespace check ignores only those mandatory blank-context and EOF
+markers; the actual source passed Ruff and format with no trailing whitespace.
+
+
+Root integration: the original standard unified diff is preserved in canonical cache.
+The final patch uses zero context (`git apply --unidiff-zero`) to avoid whitespace-only
+context markers under the repository whitespace check. Applied source remains exactly
+4792c874; final patch SHA256 `a2425ae5748a770c5bb12dcb725879478224f49ac0e69517a51753067b699557`. Intermediate
+whitespace/EOF preparation refusals are preserved; no source or assertion changed.

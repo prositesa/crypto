@@ -1,9 +1,9 @@
-"""L8 public local health/market service; kernel-authenticated and read-only.
+"""core.sock: the L8 public health/market service and the P5 E17 admin verbs.
 
-CoreServer serves only core.sock public health/market reads. BrainServer adds
-a separate B7 listener using the same owned socket lifetime, with its own codec
-and fixed brn UID policy. Kernel peer checks precede HELLO; health and brain
-application verbs stay on separate sockets.
+CoreServer owns core.sock public health/market reads, P5 AdminApi verbs and the
+portal-only B7 admin projection. BrainServer has a separate runner-only listener
+and codec. Native peer checks precede bytes and every provider or admin call;
+each admin owner retains its own peer policy and UNAVAILABLE fallback.
 """
 
 import asyncio
@@ -12,7 +12,7 @@ import socket
 import stat
 import struct
 from collections import deque
-from collections.abc import Callable, Collection
+from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,6 +23,7 @@ from trader.marketdata.events import EventSubscription, MarketEvent, MarketEvent
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
+from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain.brain_records import SecurityEventKind
@@ -87,6 +88,12 @@ class PublicMarketHub(Protocol):
     ) -> EventSubscription: ...
 
 
+class AdminHandler(Protocol):
+    """The composed AdminApi (P5 E17): one decoded admin request of a kernel uid, answered."""
+
+    async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+
+
 class PeerSocket(Protocol):
     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
 
@@ -138,6 +145,7 @@ class CoreServer:
         path: Path,
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
+        admin: AdminHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -150,28 +158,36 @@ class CoreServer:
             or not allowed_uids <= CORE_PEER_UIDS
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
-        self._admin: BrainAdmin | None = None
+        self._brain_admin: BrainAdmin | None = None
         self._hub = hub
         self._health = health
         self._path = path
         self._gid = socket_gid
         self._allowed = allowed_uids
+        self._admin = admin
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
         self._inode: tuple[int, int] | None = None
         self._closing = False
-        self._close_lock = asyncio.Lock()
+        self._cleanup_task: asyncio.Task[None] | None = None
+        self._owned_shutdown: Callable[[], None] | None = None
+        self._before_shutdown: Callable[[], None] | None = None
+        self._after_quiescence: Callable[[], Awaitable[None]] | None = None
+        self._shutdown_registered = self._after_registered = self._start_attempted = False
+        self._close_complete = False
+        self._before_disposal: Callable[[], Awaitable[None]] | None = None
+        self._dependents_registered = False
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
             type(self) is not CoreServer
             or type(admin) is not BrainAdmin
-            or self._admin is not None
+            or self._brain_admin is not None
             or self._closing
         ):
             raise ValueError("native Core brain admin owner required")
-        self._admin = admin
+        self._brain_admin = admin
 
     async def _admin_frame(
         self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
@@ -184,7 +200,7 @@ class CoreServer:
             return True
         request = aw.decode_request(frame)
         reply: aw.AdminReply
-        if self._admin is None:
+        if self._brain_admin is None:
             if request.v == 1:
                 reply = aw.AdminRefused(
                     v=1,
@@ -200,13 +216,46 @@ class CoreServer:
                     code="CAPABILITY_UNAVAILABLE",
                 )
         else:
-            reply = self._admin.handle(request)
+            reply = self._brain_admin.handle(request)
         if peer_identity(native) != identity:
             return True
         writer.write(aw.encode_reply(reply))
         async with asyncio.timeout(WRITE_TIMEOUT_S):
             await writer.drain()
         return True
+
+    def own_shutdown(
+        self, callback: Callable[[], None], *, before: Callable[[], None] | None = None
+    ) -> None:
+        """Adopt one synchronous resource close and captured RAM revocation."""
+        if not callable(callback):
+            raise TypeError("owned shutdown callback must be callable")
+        if before is not None and not callable(before):
+            raise TypeError("RAM shutdown callback must be callable")
+        if self._closing or self._start_attempted or self._shutdown_registered:
+            raise RuntimeError("owned shutdown already registered, started or closed")
+        self._owned_shutdown, self._before_shutdown = callback, before
+        self._shutdown_registered = True
+
+    def after_quiescence(self, callback: Callable[[], Awaitable[None]]) -> None:
+        """Adopt the service's borrowed-owner stack before start, without recursion."""
+        if not callable(callback):
+            raise TypeError("quiescence callback must be callable")
+        if self._closing or self._start_attempted or self._after_registered:
+            raise RuntimeError("quiescence callback already registered, started or closed")
+        self._after_quiescence, self._after_registered = callback, True
+
+    @property
+    def shutdown_debt(self) -> bool:
+        return self._closing and not self._close_complete
+
+    def before_disposal(self, callback: Callable[[], Awaitable[None]]) -> None:
+        """Retain dependent owners until they quiesce, before disposing shared safety."""
+        if not callable(callback):
+            raise TypeError("dependent cleanup must be callable")
+        if self._closing or self._start_attempted or self._dependents_registered:
+            raise RuntimeError("dependent cleanup already registered, started or closed")
+        self._before_disposal, self._dependents_registered = callback, True
 
     @property
     def path(self) -> Path:
@@ -263,6 +312,7 @@ class CoreServer:
     async def start(self) -> None:
         if self._server is not None or self._closing:
             raise RuntimeError("server already started or closed")
+        self._start_attempted = True
         await self._prepare_path()
         if self._closing:
             raise RuntimeError("server closed while preparing the endpoint")
@@ -329,8 +379,36 @@ class CoreServer:
         task.add_done_callback(self._tasks.discard)
 
     async def close(self) -> None:
-        async with self._close_lock:
-            await self._close_owned()
+        if type(self) is BrainServer:
+            async with self._close_lock:
+                await self._close_owned()
+            return
+        self._closing = True  # Stop admission before RAM revocation or consumer cancellation.
+        if self._cleanup_task is None:
+            self._cleanup_task = asyncio.create_task(self._finish_close())
+            self._cleanup_task.add_done_callback(self._observe_cleanup)
+        await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+
+    @staticmethod
+    def _observe_cleanup(task: asyncio.Task[None]) -> None:
+        if not task.cancelled():
+            task.exception()  # Retain task/error/debt without an unobserved-task warning.
+
+    async def _finish_close(self) -> None:
+        before, self._before_shutdown = self._before_shutdown, None
+        if before is not None:
+            before()
+        await self._close_owned()
+        dependent, self._before_disposal = self._before_disposal, None
+        if dependent is not None:
+            await dependent()
+        callback, self._owned_shutdown = self._owned_shutdown, None
+        if callback is not None:
+            callback()
+        after, self._after_quiescence = self._after_quiescence, None
+        if after is not None:
+            await after()
+        self._close_complete = True
 
     async def _close_owned(self) -> None:
         self._closing = True
@@ -395,7 +473,12 @@ class CoreServer:
                 frame = header + await reader.readexactly(size)
             if await self._admin_frame(frame, identity, native, writer):
                 return
-            request = decode_request(frame)
+            try:
+                request = decode_request(frame)
+            except WireError:
+                admin = admin_wire.decode_request(frame)
+                await self._answer_admin(writer, identity.uid, admin)
+                return
             request_id = request.request_id
             await self._public_request(reader, writer, request)
         except WireError:
@@ -456,6 +539,37 @@ class CoreServer:
             )
         else:
             await self._stream(reader, writer, request)
+
+    def _health_reply(self, request_id: str) -> HealthReply:
+        health = self._hub.health()
+        market = MarketHealth(
+            as_of_mono_ns=health.as_of_mono_ns,
+            connections=len(health.connections),
+            parse_errors=health.parse_errors,
+            unknown_events=health.unknown_events,
+            dropped=health.feeds.dropped,
+            conflated=health.feeds.conflated,
+            rejected=health.feeds.rejected,
+        )
+        return HealthReply(
+            v=1, request_id=request_id, verb="health", health=self._health(), market=market
+        )
+
+    async def _answer_admin(
+        self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest
+    ) -> None:
+        if self._admin is None:
+            reply: admin_wire.AdminReply = admin_wire.RefusedReply(
+                v=1,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.RefusalCode.UNAVAILABLE,
+            )
+        else:
+            reply = await self._admin.handle(uid, request)
+        writer.write(admin_wire.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _refuse(
         self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError
@@ -599,6 +713,12 @@ class BrainServer(CoreServer):
     frame-size maximum (readexactly supports bodies beyond its watermark).
     """
 
+    class InstallationOwner(Protocol):
+        @property
+        def runtime(self) -> BrainRuntime: ...
+
+        async def before_attach(self, hello: bw.RunnerHello) -> None: ...
+
     def __init__(self, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:
         if (
             type(runtime) is not BrainRuntime
@@ -619,6 +739,126 @@ class BrainServer(CoreServer):
         self._closing = False
         self._close_lock = asyncio.Lock()
         self._peers: set[int] = set()
+        self._installation: BrainServer.InstallationOwner | None = None
+        self._connections: dict[int, tuple[Session, _BrainChannel, asyncio.Task[None]]] = {}
+        self._retirements: set[asyncio.Task[None]] = set()
+        self._cleanups: set[asyncio.Task[None]] = set()
+
+    def bind_installation(self, owner: "BrainServer.InstallationOwner") -> None:
+        if (
+            owner.runtime is not self.runtime
+            or self._installation is not None
+            or self._server is not None
+            or self._tasks
+            or self._writers
+            or self._closing
+        ):
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        self._installation = owner
+
+    def _owned_connection(
+        self, session: Session
+    ) -> tuple[Session, _BrainChannel, asyncio.Task[None]]:
+        record = self._connections.get(session.peer_uid)
+        if (
+            record is None
+            or record[0] is not session
+            or type(session.channel) is not _BrainChannel
+            or record[1] is not session.channel
+            or record[1].server is not self
+            or record[1].writer not in self._writers
+            or record[2] not in self._tasks
+            or record[2].done()
+            or self.runtime._sessions.get(session.provider_id) is not session  # noqa: SLF001 -- Same Core owner; cleanup must not depend on available.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        record[1].current()  # Actual native socket stamp, never a caller UID label.
+        if record[1].stamp[1] != session.peer_uid:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        return record
+
+    def installation_quiescent(
+        self, sessions: tuple[Session, ...], *, owner: "BrainServer.InstallationOwner"
+    ) -> bool:
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        records = tuple(self._owned_connection(session) for session in sessions)
+        return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    async def _retire_connection(
+        self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]
+    ) -> None:
+        session, channel, task = record
+        await _close_writer(channel.writer)
+        try:
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await asyncio.shield(task)
+        except TimeoutError:
+            channel.writer.transport.abort()
+            task.cancel()
+            try:
+                async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                    await asyncio.shield(task)
+            except TimeoutError:
+                raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED") from None
+            except asyncio.CancelledError:
+                if not task.done():
+                    raise
+        except asyncio.CancelledError:
+            if not task.done():
+                raise
+        if (
+            not task.done()
+            or self._connections.get(session.peer_uid) is record
+            or channel.writer in self._writers
+            or self.runtime._sessions.get(session.provider_id) is session  # noqa: SLF001 -- Exact old session identity only.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
+
+    async def retire_installation_sessions(
+        self, sessions: tuple[Session, ...], *, owner: "BrainServer.InstallationOwner"
+    ) -> None:
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        # Validate every target before closing any writer, including foreign/stale refs.
+        records = tuple(self._owned_connection(session) for session in sessions)
+        if any(channel.lock.locked() for _session, channel, _task in records):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_BUSY")
+        if not records:
+            return
+
+        async def retire() -> None:
+            results = await asyncio.gather(
+                *(self._retire_connection(record) for record in records), return_exceptions=True
+            )
+            failures = [result for result in results if isinstance(result, BaseException)]
+            if failures:
+                raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED") from failures[0]
+
+        task = asyncio.create_task(retire())
+        self._retirements.add(task)
+        cancelled = False
+        try:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    cancelled = True
+            task.result()
+        finally:
+            if task.done():
+                self._retirements.discard(task)
+        if cancelled:
+            raise asyncio.CancelledError
+
+    async def close(self) -> None:
+        if self._retirements:
+            await asyncio.gather(*tuple(self._retirements), return_exceptions=True)
+        await super().close()
+        if self._cleanups:
+            await asyncio.gather(*tuple(self._cleanups), return_exceptions=True)
+        if self._connections:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
 
     @property
     def closing(self) -> bool:
@@ -654,6 +894,13 @@ class BrainServer(CoreServer):
     def _application(self, session: Session, body: object) -> None:
         if type(body) is bw.BrainCallResult:
             self.runtime.receive(session, body)
+        elif type(body) in {bw.AccountOperationReportV1, bw.AccountOperationLookupReportV1}:
+            self.runtime.account_operation_report(
+                session,
+                cast("bw.AccountOperationReportV1 | bw.AccountOperationLookupReportV1", body),
+            )
+        elif type(body) is bw.AccountStatusReportV1:
+            self.runtime.account_status(session, body)
         elif type(body) is bw.ProviderStatusReport:
             self.runtime.status(session, body)
         elif type(body) is bw.SignInEvent:
@@ -661,6 +908,20 @@ class BrainServer(CoreServer):
         else:
             # install.event stays refused until the B10 release owner exists.
             raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
+
+    async def _admit_hello(
+        self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel
+    ) -> Session:
+        if self._installation is not None:
+            async with asyncio.timeout(self.seconds):
+                await self._installation.before_attach(hello)
+            channel.current()
+        task = asyncio.current_task()
+        if task is None or task not in self._tasks or channel.writer not in self._writers:
+            raise RuntimeRefusedError("BRAIN_SESSION_OWNER_REQUIRED")
+        session = self.runtime.attach(uid, hello, channel)
+        self._connections[uid] = session, channel, task
+        return session
 
     async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         session: Session | None = None
@@ -681,7 +942,7 @@ class BrainServer(CoreServer):
             hello = bw.decode_frame(first, accept=frozenset({bw.LinkVerb.HELLO}))
             if type(hello.body) is not bw.RunnerHello or bw.encode_frame(hello) != first:
                 raise RuntimeRefusedError("HELLO_REFUSED")
-            session = self.runtime.attach(uid, hello.body, channel)
+            session = await self._admit_hello(uid, hello.body, channel)
             await channel.write(first)
             while not self._closing and (raw := await self._next_frame(reader)) is not None:
                 channel.current()
@@ -700,14 +961,45 @@ class BrainServer(CoreServer):
             TimeoutError,
             struct.error,
             asyncio.IncompleteReadError,
-        ):
-            if uid is not None:
+        ) as error:
+            if uid is not None and not (
+                isinstance(error, RuntimeRefusedError) and error.code == "INSTALLATION_UNAVAILABLE"
+            ):
                 with suppress(ValueError, RuntimeError):
                     self.runtime.security(SecurityEventKind.FRAME_REFUSED, uid=uid)
         finally:
+            await self._finish_session(writer, session, uid, claimed=claimed)
+
+    async def _finish_session(
+        self,
+        writer: asyncio.StreamWriter,
+        session: Session | None,
+        uid: int | None,
+        *,
+        claimed: bool,
+    ) -> None:
+        # Keep the UID/session owned until the actual close/abort has completed.
+        # Repeated cancellation cannot turn a still-running cleanup into release.
+        cleanup = asyncio.create_task(_close_writer(writer))
+        self._cleanups.add(cleanup)
+        cancelled = False
+        try:
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    cancelled = True
+            cleanup.result()
             if session is not None:
                 self.runtime.detach(session)
             if claimed and uid is not None:
+                record = self._connections.get(uid)
+                if record is not None and record[0] is session and record[1].writer is writer:
+                    del self._connections[uid]
                 self._peers.discard(uid)
             self._writers.discard(writer)
-            await _close_writer(writer)
+        finally:
+            if cleanup.done():
+                self._cleanups.discard(cleanup)
+        if cancelled:
+            raise asyncio.CancelledError

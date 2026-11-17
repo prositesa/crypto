@@ -259,6 +259,7 @@ def venue(
             unexpected_collateral=False,
             fee_sample=D("0.0005"),
             maker_protected_busy=False,
+            pnl_usd_symbols=frozenset({symbol}),
         )
     return VenueView(
         venue=v,

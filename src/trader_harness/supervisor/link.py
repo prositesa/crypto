@@ -111,9 +111,16 @@ def _check_hello_echo(data: bytes, expected: bytes) -> None:
 
 
 async def _read_frame(reader: asyncio.StreamReader, seconds: float) -> bytes:
-    # One whole-frame wall deadline; no per-byte/header/body timeout reset.
+    # Silence between whole frames is idle; HELLO retains connect's outer deadline.
+    first = await reader.read(1)
+    if not first:
+        raise asyncio.IncompleteReadError(first, FRAME_HEADER_BYTES)
+    # One remaining-prefix/body deadline, never reset after the first byte.
     async with asyncio.timeout(seconds):
-        header = await reader.readexactly(FRAME_HEADER_BYTES)
+        try:
+            header = first + await reader.readexactly(FRAME_HEADER_BYTES - 1)
+        except asyncio.IncompleteReadError as exc:
+            raise asyncio.IncompleteReadError(first + exc.partial, FRAME_HEADER_BYTES) from None
         size = frame_length(header)  # Native512KiB bound before allocation/read.
         return header + await reader.readexactly(size)
 

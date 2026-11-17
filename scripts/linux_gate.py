@@ -16,6 +16,8 @@ Subcommands (host side):
   lint-imports, lock.py verify) and the FULL pytest suite in leg A (``PYTHONUTF8=0 LC_ALL=C``:
   strict ASCII) and in leg B (``PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC``: the router's environment).
   Each container snapshots the read-only tree into /work and installs it offline first.
+  With ``--serial``, the SAME tools and full legs run one at a time, in tools/A/B order;
+  the jobs, timeouts and strict verdict are unchanged. Parallel remains the default.
 * ``pytest [--leg A|B] [-- args]``, ``tool NAME``  one leg or one tool, without a verdict.
 * ``run -- CMD``  one command in the runner image WITH network and without any secret (for the
   public market checks of Phase 3).
@@ -23,12 +25,16 @@ Subcommands (host side):
 The router target (user decision of 2026-10-29, readme-answers "Tests on the router itself, never
 emulated"): the laptop never runs an emulated arm64 container again. The target-hardware runs go
 to the throwaway TEST container ``trader-test`` on the router (aarch64, Debian 13, Python 3.14,
-the image of trader-vps without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and
-``test_port`` in the deploy manifest) over the Windows OpenSSH build; the laptop's native
-linux/amd64 Docker legs above stay as they are. The product container is never a target: before
-every run the laptop asks the target for its host name and its product data (``target_command``)
-and refuses one that is not ``ROUTER_TEST_HOSTNAME`` or holds any path of ``ROUTER_PROTECTED``;
-the router side checks the same again before it takes the lock (``this_target_problems``).
+without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy
+manifest) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker legs above stay
+as they are. Its image is the TEST-ONLY trader-test 0.1.3 (scripts/router_test_image.py: trader-vps
+0.1.2 whose sshd also lets root in by key), and the runner logs in there as root (user decision
+of 2026-10-31: root for the test UID helper, so that every test, the UID-peer tests included,
+runs on the router). The product container is never a target: before every run the laptop asks
+the target for its host name, its login uid and its product data (``target_command``) and
+refuses one that is not ``ROUTER_TEST_HOSTNAME``, did not let root in or holds any path of
+``ROUTER_PROTECTED``; the router side checks the same again before it takes the lock
+(``this_target_problems``).
 
 * ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same
   environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
@@ -45,20 +51,39 @@ under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run a
 under /data/test-runs whose record names the run's process group; a record under a free flock is
 stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
-database, scratch, HOME and TMPDIR). There is no jail: the test container holds no product data
-and its own memory limit bounds a run (the user-namespace jail of the first runs inside trader-vps
-made every root-owned path read as the overflow uid 65534, and about 370 vault tests failed with
-VaultPermissionError for that alone). ``result.json`` is copied back and the run directory removed
-on success, failure and Ctrl-C: ``router-clean`` stops the run's process group (TERM, then KILL)
-before it removes the directory, and every run removes the directories that earlier runs left once
-they are older than any run can be (``sweep_runs``). Every remote command is built from the
-validated label or run name and fixed paths only; the pytest arguments travel inside the pack,
-never on a command line.
+database) and its own short private directory ``/data/s/<part>`` (its basetemp and reports, HOME
+and TMPDIR; ``router_paths``) on the test container's local disk: under the run directory, whose
+name holds the label, a socket in a test's tmp_path overran the 108 bytes of sun_path (unix(7);
+the first run as root failed 13 tests with "AF_UNIX path too long" for that alone), and the
+image's /scratch lies on the container's own overlay layer, where the store refuses every
+database (VOLUME_NOT_LOCAL_DISK: 345 failures and 26 errors of one run for that alone). There
+is no jail: the test container holds no product data and its own memory limit bounds a run (the
+user-namespace jail of the first runs inside trader-vps made every root-owned path read as the
+overflow uid 65534, and about 370 vault tests failed with VaultPermissionError for that alone).
+``result.json`` is copied back and the run directory removed on success, failure and Ctrl-C:
+``router-clean`` stops the run's process group (TERM, then KILL) before it removes the directory,
+and every run removes the directories that earlier runs left once they are older than any run can
+be (``sweep_runs``). Every remote command is built from the validated label or run name and fixed
+paths only, with the system PATH (``remote_command``); the pytest arguments travel inside the
+pack, never on a command line.
+
+Root does only this on the router: the target check, the runner's own tree (unpacked as root:
+uid 1000 cannot change its files), the lock, removing what earlier runs and a killed UID broker
+left, making each part's private directory for uid 1000 in the root-owned /data/s
+(``make_private``; ``router-clean`` removes them again while no run holds the lock,
+``clean_scratch``), and the UID broker of each part: as in a Docker leg (``uid_fixture_spec``),
+each part's inner run starts under scripts/linux_uid_peer_fixture.py, whose root broker serves
+the UID-peer tests while the inner run itself is uid 1000 without any group. Everything else, the
+run directory, the venv build and every test, runs as uid 1000 without any supplementary group
+(``mkrun_command`` through setpriv, ``drop_to_tester``: router-inner keeps root only as its saved
+uid, for ``regain_root`` in the child that starts a part's broker).
 
 Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
-way round): the test container's SSH user is uid 1000 without root, so there is no UID peer
-broker (scripts/linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
-tests/safebox/gate/test_admission.py cannot pass there; the container has its network interface
+way round): the broker's control directory /scratch/si5-uid-fixture lies in the test image's
+root-owned /scratch, not in a fresh volume (router-inner removes one a killed broker left, under
+the lock); a part's basetemp is /data/s/<part>/basetemp on the local disk (ext4 on the NVMe; the
+Docker leg's /scratch/basetemp is an ext4 volume), at most a few bytes longer than the Docker
+leg's and, like it, independent of the label; the container has its network interface
 where a Docker leg has none; the memory limit is the container's (memory-max 6 GiB), not
 ``MEMORY_LIMIT`` per leg; git-ignored files are never sent (the Docker snapshot copies the whole
 working tree); the Hypothesis database starts empty in every run. No limit is relaxed and no skip
@@ -66,8 +91,12 @@ is allowed to hide these differences.
 
 L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
 is RED. No transition exception, owner move or known-failure baseline is read. The explicit
-non-Windows skip allowset starts empty; every unapproved skip is RED. Nonzero diagnostic exits
-without matching diagnostics are also RED, while the containers still collect all diagnostics.
+non-Windows skip allowset of the Docker gate (``ALLOWED_NONWINDOWS_SKIPS``) approves one exact
+reason for exact node ids only: the router-target-only SafeBox latency acceptance
+(``ROUTER_ONLY_TESTS``, si-design PLAN 4.4), which runs only where the router run's one marker
+``ROUTER_TARGET_VARIABLE`` is set and is judged there, since a router run allows no skip
+(``ROUTER_ALLOWED_SKIPS``). Every other skip is RED. Nonzero diagnostic exits without matching
+diagnostics are also RED, while the containers still collect all diagnostics.
 
 A leg is judged only by the report it wrote (review finding RV-L1-03): a pytest step without a
 report, with a report whose exit status is not the process's, or with fewer passed tests than
@@ -87,14 +116,18 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 """
 
 import argparse
+import builtins
 import fnmatch
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
 import re
+import secrets
 import select
+import shlex
 import shutil
 import signal
 import socket
@@ -104,12 +137,14 @@ import sys
 import tarfile
 import tempfile
 import threading
+import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
-from typing import IO, Any, Final, Protocol, Self
+from types import MappingProxyType, ModuleType
+from typing import IO, Any, Final, Protocol, Self, cast
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
@@ -154,6 +189,10 @@ CONTAINER_HOME: Final = "/home/tester"
 CONTAINER_PATH: Final = "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
 CONTAINER_USER: Final = "1000:1000"
 CONTAINER_UID: Final = 1000
+# The test-only native UID broker of the UID-peer tests, around every Docker leg and every part of
+# a router job; it may live this much longer than the leg's budget.
+FIXTURE_SCRIPT: Final = "scripts/linux_uid_peer_fixture.py"
+FIXTURE_GRACE_S: Final = 30
 MEMORY_LIMIT: Final = "4g"
 CACHE_VOLUME: Final = "trader-linux-cache"
 HYPOTHESIS_VOLUME_PREFIX: Final = "trader-linux-hyp-"
@@ -278,17 +317,32 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/sign/test_wsauth.py",
     "tests/safebox/vault/test_atomic_batch.py",
     "tests/safebox/vault/test_intake.py",
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
 # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
-# slots were busy (P4-R11 run-0001, 2026-10-23), so the budget is twice that.
-PYTEST_TIMEOUT_S: Final = 7200
+# slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
+# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30): 3 h then.
+# With trains 5 and 6 both legs reached 87 % at 10800 s while still progressing (TRAIN5R3-4fcbadb36
+# run-0001; TRAIN6C-ffcb3e0c8, started on an idle machine, 87 % at 9960 s; 2026-11-07). The user set
+# every long budget to 6 h that day so gates stop being cut off as the suite grows: a whole leg, a
+# router ARM64 run and the wait for a free slot. Short steps (tools, builds, venv) keep theirs.
+PYTEST_TIMEOUT_S: Final = 21600
 TOOLS_TIMEOUT_S: Final = 2400
-ARM64_TIMEOUT_S: Final = 5400
+ARM64_TIMEOUT_S: Final = 21600
 BUILD_TIMEOUT_S: Final = 5400
 QUICK_TIMEOUT_S: Final = 120
-SLOT_WAIT_S: Final = 7200
+SLOT_WAIT_S: Final = 21600
 SLOT_POLL_S: Final = 10
 NS_PER_S: Final = 1_000_000_000
 
@@ -297,23 +351,45 @@ NS_PER_S: Final = 1_000_000_000
 # product container trader-vps: its host comes from ``test_host``/``test_port`` of the deploy
 # manifest of scripts/sync_state.py when it names them (the manifest's ``host`` is the product
 # container and is never read here), and every run first checks the target's host name and that
-# it holds no product data (``target_command``, ``this_target_problems``).
+# it holds no product data (``target_command``, ``this_target_problems``). It logs in as root
+# (user decision of 2026-10-31; the TEST-ONLY image trader-test 0.1.3 lets root in by key) for the
+# UID broker of each part; everything else runs as ``ROUTER_UID`` without any group.
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
-ROUTER_TEST_HOST: Final = "trader@172.31.0.3"
+ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
+# The one exact marker of a router run: ``router_paths`` gives every child of a part's inner run on
+# trader-test this variable with this value (``child_environment``); a Docker leg's environment is
+# built whole from CONTAINER_PATHS and never has it. ``on_router_target`` reads it.
+ROUTER_TARGET_VARIABLE: Final = "LINUX_GATE_TARGET"
+ROUTER_TARGET_VALUE: Final = ROUTER_TEST_HOSTNAME
 ROUTER_DEFAULT_PORT: Final = 22
 TARGET_MARKER: Final = "LINUX-GATE-TARGET "
 TARGET_REFUSED: Final = "LINUX-GATE-TARGET-REFUSED "
 MAX_PORT: Final = 65535
 ROUTER_PYTHON: Final = "/usr/local/bin/python3.14"
 ROUTER_MACHINE: Final = "aarch64"
-ROUTER_UID: Final = 1000
+ROUTER_LOGIN_UID: Final = 0  # root: the login, router-inner's start and each part's UID broker
+ROUTER_UID: Final = 1000  # the tests, the venv build, the run directory and the parts' trees
 ROUTER_NICE: Final = 10
 # Best effort, lowest priority: the product's disk work goes first (util-linux ionice).
 ROUTER_IONICE: Final = ("ionice", "-c", "2", "-n", "7")
-# The only two directories a router run writes.
+# Root runs a command as ROUTER_UID: real and effective uid and gid, no supplementary group.
+AS_TESTER: Final = (
+    "setpriv", f"--reuid={ROUTER_UID}", f"--regid={ROUTER_UID}", "--clear-groups", "--",
+)  # fmt: skip
+# The directories a router run writes, and the test image's root-owned directory where the UID
+# broker of a part keeps its control socket (scripts/linux_uid_peer_fixture.CONTROL_DIR; a unit
+# test keeps the two equal; a socket needs no local disk, a database does).
 ROUTER_RUNS: Final = "/data/test-runs"
 ROUTER_VENVS: Final = "/data/test-venv"
+ROUTER_SCRATCH: Final = "/scratch"
+# The parts' private directories: root's own directory on the test container's local disk (/data,
+# ext4 on the NVMe; /scratch lies on the container's overlay layer, where the store refuses every
+# database: VOLUME_NOT_LOCAL_DISK). /data is uid 1000's, so root removes what is there and makes it
+# afresh under the lock (``prepare_private``) and works in it only through a descriptor.
+ROUTER_PRIVATE: Final = "/data/s"
+ROUTER_PRIVATE_MODE: Final = 0o755
+ROUTER_CONTROL: Final = "si5-uid-fixture"
 # The product data: a target where any of these exists is the product container and is refused.
 ROUTER_PROTECTED: Final = (
     "/data/tape", "/data/archive", "/data/recorder", "/data/ollama", "/data/selftest",
@@ -360,9 +436,12 @@ ROUTER_SWEEP_AGE_S: Final = (
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
 ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
-# The private directories of a part (its HOME and TMPDIR live there).
+# A part's private directory is ``ROUTER_PRIVATE/<part>`` (root makes it for ROUTER_UID under the
+# lock, ``make_private``): its basetemp and reports, and these directories, its HOME and
+# TMPDIR. A short path that does not hold the label: a socket in a test's tmp_path must fit the
+# 108 bytes of sun_path (unix(7)) as it does in a Docker leg (/scratch/basetemp).
 PART_TMP: Final = "tmp"
-PART_DIRECTORIES: Final = ("scratch", "home", PART_TMP)
+PART_DIRECTORIES: Final = ("home", PART_TMP)
 STAT_PGRP: Final = 2  # /proc/<pid>/stat after the command name: state ppid pgrp ...
 STAT_STARTTIME: Final = 19  # ... starttime (field 22)
 # Copies of scripts/sync_state.py (scripts do not import each other at run time; a unit test keeps
@@ -389,7 +468,26 @@ SECRET_NAMES: Final = (
 PACK_UID: Final = 1000
 
 # --- strict observation policy -----------------------------------------------------------------
-ALLOWED_NONWINDOWS_SKIPS: Final[frozenset[str]] = frozenset()
+# Router-target-only acceptance tests. si-design PLAN 4.4 sets "Latency targets on the router";
+# the user decided that target-hardware tests run on the router itself (readme-answers 2026-10-29
+# "Tests on the router itself, never emulated") and set the SafeBox gate's p99 target to 5 ms
+# there (readme-answers 2026-10-31 "SafeBox gate latency target p99 raised to 5 ms"; p99.9 stays
+# 6 ms). The laptop Docker legs measure the laptop's Docker disk instead (its journal write(2)
+# stalls 5-22 ms), so these exact tests skip there with this one exact reason, and only there:
+# a router run allows no skip at all (``ROUTER_ALLOWED_SKIPS``) and must run and pass them.
+ROUTER_ONLY_REASON: Final = (
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on "
+    "trader-test, not on a laptop Docker leg"
+)
+ROUTER_ONLY_TESTS: Final = frozenset(
+    {"tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"}
+)
+# The strict allowset of the Docker gate: an approved reason and the exact node ids it may skip.
+ALLOWED_NONWINDOWS_SKIPS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
+    {ROUTER_ONLY_REASON: ROUTER_ONLY_TESTS}
+)
+# A router run (router-pytest, router-gate) allows no skip: the router-only tests are judged there.
+ROUTER_ALLOWED_SKIPS: Final[Mapping[str, frozenset[str]]] = MappingProxyType({})
 TAIL_LINES: Final = 40
 SKIP_LONGREPR_PARTS: Final = 3
 
@@ -402,7 +500,8 @@ ERROR_LINE_PREFIX: Final = "E "
 FAILURE_LINES_KEPT: Final = 80  # normalised lines of one failure kept in the report
 FAILURE_LINE_CHARS: Final = 400  # characters of one kept line
 _TEMPORARY_PATH: Final = (
-    rf"(?:{re.escape(SCRATCH)}|{re.escape(ROUTER_RUNS)}|/tmp|/var/tmp)/[^\s'\"`,;:()\[\]{{}}]*"
+    rf"(?:{re.escape(SCRATCH)}|{re.escape(ROUTER_PRIVATE)}|{re.escape(ROUTER_RUNS)}|/tmp|/var/tmp)"
+    rf"/[^\s'\"`,;:()\[\]{{}}]*"
 )
 _NORMALISERS: Final = (
     (re.compile(r"0x[0-9a-fA-F]+"), "0x?"),
@@ -557,7 +656,8 @@ class InnerPaths:
     """Where an inner run reads the tree, works, keeps its scratch, finds its venv and what
     environment its children get. ``copy``: snapshot ``source`` into ``work`` first (the
     container); the router run unpacked its snapshot already. ``tmp``: the TMPDIR of the
-    children ("" = the container's own /tmp)."""
+    children ("" = the container's own /tmp). ``target``: the value of ``ROUTER_TARGET_VARIABLE``
+    the children get ("" = none: a Docker leg)."""
 
     source: Path
     work: str
@@ -567,6 +667,7 @@ class InnerPaths:
     path: str
     copy: bool = True
     tmp: str = ""
+    target: str = ""
 
 
 CONTAINER_PATHS: Final = InnerPaths(
@@ -578,6 +679,17 @@ def validate_run(run: str) -> str:
     """A router run directory name: ``<label>-<YYYYMMDDTHHMMSSZ>``."""
     if _ROUTER_RUN_RE.fullmatch(run) is None:
         raise UsageError(f"router run {run!r} must match {_ROUTER_RUN_RE.pattern}")
+    return run
+
+
+ROOT_ROLE_RUNS: Final = "/scratch/linux-gate-installed-role"
+_ROOT_ROLE_RUN_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}$")
+
+
+def validate_root_role_run(run: str) -> str:
+    """Only the closed installed-role courier uses a nonce-named protected directory."""
+    if _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
+        raise UsageError("invalid installed-role run name")
     return run
 
 
@@ -596,19 +708,23 @@ def validate_part(part: str) -> str:
 
 
 def router_paths(run: str, key: str, part: str) -> InnerPaths:
-    """The paths of the inner run of one part on the router: the part's own directory in the run
-    directory (its fresh tree, scratch, HOME and TMPDIR) and the cached venv."""
+    """The paths of the inner run of one part on the router: its fresh tree in the part's own
+    directory of the run directory, its private directory ``/data/s/<part>`` on the local disk
+    (its basetemp and reports, HOME and TMPDIR: no path a test makes depends on the label), the
+    cached venv and the router run's marker (``ROUTER_TARGET_VARIABLE``)."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}/{validate_part(part)}"
+    private = f"{ROUTER_PRIVATE}/{part}"
     venv = f"{ROUTER_VENVS}/{validate_venv_key(key)}"
     return InnerPaths(
         source=Path(f"{base}/work"),
         work=f"{base}/work",
-        scratch=f"{base}/scratch",
+        scratch=private,
         python=f"{venv}/bin/python",
-        home=f"{base}/home",
+        home=f"{private}/home",
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
-        tmp=f"{base}/{PART_TMP}",
+        tmp=f"{private}/{PART_TMP}",
+        target=ROUTER_TARGET_VALUE,
     )
 
 
@@ -633,10 +749,17 @@ def leg_command(
 def child_environment(
     extra: Mapping[str, str], *, paths: InnerPaths = CONTAINER_PATHS
 ) -> dict[str, str]:
-    """The whole environment of a child process of an inner run: PATH, HOME, TMPDIR (the router)
-    and ``extra``."""
+    """The whole environment of a child process of an inner run: PATH, HOME, TMPDIR and the
+    router run's marker (the router) and ``extra``."""
     tmp = {"TMPDIR": paths.tmp} if paths.tmp else {}
-    return {"PATH": paths.path, "HOME": paths.home, **tmp, **extra}
+    target = {ROUTER_TARGET_VARIABLE: paths.target} if paths.target else {}
+    return {"PATH": paths.path, "HOME": paths.home, **tmp, **target, **extra}
+
+
+def on_router_target(environment: Mapping[str, str]) -> bool:
+    """Whether ``environment`` is a router run's (its one exact marker ``ROUTER_TARGET_VARIABLE``
+    = ``ROUTER_TARGET_VALUE``): the router-only tests (``ROUTER_ONLY_TESTS``) run only then."""
+    return environment.get(ROUTER_TARGET_VARIABLE) == ROUTER_TARGET_VALUE
 
 
 def validate_label(label: str) -> str:
@@ -723,13 +846,15 @@ def combined_fingerprint(fingerprints: Sequence[str]) -> str:
 @dataclass
 class Observed:
     """What one gate run saw. ``reports`` holds the pytest report of each leg (None when the leg
-    wrote none); ``fingerprints`` and ``failure_lines`` describe each failure."""
+    wrote none); ``fingerprints`` and ``failure_lines`` describe each failure; ``skip_ids`` the
+    node ids each skip reason skipped, by leg."""
 
     step_exits: dict[str, int] = field(default_factory=dict)
     step_tails: dict[str, str] = field(default_factory=dict)
     mypy_errors: list[MypyError] = field(default_factory=list)
     failures: set[tuple[str, str, str]] = field(default_factory=set)
     skips: dict[str, Counter[str]] = field(default_factory=dict)
+    skip_ids: dict[str, dict[str, list[str]]] = field(default_factory=dict)
     reports: dict[str, Mapping[str, Any] | None] = field(default_factory=dict)
     fingerprints: dict[tuple[str, str, str], str] = field(default_factory=dict)
     failure_lines: dict[tuple[str, str, str], list[str]] = field(default_factory=dict)
@@ -825,19 +950,43 @@ def _pytest_findings(observed: Observed) -> list[str]:
     return findings
 
 
-def _skip_findings(observed: Observed) -> list[str]:
-    """No unreviewed skip is accepted; the source-pinned non-Windows allowset starts empty."""
+def _approval_findings(
+    leg: str, reason: str, count: int, ids: Sequence[str], allowed: Mapping[str, frozenset[str]]
+) -> list[str]:
+    """Why ``count`` skips with ``reason`` (of the tests ``ids``) are not approved by
+    ``allowed``: an unlisted reason, skips that do not each name one distinct test, or a test the
+    reason does not list."""
+    tests = allowed.get(reason)
+    if tests is None:
+        return [f"skip {reason!r} in leg {leg}: {count} unapproved skips"]
+    findings: list[str] = []
+    if len(ids) != count or len(set(ids)) != count:
+        findings.append(f"skip {reason!r} in leg {leg}: {count} skips name {len(set(ids))} "
+                        "distinct tests")  # fmt: skip
+    stray = sorted(set(ids) - tests)
+    if stray:
+        findings.append(f"skip {reason!r} in leg {leg}: not approved for {', '.join(stray)}")
+    return findings
+
+
+def _skip_findings(
+    observed: Observed, allowed: Mapping[str, frozenset[str]] = ALLOWED_NONWINDOWS_SKIPS
+) -> list[str]:
+    """No unreviewed skip is accepted: a skip passes only when ``allowed`` lists its exact reason
+    and every test it skipped (the Docker gate: ``ALLOWED_NONWINDOWS_SKIPS``; a router run:
+    ``ROUTER_ALLOWED_SKIPS``, none)."""
     findings: list[str] = []
     for leg in observed.reported_legs():
         counts = observed.skips.get(leg, Counter())
+        named = observed.skip_ids.get(leg, {})
         accounted = 0
         for reason, count in sorted(counts.items()):
             if type(count) is not int or count < 0:
                 findings.append(f"skip {reason!r} in leg {leg}: invalid count {count!r}")
                 continue
             accounted += count
-            if count and reason not in ALLOWED_NONWINDOWS_SKIPS:
-                findings.append(f"skip {reason!r} in leg {leg}: {count} unapproved skips")
+            if count:
+                findings += _approval_findings(leg, reason, count, named.get(reason, []), allowed)
         report = observed.reports[leg]
         outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
         if isinstance(outcomes, Mapping):
@@ -880,7 +1029,8 @@ def router_leg_findings(
 ) -> list[str]:
     """The strict findings of a router run of ``legs``, by the gate's own rules: a missing or
     failed step, a report that does not prove its tests ran (fewer than ``floor`` passed), every
-    failure, error and collection error, and every unapproved skip."""
+    failure, error and collection error, and every skip (``ROUTER_ALLOWED_SKIPS`` is empty: the
+    router-only tests must run here)."""
     observed = observe({"router": {"steps": steps}})
     findings = _step_findings(observed, router_expected_steps(legs))
     for leg in legs:
@@ -889,7 +1039,8 @@ def router_leg_findings(
             findings += report_problems(
                 f"pytest-{leg}", code, observed.reports.get(leg), floor=floor
             )
-    return [*findings, *_pytest_findings(observed), *_skip_findings(observed)]
+    skips = _skip_findings(observed, ROUTER_ALLOWED_SKIPS)
+    return [*findings, *_pytest_findings(observed), *skips]
 
 
 def failure_evidence(observed: Observed) -> list[dict[str, Any]]:
@@ -919,6 +1070,9 @@ def observed_results(observed: Observed, about: Mapping[str, str]) -> dict[str, 
         "skips": {
             leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())
         },
+        "skip_ids": {
+            leg: dict(sorted(named.items())) for leg, named in sorted(observed.skip_ids.items())
+        },
         "step_exits": dict(sorted(observed.step_exits.items())),
     }
 
@@ -938,6 +1092,12 @@ def _observe_leg(observed: Observed, leg: str, report: object) -> None:
     for key, found in fingerprints.items():
         observed.fingerprints[key] = combined_fingerprint(found)
     observed.skips[leg] = Counter(report.get("skips", {}))
+    named = report.get("skip_ids", {})
+    observed.skip_ids[leg] = {
+        str(reason): [str(node) for node in ids]
+        for reason, ids in (named.items() if isinstance(named, Mapping) else ())
+        if isinstance(ids, list)
+    }
 
 
 def observe(results: Mapping[str, Mapping[str, Any]]) -> Observed:
@@ -962,13 +1122,21 @@ def observe(results: Mapping[str, Mapping[str, Any]]) -> Observed:
 
 class PytestRecorder:
     """Every outcome of one pytest session, by node id, as a JSON-ready document. Each failure
-    carries its fingerprint and the normalised lines behind it (``failure_lines``)."""
+    carries its fingerprint and the normalised lines behind it (``failure_lines``); each skip
+    reason the node ids it skipped (``skip_ids``: the allowset approves exact tests only)."""
 
     def __init__(self) -> None:
         """Start empty."""
         self.outcomes: Counter[str] = Counter()
         self.failures: list[dict[str, Any]] = []
         self.skips: Counter[str] = Counter()
+        self.skip_ids: dict[str, list[str]] = {}
+
+    def _skip(self, report: object) -> None:
+        self.outcomes["skipped"] += 1
+        reason = skip_reason(getattr(report, "longrepr", ""))
+        self.skips[reason] += 1
+        self.skip_ids.setdefault(reason, []).append(str(getattr(report, "nodeid", "")))
 
     def _failure(self, report: object, kind: str) -> None:
         lines = failure_lines(str(getattr(report, "longreprtext", "") or ""))
@@ -988,8 +1156,7 @@ class PytestRecorder:
             self.outcomes["collect"] += 1
             self._failure(report, "collect")
         elif outcome == "skipped":
-            self.outcomes["skipped"] += 1
-            self.skips[skip_reason(getattr(report, "longrepr", ""))] += 1
+            self._skip(report)
 
     def test_report(self, report: object) -> None:
         """One phase (setup, call, teardown) of one test."""
@@ -1005,8 +1172,7 @@ class PytestRecorder:
         elif outcome == "skipped" and expected_failure:
             self.outcomes["xfailed"] += 1
         elif outcome == "skipped":
-            self.outcomes["skipped"] += 1
-            self.skips[skip_reason(getattr(report, "longrepr", ""))] += 1
+            self._skip(report)
 
     def document(self, exit_status: int, deselected: int) -> dict[str, Any]:
         """The report written at the end of the session."""
@@ -1016,6 +1182,7 @@ class PytestRecorder:
             "deselected": deselected,
             "failures": self.failures,
             "skips": dict(sorted(self.skips.items())),
+            "skip_ids": {reason: sorted(ids) for reason, ids in sorted(self.skip_ids.items())},
         }
 
 
@@ -1514,8 +1681,8 @@ def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     command = (
         VENV_PYTHON,
         "-I",
-        f"{SOURCE_MOUNT}/scripts/linux_uid_peer_fixture.py",
-        f"--lifetime={timeout_s + 30}",
+        f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}",
+        f"--lifetime={timeout_s + FIXTURE_GRACE_S}",
         "--",
         *spec.command,
     )
@@ -1562,6 +1729,16 @@ def _run_parallel(
     return outcomes
 
 
+def _run_serial(
+    jobs: Mapping[str, tuple[ContainerSpec, int]], run_dir: Path
+) -> dict[str, ContainerOutcome | InfraError]:
+    """Retain every original job/outcome, joining one complete job before the next."""
+    outcomes: dict[str, ContainerOutcome | InfraError] = {}
+    for job, spec_timeout in jobs.items():
+        outcomes.update(_run_parallel({job: spec_timeout}, run_dir))
+    return outcomes
+
+
 def _infra_problems(outcomes: Mapping[str, ContainerOutcome | InfraError]) -> list[str]:
     problems: list[str] = []
     for job, outcome in sorted(outcomes.items()):
@@ -1588,21 +1765,29 @@ def _write_json(path: Path, document: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(document, indent=1, sort_keys=False) + "\n", encoding="utf-8")
 
 
-def gate_main(label: str) -> int:
+def skip_policy(allowed: Mapping[str, frozenset[str]]) -> dict[str, Any]:
+    """The policy a summary records: strict, and each approved skip reason with its exact tests."""
+    approved = {reason: sorted(tests) for reason, tests in sorted(allowed.items())}
+    return {"mode": "strict", "allowed_nonwindows_skips": approved}
+
+
+def gate_main(label: str, *, serial: bool = False) -> int:
     """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
     tag = ensure_image("amd64")
     run_dir = new_run_directory(label)
     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
     jobs = {"tools": (tools_spec(tag, label), TOOLS_TIMEOUT_S)}
     jobs |= {f"pytest-{leg}": (leg_spec(tag, label, leg), PYTEST_TIMEOUT_S) for leg in LEGS}
-    outcomes = _run_parallel(jobs, run_dir)
+    outcomes = (_run_serial if serial else _run_parallel)(jobs, run_dir)
     summary: dict[str, Any] = {
         "label": label,
         "run": run_dir.name,
         "head": git_head(),
         "image": {"tag": tag, "id": _image_id(tag)},
         "locks": {name: _sha256_of(ROOT / name) for name in IMAGE_LOCKS},
-        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
+        "policy": skip_policy(ALLOWED_NONWINDOWS_SKIPS),
+        "schedule": "serial" if serial else "parallel",
+        "job_order": list(jobs),
     }
     infra = _infra_problems(outcomes)
     results = {
@@ -1700,6 +1885,7 @@ class RouterJob:
     mode: str
     leg: str = ""
     args: tuple[str, ...] = ()
+    root_control: str = ""
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
@@ -1710,10 +1896,18 @@ class RouterJob:
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         validate_router_pytest_args(self.args)
+        if self.root_control and (
+            self.root_control not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata"}
+            or self.mode != "pytest"
+            or self.args
+        ):
+            raise UsageError("Root control accepts only a closed case, without pytest args")
 
     @property
     def step(self) -> str:
         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
+        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+            return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
 
     @property
@@ -1784,6 +1978,7 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "leg": job.leg,
         "args": list(job.args),
         "venv": validate_venv_key(venv),
+        **({"root_control": job.root_control} if job.root_control else {}),
     }
 
 
@@ -1798,7 +1993,10 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
     args, files = document.get("args"), document.get("files")
     if not isinstance(args, list) or type(files) is not int or files < 1:
         raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
-    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args))
+    root_control = document.get("root_control", "")
+    if not isinstance(root_control, str):
+        raise UsageError("invalid Root control")
+    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args), root_control)
     return job, files, validate_venv_key(str(document.get("venv")))
 
 
@@ -1902,7 +2100,7 @@ def _stat_fields(pid: int) -> list[str] | None:
     """The fields of /proc/<pid>/stat after the command name; None when there is no such process
     or it has ended (a zombie)."""
     try:
-        text = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
     fields = text[text.rfind(")") + 2 :].split()
@@ -1989,6 +2187,251 @@ def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) ->
     return True
 
 
+ROOT_ROLE_FENCE: Final = "uncertainty.json"
+ROOT_ROLE_MODE: Final = 0o700
+ROOT_ROLE_FILE_MODE: Final = 0o444
+ROOT_ROLE_RECORD_LIMIT: Final = 4096
+
+
+class _RootRoleScope:
+    """Read-only native custody of the fixed protected nonce namespace."""
+
+    def __init__(self, run: str) -> None:
+        validate_root_role_run(run)
+        self.run = run
+        self.fds: list[int] = []
+        self.edges: list[tuple[int, str, int]] = []
+        self.directory: int | None = None
+        try:
+            current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.fds.append(current)
+            for name in (None, "scratch", "linux-gate-installed-role", run):
+                if name is not None:
+                    try:
+                        child = os.open(
+                            name,
+                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                            dir_fd=current,
+                        )
+                    except FileNotFoundError:
+                        if name == "scratch":
+                            raise InfraError("installed-role native ancestor is absent") from None
+                        self.verify()
+                        return  # Genuine absence under already verified, held Root ancestors.
+                    self.fds.append(child)
+                    self.edges.append((current, name, child))
+                    current = child
+                self.check_directory(current, private=name in ("linux-gate-installed-role", run))
+            self.directory = current
+            self.verify()
+        except BaseException:
+            self.close()
+            raise
+
+    @staticmethod
+    def check_directory(fd: int, *, private: bool) -> None:
+        meta = os.fstat(fd)
+        if (
+            not stat.S_ISDIR(meta.st_mode)
+            or (meta.st_uid, meta.st_gid) != (0, 0)
+            or meta.st_mode & 0o022
+        ):
+            raise InfraError("installed-role native ancestor is unsafe")
+        if private and stat.S_IMODE(meta.st_mode) != ROOT_ROLE_MODE:
+            raise InfraError("installed-role private ancestor mode is unsafe")
+
+    def verify(self) -> None:
+        if not self.fds:
+            raise InfraError("installed-role ancestor scope is retired")
+        self.check_directory(self.fds[0], private=False)
+        for parent, name, child in self.edges:
+            self.check_directory(child, private=name in ("linux-gate-installed-role", self.run))
+            before = os.fstat(child)
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")
+            if any(getattr(before, key) != getattr(after, key) for key in fields):
+                raise InfraError("installed-role native ancestor changed")
+
+    def close(self) -> None:
+        closing, self.fds = self.fds, []
+        self.directory = None
+        failure: OSError | None = None
+        for fd in reversed(closing):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise InfraError("installed-role ancestor retirement is unconfirmed") from failure
+
+
+def _root_role_remove_marker(
+    directory: int,
+    fd: int,
+    identity: tuple[int, ...],
+    raw: bytes,
+) -> None:
+    """Conditional owned-file retirement only; this primitive grants no Root admission."""
+    current = os.stat(ROOT_ROLE_FENCE, dir_fd=directory, follow_symlinks=False)
+    fields = (
+        "st_dev",
+        "st_ino",
+        "st_mode",
+        "st_uid",
+        "st_gid",
+        "st_nlink",
+        "st_size",
+        "st_mtime_ns",
+        "st_ctime_ns",
+    )
+    if (
+        tuple(getattr(current, field) for field in fields) != identity
+        or tuple(getattr(os.fstat(fd), field) for field in fields) != identity
+        or os.pread(fd, len(raw) + 1, 0) != raw
+    ):
+        raise InfraError("installed-role uncertainty marker changed before retirement")
+    os.unlink(ROOT_ROLE_FENCE, dir_fd=directory)
+    os.fsync(directory)
+
+
+class _RootRoleFence:
+    """One native Root marker, owned before effects and never cleared by a report bool."""
+
+    def __init__(self, scope: _RootRoleScope, run: str) -> None:
+        if os.getresuid() != (0, 0, 0) or scope.directory is None or scope.run != run:
+            raise InfraError("installed-role Root marker requires native custody")
+        scope.verify()
+        self.fd = -1
+        self.run = validate_root_role_run(run)
+        self.identity: tuple[int, ...] | None = None
+        self.raw = _role_canonical({"format": "linux-gate.role-uncertainty.v1", "run": self.run})
+        complete = False
+        try:
+            self.fd = os.open(
+                ROOT_ROLE_FENCE,
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o444,
+                dir_fd=scope.directory,
+            )
+            remaining = memoryview(self.raw)
+            while remaining:
+                written = os.write(self.fd, remaining)
+                if written <= 0:
+                    raise InfraError("installed-role uncertainty marker write refused")
+                remaining = remaining[written:]
+            os.fchmod(self.fd, 0o444)
+            os.fsync(self.fd)
+            os.fsync(scope.directory)
+            meta = os.fstat(self.fd)
+            if (
+                not stat.S_ISREG(meta.st_mode)
+                or (meta.st_uid, meta.st_gid) != (0, 0)
+                or meta.st_nlink != 1
+                or stat.S_IMODE(meta.st_mode) != ROOT_ROLE_FILE_MODE
+            ):
+                raise InfraError("installed-role uncertainty marker custody refused")
+            self.identity = self.stat_identity(meta)
+            self.verify(scope)
+            complete = True
+        finally:
+            if not complete:
+                self.close()  # A published/partial marker remains present and BUSY.
+
+    @staticmethod
+    def stat_identity(meta: os.stat_result) -> tuple[int, ...]:
+        return (
+            meta.st_dev,
+            meta.st_ino,
+            meta.st_mode,
+            meta.st_uid,
+            meta.st_gid,
+            meta.st_nlink,
+            meta.st_size,
+            meta.st_mtime_ns,
+            meta.st_ctime_ns,
+        )
+
+    def verify(self, scope: _RootRoleScope) -> None:
+        if self.fd < 0 or self.identity is None or scope.directory is None:
+            raise InfraError("installed-role uncertainty marker is not owned")
+        scope.verify()
+        meta = os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
+        if (
+            self.stat_identity(meta) != self.identity
+            or self.stat_identity(os.fstat(self.fd)) != self.identity
+            or os.pread(self.fd, len(self.raw) + 1, 0) != self.raw
+        ):
+            raise InfraError("installed-role uncertainty marker changed")
+
+    def retire(self, scope: _RootRoleScope, *, metadata: bool = False) -> None:
+        self.verify(scope)
+        try:
+            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except ChildProcessError:
+            pass
+        else:
+            raise InfraError("installed-role descendants are not proven retired")
+        for raw in (
+            "/usr/local/lib/trader-vps",
+            "/opt/wheels",
+            "/opt/bootstrap",
+            "/opt/sbox-bootstrap",
+            "/run/sbox-local",
+            "/run/trader-image-control",
+        ):
+            try:
+                Path(raw).lstat()
+            except FileNotFoundError:
+                continue
+            raise InfraError("installed-role global prefixes are not proven retired")
+        if metadata:
+            try:
+                Path("/run/trader-sbox-channel").lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("installed metadata prefix is not proven retired")
+        self.verify(scope)
+        if scope.directory is None:
+            raise InfraError("installed-role namespace is retired")
+        if self.identity is None or scope.run != self.run:
+            raise InfraError("installed-role uncertainty marker context changed")
+        _root_role_remove_marker(scope.directory, self.fd, self.identity, self.raw)
+
+    def close(self) -> None:
+        closing, self.fd = self.fd, -1
+        if closing >= 0:
+            os.close(closing)
+
+
+def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
+    """The closed nonce fence never treats unsafe or unreadable state as absence."""
+    run = record.get("run")
+    if type(run) is not str or _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
+        return False
+    scope: _RootRoleScope | None = None
+    uncertain = False
+    try:
+        scope = _RootRoleScope(run)
+        if scope.directory is not None:
+            try:
+                os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                uncertain = True  # Present markers, valid OR malformed, always remain BUSY.
+        scope.verify()
+    except (OSError, InfraError):
+        uncertain = True
+    finally:
+        if scope is not None:
+            try:
+                scope.close()
+            except (OSError, InfraError):
+                uncertain = True
+    return uncertain
+
+
 @dataclass(frozen=True, slots=True)
 class RouterLock:
     """One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,
@@ -2015,7 +2458,7 @@ class RouterLock:
             os.close(fd)
             raise RouterBusyError(holder) from None
         previous = _lock_record(fd)
-        if group_alive(previous):
+        if _root_role_uncertain(previous) or group_alive(previous):
             os.close(fd)  # drops the flock again
             raise RouterBusyError(previous)
         os.ftruncate(fd, 0)
@@ -2032,6 +2475,26 @@ class RouterLock:
         os.ftruncate(self.fd, 0)
         fcntl.flock(self.fd, fcntl.LOCK_UN)
         os.close(self.fd)
+
+
+def _root_role_release(lock: RouterLock, run: str) -> None:
+    """An unresolved marker keeps its original record after the native flock is released."""
+    import fcntl  # noqa: PLC0415 - governed native Linux only
+
+    if not _root_role_uncertain({"run": validate_root_role_run(run)}):
+        lock.release()
+        return
+    failure: OSError | None = None
+    try:
+        fcntl.flock(lock.fd, fcntl.LOCK_UN)
+    except OSError as error:
+        failure = error
+    try:
+        os.close(lock.fd)
+    except OSError as error:
+        failure = failure or error
+    if failure is not None:
+        raise InfraError("installed-role unresolved lock retirement failed") from failure
 
 
 def remove_stale_run(runs: Path, stale: str, own: str) -> bool:
@@ -2088,10 +2551,11 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
     return {"exit": 0 if ok else 1, "tail": tail, "files": found, "skipped": other}
 
 
-def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
+def unpack_part(base: Path, part: str, files: int, private: Path) -> dict[str, Any]:
     """The ``tree`` step of a part: a fresh tree from the run's pack in ``<run>/<part>/work`` (no
-    leftover of another leg, so its own Hypothesis database under .cache) and the part's private
-    directories (scratch, HOME, tmp)."""
+    leftover of another leg, so its own Hypothesis database under .cache) and HOME and tmp in the
+    part's private directory ``<private>/<part>``, which root made empty for it
+    (``make_private``)."""
     target = base / validate_part(part)
     try:
         target.mkdir(mode=0o700)
@@ -2099,7 +2563,7 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
             members = [m for m in archive.getmembers() if m.name.split("/")[0] == "work"]
             archive.extractall(target, members=members, filter="data")
         for name in PART_DIRECTORIES:
-            (target / name).mkdir(mode=0o700)
+            (private / part / name).mkdir(mode=0o700)
     except (OSError, tarfile.TarError) as exc:
         return {"exit": 1, "tail": f"the tree of part {part} could not be made: {exc}"}
     return check_unpacked(target / "work", files)
@@ -2108,13 +2572,20 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
 # --- the target: the test container, never the product container ------------------------------
 
 
-def target_problems(hostname: str, present: Sequence[str]) -> list[str]:
+def target_problems(hostname: str, present: Sequence[str], uid: str | None = None) -> list[str]:
     """Why a target is not the test container (empty when it is): its host name must be
-    ``ROUTER_TEST_HOSTNAME`` and no product data (``ROUTER_PROTECTED``; ``present`` names what
-    exists there) may exist."""
+    ``ROUTER_TEST_HOSTNAME``, the login (``uid`` as the target printed it, when the laptop asks)
+    must be root, and no product data (``ROUTER_PROTECTED``; ``present`` names what exists
+    there) may exist."""
     problems = []
     if hostname != ROUTER_TEST_HOSTNAME:
         problems.append(f"its host name is {hostname!r}, not {ROUTER_TEST_HOSTNAME!r}")
+    if uid is not None and uid != str(ROUTER_LOGIN_UID):
+        problems.append(
+            f"it logged in as uid {uid or '?'}, not root: the runner logs in as root to the "
+            "TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py), whose sshd lets "
+            "root in by key"
+        )
     problems += [f"{path} exists there (product data)" for path in present]
     return problems
 
@@ -2123,6 +2594,127 @@ def this_target_problems() -> list[str]:
     """``target_problems`` of the machine this runs on (the router side, before the lock)."""
     present = [path for path in ROUTER_PROTECTED if os.path.lexists(path)]
     return target_problems(socket.gethostname(), present)
+
+
+# --- root on the router: only what needs it ----------------------------------------------------
+
+
+def scratch_problem(scratch: Path, owner: int) -> str:
+    """Why ``scratch`` cannot hold the UID broker's control directory (empty when it can): it
+    must be a real directory of ``owner`` (root on the router) that no one else may write, so
+    uid 1000 can neither plant nor replace the broker's socket. The image trader-test 0.1.3 has
+    it; an older image of trader-test has none."""
+    try:
+        status = scratch.lstat()
+    except OSError:
+        return f"{scratch} does not exist: trader-test does not run the image trader-test 0.1.3"
+    if not stat.S_ISDIR(status.st_mode) or status.st_uid != owner or status.st_mode & 0o022:
+        return f"{scratch} is not a directory of uid {owner} that only it may write"
+    return ""
+
+
+def _remove_entry(path: Path) -> bool:
+    """Remove ``path`` when it exists: a real directory with all it holds (``shutil.rmtree``
+    follows no link inside), anything else, a link included, by itself. True when there was
+    one."""
+    if not os.path.lexists(path):
+        return False
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
+    return True
+
+
+def remove_stale_control(scratch: Path) -> bool:
+    """Remove the control directory a killed UID broker left (``ROUTER_CONTROL``; a broker removes
+    its own on every stop but SIGKILL). Called only under the lock, after the lock found no live
+    process of an earlier run, so no broker is using it. True when there was one."""
+    return _remove_entry(scratch / ROUTER_CONTROL)
+
+
+def make_private(private: Path, parts: Sequence[str], owner: int) -> None:
+    """Root, under the lock, where nothing is (``prepare_private`` removed what was): ``private``
+    (``ROUTER_PRIVATE``) of root, mode ``ROUTER_PRIVATE_MODE``, and in it each part's fresh,
+    empty private directory ``<private>/<part>`` (``router_paths``: its basetemp and reports,
+    HOME and TMPDIR) of ``owner`` (uid 1000), mode 0700. /data is uid 1000's, so root opens
+    ``private`` without following a link, checks it is the directory it just made and makes the
+    parts only through that descriptor: a link planted in /data is never followed, and in
+    ``private`` only root may write, so uid 1000 can neither plant nor replace a part's
+    directory."""
+    names = [validate_part(part) for part in parts]
+    private.mkdir(mode=0o700)
+    fd = os.open(private, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        status = os.fstat(fd)
+        if status.st_uid != os.geteuid() or stat.S_IMODE(status.st_mode) & 0o077:
+            raise InfraError(f"{private} is not the directory root just made for the parts")
+        os.fchmod(fd, ROUTER_PRIVATE_MODE)
+        for name in names:
+            os.mkdir(name, mode=0o700, dir_fd=fd)
+            os.chown(name, owner, owner, dir_fd=fd, follow_symlinks=False)
+    finally:
+        os.close(fd)
+
+
+def prepare_private(private: Path, job: RouterJob, owner: int) -> None:
+    """Root, under the lock, after the lock found no live process of an earlier run (so no part
+    is using one): remove what an earlier run left at ``private`` (all of it; a link by itself,
+    never followed), then make a fresh private directory for each part of ``job``
+    (``make_private``)."""
+    if _remove_entry(private):
+        print(f"removed {private}, which an earlier run left", flush=True)
+    make_private(private, [part for part, _part_job in job.parts()], owner)
+
+
+def clean_scratch(runs: Path, scratch: Path, private: Path, run: str) -> list[str]:
+    """``router-clean``: remove what runs leave (all of ``private``, the parts' private
+    directories, and a killed UID broker's control directory in the root-owned /scratch; a link
+    is removed, never followed) while no run holds the lock, which it takes for that (a stale
+    lock is broken and its run directory removed, as router-inner does); while a run holds it,
+    they are that run's own and stay (the next run removes what is left). The paths removed."""
+    try:
+        lock = RouterLock.acquire(runs, run)
+    except (RouterBusyError, OSError):
+        return []
+    try:
+        remove_stale_run(runs, lock.stale, run)
+        left = (private, scratch / ROUTER_CONTROL)
+        return [str(path) for path in left if _remove_entry(path)]
+    finally:
+        lock.release()
+
+
+def give_pack(pack: Path, uid: int) -> None:
+    """Give the uploaded pack (scp wrote it as root) to ``uid``, who unpacks each part's tree
+    from it: a regular file only, never through a link."""
+    if not stat.S_ISREG(pack.lstat().st_mode):
+        raise InfraError(f"{pack} is not a regular file")
+    os.chown(pack, uid, uid, follow_symlinks=False)
+    pack.chmod(0o600)
+
+
+def drop_to_tester(uid: int) -> None:
+    """The rest of router-inner runs as ``uid``: real and effective uid and gid, no supplementary
+    group; root stays only as the saved uid and gid. Every program it starts runs as ``uid``
+    alone (execve sets the saved ids to the effective ones, and a process whose ids are all
+    non-zero keeps no capability), except the child that starts a part's UID broker
+    (``regain_root``). uid 1000 cannot trace router-inner: its permitted capabilities are not
+    the tracer's, and changing its effective ids made it non-dumpable."""
+    os.setgroups([])
+    os.setresgid(uid, uid, ROUTER_LOGIN_UID)
+    os.setresuid(uid, uid, ROUTER_LOGIN_UID)
+    expected = (uid, uid, ROUTER_LOGIN_UID)
+    if os.getresuid() != expected or os.getresgid() != expected or os.getgroups():
+        raise InfraError(f"router-inner could not run as uid {uid} without any group")
+
+
+def regain_root() -> None:
+    """In the child that starts a part's UID broker, between fork and exec: root again, from the
+    saved ids ``drop_to_tester`` kept. scripts/linux_uid_peer_fixture.py then starts its broker
+    and drops the part's inner run to uid 1000 without any group for good."""
+    os.setresgid(ROUTER_LOGIN_UID, ROUTER_LOGIN_UID, ROUTER_LOGIN_UID)
+    os.setresuid(ROUTER_LOGIN_UID, ROUTER_LOGIN_UID, ROUTER_LOGIN_UID)
 
 
 # --- one router job ----------------------------------------------------------------------------
@@ -2139,6 +2731,19 @@ def router_child_argv(run: str, key: str, job: RouterJob, part: str) -> list[str
     ]  # fmt: skip
 
 
+def router_part_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]:
+    """A part's inner run under its own UID broker, as a Docker leg (``uid_fixture_spec``): the
+    router's root-owned Python runs scripts/linux_uid_peer_fixture.py from the runner's tree
+    (unpacked by root), which starts the broker, drops to uid 1000 without any group for good and
+    runs ``router_child_argv``. The broker lives the part's budget plus ``FIXTURE_GRACE_S``."""
+    budget = PYTEST_TIMEOUT_S if job.mode == "pytest" else ARM64_TIMEOUT_S
+    fixture = f"{ROUTER_RUNS}/{validate_run(run)}/work/{FIXTURE_SCRIPT}"
+    return [
+        ROUTER_PYTHON, "-I", fixture, f"--lifetime={budget + FIXTURE_GRACE_S}", "--",
+        *router_child_argv(run, key, job, part),
+    ]  # fmt: skip
+
+
 ChildRunner = Callable[
     [Sequence[str], Mapping[str, str], Path, Sequence[int]], tuple[int, dict[str, Any] | None, str]
 ]
@@ -2147,8 +2752,9 @@ ChildRunner = Callable[
 def _run_child(
     argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
 ) -> tuple[int, dict[str, Any] | None, str]:
-    """Run one part (``keep_fds``: the lock, inherited), echo its output and keep its result line
-    (printed again, merged) and the tail of its output."""
+    """Run one part (``router_part_argv``; ``keep_fds``: the lock, inherited) as root again for its
+    UID broker (``regain_root``), echo its output and keep its result line (printed again, merged)
+    and the tail of its output."""
     process = subprocess.Popen(
         list(argv),
         cwd=cwd,
@@ -2157,6 +2763,7 @@ def _run_child(
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         pass_fds=tuple(keep_fds),
+        preexec_fn=regain_root,  # noqa: PLW1509 - router-inner has one thread; setres[gu]id only
     )
     last = b""
     tail: list[bytes] = []
@@ -2178,20 +2785,28 @@ def _run_child(
 
 
 def _run_parts(
-    base: Path, job: RouterJob, files: int, key: str, child: ChildRunner, keep_fds: Sequence[int]
+    base: Path,
+    job: RouterJob,
+    files: int,
+    key: str,
+    *,
+    private: Path,
+    child: ChildRunner,
+    keep_fds: Sequence[int],
 ) -> dict[str, Any]:
-    """Each part of the job in its own fresh tree: the part's inner run in the cached venv, from
-    the part's directory, with the part's environment (its HOME and TMPDIR); their steps (a part's
-    setup step named ``<step>-<part>``) and whether every part reported a result."""
+    """Each part of the job in its own fresh tree: the part's inner run in the cached venv under
+    its own UID broker (``router_part_argv``), from the part's directory, with the part's
+    environment (its HOME and TMPDIR in its private directory under ``private``); their steps (a
+    part's setup step named ``<step>-<part>``) and whether every part reported a result."""
     steps: dict[str, dict[str, Any]] = {}
     complete = True
     about: dict[str, Any] = {}
     for part, part_job in job.parts():
-        steps[f"tree-{part}"] = unpack_part(base, part, files)
+        steps[f"tree-{part}"] = unpack_part(base, part, files, private)
         if steps[f"tree-{part}"]["exit"] != 0:
             complete = False
             continue
-        argv = router_child_argv(base.name, key, part_job, part)
+        argv = router_part_argv(base.name, key, part_job, part)
         environment = child_environment({}, paths=router_paths(base.name, key, part))
         code, inner, tail = child(argv, environment, base / part, keep_fds)
         if inner is None:
@@ -2212,6 +2827,7 @@ def _router_job(
     loaded: tuple[RouterJob, int, str],
     *,
     venvs: Path,
+    private: Path,
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
@@ -2224,6 +2840,11 @@ def _router_job(
     result: dict[str, Any] = {"steps": steps, "complete": False, "router": {"run": base.name}}
     if steps["snapshot"]["exit"] != 0:
         return result
+    if job.root_control:
+        return {
+            **_router_root_control(base, job, files, child, keep_fds, steps),
+            "router": result["router"],
+        }
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result
@@ -2233,51 +2854,73 @@ def _router_job(
     steps["venv"] = ensure_venv(venvs, key, python, lambda target: build(target, work, environment))
     if steps["venv"]["exit"] != 0:
         return result
-    parts = _run_parts(base, job, files, key, child, keep_fds)
+    parts = _run_parts(base, job, files, key, private=private, child=child, keep_fds=keep_fds)
     return {**parts, "steps": {**steps, **parts["steps"]}, "router": result["router"]}
 
 
-def router_inner_main(
-    run: str,
-    *,
-    runs: Path | None = None,
-    venvs: Path | None = None,
-    uid: int = ROUTER_UID,
-    build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv,
-    child: ChildRunner = _run_child,
-    target: Callable[[], list[str]] = this_target_problems,
-) -> int:
-    """The router side of a router job (``router-inner --run R``), run by the router's own
-    Python as uid 1000 under ionice and nice: refuse any machine but the test container
-    (``target``), record the run's process group, take the lock (refused while another run holds
-    it or its processes still run; a stale lock is broken and its run directory removed), remove
-    the run directories earlier runs left, check the unpacked snapshot, make or reuse the cached
-    venv, run each part in its own fresh tree, write ``result.json`` and print its result line."""
-    runs = runs or Path(ROUTER_RUNS)
-    base = runs / validate_run(run)
-    if os.getuid() != uid:
-        print(f"router-inner runs as uid {uid}, this is uid {os.getuid()}", flush=True)
+@dataclass(frozen=True, slots=True)
+class RouterSide:
+    """Where router-inner works and who it is: the router's own paths and ids by default; the
+    tests give their own directories and uid, and fakes for the venv build, the parts, the target
+    check and the drop to the test uid."""
+
+    runs: Path = Path(ROUTER_RUNS)
+    venvs: Path = Path(ROUTER_VENVS)
+    scratch: Path = Path(ROUTER_SCRATCH)
+    private: Path = Path(ROUTER_PRIVATE)
+    uid: int = ROUTER_LOGIN_UID  # router-inner starts as this uid (root on the router)
+    tester: int = ROUTER_UID  # and goes on as this one
+    build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv
+    child: ChildRunner = _run_child
+    target: Callable[[], list[str]] = this_target_problems
+    drop: Callable[[int], None] = drop_to_tester
+
+
+def router_inner_main(run: str, side: RouterSide | None = None) -> int:
+    """The router side of a router job (``router-inner --run R``), started as root by the
+    router's own Python under ionice and nice: refuse any machine but the test container
+    (``target``) and a test container without the image's root-owned /scratch
+    (``scratch_problem``), record the run's process group, take the lock (refused while another
+    run holds it or its processes still run; a stale lock is broken and its run directory
+    removed), remove the run directories earlier runs left and the control directory a killed UID
+    broker left, make each part's private directory for uid 1000 in /data/s on the local disk
+    (``prepare_private``), give the pack to uid 1000 and go on as uid 1000
+    (``drop_to_tester``): check the unpacked snapshot, make or reuse the cached venv, run each
+    part in its own fresh tree under its own UID broker, write ``result.json`` and print its
+    result line."""
+    side = side or RouterSide()
+    base = side.runs / validate_run(run)
+    if os.getuid() != side.uid:
+        print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
+              f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
-    refused = target()
+    problem = scratch_problem(side.scratch, side.uid)
+    refused = [*side.target(), *([problem] if problem else [])]
     if refused:
         print(TARGET_REFUSED + "; ".join(refused), flush=True)
         return EXIT_INFRA
     loaded = load_job(base / ROUTER_JOB)
     _write_json(base / ROUTER_OWNER, owner_record())
     try:
-        lock = RouterLock.acquire(runs, run)
+        lock = RouterLock.acquire(side.runs, run)
     except RouterBusyError as busy:
         print(BUSY_MARKER + json.dumps(busy.holder), flush=True)
         return ROUTER_BUSY_EXIT
     try:
-        if remove_stale_run(runs, lock.stale, run):
+        if remove_stale_run(side.runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
-        swept = sweep_runs(runs, run)
+        swept = sweep_runs(side.runs, run)
         if swept:
             print(f"removed run directories earlier runs left: {', '.join(swept)}", flush=True)
+        if remove_stale_control(side.scratch):
+            print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
+                  flush=True)  # fmt: skip
+        prepare_private(side.private, loaded[0], side.tester)
+        give_pack(base / ROUTER_PACK, side.tester)
+        side.drop(side.tester)
         result = _router_job(
-            base, loaded, venvs=venvs or Path(ROUTER_VENVS), build=build, child=child,
-            keep_fds=(lock.fd,),
+            base, loaded, venvs=side.venvs, private=side.private, build=side.build,
+            child=side.child, keep_fds=(lock.fd,),
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
@@ -2288,15 +2931,27 @@ def router_inner_main(
 
 
 def router_clean_main(
-    run: str, *, runs: Path | None = None, grace_s: int = ROUTER_STOP_GRACE_S
+    run: str,
+    *,
+    runs: Path | None = None,
+    scratch: Path | None = None,
+    private: Path | None = None,
+    grace_s: int = ROUTER_STOP_GRACE_S,
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
-    remove its directory. The laptop calls it after every run: on success, on failure, after
+    remove its directory and, while no run holds the lock, what runs left in /data/s and /scratch
+    (``clean_scratch``). The laptop calls it after every run: on success, on failure, after
     Ctrl-C or a lost connection (ssh runs without a terminal, so nothing else would stop it)."""
-    base = (runs or Path(ROUTER_RUNS)) / validate_run(run)
+    runs = runs or Path(ROUTER_RUNS)
+    scratch = scratch or Path(ROUTER_SCRATCH)
+    private = private or Path(ROUTER_PRIVATE)
+    base = runs / validate_run(run)
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
+    removed = clean_scratch(runs, scratch, private, run)
+    if removed:
+        print(f"removed what runs left: {', '.join(removed)}", flush=True)
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA
@@ -2380,42 +3035,1449 @@ def scp_argv(target: RouterTarget, tool: str, source: str, destination: str) -> 
     ]  # fmt: skip
 
 
+def remote_command(command: str) -> str:
+    """``command`` with the system PATH (``ROUTER_SYSTEM_PATH``): root never runs a program from a
+    directory another user may write, whatever PATH the login gave (``RouterLink.remote``)."""
+    return f"export PATH={ROUTER_SYSTEM_PATH} && {command}"
+
+
 def target_command() -> str:
-    """Print ``TARGET_MARKER``, the target's host name and every path of ``ROUTER_PROTECTED``
-    that exists there, on one line (fixed text; it creates nothing)."""
+    """Print ``TARGET_MARKER``, the target's host name, the uid of the login and every path of
+    ``ROUTER_PROTECTED`` that exists there, on one line (fixed text; it creates nothing)."""
     paths = " ".join(ROUTER_PROTECTED)
     return (
-        f"printf '%s%s' '{TARGET_MARKER}' \"$(uname -n)\"; for p in {paths}; do "
+        f"printf '%s%s %s' '{TARGET_MARKER}' \"$(uname -n)\" \"$(id -u)\"; for p in {paths}; do "
         f'if [ -e "$p" ] || [ -L "$p" ]; then printf \' %s\' "$p"; fi; done; printf \'\\n\''
     )
 
 
 def target_answer_problems(code: int, output: str) -> list[str]:
-    """Why the answer to ``target_command`` does not show the test container (empty when it
-    does): its last marker line names the host and the product data present (ssh's own notices
-    may come before or after it)."""
+    """Why the answer to ``target_command`` does not show the test container with a root login
+    (empty when it does): its last marker line names the host, the login's uid and the product
+    data present (ssh's own notices may come before or after it)."""
     if code == 0:
         for line in reversed(output.splitlines()):
             if line.startswith(TARGET_MARKER):
                 fields = line.removeprefix(TARGET_MARKER).split()
-                return target_problems(fields[0] if fields else "", fields[1:])
+                host, uid = [*fields, "", ""][:2]
+                return target_problems(host, fields[2:], uid)
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
-def mkrun_command(label: str) -> str:
-    """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private) and print its name."""
-    label = validate_label(label)
-    return (
-        f"umask 077 && mkdir -p {ROUTER_RUNS} && stamp=$(date -u +%Y%m%dT%H%M%SZ) && "
-        f"mkdir {ROUTER_RUNS}/{label}-$stamp && printf '%s\\n' {label}-$stamp"
+_ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
+_ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
+_ROLE_REUSE_INPUT_COUNT: Final = 156
+_ROLE_ARM_WHEELS: Final = {
+    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
+        "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
+    ),
+    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": (
+        "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+    ),
+    "pycparser-3.0-py3-none-any.whl": (
+        "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+    ),
+    "websockets-17.2-cp314-cp314-manylinux2014_aarch64"
+    ".manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": (
+        "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+    ),
+}
+
+
+def _role_git_bytes(*arguments: str) -> bytes:
+    """Host-side immutable Git inputs only; never used by the privileged native case."""
+    try:
+        return subprocess.run(
+            ["git", "-C", str(ROOT), *arguments],
+            check=True,
+            capture_output=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise InfraError("installed-role Git input unavailable") from error
+
+
+def _role_host_artifact(path: Path, limit: int) -> bytes:
+    """Known public fixture files only; refuse links and changing local artifact bytes."""
+    if sys.platform == "win32":
+        reader, head = _role_windows_artifact_reader()
+        try:
+            reader._directory(path.parent)  # noqa: SLF001 - exact captured B10 input guard
+            data = reader._read(path, limit)  # noqa: SLF001 - exact captured B10 native reader
+        except (OSError, ValueError) as error:
+            raise InfraError("installed-role artifact identity refused") from error
+        if not data:
+            raise InfraError("installed-role artifact identity refused")
+        if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+            raise InfraError("installed-role reader Git identity changed")
+        return cast("bytes", data)
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or not 0 < before.st_size <= limit:
+        raise InfraError("installed-role artifact identity refused")
+    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+    with path.open("rb") as stream:
+        # Compare the opened object BEFORE reading; a swapped leaf is not its old artifact.
+        opened = os.fstat(stream.fileno())
+        if any(getattr(before, key) != getattr(opened, key) for key in fields):
+            raise InfraError("installed-role artifact changed before capture")
+        data = stream.read(limit + 1)
+        after = os.fstat(stream.fileno())
+    current = path.lstat()
+    if len(data) != before.st_size or any(
+        getattr(before, key) != getattr(state, key) for state in (after, current) for key in fields
+    ):
+        raise InfraError("installed-role artifact changed during capture")
+    return data
+
+
+def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
+    """Reuse the reviewed actual producer, without rebuild, resolution or native retest.
+
+    All 153 package inputs plus the builder, verifier and lock must still equal
+    the original immutable producer commit. A future package change refuses this
+    fixed retained cohort instead of laundering an old wheel onto new source.
+    """
+    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+    }
+    if len(inputs) != _ROLE_REUSE_INPUT_COUNT:
+        raise InfraError("installed-role retained producer input cohort changed")
+    for name in sorted(inputs):
+        if source.get(name) != _role_git_bytes("show", _ROLE_REUSE_HEAD + ":" + name):
+            raise InfraError("installed-role retained producer input changed")
+    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-9d6-actual-v1"
+    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
+    if hashlib.sha256(raw).hexdigest() != _ROLE_PACKET_SHA:
+        raise InfraError("installed-role retained producer record changed")
+    record = json.loads(raw)
+    artifacts: dict[str, bytes] = {}
+    for name in ("safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"):
+        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
+        row = record["files"][name]
+        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("installed-role retained producer artifact changed")
+        artifacts[name] = data
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
+        raise InfraError("installed-role native dependency lock changed")
+    wheels = (
+        cache
+        / "p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32/safe-box-wheels"
+    )
+    for name, digest in _ROLE_ARM_WHEELS.items():
+        data = _role_host_artifact(wheels / name, 32 * 1024 * 1024)
+        if (
+            hashlib.sha256(data).hexdigest() != digest
+            or digest.encode("ascii") not in artifacts["safebox.lock"]
+        ):
+            raise InfraError("installed-role retained ARM wheel changed")
+        artifacts[name] = data
+    return artifacts
+
+
+def _role_packet_files(
+    record: Mapping[str, Any], packet: Path, source: Mapping[str, bytes], *, metadata: bool = False
+) -> dict[str, bytes]:
+    expected_names = {"safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"}
+    expected_names.update(_ROLE_ARM_WHEELS)
+    if metadata:
+        expected_names.add("core-builder-subsets.json")
+    rows = record["files"]
+    if type(rows) is not dict or set(rows) != expected_names:
+        raise InfraError("installed-role current producer flat payload refused")
+    artifacts: dict[str, bytes] = {}
+    for name in sorted(expected_names):
+        row = rows[name]
+        if (
+            type(row) is not dict
+            or set(row) != {"sha256", "size"}
+            or type(row["size"]) is not int
+            or row["size"] <= 0
+            or type(row["sha256"]) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None
+        ):
+            raise InfraError("installed-role current artifact row refused")
+        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
+        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise InfraError("installed-role current artifact bytes changed")
+        artifacts[name] = data
+    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
+        raise InfraError("installed-role current dependency lock changed")
+    return artifacts
+
+
+_ROLE_HELPER_IMPORTS: Final = {
+    "scripts/deploy/build_image_context.py": (
+        "_role_context_reader",
+        frozenset(
+            {
+                "__future__",
+                "argparse",
+                "ast",
+                "ctypes",
+                "ctypes._layout",
+                "errno",
+                "json",
+                "os",
+                "re",
+                "shutil",
+                "stat",
+                "sys",
+                "tempfile",
+                "pathlib",
+                "typing",
+                "collections.abc",
+                "msvcrt",
+            }
+        ),
+    ),
+    "scripts/deploy/build_sbox_bootstrap.py": (
+        "_role_pure_builder",
+        frozenset(
+            {
+                "__future__",
+                "base64",
+                "collections.abc",
+                "csv",
+                "hashlib",
+                "io",
+                "json",
+                "typing",
+                "zipfile",
+            }
+        ),
+    ),
+    "deploy/router/release_manifest.py": (
+        "_role_wheel_verifier",
+        frozenset(
+            {
+                "__future__",
+                "base64",
+                "collections.abc",
+                "csv",
+                "dataclasses",
+                "datetime",
+                "email.message",
+                "email.parser",
+                "hashlib",
+                "io",
+                "itertools",
+                "json",
+                "re",
+                "stat",
+                "typing",
+                "zipfile",
+                "zlib",
+            }
+        ),
+    ),
+}
+
+
+def _role_captured_helper(
+    relative: str, data: bytes, *, dependencies: Mapping[str, ModuleType] | None = None
+) -> ModuleType:
+    """Execute the already captured helper bytes, never a path or timestamp pyc.
+
+    The audited helpers have only this fixed stdlib or captured dependency closure. This is
+    execution provenance, not a sandbox or permission to execute caller code.
+    """
+    if relative not in _ROLE_HELPER_IMPORTS or type(data) is not bytes:
+        raise InfraError("installed-role captured helper refused")
+    name, imports = _ROLE_HELPER_IMPORTS[relative]
+    logical_name = "<captured:" + relative + ">"
+    code = compile(data, logical_name, "exec", dont_inherit=True)
+    module = ModuleType(name)
+    module.__file__ = logical_name
+    module.__package__ = "_role_captured"
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if relative == "scripts/deploy/build_image_context.py" and not level:
+            if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                package = ModuleType("_role_captured_router")
+                package.__dict__["release_manifest"] = dependencies[
+                    "deploy.router.release_manifest"
+                ]
+                return package
+            if imported == "scripts.deploy.build_sbox_bootstrap" and tuple(fromlist) == (
+                "WHEEL_NAME",
+                "distribution",
+            ):
+                if dependencies is None or set(dependencies) != {
+                    "deploy.router.release_manifest",
+                    "scripts.deploy.build_sbox_bootstrap",
+                }:
+                    raise InfraError("installed-role captured helper dependency refused")
+                return dependencies[imported]
+        if level or imported not in imports:
+            raise InfraError("installed-role captured helper dependency refused")
+        return builtins.__import__(imported, namespace, local_namespace, fromlist, level)
+
+    module.__dict__["__builtins__"] = {**vars(builtins), "__import__": owned_import}
+    registered = name in sys.modules
+    previous = sys.modules.get(name)
+    sys.modules[name] = module  # dataclasses resolves only this exact fresh namespace.
+    try:
+        exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    finally:
+        if registered:
+            sys.modules[name] = cast("ModuleType", previous)
+        else:
+            sys.modules.pop(name, None)
+    return module
+
+
+def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
+    """Fresh committed B10 reader and its exact captured two-module dependency closure."""
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("installed-role reader Git identity refused")
+    relatives = (
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_image_context.py",
+    )
+    captured = {name: _role_git_bytes("show", head + ":" + name) for name in relatives}
+    builder = _role_captured_helper(relatives[0], captured[relatives[0]])
+    verifier = _role_captured_helper(relatives[1], captured[relatives[1]])
+    reader = _role_captured_helper(
+        relatives[2],
+        captured[relatives[2]],
+        dependencies={
+            "scripts.deploy.build_sbox_bootstrap": builder,
+            "deploy.router.release_manifest": verifier,
+        },
+    )
+    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+        raise InfraError("installed-role reader Git identity changed")
+    return reader, head
+
+
+def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
+    # Only these two captured, audited, data-only modules may validate distributions.
+    builder = _role_captured_helper(
+        "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]
+    )
+    verifier = _role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
+    wheel, census = builder.distribution(source)
+    pure = "trader_safebox_bootstrap-0-py3-none-any.whl"
+    if artifacts[pure] != wheel or artifacts["source.json"] != census:
+        raise InfraError("installed-role pure distribution differs from captured source")
+    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
+    for name in (pure, *_ROLE_ARM_WHEELS):
+        verifier.inspect_wheel(name, artifacts[name], target)
+    for name, digest in _ROLE_ARM_WHEELS.items():
+        if (
+            hashlib.sha256(artifacts[name]).hexdigest() != digest
+            or digest.encode("ascii") not in artifacts["safebox.lock"]
+        ):
+            raise InfraError("installed-role retained ARM dependency changed")
+
+
+def _role_record_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+    record: dict[str, Any] = {}
+    for key, value in items:
+        if key in record:
+            raise InfraError("installed-role duplicate producer field refused")
+        record[key] = value
+    return record
+
+
+def _role_metadata_artifact(source: Mapping[str, bytes]) -> bytes:
+    """Invoke only the actual captured original public DATA builder and dependencies."""
+    builder = _role_captured_helper(
+        "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]
+    )
+    verifier = _role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
+    context = _role_captured_helper(
+        "scripts/deploy/build_image_context.py",
+        source["scripts/deploy/build_image_context.py"],
+        dependencies={
+            "scripts.deploy.build_sbox_bootstrap": builder,
+            "deploy.router.release_manifest": verifier,
+        },
+    )
+    result = context.core_builder_subsets(source)
+    if type(result) is not bytes:
+        raise InfraError("installed metadata original builder result refused")
+    return result
+
+
+def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus fixed metadata extension.
+    source: Mapping[str, bytes], cache: Path, *, metadata: bool = False
+) -> dict[str, bytes]:
+    """Validate fixed current producer DATA; no installation or approval is inferred."""
+    packet = (
+        cache
+        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
+    )
+    if metadata:
+        packet = (
+            cache
+            / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-metadata-current-v1"
+        )
+    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
+    record = json.loads(raw, object_pairs_hook=_role_record_pairs)
+    keys = {
+        "format",
+        "source_head",
+        "source_zip_sha256",
+        "source_inventory_sha256",
+        "source_files",
+        "inputs",
+        "target",
+        "files",
+    }
+    if (
+        type(record) is not dict
+        or set(record) != keys
+        or record["format"] != "trader.sbox-role-artifacts.v2"
+        or record["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+    ):
+        raise InfraError("installed-role current producer grammar refused")
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    archive = _role_git_bytes("archive", "--format=zip", head)
+    original: dict[str, bytes] = {}
+    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
+        for member in frozen.infolist():
+            if member.is_dir():
+                continue
+            name = member.filename
+            if (
+                name in original
+                or name.startswith("/")
+                or "\\" in name
+                or any(part in {"", ".", ".."} for part in name.split("/"))
+                or stat.S_ISLNK(member.external_attr >> 16)
+            ):
+                raise InfraError("installed-role original source archive refused")
+            original[name] = frozen.read(member)
+    captured = {name: data for name, data in original.items() if snapshot_refusal(name) is None}
+    if captured != source:
+        raise InfraError("installed-role current source is not the exact committed snapshot")
+    inventory = {
+        "head": head,
+        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+        "archive_sha256": hashlib.sha256(archive).hexdigest(),
+    }
+    inventory_sha = hashlib.sha256(json.dumps(inventory, indent=2).encode("utf-8")).hexdigest()
+    if (
+        record["source_head"] != head
+        or record["source_zip_sha256"] != inventory["archive_sha256"]
+        or record["source_inventory_sha256"] != inventory_sha
+        or type(record["source_files"]) is not int
+        or record["source_files"] != len(original)
+    ):
+        raise InfraError("installed-role current producer source binding refused")
+    names = {name for name in source if name.startswith("src/trader_safebox/")} | {
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+    }
+    if metadata:
+        names.update(
+            {
+                "scripts/deploy/build_image_context.py",
+                *[
+                    "src/trader/adapters/" + venue + "/trade_endpoints.py"
+                    for venue in ("binance", "bybit", "okx")
+                ],
+            }
+        )
+    inputs = {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(names)}
+    if record["inputs"] != inputs:
+        raise InfraError("installed-role current producer input census refused")
+    artifacts = _role_packet_files(record, packet, source, metadata=metadata)
+    _role_verify_distributions(
+        source,
+        {name: data for name, data in artifacts.items() if name != "core-builder-subsets.json"},
+    )
+    if metadata:
+        expected = _role_metadata_artifact(source)
+        if artifacts["core-builder-subsets.json"] != expected:
+            raise InfraError("installed metadata original builder output changed")
+    if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != raw:
+        raise InfraError("installed-role current producer record changed")
+    if _role_packet_files(record, packet, source, metadata=metadata) != artifacts:
+        raise InfraError("installed-role current artifact cohort changed")
+    return artifacts
+
+
+def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
+    """Capture only the exact existing governed pack, including its separate job document."""
+    rows: dict[str, bytes] = {}
+    directories: set[str] = set()
+    with tarfile.open(pack, "r:gz") as archive:
+        for member in archive:
+            name = member.name
+            if (
+                name in rows
+                or name in directories
+                or not name.isascii()
+                or "\\" in name
+                or any(part in {"", ".", ".."} for part in name.split("/"))
+                or member.linkname
+                or member.issparse()
+            ):
+                raise InfraError("installed-role source pack identity refused")
+            if member.isdir():
+                directories.add(name)
+                continue
+            if name != ROUTER_JOB and (
+                not name.startswith("work/")
+                or snapshot_refusal(name.removeprefix("work/")) is not None
+            ):
+                raise InfraError("installed-role source pack path refused")
+            if not member.isfile() or member.size > 32 * 1024 * 1024:
+                raise InfraError("installed-role source pack type refused")
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise InfraError("installed-role source pack missing bytes")
+            with stream:
+                data = stream.read(member.size + 1)
+            if len(data) != member.size:
+                raise InfraError("installed-role source pack length refused")
+            rows[name] = data
+    expected = {
+        "/".join(name.split("/")[:i]) for name in rows for i in range(1, len(name.split("/")))
+    }
+    if directories != expected or ROUTER_JOB not in rows:
+        raise InfraError("installed-role source pack directory closure refused")
+    source = {
+        name.removeprefix("work/"): data for name, data in rows.items() if name.startswith("work/")
+    }
+    if len(source) + 1 != len(rows) or not source:
+        raise InfraError("installed-role source pack closure refused")
+    return source, rows
+
+
+def _role_canonical(document: Mapping[str, Any]) -> bytes:
+    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
     )
 
 
+def _role_prepare_courier(
+    staging: Path, pack: Path, cache: Path, *, metadata: bool = False
+) -> dict[str, Any]:
+    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+    source, rows = _role_pack_inputs(pack)
+    artifacts = (
+        _role_fresh_artifacts(source, cache, metadata=True)
+        if metadata
+        else _role_fresh_artifacts(source, cache)
+    )
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, data in sorted(artifacts.items()):
+            member = _tar_member(name, size=len(data))
+            member.mode = 0o444
+            archive.addfile(member, io.BytesIO(data))
+    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    artifact_rows = {
+        name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        for name, data in sorted(artifacts.items())
+    }
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("installed-role actual Git identity refused")
+    document = {
+        "format": "linux-gate.sbox-metadata-payload.v1"
+        if metadata
+        else "linux-gate.sbox-role-payload.v1",
+        "head": head,
+        "source_archive_sha256": pack_sha,
+        "source_files": source_sha,
+        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    binding = {
+        "format": "linux-gate.role-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    # This is provenance/count DATA, not tests passed, Root birth or release authority.
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": binding["payload_sha256"],
+        "source_files": len(source),
+        "sidecar_files": len(artifacts),
+        "current_producer": {
+            "format": "trader.sbox-role-artifacts.v2",
+            "source_head": head,
+            "input_files": sum(name.startswith("src/trader_safebox/") for name in source)
+            + (7 if metadata else 3),
+        },
+        "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
+        "head": head,
+        "source_sha256": document["source_sha256"],
+        "package_files": sum(name.startswith("src/trader_safebox/") for name in source),
+    }
+
+
+_ROOT_ROLE_MKRUN: Final = r"""
+import json, os, re, stat, sys
+run = sys.argv[1]
+if os.getuid() != 0 or os.getgid() != 0:
+    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
+    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+owned = []
+try:
+    parent = os.open("/", flags)
+    owned.append(parent)
+    for name in (None, "scratch", "linux-gate-installed-role"):
+        if name is not None:
+            if name == "linux-gate-installed-role":
+                try:
+                    os.mkdir(name, 0o700, dir_fd=parent)
+                except FileExistsError:
+                    pass
+            child = os.open(name, flags, dir_fd=parent)
+            owned.append(child)
+            before = os.fstat(child)
+            path = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (before.st_dev, before.st_ino) != (path.st_dev, path.st_ino):
+                raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+            parent = child
+        meta = os.fstat(parent)
+        if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        if stat.S_IMODE(meta.st_mode) & 0o022:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        if name == "linux-gate-installed-role" and stat.S_IMODE(meta.st_mode) != 0o700:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    os.mkdir(run, 0o700, dir_fd=parent)
+    child = os.open(run, flags, dir_fd=parent)
+    owned.append(child)
+    meta = os.fstat(child)
+    path = os.stat(run, dir_fd=parent, follow_symlinks=False)
+    if (meta.st_dev, meta.st_ino) != (path.st_dev, path.st_ino):
+        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    if (meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) != (0, 0, 0o700):
+        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    document = {"format": "linux-gate.role-staging.v1", "run": run,
+                "dev": meta.st_dev, "ino": meta.st_ino}
+    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
+    record = os.open("staging.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                     os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=child)
+    owned.append(record)
+    remaining = memoryview(raw)
+    while remaining:
+        count = os.write(record, remaining)
+        if count <= 0:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        remaining = remaining[count:]
+    os.fchmod(record, 0o444)
+    os.fsync(record)
+    os.fsync(child)
+    os.fsync(parent)
+    print(raw.decode("ascii"))
+finally:
+    failed = False
+    for fd in reversed(owned):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise SystemExit("ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED")
+"""
+
+
+_ROOT_NATIVE_NAMESPACE_SOURCE: Final = r'''
+def _native_namespace_view():
+    """Fixed native self view. Metadata only; outer Root/birth/boot checks remain mandatory."""
+    import ctypes
+    import errno
+    import os
+    import re
+    import stat
+
+    held = []
+    directories = []
+    proc_magic, ns_magic = 0x9FA0, 0x6E736673
+
+    def refuse():
+        raise ValueError("NATIVE_NAMESPACE_VIEW_REFUSED")
+
+    def identity(meta):
+        return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+
+    def filesystem(fd, expected):
+        library = ctypes.CDLL(None, use_errno=True)
+        storage = ctypes.create_string_buffer(256)
+        if (ctypes.sizeof(ctypes.c_long) != 8
+                or library.fstatfs(fd, ctypes.byref(storage)) != 0
+                or ctypes.c_long.from_buffer(storage).value != expected):
+            refuse()
+
+    def directory(name, parent=None):
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(name, flags) if parent is None else os.open(name, flags, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(
+            name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(before.st_mode) or identity(before) != identity(named):
+            refuse()
+        directories.append((fd, name, parent, identity(before)))
+        return fd
+
+    def check_directories():
+        for fd, name, parent, expected in directories:
+            named = os.stat(name, follow_symlinks=False) if parent is None else os.stat(
+                name, dir_fd=parent, follow_symlinks=False)
+            if identity(os.fstat(fd)) != expected or identity(named) != expected:
+                refuse()
+
+    def link_identity(parent, name):
+        before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISLNK(before.st_mode):
+            refuse()
+        fd = os.open(name, os.O_RDONLY | os.O_CLOEXEC, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, ns_magic)
+        native = os.fstat(fd)
+        if not stat.S_ISREG(native.st_mode) or native.st_dev < 0 or native.st_ino <= 0:
+            refuse()
+        named = os.stat(name, dir_fd=parent)
+        if ((native.st_dev, native.st_ino) != (named.st_dev, named.st_ino)
+                or identity(before) != identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                or identity(native) != identity(os.fstat(fd))):
+            refuse()
+        return {"dev": native.st_dev, "ino": native.st_ino}
+
+    def missing(parent, name):
+        try:
+            os.stat(name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError as error:
+            if error.errno != errno.ENOENT:
+                raise
+            return True
+        return False
+
+    def offsets(parent):
+        fd = os.open("timens_offsets", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC |
+                     os.O_NONBLOCK, dir_fd=parent)
+        held.append(fd)
+        filesystem(fd, proc_magic)
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            refuse()
+        raw = bytearray()
+        while len(raw) <= 4096:
+            piece = os.read(fd, min(4097 - len(raw), 4096))
+            if not piece:
+                break
+            raw.extend(piece)
+        if (len(raw) > 4096 or identity(before) != identity(os.fstat(fd))
+                or identity(before) != identity(os.stat("timens_offsets", dir_fd=parent,
+                                                        follow_symlinks=False))):
+            refuse()
+        result = {}
+        for line in raw.decode("ascii").splitlines():
+            parts = line.split()
+            if (len(parts) != 3 or parts[0] not in {"monotonic", "boottime"}
+                    or parts[0] in result or re.fullmatch(r"-?(?:0|[1-9][0-9]*)", parts[1]) is None
+                    or re.fullmatch(r"(?:0|[1-9][0-9]*)", parts[2]) is None):
+                refuse()
+            seconds, nanoseconds = int(parts[1]), int(parts[2])
+            if not 0 <= nanoseconds < 1000000000:
+                refuse()
+            result[parts[0]] = {"seconds": seconds, "nanoseconds": nanoseconds}
+        if set(result) != {"monotonic", "boottime"}:
+            refuse()
+        return result
+
+    try:
+        proc = directory("/proc")
+        process = directory(str(os.getpid()), proc)
+        ns = directory("ns", process)
+        mandatory = {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}
+        absent = (missing(ns, "time"), missing(ns, "time_for_children"),
+                  missing(process, "timens_offsets"))
+        if all(absent):
+            time_view = {"state": "LSTAT_ABSENT", "paths": ["ns/time", "ns/time_for_children",
+                                                            "timens_offsets"]}
+        elif any(absent):
+            refuse()
+        else:
+            current, children = link_identity(ns, "time"), link_identity(ns, "time_for_children")
+            if current != children:
+                refuse()
+            time_view = {"state": "OBSERVED", "time": current, "time_for_children": children,
+                         "offsets": offsets(process)}
+        check_directories()
+        if mandatory != {name: link_identity(ns, name) for name in ("pid", "user", "mnt")}:
+            refuse()
+        final_absent = (missing(ns, "time"), missing(ns, "time_for_children"),
+                        missing(process, "timens_offsets"))
+        if final_absent != absent:
+            refuse()
+        if not any(absent):
+            if (time_view["time"] != link_identity(ns, "time")
+                    or time_view["time_for_children"] != link_identity(ns, "time_for_children")
+                    or time_view["offsets"] != offsets(process)):
+                refuse()
+        check_directories()
+        result = {"format": "linux-gate.native-namespace-view.v1", "mandatory": mandatory,
+                  "time_interface": time_view}
+    finally:
+        failure = None
+        for fd in reversed(held):
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+        if failure is not None:
+            raise ValueError("NATIVE_NAMESPACE_FD_RETIREMENT_UNCONFIRMED") from failure
+    return result
+'''
+
+
+def _root_role_native_namespaces() -> dict[str, Any]:
+    """One exact stdlib observer, shared with both trusted standalone couriers."""
+    scope: dict[str, Any] = {}
+    exec(  # noqa: S102 - fixed stdlib observer literal, identical in trusted standalone couriers
+        compile(_ROOT_NATIVE_NAMESPACE_SOURCE, "<linux-gate.native-namespace-view.v1>", "exec"),
+        scope,
+    )
+    return cast("dict[str, Any]", scope["_native_namespace_view"]())
+
+
+_ROOT_ROLE_START: Final = (
+    _ROOT_NATIVE_NAMESPACE_SOURCE
+    + r"""
+import hashlib, io, json, os, re, select, stat, sys, tarfile, time
+run, binding_sha, expected_dev, expected_ino = sys.argv[1:]
+if not expected_dev.isdecimal() or not expected_ino.isdecimal():
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+expected_identity = (int(expected_dev), int(expected_ino))
+if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if sys.version_info[:3] != (3, 14, 8):
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+if re.fullmatch(r"[0-9a-f]{64}", binding_sha) is None:
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+# Own native process/session identity, never a caller-supplied process group.
+if os.getpgrp() != os.getpid():
+    os.setsid()
+if os.getpgrp() != os.getpid() or os.getsid(0) != os.getpid():
+    raise SystemExit("ROOT_ROLE_PROCESS_OWNER_REFUSED")
+try:
+    os.fstat(3)
+except OSError as error:
+    if error.errno != 9:
+        raise
+else:
+    raise SystemExit("ROOT_ROLE_TIMER_DESCRIPTOR_REFUSED")
+owned = []
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+def refuse():
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+
+def check_timer():
+    if select.select([3], [], [], 0)[0]:
+        refuse()
+
+def close_owned(fd):
+    owned.remove(fd)
+    os.close(fd)
+
+def pairs(items):
+    result = {}
+    for name, value in items:
+        if name in result:
+            refuse()
+        result[name] = value
+    return result
+
+def identity(meta):
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
+            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def read(parent, name, limit, immutable=False):
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
+                 dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_gid != 0:
+        refuse()
+    if before.st_nlink != 1 or before.st_mode & 0o022 or not 0 < before.st_size <= limit:
+        refuse()
+    if immutable:
+        os.fchmod(fd, 0o444)
+        before = os.fstat(fd)
+    chunks = []
+    size = 0
+    while chunk := os.read(fd, 65536):
+        check_timer()
+        size += len(chunk)
+        if size > before.st_size:
+            refuse()
+        chunks.append(chunk)
+    if size != before.st_size or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
+        refuse()
+    close_owned(fd)
+    return b"".join(chunks)
+
+def path_ok(name):
+    return (type(name) is str and name.isascii() and name and "\\" not in name
+            and all(part not in ("", ".", "..") for part in name.split("/"))
+            and all(ord(char) >= 32 and ord(char) < 127 for char in name))
+
+def rows_ok(rows):
+    if type(rows) is not dict or not rows or len(rows) > 20000:
+        refuse()
+    for name, row in rows.items():
+        if not path_ok(name) or type(row) is not dict or set(row) != {"size", "sha256"}:
+            refuse()
+        if type(row["size"]) is not int or not 0 <= row["size"] <= 33554432:
+            refuse()
+        if type(row["sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
+            refuse()
+
+def unpack(parent, target, packed, rows, mode):
+    # No extract/extractall: every path, type, length and byte digest is closed.
+    rows_ok(rows)
+    expected_dirs = {"/".join(name.split("/")[:i]) for name in rows
+                     for i in range(1, len(name.split("/")))}
+    with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as archive:
+        members = archive.getmembers()
+        names = [member.name for member in members]
+        if len(names) != len(set(names)) or set(names) != set(rows) | expected_dirs:
+            refuse()
+        for member in members:
+            if member.name in expected_dirs:
+                if not member.isdir():
+                    refuse()
+            elif not member.isfile() or member.size != rows[member.name]["size"]:
+                refuse()
+            if member.linkname or member.issparse():
+                refuse()
+        check_timer()
+        os.mkdir(target, 0o700, dir_fd=parent)
+        root = os.open(target, flags, dir_fd=parent)
+        owned.append(root)
+        for name in sorted(expected_dirs, key=lambda value: (value.count("/"), value)):
+            current = root
+            for part in name.split("/"):
+                try:
+                    os.mkdir(part, 0o700, dir_fd=current)
+                except FileExistsError:
+                    pass
+                previous = current
+                current = os.open(part, flags, dir_fd=current)
+                owned.append(current)
+                if previous != root:
+                    close_owned(previous)
+            close_owned(current)
+        for member in members:
+            if member.name in expected_dirs:
+                continue
+            check_timer()
+            current = root
+            parts = member.name.split("/")
+            for part in parts[:-1]:
+                previous = current
+                current = os.open(part, flags, dir_fd=current)
+                owned.append(current)
+                if previous != root:
+                    close_owned(previous)
+            source = archive.extractfile(member)
+            if source is None:
+                refuse()
+            with source:
+                data = source.read(member.size + 1)
+            if (len(data) != member.size
+                    or hashlib.sha256(data).hexdigest() != rows[member.name]["sha256"]):
+                refuse()
+            fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW |
+                         os.O_CLOEXEC, mode, dir_fd=current)
+            owned.append(fd)
+            left = memoryview(data)
+            while left:
+                written = os.write(fd, left)
+                if written <= 0:
+                    refuse()
+                left = left[written:]
+            os.fchmod(fd, mode)
+            os.fsync(fd)
+            close_owned(fd)
+            if current != root:
+                close_owned(current)
+        os.fsync(root)
+        close_owned(root)
+try:
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    if timer != 3:
+        refuse()
+    os.timerfd_settime_ns(timer, initial=180000000000, interval=0)
+    parent = os.open("/", flags)
+    owned.append(parent)
+    for name in (None, "scratch", "linux-gate-installed-role", run):
+        if name is not None:
+            child = os.open(name, flags, dir_fd=parent)
+            owned.append(child)
+            before = os.fstat(child)
+            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+                refuse()
+            parent = child
+        meta = os.fstat(parent)
+        if (not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0
+                or meta.st_mode & 0o022):
+            refuse()
+        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
+            refuse()
+    actual = os.fstat(parent)
+    if (actual.st_dev, actual.st_ino) != expected_identity:
+        refuse()
+    stage = json.loads(read(parent, "staging.json", 4096), object_pairs_hook=pairs)
+    if type(stage) is not dict or set(stage) != {"format", "run", "dev", "ino"}:
+        refuse()
+    if stage["format"] != "linux-gate.role-staging.v1" or stage["run"] != run:
+        refuse()
+    if type(stage["dev"]) is not int or type(stage["ino"]) is not int:
+        refuse()
+    if (stage["dev"], stage["ino"]) != expected_identity:
+        refuse()
+    # This is the actual initial process, and exec preserves this native identity.
+    with open("/proc/self/stat", encoding="ascii") as proc:
+        fields = proc.read(4096).rpartition(") ")[2].split()
+    if len(fields) <= 19 or not fields[19].isdecimal() or int(fields[19]) <= 0:
+        refuse()
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as proc:
+        boot_id = proc.read(128).strip()
+    if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot_id) is None:
+        refuse()
+    native_owner = {
+        "format": "linux-gate.role-bootstrap-owner.v1", "run": run,
+        "dev": actual.st_dev, "ino": actual.st_ino,
+        "pid": os.getpid(), "pgid": os.getpgrp(), "session": os.getsid(0),
+        "start_ticks": int(fields[19]), "boot_id": boot_id,
+        "namespaces": _native_namespace_view(),
+    }
+    encoded_owner = json.dumps(native_owner, sort_keys=True, separators=(",", ":")).encode("ascii")
+    owner_fd = os.open("bootstrap-owner.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                       os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=parent)
+    owned.append(owner_fd)
+    left = memoryview(encoded_owner)
+    while left:
+        check_timer()
+        written = os.write(owner_fd, left)
+        if written <= 0:
+            refuse()
+        left = left[written:]
+    os.fchmod(owner_fd, 0o444)
+    os.fsync(owner_fd)
+    os.fsync(parent)
+    close_owned(owner_fd)
+    raw = read(parent, "binding.json", 4194304)
+    if hashlib.sha256(raw).hexdigest() != binding_sha:
+        refuse()
+    binding = json.loads(raw, object_pairs_hook=pairs)
+    fields = {"format", "source", "payload", "pack_sha256", "payload_sha256",
+              "role_manifest_sha256"}
+    if type(binding) is not dict or set(binding) != fields:
+        refuse()
+    if binding["format"] != "linux-gate.role-bootstrap-binding.v1":
+        refuse()
+    role_manifest = read(parent, "role-payload.json", 2097152, immutable=True)
+    if hashlib.sha256(role_manifest).hexdigest() != binding["role_manifest_sha256"]:
+        refuse()
+    source_pack = read(parent, "snapshot.tar.gz", 268435456)
+    payload_pack = read(parent, "payload.tar.gz", 134217728)
+    if hashlib.sha256(source_pack).hexdigest() != binding["pack_sha256"]:
+        refuse()
+    if hashlib.sha256(payload_pack).hexdigest() != binding["payload_sha256"]:
+        refuse()
+    unpack(parent, "source", source_pack, binding["source"], 0o644)
+    unpack(parent, "payload", payload_pack, binding["payload"], 0o444)
+    # The fixed invocation cannot run a caller-supplied command, module or descriptor.
+    os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
+    remaining = []
+    for fd in reversed(owned):
+        if fd != timer:
+            try:
+                os.close(fd)
+            except OSError:
+                remaining.append(fd)
+    owned = [timer]
+    if remaining:
+        refuse()
+    check_timer()
+    os.set_inheritable(timer, True)
+    os.execve(sys.executable, (sys.executable, "-I", "-B", "work/scripts/linux_gate.py",
+                              "router-role-inner", "--run", run),
+              {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": "/"})
+finally:
+    failed = False
+    for fd in reversed(owned):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise SystemExit("ROOT_ROLE_SOURCE_FD_RETIREMENT_UNCONFIRMED")
+"""
+)
+
+
+_ROOT_ROLE_CLEAN: Final = (
+    _ROOT_NATIVE_NAMESPACE_SOURCE
+    + r"""
+import hashlib, json, os, re, select, stat, sys, time
+run, dev, ino, census_sha = sys.argv[1:]
+if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
+        or sys.version_info[:3] != (3, 14, 8)):
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+if not dev.isdecimal() or not ino.isdecimal() or re.fullmatch(r"[0-9a-f]{64}", census_sha) is None:
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+expected_root = (int(dev), int(ino))
+owned = []
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+def refuse():
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+
+def identity(meta):
+    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
+            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
+
+def pairs(items):
+    result = {}
+    for name, value in items:
+        if name in result:
+            refuse()
+        result[name] = value
+    return result
+
+def canonical(body):
+    return json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")
+
+def close_owned(fd):
+    owned.remove(fd)
+    os.close(fd)
+
+def active():
+    if select.select([timer], [], [], 0)[0]:
+        refuse()
+
+def read_file(parent, name, limit):
+    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                 dir_fd=parent)
+    owned.append(fd)
+    before = os.fstat(fd)
+    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
+            or not 0 < before.st_size <= limit):
+        refuse()
+    data = bytearray()
+    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
+        active()
+        data.extend(chunk)
+        if len(data) > before.st_size:
+            refuse()
+    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):
+        refuse()
+    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
+        refuse()
+    close_owned(fd)
+    return bytes(data)
+
+def require_retired_owner(parent):
+    # Candidate owner.json absence says NOTHING about the trusted initial process.
+    raw = read_file(parent, "bootstrap-owner.json", 4096)
+    body = json.loads(raw, object_pairs_hook=pairs)
+    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+            "boot_id", "namespaces"}
+    if type(body) is not dict or set(body) != keys or raw != canonical(body):
+        refuse()
+    if body["format"] != "linux-gate.role-bootstrap-owner.v1" or body["run"] != run:
+        refuse()
+    for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+        if type(body[key]) is not int or body[key] < (0 if key == "dev" else 1):
+            refuse()
+    if (body["dev"], body["ino"]) != expected_root:
+        refuse()
+    if not body["pid"] == body["pgid"] == body["session"] or body["pid"] == os.getpid():
+        refuse()
+    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
+        boot = stream.read(128).strip()
+    if body["boot_id"] != boot:
+        refuse()
+    namespaces = _native_namespace_view()
+    if (type(body["namespaces"]) is not dict
+            or canonical(body["namespaces"]) != canonical(namespaces)):
+        refuse()
+    try:
+        pidfd = os.pidfd_open(body["pid"])
+    except ProcessLookupError:
+        return  # No old process can be signalled. Success census is still mandatory.
+    owned.append(pidfd)
+    if not select.select([pidfd], [], [], 0)[0]:
+        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.
+    close_owned(pidfd)
+
+def capture(directory, prefix=""):
+    result = {}
+    for name in sorted(os.listdir(directory)):
+        active()
+        if not prefix and name == "namespace-census.json":
+            continue
+        relative = prefix + name
+        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if (meta.st_uid, meta.st_gid) != (0, 0):
+            refuse()
+        link = None
+        if stat.S_ISDIR(meta.st_mode):
+            fd = os.open(name, flags, dir_fd=directory)
+            owned.append(fd)
+            if identity(os.fstat(fd)) != identity(meta):
+                refuse()
+            result.update(capture(fd, relative + "/"))
+            close_owned(fd)
+        elif stat.S_ISLNK(meta.st_mode):
+            if meta.st_nlink != 1:
+                refuse()
+            link = os.readlink(name, dir_fd=directory)
+        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+            refuse()
+        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):
+            refuse()
+        result[relative] = {"stat": list(identity(meta)), "link": link}
+    return result
+
+try:
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    owned.append(timer)
+    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+    current = os.open("/", flags)
+    owned.append(current)
+    parent = -1
+    for name in (None, "scratch", "linux-gate-installed-role", run):
+        if name is not None:
+            parent = current
+            current = os.open(name, flags, dir_fd=parent)
+            owned.append(current)
+            before = os.fstat(current)
+            named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
+                refuse()
+        meta = os.fstat(current)
+        if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
+                or meta.st_mode & 0o022):
+            refuse()
+        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
+            refuse()
+    if (meta.st_dev, meta.st_ino) != expected_root:
+        refuse()
+    base = current
+    require_retired_owner(base)
+    try:
+        os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)
+    except FileNotFoundError:
+        pass
+    else:
+        refuse()  # Valid, malformed and partial markers all preserve the complete namespace.
+    census_identity = identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+    raw = read_file(base, "namespace-census.json", 16777216)
+    if (identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+            != census_identity):
+        refuse()
+    if hashlib.sha256(raw).hexdigest() != census_sha:
+        refuse()
+    census = json.loads(raw, object_pairs_hook=pairs)
+    if (type(census) is not dict or set(census) != {"format", "run", "dev", "ino", "entries"}
+            or census["format"] != "linux-gate.role-namespace-census.v1" or census["run"] != run
+            or type(census["dev"]) is not int or type(census["ino"]) is not int
+            or (census["dev"], census["ino"]) != expected_root or raw != canonical(census)):
+        refuse()
+    expected = census["entries"]
+    if type(expected) is not dict or not expected or len(expected) > 20000:
+        refuse()
+    for name, row in expected.items():
+        if (type(name) is not str or "\\" in name
+                or any(part in ("", ".", "..") for part in name.split("/"))
+                or type(row) is not dict or set(row) != {"stat", "link"}
+                or type(row["stat"]) is not list or len(row["stat"]) != 9
+                or any(type(value) is not int for value in row["stat"])
+                or (row["link"] is not None and type(row["link"]) is not str)):
+            refuse()
+    if capture(base) != expected:
+        refuse()  # Whole preflight before the first unlink; foreign entries remain untouched.
+    for relative in sorted(expected, key=lambda value: (-value.count("/"), value)):
+        active()
+        parts = relative.split("/")
+        directory = base
+        intermediate = []
+        try:
+            for part in parts[:-1]:
+                directory = os.open(part, flags, dir_fd=directory)
+                owned.append(directory)
+                intermediate.append(directory)
+            before = expected[relative]["stat"]
+            after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))
+            if stat.S_ISDIR(before[2]):
+                if tuple(before[:5]) != after[:5]:
+                    refuse()
+                os.rmdir(parts[-1], dir_fd=directory)
+            else:
+                if tuple(before) != after:
+                    refuse()
+                os.unlink(parts[-1], dir_fd=directory)
+        finally:
+            for fd in reversed(intermediate):
+                close_owned(fd)
+    if (identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
+            != census_identity):
+        refuse()
+    os.unlink("namespace-census.json", dir_fd=base)
+    os.fsync(base)
+    named = os.stat(run, dir_fd=parent, follow_symlinks=False)
+    if (named.st_dev, named.st_ino) != expected_root:
+        refuse()
+    os.rmdir(run, dir_fd=parent)
+    os.fsync(parent)
+    print("ROOT-ROLE-NAMESPACE-REMOVED")
+finally:
+    failed = False
+    for fd in reversed(owned):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise SystemExit("ROOT_ROLE_CLEANUP_FD_RETIREMENT_UNCONFIRMED")
+"""
+)
+
+
+def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) -> str:
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    if re.fullmatch(r"[0-9a-f]{64}", census_sha256) is None:
+        raise UsageError("invalid installed-role census hash")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_CLEAN,
+            validate_root_role_run(run),
+            str(dev),
+            str(ino),
+            census_sha256,
+        )
+    )
+
+
+def root_role_start_command(run: str, binding_sha256: str, dev: int, ino: int) -> str:
+    """Only pinned courier bytes and the actual native creation identity reach Root."""
+    if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
+        raise UsageError("invalid installed-role binding hash")
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_START,
+            validate_root_role_run(run),
+            binding_sha256,
+            str(dev),
+            str(ino),
+        )
+    )
+
+
+def root_role_mkrun_command(run: str) -> str:
+    """Trusted fixed system-Python staging, before any uploaded candidate is executed.
+
+    A failed or interrupted creation is retained for explicit ownership-qualified recovery;
+    neither an existing run nor a foreign ancestor is adopted or deleted here.
+    """
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _ROOT_ROLE_MKRUN,
+            validate_root_role_run(run),
+        )
+    )
+
+
+def mkrun_command(label: str) -> str:
+    """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:
+    ``AS_TESTER``) and print its name."""
+    label = validate_label(label)
+    script = (
+        f"umask 077 && mkdir -p {ROUTER_RUNS} && stamp=$(date -u +%Y%m%dT%H%M%SZ) && "
+        f'mkdir {ROUTER_RUNS}/{label}-$stamp && printf "%s\\n" {label}-$stamp'
+    )
+    return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"
+
+
 def start_command(run: str, mode: str) -> str:
-    """Unpack the runner's tree (the pack stays: each part unpacks its own fresh tree from it) and
-    run ``router-inner`` with the router's Python, under coreutils ``timeout`` (the job's budget;
-    it leads the process group of the whole run), ``ionice`` and ``nice -n 10``; the job itself
-    is in the pack."""
+    """Unpack the runner's tree as root (the login), so uid 1000 cannot change the files root
+    runs (router-inner, each part's UID broker); the pack stays: each part unpacks its own fresh
+    tree from it as uid 1000. Then run ``router-inner`` with the router's Python, under coreutils
+    ``timeout`` (the job's budget; it leads the process group of the whole run), ``ionice`` and
+    ``nice -n 10``; the job itself is in the pack."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
@@ -2512,8 +4574,8 @@ class RouterLink:
     def remote(
         self, command: str, *, cwd: Path, timeout_s: int = QUICK_TIMEOUT_S, log: Path | None = None
     ) -> tuple[int, str]:
-        """Run one remote command (built from validated parts only)."""
-        argv = ssh_argv(self.target, self.ssh, command)
+        """Run one remote command (built from validated parts only) with the system PATH."""
+        argv = ssh_argv(self.target, self.ssh, remote_command(command))
         return self.runner(argv, cwd=cwd, timeout_s=timeout_s, log=log)
 
     def copy(self, source: str, destination: str, *, cwd: Path) -> tuple[int, str]:
@@ -2722,6 +4784,623 @@ def _router_run(
     return run, result, removed, counts
 
 
+class _InstalledRoleControl(Protocol):
+    def run_installed_role(self, *, metadata: bool = False) -> dict[str, Any]: ...
+
+
+def _root_role_cache() -> Path:
+    common = Path(
+        _role_git_bytes("rev-parse", "--path-format=absolute", "--git-common-dir")
+        .decode("utf-8")
+        .strip()
+    ).resolve()
+    if common.name != ".git" or not (common / "objects").is_dir():
+        raise InfraError("installed-role canonical cache owner is unavailable")
+    return common.parent / ".cache"
+
+
+def _root_role_stage_reply(output: str, run: str) -> dict[str, Any]:
+    candidates = [line for line in output.splitlines() if line.startswith("{")]
+    if len(candidates) != 1:
+        raise InfraError("installed-role native creation receipt missing")
+    body = json.loads(candidates[0])
+    if (
+        not isinstance(body, dict)
+        or set(body) != {"format", "run", "dev", "ino"}
+        or body["format"] != "linux-gate.role-staging.v1"
+        or body["run"] != run
+        or type(body["dev"]) is not int
+        or body["dev"] < 0
+        or type(body["ino"]) is not int
+        or body["ino"] <= 0
+        or candidates[0].encode("ascii") != _role_canonical(body)
+    ):
+        raise InfraError("installed-role native creation receipt refused")
+    return body
+
+
+def _root_role_upload(link: RouterLink, staging: Path, run: str) -> None:
+    for local, remote in (
+        (ROUTER_PACK, "snapshot.tar.gz"),
+        ("payload.tar.gz", "payload.tar.gz"),
+        ("binding.json", "binding.json"),
+        ("role-payload.json", "role-payload.json"),
+    ):
+        code, _output = link.copy(
+            "./" + local,
+            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{remote}",
+            cwd=staging,
+        )
+        if code != 0:
+            raise InfraError("installed-role courier upload failed")
+
+
+def _root_role_fetch(link: RouterLink, run: str, run_dir: Path) -> dict[str, Any]:
+    for name in (ROUTER_RESULT, "namespace-census.json"):
+        code, _output = link.copy(
+            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{name}",
+            "./" + name,
+            cwd=run_dir,
+        )
+        if code != 0:
+            raise InfraError("installed-role protected result fetch failed")
+    result = _read_json_object(run_dir / ROUTER_RESULT)
+    if not result:
+        raise InfraError("installed-role protected result is malformed")
+    return result
+
+
+def _root_role_host_cleanup(
+    link: RouterLink,
+    run: str,
+    creation: Mapping[str, Any],
+    run_dir: Path,
+) -> bool:
+    census = run_dir / "namespace-census.json"
+    digest = hashlib.sha256(census.read_bytes()).hexdigest() if census.is_file() else "0" * 64
+    try:
+        check_target(link, run_dir)
+        code, output = link.remote(
+            root_role_clean_command(run, creation["dev"], creation["ino"], digest),
+            cwd=run_dir,
+            log=run_dir / "root-role-cleanup.log",
+        )
+    except (OSError, InfraError):
+        return False
+    return code == 0 and output.splitlines().count("ROOT-ROLE-NAMESPACE-REMOVED") == 1
+
+
+def _router_role_run(
+    link: RouterLink,
+    label: str,
+    job: RouterJob,
+    run_dir: Path,
+) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
+    staging = run_dir / "courier"
+    staging.mkdir()
+    check_target(link, staging)
+    pack = staging / ROUTER_PACK
+    counts = write_pack(
+        ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
+    )
+    inputs = (
+        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+        if job.root_control == "sbox-installed-metadata"
+        else _role_prepare_courier(staging, pack, _root_role_cache())
+    )
+    source, _rows = _role_pack_inputs(pack)
+    before_head = _role_git_bytes("rev-parse", "HEAD")
+    before_index = _role_git_bytes("ls-files", "--stage", "-z")
+    before_names = tuple(snapshot_files(ROOT))
+    run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
+    creation: dict[str, Any] = {}
+    result: dict[str, Any] | None = None
+    removed = False
+    try:
+        code, output = link.remote(root_role_mkrun_command(run), cwd=staging)
+        if code != 0:
+            raise InfraError("installed-role protected directory creation failed")
+        creation = _root_role_stage_reply(output, run)
+        _write_json(run_dir / "creation.json", creation)
+        _root_role_upload(link, staging, run)
+        code, _output = link.remote(
+            root_role_start_command(
+                run, inputs["binding_sha256"], creation["dev"], creation["ino"]
+            ),
+            cwd=staging,
+            timeout_s=180 + ROUTER_MARGIN_S,
+            log=run_dir / "root-role.log",
+        )
+        if code != 0:
+            raise InfraError("installed-role native control failed")
+        result = _root_role_fetch(link, run, run_dir)
+    finally:
+        cleanup_failure: OSError | InfraError | None = None
+        if creation:
+            try:
+                removed = _root_role_host_cleanup(link, run, creation, run_dir)
+            except (OSError, InfraError) as error:
+                cleanup_failure = error
+        after = {name: (ROOT / name).read_bytes() for name in source}
+        held = (
+            after == source
+            and tuple(snapshot_files(ROOT)) == before_names
+            and _role_git_bytes("ls-files", "--stage", "-z") == before_index
+            and _role_git_bytes("rev-parse", "HEAD") == before_head
+            and hashlib.sha256(pack.read_bytes()).hexdigest() == inputs["source_pack_sha256"]
+        )
+        _write_json(
+            run_dir / "source-guard.json",
+            {
+                "held": held,
+                "head": inputs["head"],
+                "source_pack_sha256": inputs["source_pack_sha256"],
+                "inputs": inputs,
+            },
+        )
+        if not held:
+            raise InfraError("installed-role input source changed")
+        if cleanup_failure is not None:
+            raise InfraError(
+                "installed-role namespace retirement is unconfirmed"
+            ) from cleanup_failure
+    return run, result, removed, {**counts, "role_inputs": inputs}
+
+
+def _root_role_module() -> _InstalledRoleControl:
+    path = ROOT / "scripts/linux_si9_root_control.py"
+    name = "_governed_installed_role_control"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InfraError("installed-role protected control is unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return cast("_InstalledRoleControl", module)
+
+
+def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
+    fd = os.open(
+        "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        before = os.fstat(fd)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != ROOT_ROLE_FILE_MODE
+            or not 0 < before.st_size <= ROOT_ROLE_RECORD_LIMIT
+        ):
+            raise InfraError("installed-role initial owner custody refused")
+        raw = os.read(fd, ROOT_ROLE_RECORD_LIMIT + 1)
+        if len(raw) != before.st_size or _RootRoleFence.stat_identity(
+            os.fstat(fd)
+        ) != _RootRoleFence.stat_identity(before):
+            raise InfraError("installed-role initial owner changed")
+        named = os.stat("bootstrap-owner.json", dir_fd=directory, follow_symlinks=False)
+        if _RootRoleFence.stat_identity(named) != _RootRoleFence.stat_identity(before):
+            raise InfraError("installed-role initial owner was replaced")
+    finally:
+        os.close(fd)
+    body = json.loads(raw)
+    actual = os.fstat(directory)
+    expected = {
+        "format": "linux-gate.role-bootstrap-owner.v1",
+        "run": run,
+        "dev": actual.st_dev,
+        "ino": actual.st_ino,
+        "pid": os.getpid(),
+        "pgid": os.getpgrp(),
+        "session": os.getsid(0),
+        "start_ticks": process_start(os.getpid()),
+        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_bytes().decode("ascii").strip(),
+        "namespaces": _root_role_native_namespaces(),
+    }
+    if (
+        expected["start_ticks"] is None
+        or not isinstance(body, dict)
+        or raw != _role_canonical(body)
+        or _role_canonical(body) != _role_canonical(expected)
+    ):
+        raise InfraError("installed-role initial native owner binding refused")
+    return body
+
+
+def _root_role_publish_owner(directory: int, run: str) -> None:
+    owner = {"run": run, "pid": os.getpid(), **owner_record()}
+    raw = _role_canonical(owner)
+    fd = os.open(
+        "owner.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        0o444,
+        dir_fd=directory,
+    )
+    try:
+        left = memoryview(raw)
+        while left:
+            count = os.write(fd, left)
+            if count <= 0:
+                raise InfraError("installed-role owner publication refused")
+            left = left[count:]
+        os.fchmod(fd, 0o444)
+        os.fsync(fd)
+        os.fsync(directory)
+    finally:
+        os.close(fd)
+
+
+def _root_role_inner_retire(
+    fence: _RootRoleFence | None,
+    lock: RouterLock | None,
+    scope: _RootRoleScope,
+    run: str,
+) -> None:
+    failure: OSError | InfraError | None = None
+    if fence is not None:
+        try:
+            fence.close()
+        except OSError as error:
+            failure = error
+    if lock is not None:
+        try:
+            _root_role_release(lock, run)
+        except (OSError, InfraError) as error:
+            failure = failure or error
+    try:
+        scope.close()
+    except (OSError, InfraError) as error:
+        failure = failure or error
+    try:
+        os.close(3)
+    except OSError as error:
+        failure = failure or error
+    if failure is not None:
+        raise InfraError("installed-role final retirement is unconfirmed") from failure
+
+
+def _root_role_capture_namespace(directory: int, prefix: str = "") -> dict[str, dict[str, Any]]:
+    entries: dict[str, dict[str, Any]] = {}
+    for name in sorted(os.listdir(directory)):
+        if not prefix and name == "namespace-census.json":
+            raise InfraError("installed-role namespace census already exists")
+        relative = prefix + name
+        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if (meta.st_uid, meta.st_gid) != (0, 0):
+            raise InfraError("installed-role namespace contains foreign ownership")
+        link: str | None = None
+        if stat.S_ISDIR(meta.st_mode):
+            fd = os.open(
+                name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=directory,
+            )
+            try:
+                if _RootRoleFence.stat_identity(os.fstat(fd)) != _RootRoleFence.stat_identity(meta):
+                    raise InfraError("installed-role namespace directory changed")
+                entries.update(_root_role_capture_namespace(fd, relative + "/"))
+            finally:
+                os.close(fd)
+        elif stat.S_ISLNK(meta.st_mode):
+            if meta.st_nlink != 1:
+                raise InfraError("installed-role namespace link count refused")
+            link = os.readlink(name, dir_fd=directory)
+        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+            raise InfraError("installed-role namespace has unexpected native entries")
+        if _RootRoleFence.stat_identity(
+            os.stat(name, dir_fd=directory, follow_symlinks=False)
+        ) != _RootRoleFence.stat_identity(meta):
+            raise InfraError("installed-role namespace changed during capture")
+        entries[relative] = {"stat": _RootRoleFence.stat_identity(meta), "link": link}
+    return entries
+
+
+def _root_role_namespace_census(run: str) -> bytes:
+    """Capture native identities only after the successful case retired all descendants."""
+    scope = _RootRoleScope(run)
+    try:
+        if scope.directory is None or _root_role_uncertain({"run": run}):
+            raise InfraError("installed-role namespace retirement is uncertain")
+        try:
+            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except ChildProcessError:
+            pass
+        else:
+            raise InfraError("installed-role namespace still has descendants")
+        entries = _root_role_capture_namespace(scope.directory)
+        scope.verify()
+        meta = os.fstat(scope.directory)
+        return _role_canonical(
+            {
+                "format": "linux-gate.role-namespace-census.v1",
+                "run": run,
+                "dev": meta.st_dev,
+                "ino": meta.st_ino,
+                "entries": entries,
+            }
+        )
+    finally:
+        scope.close()
+
+
+def router_role_inner_main(run: str) -> int:
+    """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+    run = validate_root_role_run(run)
+    base = Path(ROOT_ROLE_RUNS) / run
+    if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+        raise InfraError("installed-role initial source custody refused")
+    if problems := this_target_problems():
+        raise InfraError("installed-role target refused: " + "; ".join(problems))
+    job, files, _key = load_job(base / "source" / ROUTER_JOB)
+    if (
+        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
+        or job.mode != "pytest"
+        or job.args
+    ):
+        raise InfraError("installed-role closed job refused")
+    if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
+        raise InfraError("installed-role native process owner refused")
+    scope = _RootRoleScope(run)
+    lock: RouterLock | None = None
+    fence: _RootRoleFence | None = None
+    result: dict[str, Any] = {}
+    try:
+        if scope.directory is None:
+            raise InfraError("installed-role protected run is absent")
+        _root_role_initial_owner(scope.directory, run)
+        _root_role_publish_owner(scope.directory, run)
+        lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
+        module = _root_role_module()
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        report = (
+            module.run_installed_role(metadata=True)
+            if job.root_control == "sbox-installed-metadata"
+            else module.run_installed_role()
+        )
+        if job.root_control == "sbox-installed-metadata":
+            fence.retire(scope, metadata=True)
+        else:
+            fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+        result = {
+            "machine": os.uname().machine,
+            "root_control": report,
+            "root_control_source": pins,
+            "complete": True,
+            "steps": {
+                "snapshot": {"exit": 0, "files": files},
+                "root-control": {"exit": 0},
+                "snapshot-after": {"exit": 0, "files": files},
+            },
+            "router": {"run": run, "stale_lock": lock.stale},
+        }
+    finally:
+        _root_role_inner_retire(fence, lock, scope, run)
+    _write_json(base / ROUTER_RESULT, result)
+    encoded_census = _root_role_namespace_census(run)
+    fd = os.open(
+        base / "namespace-census.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        ROOT_ROLE_FILE_MODE,
+    )
+    try:
+        left = memoryview(encoded_census)
+        while left:
+            written = os.write(fd, left)
+            if written <= 0:
+                raise InfraError("installed-role namespace census write refused")
+            left = left[written:]
+        os.fchmod(fd, ROOT_ROLE_FILE_MODE)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    print(RESULT_MARKER + json.dumps(result), flush=True)
+    return EXIT_GREEN
+
+
+def _router_root_control(
+    base: Path,
+    job: RouterJob,
+    files: int,
+    child: ChildRunner,
+    keep_fds: Sequence[int],
+    steps: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Root executes only the fixed initial snapshot entry; never the cached venv."""
+    work = base / "work"
+    names = ("linux_si9_root_control.py", "linux_gate.py")
+    pins = {
+        name: hashlib.sha256((work / "scripts" / name).read_bytes()).hexdigest() for name in names
+    }
+    argv = [ROUTER_PYTHON, "-I", str(work / "scripts/linux_si9_root_control.py"), job.root_control]
+    environment = {"PATH": ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"}
+    code, report, tail = child(argv, environment, base, keep_fds)
+    steps["root-control"] = {"exit": code, "tail": tail}
+    after = check_unpacked(work, files)
+    steps["snapshot-after"] = after
+    return {
+        "machine": os.uname().machine,
+        "steps": steps,
+        "root_control": (report or {}).get("root_control"),
+        "root_control_source": pins,
+        "complete": code == 0 and report is not None and after.get("exit") == 0,
+    }
+
+
+def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
+    """A separate finite native-control grammar, never a pytest/JUnit result."""
+    failure = ["the closed SI9 Root control did not provide exact native evidence"]
+    steps = result.get("steps")
+    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
+        return failure
+    if any(
+        type(step.get("exit")) is not int or step["exit"] != 0
+        for step in steps.values()
+        if isinstance(step, dict)
+    ):
+        return failure
+    if any(not isinstance(step, dict) for step in steps.values()):
+        return failure
+    report = result.get("root_control")
+    if not isinstance(report, dict) or set(report) != {
+        "format",
+        "case",
+        "source",
+        "root_uid",
+        "child",
+        "wait_status",
+        "reaped",
+        "fifo_writer_closed",
+        "child_pid",
+        "python_version",
+    }:
+        return failure
+    pins = result.get("root_control_source")
+    if (
+        not isinstance(pins, dict)
+        or set(pins) != {"linux_si9_root_control.py", "linux_gate.py"}
+        or any(
+            not isinstance(v, str) or re.fullmatch(r"[0-9a-f]{64}", v) is None
+            for v in pins.values()
+        )
+    ):
+        return failure
+    try:
+        expected_source = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in pins
+        }
+    except OSError:
+        return failure
+    if pins != expected_source:
+        return failure
+    pid = report.get("child_pid")
+    if type(pid) is not int or pid <= 0:
+        return failure
+    expected_child = {
+        "pid": pid,
+        "uid": [1010] * 3,
+        "gid": [1010] * 3,
+        "groups": [],
+        "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+        "nnp": 1,
+        "fd3_fifo": True,
+        "fd3_uid": 1010,
+        "fd3_gid": 1010,
+        "fd3_mode": 0o600,
+        "fd3_nlink": 1,
+        "kat_in_environment": False,
+        "kat_in_argv": False,
+        "vault_key_environment_present": False,
+        "kat_sha256": hashlib.sha256(b"SI9 public FIFO known-answer fixture v1\n").hexdigest(),
+    }
+    expected = {
+        "format": "linux-gate.root-control.si9-fd3.v1",
+        "case": "si9-fd3",
+        "source": pins,
+        "root_uid": [0] * 3,
+        "python_version": "3.14.8",
+        "child": expected_child,
+        "child_pid": pid,
+        "wait_status": 0,
+        "reaped": True,
+        "fifo_writer_closed": True,
+    }
+    # Canonical JSON equality distinguishes bool from int; Python dict equality does not.
+    matches = json.dumps(report, sort_keys=True) == json.dumps(expected, sort_keys=True)
+    return [] if matches else failure
+
+
+def root_role_findings(  # noqa: PLR0911 -- Strict closed grammar.
+    result: Mapping[str, Any], inputs: Mapping[str, Any], *, metadata: bool = False
+) -> list[str]:
+    """DATA grammar only; native Source/image/transport custody remains separately required."""
+    failure = ["the closed installed ARM control did not provide exact native component evidence"]
+    report = result.get("root_control")
+    if not isinstance(report, dict) or result.get("complete") is not True:
+        return failure
+    pid = report.get("root_pid")
+    if type(pid) is not int or pid <= 0:
+        return failure
+    if any(
+        type(inputs.get(name)) is not str or re.fullmatch(pattern, inputs[name]) is None
+        for name, pattern in (("head", r"[0-9a-f]{40}"), ("source_sha256", r"[0-9a-f]{64}"))
+    ):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.sbox-installed-role.v1",
+        "case": "sbox-installed-role",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": pid,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs.get("head"),
+        "source_sha256": inputs.get("source_sha256"),
+        "source_files": inputs.get("source_files"),
+        "package_files": inputs.get("package_files"),
+        "payload_files": 7,
+        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_assertions": 18,
+        "oracle_wait_status": 0,
+        "source_before_after_held": True,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ],
+        "runtime_fixture_precreated": True,
+        "product_runtime_creation_accepted": False,
+        "slot_or_initialization_accepted": False,
+        "final_arm_image_accepted": False,
+    }
+    if metadata:
+        expected.update(
+            format="linux-gate.root-control.sbox-installed-metadata.v1",
+            case="sbox-installed-metadata",
+            payload_files=8,
+            oracle_ast_sha256="c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538",
+            oracle_assertions=15,
+        )
+        expected["removed_prefixes"] = [
+            "/run/trader-sbox-channel",
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ]
+    if _role_canonical(report) != _role_canonical(expected):
+        return failure
+    steps = result.get("steps")
+    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
+        return failure
+    if any(
+        not isinstance(value, dict) or type(value.get("exit")) is not int or value["exit"] != 0
+        for value in steps.values()
+    ):
+        return failure
+    pins = result.get("root_control_source")
+    expected_pins = {
+        name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+        for name in ("linux_gate.py", "linux_si9_root_control.py")
+    }
+    if pins != expected_pins or result.get("machine") != ROUTER_MACHINE:
+        return failure
+    for name in ("source_files", "package_files"):
+        if type(inputs.get(name)) is not int or inputs[name] <= 0:
+            return failure
+    return []
+
+
 def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     """The strict findings of a complete router run: it must have run on aarch64; the spot check
     is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
@@ -2730,6 +5409,8 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     if result.get("machine") != ROUTER_MACHINE:
         findings.append(f"the run reports machine {result.get('machine')!r}, not "
                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
+    if job.root_control:
+        return findings + root_control_findings(result)
     if job.mode == "arm64":
         expected = (*ROUTER_SETUP, *(f"{s}-{SPOT_PART}" for s in PART_SETUP), *SPOT_STEPS)
         findings += [f"step {name} did not run" for name in expected if name not in steps]
@@ -2737,8 +5418,59 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     return findings + router_leg_findings(steps, job.legs, floor=job.floor)
 
 
+def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
+    """A finite component report, never an accepted pytest leg or full phase."""
+    link = link or RouterLink.default()
+    run_dir = new_run_directory(validate_label(label), _root_role_cache() / "linux-gate")
+    try:
+        run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+    except (OSError, ValueError, InfraError) as error:
+        _write_json(
+            run_dir / "summary.json",
+            {
+                "verdict": "INFRA",
+                "qualification": "UNQUALIFIED",
+                "error_class": type(error).__name__,
+                "native_case": job.root_control,
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+            },
+        )
+        return EXIT_INFRA
+    findings = root_role_findings(
+        result or {}, counts["role_inputs"], metadata=job.root_control == "sbox-installed-metadata"
+    )
+    if not removed:
+        findings.append("the owned namespace was not proven retired")
+    verdict = "RED" if findings else "GREEN"
+    _write_json(
+        run_dir / "summary.json",
+        {
+            **(result or {}),
+            "verdict": verdict,
+            "qualification": "UNQUALIFIED"
+            if findings
+            else (
+                "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                if job.root_control == "sbox-installed-metadata"
+                else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
+            ),
+            "findings": findings,
+            "pack": counts,
+            "run": str(Path(ROOT_ROLE_RUNS) / run),
+            "namespace_removed": removed,
+            "pytest_leg_accepted": False,
+            "phase_accepted": False,
+        },
+    )
+    print(f"{verdict} {label}: {job.root_control} component only; {shown(run_dir)}")
+    return EXIT_RED if findings else EXIT_GREEN
+
+
 def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
     """One router job: run it (``_router_run``) and judge its result strictly."""
+    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
+        return router_role_main(label, job, link)
     link = link or RouterLink.default()
     run_dir = new_run_directory(label)
     run, result, removed, counts = _router_run(link, label, job, run_dir)
@@ -2747,7 +5479,13 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         **(result or {}),
         "label": label,
         "head": git_head(),
-        "job": {"mode": job.mode, "leg": job.leg, "args": list(job.args), "floor": job.floor},
+        "job": {
+            "mode": job.mode,
+            "leg": job.leg,
+            "args": list(job.args),
+            "floor": job.floor,
+            **({"root_control": job.root_control} if job.root_control else {}),
+        },
         "router": {
             **side,
             "host": link.target.host,
@@ -2755,7 +5493,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             "removed": removed,
         },
         "pack": counts,
-        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
+        "policy": skip_policy(ROUTER_ALLOWED_SKIPS),
     }
     if result is None or not result.get("complete"):
         steps = (result or {}).get("steps", {})
@@ -2768,7 +5506,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         print(f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)})")
         return EXIT_INFRA
     findings = router_findings(job, result)
-    if job.mode != "arm64":
+    if job.mode != "arm64" and not job.root_control:
         observed = observe({"router": {"steps": result.get("steps", {})}})
         about = {"label": label, "run": run_dir.name, "head": summary["head"]}
         _write_json(run_dir / "observed-results.json", observed_results(observed, about))
@@ -2798,6 +5536,9 @@ def _parser() -> argparse.ArgumentParser:
         "gate", help="GATE(label): strict tools and both complete pytest legs"
     )
     gate.add_argument("--label", required=True)
+    gate.add_argument(
+        "--serial", action="store_true", help="run tools and both FULL pytest legs sequentially"
+    )
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")
     pytest_parser.add_argument("--label", default="adhoc")
@@ -2810,6 +5551,11 @@ def _parser() -> argparse.ArgumentParser:
     router_pytest = commands.add_parser("router-pytest", help="one pytest leg on the router")
     router_pytest.add_argument("--leg", choices=LEGS, required=True)
     router_pytest.add_argument("--label", default="adhoc")
+    router_pytest.add_argument(
+        "--root-control",
+        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata"),
+        default="",
+    )
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
     router_gate.add_argument("--label", required=True)
@@ -2825,7 +5571,7 @@ def _parser() -> argparse.ArgumentParser:
     inner.add_argument("--router-run")
     inner.add_argument("--venv")
     inner.add_argument("rest", nargs=argparse.REMAINDER)
-    for name in ("router-inner", "router-clean"):
+    for name in ("router-inner", "router-clean", "router-role-inner"):
         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
         router_side.add_argument("--run", required=True)
     return parser
@@ -2835,6 +5581,7 @@ def _parser() -> argparse.ArgumentParser:
 ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
     "router-inner": lambda args: router_inner_main(args.run),
     "router-clean": lambda args: router_clean_main(args.run),
+    "router-role-inner": lambda args: router_role_inner_main(args.run),
 }
 
 
@@ -2859,7 +5606,7 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
     label = validate_label(args.label)
     if args.command == "gate":
-        return gate_main(label)
+        return gate_main(label, serial=True) if args.serial else gate_main(label)
     job = _router_job_of(args)
     if job is not None:
         return router_main(label, job)
@@ -2871,7 +5618,9 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
     if args.command == "arm64":
         return RouterJob("arm64")
     if args.command == "router-pytest":
-        return RouterJob("pytest", args.leg, tuple(_rest(args.rest)))
+        return RouterJob(
+            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", "")
+        )
     if args.command == "router-gate":
         return RouterJob("legs")
     return None

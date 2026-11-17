@@ -89,6 +89,7 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, evaluate
 from trader_domain.risk_inputs import (
+    AccountState,
     BracketSource,
     CanaryOtherVenues,
     CanarySource,
@@ -153,6 +154,7 @@ def test_p1_every_approval_obeys_independent_core_and_guard_inequalities(
     p = Fraction(approval.entry_price)
     s = Fraction(approval.provenance.declared_stop)
     spec, fees = inputs.instruments[0], inputs.fees[0]
+    assert type(inputs.accounts[0]) is AccountState
     equity = Fraction(inputs.accounts[0].pools[0].wallet_balance)
     core_loss = q * (p - s + max(Fraction(0), Fraction(fees.taker_rate)) * (p + s))
     assert core_loss <= Fraction(fraction) * equity
@@ -393,6 +395,7 @@ def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-o
     intent, inputs, limits, state, derived, policy = entry_case()
     assert intent.sizing is not None
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     assert policy.ceiling is not None
     intent = intent.model_copy(
         update={"sizing": intent.sizing.model_copy(update={"value": request})}
@@ -462,6 +465,7 @@ def _assert_inside_the_lowest_bound(
     assert policy.ceiling is not None
     q, p = Fraction(approval.quantity), Fraction(approval.entry_price)
     s = Fraction(approval.provenance.declared_stop)
+    assert type(inputs.accounts[0]) is AccountState
     equity = Fraction(inputs.accounts[0].pools[0].wallet_balance)
     guard_equity = Fraction(policy.guard.venues[VenueId.BINANCE].equity_guard_usd)
     taker = max(Fraction(0), Fraction(inputs.fees[0].taker_rate))
@@ -767,6 +771,7 @@ def test_amd6_each_brake_reads_its_working_limit(
     assert approval.provenance is not None
     p, s = Fraction(approval.entry_price), Fraction(approval.provenance.declared_stop)
     taker = max(Fraction(0), Fraction(inputs.fees[0].taker_rate))
+    assert type(inputs.accounts[0]) is AccountState
     equity = Fraction(inputs.accounts[0].pools[0].wallet_balance)
     core_loss = Fraction(approval.quantity) * (abs(p - s) + taker * (p + s))
     assert core_loss <= Fraction(kelly) / 2 * equity
@@ -1122,6 +1127,7 @@ def _guarded(case: _Case) -> tuple[TradeIntent, GuardFacts, CeilingView, GuardLe
     intent, policy, held = case[0], case[5], _held(case)
     guard, ceiling, bound = policy.guard, policy.ceiling, policy.guard_leverage
     assert guard is not None
+    assert type(guard) is GuardFacts
     assert ceiling is not None
     assert bound is not None
     side = intent.entry_direction or (None if held is None else held.direction)
@@ -1230,6 +1236,7 @@ def _coin_rise(case: _Case, *, side: PositionDirection, stop: Fraction) -> Fract
     specs = {row.key: row for row in inputs.instruments}
     rise = Fraction(0)
     for account in inputs.accounts:
+        assert type(account) is AccountState
         published = guard.venues[account.venue_id].positions
         for pool in account.pools:
             if pool.asset in {"USDT", "USDC"}:

@@ -224,6 +224,7 @@ def test_actual_native_guard_keeps_distinct_caps_steps_config_and_account_time(
     assert facts.consent_id is None
     venue = facts.venues[VenueId.BINANCE]
     reference = original_account.venues[0].reference_capital_usd
+    assert type(reference) is Decimal
     assert venue.equity_guard_usd == reference
     assert venue.open_at_risk_usd == 0
     assert venue.pending_entries == 0

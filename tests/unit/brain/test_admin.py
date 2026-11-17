@@ -5,21 +5,31 @@ account or live decision authority. Native wrong UID is tested without a patch.
 """
 
 import asyncio
+import hashlib
 import os
 import stat
 from collections.abc import Iterator
-from contextlib import AsyncExitStack, contextmanager, suppress
+from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 from tests.unit.brain import record_builders as old
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_budget import P, debit
-from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
+from tests.unit.brain.test_runtime import TREE, Channel, answer, probe
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+)
 from tests.unit.service.test_app import make_ports, settings_at
+from tests.unit.service.test_brain_account_context import (
+    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+)
 from tests.unit.service.test_server import FakePublicHub, health
 from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.journal import BrainJournal
@@ -31,19 +41,26 @@ from trader.config.registry import Registry
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
+from trader.sys.service import brain_installation as installation_data
+from trader.sys.service import brain_status_listener as status_listener_data
+from trader.sys.service import brain_status_rpc as status_rpc_data
+from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, VendorPlan
 from trader_domain.brain_records import (
+    AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    JournalEntry,
     SwitchReason,
 )
 from trader_domain.brain_specs import CLAUDE_SPEC, SPECS
-from trader_domain.brain_wire import BrainReason
+from trader_domain.brain_wire import AccountOperationRequestV1, BrainReason
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
-from trader_domain.clock import NS_PER_S, ManualClock
+from trader_domain.clock import NS_PER_S, Clock, ManualClock
 from trader_domain.health_wire import (
     HealthReply,
     HealthRequest,
@@ -57,6 +74,8 @@ from trader_domain.health_wire import (
 def owners(
     tmp_path: Path,
     base: Settings | None = None,
+    *,
+    account_operations: Path | None = None,
 ) -> Iterator[
     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
 ]:
@@ -78,10 +97,165 @@ def owners(
         )
         files = admin.SettingsFile(tmp_path, journal, base)
         try:
-            controller = admin.BrainAdmin(base, runtime, files)
-            yield base, clock, journal, runtime, files, controller
+            with ExitStack() as entered:
+                controller = admin.BrainAdmin(base, runtime, files)
+                if account_operations is not None:
+                    controller = entered.enter_context(
+                        operation_controller_data(base, runtime, files, account_operations)
+                    )
+                yield base, clock, journal, runtime, files, controller
         finally:
             files.close()
+
+
+@pytest.fixture
+def account_operation_files(owned_status_files: Path) -> Path:
+    """Explicit original file-mechanics DATA; no native account/CLI authority."""
+    child = owned_status_files / "operations"
+    child.mkdir(mode=0o755)
+    child.chmod(0o755)
+    return owned_status_files
+
+
+def operation_files_data(clock: Clock, root: Path, identity: ContextIdentity) -> tuple[Path, Path]:
+    """Reuse/reify existing closed unit DATA; no native producer authority."""
+    from tests.unit.brain.test_account_operation_current_rpc import policy_data  # noqa: PLC0415 -- Reuse the existing closed projection/policy DATA builder after test-module initialization.
+
+    value, template = policy_data()
+    projection = cast("dict[str, object]", loads_strict(template.data))
+    now = clock.monotonic_ns()
+    projection.update(
+        boot_id=identity.boot_id,
+        time_namespace=identity.time_namespace,
+        published_mono_ns=now,
+    )
+    observations = cast("list[dict[str, object]]", projection["observations"])
+    observed = next(row for row in observations if row["provider_id"] == P.value)
+    observed.update(tree_pin_sha256=TREE, tree_sha256=TREE, measured_mono_ns=now)
+    projection["observations"] = [observed]
+    raw = canonical_bytes(projection) + b"\n"
+    projection_path = root / "installation-DATA.json"
+    projection_path.write_bytes(raw)
+    projection_path.chmod(0o444)
+    body = cast("dict[str, object]", value["policy"])
+    budget = cast("list[dict[str, object]]", body["providers"])[0]
+    budget.update(tree_pin_sha256=TREE, tree_sha256=TREE)
+    value.update(
+        boot_id=identity.boot_id,
+        time_namespace=identity.time_namespace,
+        published_mono_ns=now,
+        installation_projection_sha256=hashlib.sha256(raw).hexdigest(),
+        policy_sha256=canonical_sha256(body),
+    )
+    policy_path = root / "account-operation-policy-DATA.json"
+    policy_path.write_bytes(canonical_bytes(value) + b"\n")
+    policy_path.chmod(0o444)
+    return projection_path, policy_path
+
+
+@contextmanager
+def operation_controller_data(
+    base: Settings, runtime: BrainRuntime, files: admin.SettingsFile, root: Path
+) -> Iterator[admin.BrainAdmin]:
+    """Real owners/files with an explicit installation reader DATA boundary.
+
+    The same boundary as installation-factory unit tests supplies closed synthetic
+    projection/policy bytes. Original codecs, double reads, freshness, original
+    Clock and actual owner lifecycle still run. No UID/stat/mount/Root/CLI result
+    is fabricated, and PUBLISHED is never treated as physical completion.
+    """
+    identity_reader = brain._CoreContextIdentityReader()
+    identity = identity_reader.measure()
+    projection_path, policy_path = operation_files_data(runtime.clock, root, identity)
+
+    def installed_data(clock: Clock, *, max_age_ms: int) -> installation_data.InstallationSnapshot:
+        assert clock is runtime.clock
+        assert max_age_ms == 300_000
+        current = identity_reader.measure()
+        data = projection_path.read_bytes()
+        specs = installation_data.decode_specs(
+            data,
+            now_mono_ns=clock.monotonic_ns(),
+            boot_id=current.boot_id,
+            time_namespace=current.time_namespace,
+            max_age_ms=max_age_ms,
+        )
+        return installation_data.InstallationSnapshot(data, specs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(brain, "installed_snapshot", installed_data)
+        patch.setattr(installation_data, "installed_snapshot", installed_data)
+        patch.setattr(installation_data, "_protected_account_policy", policy_path.read_bytes)
+        native_server = server.BrainServer(
+            runtime, path=root / "brain.sock", socket_gid=os.getegid()
+        )
+        installed = brain._InstallationOwner(runtime, native_server, make_ports([]).log)
+        runtime._bind_installation(installed)
+        native_server.bind_installation(installed)
+        contexts = AccountContextPublisher(runtime.journal, runtime.clock, identity_reader)
+        runtime.bind_login_contexts(contexts)
+        runtime.bind_status_contexts(contexts)
+        operation = AccountOperationOwner(runtime, contexts)
+        operation.recover()
+        runtime.bind_account_operation_retirement(operation)
+        controller = admin.BrainAdmin(base, runtime, files, contexts=contexts)
+        controller.bind_account_operations(operation)
+        try:
+            yield controller
+        finally:
+            if not runtime._closed:
+                operation.retire_provider(P)
+            installed.begin_close()
+
+
+def published_operation(
+    controller: admin.BrainAdmin, reply: aw.AdminReply
+) -> AccountOperationRequestV1:
+    """Observe original publication DATA/lineage; never manufacture completion."""
+    assert type(reply) is aw.AdminActionStateV2
+    assert reply.state == "DEFERRED"
+    assert reply.effective_utc_ns is None
+    operation = controller._account_operations
+    assert type(operation) is AccountOperationOwner
+    entries = operation.runtime.journal.replay()
+    rows = [
+        entry
+        for entry in entries
+        if type(entry.record) is AccountOperationRecordV1
+        and entry.record.admin_record_hash == reply.journal_hash
+    ]
+    assert [cast("AccountOperationRecordV1", entry.record).stage for entry in rows] == [
+        "INTENT",
+        "PUBLISHED",
+    ]
+    intent, publication = rows
+    assert type(intent.record) is AccountOperationRecordV1
+    assert type(publication.record) is AccountOperationRecordV1
+    assert intent.record.result is publication.record.result is None
+    assert publication.record.previous_operation_record_hash == intent.record_hash
+    assert entries.index(intent) < entries.index(publication)
+    human = next(entry for entry in entries if entry.record_hash == reply.journal_hash)
+    assert type(human.record) is BrainAdminRecord
+    assert entries.index(human) < entries.index(intent)
+    pending = operation._pending[intent.record.operation_id]
+    native = pending.request
+    assert type(native) is AccountOperationRequestV1
+    assert native.action == "RUN"
+    assert native.admin_record_hash == human.record_hash
+    assert native.intent_record_hash == intent.record_hash
+    assert native.publication_record_hash == publication.record_hash
+    assert native.operation_id == publication.record.operation_id
+    assert native.account_id == reply.account_id == human.record.account_id
+    assert native.start_nonce == pending.session.hello.start_nonce
+    assert pending.completion is None
+    operation.contexts.check_operation_context(pending.context, native.context_sha256)
+    witness = operation.contexts.read_operation_current(native.provider_id, native.account_id)
+    assert witness is not None
+    current = cast("dict[str, object]", loads_strict(witness))
+    assert current["stage"] == "PUBLISHED"
+    assert current["request"] == native.model_dump(mode="json")
+    assert current["core_dispatch_claim_sha256"] is None
+    return native
 
 
 def request(
@@ -596,8 +770,15 @@ def test_actual_unpatched_kernel_uid1000_never_reaches_admin(tmp_path: Path) -> 
     asyncio.run(run())
 
 
+def status_service_data(patch: pytest.MonkeyPatch, root: Path) -> None:
+    """Same explicit tester DATA profile as installation-factory composition."""
+    assert (root / "status").is_dir()
+    patch.setattr(status_listener_data, "_group", os.getegid)
+    patch.setattr(status_rpc_data, "_CORE_UID", os.geteuid())
+
+
 def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         settings = settings_at(tmp_path / "service")
@@ -606,6 +787,9 @@ def test_production_component_binds_same_admin_on_existing_core_socket_and_relea
         # Explicit unit composition seams, not nativeCoreUID/brainrun provisioning.
         monkeypatch.setattr(brain, "_CORE_UID", os.geteuid())
         monkeypatch.setattr(brain, "_native_group", os.getegid)
+        # The same opt-in tester DATA profile used by installation-factory
+        # composition; the real status listener still owns its socket and files.
+        status_service_data(monkeypatch, owned_status_files)
         monkeypatch.setattr(brain, "_BRAIN_SOCKET", endpoint / "brain.sock")
         monkeypatch.setattr(server, "peer_identity", lambda _peer: server.PeerIdentity(1, 1002, 1))
         rig = make_hub()
@@ -668,18 +852,22 @@ def test_production_component_binds_same_admin_on_existing_core_socket_and_relea
 
 def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund(
     tmp_path: Path,
+    owned_status_files: Path,
 ) -> None:
     async def run() -> None:
         base = build_settings(
             valid_bootstrap(),
             (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
         )
-        with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
+        with owners(tmp_path, base) as (_base, clock, journal, runtime, files, _controller):
             # The real B7 HUMAN path: add, first activation, enable with the terms shown.
-            account = enable_through_admin(controller, files)
-            assert P in runtime.settings.enabled
+            status_owner, controller = status_data.bind_owner(
+                runtime, _base, files, owned_status_files
+            )
             channel = Channel(journal)
-            session = connect(runtime, channel, account)
+            completed = await status_owner.connect(channel)
+            account, session = completed.account, completed.session
+            assert P in runtime.settings.enabled
             await runtime.start()
             try:
                 job = probe(clock, account=account)
@@ -695,12 +883,33 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
                 )
                 assert type(reply) is aw.AdminStateV2
                 assert reply.state == "APPLIED"
+                assert P not in runtime.settings.enabled
+                assert (P, account) not in runtime._status_completed
+                assert reply.settings_sha256 == files.current_digest
+                after_disable = journal.replay()
+                disabled = [
+                    entry.record
+                    for entry in after_disable
+                    if type(entry.record) is BrainAdminRecord
+                    and entry.record.verb is AdminVerb.PROVIDER_DISABLE
+                ]
+                assert len(disabled) == 1
+                assert disabled[0].actor == "HUMAN"
+                assert disabled[0].provider_id is P
+                assert disabled[0].before_sha256 != disabled[0].after_sha256
+                assert disabled[0].after_sha256 == files.current_digest
+                before_refusal = runtime.budget.view(P)
                 refused = runtime.submit(probe(clock, 1, account))
-                with pytest.raises(RuntimeRefusedError, match="DISABLED"):
+                # Real disable retires STATUS; this current guard precedes the
+                # downstream disabled-state guard. No STATUS proof is restored.
+                with pytest.raises(RuntimeRefusedError) as raised:
                     async with asyncio.timeout(2):
                         await refused
+                assert raised.value.code == "SIGNED_IN_CONTEXT_REQUIRED"
                 assert channel.sent.empty()
                 assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P) == before_refusal
+                assert journal.replay() == after_disable
                 assert not runtime._canaries
             finally:
                 await runtime.close()
@@ -996,3 +1205,395 @@ def test_actual_setting_scopes_are_read_only_without_changing_legacy_or_current_
             del scope["ai.early.enabled"]  # type: ignore[attr-defined]
         assert tuple(scope.items()) == before
         assert scope["ai.early.enabled"] is key
+
+
+def test_identical_human_replay_queues_distinct_lookup_without_new_human_or_effect(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+    from trader_domain.brain_wire import AccountOperationLookupControlV1, LinkVerb  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        owner.recover()
+        owner = type(owner)(runtime, owner.contexts)
+        owner.recover()
+        runtime.bind_account_operation_retirement(owner)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        book = AccountBook.of(journal).digest()
+        reply = controller.handle(pending.action)
+        assert type(reply) is aw.AdminActionStateV2
+        assert reply.state == "DEFERRED"
+        assert len(runtime._outbox) == 1
+        session, frame = runtime._outbox[0]
+        assert frame.verb is LinkVerb.SIGNOUT
+        assert type(frame.body) is AccountOperationLookupControlV1
+        assert frame.body.action == "LOOKUP"
+        assert frame.body.session_start_nonce == session.hello.start_nonce
+        assert pending.request is not None
+        assert frame.body.operation_id == pending.request.operation_id
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        assert AccountBook.of(journal).digest() == book
+        assert pending.completion is None
+        # Same outstanding metadata request refuses rather than queueing another or renewing it.
+        captured = owner._lookups[session.provider_id]
+        refused = controller.handle(pending.action)
+        assert type(refused) is aw.AdminRefusedV2
+        assert owner._lookups[session.provider_id] is captured
+        assert len(runtime._outbox) == 1
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(session.provider_id)
+
+
+def test_identical_human_unknown_lookup_without_current_runner_is_held_without_queue(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Deferred to avoid existing test helper import cycles.
+
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        owner.recover()
+        owner = type(owner)(runtime, owner.contexts)
+        owner.recover()
+        runtime.bind_account_operation_retirement(owner)
+        runtime.detach(runtime.runner_session(pending.action.provider_id))
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        reply = controller.handle(pending.action)
+        assert type(reply) is aw.AdminRefusedV2
+        assert owner._lookups == {}
+        assert list(runtime._outbox) == []
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+def test_historical_lookup_keeps_different_actual_current_account_and_newer_session_unchanged(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper import cycle.
+    from trader.agent.brain.accounts import AccountBook  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+    from trader_domain.brain_wire import AccountOperationLookupControlV1  # noqa: PLC0415 -- Local DATA-only cross-owner witness.
+
+    base = build_settings(
+        valid_bootstrap(),
+        (row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),),
+    )
+    with owners(tmp_path, base) as (base, clock, journal, runtime, settings_file, first_controller):
+        # Real public HUMAN add/activate/enabled history, before any operation debt exists.
+        current_account = enable_through_admin(first_controller, settings_file)
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        assert pending.action.account_id != current_account
+        owner.recover()
+        owner = type(owner)(runtime, owner.contexts)
+        owner.recover()
+        runtime.bind_account_operation_retirement(owner)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        book = AccountBook.of(journal)
+        actual_current = book.current(pending.action.provider_id, clock.now_utc_ns())
+        assert actual_current is not None
+        assert actual_current.account_id == current_account
+        session = runtime.runner_session(pending.action.provider_id)
+        reply = controller.handle(pending.action)
+        assert type(reply) is aw.AdminActionStateV2
+        assert reply.state == "DEFERRED"
+        control = runtime._outbox[-1][1].body
+        assert type(control) is AccountOperationLookupControlV1
+        assert control.account_id == pending.action.account_id
+        assert control.account_id != current_account
+        assert runtime.runner_session(pending.action.provider_id) is session
+        assert (
+            AccountBook.of(journal).current(pending.action.provider_id, clock.now_utc_ns())
+            == actual_current
+        )
+        assert AccountBook.of(journal).digest() == book.digest()
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+def test_known_late_unknown_human_replay_emits_no_lookup_or_run_and_keeps_debt(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket  # noqa: PLC0415 -- Actual ordinary-UID socket DATA seam.
+
+    from tests.unit.brain.test_account_operation_current_rpc import (  # noqa: PLC0415 -- Existing helper cycle.
+        lifecycle_files_data,
+        lookup_completion_data,
+    )
+    from trader.sys.service import brain_account_operation as operations  # noqa: PLC0415 -- Actual guarded owner; no native role proof.
+
+    monkeypatch.setattr(operations, "_ATTESTD_UID", os.geteuid())
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        owner.recover()
+        owner = type(owner)(runtime, owner.contexts)
+        owner.recover()
+        assert pending.request is not None
+        history = owner.history(pending.request.operation_id, "e" * 32)
+        completion = lookup_completion_data(history)
+        left, right = socket.socketpair()
+        try:
+            ack = owner.complete_lookup(left, completion, completion.nonce)
+        finally:
+            left.close()
+            right.close()
+        runtime.bind_account_operation_retirement(owner)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        reply = controller.handle(pending.action)
+        assert type(reply) is aw.AdminActionStateV2
+        assert reply.state == "DEFERRED"
+        assert reply.journal_hash == ack.record_hash
+        assert list(runtime._outbox) == []
+        assert owner._lookups == {}
+        assert tuple(entry.line() for entry in journal.replay()) == before
+        with pytest.raises(RuntimeRefusedError):
+            owner.check_provider_idle(pending.action.provider_id)
+
+
+def test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_without_send(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
+
+    async def exercise() -> None:
+        with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+            owner, pending, _context, _current = lifecycle_files_data(
+                account_context_files, clock, journal, runtime
+            )
+            owner.recover()
+            owner = type(owner)(runtime, owner.contexts)
+            owner.recover()
+            runtime.bind_account_operation_retirement(owner)
+            controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+            controller.bind_account_operations(owner)
+            session = runtime.runner_session(pending.action.provider_id)
+            assert isinstance(session.channel, Channel)
+            before = tuple(entry.line() for entry in journal.replay())
+            reply = controller.handle(pending.action)
+            assert type(reply) is aw.AdminActionStateV2
+            captured = owner._lookups[session.provider_id]
+            assert captured[3] - captured[2] == runtime.settings.frame_timeout_ms * 1000000
+            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+            await runtime.start()
+            # Event-loop FIFO barrier follows the already-scheduled real pump; no delay/budget lift.
+            barrier = asyncio.Event()
+            asyncio.get_running_loop().call_soon(barrier.set)
+            try:
+                await barrier.wait()
+                assert session.channel.sent.empty()
+                assert list(runtime._outbox) == []
+                assert owner._lookups == {}
+                assert tuple(entry.line() for entry in journal.replay()) == before
+                assert pending.completion is None
+            finally:
+                await runtime.close()
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("frontier", ["settings", "accounts"])
+def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read(
+    frontier: str,
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
+    from trader.agent.brain import accounts  # noqa: PLC0415 -- Actual required reply projection.
+    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Delegates unchanged native decoder.
+
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        owner.recover()
+        owner = type(owner)(runtime, owner.contexts)
+        owner.recover()
+        runtime.bind_account_operation_retirement(owner)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        decoded: list[int] = []
+
+        def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+            entry = native_read(line, position=position)
+            decoded.append(position)
+            clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+            return entry
+
+        monkeypatch.setattr(
+            admin if frontier == "settings" else accounts, "read_entry", expires_after_actual_decode
+        )
+        reply = controller.handle(pending.action)
+        assert type(reply) is aw.AdminRefusedV2
+        assert decoded == [0]
+        assert len(before) > len(decoded)
+        assert list(runtime._outbox) == []
+        assert owner._lookups == {}
+        assert owner._pending == {}
+        assert pending.completion is None
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+@pytest.mark.parametrize("ending", ["unknown-known", "terminal"])
+@pytest.mark.parametrize("damage", ["none", "predecessor", "account-add"])
+def test_actual_admin_retained_known_result_requires_full_sealed_operation_lineage(  # noqa: PLR0915 -- One whole actual Admin/journal lineage witness.
+    ending: str,
+    damage: str,
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_account_operation_current_rpc import (  # noqa: PLC0415 -- Existing helper cycle; no native role proof.
+        lifecycle_files_data,
+        lookup_completion_data,
+    )
+    from tests.unit.brain.test_account_operation_wire import completed_data  # noqa: PLC0415 -- Synthetic result DATA only.
+    from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual bounded producer.
+    from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415 -- Actual native journal schema.
+    from trader_domain.brain_wire import AccountOperationResultV1  # noqa: PLC0415 -- Existing result codec.
+    from trader_domain.canonical_json import canonical_bytes, canonical_sha256  # noqa: PLC0415 -- Original digest algorithm.
+
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        owner, pending, _context, _current = lifecycle_files_data(
+            account_context_files, clock, journal, runtime
+        )
+        assert pending.request is not None
+        assert pending.claim is not None
+        if ending == "unknown-known":
+            owner.recover()
+            history = owner.history(pending.request.operation_id, "c" * 32)
+            result = lookup_completion_data(history).result
+            previous = journal.replay()[-1]
+            stage = "UNKNOWN"
+        else:
+            value = completed_data()
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+                "intent_record_hash",
+                "publication_record_hash",
+                "context_sha256",
+                "start_nonce",
+            ):
+                value[key] = getattr(pending.request, key)
+            value["core_dispatch_claim_sha256"] = pending.claim.record_hash
+            terminal = {key: item for key, item in value.items() if key != "root_terminal_sha256"}
+            terminal["format"] = "helper.account-operation.exit.v1"
+            value["root_terminal_sha256"] = canonical_sha256(terminal)
+            result = AccountOperationResultV1.model_validate_json(canonical_bytes(value))
+            previous = pending.claim
+            stage = "TERMINAL"
+            owner.contexts.retire_operation(pending.request, expected=pending.witness)
+        assert isinstance(previous.record, AccountOperationRecordV1)
+        body = {
+            **previous.record.body(),
+            "stage": stage,
+            "result": result,
+            "previous_operation_record_hash": previous.record_hash,
+        }
+        if damage == "predecessor":
+            body["previous_operation_record_hash"] = "e" * 64
+        elif damage == "account-add":
+            body["account_add_record_hash"] = "e" * 64
+        sealed = journal.append(AccountOperationRecordV1.model_validate(body, strict=True))
+        fresh = AccountOperationOwner(runtime, owner.contexts)
+        fresh.recover()
+        runtime.bind_account_operation_retirement(fresh)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=fresh.contexts)
+        controller.bind_account_operations(fresh)
+        before = tuple(entry.line() for entry in journal.replay())
+        reply = controller.handle(pending.action)
+        if damage == "none":
+            assert type(reply) is aw.AdminActionStateV2
+            assert reply.journal_hash == sealed.record_hash
+            assert reply.state == ("APPLIED" if ending == "terminal" else "DEFERRED")
+        else:
+            assert type(reply) is aw.AdminRefusedV2
+        assert list(runtime._outbox) == []
+        assert fresh._lookups == {}
+        assert fresh._pending == {}
+        assert tuple(entry.line() for entry in journal.replay()) == before
+
+
+def test_actual_prepare_failure_early_unknown_replay_is_deferred_without_dispatch_or_lookup(
+    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
+    tmp_path: Path,
+) -> None:
+    from tests.unit.brain.test_journal import admin as human_data  # noqa: PLC0415 -- Existing actual journal DATA builder.
+    from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Existing native-file DATA seam.
+    from trader.sys.service.brain_account_context import AccountContextPublisher  # noqa: PLC0415 -- Actual same journal/Clock owner.
+    from trader.sys.service.brain_account_operation import AccountOperationOwner  # noqa: PLC0415 -- Actual prepare producer.
+    from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415 -- Existing native codec.
+
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
+        category = account_context_files / "operations"
+        category.mkdir(mode=0o755)
+        category.chmod(0o755)
+        template = human_data(clock).body()
+        journal.append(
+            BrainAdminRecord.model_validate(
+                {**template, "verb": AdminVerb.ACCOUNT_ADD}, strict=True
+            )
+        )
+        native = action(AdminVerb.ACCOUNT_SIGNOUT, account=cast("str", template["account_id"]))
+        human = journal.append(
+            BrainAdminRecord.model_validate(
+                {**template, "verb": native.verb, "device_id": native.device_id}, strict=True
+            )
+        )
+        owner = AccountOperationOwner(
+            runtime, AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
+        )
+        owner.recover()
+        with pytest.raises(RuntimeRefusedError, match="RUNNER_UNAVAILABLE"):
+            owner.prepare(native, human)
+        records = [
+            entry
+            for entry in journal.replay()
+            if isinstance(entry.record, AccountOperationRecordV1)
+        ]
+        assert [cast("AccountOperationRecordV1", entry.record).stage for entry in records] == [
+            "INTENT",
+            "UNKNOWN",
+        ]
+        assert all(
+            cast("AccountOperationRecordV1", entry.record).request is None
+            and cast("AccountOperationRecordV1", entry.record).result is None
+            for entry in records
+        )
+        runtime.bind_account_operation_retirement(owner)
+        controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
+        controller.bind_account_operations(owner)
+        before = tuple(entry.line() for entry in journal.replay())
+        reply = controller.handle(native)
+        assert type(reply) is aw.AdminActionStateV2
+        assert reply.state == "DEFERRED"
+        assert reply.journal_hash == records[-1].record_hash
+        assert owner._pending == {}
+        assert owner._lookups == {}
+        assert list(runtime._outbox) == []
+        assert tuple(entry.line() for entry in journal.replay()) == before

@@ -32,7 +32,7 @@ from trader.agent.brain.accounts import (
     signin_session_id_of,
 )
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
-from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
@@ -55,6 +55,8 @@ from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
 from trader.config.registry import DefaultKind
 from trader.config.settings import Settings
 from trader.config.vocab import AiReach, KeyClass
+from trader.sys.service.brain_account_context import AccountContextPublisher
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
@@ -67,6 +69,7 @@ from trader_domain.brain_records import (
     SwitchReason,
     read_entry,
 )
+from trader_domain.brain_wire import SignInStart
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 if TYPE_CHECKING:
@@ -75,6 +78,7 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
+    from trader_domain.brain_records import JournalEntry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _READ = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -121,6 +125,8 @@ _RUNTIME_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
         "CONFIGURATION_CALLS_BUSY": "CALLS_BUSY",
         "RUNNER_UNAVAILABLE": "RUNNER_UNAVAILABLE",
         "SIGNIN_REFUSED": "SIGNIN_REFUSED",
+        "ACCOUNT_CONTEXT_UNAVAILABLE": "PENDING_OR_BROKEN",
+        "LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED": "PENDING_OR_BROKEN",
     }
 )
 _LEGACY_CYCLE_KEYS = (
@@ -399,6 +405,11 @@ def _write_all(fd: int, body: bytes) -> None:
         offset += written
 
 
+def _abort_check(abort: Callable[[], None] | None) -> None:
+    if abort is not None:
+        abort()  # Abort only; callback return values never validate any state.
+
+
 class SettingsFile:
     """One actual FD/flock owner; file acknowledgement follows file+directory fsync.
 
@@ -551,17 +562,26 @@ class SettingsFile:
         finally:
             os.close(opened)
 
-    def check(self) -> None:
+    def check(self, *, abort: Callable[[], None] | None = None) -> None:
+        _abort_check(abort)
         self._parent()
+        _abort_check(abort)
         if self._read() != (self._body, self._identity):
             raise SettingsRefusedError
+        _abort_check(abort)
         last = None
         count = 0
         previous = (
             self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
         )
-        for entry in BrainJournal.replay(self._journal):
-            native = read_entry(entry.line())
+        entries = BrainJournal.replay(self._journal)
+        _abort_check(abort)
+        for entry in entries:
+            _abort_check(abort)
+            raw = entry.line()
+            _abort_check(abort)
+            native = read_entry(raw)
+            _abort_check(abort)
             record = native.record
             if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
                 if record.before_sha256 != previous:
@@ -580,6 +600,7 @@ class SettingsFile:
             != (last.record_hash, count, previous)
         ):
             raise SettingsRefusedError
+        _abort_check(abort)
 
     def publish(
         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...], record_hash: str
@@ -652,10 +673,25 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
 class BrainAdmin:
     """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
 
-    def __init__(self, base: Settings, runtime: BrainRuntime, files: SettingsFile) -> None:
+    def __init__(
+        self,
+        base: Settings,
+        runtime: BrainRuntime,
+        files: SettingsFile,
+        *,
+        contexts: AccountContextPublisher | None = None,
+    ) -> None:
         if type(runtime) is not BrainRuntime or type(files) is not SettingsFile:
             raise SettingsRefusedError
+        if contexts is not None and (
+            type(contexts) is not AccountContextPublisher
+            or contexts.clock is not runtime.clock
+            or contexts.journal is not runtime.journal
+        ):
+            raise SettingsRefusedError
         self._runtime, self._files = runtime, files
+        self._contexts = contexts
+        self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
         files.validate_base(base)
         files.check()
@@ -801,6 +837,54 @@ class BrainAdmin:
             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
         return row.account_id, register.status
 
+    def _lookup_accounts_digest(self, abort: Callable[[], None]) -> str:
+        abort()
+        book = AccountBook.of(self._runtime.journal, abort=abort)
+        value = book.digest(abort=abort)
+        abort()
+        return value
+
+    def _lookup_action_reply(
+        self,
+        native: aw.AdminActionV2,
+        terminal: JournalEntry,
+        *,
+        applied: bool,
+        abort: Callable[[], None],
+    ) -> aw.AdminActionStateV2:
+        reply = aw.AdminActionStateV2(
+            v=2,
+            request_id=native.request_id,
+            verb="brain.action",
+            action=native.verb,
+            state="APPLIED" if applied else "DEFERRED",
+            journal_hash=terminal.record_hash,
+            accounts_sha256=self._lookup_accounts_digest(abort),
+            provider_id=native.provider_id,
+            account_id=native.account_id,
+            session_id=None,
+            effective_utc_ns=terminal.record.at_utc_ns if applied else None,
+        )
+        abort()
+        return reply
+
+    def _lookup_replay(self, native: aw.AdminActionV2) -> aw.AdminActionStateV2 | None:
+        owner = self._account_operations
+        if owner is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        with owner._lookup_entry(native.provider_id) as (check, started, deadline):  # noqa: SLF001 -- Same bound Core purpose owner, not a caller proof.
+            self._files.check(abort=check)
+            retained = owner._retained_lookup_action(  # noqa: SLF001 -- Same one captured budget through full native prefix.
+                native, check=check, started=started, deadline=deadline
+            )
+            check()
+            if retained is None:
+                return None
+            terminal, applied = retained
+            reply = self._lookup_action_reply(native, terminal, applied=applied, abort=check)
+            check()
+            return reply
+
     def _action_reply(
         self,
         native: aw.AdminActionV2 | aw.AdminSignInCodeV2,
@@ -844,7 +928,13 @@ class BrainAdmin:
         else:
             raise ActionRefusedError("ACCOUNT_REFUSED")
         row = book.account(provider, account)
-        if row is None or row.removed_utc_ns is not None:
+        if row is None or (
+            row.removed_utc_ns is not None
+            and not (
+                native.verb is AdminVerb.ACCOUNT_REMOVE
+                and book.remove_retry_completion(provider, account) is not None
+            )
+        ):
             raise ActionRefusedError("ACCOUNT_REFUSED")
         terms = _shown_terms(row)
         if native.verb is AdminVerb.ACCOUNT_REMOVE:
@@ -859,15 +949,84 @@ class BrainAdmin:
             session_id = signin_session_id_of(provider, account, runtime.journal.tip)
         return account, terms, session_id
 
-    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
+    def _publish_signin_context(
+        self,
+        native: aw.AdminActionV2,
+        entry: JournalEntry,
+        *,
+        session_id: str,
+        mint_tip: str,
+    ) -> None:
+        contexts, runtime = self._contexts, self._runtime
+        if contexts is None:
+            # Component-only compositions cannot launch an account through
+            # production attestd, which independently requires this context.
+            return
+        provider, account = native.provider_id, native.account_id
+        if account is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        row = AccountBook.of(runtime.journal).account(provider, account)
+        account_add = (
+            None
+            if row is None
+            else next(
+                (
+                    record
+                    for record in runtime.journal.replay()
+                    if record.record_hash == row.added_hash
+                ),
+                None,
+            )
+        )
+        if account_add is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        # Mutable installation admission is not a publication-I/O failure.
+        runner = runtime.check_signin_start(provider)
+        try:
+            contexts.publish_login(
+                SignInStart(session_id=session_id, account_id=account),
+                runner,
+                account_add,
+                entry,
+                mint_tip=mint_tip,
+            )
+        except (OSError, ValueError, RuntimeError):
+            runtime.refuse_configuration()
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE") from None
+
+    def bind_account_operations(self, owner: AccountOperationOwner) -> None:
+        if (
+            type(owner) is not AccountOperationOwner
+            or owner.runtime is not self._runtime
+            or owner.contexts is not self._contexts
+            or self._account_operations is not None
+        ):
+            raise SettingsRefusedError
+        self._account_operations = owner
+
+    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:  # noqa: C901, PLR0912 -- Durable metadata, retained outcome and physical DEFERRED ordering.
+        if native.verb is AdminVerb.SIGNIN_START:
+            self._runtime.check_account_operation_idle(native.provider_id)
         if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
             return self._activate(native)
         if native.verb not in _GENERIC_ACTIONS:
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-        self._files.check()
         runtime, provider = self._runtime, native.provider_id
+        physical = native.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
+        if physical and self._account_operations is not None:
+            reply = self._lookup_replay(native)
+            if reply is not None:
+                return reply
+        self._files.check()
+        if physical and self._account_operations is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if physical and self._account_operations is not None:
+            self._account_operations.preflight(native)
         now = runtime.clock.now_utc_ns()
         book = AccountBook.of(runtime.journal)
+        if native.verb is not AdminVerb.SIGNIN_CANCEL:
+            runtime.check_context_retirement()
+        mint_tip = runtime.journal.tip
         account, terms, session_id = self._action_target(native, book, now)
         candidate: BrainAdminRecord | BrainAdminRecordV2 = BrainAdminRecord(
             at_utc_ns=now,
@@ -898,24 +1057,39 @@ class BrainAdmin:
         # Effects only after the durable record; each is synchronous on this event loop.
         if native.verb is AdminVerb.ACCOUNT_ADD:
             runtime.set_account_state(provider, account, ProviderBookState.NEW)
-        elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
-            runtime.signout(provider, account)
+        elif physical:
+            operations = self._account_operations
+            if operations is None:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            pending = operations.prepare(native, entry)
+            operations.publish(pending.operation_id)
         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
-            runtime.signin_start(session_id, provider, account)
+            self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
+            try:
+                runtime.signin_start(session_id, provider, account)
+            except InstallationHeldError:
+                # A successful publication owns this SID, but no START/view was
+                # created. Revoke only its permit; this certifies no CLI cleanup.
+                if self._contexts is not None:
+                    runtime.retire_unstarted_signin(provider, session_id)
+                raise
         elif native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
             runtime.signin_cancel(provider, session_id)
+        runtime.check_context_retirement()
         return self._action_reply(
             native,
             native.verb,
             entry.record_hash,
             account=account,
             session_id=session_id,
-            effective=now,
+            effective=None if physical else now,
+            deferred=physical,
         )
 
     def _activate(self, native: aw.AdminActionV2) -> aw.AdminReply:
         """The ONLY writer of ACCOUNT_ACTIVATE; C13 rules, never a ledger reset."""
         self._files.check()
+        self._runtime.check_account_operation_idle(native.provider_id)
         runtime, provider = self._runtime, native.provider_id
         account, reason = native.account_id, native.switch_reason
         if account is None or reason is None:

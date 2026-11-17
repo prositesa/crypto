@@ -11,10 +11,20 @@ from pathlib import Path
 import pytest
 
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_admin import action, enable_through_admin, owners, request, rows
+from tests.unit.brain.test_admin import (
+    account_operation_files as account_operation_files,  # noqa: PLC0414 -- Explicit actual operation-owner DATA fixture.
+)
+from tests.unit.brain.test_admin import (
+    action,
+    owners,
+    published_operation,
+    request,
+    rows,
+)
 from tests.unit.brain.test_admin_accounts import (
     activate,
     add,
+    append_removed_account_metadata_data,
     applied,
     book,
     code_request,
@@ -25,7 +35,11 @@ from tests.unit.brain.test_admin_accounts import (
     state_of,
 )
 from tests.unit.brain.test_budget import DAY, P
-from tests.unit.brain.test_runtime import Channel, answer, connect, hello, probe
+from tests.unit.brain.test_runtime import Channel, answer, hello, probe
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import (
+    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit actual STATUS fixture prerequisite.
+)
 from trader.agent.brain import accounts
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session
@@ -152,12 +166,22 @@ def test_a_switch_in_effect_stays_current_while_a_later_one_waits(tmp_path: Path
 
 def test_a_remove_record_carries_distinct_before_and_after_account_hashes(
     tmp_path: Path,
+    account_operation_files: Path,
 ) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+    with owners(tmp_path, account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        _files,
+        controller,
+    ):
         first, spare = add(controller), add(controller)
         applied(activate(controller, first))
+        runtime.attach(1131, hello(), Channel(journal))
         before = book(journal).digest()
         reply = applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        published_operation(controller, reply)
         record = rows(journal)[-1]
         assert record.verb is AdminVerb.ACCOUNT_REMOVE
         assert record.before_sha256 == before
@@ -194,10 +218,20 @@ def test_the_accounts_digest_covers_the_plan_of_each_account(tmp_path: Path) -> 
 # --- BrainAdmin prechecks: refused before any record ------------------------------------------
 
 
-def test_the_account_in_effect_cannot_be_removed(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+def test_the_account_in_effect_cannot_be_removed(
+    tmp_path: Path, account_operation_files: Path
+) -> None:
+    with owners(tmp_path, account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        _files,
+        controller,
+    ):
         first = add(controller)
         applied(activate(controller, first))
+        runtime.attach(1131, hello(), Channel(journal))
         count = len(journal.replay())
         remove = action(AdminVerb.ACCOUNT_REMOVE, account=first)
         refused(controller.handle(remove), "ACCOUNT_REFUSED")
@@ -240,8 +274,17 @@ def test_a_switch_target_in_quota_is_refused(tmp_path: Path) -> None:
         assert len(journal.replay()) == count
 
 
-def test_signout_without_a_runner_is_refused_before_the_journal(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+def test_signout_without_a_runner_is_refused_before_the_journal(
+    tmp_path: Path, account_operation_files: Path
+) -> None:
+    with owners(tmp_path, account_operations=account_operation_files) as (
+        _base,
+        _clock,
+        journal,
+        runtime,
+        _files,
+        controller,
+    ):
         account = add(controller)
         count = len(journal.replay())
         signout = action(AdminVerb.ACCOUNT_SIGNOUT, account=account)
@@ -277,17 +320,17 @@ def test_a_removed_account_cannot_be_activated_even_when_blocked(tmp_path: Path)
         first, second = add(controller), add(controller)
         applied(activate(controller, first))
         state(journal, clock, second, ProviderBookState.OK)
-        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=second)))
+        append_removed_account_metadata_data(journal, clock, second)
         count = len(journal.replay())
         refused(activate(controller, second, SwitchReason.BLOCKED), "ACCOUNT_REFUSED")
         assert len(journal.replay()) == count
 
 
 def test_a_removed_account_cannot_start_a_sign_in(tmp_path: Path) -> None:
-    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+    with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
         first, spare = add(controller), add(controller)
         applied(activate(controller, first))
-        applied(controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=spare)))
+        append_removed_account_metadata_data(journal, clock, spare)
         runtime.attach(1131, hello(), Channel(journal))
         count = len(journal.replay())
         start = action(AdminVerb.SIGNIN_START, account=spare)
@@ -309,31 +352,63 @@ async def probed(
     await done
 
 
-def test_signout_drops_the_signed_out_accounts_canary(tmp_path: Path) -> None:
+def test_signout_drops_the_signed_out_accounts_canary(
+    tmp_path: Path, account_operation_files: Path
+) -> None:
+    """Intent revokes the canary; an authenticated physical terminal stays separate."""
+
     async def run() -> None:
-        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
-            account = enable_through_admin(controller, files)
+        with owners(tmp_path, model_base(), account_operations=account_operation_files) as (
+            _base,
+            clock,
+            journal,
+            runtime,
+            _files,
+            controller,
+        ):
+            account = add(controller)
+            contexts = controller._contexts
+            assert contexts is not None
+            status_owner = status_data.StatusOwnerData(
+                runtime, account_operation_files, contexts, controller
+            )
             channel = Channel(journal)
-            session = connect(runtime, channel, account)
+            completed = await status_owner.connect(channel, account=account)
+            session = completed.session
             await runtime.start()
             try:
                 await probed(clock, runtime, channel, session, account)
                 assert (P, account, old.MODEL) in runtime._canaries
-                applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account)))
+                reply = controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account))
+                published_operation(controller, reply)
                 assert (P, account, old.MODEL) not in runtime._canaries
-                assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                # Publication alone cannot certify the official CLI signed out.
+                assert state_of(runtime, account) is ProviderBookState.OK
             finally:
                 await runtime.close()
 
     asyncio.run(run())
 
 
-def test_a_recorded_switch_drops_every_canary_of_the_provider(tmp_path: Path) -> None:
+def test_a_recorded_switch_drops_every_canary_of_the_provider(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     async def run() -> None:
-        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
-            account = enable_through_admin(controller, files)
+        with owners(tmp_path, model_base()) as (
+            _base,
+            clock,
+            journal,
+            runtime,
+            files,
+            initial_controller,
+        ):
+            account = add(initial_controller)
+            status_owner, controller = status_data.bind_owner(
+                runtime, _base, files, owned_status_files
+            )
             channel = Channel(journal)
-            session = connect(runtime, channel, account)
+            completed = await status_owner.connect(channel, account=account)
+            session = completed.session
             await runtime.start()
             try:
                 await probed(clock, runtime, channel, session, account)
@@ -399,6 +474,25 @@ def test_a_foreign_url_is_refused_in_every_open_sign_in_state(
         start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
         sid = start.session_id
         assert sid is not None
+        if phase is SignInState.VERIFYING:
+            # VERIFYING has a closed status protocol: URL-bearing input never
+            # reaches the URL filter. First establish its valid, URL-free state.
+            runtime.signin_event(
+                session,
+                event(sid, account, state=phase, url=None, needs_paste=False),
+            )
+            before = tuple(entry.line() for entry in journal.replay())
+            outbox = list(runtime._outbox)
+            with pytest.raises(RuntimeRefusedError, match="STATUS_SESSION_REFUSED"):
+                runtime.signin_event(
+                    session, event(sid, account, state=phase, url=FOREIGN, needs_paste=False)
+                )
+            assert tuple(entry.line() for entry in journal.replay()) == before
+            assert list(runtime._outbox) == outbox
+            view = runtime.signin_view(sid)
+            assert view is not None
+            assert (view.state, view.url, view.needs_paste) == (phase, None, False)
+            return
         runtime.signin_event(
             session, event(sid, account, state=phase, url=FOREIGN, needs_paste=False)
         )
@@ -430,7 +524,7 @@ def test_a_code_is_accepted_only_at_the_waiting_paste_prompt(tmp_path: Path) -> 
         start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
         sid = start.session_id
         assert sid is not None
-        verifying = event(sid, account, state=SignInState.VERIFYING, url=None, needs_paste=True)
+        verifying = event(sid, account, state=SignInState.VERIFYING, url=None, needs_paste=False)
         runtime.signin_event(session, verifying)
         count = len(journal.replay())
         refused(controller.handle(code_request(sid)), "SIGNIN_REFUSED")

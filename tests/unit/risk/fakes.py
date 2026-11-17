@@ -525,6 +525,8 @@ def venue_sources_of(
         return venue_of(key.segment) is venue
 
     account = inputs.account(venue)
+    if account is not None and not isinstance(account, AccountState):
+        raise TypeError("the legacy fake reader does not provide native PAPER source custody")
     markets = tuple(market for market in inputs.markets if own(market.key))
     specs = tuple(spec for spec in inputs.instruments if own(spec.key))
     groups = {spec.key: spec.session_group for spec in specs}

@@ -310,8 +310,12 @@ class AdminActionStateV2(_Wire):
     def deferred_switch_only(self) -> Self:
         if self.action not in {*ACTION_VERBS, AdminVerb.SIGNIN_CODE}:
             raise ValueError("not an account or sign-in action")
-        if self.state == "DEFERRED" and self.action is not AdminVerb.ACCOUNT_ACTIVATE:
-            raise ValueError("only an account switch can be deferred")
+        if self.state == "DEFERRED" and self.action not in {
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.ACCOUNT_REMOVE,
+        }:
+            raise ValueError("only an account switch or physical account operation can be deferred")
         return self
 
 

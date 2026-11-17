@@ -83,3 +83,33 @@ the phase gates remain; no LIVE or paid calls are authorized before their requir
 The explicit Linux port approval in readme-answers (2026-10-15) chooses automatic vault unlock from the router-owned container environment after a power cut. This specific decision was not revoked by the later portal secret-entry amendment. It permits the vault master current/NEXT bootstrap values in trusted RouterOS/runtime-container configuration and original root PID1 metadata; it does not permit plaintext exchange/provider secrets, baked image environment/build artifacts, AI-readable values, child environment/argv or logs. Root/router administrators remain trusted and can access their configuration; that exposure is an architectural consequence, not an additional user acknowledgment invented here.
 
 The conflicting derived Linux-plan C3 phrase that required all runtime Config.Env to be empty is scoped accordingly in the existing plan, with its previous bytes/failures retained. This is not a SafeBox LOCKED/boundary exception, a new vault design or a passing test. Independent native image/UID/proc/capability/access checks remain required. Q-SI3-1/A3 and the separate SI9 migration remain unchanged.
+
+## User amendment: selective external-component integration (2026-11-07)
+
+EXTERNAL-COMPONENTS-20261107: the readme-answers section "2026-11-07 - Selective external-component integration by phase" governs the eleven-project allocation and the matching additive amendments in the existing ROADMAP/P5/brain/P10/P12/learning/P17/MV/FV plans. It permits measured-gap adapters and selective component reuse under the existing phase owners, with one financial/order/risk authority; phase order, actual acceptance, file leases, SafeBox/SI9 and no-tools brain rules remain. No install, LIVE/paid request, deployment or gate pass is implied.
+
+Within P17 only, it supersedes C18's blanket rejection of Lightweight Charts/own-Canvas-only candles and permits qualified local packaging of selected assets with hashes/NOTICE/TradingView attribution/link. Other branding, local-serving and security restrictions remain. React/Electron wholesale migration is not approved by this allocation. The project-specific license dispositions in the decision are required before incorporation; later phase acceptance is not satisfied by external backtest/report output.
+
+## User amendment: Hummingbot selective integration (2026-11-08)
+
+HUMMINGBOT-20261108 in readme-answers supplements EXTERNAL-COMPONENTS-20261107 with Hummingbot as the twelfth candidate: P5 order/connector/throttle comparisons, P10-11 execution methods, P12-13 fill/paper/recovery comparisons and P15-16 strategy research/promotion. Scope is selective measured-gap reuse under existing phase owners; current5/6 priority and all source leases/acceptance remain. No P6 rewrite, second financial/order/risk authority, runtime install, DEX/wallet, LIVE/paid call, credential import or router deployment is authorized. Existing reference passes are reused; no completed gate is rerun without a changed/failed/concretely affected input.
+
+## User amendment: selective Jesse research integration (2026-11-08)
+
+JESSE-20261108 in readme-answers adds the thirteenth selective candidate to existing P12/P13 validation/PAPER outcome analysis, P14-16 learning/research/promotion and P17 research/replay views. Current5/6 source/scope/priority, leases and all product acceptance remain. Selected source MIT license does not grant every advertised premium feature. No full-framework or second financial/execution/risk engine, paid feature, unrestricted MCP/brain tools, new live authority or router change is approved. Original FM2/PAPER/statistical/point-in-time/risk/learning contracts prevail over library scores or marketing claims.
+
+## User amendment: four agent/execution research references (2026-11-08)
+
+AGENT-ENGINE-REFERENCES-20261108 in readme-answers adds TradingAgents, AI Hedge Fund, NautilusTrader and HKUDS AI-Trader as candidates14-17 at existing P5, P9, P12-17 seams. Selective measured-gap reuse only; current5/6 priority/leases/gates and one OMS/Store/risk/SafeBox owner prevail. HKUDS copying remains blocked pending verified actual license; Nautilus LGPL and all other selected-source licenses require compatible dispositions. No Rust/product-engine rewrite, new paid/external platform/copy-trading/MCP/brain-tool authority, Phase6 rewrite or live/deploy permission is created. Original FM2/PAPER/OOS/promotion acceptance remains authoritative.
+
+## User amendment: component evidence is a phase-exit condition (2026-11-08)
+
+COMPONENT-PHASE-EXIT-20261108 in readme-answers requires closing all allocated per-project/per-phase obligations for the seventeen candidates before claiming that phase accepted/complete. Evidence-backed actual useful delivery is mandatory; planning/download/reference reading alone is insufficient. Pending/unmeasured/license-blocked/unimplemented/unqualified obligations remain explicit blockers; no silent drop or forced unsafe install. Existing evidence is reused, phases1-4 remain closed, and full gates/review/verified merge/release and original financial/brain/license boundaries remain. The same amendment is appended to all nine existing owning plans.
+
+## User amendment: official React+TypeScript full portal (2026-11-08)
+
+PORTAL-REACT-TS-20261108 in readme-answers formally adopts React+TypeScript for full P17 as static router-served browser assets. It supersedes previous candidate-only/plain-JS/textContent-only full-portal implementation wording and permits necessary pinned build-time dependencies/static packaging. P18 security,P19 recovery,P20 release/deploy qualify the change. Earlier B11/L12 stays until accepted migration;5/6 unchanged. Original backend/API/SafeBox/HUMAN/no-tools/secret isolation/CSP/local-hosting/full-gate rules prevail. No runtime Node/Electron/SSR service, CDN/external hosting, arbitrary download or extra financial authority is approved.
+
+## User reaffirmation: preserve selected portal design (2026-11-08)
+
+PORTAL-DESIGN-CONTINUITY-20261108 in readme-answers binds PORTAL-REACT-TS-20261108 to the existing "Portal look, replaced (2026-10-15)"/LX PORTAL STYLE AMENDMENT2 design: light warm off-white/white cards, Arabic-first navigation, summary/limit rings/activity/provider tiles, original safety colors. React adoption does not authorize a redesign or imported template identity. Retain visual parity at P17 migration acceptance; earlier dark reference is optional only. Runtime/security/financial contracts and5/6 remain unchanged.

@@ -11,7 +11,7 @@ honestly is refused, never filled in.
 """
 
 from trader.risk.inputs import CollectorUnavailable, RiskCollector
-from trader.risk.memory_store import MemoryRiskRepository
+from trader.risk.memory_store import NativeRiskRepository, is_native_repository
 from trader_domain.risk_book import (
     BookMetrics,
     RiskScope,
@@ -25,8 +25,8 @@ from trader_domain.risk_intent import RiskBook
 class Portfolio:
     """The read-only book of one repository, through the collector that reads it."""
 
-    def __init__(self, repository: MemoryRiskRepository, collector: RiskCollector) -> None:
-        if type(repository) is not MemoryRiskRepository or type(collector) is not RiskCollector:
+    def __init__(self, repository: NativeRiskRepository, collector: RiskCollector) -> None:
+        if not is_native_repository(repository) or type(collector) is not RiskCollector:
             raise TypeError("a portfolio reads one exact repository through its exact collector")
         if collector._repository is not repository:  # noqa: SLF001 - same-package identity check
             raise ValueError("the collector reads another repository")

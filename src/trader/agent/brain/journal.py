@@ -26,7 +26,7 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from types import TracebackType
-from typing import Final, Self
+from typing import Final, Self, get_args
 
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import (
@@ -42,6 +42,7 @@ from trader_domain.brain_records import (
     JournalKindCount,
     JournalRecord,
     KindCount,
+    LegacyRecordKind,
     RecordKind,
     read_entry,
     verify_chain,
@@ -105,6 +106,15 @@ def _native_record(record: object) -> JournalRecord:
         return read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
     except (ChainError, TypeError, ValueError):
         raise ValueError("a native brain journal record is required") from None
+
+
+def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:
+    """Keep legacy18 closed; existing modern counts also carry new version1 kinds."""
+    legacy_kinds = get_args(LegacyRecordKind)
+    return any(
+        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
+        for entry in entries
+    )
 
 
 def _kind_counts(counts: Counter[RecordKind]) -> tuple[KindCount, ...]:
@@ -316,7 +326,7 @@ class BrainJournal:
             self._published(entry)
 
     def _check_checkpoint(self, record: CheckpointRecord | CheckpointRecordV2) -> None:
-        needs_v2 = any(entry.record.v == TERMINAL_RECORD_VERSION for entry in self._entries)
+        needs_v2 = _needs_modern_checkpoint(self._entries)
         if needs_v2 != isinstance(record, CheckpointRecordV2):
             raise JournalBrokenError
         expected_counts = _kind_counts_v2(self._counts) if needs_v2 else _kind_counts(self._counts)
@@ -362,7 +372,7 @@ class BrainJournal:
     def _checkpoint(self, now: int) -> JournalEntry:
         if self._day is None:
             raise JournalBrokenError
-        if any(entry.record.v == TERMINAL_RECORD_VERSION for entry in self._entries):
+        if _needs_modern_checkpoint(self._entries):
             return self._append(
                 CheckpointRecordV2(
                     at_utc_ns=now,

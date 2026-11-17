@@ -2074,3 +2074,8 @@ The user asks «اكمل المرحلة ٨ حتى الإغلاق النهائي�
 ## 2026-11-17 - Continue Phase 7 work beyond status reports
 
 The user asks «اجل ليش وقفت دامها ما اغلقت». P7-CONTINUOUS-CLOSURE-20261117 reaffirms the existing full-closure instruction: a status question does not pause the task, and the assistant continues authorized independent preparation while a test resource is occupied. Preserve passed evidence and current source ownership; no gate, prerequisite acceptance or user-only act is waived.
+
+
+## 2026-11-17 - Continue Phase 9 through closure
+
+The user asks «اكمل المرحلة ٩ حتى الإغلاق». P9-CONTINUATION-20261117 resumes the same saved Phase9 work through full closure: existing PR31 and Claude p09 lane/round5 WIP, preserving all source and evidence. Continue independently buildable work and repair actual RED without routine handover questions. Earlier phase acceptance, current file ownership, actual gates/mutations, integrated independent review, verified merge and release/deployment remain required. Provider sign-in stays at the existing P7/P8 acceptance step; no paid/LIVE or RouterOS action is authorized by continuation.

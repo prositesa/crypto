@@ -1,0 +1,27 @@
+{
+  "source_commit": "cd5a326f13",
+  "parent_source": "374d15c8cafb9f7c852d8b03910e4442116712ef",
+  "host_measurement_sha256": "2850bb08d992dae9ef16b46cbf3b7d71e349e24b39af83d37e1447aa345319b4",
+  "host_materialization_sha256": "011d1c7820d3ce89c8335c8714ae22fe5119e929ea6af78d33cd4f84956e25b4",
+  "file_sha256": {
+    "scripts/deploy/build_grok_bundle.py": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+    "scripts/deploy/verify_grok_bundle.py": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+    "tests/unit/deploy/test_build_grok_bundle.py": "fcd7f2c6a0674f8ccbb06f180a55287cecef305f109faa2e69ba4bb110ef3c46",
+    "tests/unit/deploy/test_verify_grok_bundle.py": "eac939c93cd7cd4434f481aef21aeec02106347ffac857ae724c21884566439a"
+  },
+  "approval_scope": "source review only",
+  "independent_source_review": "PENDING_ROOT",
+  "Linux_tests": "NOT_RUN",
+  "installed_tree": "UNMEASURED",
+  "runtime_acceptance": "OPEN",
+  "pregate": {
+    "source": "cd5a326f13",
+    "result": "GREEN_STATIC_ONLY",
+    "log_sha256": "9010c16e25699e222834591ec4ad363dd0e761af0cf3f1a5214b6d1d42095ec5",
+    "affected": [
+      "tests/architecture",
+      "tests/unit/deploy/test_build_grok_bundle.py",
+      "tests/unit/deploy/test_verify_grok_bundle.py"
+    ]
+  }
+}

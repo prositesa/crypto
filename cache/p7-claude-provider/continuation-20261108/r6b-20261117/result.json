@@ -1,0 +1,46 @@
+{
+  "applied_blob": "e29fa079806ecf459af0b0f4540004a10724ce52",
+  "applied_sha256": "dcc30d0d697ebacf7c84724f1736d3b561bc741f387a007f31faad5f6dfe2fe9",
+  "patch_sha256": "90fd5e7f3e6200bfe88bc2e4315025b19bc20088b21220487f875921f8fd0339",
+  "lines": [
+    371,
+    412
+  ],
+  "old_functions_unchanged": 13,
+  "changed_function": "test_cli_installer_copy_sits_beside_its_by_path_siblings_without_group_or_other_write",
+  "checks": [
+    {
+      "args": [
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "apply_check_returncode": 0,
+  "tests": "UNRUN-PENDING-LINUX",
+  "historical_preparation_failures": [
+    "cache filename initially outside tests triggered81S101; stdin logical filename fixes scope without ignores",
+    "format-check1 corrected formatting",
+    "AST proof compared pre-r5b original base and found existing r5b allowed-set change; corrected comparison uses actual previous applied hunk"
+  ],
+  "blank_context": "Git-accepted empty context lines avoid trailing whitespace in nested patch"
+}

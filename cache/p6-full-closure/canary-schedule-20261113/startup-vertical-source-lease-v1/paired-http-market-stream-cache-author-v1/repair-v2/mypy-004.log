@@ -1,0 +1,11 @@
+tests\architecture\test_tripwires.py:7796: error: Argument 1 to "unparse" has incompatible type "expr | None"; expected "AST"  [arg-type]
+tests\architecture\test_tripwires.py:7801: error: Argument 1 to "unparse" has incompatible type "expr | None"; expected "AST"  [arg-type]
+src\trader_dash\http_market_stream.py:505: error: Assignment to variable "error" outside except: block  [misc]
+src\trader_dash\http_market_stream.py:506: error: Trying to read deleted variable "error"  [misc]
+src\trader_dash\http_market_stream.py:507: error: Trying to read deleted variable "error"  [misc]
+tests\unit\dash\test_http_market_stream.py:529: error: "BaseRoute" has no attribute "app"  [attr-defined]
+tests\unit\dash\test_http_market_stream.py:596: error: Incompatible return value type (got "Callable[[StreamHeldError], None]", expected "FunctionType")  [return-value]
+tests\unit\dash\test_http_market_stream.py:598: error: Incompatible return value type (got "Callable[[HTTPMarketStream], None]", expected "FunctionType")  [return-value]
+tests\unit\dash\test_http_market_stream.py:599: error: Incompatible return value type (got "Callable[[HTTPMarketStream], bool]", expected "FunctionType")  [return-value]
+tests\unit\dash\test_http_market_stream.py:615: error: Incompatible types in assignment (expression has type "def _zero_cell_donor(*_args: object, **_kwargs: object) -> bool", variable has type "Callable[[], None]")  [assignment]
+Found 10 errors in 3 files (checked 5 source files)

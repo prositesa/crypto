@@ -1,0 +1,53 @@
+{
+  "reviewer": "Codex p8_grok_verifier independent bounded delta reviewer",
+  "time_utc": "2026-11-17T02:25:20.869382+00:00",
+  "verdict": "APPROVED",
+  "source_hashes": {
+    "helper": "16650d2e5a0be8c6e7c51eece38a531f8ed81cd8aa0595ece4e3dc9373f9d37e",
+    "candidate": "fe38a841f916d09256227f57a175cf1f0e679dbac5df2b441a46cc9e1f0bd5bb",
+    "active": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "scope": "Exact narrow direct self-derived constant/private-size AST guard, explicit independent pins and source-known collection suppressors, immutable candidate helper loader. No runtime/dynamic purity or complete pytest-collection theorem claimed.",
+  "closed_findings": [
+    "Original five MAJOR findings retain earlier repaired evidence.",
+    "FINAL_INDEPENDENT_REVIEW: own constructor, unsupported base and literal class/function suppressors now refuse uncollected pin evidence.",
+    "FINAL_INDEPENDENT_REVIEW_DELTA1: module literal and qualified class-method __test__ suppression now refuse global pin evidence."
+  ],
+  "findings": [],
+  "checks": {
+    "selfchecks": 62,
+    "delta_probes": {
+      "module_false": [
+        "module_false:5: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+      ],
+      "module_true": [],
+      "method_false": [
+        "method_false:6: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+      ],
+      "method_true": [],
+      "method_dynamic": [
+        "method_dynamic:6: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+      ],
+      "module_dynamic": [
+        "module_dynamic:5: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+      ]
+    },
+    "candidate_helper_pin_matches": true,
+    "loader_ast_unchanged_from_reviewed_before": true,
+    "active_original_unchanged": true,
+    "product_tests_or_imports": false,
+    "helper_candidate_or_main_modified_by_reviewer": false
+  },
+  "retained_evidence": [
+    "FINAL_INDEPENDENT_REVIEW.json",
+    "FINAL_INDEPENDENT_REVIEW_DELTA1.json",
+    "review-repair/LOADER_SELFCHECK.json",
+    "ROOT_ACTUAL_PIN_AUDIT.json"
+  ],
+  "limits": [
+    "Added-line static scope only; unknown aliases, dynamic constructors/monkeypatch and arbitrary helper proof still require source review and gates.",
+    "Actual P8 five-file zero-finding result is retained on b5c765; not promoted into runtime or phase acceptance.",
+    "Authoritative current Linux/native gates, integrated source review/merge/release remain Root obligations."
+  ],
+  "next": "Root may adopt the reviewed exact candidate through the recorded original-tool workflow and qualify affected P8 source. Preserve previous rejected candidates and review records."
+}

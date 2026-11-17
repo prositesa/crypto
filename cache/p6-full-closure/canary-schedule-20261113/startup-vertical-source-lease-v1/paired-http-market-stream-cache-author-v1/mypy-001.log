@@ -1,0 +1,23 @@
+src\trader_domain\market_models.py:52: error: Module "trader_domain.contract_family" has no attribute "MARKET_CONTRACT_FAMILY_ORIGINALS"  [attr-defined]
+tests\unit\service\test_brain_installation.py:14: error: Cannot find implementation or library stub for module named "deploy.router"  [import-not-found]
+tests\unit\service\test_brain_installation.py:14: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+src\trader_dash\http_market_stream.py:235: error: Argument 1 to "create_task" has incompatible type "Awaitable[None]"; expected "Coroutine[Any, Any, object]"  [arg-type]
+src\trader_dash\http_market_stream.py:250: error: Argument 1 to "create_task" has incompatible type "Awaitable[None]"; expected "Coroutine[Any, Any, object]"  [arg-type]
+src\trader_dash\http_market_stream.py:299: error: No overload variant of "zip" matches argument types "tuple[Any, ...]", "object", "bool"  [call-overload]
+src\trader_dash\http_market_stream.py:299: note: Possible overload variants:
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co] zip(*, strict: bool = ...) -> zip[Any]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co, _T1] zip(Iterable[_T1], /, *, strict: bool = ...) -> zip[tuple[_T1]]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co, _T1, _T2] zip(Iterable[_T1], Iterable[_T2], /, *, strict: bool = ...) -> zip[tuple[_T1, _T2]]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co, _T1, _T2, _T3] zip(Iterable[_T1], Iterable[_T2], Iterable[_T3], /, *, strict: bool = ...) -> zip[tuple[_T1, _T2, _T3]]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co, _T1, _T2, _T3, _T4] zip(Iterable[_T1], Iterable[_T2], Iterable[_T3], Iterable[_T4], /, *, strict: bool = ...) -> zip[tuple[_T1, _T2, _T3, _T4]]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co, _T1, _T2, _T3, _T4, _T5] zip(Iterable[_T1], Iterable[_T2], Iterable[_T3], Iterable[_T4], Iterable[_T5], /, *, strict: bool = ...) -> zip[tuple[_T1, _T2, _T3, _T4, _T5]]
+src\trader_dash\http_market_stream.py:299: note:     def [_T_co] zip(Iterable[Any], Iterable[Any], Iterable[Any], Iterable[Any], Iterable[Any], Iterable[Any], /, *iterables: Iterable[Any], strict: bool = ...) -> zip[tuple[Any, ...]]
+src\trader_dash\http_market_stream.py:304: error: "object" not callable  [operator]
+src\trader_dash\app.py:1038: error: Argument 2 to "_claim" of "_Runtime" has incompatible type "Task[object] | None"; expected "Task[object]"  [arg-type]
+src\trader_dash\app.py:1116: error: Non-overlapping equality check (left operand type: "tuple[bool | BaseException]", right operand type: "list[bool]")  [comparison-overlap]
+tests\unit\dash\test_http_market_stream.py:273: error: Module "tests.unit.dash.test_http_reads" does not explicitly export attribute "native_security"  [attr-defined]
+tests\unit\dash\test_http_market_stream.py:274: error: Missing named argument "origin" for "RequestFacts"  [call-arg]
+tests\unit\dash\test_http_market_stream.py:274: error: Missing named argument "sec_fetch_site" for "RequestFacts"  [call-arg]
+tests\unit\dash\test_http_market_stream.py:274: error: Missing named argument "content_type" for "RequestFacts"  [call-arg]
+tests\unit\dash\test_http_market_stream.py:274: error: Missing named argument "csrf" for "RequestFacts"  [call-arg]
+Found 13 errors in 5 files (checked 4 source files)

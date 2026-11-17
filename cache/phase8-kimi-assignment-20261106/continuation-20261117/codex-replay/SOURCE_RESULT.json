@@ -1,0 +1,38 @@
+{
+  "format": "p8-codex-replay-followup.v1",
+  "time_utc": "2026-11-17T02:03:18.058665+00:00",
+  "source_head": "1bd7f715fc045caa716360ba75e7cd59c7b63af5",
+  "base": "e00c5a18981cde9d713af4265c53ede6b9ab70d0",
+  "cmd": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_96c06fa5-ba6-18",
+    "--base",
+    "e00c5a18981cde9d713af4265c53ede6b9ab70d0"
+  ],
+  "exit_code": 0,
+  "log_sha256": "d8921fb8e9a64ada414ee88ff31a1bbcdfe237cd93bfac6e45d99f78cc02c6af",
+  "prior_failures": [
+    {
+      "check": "ruff check",
+      "result": "RED: E501 introduced docstring line149 chars; corrected by wrapping only"
+    },
+    {
+      "check": "ruff format --check",
+      "result": "RED: two modified files retained CRLF; formatter normalized line endings and formatting, no behavior changed"
+    }
+  ],
+  "completed_static": [
+    "ruff check PASS",
+    "ruff format --check PASS",
+    "mypy strict 2 files PASS",
+    "28 Codex fixture JSON fields except derivation unchanged",
+    "AST literal parametrize no reserved request",
+    "git diff --check PASS"
+  ],
+  "runtime": "UNRUN: root owns Linux/native scope; no product code executed on Windows",
+  "published_branch": "claude/p08-codex-wire-replay-r3d",
+  "published_head": "57188260e56dac682f2de2a62454e5854e905e19",
+  "carrier_note": "Published head differs from qualified source only in docs/HANDOFF.md; source runtime identity remains1bd7f715f; no gate retag"
+}

@@ -1,0 +1,168 @@
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> src\trader_dash\http_market_stream.py:114:13
+    |
+112 |             error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+113 |             _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+114 |             raise error
+    |             ^^^^^^^^^^^
+115 |     if wire.MARKET_CHANNEL_ORIGINALS is not _WIRE_ORIGINS:
+116 |         error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+    |
+
+complex-structure: `run` is too complex (14 > 12)
+   --> src\trader_dash\http_market_stream.py:355:15
+    |
+353 |         return operation.result()
+354 |
+355 |     async def run(
+    |               ^^^
+356 |         self, symbols: tuple[str, ...], receive: http_types.HTTPReceive, send: http_types.HTTPSend
+357 |     ) -> None:
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader_dash\http_market_stream.py:355:15
+    |
+353 |         return operation.result()
+354 |
+355 |     async def run(
+    |               ^^^
+356 |         self, symbols: tuple[str, ...], receive: http_types.HTTPReceive, send: http_types.HTTPSend
+357 |     ) -> None:
+    |
+
+too-many-statements: Too many statements (69 > 50)
+   --> src\trader_dash\http_market_stream.py:355:15
+    |
+353 |         return operation.result()
+354 |
+355 |     async def run(
+    |               ^^^
+356 |         self, symbols: tuple[str, ...], receive: http_types.HTTPReceive, send: http_types.HTTPSend
+357 |     ) -> None:
+    |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> src\trader_dash\http_market_stream.py:478:21
+    |
+476 |                     error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+477 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+478 |                     raise error
+    |                     ^^^^^^^^^^^
+479 |                 check(self)
+480 |                 await wait(
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\http_market_stream.py:509:21
+    |
+507 |                     error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+508 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+509 |                     raise error
+    |                     ^^^^^^^^^^^
+510 |                 await close_function(self)
+511 |             except BaseException as secondary:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\http_market_stream.py:551:21
+    |
+549 |                     error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+550 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+551 |                     raise error
+    |                     ^^^^^^^^^^^
+552 |                 changed = self._channel_close is not closer
+553 |                 await closer()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_dash\http_market_stream.py:557:21
+    |
+555 |                     error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+556 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+557 |                     raise error
+    |                     ^^^^^^^^^^^
+558 |         except BaseException as secondary:
+559 |             if primary is not None:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:7793:5
+     |
+7791 |     relay = _portal_core_function(owner, "run")
+7792 |     primary = next(node for node in relay.body if isinstance(node, ast.Try))
+7793 |     assert len(primary.body) == 1 and isinstance(primary.body[0], ast.Try)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7794 |     inner = primary.body[0]
+7795 |     assert [ast.unparse(handler.type) for handler in inner.handlers] == [
+     |
+help: Break down assertion into multiple parts
+     |
+7792 |     primary = next(node for node in relay.body if isinstance(node, ast.Try))
+     -     assert len(primary.body) == 1 and isinstance(primary.body[0], ast.Try)
+7793 +     assert len(primary.body) == 1
+7794 +     assert isinstance(primary.body[0], ast.Try)
+7795 |     inner = primary.body[0]
+     |
+
+raise-without-from-inside-except: Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+   --> tests\unit\dash\test_http_market_stream.py:182:17
+    |
+180 |         except asyncio.CancelledError:
+181 |             if self.disconnect_secondary is not None:
+182 |                 raise self.disconnect_secondary
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+183 |             raise
+    |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\unit\dash\test_http_market_stream.py:596:5
+    |
+594 |     "fault", ["retired-class", "retired-code", "error-code", "current-code", "current-binding"]
+595 | )
+596 | def test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+597 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+598 | ) -> None:
+    |
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\unit\dash\test_http_market_stream.py:601:15
+    |
+599 |     rig = hubrig.make_hub()
+600 |
+601 |     async def scenario() -> None:
+    |               ^^^^^^^^
+602 |         async with stream_case(rig, tmp_path, monkeypatch) as data:
+603 |             cookie, _ = await data.pair()
+    |
+
+collapsible-else-if: [*] Use `elif` instead of `else` then `if`, to reduce indentation
+   --> tests\unit\dash\test_http_market_stream.py:641:21
+    |
+639 |                           original_binding = held._current
+640 |                           held._current = donor
+641 | /                     else:
+642 | |                         if fault == "error-code":
+    | |________________________^
+643 |                               constructor_donor = _one_cell_donor_factory()
+644 |                               target.__code__ = constructor_donor.__code__
+    |
+help: Convert to `elif`
+    |
+640 |                         held._current = donor
+641 +                     elif fault == "error-code":
+642 +                         constructor_donor = _one_cell_donor_factory()
+643 +                         target.__code__ = constructor_donor.__code__
+644 |                     else:
+    -                         if fault == "error-code":
+    -                             constructor_donor = _one_cell_donor_factory()
+    -                             target.__code__ = constructor_donor.__code__
+    -                         else:
+    -                             target.__code__ = donor.__code__
+645 +                         target.__code__ = donor.__code__
+646 |                     with pytest.raises(stream.StreamHeldError):
+    |
+
+Found 13 errors.
+[*] 2 fixable with the `--fix` option.

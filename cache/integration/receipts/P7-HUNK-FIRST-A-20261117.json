@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p7-hunks-20261117",
+ "label": "P7-HUNK-FIRST-A-20261117",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P7-HUNK-FIRST-A-20261117",
+  "--",
+  "tests/unit/deploy/test_release_tool_cli.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_entrypoint_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T01:53:29Z",
+  "head": "7c4d2f08fc13c9ed2c817f6af8cfc0b978a4d00f",
+  "tree": "f167884f33fb06282b057a889ca6f98c3c6f3565",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "8e3cf9bb8bae21460741f00cd1b9c14eeee880f4d7dcd65fa25d22e887f0b7cb"
+ },
+ "after": {
+  "utc": "2026-11-17T02:03:15Z",
+  "head": "7c4d2f08fc13c9ed2c817f6af8cfc0b978a4d00f",
+  "tree": "f167884f33fb06282b057a889ca6f98c3c6f3565",
+  "status_porcelain": [],
+  "tracked_files": 2511,
+  "tracked_index_sha256": "8e3cf9bb8bae21460741f00cd1b9c14eeee880f4d7dcd65fa25d22e887f0b7cb"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-HUNK-FIRST-A-20261117: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

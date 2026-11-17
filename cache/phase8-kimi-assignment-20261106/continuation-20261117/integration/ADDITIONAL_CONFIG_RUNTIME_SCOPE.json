@@ -1,0 +1,12 @@
+{
+  "status": "RUNTIME_SCOPE_PREPARED_NOT_RUN",
+  "source": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "base": "e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1",
+  "known_import_affected_count": 12,
+  "additional_input_consumer": "tests/unit/scaffold/test_tooling.py",
+  "selector": "tests/unit/scaffold/test_tooling.py::test_mypy_runs_in_strict_mode",
+  "selector_ast_sha256": "509e57877a2636eec1b6ad14f8620564a063a03e1ec6a5c6635b6d435651a75d",
+  "reason": "Reviewed type target3.13->3.14 consumed through subprocess/config, not represented by import-only pregate graph; full existing tooling file included in eventual focused Linux legs. Whole tools including configured mypy must run on actual Linux as well.",
+  "review": "type-target/INDEPENDENT_REVIEW.json",
+  "do_not_relabel": "Host staticmypy2002 and originale3d88 runtime receipts do not qualify changedconfig/currentLinuxsource."
+}

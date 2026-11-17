@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-17T02:54:54.259333+00:00",
+  "status": "EXACT_DEPENDENCY_COPY_ADDENDUM_BEFORE_CACHE_EDIT",
+  "path": "src/trader_domain/contract_family.py",
+  "pins": {
+    "HTTP199": {
+      "head": "c2d2b98812ca9d2f4d1147e7db0511fa4293beaa",
+      "oid": "93c89598b864afaa39108850c533b98dcd903231",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "bytes": 30353
+    },
+    "Core200": {
+      "head": "bee1fdcffb66d59313ff56eb0e9c705226a266b7",
+      "oid": "e4f7b279f700f6131bbd02af838f7df68be06418",
+      "sha256": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "bytes": 34656
+    }
+  },
+  "owner": "same p6_paired_http_preflight cache author / Root",
+  "measured_cause": "Strict Mypy: Core200 market_models imports MARKET_CONTRACT_FAMILY_ORIGINALS absent in HTTP199 contract_family.",
+  "permitted": "Copy exact reviewed Core200 dependency bytes in cache proposal only; no authored edit.",
+  "unchanged": "All original cache-only limits; no physical source, new scope grant, network, runtime or phase acceptance.",
+  "next": "Requalify complete import and capture closure; preserve original static failure and exact source identities."
+}

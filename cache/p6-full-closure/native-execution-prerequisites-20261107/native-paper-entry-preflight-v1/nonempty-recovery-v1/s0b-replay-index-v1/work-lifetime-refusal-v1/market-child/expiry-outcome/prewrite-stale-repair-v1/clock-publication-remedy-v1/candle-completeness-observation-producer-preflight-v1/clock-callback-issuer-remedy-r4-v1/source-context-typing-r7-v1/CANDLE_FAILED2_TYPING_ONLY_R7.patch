@@ -1,0 +1,44 @@
+--- a/src/trader/marketdata/candle_store.py
++++ b/src/trader/marketdata/candle_store.py
+@@ -2022,7 +2022,7 @@
+     module_kind, function_kind = ModuleType, FunctionType
+     module_cache = sys.modules
+     native_size, native_zip, native_next, native_any = len, zip, next, any
+-    list_kind = [].__class__
++    list_kind: type[list[object]] = [].__class__
+     tuple_kind: type[tuple[object, ...]] = ().__class__
+     str_kind: type[str] = "".__class__
+     completion_error, source_error = RuntimeError, ValueError
+@@ -2207,6 +2207,8 @@
+         role = namespace.get("_CONTRACT_SOURCE_CONTEXT_ROLE")
+         if (
+             native_type(role) is not tuple
++            or role is None
++            or role.__class__ is not tuple_kind
+             or native_size(role) != _CONTRACT_CONTEXT_ROLE_SIZE
+             or namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
+             or role[0] is not operation
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -3475,9 +3475,10 @@
+     if type(value) is not list or len(value) != 1:
+         raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
+     kept = value[0]
+-    role_kind: type[_CandleContextRole] = ().__class__
++    role_kind: type[_CandleContextRole] = tuple
+     if (
+-        type(kept) is not tuple
++        role_kind is not ().__class__
++        or type(kept) is not tuple
+         or len(kept)
+         != len(("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items"))
+         or kept.__class__ is not role_kind
+@@ -3485,7 +3486,7 @@
+         raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
+     operation, code, namespace, cells, contents, defaults, keywords, items = kept
+     if (
+-        type(operation) is not FunctionType
++        raw_type(operation) is not FunctionType
+         or operation.__code__ is not code
+         or operation.__globals__ is not namespace
+         or namespace is not home

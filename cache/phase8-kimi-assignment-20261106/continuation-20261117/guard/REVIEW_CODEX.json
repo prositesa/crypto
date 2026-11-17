@@ -1,0 +1,62 @@
+{
+  "reviewer": "Codex p8_codex_completion",
+  "review_time_utc": "2026-11-17T02:05:06.715896+00:00",
+  "verdict": "HOLD_NEEDS_CHANGES",
+  "source_hashes": {
+    "helper": "6404f72310bdbcb76c62a3b02a2ef7751c016acef4f71b9688f42604923d068a",
+    "candidate": "a449c19b5e88662bdc131f9c48002dd2095f084223e48500aa6dd45e425e9b5c",
+    "active_pregate": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "original_before": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "file": "self_oracle_guard.py",
+      "line": 123,
+      "issue": "Local assignment exemption directly masks self-derived expected-value aliases. `expected = subject.LIMIT; assert actual == expected` returns no finding. Module-level `rows = [subject.LIMIT]` is detected but moving the same oracle into its test is permitted.",
+      "evidence": "REVIEW_CODEX_PROBES.json local_alias_expected",
+      "fix": "Remove unconditional local_alias exemption. Resolve direct Name aliases in the relevant lexical scope and classify their uses: subject input/monkeypatch use remains allowed, fixture/parametrize/comparison expectation remains guarded. Add one causal local-alias refusal case and one legitimate subject-input case."
+    },
+    {
+      "severity": "MAJOR",
+      "file": "self_oracle_guard.py",
+      "line": 77,
+      "issue": "An uppercase callable name is treated as independent regardless of origin or behavior. `assert subject.LIMIT == subject.Expected(3); rows=[subject.LIMIT]` suppresses all findings, permitting a subject-owned helper to generate its own expected value.",
+      "evidence": "REVIEW_CODEX_PROBES.json uppercase_subject_constructor",
+      "fix": "Do not admit calls solely by capitalization. Limit independent constructor handling to verified immutable data construction or allowlisted unshadowed builtins; otherwise require a literal/independent field pin. Preserve explicit dataclass-pin case only through observed AST metadata instead of any subject callable."
+    },
+    {
+      "severity": "MAJOR",
+      "file": "self_oracle_guard.py",
+      "line": 26,
+      "issue": "Definition and pin collections ignore lexical scope and execution. An unrelated function local `EXPECTED = 3` overwrites a module `EXPECTED = subject.LIMIT` in definitions, falsely qualifying `assert subject.LIMIT == EXPECTED`. A never-called helper assertion also globally exempts all uses. Both return no finding.",
+      "evidence": "REVIEW_CODEX_PROBES.json shadowed_literal_definition and pin_in_unexecuted_function",
+      "fix": "Index definitions/pins by lexical scope; do not let an unrelated local bind or an uncalled helper establish a global pin. For this narrow guard, module constants plus literal assertions inside actually collected test functions can establish the intended explicit pin; helper-based proof needs traced invocation or manual source disposition, not blanket exemption."
+    },
+    {
+      "severity": "MAJOR",
+      "file": "self_oracle_guard.py",
+      "line": 139,
+      "issue": "The private numeric-helper path handles attribute calls only. A bare imported `_bundle_limit` used as `bytes(_bundle_limit())` is the same direct guarded pattern but returns no finding. Likewise non-aliased dotted module access is not resolved by key().",
+      "evidence": "REVIEW_CODEX_PROBES.json private_bare_helper and dotted_module_import",
+      "fix": "Resolve calls and attribute chains through the existing import table, including ImportFrom members and import module.submodule without as. Add the two direct static refusal cases; no dynamic framework is needed."
+    },
+    {
+      "severity": "MAJOR",
+      "file": "p8_self_oracle_pregate_candidate.py",
+      "issue": "New runpy helper dependency is executed from mutable canonical disk for each changed test, without binding its bytes in the invocation evidence. Existing tool identity captures for pregate alone no longer identify all checking code; a concurrent helper change can alter one run.",
+      "evidence": "Candidate integration diff loads self_oracle_guard.py by path inside per-file loop; INTEGRATION.json hashes it only at preparation.",
+      "fix": "Load helper once from an immutable retained snapshot or bind/recheck its SHA256 before/after a pre-gate invocation and include that identity in evidence. Keep all original checks byte-identical and avoid per-file reload."
+    }
+  ],
+  "checks": {
+    "active_original_restored": true,
+    "candidate_original_checks_preserved": "candidate diff inserts only the new helper block; no original lines removed",
+    "direct_refusal": "ordinary_direct yields one finding",
+    "legitimate_controls": "enum identity, literal/list/set pins and data-constructor selfcheck accepted",
+    "added_line_selfcheck": "13 existing static selfchecks reviewed; only line1 provided for direct constant line2 is correctly excluded",
+    "runtime": "No product imports or product tests; runpy evaluated only the proposed AST tooling against literal strings and read-only source"
+  },
+  "preserved_debt": "The two actual Grok transitive-pin false positives in ACTUAL_THIRD.json still need explicit independent literal pins or precisely scoped propagation; do not suppress all warnings or mark tool qualified while they remain.",
+  "next": "Root repairs narrow resolver/provenance issues, repeats static selfchecks plus the saved literal counterexamples on new exact hashes, then re-submits integrated tool candidate. No product/native run is needed for these AST-only changes."
+}

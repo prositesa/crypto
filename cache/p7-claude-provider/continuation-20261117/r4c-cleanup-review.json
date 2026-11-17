@@ -1,0 +1,56 @@
+{
+  "format": "crypto.source-review.v1",
+  "reviewer": "Codex /root/p7_census_controls",
+  "source_commit": "61bb0b784e699b70909e1daf237c5571b112f110",
+  "previous_review": "release-intake-review.json sha85db463d20f5bcf09eef7bb52dde0657129508caeef2bc66be337907790dcac4 preserved",
+  "reviewed_pins": {
+    "source": {
+      "sha256": "32ac2807c1364159fd7b3fea2da45ca7d9a19b4ee2ab66787a100eccf76613d7",
+      "bytes": 44995
+    },
+    "tests": {
+      "sha256": "7428ef96d035090611b410cd94e1aa5804665370606fd4c340076fdb3c90d776",
+      "bytes": 34232
+    },
+    "source_patch": {
+      "sha256": "1bc0fcb96273c0b207feef73e8d31a3caac7b0f75cc003709d1c409d3db8aeb0",
+      "bytes": 14676
+    },
+    "test_patch": {
+      "sha256": "c054e229903ad0550dd854963498054bb28a73a3ad588f95ec8773c739f8d809",
+      "bytes": 35316
+    }
+  },
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+    {
+      "id": "R4C-R2-F1",
+      "severity": "MAJOR",
+      "location": "applied trader_release.py:346-359 Directory.write;1083-1104 Receiver.cli_install;410-429 Directory.lock;1172-1174 main finally",
+      "problem": "First-error preservation is not end-to-end. _cli_failed preserves stage error, but surrounding unchanged operations can still replace it before public main serializes the evidence. Directory.write close can replace the original fchown/write/flush/fsync error before _cli_write sees it; versions.close and intake.close can replace an already annotated primary; transaction-lock close can replace that again. main also writes response before root.close, so final close error can contradict the emitted terminal result.",
+      "source_trace": "Primary OSError or BaseException gets _cli_intake_failure. Unwinding runs versions.close -> intake.close -> root.lock finally close. Any raises and becomes the visible exception without that evidence; _command_failure then emits generic REFUSED or BaseException escapes. Earlier Directory.write finally can replace original before evidence exists.",
+      "control_shape": "Inject actual close-then-OSError for (a) bundle/record file while original write/fsync fails, (b) versions directory while _cli_write fails, (c) intake directory, (d) transaction fd, and (e) root after successful operation. Verify exact primary object remains observable, every other owned close attempted once, no duplicate close of reused fd, and main emits exactly one honest HOLD/UNKNOWN if teardown unconfirmed. Include BaseException cancellation.",
+      "minimal_fix": "Extend CLI-owned error/retirement boundary through every actual consumed file/directory/lock/root close, without broadening unrelated release flows. Preserve original and grouped cleanup evidence at outermost terminal serialization; do not emit success before final owned retirement result. Coordinate any shared Directory change with its owner or use narrow CLI-specific methods/helpers."
+    },
+    {
+      "id": "R4C-R2-F2",
+      "severity": "MAJOR",
+      "location": "applied trader_release.py:728-731 _cli_write;328-344 Directory.create",
+      "problem": "Stage creation remains outside _cli_write failure boundary. Directory.create performs mkdir then os.stat before its try; a post-mkdir metadata failure leaves an unrecorded stage and reaches main without _CliIntakeFailure. Its later cleanup branch can also replace original chown/child failure with cleanup check/rmdir/fsync failure. The repair therefore does not cover the first effect of the intake transaction.",
+      "source_trace": "versions.create(name) at729 can create stage at331, fail metadata at332 before _cli_write try731, leaving the stage. Generic exception flows out without stage/version/unknown identity evidence.",
+      "control_shape": "Real stage mkdir followed by persistent metadata failure; require original error plus bounded stage name with unknown identity and no blind removal. Separate chown/child-open failure with cleanup failure must retain original/cause and unknown debt.",
+      "minimal_fix": "Wrap stage creation before first possible effect using bounded pending stage obligation; allow identity unknown in private failure data, fill it only after trustworthy measurement, never delete unknown inode. Ensure lower create cleanup cannot replace the first failure, via owner-coordinated primitive fix or CLI-only creation wrapper."
+    }
+  ],
+  "positive_review": [
+    "_cli_close invalidates stored numeric fd before one attempt, prevents ambiguous retry.",
+    "_cli_failed distinguishes own-stage cleanup from already-published same inode and never deletes final version.",
+    "Final-name and staged-name checks are relative to original versions fd, versions.check validates custody, _remove verifies matching stage identity before traversal/deletion.",
+    "Cleanup exceptions collected with original cause and primary exception identity, including BaseException; public error serializes bounded fixed fields, not raw exception text.",
+    "Existing write-bound/provider/record/version constraints remain, all26 old test/helper ASTs held according to supplied proof.",
+    "New tests meaningfully exercise partial write, staged fsync, rename collision, after-rename fsync, replaced stage and descriptor-close paths, but none covers the missing outer/creation paths."
+  ],
+  "test_status": "UNRUN-PENDING-LINUX; no product/test import or runtime execution by reviewer",
+  "remaining": "Repair remaining end-to-end failure and creation boundaries, preserve original records, independent delta review then Root static/runtime qualification",
+  "identity_before_after": "HELD_IDENTICAL"
+}

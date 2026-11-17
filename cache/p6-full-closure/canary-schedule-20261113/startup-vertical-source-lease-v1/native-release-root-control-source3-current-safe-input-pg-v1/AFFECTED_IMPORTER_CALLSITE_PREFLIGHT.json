@@ -1,0 +1,313 @@
+{
+  "status": "STATIC_ACTUAL_IMPORTER_CALLSITE_AND_CHANGED_FIXTURE_DEPENDENCY_CENSUS_ONLY",
+  "head": "c5028d2cc45e417cda3f160e72505b688f371681",
+  "method": "Finite AST direct/helper Name refs and pytest fixture argument refs; Attribute references to actual changed original declarations. Not execution/collection and not complete dynamic call graph. Exact selectors are AST names; actual runtime selectors remain Root-owned.",
+  "rows": {
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "source_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_the_tools_container_uses_the_shared_cache_volume",
+          "changed_original_members": [
+            "_parser"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume",
+          "changed_original_members": [
+            "_parser"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_the_gate_is_green_only_for_clean_complete_results",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_the_gate_is_red_for_any_failure_and_preserves_its_exact_evidence",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_the_gate_is_an_infrastructure_failure_when_a_container_gives_no_result",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_command_judges_the_report_of_its_spot_tests",
+          "changed_original_members": [
+            "RouterJob",
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_usage_errors_exit_2_and_docker_errors_exit_3",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_legacy_exception_file_cannot_authorise_an_actual_failure",
+          "changed_original_members": [
+            "main"
+          ]
+        }
+      ],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    },
+    "tests/unit/scaffold/test_linux_gate_serial.py": {
+      "source_sha256": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_serial.py::test_serial_specs_still_request_tools_and_both_complete_original_legs",
+          "changed_original_members": [
+            "_parser"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_serial.py::test_gate_cli_forwards_only_explicit_serial_selection_and_preserves_exit",
+          "changed_original_members": [
+            "_parser"
+          ]
+        }
+      ],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "source_sha256": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_label_that_could_change_a_remote_command_is_refused",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_the_inner_router_options_go_together_and_only_with_router_modes",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_refused_pytest_argument_stops_before_anything_reaches_the_router",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_leg_runs_in_order_and_removes_its_directory",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_target_that_is_not_the_test_container_is_refused_before_anything_is_made",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_an_incomplete_router_result_is_an_infrastructure_failure",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_is_judged_by_the_strict_rules_of_the_gate",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_run_allows_no_skip_not_even_the_router_only_latency_acceptance",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_no_emulated_arm64_path_remains",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_run_whose_name_never_came_back_is_left_to_the_sweep",
+          "changed_original_members": [
+            "main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_official_router_entry_has_only_the_named_root_control",
+          "changed_original_members": [
+            "_parser"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec",
+          "changed_original_members": [
+            "_ROOT_ROLE_START"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_marker_unlink_failure_preserves_actual_owned_data",
+          "changed_original_members": [
+            "_RootRoleFence"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_marker_replacement_is_not_unlinked",
+          "changed_original_members": [
+            "_RootRoleFence"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_public_parser_does_not_offer_root_commands_or_paths",
+          "changed_original_members": [
+            "RouterJob",
+            "_parser"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg",
+          "changed_original_members": [
+            "RouterJob",
+            "router_main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_current_packet_rejects_foreign_or_expanded_target",
+          "changed_original_members": [
+            "_role_fresh_artifacts"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_helper_restores_exact_prior_module_even_on_execution_failure",
+          "changed_original_members": [
+            "_role_captured_helper"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_helper_refuses_unowned_import_closure",
+          "changed_original_members": [
+            "_role_captured_helper"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_captured_helper_restores_absence_or_negative_import_cache",
+          "changed_original_members": [
+            "_role_captured_helper"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_executes_captured_b10_with_closed_project_dependencies",
+          "changed_original_members": [
+            "_role_windows_artifact_reader"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_rejects_git_head_change_before_return",
+          "changed_original_members": [
+            "_role_git_bytes",
+            "_role_windows_artifact_reader"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_refuses_unowned_project_imports",
+          "changed_original_members": [
+            "_role_captured_helper"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_preserves_native_metadata_and_link_refusals",
+          "changed_original_members": [
+            "_role_windows_artifact_reader"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_host_reader_keeps_native_windows_metadata_change_detection",
+          "changed_original_members": [
+            "_role_windows_artifact_reader"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_data_job_leaf_reaches_real_closed_job_refusal",
+          "changed_original_members": [
+            "router_role_inner_main"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_metadata_router_job_has_only_closed_distinct_purpose_without_arguments",
+          "changed_original_members": [
+            "RouterJob",
+            "_parser"
+          ]
+        }
+      ],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "source_sha256": "211cce078016e36f70a5caa1e114e23d16775403ddca45cb07819e3418ae8668",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [
+        {
+          "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_closed_native_judge_has_no_pytest_count_or_skip_waiver",
+          "changed_original_members": [
+            "RouterJob"
+          ]
+        },
+        {
+          "selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_fixed_native_entry_has_no_command_path_or_fd_grammar",
+          "changed_original_members": [
+            "main"
+          ]
+        }
+      ],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    },
+    "tests/unit/scaffold/test_root_namespace_view.py": {
+      "source_sha256": "ad52d3747bbae33478d0a9117e9b30406a1c09b3a270f2169eeb2323d180a5ce",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [
+        {
+          "selector": "tests/unit/scaffold/test_root_namespace_view.py::test_trusted_couriers_and_candidate_share_exact_fixed_observer",
+          "changed_original_members": [
+            "_ROOT_ROLE_START"
+          ]
+        }
+      ],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "source_sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+      "old_changed_fixture_transitive_users": [],
+      "old_direct_or_helper_reference_changed_original_members": [],
+      "conservative_whole_file_import_context": "same .py path is an actual direct importer; complete runtime effect remains to qualify, not an automatic test execution instruction"
+    }
+  },
+  "unchanged_source9_test155": "Outside these new source3/importer changes; reuse original155 pass with exact source pins only, no replay or new-root credit",
+  "runtime": "ALL_UNRUN"
+}

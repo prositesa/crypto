@@ -1,0 +1,67 @@
+"""One reviewed, bounded host DATA measurement; never a product test or executable output."""
+import argparse
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+RUNTIME = Path("C:/Users/NSDAA/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell")
+SOURCES = {'Measure-GrokPayload.cs': 'f105285846e0bb377a76aef8b757ce75d27aca8c251270eeebd4defdb8c6efa7', 'measure_grok_payload.ps1': 'a21b90b8cf1d85cf3ecfafe922d369bc80ca1fcbc393e9a0c836ff2915a40893'}
+RUNTIME_FILES = {'pwsh.exe': '362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139', 'System.IO.Compression.Brotli.dll': 'f6ac00e499ec8f6cd60e092c83391ea9bc176baabed66e9479ddcea796de3448', 'System.IO.Compression.dll': '99fc38bd6a7defd709b7459ff7e454543c15442d1c295238094504b6301a1050', 'System.IO.Compression.Native.dll': '5869c7b088d1886f19f91b8be0d4b6db89ddb07dcfb02fb7dd759c92ef722919'}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("Selfcheck", "Measure"))
+    args = parser.parse_args()
+    output = BASE / ("HOST_SELF_CHECK.json" if args.mode == "Selfcheck" else "HOST_DATA_MEASUREMENT.json")
+    if output.exists():
+        raise RuntimeError("existing evidence is never overwritten")
+    before = {name:digest(BASE/name) for name in SOURCES}
+    libraries = {name:digest(RUNTIME/name) for name in RUNTIME_FILES}
+    if before != SOURCES or libraries != RUNTIME_FILES:
+        raise RuntimeError("reviewed source/runtime identity mismatch")
+    script = BASE / "measure_grok_payload.ps1"
+    command = [str(RUNTIME/"pwsh.exe"), "-NoLogo", "-NoProfile", "-NonInteractive", "-File", str(script), "-Mode", args.mode]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    try:
+        stdout, stderr = process.communicate(timeout=210)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        stdout, stderr = process.communicate(timeout=10)
+        result = {"status":"REFUSED", "reason":"HOST_HELPER_TIMEOUT"}
+    else:
+        try:
+            result = json.loads(stdout.decode("utf-8"))
+        except (ValueError, UnicodeError):
+            result = {"status":"REFUSED", "reason":"HOST_HELPER_OUTPUT"}
+    after = {name:digest(BASE/name) for name in SOURCES}
+    library_after = {name:digest(RUNTIME/name) for name in RUNTIME_FILES}
+    unchanged = before == after and libraries == library_after
+    record = {
+        "status":"HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX", "mode":args.mode,
+        "helper_source_sha256":before, "helper_source_after_sha256":after,
+        "runtime_sha256":libraries, "runtime_after_sha256":library_after,
+        "identity_unchanged":unchanged, "returncode":process.returncode,
+        "stdout_sha256":hashlib.sha256(stdout).hexdigest(),
+        "stderr_sha256":hashlib.sha256(stderr).hexdigest(),
+        "stderr_bytes":len(stderr), "result":result,
+        "driver_sha256":digest(Path(__file__)),
+        "executable_output":False,"product_executed":False,"installed":False,
+    }
+    with output.open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(record,stream,sort_keys=True,indent=2)
+        stream.write("\n")
+    if not unchanged or process.returncode != 0 or result.get("status") != "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX":
+        raise SystemExit(1)
+    print(json.dumps({"evidence":str(output),"sha256":digest(output),"result":result},sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

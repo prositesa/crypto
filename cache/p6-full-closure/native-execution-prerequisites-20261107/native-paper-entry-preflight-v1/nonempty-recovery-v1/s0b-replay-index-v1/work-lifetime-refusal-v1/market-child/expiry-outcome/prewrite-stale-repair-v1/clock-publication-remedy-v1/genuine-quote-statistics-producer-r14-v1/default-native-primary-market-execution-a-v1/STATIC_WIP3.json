@@ -1,0 +1,30 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "b1143f04eb2de374b36f7aeb674f181c33c5f32ba46d2296bc432bef5dde79e9",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "3bafc71954d44648c6108e7ba170e4ff8d7e2459fc05a93bfa7efa29889130fe",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "64d0f9b6e53d231011e508340182ecc6d055793a25ac814e3dcff6faaa354d57",
+    "exit": 1,
+    "out": "await-outside-async: `await` should be used within an async function\n  --> tests\\unit\\service\\test_default_paper_execution.py:29:5\n   |\n27 |       tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n28 |   ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:\n29 | /     async with input_cases._factory_case(tmp_path, monkeypatch) as service:\n30 | |         owner = service.execution\n31 | |         assert type(owner) is NativePaperExecution\n32 | |         assert service.preview_inputs is not None\n33 | |         assert owner.risk is service.preview_inputs.risk\n34 | |         yield service, owner\n   | |____________________________^\n\nFound 1 error.\n",
+    "err": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "be23e95b4e70cac74671822d9292fc1501dd37899cd58c6f8739c436caa78f7a",
+    "exit": 1,
+    "out": "import-outside-top-level: `import` should be at the top-level of a file\n    --> tests\\unit\\service\\test_native_paper_service.py:1158:5\n     |\n1156 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n1157 | ) -> None:\n1158 |     from tests.unit.service.test_native_paper_inputs import _factory_case\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1159 |\n1160 |     async def scenario() -> None:\n     |\n\nFound 1 error.\n",
+    "err": ""
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "base_frozen_review": "7c4d2f08fc13c9ed2c817f6af8cfc0b978a4d00f",
+  "review_sha256": "85db463d20f5bcf09eef7bb52dde0657129508caeef2bc66be337907790dcac4",
+  "finding": "R4C-F1",
+  "changed_original_functions": [
+    "_cli_write",
+    "main"
+  ],
+  "old_tests_and_helpers_held": 26,
+  "new_test_functions": [
+    "test_failed_intake_write_keeps_first_error_and_removes_only_own_stage",
+    "test_failed_intake_cleanup_keeps_both_errors_and_debt",
+    "test_intake_cancellation_keeps_its_exact_identity",
+    "test_prepublication_failure_removes_stage_and_keeps_competing_version",
+    "test_postrename_fsync_failure_keeps_published_identity_and_reports_unknown",
+    "test_intake_cleanup_never_removes_a_replaced_stage",
+    "test_intake_stage_fsync_failure_preserves_first_error_and_cleans_stage",
+    "test_main_intake_failure_retains_closed_cleanup_or_publication_evidence",
+    "test_intake_primary_cause_is_not_lost_when_cleanup_also_fails",
+    "test_intake_descriptor_close_failure_is_attempted_once_and_reported_unknown"
+  ],
+  "pins": {
+    "source": {
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427",
+      "bytes": 55506
+    },
+    "tests": {
+      "sha256": "4e9b0ffab51592e57efa4abe63a6deee0275f4040b16372d384fb9ffa1baa2c7",
+      "bytes": 45845
+    },
+    "source_patch": {
+      "sha256": "03613c278860423014261980bda9bc923cce07dfb540310789e97bbc5ac61ff9",
+      "bytes": 25751
+    },
+    "test_patch": {
+      "sha256": "1e31416fd485bc9d420611f9a62b53d5662396430f9a67fa2b923e030972291c",
+      "bytes": 47247
+    }
+  },
+  "checks": {
+    "ast": "PASS",
+    "generic_Directory_and_nonCLI_Receiver_and_helpers_AST": "EXACT",
+    "ruff_target_paths": "PASS",
+    "format": "PASS",
+    "git_apply_check": "PASS",
+    "mypy": "PASS2 strict shadow actual deploy.router module",
+    "runtime": "UNRUN-PENDING-LINUX",
+    "patch_whitespace": "standard mandatory unified-context spaces; git diff check with -blank-at-eol,-blank-at-eof; actual source Ruff/format clean"
+  },
+  "preserved_initial_static_refusals": [
+    "BLE001 on new cleanup catch paths, repaired with narrow explanatory directives, no exception swallowed",
+    "PT011 broad OSError assertions, added specific synthetic matches",
+    "PLR0912 main13branches, new response formatting extracted leaving old branches intact",
+    "git diff --check saw legitimate single-space unified context lines newly introduced; encoded empty context lines without space and git apply --check + diff --check both pass",
+    "R2 initial14test-only mypy errors (subtype/path kwargs), correctedannotations only",
+    "R2 guard-test lint exceptions/assert context shape corrected without weaker oracle",
+    "R2 addedboundary source TRY301 guard inside custody capture annotated narrowly; no runtime fail result inferred",
+    "final unified hunk EOF-context trimming invalidated hunk count, reverted to exact standard unified diff before commit; no source change"
+  ],
+  "source_commit": "840229f513d6f89013705e1a84dfe246f5f08051",
+  "revision": "r2 full CLI resource lifecycle",
+  "review_to_close": "r4c-cleanup-review.json sha8e394fd21b92f9a75c45d97de5330a3a82c373f84dfbcd631de85902f3951463",
+  "new_r2_test_functions": [
+    "test_cli_outer_retirement_preserves_first_failure_and_each_close_once",
+    "test_cli_stage_first_metadata_failure_keeps_unknown_identity_and_original_error",
+    "test_cli_stage_creation_failure_and_cleanup_failure_retain_both",
+    "test_main_waits_for_root_retirement_before_any_cli_result",
+    "test_cli_owned_read_keeps_original_type_owner_link_mode_bound_and_stamp_guards",
+    "test_cli_transaction_keeps_original_lock_file_guards",
+    "test_cli_transaction_keeps_original_nonblocking_contention_semantics",
+    "test_cli_transaction_requests_the_original_flock_flags"
+  ],
+  "guard_parity": {
+    "open": "O_NOFOLLOW + original directory/nonblock/write exclusive flags held",
+    "dir": "same owner/group/inode/path write-bit check; child group selected before initial check",
+    "write": "same create mode/fchown and fsync; explicit complete short-write loop replaces buffered flush",
+    "read": "same owner/type/link/writebit/size predicates and exact9 snapshot fields, same maximum+1 bound",
+    "lock": "sameO_RDWR|O_CREAT|O_NOFOLLOW|O_NONBLOCK;0600 owner/nlink/mode;LOCK_EX|LOCK_NB andBUSY",
+    "durability": "parentfsync in_cli_make;filefsync;stagefsync;unmodified_rename_new parentfsync",
+    "unknown": "pre-mkdirname registered; identityNone notdeleted; finalsameinode retains publicationUnknown",
+    "retirement": "eachfd registered before dependentcall; invalidatedbefore1close; outermainroot closes beforeoutput"
+  },
+  "independent_source_review": {
+    "verdict": "CLOSED0",
+    "sha256": "a2434a546bd30a276cb76106102685caad849f5207247a59e975b477378f6a7c"
+  }
+}

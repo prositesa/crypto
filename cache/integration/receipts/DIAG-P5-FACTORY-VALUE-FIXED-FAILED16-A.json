@@ -1,0 +1,46 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-value-fixed-failed16-a",
+ "label": "DIAG-P5-FACTORY-VALUE-FIXED-FAILED16-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-FACTORY-VALUE-FIXED-FAILED16-A",
+  "--",
+  "--maxfail=1",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+  "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+  "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+  "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+  "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+ ],
+ "before": {
+  "utc": "2026-11-17T03:12:38Z",
+  "head": "878034bf6824dd666333eb283c92d1c145c139f0",
+  "tree": "932e2161aadb76ff6069f0191abd0ac2a51e3377",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "3a0473e4b279fcb78ffef8faf7e7b32a3a7978833c26f7e57db8044e5819087c"
+ },
+ "after": {
+  "utc": "2026-11-17T03:16:08Z",
+  "head": "878034bf6824dd666333eb283c92d1c145c139f0",
+  "tree": "932e2161aadb76ff6069f0191abd0ac2a51e3377",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "3a0473e4b279fcb78ffef8faf7e7b32a3a7978833c26f7e57db8044e5819087c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+  "RED DIAG-P5-FACTORY-VALUE-FIXED-FAILED16-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

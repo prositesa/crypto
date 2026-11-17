@@ -1,0 +1,40 @@
+{
+  "status": "CANDIDATE_HOLD",
+  "helper_sha256": "de959d93878dbafd7d6b50fc102d134725b0b6ef6c42498cef33eb57b0233d53",
+  "candidate_sha256": "ce0f7e77aa31e3560b4d0317b67bc42970a92c3505d2d9b9e73376d8be47f595",
+  "static_selfcheck": 50,
+  "product_executed": false,
+  "counterexamples": {
+    "return_before_pin": [
+      "return_before_pin:4: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle",
+      "return_before_pin:5: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+    ],
+    "raise_before_pin": [
+      "raise_before_pin:4: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle",
+      "raise_before_pin:5: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+    ],
+    "unknown_decorator": [
+      "unknown_decorator:5: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+    ]
+  },
+  "actual_audit": {
+    "tests/unit/deploy/test_build_cli_bundle.py": [],
+    "tests/unit/deploy/test_build_grok_bundle.py": [
+      "tests/unit/deploy/test_build_grok_bundle.py:470: unpinned subject constant scripts.deploy.build_grok_bundle.INSTALL_BIN_DIR in fixture/row/oracle"
+    ],
+    "tests/unit/deploy/test_verify_agy_bundle.py": [],
+    "tests/unit/brain/test_provider_status_grok.py": [
+      "tests/unit/brain/test_provider_status_grok.py:207: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:35: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:50: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI.value in fixture/row/oracle"
+    ],
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": []
+  },
+  "limits": [
+    "Minimal straight-line reachability only; no full control-flow or dynamic decorator proof.",
+    "Pins after direct Return/Raise, literal false assert, literal true infinite while or obviously selected terminating if branch are refused.",
+    "Global test-pin evidence admits no decorator except directly imported pytest.mark.parametrize with literal nonempty rows and no marks/indirect.",
+    "Dynamic mutation/import/skip and arbitrary function reachability still need independent review and real gates."
+  ],
+  "active_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+}

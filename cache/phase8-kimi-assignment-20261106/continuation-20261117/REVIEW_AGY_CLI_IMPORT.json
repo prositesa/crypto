@@ -1,0 +1,18 @@
+{
+  "source": "ef7f038250deab6a72e4ec83b2b82f8e35b69a3b",
+  "reviewer": "Root Codex01a1e732 nonauthor",
+  "verdict": "SOURCE_APPROVED",
+  "sha256": {
+    "scripts/deploy/build_cli_bundle.py": "812c6d61ff0d7c2fa8f23e63741ae711573a9425b8850e8751d6fba30e5ff6ac",
+    "tests/unit/deploy/test_build_cli_bundle.py": "dd1225c628de929940b91d4f01a95229c9a0863301241f69db789832c0fbc6ae"
+  },
+  "checked": [
+    "Same own-directory root bootstrap as sibling verify_agy; only active for direct CLI, no cwd/PYTHONPATH dependence",
+    "No existing function body changed",
+    "Direct native subprocess test starts absolute source with -I from unrelated tmp_path; observes real main result and no-overwrite refusal",
+    "run_bounded retains own process-session timeout and pipe reaping",
+    "No vendor executable or network action introduced"
+  ],
+  "runtime": "UNRUN; original failure retained",
+  "limits": "Does not qualify artifact/install/runtime/provider boundaries"
+}

@@ -1,0 +1,81 @@
+{
+  "url": "https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
+  "manifest_sha256": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+  "bytes": 1088,
+  "config": {
+    "mediaType": "application/vnd.docker.container.image.v1+json",
+    "digest": "sha256:37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+    "size": 177
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.ollama.image.projector",
+      "digest": "sha256:5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+      "size": 671372768,
+      "from": "mmproj.gguf"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.model",
+      "digest": "sha256:20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+      "size": 1274396992,
+      "from": "model.gguf"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.template",
+      "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+      "size": 13
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.license",
+      "digest": "sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+      "size": 11343
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.params",
+      "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+      "size": 65
+    }
+  ],
+  "approved": "2026-10-15 qwen3.5:2b-q4_K_M model download",
+  "executed": false,
+  "installed": false,
+  "status": "ALL_BLOBS_PIN_VERIFIED",
+  "verified_blobs": [
+    {
+      "digest": "sha256:37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+      "bytes": 177,
+      "sha256": "37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+      "status": "PIN_VERIFIED"
+    },
+    {
+      "digest": "sha256:5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+      "bytes": 671372768,
+      "sha256": "5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+      "status": "PIN_VERIFIED"
+    },
+    {
+      "digest": "sha256:20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+      "bytes": 1274396992,
+      "sha256": "20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+      "status": "PIN_VERIFIED"
+    },
+    {
+      "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+      "bytes": 13,
+      "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+      "status": "PIN_VERIFIED"
+    },
+    {
+      "digest": "sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+      "bytes": 11343,
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+      "status": "PIN_VERIFIED"
+    },
+    {
+      "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+      "bytes": 65,
+      "sha256": "9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+      "status": "PIN_VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "status": "CANDIDATE_REPAIRED_AWAITING_ROOT_INDEPENDENT_REVIEW",
+  "time_utc": "2026-11-17T02:09:05.411853+00:00",
+  "helper_sha256": "2fe4d8b0f34cb912728b20f3b577b92a4b8563605a39278ea5743552e656b172",
+  "candidate_sha256": "b2c8d8c2ddee9c38e57dece19cb83143cb57bd4ab9bda33af6b2ddf11d695745",
+  "active_original_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "static_selfchecks": 31,
+  "loader_checks": 4,
+  "product_executed": false,
+  "active_tool_changed": false,
+  "original_checks": "AST equality verified for every original function and main body after removing exactly new loader call/filter and renaming wrapper body",
+  "repairs": [
+    "lexical bindings and pins; unrelated local or uncalled helper cannot qualify another scope",
+    "local subject aliases evaluated by actual uses; ordinary subject inputs allowed but expected values guarded",
+    "constructor pins require statically proven frozen dataclass without custom code/base and fully supplied independent fields",
+    "dotted module imports and bare imported private numeric helpers resolved",
+    "class/enum identity exception restricted to identity compare; module constants are still guarded",
+    "candidate embeds helper hash, loads exact bytes once, executes memory snapshot, rechecks original bytes in finally"
+  ],
+  "first_failure": "selfcheck actual_alias_input initially flagged store Name as use; fixed by excluding ast.Store; no product run",
+  "actual_audit": {
+    "tests/unit/deploy/test_build_cli_bundle.py": [],
+    "tests/unit/deploy/test_build_grok_bundle.py": [
+      "tests/unit/deploy/test_build_grok_bundle.py:461: unpinned subject constant trader_domain.brain_specs.GROK_VERSION_PIN in fixture/row/oracle",
+      "tests/unit/deploy/test_build_grok_bundle.py:470: unpinned subject constant scripts.deploy.build_grok_bundle.INSTALL_BIN_DIR in fixture/row/oracle"
+    ],
+    "tests/unit/deploy/test_verify_agy_bundle.py": [],
+    "tests/unit/brain/test_provider_status_grok.py": [
+      "tests/unit/brain/test_provider_status_grok.py:185: unpinned subject constant trader_domain.brain_status.ProviderDisplay.UNAVAILABLE in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:186: unpinned subject constant trader_domain.brain_status.ProviderDisplay.ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:186: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:187: unpinned subject constant trader_domain.brain_status.ProviderDisplay.ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:187: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:189: unpinned subject constant trader_domain.brain_status.ProviderDisplay.ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:189: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:190: unpinned subject constant trader_domain.brain_status.ProviderDisplay.UNAVAILABLE in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:193: unpinned subject constant trader_domain.brain_status.ProviderDisplay.ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:193: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:207: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:35: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle"
+    ],
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": []
+  },
+  "remaining": [
+    "Actual Grok transitive VERSION_PIN and INSTALL_BIN_DIR lack direct independent pins under the narrow guard; source owner must add the literal pins or root must explicitly disposition a narrower proof, not disable detection.",
+    "Dynamic imports, dynamic aliases/factories and arbitrary helper invocation proofs are intentionally not inferred.",
+    "Collected test pins are recognized only as direct assertions in unskipped/unxfail module test_* or Test* methods; no proof of runtime collection/gate outcome is claimed.",
+    "Candidate remains held until independent Root review; no active pregate adoption."
+  ]
+}

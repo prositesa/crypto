@@ -1,0 +1,49 @@
+{
+  "format": "crypto.source-review.v1",
+  "reviewer": "Codex /root/p7_census_controls",
+  "previous_reviews": [
+    "release-intake-review.json sha85db463d20f5bcf09eef7bb52dde0657129508caeef2bc66be337907790dcac4",
+    "r4c-cleanup-review.json sha8e394fd21b92f9a75c45d97de5330a3a82c373f84dfbcd631de85902f3951463"
+  ],
+  "scope": "Full actual CLI intake path of R2 candidate: _CliResources/_CliDirectory/_cli_session/_cli_write/Receiver.cli_install/_cli_native_result/main; original generic receiver methods and ownership guard parity",
+  "verdict": "CLOSED_NO_BLOCKING_FINDINGS_SOURCE_ONLY",
+  "findings": [],
+  "pins": {
+    "trader_release.py": {
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427",
+      "bytes": 55506,
+      "lines": 1452
+    },
+    "test_release_tool_cli.py": {
+      "sha256": "4e9b0ffab51592e57efa4abe63a6deee0275f4040b16372d384fb9ffa1baa2c7",
+      "bytes": 45845,
+      "lines": 1109
+    }
+  },
+  "closures": [
+    {
+      "finding": "R4C-R2-F1",
+      "disposition": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "reason": "Every CLI child fd is registered before first metadata/use; _CliResources remembers original exception and later cleanup errors. _CliDirectory write/read/lock capture before final close, and explicit directory closes preserve first cause. _cli_session retires remaining fds. Native root owns outer resource wrapper, invalidates root.fd before a single close and calls finish before emitting output. Exception evidence survives outer wrapper, raw exception text is not printed. Original cancellation object preserved."
+    },
+    {
+      "finding": "R4C-R2-F2",
+      "disposition": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "reason": "CLI create records pending stage name/unknown identity before mkdir; metadata identity only after actual stat; _cli_write catches create inside same boundary. Unknown identity never passes _remove; original create failure plus later close/cleanup errors survive. Shared generic Directory.create remains unchanged."
+    }
+  ],
+  "guard_review": [
+    "_CliDirectory assigns original owner/group (including supplied group override) before first check; original Directory.check retains inode/current-path/type/owner/group/nonwritable requirements.",
+    "Read override keeps original NOFOLLOW/NONBLOCK flags, regular type/uid/nlink/nonwritable/size cap and full fstat stamp comparison; bounded os.read chunks replace buffered read with same maximum+1 refusal.",
+    "Lock override retains file regular/owner/nlink/exact mode and LOCK_EX|LOCK_NB, now with first-error resource retirement.",
+    "Write override retains flat_name and parent check, O_EXCL|O_NOFOLLOW, exact requested mode and fchown; loop rejects nonprogress and handles partial writes, fsync retained.",
+    "Stage/final failure recovery checks original versions directory and matching inode, never deletes published final name. Shared _remove recursively uses overridden child with original requested child group; identity and owner checks retained.",
+    "Only original top-level command, Receiver (new methods only) and main differ from original baseline; all pre-existing Receiver methods remain AST-identical; generic Directory/_remove/_rename_new unchanged.",
+    "main routes only cli-install/cli-list through new owned resource result. Generic install/status/list/have return paths and output rules remain.",
+    "New tests retarget original failure injection to actual CLI subtype; original first463lines tests held. Added real subtype read/lock guard controls; no reliance on superclass tests for new overrides.",
+    "Earlier observed transient test/mock mismatch fixed before final freeze; synthetic changed-stamp test is a broad altered-stamp witness, not per-field native proof."
+  ],
+  "runtime": "All new and changed controls UNRUN-PENDING-LINUX; reviewer ran no tests/product imports/Docker/router/network",
+  "next": "Author commits final source/record; Root exact applied-source static/type/pre-gate then new/affected Linux and native qualification; full phase/release acceptance remains OPEN",
+  "before_after_identity": "HELD_IDENTICAL"
+}

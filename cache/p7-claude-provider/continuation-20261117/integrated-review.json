@@ -1,0 +1,85 @@
+{
+  "format": "crypto.source-review.v1",
+  "reviewer": "Codex /root/p7_census_controls; r6b author, independent reviewer only for r6a/r6c",
+  "reviewed_head": "1efe7fd245087662ff30fedc78012e92d0a46ba5",
+  "base": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "observed_successor": "7a6b86a5e5f38698b76e0cad0933635ffd4ba321",
+  "scope": [
+    "r6a intake-control hunk and RECORD-r4b changes",
+    "r6c offline/root-verifier property changes",
+    "r6a/r6c interactions and original caller/parser contracts"
+  ],
+  "excluded_self_review": "r6b entrypoint census control authored by this reviewer requires Root independent disposition",
+  "verdict": "CLOSED_NO_BLOCKING_FINDINGS_SOURCE_ONLY",
+  "findings": [],
+  "pins": [
+    {
+      "path": "tests/unit/deploy/test_verify_claude_bundle.py",
+      "sha256": "731a470ea68c0d28fa043af2e8e930f93828efda6f491971ab74ec854568d2a7",
+      "git_blob": "316a36d19977e911eac554b1acabd801f350320a",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    },
+    {
+      "path": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+      "sha256": "9fcff95e33ab4cddf72ea26b4bcf9d88c031c3d3f8cc4d15426cae640bdadac7",
+      "git_blob": "fd2f3be7ef4e3a441ca93d97cb2874460112c5b1",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    },
+    {
+      "path": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_bundle_properties.py.patch",
+      "sha256": "72d732b1a4d396a00ea00e9b484297e75171ed1e03cb19ec3697c9fc8c6a6d76",
+      "git_blob": "3717913b9c709038172d2f61bd7bb475b60a16f6",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    },
+    {
+      "path": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+      "sha256": "d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941",
+      "git_blob": "7f2644ed35a133cfec5853acaea6d543a7310c3b",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    },
+    {
+      "path": "scripts/deploy/verify_claude_bundle.py",
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+      "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    },
+    {
+      "path": "scripts/deploy/build_claude_bundle.py",
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+      "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+      "current_same": true,
+      "ast_parses": true,
+      "reserved_request_parameters": []
+    }
+  ],
+  "review_checks": [
+    "Original offline builder and verifier product bytes unchanged; all original offline test function/class ASTs unchanged.",
+    "Installer product hunk unchanged; existing installer test definitions preserved except the intended extra group-directory parameter and native-main preflight/call. New call-site controls invoke original _intake_directory/_intake_file/_read_intake with distinct failure sites and check real exact codes/descriptor custody.",
+    "Record-size native control mutates actual produced intake record to _MAX_RECORD+1, then original install_from_intake must refuse INTAKE_SIZE without writes; success path restores bytes and rechecks complete intake. Outer native finally removes its owned fixture even if a control fails.",
+    "Native preflight uses lstat on / and /run and preserves existing UID0 plus 0711/0755 ancestor contract before creating fixture; no permission weakening.",
+    "All Hypothesis byte strategies cap payloads at4096 bytes; structured JSON max_leaves12/container4/text40 and integer10**40 caps. Fixture artifact128 bytes. Example counts150 or40. deadline=None leaves timing to governed outer runner and avoids borrowed product clocks.",
+    "Each property calls actual verifier twice, asserts same outcome, closed independent refusal vocabulary and code-only args. Offline path asserts no input modification or extra directory entries. Root properties compare actual VerifiedBundle data and residue tuple.",
+    "Root synthetic-pin deeper parser properties are explicitly parser-totality tests, not authority acceptance. Differential properties retain same approved tar hash and do not bless arbitrary manifests. Edited gzip may preserve exact tar; comparison intentionally does not demand every bit flip refuse.",
+    "Original single function fixture setup outside Hypothesis; monkeypatch.context restores each synthetic root pin. Input filenames belong to tmp_path; teardown remains pytest-owned.",
+    "New-file hunk lengths and full-index blobs match244/2083 source lines; source AST parses and no literal parametrize name request.",
+    "No Windows product/test import, pytest, Docker, native, network, image or deployment execution performed."
+  ],
+  "runtime_status": "UNRUN-PENDING-LINUX for all new/changed controls; retained original A/B1521/nativeB1521 do not cover new properties or unapplied installer hunks",
+  "remaining": [
+    "Root independent r6b review",
+    "qualified integrated static/mypy/pregate checks on assembled sources",
+    "Linux actual new/affected properties and applied-hunk tests",
+    "native installer root-mode acceptance after runtime/infrastructure owners release",
+    "full phase dependencies/gates/release/activation/B12 remain OPEN"
+  ]
+}

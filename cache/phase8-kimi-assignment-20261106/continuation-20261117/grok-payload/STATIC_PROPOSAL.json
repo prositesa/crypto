@@ -1,0 +1,144 @@
+{
+  "status": "STATIC_DATA_FINDINGS_PROPOSAL_ONLY",
+  "time_utc": "2026-11-17T02:45:36.736592+00:00",
+  "source_commit": "claude/p08-lane current producer contract (BUNDLE_CANDIDATE_BUILT_NOT_INSTALLABLE)",
+  "artifacts": [
+    {
+      "path": ".cache\\p8-cli-artifacts\\grok-1.0.52\\grok-1.0.52.tgz",
+      "size": 5507,
+      "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
+      "members": [
+        {
+          "name": "package/bin/grok",
+          "size": 208,
+          "mode": "0o755",
+          "kind": "0",
+          "sha256": "1318858fefd9de11c5eb7e6a6f325aa7b0b6c1570981c9596085ed252fa68a51"
+        },
+        {
+          "name": "package/bin/grok-bootstrap.js",
+          "size": 5245,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "15abbdc3e34d3c1e53b71def7f9c59f22bd793c51c5f6f88c645103742cc544e"
+        },
+        {
+          "name": "package/bin/postinstall.js",
+          "size": 10799,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "9debd63b905270da66d3e0f29d2a16fee1b52c9eddd8b270e05e855e53b2f69d"
+        },
+        {
+          "name": "package/package.json",
+          "size": 817,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "d3df1ad1a8b4476375247cf92767614a008752e4b30479561f3998356cbfd60f"
+        },
+        {
+          "name": "package/README.md",
+          "size": 1181,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "75d71c9c0839562335ff62a28095266351aab853ad70127aceb990aa58af2b6f"
+        }
+      ]
+    },
+    {
+      "path": ".cache\\p8-cli-artifacts\\grok-1.0.52\\grok-linux-arm64-1.0.52.tgz",
+      "size": 48810712,
+      "sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+      "members": [
+        {
+          "name": "package/bin/grok.br",
+          "size": 48838260,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c"
+        },
+        {
+          "name": "package/package.json",
+          "size": 383,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "06005f8396cae9cc2a7efa75dd2feea3074c0003a388f07f16de24fe63a26a88"
+        },
+        {
+          "name": "package/README.md",
+          "size": 377,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "44f76184d8776c6304263321bf3b7adef7d34a1d25350db132484e68bba464b8"
+        },
+        {
+          "name": "package/THIRD_PARTY_NOTICES.md",
+          "size": 7995,
+          "mode": "0o644",
+          "kind": "0",
+          "sha256": "e8785a6098a7ee780cd2db35745b8e53061cfb1b6da19147a308579466ea4e50"
+        }
+      ]
+    }
+  ],
+  "payload": {
+    "member": "package/bin/grok.br",
+    "bytes": 48838260,
+    "sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c",
+    "prefix24_hex": "cbffff210dc0f3f9fedab9b70934af1610c505425a201477",
+    "suffix16_hex": "8eff660031defd61d27f4111ff082801",
+    "format": "Brotli data stream per pinned vendor writeVendorBinary() code; not an ELF before decoding",
+    "decoded_bytes": null,
+    "decoded_sha256": null,
+    "decoded_elf": null
+  },
+  "vendor_decoder": {
+    "file": "package/bin/postinstall.js",
+    "sha256": "9debd63b905270da66d3e0f29d2a16fee1b52c9eddd8b270e05e855e53b2f69d",
+    "line72": "fs.writeFileSync(tmp, zlib.brotliDecompressSync(fs.readFileSync(brotliPath)));",
+    "line78": "if (!IS_WINDOWS) fs.chmodSync(tmp, 0o755);",
+    "source_path": "platform package/bin/grok.br",
+    "vendor_destination": "GROK_HOME/bin/grok-1.0.52; npm also writes wrapper bin/grok-native then symlinks bin/grok",
+    "filesystem_effects_not_authorized_for_measurement": [
+      "mkdir",
+      "write executable",
+      "rename",
+      "symlink",
+      "config.toml",
+      "cleanup old versions"
+    ],
+    "no_extra_transform": "No header stripping, decryption, key, dictionary or patch applied by the pinned decoder statement."
+  },
+  "available_decoder_facts": {
+    "python314_stdlib": "compression packages zstd,bz2,gzip,lzma,zlib; no Brotli",
+    "project_locked_python_dependencies": "No Brotli/Brotlic binding found in deps/pyproject/venv inventory; stdlib-only Python decoding unavailable",
+    "existing_runtime": ".NET10.0.11 PowerShell host exposes System.IO.Compression.BrotliDecoder and BrotliStream without a new download",
+    "dll_path": "C:\\Users\\NSDAA\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\System.IO.Compression.Brotli.dll",
+    "dll_bytes": 83752,
+    "dll_sha256": "f6ac00e499ec8f6cd60e092c83391ea9bc176baabed66e9479ddcea796de3448",
+    "decoder_methods": [
+      "OperationStatus Decompress(ReadOnlySpan<byte>,Span<byte>,out int bytesConsumed,out int bytesWritten)",
+      "bool TryDecompress(ReadOnlySpan<byte>,Span<byte>,out int bytesWritten)",
+      "Dispose()"
+    ],
+    "decoder_executed": false
+  },
+  "bounded_implementation_proposal": [
+    "Root first leases a standalone DATA-only measurement helper; do not change builder/manifest nulls or production pins.",
+    "Reuse trusted tar identity and census, read package/bin/grok.br in memory, assert48838260/727735de... before decoder. Never run npm, node, postinstall, wrapper or decoded ELF.",
+    "An independently authored helper can use existing .NET BrotliDecoder directly (not vendor script), small fixed output chunks, incremental SHA256, bounded total output (proposed512MiB safety cap pending actual size), bounded retained ELF header and relevant PHDR ranges. Runtime/DLL/tool-source hashes are captured before and after.",
+    "Require explicit decoder Done plus all48838260 input bytes consumed. InvalidData, no-progress, NeedMoreData after input exhaustion, excess output, trailing input or second stream refuse. Dispose decoder on every path. Return metadata JSON only; never emit/save executable bytes.",
+    "Inspect decoded ELF64 LE/AArch64/e_type and finite program headers as data; retain exact bytes/size/hash and architecture/interpreter observations, not an observed runtime version.",
+    "Because product tests must run on Linux, this host helper can only be marked DATA_MEASUREMENT, never gate evidence. Prefer reproduce measurement in existing Linux environment with an already-present qualified decoder when capacity is released; no new package install is implied.",
+    "Then separate reviewed code change can consume the measured binary pin or carry a statically decoded artifact through approved B10 install format. Actual installed root ownership/immutable tree measurement, runtime version, canary and release gates remain separate. Candidate stays NOT_INSTALLABLE until qualified integration."
+  ],
+  "result_limits": [
+    "No payload decoded in this step",
+    "No output executable/file extraction",
+    "No vendor command execution",
+    "No network or added dependency",
+    "No source/builder/production pin changes",
+    "No installability or runtime acceptance"
+  ],
+  "next": "Root may lease the bounded DATA-only decoder measurement helper; preserve this unmeasured checkpoint and independent review the helper before decoding."
+}

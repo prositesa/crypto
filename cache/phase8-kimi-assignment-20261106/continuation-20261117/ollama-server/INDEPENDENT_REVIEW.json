@@ -1,0 +1,48 @@
+{
+  "reviewer": "Codex p8_grok_verifier independent source reviewer",
+  "time_utc": "2026-11-17T02:37:29.568729+00:00",
+  "verdict": "APPROVED_SOURCE_ONLY_GATES_OPEN",
+  "source_head": "d980d8db2b53e491f2cd139370612774d2e3df64",
+  "source_sha256": {
+    "scripts/deploy/qualify_ollama_server_artifact.py": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py": "048b57dbea47cbf8bee6e61d05060a9f356e1ac47b1e28821777ea2b44d62b2a"
+  },
+  "findings": [],
+  "artifact_evidence": {
+    "compressed_bytes": 1558419074,
+    "compressed_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+    "members": 51,
+    "source_census_exact_match": true,
+    "tar_extent_from_rows_and_seven_zero_blocks": 2248079360,
+    "evidence_sha256": {
+      "PROVENANCE.json": "790f6d84554acdd2326b2715da737c52af323468f2dc55aa8a802ede1b6321a2",
+      "STATIC_MEMBER_CENSUS.json": "a403315259018b632c68d66fde72d4df53c27529c49c10deb92d1d34e09c7541",
+      "RAW_TAR_FRAMING.json": "8273ca65919b2d25ad10904f63567147f1a9be092a5822cb796c2f3810f467db"
+    }
+  },
+  "reviewed_contracts": {
+    "hash_before_parse": "qualify validates regular exact-sized input, nofollow/nonblock descriptor identity, then complete compressed SHA256 before _Reader/decode.",
+    "second_hash": "Streaming parse rewinds the same retained descriptor, hashes every compressed input once, then checks exact compressed bytes/SHA256 and final descriptor/path identities.",
+    "zstd": "Each frame receives window_log_max23; output reads are at most CHUNK_BYTES and cumulative TAR_BYTES enforced. needs_input/eof/unused_data advance through concatenated and skippable frames; input exhaustion before eof refuses. Truncated or junk endings cannot be silently accepted. _new_decoder now closes ZstdError at first and subsequent frame constructors.",
+    "tar": "Exactly51 fixed GNU member headers in measured order; types/modes/sizes/link names checked; payload hashes streamed, file padding zero, all remaining bytes zero and exact total extent2248079360. Header checksum parsed by stdlib TarInfo. UID/mtime not claimed as install custody and no extraction occurs.",
+    "links": "Closed ASCII relative namespace limited bin/ollama and lib/ollama; parent non-directory aliases refused; chain targets must exist, terminate in regular file and cannot cycle or escape. Original directory slash preserved in pinned header name.",
+    "binary": "Only first64 bytes of bin/ollama are interpreted: ELF64 little-endian version1, typeEXEC/DYN, AArch64183. Rest stays hashed data. Other libraries are not loaded or claimed compatible.",
+    "tests": "Independent miniature GNU/zstd fixture and literal census digest; hash/size/shape predecoder controls, metadata/padding/trailer/ELF/link graph, standard concats/truncation/junk, byte bound, retained identity change, real ELF/bound source mutants and constructor failures on both frames.",
+    "effects": "Read-only local qualification; no extraction/import of vendor payload, install, model/server execution, network or signature claim."
+  },
+  "unresolved_gates": [
+    {
+      "severity": "GATE_BLOCKER",
+      "kind": "TYPE_TARGET_CONFIG",
+      "description": "Default pyproject mypy target3.13 cannot type the Python3.14 stdlib compression.zstd import. Explicit --python-version3.14 strictPASS2 is source evidence only, not the default authoritative gate. Root must align the authorized tool target through its owned configuration workflow; do not hide via Any/dynamic import or unreachable branch."
+    },
+    "Actual Linux tests and retained pinned archive qualification remain UNRUN in reviewer scope.",
+    "Native target, packaging/installed tree, runtime/version, ownership/activation and full phase acceptance remain OPEN."
+  ],
+  "checks_not_repeated": [
+    "No full1.55GB archive hash or decompression rerun; reused preserved provenance and census.",
+    "No product imports or tests on Windows.",
+    "No source edits by reviewer."
+  ],
+  "next": "Root may integrate exact source while carrying explicit default-type-target debt, then run current authoritative pre-gate/affected Linux and actual artifact qualification before readiness."
+}

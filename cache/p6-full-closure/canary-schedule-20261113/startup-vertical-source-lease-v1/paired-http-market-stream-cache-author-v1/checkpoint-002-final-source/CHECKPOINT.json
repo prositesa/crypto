@@ -1,0 +1,129 @@
+{
+  "format": "p6.paired-http-market.source.v1",
+  "status": "CACHE_SOURCE_STATIC_PASS_RUNTIME_UNRUN_REVIEW_REQUIRED",
+  "utc": "2026-11-17T03:06:21.787267+00:00",
+  "files": [
+    {
+      "path": "src/trader_dash/app.py",
+      "bytes": 56086,
+      "sha256": "f1af780a6cd8df8245985a4222df508d2e235c5e6b941bb712d8c324a7c36b24"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "bytes": 46210,
+      "sha256": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f"
+    },
+    {
+      "path": "src/trader_dash/http_market_stream.py",
+      "bytes": 20985,
+      "sha256": "795b4fc6392b2a792fca5fc60f39e5ed8143e28dc17a507ad984a94f3a15dfeb"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "bytes": 47735,
+      "sha256": "71a5db18569808f98c94451f12b170147fe7dbc102ffbb83582eb2eb7bb84707"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "bytes": 34656,
+      "sha256": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "bytes": 33592,
+      "sha256": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222"
+    },
+    {
+      "path": "src/trader_domain/health_wire.py",
+      "bytes": 27932,
+      "sha256": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19"
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "bytes": 37122,
+      "sha256": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "bytes": 118722,
+      "sha256": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef"
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "bytes": 6953,
+      "sha256": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "bytes": 338128,
+      "sha256": "96bf0f0ed585743c7cbf1e443e94880392482dc700ef3f970f68efa0c1987133"
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py",
+      "bytes": 59058,
+      "sha256": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5"
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py",
+      "bytes": 18056,
+      "sha256": "935f8a4d8bd34106acc9292abab56db6406e3ec5f0ae63ec3b53bff1b66573b4"
+    }
+  ],
+  "selectors": [
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_paired_stream_actual_market_bytes_scalar_read_and_disconnect",
+      "cases": 1
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_bad_query_never_reserves_native_stream",
+      "cases": 5
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_stream_admission_refuses_before_native_open",
+      "cases": 5
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_idle_device_revocation_retires_stream_without_producer_event",
+      "cases": 1
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_second_stream_refuses_without_disturbing_first",
+      "cases": 1
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_slow_send_keeps_one_pull_and_disconnect_cancels_it",
+      "cases": 1
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_stream_security_kind_cannot_accept_read_facts",
+      "cases": 1
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_source_change_while_send_is_blocked_never_delivers_more_market_bytes",
+      "cases": 2
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py::test_actual_stream_retirement_preserves_primary_and_explicit_cleanup_debt",
+      "cases": 3
+    }
+  ],
+  "literal_cases": 20,
+  "static": {
+    "result": "final5-static.json",
+    "result_sha256": "5e6b10059a1f2f23d274cd0da5c7f5e0a7418bcd525b8d0d97b9a5027bd2569d",
+    "mypy_log_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+    "source_and_context_frozen": true,
+    "ruff": "PASS13",
+    "mypy": "PASS5"
+  },
+  "proof_sha256": "9faff69cf201d99d16e28393784c3c3bd480ae96c0f26a05039fe8c1befbc8c3",
+  "reviews": "NOT_DONE",
+  "runtime": "UNRUN",
+  "physical_source": "UNCHANGED",
+  "remaining": [
+    "Independent source review and exact ARCH acceptance/capture mutation execution",
+    "Potential old HTTP role-fixture companion followup needs claim",
+    "All actual x86/native runtime and phase gates",
+    "L12 full market producers/browser/TLS/default runtime remain separate required scope"
+  ]
+}

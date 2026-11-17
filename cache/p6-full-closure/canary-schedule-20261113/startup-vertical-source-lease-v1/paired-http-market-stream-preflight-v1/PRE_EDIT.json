@@ -1,0 +1,279 @@
+{
+  "format": "p6.paired-http-market-stream.pre-edit.v1",
+  "utc": "2026-11-17T02:20:56.957808+00:00",
+  "owner": "/root/p6_paired_http_preflight",
+  "status": "READONLY_NO_PATCH",
+  "source_claimed": false,
+  "canonical_root": "C:/Users/NSDAA/CRYPTO",
+  "effective_exit_map": {
+    "path": ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/integrated-review-v1/PHASE6_EFFECTIVE_EXIT_MAPPING_CURRENT.json",
+    "sha256": "ebfaedd2dbeffbd20992feda4279e4484cf58515a42dfac8b833e9da2a5e55e6",
+    "reuse": "EARLY_L12 remains required; no whole-phase remap"
+  },
+  "authority": {
+    "plans": [
+      {
+        "path": ".cache/linux-design/PLAN.md",
+        "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7"
+      },
+      {
+        "path": ".cache/brain-design/PLAN.md",
+        "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+      },
+      {
+        "path": ".cache/ROADMAP.md",
+        "sha256": "36e3f9f6051123b250603636db6b00cca6ca4c5bcadabb5cd0f2c77ae43e00e2"
+      },
+      {
+        "path": "docs/spec/master-prompt.md",
+        "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+      },
+      {
+        "path": "docs/spec/RULES-PRECEDENCE.md",
+        "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+      },
+      {
+        "path": "docs/spec/dev-error-protection.md",
+        "sha256": "d0a6e7dcf1f1ac12d145c72c8943fa030e013190075bdac294b838b052319f2a"
+      },
+      {
+        "path": "docs/spec/readme-answers.md",
+        "revision": "4661743c073992ef476bec4e9ebc711cdb8c24ed",
+        "git_oid": "029fd036a30e61acdf7af4b1aa49f71e7f172074",
+        "sha256": "4d876aa4ad8230251c21f09c6bb3ed0943feb6685ed02d3bc48713be6f84deed",
+        "volatile": true
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "revision": "4661743c073992ef476bec4e9ebc711cdb8c24ed",
+        "git_oid": "19293cefb890d47e23d103d4198b2d8f4cdc0a61",
+        "sha256": "3bee88b220457e2348487ecb97497892e88fc76c8801a2b82d421ba4b6397968",
+        "volatile": true
+      }
+    ],
+    "applicable": [
+      "Linux L12 lines586-623 exact GET /api/v1/market/stream, paired relay and live market consumer",
+      "Linux amendment2 lines750-760 light Arabic RTL early page; original UI preserved",
+      "Brain B11 lines1140-1195 early portal, permission only exact needed rows; AMENDMENT6 privileged ownership separate",
+      "PORTAL-REACT-TS-20261108 keeps early implementation; P17 migration not this task",
+      "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113: real-account captures/canaries/signin deferred; no need for this local public transport task"
+    ],
+    "mutable_decisions": "Read current main again at claim; later P7/P8 continuation does not waive ownership, formal5/6 gates or sign-in deferral."
+  },
+  "exact_gap": [
+    {
+      "fact": "No GET /api/v1/market/stream dispatch in HTTP199; unknown path falls to provider _query and refuses. _Input.of classifies it READ.",
+      "refs": [
+        "src/trader_dash/app.py:198",
+        "src/trader_dash/app.py:260",
+        "src/trader_dash/app.py:354"
+      ]
+    },
+    {
+      "fact": "_HTTP._busy and _Runtime._operation currently serialize all HTTP requests. An endless relay occupying them would block paired scalar reads, pair and disable.",
+      "refs": [
+        "src/trader_dash/app.py:602",
+        "src/trader_dash/app.py:655",
+        "src/trader_dash/app.py:905",
+        "src/trader_dash/app.py:938"
+      ]
+    },
+    {
+      "fact": "PortalSecurity._read_current accepts only RequestKind.READ; no paired_stream/current STREAM guard. Re-labelling a stream READ is not the intended dedicated route custody.",
+      "refs": [
+        "src/trader_dash/security.py:536",
+        "src/trader_dash/security.py:567"
+      ]
+    },
+    {
+      "fact": "Existing local app.js/index.html have provider/account consumers only; no market stream reader/display. Backend relay alone cannot close L12 UI.",
+      "refs": [
+        "src/trader_dash/static/app.js",
+        "src/trader_dash/static/index.html"
+      ]
+    }
+  ],
+  "actual_transport": {
+    "chain": "CoreServer._stream -> PublicMarketHub.subscribe_events -> EventSubscription; portal PortalCoreClient.subscribe(symbols) -> _MarketChannel.__aenter__/next/close on original protected core.sock",
+    "native_event_subscription_name": "No NativeEventSubscription or native_event_subscription symbol found in named tracked Python source of H/M/current main; do not invent this API name.",
+    "contract": [
+      "1..64 unique native symbols, one independent market reservation per PortalCoreClient; scalar channel remains separate",
+      "SO_PEERCRED actual portal1002/Core1001, selected directory/socket identity before and after awaits",
+      "one correlated Subscribed ACK before updates, contiguous sequence and nondecreasing dropped/conflated/rejected",
+      "256-KiB maximum native payload, five-second partial-frame deadline after first byte; idle first byte remains cancellable without false heartbeat timeout",
+      "Core queue256 DROP_OLDEST_COUNTED, _MarketChannel pull-only/no extra event buffer; no automatic reconnect/snapshot",
+      "Original close retains outstanding operation/cleanup and actual descriptors when cleanup fails; native owner debt survives"
+    ]
+  },
+  "next_concrete_task": {
+    "title": "Cache-only proposal for paired market HTTP relay with independently retained stream lifetime",
+    "base": "HTTP199 H plus exact reviewed market200 dependency join, not wholesale replacement by market branch",
+    "new_product": [
+      "src/trader_dash/http_market_stream.py"
+    ],
+    "edit_product": [
+      "src/trader_dash/app.py",
+      "src/trader_dash/security.py"
+    ],
+    "new_tests": [
+      "tests/unit/dash/test_http_market_stream.py"
+    ],
+    "edit_arch": [
+      "tests/architecture/test_tripwires.py"
+    ],
+    "companions_on_physical_release": [
+      "docs/HANDOFF.md",
+      "AGENTS.md only if actual scope policy requires",
+      "docs/spec/readme-answers.md only for an actual new user decision (none identified)"
+    ],
+    "initial_boundary": "Server route/security/lifetime + genuine public DTO SSE only. Preserve six static assets unchanged in this first bounded task; follow with existing early UI consumer after producer scope is qualified. This is not full L12 delivery.",
+    "do_not_edit": [
+      "src/trader/sys/service/server.py",
+      "src/trader/marketdata/events.py",
+      "src/trader_domain/portal_security.py",
+      "tests/architecture/rules/scope.py",
+      "production or template files",
+      "P5 runtime/bootstrap or new producer implementations"
+    ],
+    "pins": [
+      {
+        "revision": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+        "path": "src/trader_dash/app.py",
+        "mode": "100644",
+        "git_oid": "b56b553fe9ceeff5375254bf627e22510113e207",
+        "sha256": "5e0cd36332ffd7d2e51ee1ff8e2e639792bd8cc36d42f14d84f56d0879af4447",
+        "bytes": 51091
+      },
+      {
+        "revision": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+        "path": "src/trader_dash/security.py",
+        "mode": "100644",
+        "git_oid": "b8cee604815e07647b39cf9e04364e5b4d8cf739",
+        "sha256": "93993f5079159f229291a4d7dfa78ad3103370a9a4c7b0c796a7f0606a5db883",
+        "bytes": 43396
+      },
+      {
+        "revision": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+        "path": "tests/architecture/test_tripwires.py",
+        "mode": "100644",
+        "git_oid": "8e8dbb435c279a15e82676b895682c1ac14c8d34",
+        "sha256": "4788dc229084c4bb4fe7e4c2468300638c4d31f29bd1f157e1ac42e72d6df59b",
+        "bytes": 305339
+      }
+    ],
+    "source_file_creation": "Proposed files are absent in H/M named path inventory; source edits remain unclaimed until Root records cache-only ownership."
+  },
+  "dependency_join": {
+    "take_from_M_unchanged": [
+      "src/trader_dash/core.py",
+      "src/trader_domain/health_wire.py",
+      "src/trader_domain/market_models.py",
+      "src/trader_domain/market_quality.py",
+      "tests/unit/dash/test_core_market.py",
+      "tests/architecture/rules/scope_portal.py"
+    ],
+    "preserve_H": [
+      "src/trader_dash/app.py",
+      "src/trader_dash/security.py",
+      "src/trader_dash/assets.py",
+      "six local static assets",
+      "HTTP199 ARCH1/decoration/capture-order hardening"
+    ],
+    "conflicts": [
+      {
+        "path": "tests/architecture/test_tripwires.py",
+        "resolution": "Compose both independent additions, preserving H decorated-selector, fixed-error, static/importer-origin and capture-graph checks plus M fourth-native-channel checks. Common changed declarations need semantic join: _assert_portal_core_bindings, _assert_portal_core_exchange, _assert_portal_core_network_context, test_portal_core_network_grants_are_exact_live_and_context_bounded, _assert_portal_disable_origins, test_portal_disable_method_rows_and_all_original_raw_findings_are_closed, test_portal_disable_same_raw_method_rows_refuse_changed_consumption, test_portal_disable_source_fences_keep_owned_roles_with_same_raw_findings."
+      },
+      {
+        "path": "src/trader_dash/app.py / security.py",
+        "resolution": "Market200 contains older HTTP versions without H static hardening; NEVER replace these from M."
+      }
+    ],
+    "AST_basis": "M adds market functions to domain files without changing common named function/class AST. Core M changes __init__/close and adds independent child; preserve M native retirement exactly. All H/M same named inputs and OIDs recorded in INPUTS.json.",
+    "requalification": "Changed imported class, close, source capture and DTO validators affect behavior despite old scalar bodies unchanged. Qualify combined static/capture/ARCH contexts then changed/new/actually affected test selectors before any full gate. Reuse old receipts only on old source, never upgrade to joined acceptance."
+  },
+  "grants": {
+    "new_row_required_now": false,
+    "reason": "Existing L12/B11 app FastAPI and TYPE_CHECKING starlette rows cover ASGI composition; M fourth Core open_unix_connection row covers the exact one native market child. Planned helper needs no runtime network import; STREAM enum and ASGI send are not exchange-write capability. No new generic grant.",
+    "rule": "Run original AST raw finding census on final proposal; only an actual uncovered finite finding may justify a path/context-bound new row with causal negative checks. Do not pre-grant a new stream/private-send/network authority; do not weaken generic scanner."
+  },
+  "required_controls": [
+    "Exact GET-only /api/v1/market/stream with RequestKind.STREAM; strict bounded unique symbol query parsed before reservation, zero request body, reject duplicate/unknown query/header/transfer-encoding; retain original HTTPS/Host/client/Fetch-Site rules. If Origin present it must match same HTTPS host; explicitly test foreign and null origin policy without changing private read/write semantics.",
+    "Dedicated original _stream_current plus paired_stream context or equivalent fixed entry/send guards: actual same custody and current cookie row before reserve, after native ACK, before/after every await and every response body send; no cached paired boolean and no device material in frames. Preserve READ-only guard and hash-CSRF for writes.",
+    "Separate exactly-one active stream slot from existing scalar operation slot at both _HTTP and _Runtime; acquire/release by task identity; second stream refuses without disturbing original; scalar read/disable/pair continue during stream. Finite owner slot, not general concurrent set or detached tasks.",
+    "One outstanding next and one bounded frame; await ASGI send before pulling next so transport and original Core queue exert backpressure. Do not add unbounded queue/history. Preserve sequence and native dropped/conflated/rejected without resetting or calling loss a sequence gap.",
+    "Fixed text/event-stream + original ResponseKind.STREAM no-store/CSP/HSTS headers, no content-length for indefinite body; ACK succeeds before200 start; serialize only original public MarketUpdate through pinned canonical/model serializer roots, preserve Decimal strings/monotonic values and field bounds. Never reuse private provider projection/email/account identity. No synthetic snapshot or heartbeat market data.",
+    "A dedicated owned ASGI disconnect reader must cancel blocked next/send; idle revocation requires an owned periodic current-device recheck (bounded cadence, monotonic original clock; not a producer-heartbeat failure). Pending native next may survive recheck intervals; never launch a second reader. Currentness failure prevents next delivered bytes and terminates the owned channel.",
+    "Cancellation, peer EOF, request disconnect, owner begin_close and source hold retire all owned tasks and original native channel; shutdown cancels/joins both scalar and stream before custody closes. No self-await. Source failure must not dispatch replaced callback or bypass genuine physical closer.",
+    "After200 started never send a second HTTP status/JSON error. Preserve primary exception with cleanup secondary as cause/retained debt; failed close retains slot/channel/cleanup until genuine completion, forbids fresh admission. Retry cleanup through retained original owner, not a fresh bound method or live callback.",
+    "Complete focused tests: unauth/no-open; valid ACK→canonical event; malformed/oversized query and zero-body; HEAD/method; foreign Host/Origin/fetch; revoke-beforeACK/next/send/idle; slow send bounded pressure; disconnect-beforeACK/idle/send; EOF/current-listener/unlink; stream concurrency/scalar independence; lifecycle shutdown; same-object code/global/closure/instance mutation before import/after awaits; serializer source drift; primary+cleanup failure then debt recovery. Actual native origins/FD retirement where relevant, no emulation."
+  ],
+  "capture_fences": {
+    "preserve": "No new exclusions in _Operation.of (currently only _SOURCES), _Definition.of, _FUNCTIONS, or generic matcher. Keep all H finite decorated classmethod/contextmanager type_params, sync/async census and identity ownership checks.",
+    "extend": [
+      "New stream helper owns a complete fixed defining-source witness: class method code/globals/closures, serializer originals, read/check/close callback origins captured after all dependencies exist; HTTP importer verifies defining witness before constructing/adopting helper or channel. Do not capture a mutable re-export on first request.",
+      "Append only genuine new _HTTP/_Runtime/_Input/security/new-helper operations to finite source capsules, including paired_stream.__wrapped__ generator and first-call custody guard; keep original native closer as separate cleanup root usable after business/source failure.",
+      "Extend finite _HTTP_OPERATION_CAPSULES and exact expected graph cardinality for real new methods, then require every referenced module binding and later rebinding precedes each capsule. Do not reorder methods speculatively or grant uninitialised forward reference.",
+      "Add importer/source-order/closure-cell/replaced verifier/serializer causal mutants with equal raw scope findings; merge M fourth-channel guards with H source/order guards before joined runtime."
+    ]
+  },
+  "fullpayload_debt": {
+    "still_open": [
+      "L12 local live-market browser reader and truthful stale/disconnect rendering",
+      "1m candles: existing MarketHub candle store not in SymbolSnapshot or public subscribe row",
+      "Depth levels/trades/24h change and full required market display have no fields/producers in this public wire; current top bid/ask/mark/session/book-state is insufficient",
+      "Full paired-health/root native facts/default process/TLS/fingerprint/browser and native/full gates remain with their existing owners"
+    ],
+    "ownership": "Existing L8/Core market producer owner supplies original typed public facts/API under its own claim; L12 Dash consumes afterward. Never import trader.marketdata directly in Dash (AR-R-01), read private storage, manufacture empty success payload, or move missing early scope toP17."
+  },
+  "evidence_reused": [
+    {
+      "path": "portal-http-runtime-next-v1/arabic-http-arch1-changed41-runtime-v1/DIAG-P6-HTTP-ARCH1-CHANGED41-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "a4bd7c0bde3ae7eaeaab92d1d1b994917606adb12d72d2b7185178ba59fb63fd",
+      "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+      "outcomes": {
+        "passed": 41
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "reused_no_rerun": true,
+      "not_joined_source_acceptance": true
+    },
+    {
+      "path": "portal-http-runtime-next-v1/arabic-http-inherited-context-safe-runtime-v1/DIAG-P6-HTTP-INHERITED-CONTEXT-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "7fc1cc69a04b8a06fbed4b160e5c820c6ddc8750888fa439dfd7aa559a8e22ea",
+      "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+      "outcomes": {
+        "passed": 216
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "reused_no_rerun": true,
+      "not_joined_source_acceptance": true
+    },
+    {
+      "path": "portal-http-runtime-next-v1/public-market-sse-admission-close134-runtime-preparation-v1/DIAG-P6-MARKET-SSE-ADMISSION134-A/ROOT_ACTUAL_RESULT.json",
+      "sha256": "ac1f86c3c422451bc95fdca19ec377ea085825014451c3344684b9c0172e255f",
+      "head": "6efe7b84e7609ac5085ba05e4aeeb33fff899fa4",
+      "outcomes": {
+        "passed": 134
+      },
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "reused_no_rerun": true,
+      "not_joined_source_acceptance": true
+    }
+  ],
+  "operations": {
+    "runtime_run": false,
+    "product_or_test_imports": false,
+    "source_edits": false,
+    "git_mutations": false,
+    "HF_edits": false,
+    "sync_invoked": false,
+    "reason_sync": "Delegated cache-only read audit; parent owns coordination and ongoing sync/gates.",
+    "template_access": "No template path content/stat/hash/copy, and no deniedOID content read; every selected public blob metadata checked before cat-file.",
+    "tools": "Read-only git ls-tree/cat-file/grep/rev-parse and Python stdlib AST/hash/JSON on named allowed source; outputs only this E directory."
+  },
+  "next": "Root records one cache-only proposal claim for the listed3 product paths+1 test+ARCH context, freezes qualified H/M dependency join, then assigns the dedicated STREAM custody/lifetime implementation. No physical source lease, gate or phase acceptance follows from this packet."
+}

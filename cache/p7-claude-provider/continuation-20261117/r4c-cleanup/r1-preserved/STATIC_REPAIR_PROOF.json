@@ -1,0 +1,56 @@
+{
+  "base_frozen_review": "7c4d2f08fc13c9ed2c817f6af8cfc0b978a4d00f",
+  "review_sha256": "85db463d20f5bcf09eef7bb52dde0657129508caeef2bc66be337907790dcac4",
+  "finding": "R4C-F1",
+  "changed_original_functions": [
+    "_cli_write",
+    "main"
+  ],
+  "old_tests_and_helpers_held": 26,
+  "new_test_functions": [
+    "test_failed_intake_write_keeps_first_error_and_removes_only_own_stage",
+    "test_failed_intake_cleanup_keeps_both_errors_and_debt",
+    "test_intake_cancellation_keeps_its_exact_identity",
+    "test_prepublication_failure_removes_stage_and_keeps_competing_version",
+    "test_postrename_fsync_failure_keeps_published_identity_and_reports_unknown",
+    "test_intake_cleanup_never_removes_a_replaced_stage",
+    "test_intake_stage_fsync_failure_preserves_first_error_and_cleans_stage",
+    "test_main_intake_failure_retains_closed_cleanup_or_publication_evidence",
+    "test_intake_primary_cause_is_not_lost_when_cleanup_also_fails",
+    "test_intake_descriptor_close_failure_is_attempted_once_and_reported_unknown"
+  ],
+  "pins": {
+    "source": {
+      "sha256": "32ac2807c1364159fd7b3fea2da45ca7d9a19b4ee2ab66787a100eccf76613d7",
+      "bytes": 44995
+    },
+    "tests": {
+      "sha256": "7428ef96d035090611b410cd94e1aa5804665370606fd4c340076fdb3c90d776",
+      "bytes": 34232
+    },
+    "source_patch": {
+      "sha256": "1bc0fcb96273c0b207feef73e8d31a3caac7b0f75cc003709d1c409d3db8aeb0",
+      "bytes": 14676
+    },
+    "test_patch": {
+      "sha256": "c054e229903ad0550dd854963498054bb28a73a3ad588f95ec8773c739f8d809",
+      "bytes": 35316
+    }
+  },
+  "checks": {
+    "ast": "PASS",
+    "literal_parametrize_reserved_request": "PASS",
+    "ruff_target_paths": "PASS",
+    "format": "PASS",
+    "git_apply_check": "PASS",
+    "mypy": "UNRUN: Root requested applied-source check",
+    "runtime": "UNRUN-PENDING-LINUX"
+  },
+  "preserved_initial_static_refusals": [
+    "BLE001 on new cleanup catch paths, repaired with narrow explanatory directives, no exception swallowed",
+    "PT011 broad OSError assertions, added specific synthetic matches",
+    "PLR0912 main13branches, new response formatting extracted leaving old branches intact",
+    "git diff --check saw legitimate single-space unified context lines newly introduced; encoded empty context lines without space and git apply --check + diff --check both pass"
+  ],
+  "source_commit": "61bb0b784e699b70909e1daf237c5571b112f110"
+}

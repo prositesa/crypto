@@ -1,0 +1,29 @@
+{
+  "status": "STATIC_SOURCE_ONLY",
+  "checks": [
+    {
+      "check": "ruff",
+      "returncode": 0
+    },
+    {
+      "check": "ruff-format",
+      "returncode": 0
+    },
+    {
+      "check": "mypy",
+      "returncode": 0
+    }
+  ],
+  "source_sha256": {
+    "scripts/deploy/build_grok_bundle.py": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+    "scripts/deploy/verify_grok_bundle.py": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+    "tests/unit/deploy/test_build_grok_bundle.py": "fcd7f2c6a0674f8ccbb06f180a55287cecef305f109faa2e69ba4bb110ef3c46",
+    "tests/unit/deploy/test_verify_grok_bundle.py": "eac939c93cd7cd4434f481aef21aeec02106347ffac857ae724c21884566439a"
+  },
+  "product_tests": "UNRUN_WINDOWS_HOST",
+  "legacy_entrypoint": "default 3 members and original caps",
+  "completed_entrypoint": "explicit --with-decoded-binary, 4 members, pinned larger caps",
+  "installable": false,
+  "runtime_acceptance": "OPEN",
+  "initial_mypy_failure": "bytearray to _hash in one new test; converted explicitly to bytes; preserved root tool result"
+}

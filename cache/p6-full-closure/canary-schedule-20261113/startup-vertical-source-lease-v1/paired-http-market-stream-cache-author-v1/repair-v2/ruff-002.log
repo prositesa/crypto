@@ -1,0 +1,71 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)
+   --> src\trader_dash\http_market_stream.py:110:40
+    |
+108 |                 error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+109 |                 _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+110 |                 raise error from None  # noqa: TRY301 -- Native refusal cannot dispatch mutable code.
+    |                                        ^^^^^^^^^^^^^^
+111 |         except ValueError:
+112 |             error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+    |
+help: Remove unused `noqa` directive
+    |
+109 |                 _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+    -                 raise error from None  # noqa: TRY301 -- Native refusal cannot dispatch mutable code.
+110 +                 raise error from None
+111 |         except ValueError:
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)
+   --> src\trader_dash\http_market_stream.py:476:44
+    |
+474 |                     error = _NATIVE_ERROR_NEW(_HELD_ERROR, "PORTAL_STREAM_SOURCE_HELD")
+475 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+476 |                     raise error from None  # noqa: TRY301 -- Native refusal cannot dispatch mutable code.
+    |                                            ^^^^^^^^^^^^^^
+477 |                 check(self)
+478 |                 await wait(
+    |
+help: Remove unused `noqa` directive
+    |
+475 |                     _NATIVE_ERROR_INIT(error, "PORTAL_STREAM_SOURCE_HELD")
+    -                     raise error from None  # noqa: TRY301 -- Native refusal cannot dispatch mutable code.
+476 +                     raise error from None
+477 |                 check(self)
+    |
+
+typing-only-standard-library-import: Move standard library import `types.FunctionType` into a type-checking block
+  --> tests\unit\dash\test_http_market_stream.py:10:19
+   |
+ 8 | from contextlib import asynccontextmanager
+ 9 | from dataclasses import dataclass, field, replace
+10 | from types import FunctionType
+   |                   ^^^^^^^^^^^^
+11 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\dash\test_http_market_stream.py:605:5
+    |
+603 |     "fault", ["retired-class", "retired-code", "error-code", "current-code", "current-binding"]
+604 | )
+605 | def test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+606 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+607 | ) -> None:
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\dash\test_http_market_stream.py:610:15
+    |
+608 |     rig = hubrig.make_hub()
+609 |
+610 |     async def scenario() -> None:
+    |               ^^^^^^^^
+611 |         async with stream_case(rig, tmp_path, monkeypatch) as data:
+612 |             cookie, _ = await data.pair()
+    |
+
+Found 5 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

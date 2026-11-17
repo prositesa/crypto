@@ -1,0 +1,31 @@
+--- before/src/trader/sys/service/execution_bootstrap.py
++++ after/src/trader/sys/service/execution_bootstrap.py
+@@ -54,7 +54,7 @@
+ from trader.config.settings import Settings
+ from trader.marketdata.session import HubConfig, HubParts, MarketHub
+ from trader.risk.durable_state import decode_state
+-from trader.store import SqliteGradeRecord, core_database_settings
++from trader.store import SqliteGradeRecord, core_database_settings, market_database_settings
+ from trader.store import runtime as store_runtime
+ from trader.store.repos.risk_publication import RiskPublicationRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -538,6 +538,19 @@
+                     wait_for_dead_holder=True,
+                 )
+                 grade = self._store.grade()
++                # S1 metadata shares this retained startup and the original
++                # Runtime. Root schema reads never provision a missing owner.
++                if grade.grade.value != "BLOCKER" and not self.closed_now():
++                    self._store.open_market_schema(
++                        market_database_settings(
++                            self._settings.bootstrap.data_path(),
++                            busy_timeout_ms=self._settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
++                            wal_autocheckpoint_pages=self._settings.get(
++                                RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES
++                            ),
++                        ),
++                        wait_for_dead_holder=True,
++                    )
+                 # Revocation cannot consume a fresh key descriptor after the
+                 # original Store open has physically completed.
+                 state = "UNKNOWN" if self.closed_now() else vault.state()

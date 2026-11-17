@@ -1,0 +1,153 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_cli_install.py:693:5
+    |
+691 |     assert len(records) == 1
+692 |     debt = json.loads(records[0].partition(":")[2])
+693 |     assert type(debt) is list and all(type(name) is str for name in debt)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+694 |     return cast("list[str]", debt)
+    |
+help: Break down assertion into multiple parts
+    |
+692 |     debt = json.loads(records[0].partition(":")[2])
+    -     assert type(debt) is list and all(type(name) is str for name in debt)
+693 +     assert type(debt) is list
+694 +     assert all(type(name) is str for name in debt)
+695 |     return cast("list[str]", debt)
+    |
+
+function-uses-loop-variable: Function definition does not bind loop variable `cancellation`
+    --> tests\unit\deploy\test_brain_cli_install.py:1789:19
+     |
+1788 |         def cancel(_descriptor: int, _data: bytes) -> None:
+1789 |             raise cancellation
+     |                   ^^^^^^^^^^^^
+1790 |
+1791 |         def remove(name: str, *, dir_fd: int | None = None) -> None:
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `unlink`
+    --> tests\unit\deploy\test_brain_cli_install.py:1794:13
+     |
+1792 |             if name == "claude":
+1793 |                 raise OSError(errno.EIO, "synthetic cleanup failure")
+1794 |             unlink(name, dir_fd=dir_fd)
+     |             ^^^^^^
+1795 |
+1796 |         with pytest.MonkeyPatch.context() as patch:
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\deploy\test_brain_cli_install.py:1806:13
+     |
+1804 |         if refuse_unlink:
+1805 |             assert debt[:2] == ["claude", "bin"]
+1806 |             assert len(debt) == 3 and debt[2].startswith(".staging-" + VERSION + "-")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1807 |             stage = provider / debt[2]
+1808 |             assert (stage / "bin/claude").is_file()
+     |
+help: Break down assertion into multiple parts
+     |
+1805 |             assert debt[:2] == ["claude", "bin"]
+     -             assert len(debt) == 3 and debt[2].startswith(".staging-" + VERSION + "-")
+1806 +             assert len(debt) == 3
+1807 +             assert debt[2].startswith(".staging-" + VERSION + "-")
+1808 |             stage = provider / debt[2]
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `kind`
+    --> tests\unit\deploy\test_brain_cli_install.py:1825:16
+     |
+1823 |             name: object, *, dir_fd: int | None = None, follow_symlinks: bool = True
+1824 |         ) -> os.stat_result:
+1825 |             if kind == "directory" and type(name) is str and name.startswith(".staging-"):
+     |                ^^^^
+1826 |                 raise OSError(errno.EIO, "persistent post-mkdir metadata failure")
+1827 |             return original_stat(name, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `kind`
+    --> tests\unit\deploy\test_brain_cli_install.py:1831:16
+     |
+1829 |         def stat_fd(descriptor: int) -> os.stat_result:
+1830 |             name = Path(f"/proc/self/fd/{descriptor}").readlink().name
+1831 |             if kind == "file" and name == "claude":
+     |                ^^^^
+1832 |                 raise OSError(errno.EIO, "persistent post-create metadata failure")
+1833 |             return original_fstat(descriptor)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\deploy\test_brain_cli_install.py:1841:9
+     |
+1839 |                 install.install_tree(verified)
+1840 |         debt = caught.value.residue
+1841 |         assert debt and debt[-1].startswith(".staging-" + VERSION + "-")
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1842 |         stage = provider / debt[-1]
+1843 |         assert stage.is_dir()
+     |
+help: Break down assertion into multiple parts
+     |
+1840 |         debt = caught.value.residue
+     -         assert debt and debt[-1].startswith(".staging-" + VERSION + "-")
+1841 +         assert debt
+1842 +         assert debt[-1].startswith(".staging-" + VERSION + "-")
+1843 |         stage = provider / debt[-1]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\deploy\test_brain_cli_install.py:1848:13
+     |
+1846 |             assert (stage / "bin/claude").is_file()
+1847 |         else:
+1848 |             assert len(debt) == 1 and list(stage.iterdir()) == []
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1849 |         assert _cleanup_debt(caught.value) == list(debt)
+1850 |         shutil.rmtree(stage)
+     |
+help: Break down assertion into multiple parts
+     |
+1847 |         else:
+     -             assert len(debt) == 1 and list(stage.iterdir()) == []
+1848 +             assert len(debt) == 1
+1849 +             assert list(stage.iterdir()) == []
+1850 |         assert _cleanup_debt(caught.value) == list(debt)
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `replace_target`
+    --> tests\unit\deploy\test_brain_cli_install.py:1866:16
+     |
+1864 |         def publish(directory: int, source: str, target: str) -> None:
+1865 |             rename(directory, source, target)
+1866 |             if replace_target:
+     |                ^^^^^^^^^^^^^^
+1867 |                 (provider / VERSION).rename(moved)
+1868 |                 (provider / VERSION).mkdir(mode=0o755)
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `moved`
+    --> tests\unit\deploy\test_brain_cli_install.py:1867:45
+     |
+1865 |             rename(directory, source, target)
+1866 |             if replace_target:
+1867 |                 (provider / VERSION).rename(moved)
+     |                                             ^^^^^
+1868 |                 (provider / VERSION).mkdir(mode=0o755)
+1869 |                 (provider / VERSION / "foreign").write_bytes(b"foreign")
+     |
+
+function-uses-loop-variable: Function definition does not bind loop variable `cancellation`
+    --> tests\unit\deploy\test_brain_cli_install.py:1870:19
+     |
+1868 |                 (provider / VERSION).mkdir(mode=0o755)
+1869 |                 (provider / VERSION / "foreign").write_bytes(b"foreign")
+1870 |             raise cancellation
+     |                   ^^^^^^^^^^^^
+1871 |
+1872 |         with pytest.MonkeyPatch.context() as patch:
+     |
+
+Found 11 errors.
+[*] 4 fixable with the `--fix` option.

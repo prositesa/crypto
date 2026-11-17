@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-17T02:06:47.799566+00:00",
+  "workflow_pid": 98188,
+  "wrapper_pid": 383152,
+  "gate_pid": 378428,
+  "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+  "jobs": {
+    "077725bdd8ca": {
+      "id": "077725bdd8ca667be0dc87ffc971ca7c665bcf86c5faa9155834079862489f0b",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "started_at": "2026-11-17T02:05:01.752424643Z",
+      "status": "running",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+        "trader.linux-gate.step": "tools"
+      }
+    },
+    "cdc66aebf359": {
+      "id": "cdc66aebf3594e577ac99146fb9e30ca262c3413e9c022f49e9851500c581719",
+      "name": "/trader-linux-slot-1",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "started_at": "2026-11-17T02:05:04.259671545Z",
+      "status": "running",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+        "trader.linux-gate.step": "pytest-A"
+      }
+    },
+    "bd72a60f7da6": {
+      "id": "bd72a60f7da6f67795186bd11b244bcf00223250bfe772811638b6054af6caaf",
+      "name": "/trader-linux-slot-2",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "started_at": "2026-11-17T02:05:05.936420732Z",
+      "status": "running",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+        "trader.linux-gate.step": "pytest-B"
+      }
+    }
+  }
+}

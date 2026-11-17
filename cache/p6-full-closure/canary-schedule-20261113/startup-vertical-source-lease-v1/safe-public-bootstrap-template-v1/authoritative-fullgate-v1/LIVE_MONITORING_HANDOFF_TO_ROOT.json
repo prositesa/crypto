@@ -1,0 +1,93 @@
+{
+  "at_utc": "2026-11-17T03:01:51.537611+00:00",
+  "status": "RUNNING_MONITORING_CUSTODY_RETURNED_TO_ROOT_NO_PROCESS_INTERRUPTION",
+  "owner_now": "Root; same original job; author returns agent slot for actual Core startup join3",
+  "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+  "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+  "count": 2487,
+  "label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+  "argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063",
+    "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+    "gate",
+    "--label",
+    "GATE-P6-PUBLIC-BOOTSTRAP203-0A063"
+  ],
+  "scope": "AUTHORITATIVE_FULL_HOST_TASK_GATE_ONLY_NOT_PHASE6_ACCEPTANCE",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063",
+  "evidence_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\authoritative-fullgate-v1",
+  "original_artifact_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063\\.cache\\linux-gate\\GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+  "original_run_subdirectories": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063\\.cache\\linux-gate\\GATE-P6-PUBLIC-BOOTSTRAP203-0A063\\run-0001"
+  ],
+  "workflow_pid": 98188,
+  "wrapper_pid": 383152,
+  "gate_pid": 378428,
+  "monitor_exec_session_id": 75585,
+  "containers_at_start": {
+    "tools": "077725bdd8ca",
+    "pytest-A": "cdc66aebf359",
+    "pytest-B": "bd72a60f7da6"
+  },
+  "latest_observation": {
+    "at": "2026-11-17T03:01:26.681802+00:00",
+    "jobs": {
+      "A": {
+        "exit": 0,
+        "bytes": 14453,
+        "last_progress": [
+          "........................................................................ [ 22%]"
+        ],
+        "failure_error_marks": 0
+      },
+      "B": {
+        "exit": 0,
+        "bytes": 12373,
+        "last_progress": [
+          "........................................................................ [ 19%]"
+        ],
+        "failure_error_marks": 0
+      }
+    }
+  },
+  "terminal_files_present": {
+    "ROOT_ACTUAL_RESULT.json": false,
+    "ORCHESTRATION_FAILURE.json": false,
+    "AFTER.json": false
+  },
+  "pins": {
+    "PRELAUNCH_QUALIFICATION.json": "19e2063759a4bf796b3867ddce6b9e131399d5820c83c2bbbba532145e43c906",
+    "BEFORE.json": "5f086f22b50309c67bda3c5cf6c23e007596feb646b3923aa4c3c1b536f102c4",
+    "START.json": "7178236cff98783877af033694959b104d41fb7e22ff40a4e17f077ebb83d6e4",
+    "ACTUAL_CONTAINER_START.json": "8e2342639f0ee902893a1963cf6841e7146c87a47a0e4600722321695186ab07",
+    "TOOLS_INTERIM_ACTUAL_RESULT.json": "f43b8d1a7c9d6b6c78cdc4a6401c7f48f0232c7f4532d197d2019e3fd3363ac6",
+    "RECEIPT_ORCHESTRATION_INDEPENDENT_AUDIT.json": "94c410a3b6f2ab6894cd850b000f6823f79544b03b7e213897a55faa78692902",
+    "FULL_GATE_ORCHESTRATOR.py": "8350116c6bbdb1de0fb4d7d224bb1c1edbf083b7be1e6c1658b428ace593575b"
+  },
+  "source_status": "Complete metadata/index/HEAD/RAW before proven; detachedF fixed0a063; AFTER and terminal CLEAN are NOT yet qualified. OnlyHANDOFF differs from1dc8/c9a8, all2487metadata qualified beforematerialization; deniedold007735/protectedbasename absent.",
+  "tool_status": {
+    "wrapper": "845695 exact before launch and at handoff; unchanged original NONDIAGNOSTIC gate branch",
+    "frozen_project_gate": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0 at frozenF/BEFORE and independentaudit",
+    "shared_pregate": "Root reported42f09 change; provenance separately investigated. Current actualgate argv does not callpregate. Historical3a74 PG on1dc8 usedexpected3da9; no current42f09qualification or hashwaiver claimed.",
+    "loaded_code_limit": "No live PythonCode introspection; source/start/callflow proof only."
+  },
+  "tools_result": "Actual x86_64 Python3.14.8 snapshot/install/Ruff/check+format/mypy/import-lint/lockverify exit0; A/B not terminal.",
+  "automatic_terminal_flow": [
+    "Worker98188 waits for originalwrapper383152; originalgate378428 retains original6h pytest budgets and fullscope. No interruption/replay/change.",
+    "After wrapper exits, worker computes full identity() again and saves G/AFTER.json; compares entire BEFORE/AFTER.",
+    "It copies complete F/.cache/linux-gate/LABEL to G/actual-results and R/.cache/linux-gate/LABEL, verifies all copiedbytes, embeds originalreceipt+singlefullsummary+allartifacthashes in G/ROOT_ACTUAL_RESULT.json.",
+    "If any orchestration/afterguard/copy failure occurs, G/ORCHESTRATION_FAILURE.json records error and originalF files remain. Do not infer completedarchive or CLEAN if missing."
+  ],
+  "root_exact_next_steps": [
+    "Poll G/MONITOR.ndjson or existing monitor session75585 without Ctrl-C; inspect originalF joblogs if a container has ended. Do not create a newgate or alter203source.",
+    "On terminal, read ROOT_ACTUAL_RESULT.json; validate exit/verdict/findings, originalreceipt PROVEN_CLEAN_AND_UNCHANGED with bothheads0a063, fullmetadata+RAW+index before/after exact, every originaltools/fullpytestA/fullpytestB outcome and strictskip/deselect policy. No synthetic phaseGREEN.",
+    "Confirm complete canonicalarchive bytehashes and source-gate tool identity still exact; preserve unknown/missing/error as unqualified. IfRED preserve all and report firstactualfinding without blanketreplay.",
+    "Root updates203branch/mainHF/currentmemory and handles source-specific affectedqualification/verifiedmerge; this child performs no source/HF/Git/main edits."
+  ],
+  "no_interruption": true,
+  "no_source_or_shared_tool_edits": true,
+  "independent_receipt_audit_scope": "94c410 C0 source/start evidence only, terminal/after/archive remain pending."
+}

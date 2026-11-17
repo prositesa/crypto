@@ -1,0 +1,49 @@
+{
+  "format": "p7.retained-checks.v1",
+  "receipts": {
+    "PRE-lane-p7-A": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-lane-p7-A.json",
+      "sha256": "14169d7e2420b8b4a0cafab2d8bbf842525b4e801c6f8dcbd1dabdccc200a818",
+      "scope": {
+        "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+        "delta": false,
+        "required": [
+          "tests/architecture",
+          "tests/unit/deploy/test_build_claude_bundle.py",
+          "tests/unit/deploy/test_verify_claude_bundle.py"
+        ]
+      },
+      "source": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+      "result": [
+        "GREEN PRE-lane-p7-A: pytest-A"
+      ]
+    },
+    "PRE-lane-p7-B": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\PRE-lane-p7-B.json",
+      "sha256": "a102337f002a708ff83d54bf809f036d61c81568048dd880aef9f283e8af21d7",
+      "scope": {
+        "base": "8e709fbb4537e9b49193ec1258cde959422e87a1",
+        "delta": false,
+        "required": [
+          "tests/architecture",
+          "tests/unit/deploy/test_build_claude_bundle.py",
+          "tests/unit/deploy/test_verify_claude_bundle.py"
+        ]
+      },
+      "source": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+      "result": [
+        "GREEN PRE-lane-p7-B: pytest-B"
+      ]
+    },
+    "ROUTER-lane-p7-B": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\ROUTER-lane-p7-B.json",
+      "sha256": "68ff2b07d765d385acd432d5f915e9fbde0fc0f4080682ca916925ef7e161b71",
+      "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+      "source": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+      "result": [
+        "GREEN ROUTER-lane-p7-B: router pytest-B: strict checks passed; pytest-B {'passed': 1521}; .cache/linux-gate/ROUTER-lane-p7-B/run-0001"
+      ]
+    }
+  },
+  "interpretation": "Retained exact-source Linux A/B checks; native B diagnostic measurement only. No applied installer-hunk or phase acceptance credit."
+}

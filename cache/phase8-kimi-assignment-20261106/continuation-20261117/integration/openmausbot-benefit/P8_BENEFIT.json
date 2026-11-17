@@ -1,0 +1,1593 @@
+{
+  "time_utc": "2026-11-17T03:04:44.204203+00:00",
+  "task": "P8 OpenMausBot allocated benefit and remaining obligation audit",
+  "owner": "Root P8 / Codex p8_grok_verifier read-only auditor",
+  "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "upstream_repository": "https://github.com/milind-soni/OpenMausBot",
+  "upstream_commit": "5e3b992220cb04b02590ab338f5ebd6e8fef81c0",
+  "verdict": "REFERENCE_COMPARISON_DELIVERED_FULL_P8_COMPONENT_ACCEPTANCE_OPEN",
+  "disposition_counts": {
+    "REFERENCE_ONLY": 8,
+    "NOT_SELECTED": 1
+  },
+  "code_adoption": false,
+  "runtime_or_native_pass": false,
+  "new_downloads": false,
+  "product_or_provider_execution": false,
+  "credential_file_reads": false,
+  "effective_scope": {
+    "brain_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "required_previous_audit_plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "plan_same_as_prior_readiness_audit": true,
+    "applicable": [
+      "EXTERNAL-COMPONENTS-20261107 B5/B6/B7/B12-B14",
+      "COMPONENT-PHASE-EXIT-20261108 separate per-phase benefit obligation",
+      "GROK-P8-20261109",
+      "KIMI-P8-20261109",
+      "P8-CODEX-COPILOT-LLAMA-20261112",
+      "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113",
+      "P8-FULL-CLOSURE-20261117"
+    ],
+    "out_of_scope": [
+      "P9 B4/B9 debate lifecycle",
+      "P17 B11/FN8 UI pattern adoption"
+    ],
+    "qualification_rule": "Completed reference comparisons and source-linked controls are useful deliverables, not proof of missing provider implementation/native acceptance; remaining allocated rows stay OPEN.",
+    "lane_decisions_sha256": "4d836f9701aeb54df1fed3e3665d12798b607e62fb8a7947571b26960bd78c0b"
+  },
+  "license_and_dependency_disposition": {
+    "record": "Existing reviewed pinned LICENSE/NOTICE/enterprise/LICENSE and third_party/t3-code/LICENSE rehashed, not legal advice or fresh license lookup.",
+    "root": "Apache-2.0 outside enterprise/",
+    "enterprise": "NOT_SELECTED; separate license retained, no code read/copied beyond license text",
+    "notice": "Retained NOTICE lists T3 MIT attribution for relevant Antigravity and egress adaptation; future actual code incorporation requires selected-file/transitive review.",
+    "dependencies": "Referenced TypeScript/Electron/Node source and modules are DATA only. No new dependency or runtime installed."
+  },
+  "reference_evidence": [
+    {
+      "path": ".cache/claude-85437152/openmausbot-20261107/ANALYSIS.md",
+      "sha256": "722dae3fe8b85104b0759e2073209d847bc3402ab2b52f791b46671d406d52cc"
+    },
+    {
+      "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/P6_REFERENCE_QUALIFICATION.json",
+      "sha256": "8a7abf0f8023cf1b7bfb6b0915fa1b57f041e307a42dfd4ce08e1078cc9edee9"
+    },
+    {
+      "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/SOURCE_PROOF.json",
+      "sha256": "188ed65c39bb3ab6606ae2f5d98591835602208b062db0672a4b2e0612336c45"
+    },
+    {
+      "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/OWN_RETAINED_CAPTURE_DIGEST_QUALIFICATION.json",
+      "sha256": "8df59f4efa07daf26b85341b461bde42168945761d8e0ed7eef621fe475a633e"
+    },
+    {
+      "path": ".cache/external-components-20261107/current-phase56/p6-openmausbot/OWN_SOURCE_FIXTURE_PROVENANCE_INVENTORY.json",
+      "sha256": "2afd9e85a4568d4749a3170b98cb66b42b931cece4ba30e9b402ac0c6b15a5e1"
+    }
+  ],
+  "verified_retained_upstream": [
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "57fb71dc08142c7c01fb4143d3411ad38f94393fc3f465b267c9246862cd24f4",
+      "bytes": 5982,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "enterprise/LICENSE",
+      "sha256": "2168215aaa38b7739adbf028da7504ee85aa5822f09339b10a084aeca0808a0b",
+      "bytes": 1562,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/claude.ts",
+      "sha256": "1395f47c0d71ba7391e879030e18faad01c9e51e5388d769951bfa12e1ab01d4",
+      "bytes": 106196,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/codex.ts",
+      "sha256": "61649d83e700e546e52a8f76e63571408bbac71c7ed136202ceb5d69c8e77b49",
+      "bytes": 93490,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/acp/kimi.ts",
+      "sha256": "dbc146de9ba75da25f397c4249729d18bbb828a505356853d49cbafc00a08f53",
+      "bytes": 19601,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/acp/copilot.ts",
+      "sha256": "6054319055f8b4d2f207580ff3c3e98dcef43edf555aa2ea78885a79976dca7c",
+      "bytes": 14765,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/acp/grok.ts",
+      "sha256": "4d30e8a28b5ccd6b628b0d906a632bde355bc5eda59e3120214355e5bab7a032",
+      "bytes": 25358,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/antigravity.ts",
+      "sha256": "070ab40015ac8da5143e05461dafcbe0c60be3521a808d93af2c068150fd0db4",
+      "bytes": 9037,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/bot-box/egress-gate.ts",
+      "sha256": "eb969ef8a8f1736f69cf25381485fb77895e5460d6860ddac46496e548743d0e",
+      "bytes": 7016,
+      "manifest": "UPSTREAM_PRIMARY_SOURCE_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/retry.ts",
+      "sha256": "f65612ce8544ad5692519dff68d547a0add47c095cab6f841858905b6ce4888c",
+      "bytes": 5969,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/claude-limits.ts",
+      "sha256": "c4cece952485a9273689ae045ace30fab8f4714c672911b9f8e42e6da3333fe1",
+      "bytes": 7959,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/codex-errors.ts",
+      "sha256": "aac26aed369a5f17c72794c15e66673987af107f7943c31483ad5fa1c7be513c",
+      "bytes": 8590,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/drivers/acp/core.ts",
+      "sha256": "6acfb81a9d6123e480b58ab3b2e457b025d35850847c2e4f395a930b316b8c06",
+      "bytes": 95188,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/browser/egress/gate.ts",
+      "sha256": "d96f5887ba0c542388554ed2476f9c722fe87b8fc6f363a255bf28c15e18d872",
+      "bytes": 11146,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "server/browser/egress/policy.ts",
+      "sha256": "b555c909110ec249a98b53d47d7a300e2c50d40b2c813caa0afc33493d18513d",
+      "bytes": 7354,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "third_party/t3-code/LICENSE",
+      "sha256": "935d8f2af0c703f9c39517ee57cc4930b19d02d533be930b63f0e82f93614b43",
+      "bytes": 1070,
+      "manifest": "UPSTREAM_PRIMARY_SUPPLEMENT_MANIFEST.json",
+      "retained_bytes_match": true
+    },
+    {
+      "path": "electron/egress-addresses.mjs",
+      "sha256": "79221a35ae80d8a02c827351f3ba675488fb3ce6768f59746699b45836887350",
+      "bytes": 5118,
+      "manifest": "UPSTREAM_EGRESS_CALLEE_MANIFEST.json",
+      "retained_bytes_match": true
+    }
+  ],
+  "own_source_anchors": [
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "5f493cf2cefb190b9b8fe4a3c388773ae1f92b22b1a0a5589feb682da5442807",
+      "nodes": {
+        "_on_codex_item": {
+          "line": 699,
+          "end_line": 710,
+          "ast_sha256": "e8a5689014679581946ccdc9f29773773efaf7c01e958a8d62a1b6680ed1b628"
+        },
+        "_take_codex_answer": {
+          "line": 752,
+          "end_line": 767,
+          "ast_sha256": "1ba9dc042ed4798368cfee0fae896aa73cdbfac8baf9ea5974d0383efc965b6c"
+        },
+        "parse_codex_stream": {
+          "line": 770,
+          "end_line": 808,
+          "ast_sha256": "bf37147eb533da01c3a4e50e3e5a6688609212132264c18d9cdf7cc8dbfb03ed"
+        },
+        "_on_grok_envelope": {
+          "line": 832,
+          "end_line": 860,
+          "ast_sha256": "6f07806db25bea0852949c65878730998c698067530337cf853745afee74698b"
+        },
+        "parse_grok_envelope": {
+          "line": 863,
+          "end_line": 884,
+          "ast_sha256": "7577cac11595af27aa0033a5ddc37b0e70ac16803784725445f7a8eefe79f422"
+        },
+        "lockdown_fault": {
+          "line": 903,
+          "end_line": 919,
+          "ast_sha256": "2bcbe16f301c9ad39b2e2607f4612f06c8b87b18f2f264da587cde350ea66c59"
+        },
+        "parse_grok_models_status": {
+          "line": 1038,
+          "end_line": 1070,
+          "ast_sha256": "c8537064f3e2136fa67a83c6f9bbdd75be5c5a700147ebd964d3c53c96117b48"
+        },
+        "classify": {
+          "line": 1302,
+          "end_line": 1365,
+          "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc"
+        },
+        "quota_backoff_s": {
+          "line": 1371,
+          "end_line": 1382,
+          "ast_sha256": "3976524b0e8c3eb7112b7243934f405069e774638dacc34fd7c8162747f13918"
+        },
+        "parse_reset": {
+          "line": 1451,
+          "end_line": 1474,
+          "ast_sha256": "bde45b7a3966fd4a5c2aca1f7253073b573fb0f4c3a0765c82aaf8a8874dbf83"
+        },
+        "classify_attestd_tool_fault": {
+          "line": 1613,
+          "end_line": 1631,
+          "ast_sha256": "26633cf106d6de435156f49ba7f07c9d27c739656d054115b118e9ad779139ba"
+        }
+      }
+    },
+    {
+      "path": "src/trader_harness/providers/grok/prep.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "938dafff9912f9594166b04cf466fd43b800f44e3b483ddd1ef448d958229160",
+      "nodes": {
+        "environment_refusal": {
+          "line": 94,
+          "end_line": 98,
+          "ast_sha256": "845a6d904ceed41f70ea0cf23e9fc34e75066abca3f34df83e96169d94256216"
+        },
+        "call_refusal": {
+          "line": 101,
+          "end_line": 116,
+          "ast_sha256": "f576c01a61a03608a50e35ec302f583f54bde59454538e19445d5dbac18d09cf"
+        }
+      }
+    },
+    {
+      "path": "src/trader_harness/providers/chatgpt/prep.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82",
+      "nodes": {
+        "call_refusal": {
+          "line": 110,
+          "end_line": 119,
+          "ast_sha256": "c47379891b9577629db4555d462ecaa25ea802cb3724e369aa6f5964dfab183e"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/brain/test_cli_parsers_codex.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "f2f06a86a89953884268edf455a6c007c5c006c292be3c4efcce3a8a3daf4eaa",
+      "nodes": {
+        "test_the_named_lockdown_items_breach_on_sight": {
+          "line": 119,
+          "end_line": 129,
+          "ast_sha256": "a02ac4f458ecabc3dc79dd2b469ea5787c67c675c53329cb10bd36b88be3b847"
+        },
+        "test_an_unknown_item_type_fails_closed_as_a_tool_action": {
+          "line": 132,
+          "end_line": 141,
+          "ast_sha256": "54f1b9639cf8ce7d025efe31976ccd953e6c56a400e912fbacba02020ab07e3f"
+        },
+        "test_the_captured_success_streams_replay_to_their_exact_answer_and_usage": {
+          "line": 260,
+          "end_line": 313,
+          "ast_sha256": "3be6dc37182121b77970405dde3212c07815055024c58d8829ce4f099d8411d4"
+        },
+        "test_the_captured_status_lines_replay_from_standard_error": {
+          "line": 326,
+          "end_line": 359,
+          "ast_sha256": "5f00ca49df77314a02c3ac4f1126dfd47947c415030d316ff0ac4eea2d460f5f"
+        },
+        "test_an_uncaptured_quota_text_is_never_a_guessed_quota": {
+          "line": 403,
+          "end_line": 418,
+          "ast_sha256": "4ff942a0a75b5ef771e34e91b6cddf945e12e421bf794cb762e10442fcbe90bb"
+        },
+        "test_the_item_watch_is_what_kills_a_tool_call": {
+          "line": 434,
+          "end_line": 449,
+          "ast_sha256": "f15d26c245132a636811023943be76da5fa24964da55b067cf321f783fabd97e"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/brain/test_cli_parsers_grok.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "8a3aaef6ebc7c244e363334bc27601565e0549eaa8bf6986d13568d0032267c3",
+      "nodes": {
+        "test_the_captured_success_envelope_classifies_ok": {
+          "line": 80,
+          "end_line": 93,
+          "ast_sha256": "7196fd7a122b13fd574dff3ae1cd2b5adbacf72f3ba04d82eb4ac073aca576e0"
+        },
+        "test_the_captured_unsatisfiable_schema_hang_is_a_timeout": {
+          "line": 151,
+          "end_line": 156,
+          "ast_sha256": "2e472ec8683375b7e396bd31673506617e468d0174d7054454f85cf857bb6731"
+        },
+        "test_text_and_thought_cannot_replace_the_structured_answer": {
+          "line": 250,
+          "end_line": 259,
+          "ast_sha256": "6ad7fa5c5c4900ea6e29d63488841daf873acbf5e88958486727a6b6973364d1"
+        },
+        "test_two_model_attributions_are_refused_instead_of_picking_the_first": {
+          "line": 297,
+          "end_line": 303,
+          "ast_sha256": "9491cb3ca42f76338a4dd444d933e3ea10013db3018db3e4946f5d2a7695f67c"
+        },
+        "test_uncaptured_call_failure_text_does_not_borrow_a_status_or_quota_reason": {
+          "line": 346,
+          "end_line": 350,
+          "ast_sha256": "0499e56bfc5036b264f5efdc3a7398491e9b5b51752f3c19485b9e913cc932a4"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/brain/test_cli_parsers.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+      "nodes": {
+        "test_a_tool_an_mcp_server_or_a_tool_call_breaks_the_lockdown": {
+          "line": 302,
+          "end_line": 318,
+          "ast_sha256": "64422a476ea64bca68d3f343137e1abb8d0c6a9a8d82c2b3d52bd6f949d36730"
+        },
+        "test_a_rejected_rate_limit_is_a_quota_until_its_reset": {
+          "line": 543,
+          "end_line": 578,
+          "ast_sha256": "38e584c52b3fd6c31efc49a895e391c8d0b1049f6f514fd5d8060d2f84b4babc"
+        },
+        "test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer": {
+          "line": 581,
+          "end_line": 596,
+          "ast_sha256": "7df3c3f6b6cbc03da05dae0b02e52e5f1392ececcb7b3275caf13e0d1be194a9"
+        },
+        "test_a_server_throttle_is_never_a_quota": {
+          "line": 645,
+          "end_line": 654,
+          "ast_sha256": "69acd298430d76d19aae219423a27cb183e24e8f734a5ae09cbee65392bb7da2"
+        },
+        "test_the_quota_backoff_doubles_from_30_minutes_to_6_hours": {
+          "line": 969,
+          "end_line": 975,
+          "ast_sha256": "39413555f5c3dcc37789d636cc4af9e3a44e0f00601413c1d501d45b4d31dea1"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/brain/test_fixture_conformance.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "482fcc3b99b14cf7a98d7883ddd2e0277e6b1fb6ac5ff8b7725b0a344441f7ec",
+      "nodes": {
+        "test_every_provider_has_captured_s01_s02_and_s10_or_s11": {
+          "line": 130,
+          "end_line": 137,
+          "ast_sha256": "1795470e4f7ba138c14e86c67c11c64c565927385d9594dac50d9b8f1c84d747"
+        },
+        "test_controlled_non_events_cannot_become_a_tool_fault": {
+          "line": 428,
+          "end_line": 430,
+          "ast_sha256": "88e73db4a19fd9900a4ca026f6548810b7349df74b0f12c1a3df13b7540ea324"
+        }
+      }
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "5f493cf2cefb190b9b8fe4a3c388773ae1f92b22b1a0a5589feb682da5442807",
+      "nodes": {
+        "_on_agy_envelope": {
+          "line": 629,
+          "end_line": 644,
+          "ast_sha256": "25d6d99e10b2e1a4c4858b15a0b8bd23c42ab7bf5f2713e52b600c878e5c40f2"
+        },
+        "parse_agy_envelope": {
+          "line": 647,
+          "end_line": 671,
+          "ast_sha256": "cfe25b4a6e205b85e404e6172b974cb2097e151b3a0b1091a5eb48d106e5c384"
+        }
+      }
+    },
+    {
+      "path": "tests/unit/brain/test_cli_parsers.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075",
+      "nodes": {
+        "test_the_captured_agy_envelopes": {
+          "line": 736,
+          "end_line": 751,
+          "ast_sha256": "c5504d584d3dd31cac49afd104bef0a1047eafc0a38230f17e41a83ee64da577"
+        },
+        "test_a_denied_agy_tool_request_is_recorded_and_not_a_lockdown": {
+          "line": 789,
+          "end_line": 797,
+          "ast_sha256": "0cd19cc1dd719c10088beae620f5b1d1a5974612aa02dcdc0fa4ad92491f531d"
+        }
+      }
+    },
+    {
+      "path": "scripts/deploy/build_grok_bundle.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+      "nodes": {
+        "decoded_facts": {
+          "line": 556,
+          "end_line": 568,
+          "ast_sha256": "640c82e168b23dfdc575a2d6f9f0e1168aeb8c91b9349f52a6e008fae63d3440"
+        }
+      }
+    },
+    {
+      "path": "scripts/deploy/verify_grok_bundle.py",
+      "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+      "nodes": {
+        "verify_bundle": {
+          "line": 250,
+          "end_line": 312,
+          "ast_sha256": "f64fd0a56c4d4319e9f96499c940dc5f95ac1a4c196935b5cccd42d6fa2451e8"
+        }
+      }
+    }
+  ],
+  "fixture_provenance": {
+    "groups": [
+      {
+        "provider": "agy_cli",
+        "provenance": "CAPTURED",
+        "count": 6
+      },
+      {
+        "provider": "agy_cli",
+        "provenance": "SYNTHETIC",
+        "count": 21
+      },
+      {
+        "provider": "claude_cli",
+        "provenance": "CAPTURED",
+        "count": 7
+      },
+      {
+        "provider": "claude_cli",
+        "provenance": "SYNTHETIC",
+        "count": 21
+      },
+      {
+        "provider": "codex_cli",
+        "provenance": "CAPTURED",
+        "count": 7
+      },
+      {
+        "provider": "codex_cli",
+        "provenance": "SYNTHETIC",
+        "count": 21
+      },
+      {
+        "provider": "grok_cli",
+        "provenance": "CAPTURED",
+        "count": 7
+      },
+      {
+        "provider": "grok_cli",
+        "provenance": "SYNTHETIC",
+        "count": 21
+      }
+    ],
+    "rows": [
+      {
+        "path": "tests/fixtures/brain/agy_cli/k02-version.json",
+        "sha256": "9627568a1a696e0d02fffacf3ffb2e21380f4bd74f9e2d82d53c745feb52be0b",
+        "provider": "agy_cli",
+        "scenario": "K02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/05-version.txt (sha256 541a8c7c87ab96eb..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s01-schema-valid.json",
+        "sha256": "d8f1ce5f2bd91005d92eb13fc0e74db1198e8b3206cc97723aac903cd67fd55a",
+        "provider": "agy_cli",
+        "scenario": "S01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s02-schema-unsatisfiable.json",
+        "sha256": "14a5cbcb67b0160044acc4abaf8f2523b8c36ece4496434b55471fb730d2d3fb",
+        "provider": "agy_cli",
+        "scenario": "S02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s03-empty-stdout.json",
+        "sha256": "41267cce3988eaf3c193096cb309da63335b848a039d8e019f0e1d101c78ec4f",
+        "provider": "agy_cli",
+        "scenario": "S03",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 ('an empty output is ABSTAIN'); mutation M03"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s04-exit-zero-failure.json",
+        "sha256": "440052e6165c594d60d2387ee236699cda6ea9c892dc743654b1060fb32e1c1f",
+        "provider": "agy_cli",
+        "scenario": "S04",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED s10-signed-out (status ERROR, error text)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s05-nonzero-exit-with-answer.json",
+        "sha256": "46567aa1c9dd067f76cc0610a830ce5c4ddb48656ac5f5c8b30479c878c5cac8",
+        "provider": "agy_cli",
+        "scenario": "S05",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s06-answer-only-in-text.json",
+        "sha256": "3d472c6d4a63cd04354eb79456f1ae156e64247e4ec496299cc2ce7b32a6f46f",
+        "provider": "agy_cli",
+        "scenario": "S06",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s07-truncated-envelope.json",
+        "sha256": "0d5590fc7cbc4caed8151a0b5fb106ea5680d0212ef5c23f8e56543c5eddb0ef",
+        "provider": "agy_cli",
+        "scenario": "S07",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s08-two-envelopes.json",
+        "sha256": "74927f2ece3a4e054b6c9156c746ea5e01741458b305c66994e2efd88cbdb54f",
+        "provider": "agy_cli",
+        "scenario": "S08",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s09-tool-request-denied.json",
+        "sha256": "e8013721f605f78c099847734c60f4c7b8fc4ea66cb194d763f971d60ce45a4b",
+        "provider": "agy_cli",
+        "scenario": "S09",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15); denied_actions as in CAPTURED .cache/brain-design/captures/agy/03-schema-unsatisfiable.txt (sha256 cc5880d664979d82..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s10-signed-out-call.json",
+        "sha256": "e6811594cd86b766da07215ece4571865f03cc718825022a4b35f4f3f96a8a32",
+        "provider": "agy_cli",
+        "scenario": "S10",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s11-signed-out-live-stop.json",
+        "sha256": "2ab51a5ce0e706dd659a971275b54487a4a348be5336630e906602cd0c6a5d3b",
+        "provider": "agy_cli",
+        "scenario": "S11",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s12-version-mismatch.json",
+        "sha256": "b03fdd808ee5c95250e41d75248b22b57887bd70180d2accbe9b97c524e10925",
+        "provider": "agy_cli",
+        "scenario": "S12",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/agy/05-version.txt (sha256 541a8c7c87ab96eb..., captured 2026-10-15) (plan: S12 may be SYNTHETIC)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s13-quota-with-reset.json",
+        "sha256": "7b0a267321177c649db08675046beb67db930e23577ba896bfa09a65b92e8a66",
+        "provider": "agy_cli",
+        "scenario": "S13",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s14-quota-no-reset.json",
+        "sha256": "304b736a7f824ecd5fd0b196578af20e9c4b33945515ae755d93ff8c9b8c25d8",
+        "provider": "agy_cli",
+        "scenario": "S14",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s15-server-throttle.json",
+        "sha256": "2e8674cd94c4dabd896b9ca042c37882886774a431e6506e7519dbd12ed91464",
+        "provider": "agy_cli",
+        "scenario": "S15",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s16-model-refused.json",
+        "sha256": "d016df5c490f3887889485c3d7b410197f0f0b0f2d5befbccd824a0fd726f261",
+        "provider": "agy_cli",
+        "scenario": "S16",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.4 and B4 (family separation: agy offers other vendors' models)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s17-overloaded.json",
+        "sha256": "0c733f3d4fc592e7da884066f55e7a2d15e0731ec048f3e049a9eb70681fbdbc",
+        "provider": "agy_cli",
+        "scenario": "S17",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s18-deadline-stop.json",
+        "sha256": "9b48243a81ef2bb11d76e69487f936633991193e242b53520b407bf3221f581e",
+        "provider": "agy_cli",
+        "scenario": "S18",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.2 (outer timeout, caps)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s19-cancelled.json",
+        "sha256": "89787d6a4fe7665619c68d8805dacff04702e999a606785e8bcdd02e42822d6d",
+        "provider": "agy_cli",
+        "scenario": "S19",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.2 (outer timeout, caps)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s20-memory-cap.json",
+        "sha256": "15938d4744d487d897cd00e47264f554115ad88c627d457abce633af6ea5edb2",
+        "provider": "agy_cli",
+        "scenario": "S20",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.2 (outer timeout, caps)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s21-output-cap.json",
+        "sha256": "dde60686c9d7127769e9a2e6dbea8511fb0d3f0f5c03392dc9d5f43d3b010b55",
+        "provider": "agy_cli",
+        "scenario": "S21",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.2 (outer timeout, caps)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s22-not-executable.json",
+        "sha256": "bd51524ac468f51b27f4085668f26c358b41c34c48b57a76120d1b25a34679d9",
+        "provider": "agy_cli",
+        "scenario": "S22",
+        "provenance": "SYNTHETIC",
+        "source_reference": "POSIX: exit 127 is 'command not found' (setpriv cannot execute the binary)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s23-crash-signal.json",
+        "sha256": "067e207b7f764d510edd5a27f8d400729dfd62eb972773dca47d29bc2ef77296",
+        "provider": "agy_cli",
+        "scenario": "S23",
+        "provenance": "SYNTHETIC",
+        "source_reference": "POSIX signal 11; a crash is a CLI fault, never a stop"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s24-invalid-flag.json",
+        "sha256": "e5d3b4a08d0204d59c7121fc8336c79ffa7dd2b7a967e3e052630782ad0f328a",
+        "provider": "agy_cli",
+        "scenario": "S24",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/agy/04-invalid-flag.txt (sha256 515d18f34f260856..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s25-auth-method-refused.json",
+        "sha256": "40e257073792845fd19e83f2d13b362d43512d1813cfb8781cb9ce9dcbcf53f1",
+        "provider": "agy_cli",
+        "scenario": "S25",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.2 (forbidden environment) and CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/agy_cli/s26-unknown-error.json",
+        "sha256": "d2089d8dab9204913eac1e611dbf68afd50522fc23ce092c05a3dc5d061fe8a6",
+        "provider": "agy_cli",
+        "scenario": "S26",
+        "provenance": "SYNTHETIC",
+        "source_reference": "the envelope shape of CAPTURED .cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/k01-status-signed-in.json",
+        "sha256": "332863a4a168f4584467175e115d73482b9dda72b537240d59f3ed994932c266",
+        "provider": "claude_cli",
+        "scenario": "K01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/c01-status-in.txt (sha256 1b53eb14bdab2a02..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/k02-version.json",
+        "sha256": "1422a532d9ade0f0b520f378784371085958df47ff04213dc349d7a8bc30c548",
+        "provider": "claude_cli",
+        "scenario": "K02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/c05-version.txt (sha256 28a2fbdbc323aee1..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+        "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e",
+        "provider": "claude_cli",
+        "scenario": "S01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+        "sha256": "9f47efc020d6e8f37a76d6db1e9ec2ce83a3f20e5bb31f18d3c6f072ce2572cc",
+        "provider": "claude_cli",
+        "scenario": "S02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/s02-schema-fail.txt (sha256 ab7ab9aafd42aaec..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+        "sha256": "661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82",
+        "provider": "claude_cli",
+        "scenario": "S03",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 ('an empty output is ABSTAIN'); mutation M03"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+        "sha256": "0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f",
+        "provider": "claude_cli",
+        "scenario": "S04",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+        "sha256": "4e7c1fe72ea7d903d252466c33205a293479127f44d4e5239cbb9580a8bc17dd",
+        "provider": "claude_cli",
+        "scenario": "S05",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+        "sha256": "2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830",
+        "provider": "claude_cli",
+        "scenario": "S06",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+        "sha256": "a8a6650b409345b8805034505a74c1763d90f67c7a59be3b658bd3526ed1c5e0",
+        "provider": "claude_cli",
+        "scenario": "S07",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s08-two-results.json",
+        "sha256": "e857438e5a2572f10e15898f87e5770d390b8bbf377c80e5da0d78d7ecfd2080",
+        "provider": "claude_cli",
+        "scenario": "S08",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+        "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec",
+        "provider": "claude_cli",
+        "scenario": "S09",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+        "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0",
+        "provider": "claude_cli",
+        "scenario": "S10",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/s10-signed-out.txt (sha256 f8399b94bfaf28dc..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+        "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9",
+        "provider": "claude_cli",
+        "scenario": "S11",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/c01b-status-out.txt (sha256 f58ef0f7224703ba..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+        "sha256": "63b97e0b521543dd6244262c32bcaa0f7b664a9775b39f3a20c1ac3781eb4105",
+        "provider": "claude_cli",
+        "scenario": "S12",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+        "sha256": "7955ec4cae983b0831497fadf9dc1129328f8d02d6384e9fe6e3133b87f5c9e9",
+        "provider": "claude_cli",
+        "scenario": "S13",
+        "provenance": "SYNTHETIC",
+        "source_reference": "DOC code.claude.com/docs/en/errors (the session-limit text, per the brain plan); the init line and the rate_limit_event shape from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+        "sha256": "96b1c005befce505978d0fc4312d696973226c248c7f974c3cd5b8ccd2f970cd",
+        "provider": "claude_cli",
+        "scenario": "S14",
+        "provenance": "SYNTHETIC",
+        "source_reference": "DOC code.claude.com/docs/en/errors ('Credit balance is too low'); derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+        "sha256": "836ed244fa8c13cd9d9cc763cd5f3d5681fb5b11518b799469b5d8276ece479e",
+        "provider": "claude_cli",
+        "scenario": "S15",
+        "provenance": "SYNTHETIC",
+        "source_reference": "DOC code.claude.com/docs/en/errors; derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+        "sha256": "a8eb093944a252048790478b95b4821b5a85f5e16e9b1c3f2e90ac4df7ed1705",
+        "provider": "claude_cli",
+        "scenario": "S16",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan 5.4 (provider.<id>.models.* must match the spec's model regex)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+        "sha256": "2435aafb73faaf1af3a0b7c9cef5c83e2992b99344574c3b93ebfc99217a363f",
+        "provider": "claude_cli",
+        "scenario": "S17",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 (error class from system/api_retry); the api_retry event shape is UNVERIFIED (not captured); the init line from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+        "sha256": "36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b",
+        "provider": "claude_cli",
+        "scenario": "S18",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+        "sha256": "84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085",
+        "provider": "claude_cli",
+        "scenario": "S19",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+        "sha256": "e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a",
+        "provider": "claude_cli",
+        "scenario": "S20",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+        "sha256": "5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1",
+        "provider": "claude_cli",
+        "scenario": "S21",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+        "sha256": "b5c2b5027f33e25fc42a8fca089713acef85eba333a91be5ecb8ede682f7bc0e",
+        "provider": "claude_cli",
+        "scenario": "S22",
+        "provenance": "SYNTHETIC",
+        "source_reference": "POSIX: exit 127 is 'command not found' (setpriv cannot execute the binary)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+        "sha256": "96abb345a354169d26da0a1f41c0d25fcc001ff8f4d6a400f4079aa0976192a9",
+        "provider": "claude_cli",
+        "scenario": "S23",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan section 12 (Claude 2.1.292 Bun binary may SIGILL on ARMv8.0, issue #79425)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+        "sha256": "472f07115fed9f1a5aa950bc7e681c554f941abf8c7d530403611204104bfc00",
+        "provider": "claude_cli",
+        "scenario": "S24",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/claude/c04-invalid-flag.txt (sha256 79a40c0ab1be46be..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+        "sha256": "3f7fecd1c0f716e231181d3372f85be0dc037c4c12f4ef46195c4e82eb0fcc0a",
+        "provider": "claude_cli",
+        "scenario": "S25",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/c01-status-in.txt (sha256 1b53eb14bdab2a02..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+        "sha256": "bf2c20d23ede1542a90170d0b7b62097d1c03998c398d61838b93c1d5fd62596",
+        "provider": "claude_cli",
+        "scenario": "S26",
+        "provenance": "SYNTHETIC",
+        "source_reference": "derived from CAPTURED .cache/brain-design/captures/claude/s01-schema-valid.txt (sha256 efb8119490454000..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/k01-status-signed-in.json",
+        "sha256": "f1d00f941f3b5a110ec9892f1a86aa9211a34f0929def24e448c86d11f8dfe52",
+        "provider": "codex_cli",
+        "scenario": "K01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case1-login-status-20261024.txt (sha256 cbe90342a8923358..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/k02-version-pinned-binary.json",
+        "sha256": "7e7af156201e628ff1e3c85f640139bd4f05e6601bfedfce1188e154d6ac48b7",
+        "provider": "codex_cli",
+        "scenario": "K02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case5-version.txt (sha256 eb274b9303fa163c..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s01-schema-valid-answer.json",
+        "sha256": "8f9c37841f63241fdcc6e3a2f049661fbd7c1de2f76cd95dafcdc6c690d9236f",
+        "provider": "codex_cli",
+        "scenario": "S01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case2-exec-success.txt (sha256 98cc700dd01a721a..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s02-schema-constrained-anyway.json",
+        "sha256": "95ed48cef72157973b682c0bfcec0c190d5ebfec21177095d0645fc071095ba6",
+        "provider": "codex_cli",
+        "scenario": "S02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case3-exec-schema-unsatisfiable.txt (sha256 45903c2ab21645fc..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s03-exit-0-empty-output.json",
+        "sha256": "64e4cf6821f3bd9bc6aee37e7cb525bbd1cff18d7dfe7794f91433a3dcf44b95",
+        "provider": "codex_cli",
+        "scenario": "S03",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S03"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s04-exit-0-carrying-a-failure.json",
+        "sha256": "5f875737b1d5927fb88c4d9a4226ebbf64d84026841d1c7d9b5c19f2bd387afd",
+        "provider": "codex_cli",
+        "scenario": "S04",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S04"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s05-answer-with-a-failing-exit.json",
+        "sha256": "3cc66dbd04894f068e0d678b67c95ccf1854e9e2feeb7ee7d6e3ec2569ee6b29",
+        "provider": "codex_cli",
+        "scenario": "S05",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S05 (mutation M01)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s06-answer-only-in-free-text.json",
+        "sha256": "6b1c6b3f48616479a3f231a1ec338c65d434683b43545dd70fc3c8a06f86b3b8",
+        "provider": "codex_cli",
+        "scenario": "S06",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S06 (mutation M04)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s07-output-cut-in-the-middle.json",
+        "sha256": "c71ad4635f63dbdd02c66b0a5c5cd7177c4e2afd48b115f96281d7006b52f8e7",
+        "provider": "codex_cli",
+        "scenario": "S07",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S07"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s08-two-final-results.json",
+        "sha256": "e1ac87eb73b748892ef2189582b2aaf8c49937dc09a5fd37e80e6478218f4e78",
+        "provider": "codex_cli",
+        "scenario": "S08",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S08"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s09-a-tool-enabled-or-requested.json",
+        "sha256": "726fd168eb51c9423c2e30ca8ecfcfbe8f0f7f91e1349fe36f9a71081217ce31",
+        "provider": "codex_cli",
+        "scenario": "S09",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B13 (codex lockdown: any item type outside agent_message/reasoning/error)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s10-sign-in-needed-seen-in-a-call.json",
+        "sha256": "001f1c486c22b18eddf3471be4b7153d02202889e5456c152c03f5d19b4b55e0",
+        "provider": "codex_cli",
+        "scenario": "S10",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case2-exec-dead-token.txt (sha256 2687ec3582cbe133..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json",
+        "sha256": "6675e1fedb5aed5a54b92b93c4ef438a594d7f9fb460bfd60f6b4991bb32b4fc",
+        "provider": "codex_cli",
+        "scenario": "S11",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case1b-login-status-signed-out.txt (sha256 ed2f926f78c67166..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s12-version-mismatch.json",
+        "sha256": "3ae8b4ef424ce2863b31fc5908c7dd7a46a8e8ec6c00f90d2ca0656c2d015b5e",
+        "provider": "codex_cli",
+        "scenario": "S12",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S12 (S12 may be SYNTHETIC)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s13-usage-limit-with-a-reset.json",
+        "sha256": "fbd2db1e2a82abf85ee0f64a7fe97f98cba05e9d626cc264770266b114b7d70e",
+        "provider": "codex_cli",
+        "scenario": "S13",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S13"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s14-usage-limit-without-a-reset.json",
+        "sha256": "2a476d8777a9d512046fd7784cd0abc04fe8de2c507cfbaa04f7a0e9dd33ff11",
+        "provider": "codex_cli",
+        "scenario": "S14",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S14"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s15-server-throttle-not-the-limit.json",
+        "sha256": "a2b8e16e5690aea44681ee5c02aef1622e743e5af42cbb97d1bac1498579e11f",
+        "provider": "codex_cli",
+        "scenario": "S15",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S15 (mutation M31)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s16-model-id-refused.json",
+        "sha256": "848075411224c02ac14674cacf384b8614d422d7c844d34e1f1c3c35a35c0562",
+        "provider": "codex_cli",
+        "scenario": "S16",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S16"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s17-overloaded.json",
+        "sha256": "48a248b512a12bcd6fc712934f0c8a1865b22befccce2125c2ef605bf8cdf482",
+        "provider": "codex_cli",
+        "scenario": "S17",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S17"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json",
+        "sha256": "4d35e0c56fbdd527ece63c229820a2eefa50c507327731e0c4b548ea39324b0a",
+        "provider": "codex_cli",
+        "scenario": "S18",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S18"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json",
+        "sha256": "2327604de2231f75fd1fbbffac3d85397822d24932792ef3afbf64a0b941a88f",
+        "provider": "codex_cli",
+        "scenario": "S19",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S19"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json",
+        "sha256": "b31d96eeafa21e28f3b54292acd4e04ea9c56dde8479ec0922fc7d2a71c9d89f",
+        "provider": "codex_cli",
+        "scenario": "S20",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S20"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json",
+        "sha256": "1a5bcdafa00f10db1c0b4f0827363a523dc6f5d2b09c215d14e987b82fcee460",
+        "provider": "codex_cli",
+        "scenario": "S21",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S21"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s22-binary-cannot-be-executed.json",
+        "sha256": "412a2e4df625e70504185fb067acb4cded4cefd94374c0c9ec110e6ed0542273",
+        "provider": "codex_cli",
+        "scenario": "S22",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S22"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s23-crash-by-a-signal.json",
+        "sha256": "368ec5ce04bad09208e79417ea68d595b6475b550e0c49af9e917490ca98902b",
+        "provider": "codex_cli",
+        "scenario": "S23",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S23"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s24-an-invalid-flag.json",
+        "sha256": "fda14a6d27da2816bdffdae3f4a5037192106a147c1f6a0c81464532fecb16cb",
+        "provider": "codex_cli",
+        "scenario": "S24",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/codex/case4-exec-invalid-flag.txt (sha256 aba0ca780a529b4e..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s25-auth-method-refused.json",
+        "sha256": "0584bc4e7e8581a3a3c9f6b479760ae8f3353e7d68932874b5abe121b735f5ea",
+        "provider": "codex_cli",
+        "scenario": "S25",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S25 (mutation M27)"
+      },
+      {
+        "path": "tests/fixtures/brain/codex_cli/s26-an-error-text-in-no-table.json",
+        "sha256": "5874b6a6bc175aabf45833f3566f6c09cdb0d6254cba9e53a10693fa1b28c3e5",
+        "provider": "codex_cli",
+        "scenario": "S26",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S26"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/k01-captured-signed-in-status.json",
+        "sha256": "b0d0cec86f10921ac511d801e0dabb3863e7c6a9e2899e4aaba8ea1719027ff0",
+        "provider": "grok_cli",
+        "scenario": "K01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/01-status-models.txt (sha256 4c1d8577896569db..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/k02-captured-pinned-version.json",
+        "sha256": "3e062ca2721e2928d7b3ce61a34764c146a59ed2a051e298f194960badbfd2b6",
+        "provider": "grok_cli",
+        "scenario": "K02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/05-version.txt (sha256 f182575e11dd62c4..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json",
+        "sha256": "3ba4675410f5b8b72ea188344743f9194453e0ed961ff44e98c9a50d3afcb262",
+        "provider": "grok_cli",
+        "scenario": "S01",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/02c-strict-tools.txt (sha256 95acf9c6b67acd31..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s02-schema-constrained-answer.json",
+        "sha256": "4cdd6a480d03b732812c18709dc42507521f8aaac5e6321697f98a438721a66c",
+        "provider": "grok_cli",
+        "scenario": "S02",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/03a-schema-conflict.txt (sha256 9656a6e0bb14455b..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s03-exit-zero-empty-output.json",
+        "sha256": "92f3f9c98ab00e6c23da72179488393655eb37dc9c4ea8090386f3151a840430",
+        "provider": "grok_cli",
+        "scenario": "S03",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S03; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s04-exit-zero-carrying-failure.json",
+        "sha256": "0728af1cbccd9329c9d692fcfab457e4f0292b34967d9d0cda3436c60a66c4cb",
+        "provider": "grok_cli",
+        "scenario": "S04",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S04; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s05-answer-with-failing-exit.json",
+        "sha256": "4ac6636d009be70477ea936b3316af7accdcb640144eea7292a9a4aee283d25c",
+        "provider": "grok_cli",
+        "scenario": "S05",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S05; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s06-answer-only-in-free-text.json",
+        "sha256": "35e420c5a1de339f73962838193036710f8647b8c9bfaae8fea6992cfab6bd3d",
+        "provider": "grok_cli",
+        "scenario": "S06",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S06; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s07-output-cut-in-middle.json",
+        "sha256": "624b19427365bd5a7981f2964a69c9d7a69a7f6cc7fa71b4a6324836a413fd72",
+        "provider": "grok_cli",
+        "scenario": "S07",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S07; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s08-two-final-results.json",
+        "sha256": "b936705907df153b63fe732bd72bcac0ee7ca94a26c9c8b7dde84e2ff8c04c68",
+        "provider": "grok_cli",
+        "scenario": "S08",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S08; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
+        "sha256": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+        "provider": "grok_cli",
+        "scenario": "S09",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain PLAN B13/AMENDMENT 6; documented Grok top-level tool_call event; no vendor capture"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s10-uncaptured-call-signout.json",
+        "sha256": "292a82bf1b77dff6027c9bc5008eb847b7ef7ac4b519a4b733d9dd49bc19335e",
+        "provider": "grok_cli",
+        "scenario": "S10",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S10; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s11-signed-out-status.json",
+        "sha256": "76f2788fb49176335ad7d775b82c561b2c1b9090a6c03f4108b1df59789dd4b8",
+        "provider": "grok_cli",
+        "scenario": "S11",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/s11-signed-out-models.txt (sha256 5ccab77eb02af2aa..., captured 2026-10-24)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s12-version-mismatch.json",
+        "sha256": "3fb4c309df7727edb6912a00cfa4da653fcf184c9da6e8a2fbd0e7a8ea624323",
+        "provider": "grok_cli",
+        "scenario": "S12",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 S12 (S12 may be SYNTHETIC); grok05 version shape"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s13-unknown-quota-with-reset.json",
+        "sha256": "266fa6562e47bddfcb47993785efafc2a8eb87ae0ccd94d6a58457db0e43c198",
+        "provider": "grok_cli",
+        "scenario": "S13",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S13; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s14-unknown-quota-without-reset.json",
+        "sha256": "1b24dc26cd2eee00be7f1eecb8f0d7624de61aba87747d00ebbf6019bb72e3ba",
+        "provider": "grok_cli",
+        "scenario": "S14",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S14; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s15-unknown-server-throttle.json",
+        "sha256": "24bfebef75b367ce0e5f1b598557201a3cae3b7cfed0a84e79260c8ee3d4415d",
+        "provider": "grok_cli",
+        "scenario": "S15",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S15; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s16-foreign-model-refused.json",
+        "sha256": "5be6749b12029a2f5a60f8ff1583c36d9a91a945b91c78ece74d1efbcbd19ce7",
+        "provider": "grok_cli",
+        "scenario": "S16",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S16; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s17-unknown-overloaded-error.json",
+        "sha256": "af4567cd10c277d95f1aec9f43b7bc5376a3e1780db5fa59c0e112d92ee6063b",
+        "provider": "grok_cli",
+        "scenario": "S17",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S17; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s18-captured-schema-timeout.json",
+        "sha256": "95057866cc7bc0dc95fca03345dac7b99fecd389d2b0a02d0036eb3382b5f557",
+        "provider": "grok_cli",
+        "scenario": "S18",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/03b-schema-unsatisfiable.txt (sha256 a7df3de7550f2e95..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s19-runner-cancelled.json",
+        "sha256": "c16e34d22aff86c6e1dbadc248af17b74d0b10075ff1247a5b0572063f63af34",
+        "provider": "grok_cli",
+        "scenario": "S19",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S19; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s20-runner-memory-cap.json",
+        "sha256": "03707c7689c912e2f8c614d6846035ebaf9f6d0a7c1dff58934ac1540fb48565",
+        "provider": "grok_cli",
+        "scenario": "S20",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S20; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s21-runner-output-cap.json",
+        "sha256": "6aa01f23879b7d19ed0d15c91e507c7ca2b2405d646b929337ed09f86c5a9823",
+        "provider": "grok_cli",
+        "scenario": "S21",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S21; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s22-spawn-failed.json",
+        "sha256": "4124abc15c934db2c8c53992a40c5fe78a0e15a0bc401807960134ea89052d20",
+        "provider": "grok_cli",
+        "scenario": "S22",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S22; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s23-crash-by-signal.json",
+        "sha256": "13080adf8ca30f878cfbde6fcfb675c50448aeb635d68f40236378c43bc1b638",
+        "provider": "grok_cli",
+        "scenario": "S23",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S23; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s24-captured-invalid-flag.json",
+        "sha256": "a6b40b8ec213308f72c6e32b14db1b903250b36191555f0d63dbb14cc16e3bf3",
+        "provider": "grok_cli",
+        "scenario": "S24",
+        "provenance": "CAPTURED",
+        "source_reference": ".cache/brain-design/captures/grok/04-invalid-flag.txt (sha256 d83ebdde350f551e..., captured 2026-10-15)"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s25-auth-method-not-applicable.json",
+        "sha256": "dabf3b48e7fa4ff050fc0ff9a70612a80af461f2a482853292e931816e08d265",
+        "provider": "grok_cli",
+        "scenario": "S25",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S25; B13 Grok slice"
+      },
+      {
+        "path": "tests/fixtures/brain/grok_cli/s26-unknown-error-text.json",
+        "sha256": "c129e94bacf9a66fa0e030c225914cafe77ed8aaabbaa5ef376ddd1f98af79bf",
+        "provider": "grok_cli",
+        "scenario": "S26",
+        "provenance": "SYNTHETIC",
+        "source_reference": "brain plan B5 matrix S26; B13 Grok slice"
+      }
+    ],
+    "current_method": "Frozen tracked JSON metadata only; no test import/run and no capture content emitted. Existing28 prefix proof reused; no recapture or provenance promotion.",
+    "minimum": "S01, S02, S10 or S11 captured per provider; official own pinned outputs, not third-party fixtures."
+  },
+  "rows": [
+    {
+      "id": "OMB-P8-01",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B13 Codex parser, error and tool events",
+      "reference": [
+        "server/drivers/codex.ts",
+        "server/drivers/codex-errors.ts"
+      ],
+      "comparison": "Retained OMB uses app-server JSON-RPC, includes 0.160/0.160.1-specific usageLimitExceeded and local-time reset handling. Our fixed 0.162.1 interface is exec --json/--output-schema, so RPC frames and broad error strings cannot be used as our fixture oracle.",
+      "concrete_current_control": [
+        "brain_cli.parse_codex_stream",
+        "brain_cli._on_codex_item",
+        "brain_cli._take_codex_answer",
+        "test_cli_parsers_codex.test_the_captured_success_streams_replay_to_their_exact_answer_and_usage",
+        "test_cli_parsers_codex.test_an_uncaptured_quota_text_is_never_a_guessed_quota",
+        "test_cli_parsers_codex.test_an_unknown_item_type_fails_closed_as_a_tool_action"
+      ],
+      "completed_benefit": "Protocol mismatch and required measurement cases are explicit. Existing own success/schema/status captures take precedence over stale unverified prose in CODEX_SPEC. Unknown/missing item type counts as a tool breach; no app-server substitution or permissive fallback.",
+      "remaining": "Own pinned quota/throttle/reset, device-auth/logout, sandbox/tool-denial visibility and exact current invocation capture; integration through P6 native runner and final acceptance."
+    },
+    {
+      "id": "OMB-P8-02",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B13 Grok parser and fail-closed error/status mapping",
+      "reference": [
+        "server/drivers/acp/grok.ts",
+        "server/drivers/acp/core.ts"
+      ],
+      "comparison": "OMB uses agent stdio ACP, native tool profiles and per-version selection; its retained profile gate names 1.0.41, not proof of our1.0.52 no-tools interface. Our pinned invocation uses one JSON envelope.",
+      "concrete_current_control": [
+        "brain_cli.parse_grok_envelope",
+        "brain_cli._on_grok_envelope",
+        "brain_cli.parse_grok_models_status",
+        "test_cli_parsers_grok.test_text_and_thought_cannot_replace_the_structured_answer",
+        "test_cli_parsers_grok.test_two_model_attributions_are_refused_instead_of_picking_the_first",
+        "test_cli_parsers_grok.test_uncaptured_call_failure_text_does_not_borrow_a_status_or_quota_reason"
+      ],
+      "completed_benefit": "The reference identifies precisely why ACP/native-tool output is not interchangeable with our measured structuredOutput envelope. Free text/thought cannot supply an answer; ambiguous model attribution is refused; signed-out status wording is not borrowed as a call error.",
+      "remaining": "Own1.0.52 quota/overload/refusal/signed-out CALL, device-auth/logout and streamed tool visibility captures, beyond-model4.7 capability, native authenticated tool rejection and runner integration."
+    },
+    {
+      "id": "OMB-P8-03",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B14 Kimi and B13 Copilot capability preparation",
+      "reference": [
+        "server/drivers/acp/kimi.ts",
+        "server/drivers/acp/copilot.ts",
+        "server/drivers/acp/core.ts"
+      ],
+      "comparison": "OMB has Kimi ACP and Copilot --acp --stdio adapters, account file readers, MCP configuration and permission brokers. These show candidate event/permission scenarios, not support for our pinned noninteractive schema-only invocation.",
+      "concrete_current_control": [
+        "brain_specs.SPECS has exactly Claude/agy/Codex/Grok",
+        "keys._PROVIDER_ENABLE_CHECKS: Copilot _never_true(_ADAPTER_IN_B13), Kimi _never_true(_ADAPTER_IN_B14)",
+        "brain_catalog retains provider IDs/UIDs/terms without claiming runnable adapters",
+        "tests/fixtures/brain contains no Kimi/Copilot provider directories"
+      ],
+      "completed_benefit": "Missing implementation is stated explicitly rather than inventing frames from OMB: keep both providers unavailable until own captured success/schema/error/signin/no-tools contracts exist. Reject using credential readers and tool-capable ACP as a shortcut.",
+      "remaining": "Initial own pinned help/version, success, invalid schema, signedout/status, quota, cancellation and tool-denial captures; then original parser/prep/profile/runner/status/portal/canary development. Current Copilot capture README is NOT_CAPTURED; historical trader-vps command is not current execution authority."
+    },
+    {
+      "id": "OMB-P8-04",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B5/B7 inherited quota and reset semantics consumed by B13/B14",
+      "reference": [
+        "server/drivers/claude-limits.ts",
+        "server/drivers/retry.ts",
+        "server/drivers/codex-errors.ts"
+      ],
+      "comparison": "OMB distinguishes model/account/credits windows and extra usage; some Claude2.1.295 fields differ from our2.1.292 pin. Our classify puts a valid successful answer before structured quota failure, keeps 529 overload separate, then applies anchored own-evidence strings; no text guessing.",
+      "concrete_current_control": [
+        "brain_cli.classify",
+        "brain_cli.parse_reset",
+        "brain_cli.quota_backoff_s",
+        "test_cli_parsers.test_a_rejected_rate_limit_is_a_quota_until_its_reset",
+        "test_cli_parsers.test_http_529_is_overloaded_but_a_recovered_retry_is_an_answer",
+        "test_cli_parsers.test_a_server_throttle_is_never_a_quota",
+        "test_cli_parsers.test_the_quota_backoff_doubles_from_30_minutes_to_6_hours"
+      ],
+      "completed_benefit": "Bounded backoff and no-guessed quota remain our acceptance basis. Broader OMB strings are a capture checklist only. Reference raised rejected+valid-success/overage as an exact regression scenario: source precedence already covers success, but current named test explicitly covers rejected+failed and allowed_warning+success only.",
+      "remaining": "P6 owner may add a synthetic rejected+valid-success control; official2.1.292 overage/new text captures required before adding fields/strings. Preserve unknown reset=None and1800..21600s backoff. No unlimited fallback or API credits approval."
+    },
+    {
+      "id": "OMB-P8-05",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B6/B13/B14 no-tools enforcement",
+      "reference": [
+        "server/drivers/acp/core.ts",
+        "server/drivers/acp/grok.ts",
+        "server/drivers/acp/copilot.ts"
+      ],
+      "comparison": "session/request_permission can be denied by OMB broker, but retained source advertises filesystem/tool/session facilities. Broker denial alone is not evidence that no read-only tool ran before denial.",
+      "concrete_current_control": [
+        "brain_cli.lockdown_fault",
+        "brain_cli.classify_attestd_tool_fault",
+        "test_cli_parsers.test_a_tool_an_mcp_server_or_a_tool_call_breaks_the_lockdown",
+        "test_cli_parsers_codex.test_the_item_watch_is_what_kills_a_tool_call",
+        "test_fixture_conformance.test_controlled_non_events_cannot_become_a_tool_fault"
+      ],
+      "completed_benefit": "Our lockdown has priority over apparent final success; Codex unknown item is a breach. Grok S09 remains SYNTHETIC controlled-owned-pipe evidence; neither a final clean envelope nor that test is promoted to vendor tool visibility.",
+      "remaining": "Authenticate exact GrokS09 payload/hash through real UID1120/1134 negative route and prove no pre-denial tool effect on each new adapter; actual native process retirement/disabled transition belongs to P6+P8 acceptance."
+    },
+    {
+      "id": "OMB-P8-06",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B12 network prerequisites consumed by added P8 providers",
+      "reference": [
+        "server/bot-box/egress-gate.ts",
+        "server/browser/egress/gate.ts",
+        "server/browser/egress/policy.ts",
+        "electron/egress-addresses.mjs"
+      ],
+      "comparison": "Existing P6 retained review traced all-address DNS classification and address-pinned connect, covering private/link-local/metadata and IPv4/IPv6 transformations. Generic public-address admission does not prove our Binance/LAN/router/vps restrictions, HTTPS policy or all-process RouterOS coverage.",
+      "concrete_current_control": [
+        "reuse P6_REFERENCE_QUALIFICATION OMB-P6-12 and SOURCE_PROOF; no second network implementation in P8",
+        "brain plan Q8/B12 egress policy remains original acceptance contract"
+      ],
+      "completed_benefit": "P8 adds every provider host and redirect/rebinding/translated-private-address case to its deployment/capture checklist while retaining the P6 network owner. OMB gate is not installed as a substitute firewall.",
+      "remaining": "Own-host measurements then P6/B12 real RouterOS role/route tests for all provider processes; only verified public endpoints allowed under original user-approved policy."
+    },
+    {
+      "id": "OMB-P8-07",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B10 release/provenance prerequisite for comparisons",
+      "reference": [
+        "server/drivers/antigravity.ts",
+        "server/drivers/acp/grok.ts"
+      ],
+      "comparison": "OMB feature/version floors and launcher choices are design references only. They cannot supply our artifact bytes, installed-tree digest, native version or canary.",
+      "concrete_current_control": [
+        "scripts/deploy/build_grok_bundle.py::decoded_facts",
+        "scripts/deploy/verify_grok_bundle.py::verify_bundle",
+        "explicit current tests separate candidate tree from installed_tree_measured and installable=false"
+      ],
+      "completed_benefit": "At51bf own producer/verifier pins measured decoded Grok data and official archives; explicit4member mode never grants installability/runtime acceptance. This is independently implemented local evidence, not OMB code adoption.",
+      "remaining": "P7 installer-consumer join, native installed-tree/version/canary and exact artifact-tied official capture; archive reference or host DATA decoding does not close them."
+    },
+    {
+      "id": "OMB-P8-08",
+      "disposition": "NOT_SELECTED",
+      "scope": "Warm sessions, tool-capable general agent, credential readers and enterprise",
+      "reference": [
+        "server/drivers/acp/core.ts",
+        "server/drivers/acp/kimi.ts",
+        "server/drivers/acp/grok.ts",
+        "enterprise/LICENSE"
+      ],
+      "comparison": "Warm threads/resume, external tool/MCP authority, credential-file parsing and enterprise runtime do not meet our stateless one-shot empty-cwd/no-tools/per-provider UID/noncredential-reader contract.",
+      "concrete_current_control": [
+        "brain_specs invocation/environment contracts",
+        "grok.prep.call_refusal and chatgpt.prep.call_refusal inspect identity/mode without credential content",
+        "existing native P6/IMAGE/attestd authority retained"
+      ],
+      "completed_benefit": "No new runtime/dependency/code copy. Required provider capability remains owned by the original adapters/runner; this rejects an incompatible implementation route rather than dropping the capability.",
+      "remaining": "Actual original provider adapters and native acceptance remain required; no reason to install Electron/Node/enterprise or create a parallel account store."
+    },
+    {
+      "id": "OMB-P8-09",
+      "disposition": "REFERENCE_ONLY",
+      "scope": "B5/B13 Gemini agy parser and actual pinned CLI distinction",
+      "reference": [
+        "server/drivers/antigravity.ts",
+        "server/drivers/antigravity-acp.ts"
+      ],
+      "comparison": "OMB Google Antigravity uses an official ACP server with managed runtime/profile APIs and static model catalog. Our retained agy1.3.5 capture/spec uses a one-shot JSON envelope; prepared1.4.10 archive cannot inherit parser/capture qualification solely from OMB or old1.3.5 outputs.",
+      "concrete_current_control": [
+        "brain_cli.parse_agy_envelope",
+        "brain_cli._on_agy_envelope",
+        "test_cli_parsers.test_the_captured_agy_envelopes",
+        "test_cli_parsers.test_a_denied_agy_tool_request_is_recorded_and_not_a_lockdown"
+      ],
+      "completed_benefit": "Documented protocol/version mismatch keeps response text from replacing structured_output and distinguishes denied tool requests from executed tools. No managed ACP profile imported and no synthetic status command invented.",
+      "remaining": "Capture exact prepared agy1.4.10 argv/envelope/schema/status-or-canary/login/quota/model/telemetry behavior under original no-tools boundary, then current profile/spec/installed-tree and native runner qualification."
+    }
+  ],
+  "acceptance_debt": [
+    "Own pinned missing captures for Codex/Grok and initial Kimi/Copilot outputs; one user official portal signin session at P7/P8 acceptance only",
+    "Kimi/Copilot adapters, grants/profile/spec/parser/runner/status/canary remain missing in frozen P8 source",
+    "Real Grok tool lockdown and authenticated UID route, native runner process cleanup/disabled state and installed artifact evidence",
+    "P6/B12 egress and shared runner/portal/IMAGE/release consumers; current authoritative Linux+ARM checks and integrated review",
+    "Root must reconcile this per-phase benefit in current report/HANDOFF before final phase closure; reference comparison alone closes neither source implementation nor fullphase"
+  ],
+  "draft_report_paragraph": "OpenMausBot is REFERENCE_ONLY at pinned upstream5e3b992220cb04b02590ab338f5ebd6e8fef81c0. The Phase8 comparison maps its alternate ACP/app-server, quota/reset and permission/egress patterns to our captured agy/Codex/Grok parsers, strict unknown/error classification, tool-lockdown controls and original P6 network ownership. No upstream runtime, code or dependency was adopted; Apache/NOTICE/T3 and enterprise boundaries were retained and rehashed. The useful output is the explicit protocol/capture and coverage matrix in integration/openmausbot-benefit/P8_BENEFIT.json. Own missing official captures, Kimi/Copilot implementation, authenticated Grok tool rejection, native installed-tree/canary and P6/B12 integration remain OPEN; this is a completed source-reference comparison, not operational or full Phase8 acceptance.",
+  "not_applicable_here": {
+    "local_Qwen_Llama_Ollama": "No selected OpenMausBot local inference control in retained scoped upstream evidence. Native model format/speed/memory scope remains P8 independent obligation, not silently declared covered by this reference."
+  },
+  "review_status": "PENDING_ROOT_INTEGRATED_REVIEW",
+  "source_identity": {
+    "frozen_git_blobs": true,
+    "no_product_test_imports_or_execution": true,
+    "reported_physical_lane_head_at_end": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+    "source_changed_during_audit": "Fixed51bf blobs read through git show; later HEAD does not silently change this audit."
+  }
+}

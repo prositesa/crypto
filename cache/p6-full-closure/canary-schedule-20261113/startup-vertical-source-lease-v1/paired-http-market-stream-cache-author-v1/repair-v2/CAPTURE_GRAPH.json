@@ -1,0 +1,208 @@
+{
+  "status": "PASS_AST_ONLY",
+  "capsules": {
+    "_STREAM_CLOSE_ORIGIN": [
+      "HTTPMarketStream",
+      "close",
+      1272
+    ],
+    "_STREAM_ORIGIN": [
+      "stream_source",
+      "stream_source_check",
+      1273
+    ],
+    "_SAFE_REFUSAL": [
+      "PortalSecurity",
+      "_refuse",
+      1274
+    ],
+    "_RUNTIME_REFUSED": [
+      "_Runtime",
+      "_refused",
+      1275
+    ],
+    "_RUNTIME_HEALTH_REFUSED": [
+      "_Runtime",
+      "_health_refused",
+      1276
+    ],
+    "_HTTP_HEALTH_REFUSED": [
+      "_HTTP",
+      "_health_refused",
+      1277
+    ],
+    "_HTTP_STATIC_REFUSED": [
+      "_HTTP",
+      "_static_refused",
+      1278
+    ],
+    "_HTTP_PUBLIC_REFUSED": [
+      "_HTTP",
+      "_public_refused",
+      1279
+    ],
+    "_HTTP_PUBLIC_FAILED": [
+      "_HTTP",
+      "_public_failed",
+      1280
+    ],
+    "_HTTP_REQUEST_REFUSED": [
+      "_HTTP",
+      "_request_refused",
+      1281
+    ],
+    "_HTTP_REQUEST_FAILED": [
+      "_HTTP",
+      "_request_failed",
+      1282
+    ],
+    "_HTTP_STATIC_METADATA": [
+      "_HTTP",
+      "_static_metadata",
+      1283
+    ],
+    "_HTTP_ADMIT": [
+      "_HTTP",
+      "_admit",
+      1284
+    ],
+    "_HTTP_BEGIN_CLOSE": [
+      "_HTTP",
+      "begin_close",
+      1285
+    ],
+    "_ASSET_ORIGIN": [
+      "asset_source",
+      "_origin",
+      1296
+    ],
+    "_ASSET_SELECT": [
+      "PortalAssets",
+      "select",
+      1297
+    ],
+    "_ASSET_CHECK": [
+      "PortalAssets",
+      "check",
+      1298
+    ],
+    "_HTTP_STATIC_CHECK": [
+      "_HTTP",
+      "_static_check",
+      1299
+    ],
+    "_HTTP_STATIC_SELECT": [
+      "_HTTP",
+      "_static_select",
+      1300
+    ],
+    "_HTTP_STATIC_REQUEST": [
+      "_HTTP",
+      "_static",
+      1301
+    ],
+    "_HTTP_STATIC_SEND": [
+      "_HTTP",
+      "_static_send",
+      1302
+    ],
+    "_CLIENT_CLOSE": [
+      "PortalCoreClient",
+      "close",
+      1303
+    ],
+    "_PAIR_CLOSE": [
+      "PortalPairingServer",
+      "close",
+      1304
+    ],
+    "_CUSTODY_CLOSE": [
+      "DeviceCustody",
+      "close",
+      1305
+    ]
+  },
+  "local_graph": {
+    "_RUNTIME_REFUSED": [
+      "_Owned",
+      "_SAFE_REFUSAL",
+      "PortalHTTPHeldError",
+      "_retain",
+      "_SAFE_RESPONSE"
+    ],
+    "_RUNTIME_HEALTH_REFUSED": [
+      "_HEALTH_RESPONSE",
+      "PortalHTTPHeldError"
+    ],
+    "_HTTP_HEALTH_REFUSED": [
+      "_HEALTH_RESPONSE",
+      "PortalHTTPHeldError"
+    ],
+    "_HTTP_STATIC_REFUSED": [
+      "_SAFE_RESPONSE",
+      "PortalHTTPHeldError"
+    ],
+    "_HTTP_PUBLIC_REFUSED": [
+      "_UNAVAILABLE",
+      "_HTTP_HEALTH_REFUSED",
+      "_error"
+    ],
+    "_HTTP_PUBLIC_FAILED": [
+      "_HTTP_HEALTH_REFUSED"
+    ],
+    "_HTTP_REQUEST_REFUSED": [
+      "_STATIC_ROUTES",
+      "_HTTP_STATIC_REFUSED",
+      "_HTTP_PUBLIC_REFUSED"
+    ],
+    "_HTTP_REQUEST_FAILED": [
+      "_STATIC_ROUTES",
+      "_HTTP_PUBLIC_FAILED",
+      "_SAFE_REFUSAL",
+      "PortalHTTPHeldError",
+      "_HTTP_STATIC_REFUSED"
+    ],
+    "_HTTP_STATIC_METADATA": [
+      "_STATIC_ROUTES"
+    ],
+    "_HTTP_ADMIT": [
+      "_Input",
+      "_STATIC_ROUTES",
+      "_HTTP_STATIC_METADATA",
+      "_security_operation",
+      "_disable_route"
+    ],
+    "_HTTP_BEGIN_CLOSE": [],
+    "_HTTP_STATIC_CHECK": [
+      "_STATIC_SOURCE",
+      "_sources",
+      "PortalHTTPHeldError",
+      "_asset_sources",
+      "_held",
+      "_ASSET_CHECK"
+    ],
+    "_HTTP_STATIC_SELECT": [
+      "_HTTP_STATIC_CHECK",
+      "_HTTP_STATIC_METADATA",
+      "_ASSET_SELECT",
+      "_held"
+    ],
+    "_HTTP_STATIC_REQUEST": [
+      "_HTTP_STATIC_CHECK",
+      "_HTTP_STATIC_METADATA",
+      "_body",
+      "_HTTP_STATIC_SELECT",
+      "_Reply"
+    ],
+    "_HTTP_STATIC_SEND": [
+      "_HTTP_STATIC_SELECT",
+      "_held",
+      "_STATIC_OK",
+      "_BODY_TIMEOUT_S",
+      "_HTTP_STATIC_CHECK",
+      "_HTTP_STATIC_METADATA"
+    ]
+  },
+  "generic_matcher": "UNCHANGED",
+  "stream_source_fence": "SOURCE_ROWS exact finite table; native refusal bypasses mutable subclass code; all runtime generated callbacks removed"
+}

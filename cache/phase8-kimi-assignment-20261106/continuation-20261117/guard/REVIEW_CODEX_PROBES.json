@@ -1,0 +1,60 @@
+{
+  "helper_sha256": "6404f72310bdbcb76c62a3b02a2ef7751c016acef4f71b9688f42604923d068a",
+  "product_imported": false,
+  "results": {
+    "local_alias_expected": {
+      "source": "from scripts.deploy import example as subject\ndef test_subject():\n    expected = subject.LIMIT\n    assert actual == expected\n",
+      "findings": []
+    },
+    "uppercase_subject_constructor": {
+      "source": "from scripts.deploy import example as subject\nassert subject.LIMIT == subject.Expected(3)\nrows = [subject.LIMIT]\n",
+      "findings": []
+    },
+    "private_bare_helper": {
+      "source": "from scripts.deploy.example import _bundle_limit\nfixture = bytes(_bundle_limit())\n",
+      "findings": []
+    },
+    "nonenum_identity": {
+      "source": "from scripts.deploy import example as subject\nassert actual is subject.LIMIT\n",
+      "findings": []
+    },
+    "pin_in_unexecuted_function": {
+      "source": "from scripts.deploy import example as subject\ndef helper_never_called():\n    assert subject.LIMIT == 3\nrows = [subject.LIMIT]\n",
+      "findings": []
+    },
+    "shadowed_literal_definition": {
+      "source": "from scripts.deploy import example as subject\nEXPECTED = subject.LIMIT\ndef unrelated():\n    EXPECTED = 3\nassert subject.LIMIT == EXPECTED\n",
+      "findings": []
+    },
+    "dotted_module_import": {
+      "source": "import scripts.deploy.example\nrows = [scripts.deploy.example.LIMIT]\n",
+      "findings": []
+    },
+    "ordinary_direct": {
+      "source": "from scripts.deploy import example as subject\nrows = [subject.LIMIT]\n",
+      "findings": [
+        "ordinary_direct:2: unpinned subject constant subject.LIMIT in fixture/row/oracle"
+      ]
+    },
+    "legit_enum_identity": {
+      "source": "from trader_domain.codes import Reason\nassert actual is Reason.ERROR\n",
+      "findings": []
+    },
+    "legit_literal_pin": {
+      "source": "from scripts.deploy import example as subject\nassert subject.LIMIT == 3\nrows = [subject.LIMIT]\n",
+      "findings": []
+    },
+    "legit_list_pin": {
+      "source": "from scripts.deploy import example as subject\nassert [subject.LIMIT] == [3]\nrows = [subject.LIMIT]\n",
+      "findings": []
+    },
+    "legit_set_pin": {
+      "source": "from scripts.deploy import example as subject\nNAMES={\"a\",\"b\"}\nassert set(subject.NAMES) == NAMES\nrows = [subject.NAMES]\n",
+      "findings": []
+    },
+    "legit_dataclass_constructor_pin": {
+      "source": "from scripts.deploy import example as subject\nexpected=subject.Pin(limit=3)\nassert subject.PIN == expected\nrows=[subject.PIN]\n",
+      "findings": []
+    }
+  }
+}

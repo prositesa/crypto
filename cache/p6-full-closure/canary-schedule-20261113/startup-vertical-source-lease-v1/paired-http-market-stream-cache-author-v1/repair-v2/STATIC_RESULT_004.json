@@ -1,0 +1,19 @@
+{
+  "exit": 1,
+  "held": true,
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--show-error-codes",
+    "src/trader_dash/app.py",
+    "src/trader_dash/security.py",
+    "src/trader_dash/http_market_stream.py",
+    "tests/unit/dash/test_http_market_stream.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "freeze_sha256": "5698af9681648dad4945820a7b41e94229d612686afaa7249b28b2d57f00dc49"
+}

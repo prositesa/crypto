@@ -1,0 +1,38 @@
+= (error, fault_unreadable, fault_rejected)
+        kind_of, allowed, record_type = (raw_type, venue_usdm, record_kind)
+        observed_type, result_type = (observed_kind, read_kind)
+        issue, draw = (require, fingerprint)
+        current_check: FunctionType = check
+        if (
+            current_check is not check_shape[0]
+            or current_check.__code__ is not check_shape[1]
+            or current_check.__globals__ is not check_shape[2]
+            or (current_check.__closure__ is not None)
+            or (current_check.__defaults__ is not None)
+            or (current_check.__kwdefaults__ is not None)
+        ):
+            raise fail(unavailable, "24h statistics original function verifier required")
+        if family is None or not check(issue, family[0]) or (not check(draw, family[1])):
+            raise fail(unavailable, "24h statistics original Hub functions required")
+        origin = issue(self)
+        tracker, record_operation = (origin.suppliers.__self__[2][0], origin.suppliers.__self__[3])
+        record = record_operation(tracker, symbol)
+        if (
+            kind_of(record) is not record_type
+            or not record.is_trading
+            or record.venue is not allowed
+        ):
+>           raise fail(rejected, "24h statistics require a listed TRADING USD-M symbol")
+E           trader_domain.market_ports.MarketRestError: 24h statistics require a listed TRADING USD-M symbol
+
+src/trader/marketdata/session.py:2308: MarketRestError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 9 passed in 102.65s (0:01:42)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T03:12:44.084341+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 342888, "steps": {"snapshot": {"exit": 0, "seconds": 93.8, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 106.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]", "kind": "failed", "fingerprint": "25998767737a040faa6f8dc846cb62219c90d4ad22173f6bf8777d2dec895d16", "lines": ["E           trader_domain.market_ports.MarketRestError: 24h statistics require a listed TRADING USD-M symbol"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+RED DIAG-P5-FACTORY-VALUE-FIXED-FAILED16-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 878034bf6 DIAG-P5-FACTORY-VALUE-FIXED-FAILED16-A (DIAGNOSTIC, not qualifying)

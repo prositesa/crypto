@@ -1,0 +1,10 @@
+{
+  "base": "70714afbbdb9d7297d1b945c30e134090269dd2e",
+  "finding": "zstd decoder constructor escape before and between frames",
+  "repair": "_new_decoder catches only zstd.ZstdError -> QualificationError ZSTD_FORMAT; both call sites share it",
+  "checks": "Ruff PASS; strict mypy --python-version3.14 PASS2; no runtime tests",
+  "files": {
+    "scripts/deploy/qualify_ollama_server_artifact.py": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py": "048b57dbea47cbf8bee6e61d05060a9f356e1ac47b1e28821777ea2b44d62b2a"
+  }
+}

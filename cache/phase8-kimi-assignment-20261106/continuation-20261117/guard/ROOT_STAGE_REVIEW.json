@@ -1,0 +1,11 @@
+{
+  "helper_sha256": "de959d93878dbafd7d6b50fc102d134725b0b6ef6c42498cef33eb57b0233d53",
+  "static_selfcheck": 50,
+  "active_pregate_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+  "verdict": "CANDIDATE_HOLD_INTEGRATED_SOURCE_REVIEW_PENDING",
+  "limits": [
+    "Static AST detection only; dynamic aliases/monkeypatch purity not claimed",
+    "Current module read guard resolves project imports without executing them",
+    "Actual remaining pin findings corrected in sourceb5c765bd; next fresh audit then independent review"
+  ]
+}

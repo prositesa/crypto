@@ -1,0 +1,321 @@
+--- current-fab734/runtime.py
++++ contextual-Meta-export/runtime.py
+@@ -13,14 +13,19 @@
+ from contextlib import contextmanager
+ from dataclasses import dataclass
+ from threading import RLock
+-from types import MethodType
++from types import FunctionType, MethodType
+ from typing import TYPE_CHECKING
+ 
+ from trader import risk as _store_risk_parent
+ from trader.store import Store
++from trader.store import migrate as schema_migrate
+ from trader.store.audit_db import AuditContext, AuditLog
+ from trader.store.errors import StoreError, StoreRefusal
+ from trader.store.journal_db import DbJournal
++from trader.store.market_schema import MarketSchemaOwner, validate_market_settings
++from trader.store.market_schema import _Failures as _MarketCloseFailures
++from trader.store.migrate import SchemaFact, observe_schema
++from trader.store.reader_thread import ReaderThread
+ from trader.store.repos.amendments import AmendmentRepository
+ from trader.store.repos.events import Outbox
+ from trader.store.repos.execution import IntentRepository
+@@ -35,14 +40,14 @@
+     WriterClosedError,
+     WriterThread,
+ )
++from trader_domain.clock import NS_PER_MS
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterator
+ 
+-    from trader.store.connection import WriterConnection
++    from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.grade import SqliteGradeRecord
+-    from trader.store.migrate import SchemaFact
+     from trader_domain.clock import Clock
+     from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ 
+@@ -134,6 +139,9 @@
+         self._store: Store | None = None
+         self._core: WriterThread | None = None
+         self._paper: WriterThread | None = None
++        self._market: MarketSchemaOwner | None = None
++        self._close_failure: BaseException | None = None
++        self._market_retirement_failure: BaseException | None = None
+         self._generation: object | None = None
+         self._paper_repository_claimed = False
+ 
+@@ -432,15 +440,164 @@
+         with self._lock:
+             return self._core_owner().schema_fact()
+ 
++    def schema_read_context(
++        self,
++    ) -> tuple[Clock, WriterThread, MarketSchemaOwner | None, object, int] | None:
++        """Current same-runtime read DATA; no open, Writer job or authority is created."""
++        if type(self) is not ExecutionStoreRuntime:
++            return None
++        with self._lifetime:
++            core, token = self._core, self._generation
++            budget = self.journal_timeout_ms
++            if (
++                self._closed
++                or type(core) is not WriterThread
++                or core.closed
++                or core.clock is not self.clock
++                or token is None
++                or type(budget) is not int
++                or budget <= 0
++            ):
++                return None
++            market = self._market
++            if market is not None and (
++                type(market) is not MarketSchemaOwner or market.clock is not self.clock
++            ):
++                return None
++            return self.clock, core, market, token, budget
++
++    async def read_core_schema(self, *, deadline_ns: int) -> SchemaFact | None:
++        """Observe core.db through the existing async, read-only ReaderThread.
++
++        The trusted service supplies its one result deadline. The original reader
++        has a relative worker timeout; caller cancellation leaves that worker
++        owned by the same Writer/Reader lifetime until original close joins it.
++        """
++        if _RELEASE_SCHEMA_READER_TABLE is not _RELEASE_SCHEMA_READER_ORIGIN:
++            return None
++        proof = _RELEASE_READER_CHECK_ORIGIN
++        if (
++            _RELEASE_READER_CHECK is not proof
++            or _release_reader_current is not proof[0]
++            or proof[0].__code__ is not proof[1]
++            or proof[0].__globals__ is not proof[2]
++            or proof[0].__closure__ is not proof[3]
++            or not proof[0]()
++        ):
++            return None
++        context = self.schema_read_context()
++        if context is None:
++            return None
++        clock, owner, market, generation, budget = context
++        started = clock.monotonic_ns()
++        if (
++            type(started) is not int
++            or started < 0
++            or type(deadline_ns) is not int
++            or not started < deadline_ns <= started + budget * NS_PER_MS
++            or deadline_ns - started < NS_PER_MS
++        ):
++            return None
++        remaining_ms = (deadline_ns - started) // NS_PER_MS
++        last = started
++
++        def current() -> None:
++            nonlocal last
++            proof = _RELEASE_READER_CHECK_ORIGIN
++            if (
++                _RELEASE_READER_CHECK is not proof
++                or _release_reader_current is not proof[0]
++                or proof[0].__code__ is not proof[1]
++                or proof[0].__globals__ is not proof[2]
++                or proof[0].__closure__ is not proof[3]
++                or not proof[0]()
++            ):
++                raise TimeoutError("SCHEMA_READER_DEFINITION_CHANGED")
++            observed = self.schema_read_context()
++            now = clock.monotonic_ns()
++            if (
++                observed is None
++                or observed[0] is not clock
++                or observed[1] is not owner
++                or observed[2] is not market
++                or observed[3] is not generation
++                or observed[4] != budget
++                or type(now) is not int
++                or not last <= now < deadline_ns
++            ):
++                raise TimeoutError("SCHEMA_READ_CONTEXT_REVOKED")
++            last = now
++
++        def capture(reader: ReaderConnection, check: Callable[[], None]) -> SchemaFact | None:
++            check()
++            current()
++            if observe_schema is not _RELEASE_SCHEMA_OBSERVER:
++                raise TimeoutError("SCHEMA_OBSERVER_CHANGED")
++            fact = observe_schema(reader, clock)
++            check()
++            current()
++            return fact
++
++        result = await WriterThread.read_snapshot(owner, capture, timeout_ms=remaining_ms)
++        proof = _RELEASE_READER_CHECK_ORIGIN
++        if (
++            _RELEASE_READER_CHECK is not proof
++            or _release_reader_current is not proof[0]
++            or proof[0].__code__ is not proof[1]
++            or proof[0].__globals__ is not proof[2]
++            or proof[0].__closure__ is not proof[3]
++            or not proof[0]()
++        ):
++            return None
++        current()
++        return result if type(result) is SchemaFact and result.database_name == "core.db" else None
++
+     def paper_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+             self._core_owner()
+             return None if self._paper is None else self._paper.schema_fact()
+ 
++    def open_market_schema(
++        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
++    ) -> SchemaFact:
++        """Explicit S1 metadata startup; a getter never provisions or opens this lifetime."""
++        checked = validate_market_settings(settings)
++        if wait_for_dead_holder is not True:
++            raise ValueError("MARKET_RECOVERY_WAIT_REQUIRED")
++        with self._lock:
++            core = self._core_owner()
++            if checked.path.parent != core.settings.path.parent:
++                raise ValueError("MARKET_DATABASE_HOME_REFUSED")
++            if self._market is not None:
++                if self._market.settings != checked:
++                    raise ValueError("MARKET_DATABASE_LIFETIME_CHANGED")
++                observed = self._market.schema_fact()
++                if observed is None:
++                    raise WriterClosedError("MARKET_SCHEMA_UNAVAILABLE")
++                return observed
++            owner = MarketSchemaOwner(checked, self.clock, wait_timeout_ms=self.journal_timeout_ms)
++            with self._lifetime:
++                self._market = owner
++            try:
++                return owner.open(wait_for_dead_holder=True)
++            except BaseException as primary:
++                try:
++                    owner.close()
++                except BaseException as cleanup:
++                    with self._lifetime:
++                        self._market_retirement_failure = cleanup
++                    if cleanup is primary:
++                        raise
++                    raise primary from cleanup
++                else:
++                    with self._lifetime:
++                        self._market = None
++                raise
++
+     def market_schema_fact(self) -> SchemaFact | None:
+         with self._lock:
+             self._core_owner()
+-            return None
++            return None if self._market is None else self._market.schema_fact()
+ 
+     @property
+     def amendments(self) -> AmendmentRepository:
+@@ -486,21 +643,31 @@
+         with self._lock:
+             with self._lifetime:
+                 if self._closed:
++                    if self._close_failure is not None:
++                        raise self._close_failure
+                     return
+-                # Set before any Writer wait: a queued startup or paper job then refuses.
++                # Revoke jobs before any native owner wait, retaining actual cleanup debt.
+                 self._closed = True
+-            try:
+-                if self._paper is not None:
+-                    self._paper.close()
+-            finally:
+-                try:
+-                    if self._core is not None:
+-                        self._core.close()
+-                finally:
++            failures = _MarketCloseFailures()
++            for name in ("_paper", "_market", "_core"):
++                owner = getattr(self, name)
++                if owner is None:
++                    continue
++                if name == "_market" and self._market_retirement_failure is not None:
++                    failures.record("prior market retirement debt", self._market_retirement_failure)
++                    continue
++                attempt = failures.capture("execution Store " + name)
++                with attempt:
++                    owner.close()
++                if attempt.error is None:
+                     with self._lifetime:
+-                        self._paper = self._core = None
+-                        self._store = None
+-                        self._generation = None
++                        setattr(self, name, None)
++            with self._lifetime:
++                if self._core is None:
++                    self._store = None
++                self._generation = None
++                self._close_failure = failures.primary
++            failures.finish()
+ 
+ 
+ # Original operations frozen at defining-module completion for native PAPER profile DATA.
+@@ -1001,6 +1168,60 @@
+     _NATIVE_OPERATING_STORE_HEALTH.__code__,
+     _NATIVE_OPERATING_STORE_HEALTH.__globals__,
+ )
++
++
++# Finite module-completion witnesses for this qualified Core reader path.
++# Imported reader definitions are retained here, not claimed as a new defining
++# authority export or a whole-heap verifier.
++_RELEASE_SCHEMA_READER_TABLE = tuple(
++    (
++        binding,
++        kind,
++        name,
++        operation,
++        operation.__code__,
++        operation.__globals__,
++        operation.__closure__,
++        tuple(cell.cell_contents for cell in operation.__closure__ or ()),
++    )
++    for binding, kind, name in (
++        ("ExecutionStoreRuntime", ExecutionStoreRuntime, "schema_read_context"),
++        ("WriterThread", WriterThread, "read_snapshot"),
++        ("ReaderThread", ReaderThread, "run"),
++        ("ReaderThread", ReaderThread, "_work"),
++        ("schema_migrate", schema_migrate, "observe_schema"),
++    )
++    for operation in (vars(kind)[name],)
++)
++_RELEASE_SCHEMA_READER_ORIGIN = _RELEASE_SCHEMA_READER_TABLE
++_RELEASE_SCHEMA_OBSERVER = observe_schema
++
++
++def _release_reader_current() -> bool:
++    table = _RELEASE_SCHEMA_READER_TABLE
++    if table is not _RELEASE_SCHEMA_READER_ORIGIN:
++        return False
++    return all(
++        globals().get(binding) is kind
++        and vars(kind).get(name) is operation
++        and type(operation) is FunctionType
++        and operation.__code__ is code
++        and operation.__globals__ is namespace
++        and operation.__closure__ is cells
++        and all(
++            cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True)
++        )
++        for binding, kind, name, operation, code, namespace, cells, values in table
++    )
++
++
++_RELEASE_READER_CHECK = (
++    _release_reader_current,
++    _release_reader_current.__code__,
++    _release_reader_current.__globals__,
++    _release_reader_current.__closure__,
++)
++_RELEASE_READER_CHECK_ORIGIN = _RELEASE_READER_CHECK
+ 
+ 
+ # Publish only from this actual defining frame through the EXISTING original parent issuer.

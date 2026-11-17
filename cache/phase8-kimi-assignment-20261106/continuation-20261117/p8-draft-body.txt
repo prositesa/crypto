@@ -1,0 +1,12 @@
+Complete the Phase 8 offline provider bundle preparation on the retained lane, including the agy, Grok, pinned Kimi/Codex/Copilot and local Llama producers/readers, plus Codex process-replay corrections. This is an unfinished integration PR; provider activation and phase acceptance are not claimed.
+
+Current source: b5c765bd16 (ef7f038250 product plus final two literal control pins and report87339b5ca7). The latest source repair fixes the actual isolated agy CLI import failure and adds a real-process regression control. Grok verification keeps the decoded binary unmeasured and the candidate NOT_INSTALLABLE.
+
+Validation and evidence:
+- Retained Linux A/B: 9,621 passed each on e3d88f4e0 with clean source receipts; not replayed or retagged for new changes.
+- Current component and integrated static checks passed on their exact source heads; a682 integrated set has nine affected paths, 5a599 boundary follow-up one path, ef7 import repair three paths.
+- Independent Grok verifier source review approved; its minor exact-boundary control is implemented. The agy import repair source review is approved.
+- Actual offline build P8-ACTUAL-BUNDLES-A682 was RED before artifact parsing (ModuleNotFoundError: scripts). Source/driver identity was preserved. The repair is static-qualified; runtime remains unrun.
+- Exact evidence: .cache/phase8-kimi-assignment-20261106/continuation-20261117/. Original failures and older source-qualified evidence remain intact.
+
+Before merge: current affected Linux/ARM and required whole gates, complete independent integrated review, all source/dependency qualification, genuine offline double builds and integration requirements. Full Phase 8 also depends on accepted Phases 5/6/7, actual installer/IMAGE/runner/portal, provider captures/sign-ins at the agreed acceptance step, verified releases and deployment. Keep this PR DRAFT; no auto-merge while unfinished. PR53 and PR143 are preserved and may be superseded only after complete inclusion is proven and linked.

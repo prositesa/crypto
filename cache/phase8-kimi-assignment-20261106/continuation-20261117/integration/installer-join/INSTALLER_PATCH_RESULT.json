@@ -1,0 +1,134 @@
+{
+  "status": "STATIC_GREEN_RUNTIME_UNRUN",
+  "p7_carrier": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+  "p8_source_base": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "files": [
+    {
+      "target": "deploy/router/brain_cli_install.py",
+      "before_saved_sha256": "8f3d17650ddafa8322056720f8033e3fafcccf84bdcf42342a918e74a0f587b0",
+      "before_lf_sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "after_lf_sha256": "03cc0cf82557f87b0309461226ac13c4b92c490a3827357a4b4d3bdb4c93432e",
+      "patch": "docs/evidence/phase-8/hunks/installer-formats/deploy__router__brain_cli_install.py.patch",
+      "patch_sha256": "e2be03869e2e672bb17d35f4dbd168035d25ca7c3c0429632973fc08421ea2ae",
+      "patch_bytes": 14518
+    },
+    {
+      "target": "tests/unit/deploy/test_brain_cli_install.py",
+      "before_saved_sha256": "6e28a58a184ef8882575bc707a4cfbdd351b867d3c813349bfc355c9818f4b1b",
+      "before_lf_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+      "after_lf_sha256": "fd91493950560e8a97cf1ed00759633c4040355007cc4765379f4356d5490cf2",
+      "patch": "docs/evidence/phase-8/hunks/installer-formats/tests__unit__deploy__test_brain_cli_install.py.patch",
+      "patch_sha256": "7a590ea2100f4b63ad76c5607762baa76486c84d16d805ba6fb940cb5ac0d25b",
+      "patch_bytes": 16871
+    }
+  ],
+  "git_apply_check": true,
+  "exact_lf_applied_bytes": true,
+  "ruff": "PASS2",
+  "mypy": "PASS2 with exact P7 dependency overlays",
+  "runtime": "UNRUN",
+  "tests_added": [
+    "test_p8_single_member_vendor_bundle_yields_original_installer_raw_bytes",
+    "test_p8_malformed_image_row_refuses_before_parsing",
+    "test_p8_nested_archive_refuses_every_unapproved_shape",
+    "test_p8_grok_four_members_bind_both_archives_and_raw_elf",
+    "test_p8_grok_image_row_is_closed_before_archive_parse",
+    "test_p8_existing_claude_approval_and_default_schema_are_preserved",
+    "test_p8_tgz_approval_is_bound_to_the_supported_version",
+    "test_p8_tgz_manifest_mutants_cannot_rebind_raw_bytes_or_runtime_state",
+    "test_p8_agy_manifest_inventory_binds_the_installed_binary",
+    "test_p8_grok_manifest_mutants_cannot_rebind_decoded_bytes_or_claim_acceptance",
+    "test_p8_grok_exact_four_member_census_rejects_extra_member"
+  ],
+  "original_definition_changes": [
+    "ApprovedBundle",
+    "_approved",
+    "_artifact",
+    "_binding",
+    "verify_bundle",
+    "_issued"
+  ],
+  "original_test_definitions_preserved": 118,
+  "original_approved_row_ast_preserved": true,
+  "held_original_definitions": [
+    "_load_image",
+    "CliInstallError",
+    "CliInstallHeldError",
+    "VerifiedBundle",
+    "_Created",
+    "_bundle_bound",
+    "_gunzip",
+    "_octal",
+    "_header",
+    "_members",
+    "_pairs",
+    "_no_number",
+    "_root",
+    "_cleanup_note",
+    "_mapped_error",
+    "_close_all",
+    "_check_directory",
+    "_walk",
+    "_directory",
+    "_lock",
+    "_exists",
+    "_same_inode",
+    "_new_directory",
+    "_write_all",
+    "_new_file",
+    "_provider",
+    "_measure",
+    "_rename_new",
+    "_Run",
+    "_stage",
+    "_report",
+    "_publish",
+    "_remove",
+    "_cleanup",
+    "install_tree",
+    "_listed",
+    "list_installed",
+    "_IntakeRecord",
+    "_canonical_record",
+    "_intake_record",
+    "_intake_binding",
+    "_deploy_owned",
+    "_intake_open",
+    "_intake_directory",
+    "_stamp",
+    "_read_held",
+    "_read_intake_file",
+    "_intake_file",
+    "_read_intake",
+    "install_from_intake",
+    "install_from_handoff",
+    "_emit",
+    "main"
+  ],
+  "independent_review": {
+    "agent": "p8_grok_completion/installer_patch_review",
+    "status": "SOURCE_STATIC_APPROVED_RUNTIME_UNRUN",
+    "source_sha256": "03cc0cf82557f87b0309461226ac13c4b92c490a3827357a4b4d3bdb4c93432e",
+    "tests_sha256": "fd91493950560e8a97cf1ed00759633c4040355007cc4765379f4356d5490cf2",
+    "initial_actual_finding": "new refusal codes missing from original _CONTROLS; repaired with appended map, original assertions preserved"
+  },
+  "failure_history": [
+    "Initial bare tests mypy lacked the held P7 producer/dependency overlays; retained log. Full applied P7 dependency view is required.",
+    "Typed malformed-row fixture initially used dict[str, object] for dataclass.replace; changed to explicit existing Any fixture convention; final strict2 PASS.",
+    "Initial git apply from ignored subdirectory skipped relative paths; explicit bounded scratch directory then line-ending-normalized patches proved exact LF bytes."
+  ],
+  "tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe": {
+      "sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+      "bytes": 255200
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-installer-format-hunks\\pyproject.toml": {
+      "sha256": "654c3cf1fcb2590c41435f19b51f3c30ad4ae22433fef231b898aae58b671040",
+      "bytes": 41208
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\integration\\installer-join\\mypy-final.log": {
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "bytes": 44
+    }
+  }
+}

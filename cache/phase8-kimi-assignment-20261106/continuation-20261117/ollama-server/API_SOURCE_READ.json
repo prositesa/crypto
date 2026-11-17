@@ -1,0 +1,16 @@
+{
+  "status": "SOURCE_COMPATIBILITY_READ_ONLY_NO_RUNTIME",
+  "source": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "files": {
+    "C:\\Python314\\Lib\\compression\\zstd\\__init__.py": "3427f677ed8363671e25e21e10299fe2d5a98b89cb255498a2a1ba99c0558e06",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-final-51bf\\scripts\\deploy\\qualify_ollama_server_artifact.py": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049"
+  },
+  "observations": [
+    "Installed CPython3.14 zstd wrapper handles concatenation by new ZstdDecompressor(options), eof and unused_data; qualifier follows same state contract with explicit output bounds.",
+    "DecompressionParameter.window_log_max exposed by installedwrapper; qualifier bound23 matches recorded8MiBwindow.",
+    "Own tests cover concatenation/truncated/junk/cap and decoderconstructor refusal.",
+    "No sourcefinding established by this limitedAPIread; C-extension needs_input and max_length runtime behavior remains unexecuted here."
+  ],
+  "product_imported": false,
+  "tests_run": false
+}

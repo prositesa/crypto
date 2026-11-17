@@ -1,0 +1,17 @@
+{
+  "source": "70714afbbdb9d7297d1b945c30e134090269dd2e",
+  "status": "SOURCE_UNCHANGED_RECOMMEND_ROOT_CONFIG_ALIGNMENT",
+  "type_target": {
+    "requires_python": ">=3.14,<3.15",
+    "mypy_configured": "3.13",
+    "actual_dependency": "stdlib compression.zstd introduced3.14",
+    "strict_explicit3.14": "PASS2",
+    "recommendation": "Root-owned pyproject python_version3.14 aligns existing runtime; keep direct fully typed stdlib import. No per-file python_version option exists; conditional unreachable branch or dynamic Protocol would weaken actual checking."
+  },
+  "reader_review": [
+    "EOF progression follows compression._common._streams.DecompressReader: drain frame then consume unused_data or new bytes into a fresh decoder. Empty source before frame EOF refuses ZSTD_TRUNCATED.",
+    "Each compressed chunk is hashed once and bounded; firstpass full pin precedes parse and finalsecondhash+descriptoridentity+exact tar extent bind source.",
+    "Decoded frame errors caught and closed ZSTD_FORMAT. Existing initial and nextframe decoder constructors can raise ZstdError outside that catch; fixed option23 is valid, so this is unhandled initializer failure rather than a proven data-input bypass. Recommend small factory catch plus actual CLI error control."
+  ],
+  "runtime": "UNRUN_NO_WINDOWS_PRODUCT_IMPORT_OR_PROBE"
+}

@@ -1,0 +1,36 @@
+undefined-name: Undefined name `cast`
+    --> tests\architecture\test_tripwires.py:7797:25
+     |
+7795 |     inner = primary.body[0]
+7796 |     assert all(handler.type is not None for handler in inner.handlers)
+7797 |     assert [ast.unparse(cast("ast.expr", handler.type)) for handler in inner.handlers] == [
+     |                         ^^^^
+7798 |         "_DisconnectedError",
+7799 |         "StopAsyncIteration",
+     |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\dash\test_http_market_stream.py:24:5
+   |
+23 |   if TYPE_CHECKING:
+24 | /     from collections.abc import AsyncIterator, Callable, Iterator
+25 | |     from pathlib import Path
+26 | |     from types import FunctionType
+27 | |
+28 | |     from starlette.types import Message
+29 | |     from starlette.routing import Mount
+   | |_______________________________________^
+30 |
+31 |   pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
+   |
+help: Organize imports
+   |
+27 |
+28 +     from starlette.routing import Mount
+29 |     from starlette.types import Message
+   -     from starlette.routing import Mount
+30 |
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

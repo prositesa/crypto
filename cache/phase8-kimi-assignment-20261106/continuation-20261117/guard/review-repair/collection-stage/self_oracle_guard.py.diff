@@ -1,0 +1,67 @@
+--- before
++++ after
+@@ -333,12 +333,47 @@
+         except (ValueError, TypeError):
+             return None
+ 
++    def collection_disabled(scope):
++        owner = outer[scope]
++        expected = scope.name + ".__test__"
++        for statement in ast.walk(owner):
++            if isinstance(statement, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
++                targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
++                for target in targets:
++                    if ast.unparse(target) == expected:
++                        # Any explicit assignment is uncertain unless the retained source
++                        # states True; False and dynamic values cannot prove collection.
++                        if not isinstance(getattr(statement, "value", None), ast.Constant) or statement.value.value is not True:
++                            return True
++        if isinstance(scope, ast.ClassDef):
++            for statement in scope.body:
++                if isinstance(statement, (ast.Assign, ast.AnnAssign)):
++                    targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
++                    if any(isinstance(target, ast.Name) and target.id == "__test__" for target in targets):
++                        if not isinstance(statement.value, ast.Constant) or statement.value.value is not True:
++                            return True
++        return False
++
+     def collected(scope):
+         if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) or not scope.name.startswith("test_"):
+             return False
++        if collection_disabled(scope):
++            return False
+         parent = outer[scope]
+-        if parent is not tree and not (isinstance(parent, ast.ClassDef) and parent.name.startswith("Test") and outer[parent] is tree and not parent.decorator_list):
+-            return False
++        if parent is not tree:
++            if not (isinstance(parent, ast.ClassDef) and parent.name.startswith("Test") and outer[parent] is tree and not parent.decorator_list):
++                return False
++            if collection_disabled(parent):
++                return False
++            if any(not (isinstance(base, ast.Name) and base.id == "object" and binding("object", tree) is None) for base in parent.bases):
++                return False
++            if "__init__" in bindings[parent] or "__new__" in bindings[parent]:
++                return False
++            for entry in ast.walk(tree):
++                if isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
++                    targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
++                    if any(ast.unparse(target) in {parent.name + ".__init__", parent.name + ".__new__"} for target in targets):
++                        return False
+         for decorator in scope.decorator_list:
+             # Unknown decorators can replace or suppress a test; only the literal
+             # standard pytest parametrization syntax is part of this static proof.
+@@ -542,6 +577,14 @@
+         "helper_local_pin": (prefix + "def helper():\n    assert subject.LIMIT == 3\n    rows=[subject.LIMIT]\n", False),
+         "collected_test_pin": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+         "return_before_pin": (prefix + "def test_pin():\n    return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_constructor": (prefix + "class TestPin:\n    def __init__(self): pass\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_new": (prefix + "class TestPin:\n    def __new__(cls): pass\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_assigned_constructor": (prefix + "class TestPin:\n    __init__ = factory\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_unknown_base": (prefix + "class TestPin(Unknown):\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_object_base": (prefix + "class TestPin(object):\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
++        "test_class_disabled": (prefix + "class TestPin:\n    __test__ = False\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_class_disabled_outside": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.__test__ = False\nrows=[subject.LIMIT]\n", True),
++        "test_function_disabled": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\ntest_pin.__test__ = False\nrows=[subject.LIMIT]\n", True),
+         "raise_before_pin": (prefix + "def test_pin():\n    raise ValueError()\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "false_assert_before_pin": (prefix + "def test_pin():\n    assert False\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "selected_branch_stop": (prefix + "def test_pin():\n    if False:\n        pass\n    else:\n        return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),

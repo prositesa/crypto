@@ -1,0 +1,131 @@
+{
+  "schema": "FINITE-NATIVE-CACHED-IMPORT-EFFECT-AUDIT-1",
+  "status": "BOUNDED_SOURCE_CONTRACT_RECOMMENDATION_NOT_SCANNER_EXECUTION_OR_ACCEPTANCE",
+  "foundation": "Per parent Root disposition: SAME original-native initial environment as local HYG R2, ONLY at fixed fresh -I -S -B -X utf8 analyzer child start. This is an explicit environment assumption, not a theorem that all interpreter startup is pure.",
+  "source_inputs": {
+    "Python/import.c": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\finite-cross-source-definition-effects-r4-v1\\native-bootstrap-cached-import-contract-v1\\official-cpython3148\\Python\\import.c",
+      "sha256": "fa8881a980f42b091b6a2269b058a1479d13ab2fa84f86ff67ac3f335a3d1d0e",
+      "bytes": 150684
+    },
+    "Python/ceval.c": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\finite-cross-source-definition-effects-r4-v1\\native-bootstrap-cached-import-contract-v1\\official-cpython3148\\Python\\ceval.c",
+      "sha256": "7b0206ef3aee2369cfa7c952fb31de2a3aa4b438ccdc0d7fae85b25642b28fe2",
+      "bytes": 116772
+    },
+    "Objects/abstract.c": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\finite-cross-source-definition-effects-r4-v1\\native-bootstrap-cached-import-contract-v1\\official-cpython3148\\Objects\\abstract.c",
+      "sha256": "5eeff9306d90cfd1cc817c7db4dda29b06932d0ef09ce664323e66bcf829b2a3",
+      "bytes": 81268
+    },
+    "Objects/moduleobject.c": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\finite-cross-source-definition-effects-r4-v1\\native-bootstrap-cached-import-contract-v1\\official-cpython3148\\Objects\\moduleobject.c",
+      "sha256": "4761392749b09e5b86ba34b4cf3e099d779e6f571aa527225b27581b3009b29d",
+      "bytes": 42576
+    },
+    "Objects/object.c": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-consumer-v1\\source-r14-v1\\fresh-canonical-type6-r2-v1\\actual-ah-i-failed4-triage-r17-v1\\finite-cross-source-definition-effects-r4-v1\\native-bootstrap-cached-import-contract-v1\\native-c-effect-audit-inputs-v1\\Objects\\object.c",
+      "sha256": "80e6f9a3463c8015926a9967b4a49072bc090b3996ae652614be6db5830744a7",
+      "bytes": 95210
+    }
+  },
+  "contracts": [
+    {
+      "source": "Python/ceval.c",
+      "function": "_PyEval_ImportName",
+      "precondition": "Current frame builtins is original exact dict and held __import__ IS interpreter original; level is exact native 0 and locals are native current frame fields.",
+      "effect": "Exact native dict read/newref; original-pointer branch calls native module-level import. DECREF importer cannot finalize while held by frame builtins, interpreter import_func and early witness. Unknown vectorcall branch is not reached."
+    },
+    {
+      "source": "Python/import.c",
+      "function": "get_modules_dict/import_get_module",
+      "precondition": "MODULES macro is exactly the native (interp)->imports.modules field selector; dict identity and all cache keys exact str are held from initial-native foundation. Name is exact native ASCII sys.",
+      "effect": "No arbitrary mapping/hash/equality. Exact-dict PyMapping_GetOptionalItem fast path returns new reference; inc/dec of cache cannot reach zero while interpreter and witness hold it."
+    },
+    {
+      "source": "Objects/abstract.c",
+      "function": "PyMapping_GetOptionalItem",
+      "precondition": "PyDict_CheckExact(obj) true; exact str key and exact native-str stored keys.",
+      "effect": "Selects PyDict_GetItemRef; does NOT reach PyObject_GetItem or exception-normalization branch. Native hash/equality only."
+    },
+    {
+      "source": "Objects/object.c",
+      "function": "PyObject_GetOptionalAttr",
+      "precondition": "Original exact ModuleType for sys; original ModuleSpec type/getattro/MRO for spec. Attribute names are native __spec__/_initializing strings. No class descriptor/__getattr__ lookup path; all searched dictionary keys exact native str.",
+      "effect": "Only native module/object GenericGetAttr suppress=1 routes. Existing module __spec__ lookup returns before __getattr__. _initializing absent/false uses suppress=1 and never constructs/clears AttributeError on this path."
+    },
+    {
+      "source": "Objects/moduleobject.c",
+      "function": "_Py_module_getattro_impl",
+      "precondition": "Exact original sys module and retained md_dict, known __spec__ value present, no class __spec__ descriptor.",
+      "effect": "FIRST native generic lookup succeeds. No module __getattr__ call, no later diagnostic formatting/stdlib-shadowing reads."
+    },
+    {
+      "source": "Objects/object.c",
+      "function": "_PyObject_GenericGetAttrWithDict",
+      "precondition": "Type ready, original native getattro; no descriptor for selected attribute; native original MRO and exact native dictionaries. Hold/materialize actual spec.__dict__ in early foundation capture so fallback cannot allocate a new managed dict during classified cached import.",
+      "effect": "Native type lookup + exact native dict lookup. No tp_descr_get call. suppress=1 known absence returns NULL without AttributeError construction; native refs name/dict/type have independent retained owners."
+    },
+    {
+      "source": "Objects/moduleobject.c",
+      "function": "_PyModuleSpec_IsInitializing",
+      "precondition": "Actual original spec; selected _initializing absent OR IS exact Py_False, no Python descriptor.",
+      "effect": "No object truth callback. Optional attr miss returns 0; Py_False truth goes native immediate fast branch. Value/spec decref cannot finalize: false immortal, spec held by sys and witness."
+    },
+    {
+      "source": "Objects/object.c",
+      "function": "PyObject_IsTrue",
+      "precondition": "Value IS Py_False (or optional field absent and this function not reached).",
+      "effect": "Returns 0 before nb_bool/mp_length/sq_length slot calls."
+    },
+    {
+      "source": "Python/import.c",
+      "function": "import_ensure_initialized",
+      "precondition": "Original cache module/spec; rc=0; native import_time config not 2.",
+      "effect": "Skips Python _lock_unlock_module and importtime fprintf. spec release nonfinalizing because module + early witness hold it."
+    },
+    {
+      "source": "Python/import.c",
+      "function": "PyImport_ImportModuleLevelObject",
+      "precondition": "Simple absolute import; exact native sys name, level0, no fromlist/dot; cached module nonnull/nonNone; initialized check0; cache relookup IS same module.",
+      "effect": "Only cached branch; no finder/loader/audit/lock_unlock_module or remove-importlib-frames branch. String scan/refs are native; cleanup refs cannot reach zero while actual witness/cache/caller retain them."
+    }
+  ],
+  "macro_obligations": {
+    "MODULES": "Exactly #define MODULES(interp) (interp)->imports.modules",
+    "IMPORT_FUNC": "Exactly #define IMPORT_FUNC(interp) (interp)->imports.import_func",
+    "new_or_changed_consumed_macro": "Reject before token stripping; a MODULES/IMPORT_FUNC callback override otherwise leaves selected body text unchanged.",
+    "other_native_primitives": "Remain explicit initial-native primitive semantics; body/call name alone is never their proof."
+  },
+  "capture_obligations": [
+    "Hold actual same-child native __import__, cache dict, sys module, spec, spec dict/class/MRO/getattro and exact selected native-string key identities before framework imports.",
+    "Materialize/hold actual spec.__dict__ only during trusted initial capture; compare full relevant identity/shape after framework imports before analysis. No late resampling.",
+    "Original importer pointer is joined to the initial-native foundation, not inferred from __name__/__self__/type alone.",
+    "Verify before/after stable object identities and exact searched-dict native key kinds. Unknown custom receiver/descriptor/cache/spec/importer or any unknown eager source prelude remains TOP.",
+    "Regular GIL foundation; selected cached path has no user callback/releasing operation or new tracked allocation. Unknown/free-threaded path remains unsupported unless separately proved."
+  ],
+  "bootstrap_creation_audit_limits": {
+    "not_needed_for_admission_after_disposition": [
+      "pycore_init_builtins",
+      "_PyBuiltin_Init",
+      "_PyImport_FixupBuiltin",
+      "_PyBuiltins_AddExceptions",
+      "PyDict_Copy",
+      "_PyType_Lookup bootstrap cache writes"
+    ],
+    "reason": "They establish the implementation of the explicit initial-native foundation, not a claimed all-startup purity theorem. Keep their source audit separate; no blacklist/order result may authorize a later arbitrary environment.",
+    "separate_startup_inputs_manifest": "INPUTS.json includes exceptions/type/dict sources as readonly investigation only; never import purity allowlist."
+  },
+  "minimal_negative_mutations": [
+    "Same cached helper body but MODULES or IMPORT_FUNC macro replaced with callback expression => refuse.",
+    "Original module/spec snapshot then framework replaces class descriptor/__getattr__/getattro/importer/cache or cache key with custom object => refuse before any donor.",
+    "Absent _initializing changed to truthy/custom __bool__ object => refuse before PyObject_IsTrue callback.",
+    "import_time=2 or cache relookup different identity => refuse; never count cached path pure.",
+    "Known source prelude replaced with unknown eager callback/assignment => native import contract no longer admissible.",
+    "Unheld/replaced spec dict or field causing managed-dict allocation/descriptor path => UNKNOWN, not original-lookup proof."
+  ],
+  "no_product_or_scanner_execution": true,
+  "no_source_changes": true,
+  "actual_HYG82_acceptance": false,
+  "phase5": "OPEN"
+}

@@ -1,0 +1,16 @@
+cy_id":"NATIVE-FLAT-a775b6311acad78a017e3a792e67ee9fd742089918c01abc5b22de94f0af4ec5","pools":[{"asset":"USDT","seed_id":"PAPER-CORE-a775b6311acad78a017e3a792e67ee9fd742089918c01abc5b22de94f0af4ec5","segment":"USD_M","usd_price":"1","venue":"BINANCE","wallet":"10000"}],"steps":{"b3":{"BINANCE":{"daily_loss":"0.10","drawdown":"0.15"}},"fast":{"fast":"0.02","last_up_ns":null},"pending":{"BINANCE":{"daily":null,"drawdown":null}},"venues":{"BINANCE":{"daily_loss":"0.10","drawdown":"0.15","last_up_ns":null,"risk_per_trade":"0.005"}}},"version":1}'), economic_event_id='9fa7103782f331ff3fc96832a84e441d6eaf190da6f6cdec4c8757121d0081b7', economic_audit_sequence=3, risk_publication_id='c6a2e2f16318c98f15c3547020dedfd2e12232ae04f4d0a650006ef62d24668d', risk_revision=1, risk_audit_head='a597538d06c72b86fcbbec8cb8e233b02c7346da58a31916f2236c1e655ac2d0', risk_ledger_json='{"book":"PAPER","items":[],"revision":0}', recheck=None), fingerprint=(14, 2))
+E             
+E             Matching attributes:
+E             ['scopes', 'latest', 'financial', 'risk', 'fingerprint']
+
+tests/unit/service/test_native_paper_inputs.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write
+1 failed in 16.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T02:33:55.881990+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 246064, "steps": {"snapshot": {"exit": 0, "seconds": 54.9, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 18.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write", "kind": "failed", "fingerprint": "6f13d65ef3c4fe47a297746b40545eb2bd1a78788eb5ba229facccdbf926d96e", "lines": ["E           assert _NativeFlatHistory(scopes=(VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),), latest=(PaperSaved(transition=PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='G", "E", "E             Matching attributes:", "E             ['scopes', 'latest', 'financial', 'risk', 'fingerprint']"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write
+RED DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED ba5ad1061 DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A (DIAGNOSTIC, not qualifying)

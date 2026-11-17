@@ -1,0 +1,72 @@
+{
+  "reviewer": "Codex p7_bundle_properties (nonauthor of r4c)",
+  "review_type": "independent source-only review; no test or product execution",
+  "frozen_head": "7c4d2f08fc13c9ed2c817f6af8cfc0b978a4d00f",
+  "lane_head": "89b31c2155",
+  "pins": {
+    "deploy/router/trader_release.py": {
+      "sha256": "29f3599797321d166efa5a3230abd9e2eb1db2e3bf0dd4c3e444b7e80ee70eab",
+      "matches_frozen_git_blob": true
+    },
+    "tests/unit/deploy/test_release_tool_cli.py": {
+      "sha256": "b76a260872af8663f57fa780e49edcb924a62a7e0bc7bf26bfcd498652d6e5b1",
+      "matches_frozen_git_blob": true
+    },
+    "deploy/router/brain_cli_install.py": {
+      "sha256": "9205413daef33effe65680aab187f811d65d8f3735f3dd546d54e3dfd5d01616",
+      "matches_frozen_git_blob": true
+    },
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "matches_frozen_git_blob": true
+    },
+    "tests/unit/deploy/test_release_tool.py": {
+      "sha256": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c",
+      "matches_frozen_git_blob": true
+    }
+  },
+  "verdict": "NEEDS_CHANGES",
+  "scope": "r4c deploy CLI intake and its unit controls; entire assembled source read with existing Directory/release contracts and root intake consumer",
+  "existing_release_semantics": {
+    "changed_old_top_level_nodes": [
+      "command",
+      "Receiver",
+      "main"
+    ],
+    "changed_old_receiver_methods": [],
+    "note": "Only command/main and Receiver class change; every pre-existing Receiver method retains its AST. Shared Directory/read/write/remove/rename helpers retain their original AST."
+  },
+  "findings": [
+    {
+      "id": "R4C-F1",
+      "severity": "major",
+      "blocking": true,
+      "location": "deploy/router/trader_release.py::_cli_write lines642-657",
+      "title": "Cleanup failures replace the original intake write failure and discard explicit cleanup debt",
+      "evidence": "The write/record/fsync except BaseException closes stage, calls _remove without an error guard, then re-raises. If _remove raises DIRECTORY_REFUSED, CLEANUP_IDENTITY_REFUSED or OSError, that secondary error becomes the only propagated result. The original write/fsync failure is absent from the surfaced outcome and there is no structured retained stage identity/debt. The subsequent publication path handles only ReleaseError, so an ordinary OSError from _rename_new before rename is outside the documented pre-publication cleanup path.",
+      "concrete_case": "Inject EIO at stage.write(CLI_RECORD) or fsync(stage.fd), then EACCES in _remove/child-open: the cleanup exception replaces EIO by Python exception semantics. Independently, inject OSError before rename: the stage remains despite the stated pre-rename cleanup contract.",
+      "required_change": "Keep original failure and separate cleanup failure/debt with the created stage identity, while refusing replacement inode deletion. Handle ordinary pre-publication errors and post-rename fsync uncertainty distinctly; never remove a successfully renamed version merely because the old stage name vanished.",
+      "required_controls": [
+        "actual partial bundle/record write failure cleans own stage",
+        "cleanup failure preserves primary failure and explicit debt",
+        "pre-rename OSError is bounded and preserves competitor/foreign names",
+        "post-rename fsync failure leaves truthful unknown/pending state without unsafe delete"
+      ],
+      "existing_coverage": "New test_release_tool_cli has no injected write/fsync/rename/cleanup failure control; existing release install failure tests exercise Receiver.install/_complete, not _cli_write."
+    }
+  ],
+  "accepted_source_observations": [
+    "Provider grammar is a closed literal table; version reuses current release_version/flat_name and no shell argument path is introduced.",
+    "Input bytes type, MAX_BUNDLE and exact fixed gzip header are checked before intake creation; no provider binary is executed or installed.",
+    "Root flock serializes cooperative writers; files are O_EXCL/no-follow and individually fsynced; stage is directory-fsynced then published with existing renameat2 RENAME_NOREPLACE.",
+    "Existing collision path verifies record, size and actual bundle digest; unknown installed status is never promoted; CLI_PENDING exits78 and cli-list remains observational.",
+    "Root consumer treats intake as untrusted DATA and revalidates canonical record/bundle against IMAGE pin; deploy output does not grant Root authority.",
+    "The cli-intake name is excluded from existing release inventory by existing version grammar; existing Receiver methods remain bytecode-AST unchanged."
+  ],
+  "limitations": [
+    "No Linux or native run by reviewer. Source-only finding, not a reproduced runtime receipt.",
+    "This review does not approve deploying the release channel or adding Root invocation; those remain with the existing Phase5/6 owners.",
+    "Previously retained passing counts and active frozen run are not altered or reclassified."
+  ],
+  "next": "r4c owner repairs R4C-F1 in an unfrozen owned branch/hunk, adds focused controls, source delta re-review then authoritative affected Linux/native checks; frozen7c4d2 stays read-only."
+}

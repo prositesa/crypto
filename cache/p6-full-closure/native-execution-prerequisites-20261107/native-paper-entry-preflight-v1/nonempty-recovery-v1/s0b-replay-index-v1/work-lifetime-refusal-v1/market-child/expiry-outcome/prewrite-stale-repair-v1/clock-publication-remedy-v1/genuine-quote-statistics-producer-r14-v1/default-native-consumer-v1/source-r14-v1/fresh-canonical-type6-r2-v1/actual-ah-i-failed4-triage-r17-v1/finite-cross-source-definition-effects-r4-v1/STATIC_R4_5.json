@@ -1,0 +1,75 @@
+{
+  "schema": "HYG-R4-STATIC-5",
+  "inputs": {
+    "tests/architecture/rules/hygiene.py": "701538a59d3416ee9b0cb3069044f93ed7ce9fe27b3f810f4bbc5adab55e4851",
+    "tests/unit/boundary/test_hygiene_rule.py": "151ba13258a70b4727210ef38c8a9a75411cf8d35d3a03a9b30fd6edf9e53ab4",
+    "tests/architecture/test_tripwires.py": "c9337481369bc7b025407d50ca5d1ad501664cb132e57327bdf0cd9e85083889"
+  },
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "checks": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "mode": [
+        "check",
+        "--no-cache"
+      ],
+      "exit_code": 1,
+      "stdout": "extraneous-parentheses: [*] Avoid extraneous parentheses\n   --> tests\\architecture\\rules\\hygiene.py:540:21\n    |\n538 |                   {},\n539 |                   self.operation_sequence(\n540 | /                     (\n541 | |                         \"return PyImport_ImportModuleLevelObject(name, globals, locals, \"\n542 | |                         \"fromlist, level);\"\n543 | |                     )\n    | |_____________________^\n544 |                   ),\n545 |                   (\n    |\nhelp: Remove extraneous parentheses\n    |\n539 |                 self.operation_sequence(\n    -                     (\n540 +                     \n541 |                         \"return PyImport_ImportModuleLevelObject(name, globals, locals, \"\n542 |                         \"fromlist, level);\"\n    -                     )\n543 +                     \n544 |                 ),\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "mode": [
+        "format",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "mode": [
+        "check",
+        "--no-cache"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "mode": [
+        "format",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "mode": [
+        "check",
+        "--no-cache"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "mode": [
+        "format",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "compile_only": "All3 AST/compile; no source/scanner execution",
+  "pass": false,
+  "runtime": "UNRUN",
+  "actual82_closed": 0
+}

@@ -1,0 +1,125 @@
+{
+  "format": "p6.pr203.fullgate.orchestration-independent-source-audit.v1",
+  "at_utc": "2026-11-17T02:52:11.462845+00:00",
+  "reviewer": "/root/p6_disable_role_review/fullgate_receipt_audit",
+  "disposition": "C0_BOUNDED_ORCHESTRATION_SOURCE_AND_SAVED_START_EVIDENCE_ONLY_TERMINAL_QUALIFICATION_OPEN",
+  "findings": [],
+  "subject": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+    "count": 2487,
+    "label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063",
+    "workflow_pid": 98188,
+    "wrapper_pid": 383152,
+    "gate_pid": 378428
+  },
+  "exact_G_evidence_pins": {
+    "FULL_GATE_ORCHESTRATOR.py": {
+      "bytes": 4803,
+      "sha256": "8350116c6bbdb1de0fb4d7d224bb1c1edbf083b7be1e6c1658b428ace593575b"
+    },
+    "PRELAUNCH_QUALIFICATION.json": {
+      "bytes": 409403,
+      "sha256": "19e2063759a4bf796b3867ddce6b9e131399d5820c83c2bbbba532145e43c906"
+    },
+    "BEFORE.json": {
+      "bytes": 818496,
+      "sha256": "5f086f22b50309c67bda3c5cf6c23e007596feb646b3923aa4c3c1b536f102c4"
+    },
+    "START.json": {
+      "bytes": 827,
+      "sha256": "7178236cff98783877af033694959b104d41fb7e22ff40a4e17f077ebb83d6e4"
+    },
+    "ACTUAL_CONTAINER_START.json": {
+      "bytes": 1866,
+      "sha256": "8e2342639f0ee902893a1963cf6841e7146c87a47a0e4600722321695186ab07"
+    },
+    "METADATA_SOURCE_BEFORE.json": {
+      "bytes": 313196,
+      "sha256": "08413b6556bf919c1b4a044534f5ca8b95bdb11525979c711dc8c237bc80be52"
+    }
+  },
+  "qualified_additional_reads": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": {
+      "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+      "bytes": 5039
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap203-fullgate-0a063\\scripts\\linux_gate.py": {
+      "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "bytes": 246165
+    }
+  },
+  "checks": [
+    "PRELAUNCH metadata exactly equals BEFORE metadata. All2487 admitted names have one RAW bytes/SHA row; metadata excludes protected basename/bootstrap.toml and old007735 OID, traversal, symlink/gitlink modes; no protected content was read.",
+    "Savedc9a8 metadata independently compares to final0a063 metadata with exact sole HANDOFF delta. Source1dc8 to c9a8 only-HF qualification is preserved as prior launch evidence, not freshly rerun Git by this reviewer.",
+    "Actual START argv equals frozen Q command: C:/Python314/python.exe -I original845695 wrapper F label gate --label label; no diagnostic, leg/path selector, -k, -m, serial, skip or threshold flag is added.",
+    "Worker identity checks exact HEAD H, complete immutable H tree metadata against Q, exact stage0 index metadata, detached state and empty status before/after. It reads regular admitted files only and compares complete RAW bytes/SHA maps, index hash, metadata and HEAD on the successful postrun path.",
+    "Original wrapper845695 hash is checked by worker immediately before Popen. Its original before/after source receipt remains required; source identity is not inferred merely from a running root process.",
+    "Frozen gate5b8 currently matches both launch Q hash and BEFORE.raw hash. Its gate dispatch calls original gate_main with strict tools and both LEGS A/B; tools_spec has default empty only-list and leg_spec default empty extra-list, so current gate path supplies all original tools and complete pytest legs.",
+    "Saved actual container start evidence records three distinct tools/pytest-A/pytest-B jobs with matching label and cached native amd64 runner image b04f0459; no new image or ARM command is present in the assigned argv.",
+    "After original wrapper returns, worker retains original exit and receipt/summary, copies the entire fresh label artifact directory to G/actual-results and canonical R/.cache/linux-gate/label, and compares every copied artifact bytewise across all three locations before hashing; no terminal verdict is rewritten.",
+    "Identity failure is represented as IDENTITY_UNPROVEN/ORCHESTRATION_FAILURE, never converted into clean acceptance. Original failed run artifacts remain in F; orchestration does not delete them."
+  ],
+  "shared_pregate_provenance": {
+    "reported_by_parent_current_change": "Expected historical3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7 changed to42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9; CRLF488/LF97a573 reported. This reviewer did NOT read/hash the changed pregate.py.",
+    "historic_PG3a74": "Preserved original record on1dc8 with expected3da9 tool. Current producer change provenance remains Root-owned debt; no hash waiver, replacement, new PG run or reinterpretation of old result.",
+    "actual_consumption_boundary": {
+      "wrapper_guard_lines": [
+        59,
+        72
+      ],
+      "wrapper_guard": "args and args[0] == 'pytest' and (not diagnostic)",
+      "original_gate_subprocess_line": 74,
+      "actual_args0": "gate",
+      "pregate_branch_entered_for_current_saved_argv": false
+    },
+    "frozen_gate_trace": {
+      "_dispatch": [
+        5592,
+        5613
+      ],
+      "gate_main": [
+        1774,
+        1830
+      ],
+      "tools_spec": [
+        1669,
+        1676
+      ],
+      "leg_spec": [
+        1692,
+        1706
+      ],
+      "source_mount": [
+        642,
+        644
+      ],
+      "inner_command": [
+        647,
+        651
+      ],
+      "inner_main": [
+        1407,
+        1442
+      ],
+      "pregate_literal_references": 0,
+      "top_level_imports": "stdlib only; no _wf/pregate import in inspected original gate"
+    },
+    "conclusion": "The source-backed current full gate path does not consume the changed shared pregate.py. That supports continuing this already running original gate without interrupt/replay while Root resolves producer provenance separately. It is not proof that changed pregate is authorized or a replacement qualification of its old results."
+  },
+  "pending_terminal_requirements": [
+    "Actual original full tools+A+B terminal summary/outcomes/findings/exit and receipt must be read; rc0, original GREEN, no unresolved strict findings or INFRA, complete expected jobs and original policy are still mandatory.",
+    "AFTER.json must exist and exactly match BEFORE on all admitted RAW/index/HEAD/metadata fields; original wrapper receipt must be PROVEN_CLEAN_AND_UNCHANGED with exact H before/after and a nondiagnostic gate command.",
+    "Both exact full artifact copies/hashes must actually complete. If postrun identity() raises, current worker intentionally stops before canonical-copy code and writes ORCHESTRATION_FAILURE; retain F and complete a safe evidence-preservation handoff without claiming archive completion or clean source.",
+    "Preserve an original summary head of unknown, if emitted, verbatim. Do not replace it with H or claim live loaded-code verification. H source binding must come from the actual independent before/after RAW/index/HEAD and original wrapper receipts; any required source assertion left unproven remains unqualified.",
+    "Original Docker removal/cleanup and process exit have not been freshly observed by this read-only reviewer; no current RUNNING evidence is treated as terminal CLEAN."
+  ],
+  "limits": [
+    "Gate was still running when this bounded review was written; no terminal AFTER/receipt/summary was qualified here.",
+    "No live process CodeType/module-memory introspection was executed. File hashes, exact launch argv, saved process/container starts and inspected original dispatch support launch provenance; they do not assert forensic identity of every loaded native/runtime object.",
+    "No product/test import, project predicate execution, pytest/collection, Docker query/exec, Git command, SSH/native/build/router action, source/HF edit or subagent was performed by this reviewer. AST parse/compile only was used on assigned source text.",
+    "Only this new ignored audit JSON is written. No test203/source review is reopened and no original verdict, threshold, budget, policy or runtime is changed.",
+    "This is not gate GREEN, merge readiness, native/PAPER/deployment qualification or Phase6 acceptance."
+  ]
+}

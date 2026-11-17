@@ -1,0 +1,18 @@
+{
+  "verdict": "APPROVED_FOR_DATA_ONLY_SELFCHECK_THEN_EXCLUSIVE_MATERIALIZE",
+  "reviewer": "Root01a1e732 nonauthor",
+  "pins": {
+    "Measure-GrokPayload.cs": "fe514fdfc70f022c466182d6a741e8f501162b03dc6932c34ce345931debff40",
+    "measure_grok_payload.ps1": "abc0a09ea65e05f8cfce02988f0b2acf146a1b18f18c6842833c6f28b0bf7ff1",
+    "run_measurement.py": "767eecb225eb50a7030a62fd2c90d149b06cb4330db6a7dadf28aa18ede48cea"
+  },
+  "checks": [
+    "Existing path refuses beforeprocess; FileMode.CreateNew atomically refusesrace",
+    "Destination is fixedcanonical .decoded.data, no executable extension/launch/chmod",
+    "Source exactcompressedpins first, decode stream bounded and fullyconsumed, outputexactmeasuredsize/hash/header required",
+    "fsync while FileShare.None held, disposal then independent Pythonbytehash/header/metadata checks",
+    "Failure preserves ownedpartial under INVALID_PARTIAL_NEVER_USABLE; nodelete/nooverwrite",
+    "Original selfchecks retained plus memory-only streaming sink; newC# e_version held",
+    "210s bounded parent, source/runtime/driver beforeafterheld; no product/LINUXgate acceptance"
+  ]
+}

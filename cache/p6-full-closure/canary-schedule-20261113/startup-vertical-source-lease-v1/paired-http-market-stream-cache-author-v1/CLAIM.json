@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-17T02:45:14.157745+00:00",
+  "status": "CLAIM_BEFORE_CACHE_SOURCE_EDIT",
+  "owner": "RootCodex01a1d35d-6f16 / p6_paired_http_preflight / win-naji",
+  "base": "93f49f327dd16917a93e5b167270e0e98a931e90",
+  "source_base": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+  "market_dependency": "bee1fdcffb66d59313ff56eb0e9c705226a266b7",
+  "preflight_sha256": "09bfee91db23ff7e9c91b4b554eddecf08d3888d113be29b9c57a95de1a24aa4",
+  "authority": "L12 early portal / B11; preflight effective map ebfaedd2 unchanged; React P17 later",
+  "edit_cache_only": [
+    "src/trader_dash/app.py",
+    "src/trader_dash/security.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "create_cache_only": [
+    "src/trader_dash/http_market_stream.py",
+    "tests/unit/dash/test_http_market_stream.py"
+  ],
+  "dependency_copy_only": [
+    "src/trader_dash/core.py",
+    "src/trader_domain/health_wire.py",
+    "src/trader_domain/market_models.py",
+    "src/trader_domain/market_quality.py",
+    "tests/unit/dash/test_core_market.py",
+    "tests/architecture/rules/scope_portal.py"
+  ],
+  "constraints": [
+    "No physical source edits, branch, worktree, import of product/tests or runtime dispatch.",
+    "No shared tool edits or permission/rule relaxation.",
+    "Preserve HTTP199 assets/capture/security fixes and market200 native retirement.",
+    "No fullpayload producer, browser consumer, Root/SQLite/vault/P5 edits.",
+    "Claim is cache proposal only; actual joined tests/gates remain UNRUN."
+  ],
+  "next": "Author minimal paired STREAM route with independent retained lifetime and causal tests; source proof/static review before physical release."
+}

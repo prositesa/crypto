@@ -1,0 +1,89 @@
+--- before
++++ after
+@@ -327,13 +327,57 @@
+                 found.update(paired(x, y))
+         return found
+ 
++    def literal_value(node):
++        try:
++            return ast.literal_eval(node)
++        except (ValueError, TypeError):
++            return None
++
+     def collected(scope):
+         if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) or not scope.name.startswith("test_"):
+             return False
+         parent = outer[scope]
+-        if parent is not tree and not (isinstance(parent, ast.ClassDef) and parent.name.startswith("Test") and outer[parent] is tree):
+-            return False
+-        return not any("skip" in ast.unparse(d) or "xfail" in ast.unparse(d) for d in scope.decorator_list)
++        if parent is not tree and not (isinstance(parent, ast.ClassDef) and parent.name.startswith("Test") and outer[parent] is tree and not parent.decorator_list):
++            return False
++        for decorator in scope.decorator_list:
++            # Unknown decorators can replace or suppress a test; only the literal
++            # standard pytest parametrization syntax is part of this static proof.
++            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute) or decorator.func.attr != "parametrize":
++                return False
++            mark = decorator.func.value
++            if not isinstance(mark, ast.Attribute) or mark.attr != "mark" or not isinstance(mark.value, ast.Name):
++                return False
++            imported = binding(mark.value.id, scope_of[decorator])
++            if imported is None or imported[:2] != ("import", "pytest"):
++                return False
++            if len(decorator.args) < 2 or any(k.arg not in {"ids", "scope"} for k in decorator.keywords):
++                return False
++            rows = decorator.args[1]
++            if not isinstance(rows, (ast.List, ast.Tuple)) or not rows.elts:
++                return False
++            if any(isinstance(n, ast.Call) and ast.unparse(n.func).endswith(".param") for n in ast.walk(rows)):
++                return False
++        return True
++
++    def reachable_direct(node, scope):
++        if parents.get(node) is not scope:
++            return False
++        for statement in scope.body:
++            if statement is node:
++                return True
++            if isinstance(statement, (ast.Return, ast.Raise)):
++                return False
++            if isinstance(statement, ast.Assert) and literal_value(statement.test) is False:
++                return False
++            if isinstance(statement, ast.While) and literal_value(statement.test) is True:
++                return False
++            # An obvious selected branch that terminates is enough to reject the
++            # later pin. Other compound control flow is not proved here.
++            if isinstance(statement, ast.If) and isinstance(statement.test, ast.Constant):
++                selected = statement.body if statement.test.value else statement.orelse
++                if any(isinstance(n, (ast.Return, ast.Raise)) for n in selected):
++                    return False
++        return False
+ 
+     pins = {scope: set() for scope in bindings}
+     global_pins = set()
+@@ -343,8 +387,8 @@
+         if not isinstance(node, ast.Assert) or not isinstance(node.test, ast.Compare):
+             continue
+         scope = scope_of[node]
+-        # A conditional/loop/try/helper assertion never supplies global proof.
+-        direct = parents.get(node) is scope
++        # Credit only a direct assertion before an evident unconditional stop.
++        direct = reachable_direct(node, scope)
+         cmp = node.test
+         if not all(isinstance(op, ast.Eq) for op in cmp.ops):
+             continue
+@@ -497,6 +541,14 @@
+         "uncalled_helper": (prefix + "def helper():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "helper_local_pin": (prefix + "def helper():\n    assert subject.LIMIT == 3\n    rows=[subject.LIMIT]\n", False),
+         "collected_test_pin": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
++        "return_before_pin": (prefix + "def test_pin():\n    return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "raise_before_pin": (prefix + "def test_pin():\n    raise ValueError()\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "false_assert_before_pin": (prefix + "def test_pin():\n    assert False\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "selected_branch_stop": (prefix + "def test_pin():\n    if False:\n        pass\n    else:\n        return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "unknown_decorator": (prefix + "@replace_test\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "known_parametrize_pin": ("import pytest\n" + prefix + "@pytest.mark.parametrize('x', [1])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
++        "fake_pytest_decorator": ("pytest=fake\n" + prefix + "@pytest.mark.parametrize('x', [1])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "marked_parametrize_pin": ("import pytest\n" + prefix + "@pytest.mark.parametrize('x', [pytest.param(1, marks=pytest.mark.skip)])\ndef test_pin(x):\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "skipped_test_pin": (prefix + "@pytest.mark.skip()\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "conditional_pin": (prefix + "def test_pin():\n    if False:\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "shadowed_definition": (prefix + "EXPECTED=subject.LIMIT\ndef unrelated():\n    EXPECTED=3\nassert subject.LIMIT == EXPECTED\n", True),

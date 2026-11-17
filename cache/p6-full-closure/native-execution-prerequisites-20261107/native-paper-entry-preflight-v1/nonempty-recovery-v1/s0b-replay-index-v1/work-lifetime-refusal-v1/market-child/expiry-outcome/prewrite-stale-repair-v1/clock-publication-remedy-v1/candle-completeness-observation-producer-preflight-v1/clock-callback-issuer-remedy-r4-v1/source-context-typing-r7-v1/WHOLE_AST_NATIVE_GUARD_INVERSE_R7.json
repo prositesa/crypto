@@ -1,0 +1,51 @@
+{
+  "scope": "READ_AST_AND_COMPILE_ONLY_NO_PRODUCT_IMPORT_OR_EXECUTION",
+  "failed_type_receipt_sha256": "816373de0be4d49c6c957a1a0e975776a9ea1f7ebe55a07942afd397cf344d74",
+  "files": {
+    "src/trader/marketdata/candle_store.py": {
+      "old": "8198fbd972e02bbeaad3ae5303fad1dec48c21ec9c22730f4e9ad8595aa80e53",
+      "new": "5135fb66706dccf4aa42947d810edfc44bf67b97837d1782d80dc5b27e414657",
+      "whole_AST_inverse": true,
+      "precise_inverse_counts": {
+        "list_annotation": 1,
+        "role_rhs": 0,
+        "literal_type_identity": 0,
+        "opaque_fn_type": 0,
+        "role_narrowing": 1
+      },
+      "changed_original_functions": [
+        "_make_contract_candle_ports",
+        "_make_contract_candle_ports.source_context"
+      ],
+      "all_existing_raises_returns_asserts_exact": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old": "ad657439ccc3d0eb543615bfa088f68955443e2d157f178ad37348aac79f3c85",
+      "new": "b1567ebf16ca06a524c965a236c03b988f4b7c366a80411c02f0ee83dfd14942",
+      "whole_AST_inverse": true,
+      "precise_inverse_counts": {
+        "list_annotation": 0,
+        "role_rhs": 1,
+        "literal_type_identity": 1,
+        "opaque_fn_type": 1,
+        "role_narrowing": 0
+      },
+      "changed_original_functions": [
+        "_original_candle_store_seal"
+      ],
+      "all_existing_raises_returns_asserts_exact": true
+    }
+  },
+  "new_runtime_guard_calls": 0,
+  "no_claim_of_new_typepass": true,
+  "guard_equivalence": {
+    "Store": "Original exact native_type(role) guard remains first; None and __class__ are only examined after it accepted actual native tuple, before original size/subscript. list_kind annotation preserves identical literal runtime object. No seal/holder/Source callbacks/order changed.",
+    "Source": "Retains same typed full8 native tuple class via builtin tuple, checks actual object IS fresh literal native tuple class BEFORE any use. A donated global tuple object refuses before metadata attributes. Existing raw_type is the literal native type local captured at original function entry; using it for the existing FunctionType test preserves exact check without compiler's redundant typed-first-field inference.",
+    "unchanged": "Same Source keeper/full8/cell/default/kwitems/seal identity and post-init append, producer/abort/mapping/clock/financial behavior, original errors and return objects unchanged."
+  },
+  "literal_identity_before_native_class_use": true,
+  "PAGE_unchanged": {
+    "CandleStore._complete_source_series": 892,
+    "CandleStore.add_history": 1027
+  }
+}

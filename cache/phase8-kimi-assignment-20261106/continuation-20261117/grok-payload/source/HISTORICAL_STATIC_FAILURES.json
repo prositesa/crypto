@@ -1,0 +1,25 @@
+{
+  "status": "HISTORICAL_STATIC_FAILURES_FIXED",
+  "first_ruff": [
+    "magic-value-comparison: len(header) != 64; introduced ELF_HEADER_BYTES",
+    "new-line formatting warnings; ruff format applied",
+    "raises regex raw-string warning; explicit raw string used"
+  ],
+  "first_mypy": {
+    "path": "tests/unit/deploy/test_verify_grok_bundle.py",
+    "line": 878,
+    "error": "Argument 1 to _hash has incompatible type bytearray; expected bytes [arg-type]",
+    "repair": "Explicit bytes(data) conversion at mutation-only hash call"
+  },
+  "first_guard": {
+    "path": "tests/unit/deploy/test_build_grok_bundle.py",
+    "line": 1482,
+    "error": "unpinned subject constant scripts.deploy.build_grok_bundle.DECODED_HEADER in fixture/row/oracle",
+    "repair": "Independent bytes literal in collected test pin, separate fixture header retained"
+  },
+  "rerun_evidence": [
+    "STATIC_CHECKS.json",
+    "GUARD_PREFLIGHT.json"
+  ],
+  "product_tests_run": false
+}

@@ -1,0 +1,39 @@
+{
+  "base": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "old_top_level_functions_and_classes_unchanged": 55,
+  "source_changed": false,
+  "hunk_target": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "hunk_blob": "1a15056c6f4d49abc011974a15274e66b513f649",
+  "hunk_sha256": "72d732b1a4d396a00ea00e9b484297e75171ed1e03cb19ec3697c9fc8c6a6d76",
+  "ast_checks": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_c4c5a6fd-5f1-22\\tests\\unit\\deploy\\test_verify_claude_bundle.py": {
+      "sha256": "731a470ea68c0d28fa043af2e8e930f93828efda6f491971ab74ec854568d2a7",
+      "new_property_tests": [
+        "test_property_untrusted_bundle_bytes_have_closed_deterministic_outcomes",
+        "test_property_arbitrary_gzip_payload_reaches_the_tar_parser",
+        "test_property_untrusted_manifest_bytes_have_closed_deterministic_outcomes",
+        "test_property_structured_manifest_values_have_closed_deterministic_outcomes",
+        "test_property_valid_encodings_keep_the_complete_tar_identity"
+      ]
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\r6c\\test_brain_cli_bundle_properties.py": {
+      "sha256": "bdc7c2ee97f4e5f092afe0cdbb95eb246a3b667d359da7c97fa0c0463c349778",
+      "new_property_tests": [
+        "test_property_root_untrusted_bytes_are_closed_and_deterministic",
+        "test_property_root_arbitrary_tar_has_closed_outcomes_under_a_synthetic_pin",
+        "test_property_root_arbitrary_manifest_reaches_json_with_synthetic_pin",
+        "test_property_root_and_offline_agree_for_the_same_approved_tar",
+        "test_property_root_and_offline_refuse_an_edited_approved_bundle"
+      ]
+    }
+  },
+  "runtime": "UNRUN-PENDING-LINUX",
+  "scope_note": "Root parity uses same approved tar digest and length. Synthetic tar pin in parser-totality cases is never production approval.",
+  "lint_initial_failures": [
+    "PT017 assertion directly inside except; moved fixed captured fields outside except without changing oracle",
+    "E501 long strategy expression; formatted",
+    "cache path lacks tests per-file lint settings; linted with actual target path; TC003 Path moved TYPE_CHECKING, composite assertion split, nested with combined"
+  ],
+  "source_commit": "df42554d406c3fabcd11948d9571996490378024",
+  "sync": "attempt started, wrapper session56243 pending with no output; no mirror or push completion inferred"
+}

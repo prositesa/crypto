@@ -1,0 +1,65 @@
+{
+  "scripts/deploy/build_grok_bundle.py": {
+    "added": [
+      "decoded_facts",
+      "decoded_manifest",
+      "require_runtime_open"
+    ],
+    "changed": [
+      "build_bundle",
+      "main"
+    ],
+    "held": [
+      "_canonical",
+      "_check_member",
+      "_common_facts",
+      "_constant",
+      "_finite",
+      "_gunzip",
+      "_gzip",
+      "_header",
+      "_identity",
+      "_manifest",
+      "_members",
+      "_package_json",
+      "_package_row",
+      "_padded",
+      "_pairs",
+      "_platform_facts",
+      "_qualify",
+      "_snapshot",
+      "_sri",
+      "_tar_bytes",
+      "_tar_length",
+      "_trailer",
+      "_unmeasured_fields",
+      "_vendor_contract",
+      "_wrapper_facts",
+      "require_unmeasured_nulls"
+    ],
+    "removed": []
+  },
+  "scripts/deploy/verify_grok_bundle.py": {
+    "added": [],
+    "changed": [
+      "_bundle_limit",
+      "_gunzip",
+      "_manifest",
+      "_members",
+      "_snapshot",
+      "_tar_limit",
+      "main",
+      "verify_bundle"
+    ],
+    "held": [
+      "_canonical",
+      "_canonical_header",
+      "_identity",
+      "_nonfinite",
+      "_octal",
+      "_pairs",
+      "_qualify"
+    ],
+    "removed": []
+  }
+}

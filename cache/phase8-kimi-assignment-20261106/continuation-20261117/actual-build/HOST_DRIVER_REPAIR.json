@@ -1,0 +1,15 @@
+{
+  "status": "REPAIRED_SOURCE_ONLY_UNRUN",
+  "old_sha256": "c2ce4f0b3cf0f7a5fabc840726687633575dad217881aebf1250d3e3cda91d22",
+  "sha256": "9a7ac98b5b1b73740093ff239fd592a5635db739903803aeaa4a392d9d573ae2",
+  "checks": "AST parse and source-control placement assertions only; no subprocess/runner execution",
+  "repairs": [
+    "required explicit reviewed driver/gate/self hashes validated before import",
+    "repeat identity pins/P6active check before output/create/dispatch",
+    "accept only symbolic-ref exit1 as detached",
+    "terminal identity/pin/image/ownlabel cleanup checks independently guarded with errors/unknown nonzero",
+    "receipt records exactarguments/hostcommand/containercommand and expectedpins",
+    "ownlabel docker ps -a absence required; no delete/interruption"
+  ],
+  "remaining": "Root source review then externalresourcelease/currentPG/frozenhead/expectedpins supplied beforeexecution; futureinnerdriver extension changes require new pin"
+}

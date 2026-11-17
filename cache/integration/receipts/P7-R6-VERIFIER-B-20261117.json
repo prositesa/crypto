@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p7-r6-20261117",
+ "label": "P7-R6-VERIFIER-B-20261117",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "P7-R6-VERIFIER-B-20261117",
+  "--",
+  "tests/unit/deploy/test_verify_claude_bundle.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T02:07:04Z",
+  "head": "7a6b86a5e5f38698b76e0cad0933635ffd4ba321",
+  "tree": "d43f1b5792f10d50b8f48b8b16844cfdc3e42e66",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "c39af0d4f93a3f6db6edde08184fade7f2b5e063a03efdaaf01c53291dc31f4e"
+ },
+ "after": {
+  "utc": "2026-11-17T02:08:48Z",
+  "head": "7a6b86a5e5f38698b76e0cad0933635ffd4ba321",
+  "tree": "d43f1b5792f10d50b8f48b8b16844cfdc3e42e66",
+  "status_porcelain": [],
+  "tracked_files": 2507,
+  "tracked_index_sha256": "c39af0d4f93a3f6db6edde08184fade7f2b5e063a03efdaaf01c53291dc31f4e"
+ },
+ "scope": {
+  "base": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "delta": true,
+  "required": [
+   "tests/unit/deploy/test_verify_claude_bundle.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN P7-R6-VERIFIER-B-20261117: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,98 @@
+{
+  "reviewer": "Codex p8_grok_verifier independent source review",
+  "time_utc": "2026-11-17T02:36:05.783413+00:00",
+  "verdict": "APPROVED",
+  "source_head": "3548e7e08e0ae35046f347bb6d207f15474c7f66",
+  "base": "b5c765bd165bb0fe46e6fcf96929b5e33c025196",
+  "source_sha256": {
+    "scripts/deploy/build_ollama_model_bundle.py": "e6886263e8fbeaa16d30b4004425916210edf31a491b453f64217c7922d695bf",
+    "scripts/deploy/verify_ollama_model_bundle.py": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375",
+    "tests/unit/deploy/test_build_ollama_model_bundle.py": "a1dd7d7a8370a0f2ab001ea34ec07c1bae68645b2405a690d75cf3c6417de5df",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py": "e8be4c19c87880b69e92e5c5b7c9f11f62e5a6dc5e25abaf98d6151303158573"
+  },
+  "findings": [],
+  "contract_evidence": {
+    "vendor_manifest_bytes": 1088,
+    "vendor_manifest_sha256": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+    "vendor_config_bytes": 177,
+    "vendor_config_sha256": "37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+    "config": {
+      "model_format": "gguf",
+      "model_family": "qwen35",
+      "model_families": [
+        "qwen35"
+      ],
+      "model_type": "1.9B",
+      "file_type": "Q4_K_M",
+      "renderer": "qwen3.5",
+      "parser": "qwen3.5",
+      "requires": "0.30.0"
+    },
+    "runner": "llamacpp",
+    "format": "gguf",
+    "ordered_layers": [
+      {
+        "mediaType": "application/vnd.ollama.image.projector",
+        "from": "mmproj.gguf",
+        "size": 671372768,
+        "digest": "sha256:5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b"
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.model",
+        "from": "model.gguf",
+        "size": 1274396992,
+        "digest": "sha256:20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c"
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.template",
+        "from": null,
+        "size": 13,
+        "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.license",
+        "from": null,
+        "size": 11343,
+        "digest": "sha256:50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+      },
+      {
+        "mediaType": "application/vnd.ollama.image.params",
+        "from": null,
+        "size": 65,
+        "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff"
+      }
+    ]
+  },
+  "checks": {
+    "held_llama_function_asts": [
+      "_descriptor",
+      "_layers",
+      "_parse_manifest",
+      "_vendor_manifest",
+      "_chunks",
+      "_qualify_blob",
+      "_gguf",
+      "_canonical",
+      "_copy_blob",
+      "_stream_members",
+      "_write"
+    ],
+    "llama_semantics": "Original _parse_manifest path retained. Added projector field defaults None; no added bundle field for Llama. Original branch returns/config/rootfs behavior and streaming/copy bodies retained.",
+    "pin": "Qwen exact mixed-case model/URL/manifest1088/1e2d21a4 identity agrees with saved official bytes; original Llama pin still asserted independently.",
+    "qwen_schema": "Closed six top-level fields with runner llamacpp and format gguf; exactly ordered projector/model/template/license/params, exact mmproj.gguf/model.gguf from values, descriptor size/digest types and uniqueness reused.",
+    "qwen_config": "Exact eight-field177-byte dialect, qwen35/Q4_K_M/1.9B/renderer/parser qwen3.5/requires0.30.0; legacy rootfs branch not required or weakened.",
+    "streaming": "Both projector671372768 and model1274396992 are streamed with existing size/SHA256/custody loops; only24-byte GGUF headers retained; verifier streams and compares every blob size/hash before re-deriving both headers.",
+    "bundle_equality": "Original canonical expected manifest equality compares recomputed projector_gguf and model data; raw vendor manifest is packed unmodified.",
+    "tests": "Independent literal Qwen config, layers, origins and header counts; builder/reader healthy paths, wrong runner/format/from, missing/extra projector, bad header, config extra key, carried projector tamper, blob tamper and actual removed-projector-check source mutant. Existing Llama controls/pins adjusted for the expanded closed table without dropping their outcomes.",
+    "bounds": "No changed size, chunk, retained JSON, tar, member-count or gzip limits; Llama allowed media set remains unchanged.",
+    "claims": "All installed/loaded/executed/measured/signature flags remain false and MODEL_STORE_CONTRACT_OPEN retained. No installed runtime/server/capture/provider acceptance asserted.",
+    "runtime_tests_executed_by_reviewer": false,
+    "product_imported_by_reviewer": false,
+    "full_blob_hashes_repeated": false
+  },
+  "limits": [
+    "Source review only. Reuse saved artifact hash provenance; reviewer checked manifest/config/header bytes and sizes without replaying large hash measurements.",
+    "Current source-qualified Linux/native tests, actual bundle builds, independent integrated review/merge/release and product model-store/Ollama runtime remain Root acceptance obligations."
+  ],
+  "next": "Root can integrate this exact source and run its tool-derived affected scope, retaining runtime and phase debt."
+}

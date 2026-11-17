@@ -1,0 +1,141 @@
+{
+  "format": "p6.paired-http-market.independent-source-review.v1",
+  "at": "2026-11-17T03:10:42.782705+00:00",
+  "reviewer": "/root/p6_disable_role_review, nonauthor of this cache implementation and its20tests",
+  "disposition": "OPEN4_BOUNDED_SOURCE_REVIEW_NO_RUNTIME_OR_PHASE_ACCEPTANCE",
+  "subject": {
+    "checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\checkpoint-002-final-source\\CHECKPOINT.json",
+    "checkpoint_sha256": "fb6333584c4f918fb83d84823d5867a35a363b8c42d29a6ca5a6a79c2331d027",
+    "author_result_sha256": "39dd0e7f1d11bf2b48498e7b32d390806c88e1a388ba8bebe7e7ba587edf9f6c",
+    "source_proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\independent-source-review-v1\\SOURCE_PROOF.json",
+    "source_proof_sha256": "6b8b6c341609a081f16c29d10ab3e4b7e8676d412e9d2042eee8bbcf89e7f547",
+    "physical_source": "NOT_EDITED",
+    "git_hf": "NOT_EDITED"
+  },
+  "findings": [
+    {
+      "id": "HTTPSTREAM-01",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_PROVEN",
+      "title": "EOF completion handler loses its own primary when retirement also fails",
+      "locations": [
+        "src/trader_dash/http_market_stream.py:294",
+        "src/trader_dash/http_market_stream.py:343",
+        "src/trader_dash/http_market_stream.py:356",
+        "src/trader_dash/http_market_stream.py:360"
+      ],
+      "cause": "primary is assigned only by the sibling except BaseException handler. Exceptions raised inside except StopAsyncIteration (post-EOF check, terminal _deliver/send, _wait, or cancellation) do not re-enter that sibling handler. finally then catches original_close failure with primary still None and raises the cleanup failure, masking the actual completion error.",
+      "concrete_path": "Genuine native EOF -> terminal http.response.body send raises/cancels -> native retirement returns a distinct failure. Current finally surfaces retirement failure instead of retaining the terminal-send/cancellation primary with explicit secondary/debt.",
+      "minimal_repair": "Put EOF handling inside an outer error-owned primary-capture boundary that also owns its awaits, retaining genuine close and the original no-reconnect/currentness checks. Do not change the accepted EOF/native endpoint contract.",
+      "causal_controls": [
+        "Healthy genuine EventSubscription EOF while listener/endpoint current; terminal empty body and actual once retirement.",
+        "Distinct terminal-send primary plus actual retirement secondary: assert exact primary object remains surfaced with secondary/debt, no fresh stream reservation while debt.",
+        "Cancellation or currentness refusal in the EOF completion handler plus cleanup failure; assert exact primary preservation."
+      ],
+      "runtime_status": "NOT_RUN; language/control-flow proof, not an observed native failure"
+    },
+    {
+      "id": "HTTPSTREAM-02",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_PROVEN",
+      "title": "Dynamic retired dispatch after a source refusal may call the changed delegate",
+      "locations": [
+        "src/trader_dash/app.py:379",
+        "src/trader_dash/app.py:722",
+        "src/trader_dash/http_market_stream.py:204",
+        "src/trader_dash/http_market_stream.py:441"
+      ],
+      "cause": "_HTTP._stream finally unconditionally calls owner.retired() after awaiting owner.run. If HTTPMarketStream.retired is changed during send, retained source checks can detect drift and perform original retirement, but this finally performs a fresh dynamic method lookup without any guard first. It can invoke the changed function while unwinding the source refusal. close_stream has the same dynamic owner.close()/retired() family and must retain genuine operations for the finite shutdown path.",
+      "concrete_path": "During a blocked send replace only HTTPMarketStream.retired (or same function __code__) with a recording donor. Watcher detects the class/source drift and run uses retained original_close. _HTTP._stream finally then invokes the donor retired method before propagation.",
+      "minimal_repair": "Retain and authenticate the exact original retirement accessor and closer before entry; call that original on this known owner, preserving false/debt on failed retirement. Qualify the exact close_stream shutdown callers without a generic walker.",
+      "causal_controls": [
+        "Healthy original stream/disconnect establishes genuine retirement.",
+        "After-send retired method/code substitution: source refusal, zero donor calls, physical once retirement, exact restoration, fresh healthy stream.",
+        "Original close raises: keep owner reservation and debt; never accept a changed retired accessor returning true."
+      ],
+      "runtime_status": "NOT_RUN; concrete call-site/source proof"
+    },
+    {
+      "id": "HTTPSTREAM-03",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_PROVEN",
+      "title": "Source witness invokes its altered error constructor to reject that constructor",
+      "locations": [
+        "src/trader_dash/http_market_stream.py:33",
+        "src/trader_dash/http_market_stream.py:79",
+        "src/trader_dash/http_market_stream.py:93",
+        "src/trader_dash/http_market_stream.py:572"
+      ],
+      "cause": "StreamHeldError.__init__ is included in _SOURCE_ROWS. Changing its code preserves the class dictionary function object, so _CLASS_ROWS passes; _SOURCE_ROWS notices the code mismatch then raises StreamHeldError through the same altered constructor. A donor can execute before the intended refusal. Other StreamHeldError raises use the same mutable constructor.",
+      "minimal_repair": "Use an independently retained/native refusal construction for this finite source witness before any changed error constructor can be called, consistent with the existing security.py native error boundary. Preserve the error type/closed outcome without trusting the source under rejection.",
+      "causal_controls": [
+        "Healthy original source check.",
+        "Change only original StreamHeldError.__init__.__code__ after helper import and before first consumer, assert refusal and zero donor invocation; restore exact code and demonstrate genuine healthy source.",
+        "Repeat mutation at an actual post-await/source-refusal boundary to prove original cleanup and primary/debt remain intact."
+      ],
+      "runtime_status": "NOT_RUN; source/identity reasoning only"
+    },
+    {
+      "id": "HTTPSTREAM-04",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_PROVEN",
+      "title": "New runtime-created currentness callback is not authenticated before post-await calls",
+      "locations": [
+        "src/trader_dash/http_market_stream.py:224",
+        "src/trader_dash/http_market_stream.py:230",
+        "src/trader_dash/http_market_stream.py:244",
+        "src/trader_dash/http_market_stream.py:265",
+        "src/trader_dash/http_market_stream.py:449"
+      ],
+      "cause": "_scope creates a new nested check function and returns it directly. Callers retain and call it after awaits; _SOURCE_ROWS authenticates the _scope factory, not the produced callback code/closure. The check body verifies the retained _check function only after its own dispatch, so substituting the returned callback code bypasses that first guard and can execute a foreign delegate. Compile-only metadata independently confirms check freevars bindings/code/function/namespace/owner (five cells).",
+      "concrete_path": "Observe the original _scope return, change only that actual returned function.__code__ to a compatible-closure donor, leave factory and _CHECK_ORIGIN intact; next check() dispatch in run/_wait/_watch/_deliver invokes donor without checking produced callback identity. No generic heap rewrite or replacement factory is needed.",
+      "minimal_repair": "Retain finite produced callback code/global/closure-cell contents and verify them independently before every first and post-yield callback dispatch, or replace this callback dispatch with an already authenticated original operation. Keep native closer separate and source-valid cleanup even when currentness is revoked.",
+      "causal_controls": [
+        "Healthy actual callback before mutation.",
+        "Compatible-arity original returned callback code and one actual closure-cell substitution at a concrete post-await point, zero donor calls, fail closed, no extra frame/pull, genuine retirement and restoration."
+      ],
+      "runtime_status": "NOT_RUN; compile-only metadata and actual source dispatch proof"
+    }
+  ],
+  "qualified_observations": [
+    "Independent stream/scalar reservations exist at both _HTTP and _Runtime; admission selects STREAM for only the fixed path, and duplicate stream refuses while scalar reads retain their original lane.",
+    "Query is bounded and exact one symbols field; original wire validates symbol syntax/count/uniqueness. No private response data, pairing cookie or CSRF token is serialized by the helper.",
+    "paired_stream rechecks genuine policy/facts/cookie lookup before and after protected operations and uses GET/same-origin semantics; watcher supplies idle revocation observation. No activity/budget/account writer is introduced.",
+    "One next operation precedes one complete send; slow send prevents another pull; watcher/disconnect race is independent. The raw security/producer checks and original Core native closer remain available.",
+    "Original native Core200/dependency8 bytes match the pins copied in BASE/addenda. No source changes to these dependencies in this proposal. Existing native endpoint/peer/UID/frame/sequence/timeout algorithms were inspected for causality only, not re-reviewed or runtime-qualified.",
+    "App HTTPMessage/HTTPReceive/HTTPSend are TYPE_CHECKING aliases of original Starlette types; helper imports app only in TYPE_CHECKING and uses deferred annotations/string casts. No runtime import cycle was identified in this type-only join."
+  ],
+  "tests_review": {
+    "literal_functions": 9,
+    "literal_cases": 20,
+    "reserved_request_absent": true,
+    "execution": "ALL_UNRUN",
+    "substance": "Tests use actual Core/server plus hubrig and cover happy relay/scalarcoexistence, five query refusals, five admission refusals, idle revocation, second stream, bounded slow send, READ-facts refusal, two function-code mutations and three retirement scenarios. Function-code donors for _check/_event have compatible zero-freevar shape; no tests were imported or executed.",
+    "limits": [
+      "Legacy HTTP fixture source capture adaptation is explicitly outstanding; a fixture may refuse before the claimed path, so20cases have no observed acceptance credit.",
+      "New role fixture rebuilds finite guard/capture rows for ordinary UID DATA only; genuine UID1002/1003/platform/default acceptance is not proved.",
+      "Healthy-before plus same-owner restoration/freshhealthy controls are missing for the specific four findings above.",
+      "Constructor/adopted runtime callback/retired post-refusal/EOF terminal primary paths are not covered by the20cases.",
+      "Wholefullpayload/UI/L12 chart/orderbook/trades/symbolbar/24h producers and browser remain OPEN."
+    ]
+  },
+  "architecture": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\independent-source-review-v1\\ARCH_CHILD_REVIEW.json",
+    "sha256": "f44bcd62466d2c9bc649216be2e31a9f8f5a1f4c614377e43e4de15f2e562995",
+    "disposition": "C0_BOUNDED_ARCHITECTURE_SEMANTIC_SOURCE_ONLY",
+    "summary": "Original scope_portal bytes/grants and generic scanner held;192 old declarations exact,10changed,23added,0removed and one STREAM_ORIGIN capsuleprepend. Five pairedARCHtests/nine literalcases remain UNRUN.",
+    "debt": "Exact separate Core200 ARCH source byte/AST provenance was not supplied by BASE; semantic join reviewed but previous200 identity acceptance not inferred."
+  },
+  "reported_static": {
+    "sha256": "5e6b10059a1f2f23d274cd0da5c7f5e0a7418bcd525b8d0d97b9a5027bd2569d",
+    "result": "Reported Ruff13/Mypy5 PASS on frozen inputs; artifact hash verified, checks NOT rerun and do not close source findings."
+  },
+  "limits": [
+    "No physical/Git/HANDOFF/sharedtool/source edits. Only ignored review evidence authored.",
+    "No product/test import, execution of architecture predicates, pytest, runtime, Docker, SSH, native, DB, build or network. Compile used only to inspect original nestedCodeType metadata.",
+    "Original PR203 fullgate is under Root custody and was not touched/replayed.",
+    "Source-only review does not claim fullC0, currentPG, native/runtime/gate success, physical integration, merge or Phase6 completion.",
+    "Protectedbootstrap/old007735alias content/stat/hash was never accessed."
+  ],
+  "next": "Root author repairs the four finite findings in cache under exact ownership, adds causal source controls, freezes a new checkpoint and preserves this OPEN4. Then independent bounded delta review plus original source/static/affected-runtime qualification; no blanket prior-pass replay."
+}

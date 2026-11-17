@@ -1,0 +1,18 @@
+{
+  "at_utc": "2026-11-17T03:12:43.962328+00:00",
+  "lease": "39ffae5a24d9669880dd09e1816649060ea432bd11359188b2850c48ef9208a9",
+  "scope": {
+    "src/trader/sys/service/paper_service.py": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9",
+    "tests/unit/service/test_native_paper_service.py": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+    "src/trader/sys/service/paper_execution.py": null,
+    "tests/unit/service/test_default_paper_execution.py": null
+  },
+  "design": [
+    "Service.start only constructs native execution owner after SAME preview, preserving old no-I/O/empty quote cache/Hub stopped/originalGENESIS tests. Owner.start does actual original native Hub.start/watch/fullkey checks/first pairedMARKET. BootstrapB must call it later; A alone does not close defaultD1.",
+    "Service defining closure holds completion factory and owner operation definitions before first use; no caller-selected authorization/checker.",
+    "Owner constructs original samepreview.risk actorchain once, retains operations/tasks/locks; actual native source bind_entry once.",
+    "One notification reader plus serialized MARKET worker; event payloads wake only; originalcurrent sources produce data. preadmission MARKET always outside collect and before original executor/settings.",
+    "Owner close first stopsnewrequests and joins exacttask set/market tasks/sourcequiescence before actor reader close/Service providerdisposal. Firstexceptions/debt retained."
+  ],
+  "no_runtime_or_sourceW_changes": true
+}

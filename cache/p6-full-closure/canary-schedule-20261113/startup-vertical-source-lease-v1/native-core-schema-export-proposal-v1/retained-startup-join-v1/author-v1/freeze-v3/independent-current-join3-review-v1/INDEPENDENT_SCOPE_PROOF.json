@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-17T03:13:36.494891+00:00",
+  "source_scope": {
+    "src/trader/store/runtime.py": {
+      "before_sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+      "after_sha256": "3e219a5b8cc92ebe9c3b02619bbca3f8dff3182afa19a653fbb3a51c935caa09",
+      "whole_byte_forward_inverse_exact": true,
+      "patch_hunks": 15,
+      "changed_old": [
+        "ExecutionStoreRuntime.__init__",
+        "ExecutionStoreRuntime.market_schema_fact",
+        "ExecutionStoreRuntime.close"
+      ],
+      "added": [
+        "ExecutionStoreRuntime.schema_read_context",
+        "ExecutionStoreRuntime.read_core_schema",
+        "ExecutionStoreRuntime.open_market_schema",
+        "_release_reader_current"
+      ],
+      "old_held": 27
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+      "after_sha256": "357d6dc65b3591a14f55e5e41365aba5a6f064dda8101da082307370a699d000",
+      "whole_byte_forward_inverse_exact": true,
+      "patch_hunks": 2,
+      "changed_old": [
+        "ProductionExecutionBootstrap.prepare"
+      ],
+      "added": [],
+      "old_held": 33
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "before_sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+      "after_sha256": "6da04bbf468b00a6928629b81b6fdb8578aa21e6c781099b2a3617178188613c",
+      "whole_byte_forward_inverse_exact": true,
+      "patch_hunks": 6,
+      "changed_old": [],
+      "added": [
+        "_MetaStartupProfile.__init__",
+        "_MetaStartupProfile.observe",
+        "_MetaStartupProfile.install",
+        "_MetaStartupProfile.restore",
+        "test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+        "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption",
+        "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+        "test_native_preflight_cancelled_observer_reuses_completed_market_once",
+        "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication"
+      ],
+      "old_held": 6
+    }
+  },
+  "old_IR0151_exact_runtime_operations_reused": [
+    "ExecutionStoreRuntime.schema_read_context",
+    "ExecutionStoreRuntime.read_core_schema",
+    "ExecutionStoreRuntime.open_market_schema",
+    "ExecutionStoreRuntime.market_schema_fact",
+    "ExecutionStoreRuntime.close",
+    "_release_reader_current"
+  ],
+  "held3": {
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "tests/unit/service/test_app.py": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64"
+  },
+  "current_dependency5": {
+    "src/trader/risk/__init__.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\dependency-current\\src\\trader\\risk\\__init__.py",
+      "sha256": "bc60ff18b0cad42062e4cf3a5a0688ddfb9cb58643c4d9e80abeb1eb53256d49"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\dependency-current\\src\\trader\\risk\\paper_prepared.py",
+      "sha256": "2aea0c93f427dabee0720831960d1a50887801e169008e2e7a23d7b12d8f1a71"
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\dependency-current\\src\\trader\\sys\\service\\paper_inputs.py",
+      "sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\dependency-current\\src\\trader\\sys\\service\\paper_runtime.py",
+      "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\dependency-current\\src\\trader\\sys\\service\\paper_service.py",
+      "sha256": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9"
+    }
+  },
+  "old4_raw_and_AST_exact": [
+    "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+    "test_revoked_default_owner_cannot_create_late_execution_inputs",
+    "test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "test_actual_preflight_cancellation_reuses_same_completed_store_open"
+  ],
+  "new5_literal_selectors": [
+    "test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+    "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption",
+    "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+    "test_native_preflight_cancelled_observer_reuses_completed_market_once",
+    "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication"
+  ],
+  "new5_runtime": "UNRUN",
+  "reserved_request_absent": true,
+  "source_only_method": "ExplicitUTF8 reads, SHA256, wholebyte inverse and AST comparison; no product imports/predicates or static/runtime reruns."
+}

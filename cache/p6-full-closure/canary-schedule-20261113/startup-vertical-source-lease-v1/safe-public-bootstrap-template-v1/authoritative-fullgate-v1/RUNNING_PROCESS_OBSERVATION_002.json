@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-17T02:48:03.698696+00:00",
+  "read_only_reason": "Long-running original full gate; check own live process CPU and ancestry only, no in-container exec, no timeout/source changes.",
+  "stats": [
+    "cdc66aebf359 0.13% 1.173GiB / 4GiB",
+    "bd72a60f7da6 100.20% 1.063GiB / 4GiB"
+  ],
+  "processes": {
+    "cdc66aebf359": [
+      "PID                 PPID                COMMAND             ELAPSED             TIME",
+      "972                 949                 docker-init         43:00               00:00:00",
+      "985                 972                 python              43:00               00:00:02",
+      "1032                985                 python              42:57               00:00:03",
+      "1046                985                 python              41:29               00:14:28",
+      "27855               1046                python              00:13               00:00:02"
+    ],
+    "bd72a60f7da6": [
+      "PID                 PPID                COMMAND             ELAPSED             TIME",
+      "1018                994                 docker-init         42:58               00:00:00",
+      "1031                1018                python              42:58               00:00:03",
+      "1033                1031                python              42:57               00:00:03",
+      "1218                1031                python              40:18               00:14:28",
+      "27870               1218                python              00:01               00:00:00"
+    ]
+  }
+}

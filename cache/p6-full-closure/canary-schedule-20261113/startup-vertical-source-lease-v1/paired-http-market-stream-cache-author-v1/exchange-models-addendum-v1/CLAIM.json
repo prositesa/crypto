@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-17T02:59:46.943702+00:00",
+  "status": "EXACT_DEPENDENCY_COPY_ADDENDUM_BEFORE_CACHE_EDIT",
+  "path": "src/trader_domain/exchange_models.py",
+  "pins": {
+    "HTTP199": {
+      "head": "06c6b15e86d34668452b2197d1d550ee468a8d22",
+      "oid": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+      "bytes": 30007
+    },
+    "Core200": {
+      "head": "bee1fdcffb66d59313ff56eb0e9c705226a266b7",
+      "oid": "069fc1d5582151a9925bb8437754d530ea84cc20",
+      "sha256": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "bytes": 33592
+    }
+  },
+  "owner": "same p6_paired_http_preflight cache author / Root",
+  "measured_cause": "Strict Mypy003: Core200 contract_family imports MARKET_EXCHANGE_MODELS_ORIGINALS absent in HTTP199 exchange_models; its sole first-party clock input is held.",
+  "permitted": "Copy exact reviewed Core200 dependency bytes in cache proposal only; no authored edit.",
+  "unchanged": "All original cache-only limits; no physical source, new scope grant, network, runtime or phase acceptance.",
+  "next": "Requalify complete import and capture closure; preserve original static failure and exact source identities."
+}

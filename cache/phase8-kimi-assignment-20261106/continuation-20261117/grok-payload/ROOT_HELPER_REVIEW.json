@@ -1,0 +1,15 @@
+{
+  "verdict": "APPROVED_FOR_HOST_DATA_ONLY_SELFCHECK_THEN_MEASUREMENT",
+  "reviewer": "Root01a1e732 nonauthor",
+  "CSharpSHA256": "f105285846e0bb377a76aef8b757ce75d27aca8c251270eeebd4defdb8c6efa7",
+  "driverSHA256": "cfb9e2d28d1ed03f25cca73cec9667823a373872f4435d19b933b4482fdad1a5",
+  "scope": "Parse trusted pinned public archive as DATA only; no producttest/executableoutput/installation/Gate credit. Linux reproducibility remains required.",
+  "review": [
+    "Hardcoded archive andpayload exactbytes/SHA; read-onlyFileShare.Read no mutation",
+    "Fixedfour USTARmembers and boundedTarSize; memorypayload48.8MB fixed",
+    "IncrementalBrotli <=512MiB,1MiB buffer,completeconsumption+Done and sixsynthetic APIcontrols",
+    "Decodedbytes neverwritten/executed, onlyhash/count64byteELFheader",
+    "Rootadded ELF e_version==1 against originalheader; no machine-code execution",
+    "210s outerdeadline, no childprogramspawn in C#, no network; runtimeDLL+pwsh pinnedbefore/after"
+  ]
+}

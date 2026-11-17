@@ -1,0 +1,37 @@
+{
+  "app.py": {
+    "changed": [
+      "_sources",
+      "_Input.of",
+      "_HTTP.__init__",
+      "_HTTP._admit",
+      "_HTTP._execute",
+      "_HTTP.__call__",
+      "_Runtime.__init__",
+      "_Runtime._prepare",
+      "_Runtime.__call__",
+      "_Runtime._retire_request",
+      "_Runtime._finish"
+    ],
+    "added": [
+      "_HTTP._stream",
+      "_HTTP._claim",
+      "_HTTP._release",
+      "_HTTP.close_stream",
+      "_Runtime._claim",
+      "_Runtime._release"
+    ],
+    "removed": []
+  },
+  "security.py": {
+    "changed": [
+      "http_source_declarations",
+      "http_source_check"
+    ],
+    "added": [
+      "PortalSecurity._stream_current",
+      "PortalSecurity.paired_stream"
+    ],
+    "removed": []
+  }
+}

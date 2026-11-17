@@ -1,0 +1,234 @@
+[
+  {
+    "cell": null,
+    "code": "FBT001",
+    "end_location": {
+      "column": 30,
+      "row": 710
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\src\\trader_dash\\app.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 710
+    },
+    "message": "Boolean-typed positional argument in function definition",
+    "name": "boolean-type-hint-positional-argument",
+    "noqa_row": 710,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 70,
+      "row": 626
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\src\\trader_dash\\security.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 626
+    },
+    "message": "Private member accessed: `_origin_matches`",
+    "name": "private-member-access",
+    "noqa_row": 626,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "RUF100",
+    "end_location": {
+      "column": 47,
+      "row": 628
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\src\\trader_dash\\security.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 80,
+            "row": 628
+          },
+          "location": {
+            "column": 31,
+            "row": 628
+          }
+        }
+      ],
+      "message": "Remove unused `noqa` directive"
+    },
+    "location": {
+      "column": 33,
+      "row": 628
+    },
+    "message": "Unused `noqa` directive (unused: `SLF001`)",
+    "name": "unused-noqa",
+    "noqa_row": 628,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-noqa"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 85,
+      "row": 123
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\tests\\unit\\dash\\test_http_market_stream.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert b\"content-length\" not in headers\n            assert b\"set-cookie\" not in headers\n",
+          "end_location": {
+            "column": 1,
+            "row": 124
+          },
+          "location": {
+            "column": 1,
+            "row": 123
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 123
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 14,
+      "row": 127
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\tests\\unit\\dash\\test_http_market_stream.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert chunks\n            assert all(\n                c.startswith(b\"event: market\\ndata: \") and c.endswith(b\"\\n\\n\") for c in chunks\n            )\n",
+          "end_location": {
+            "column": 1,
+            "row": 128
+          },
+          "location": {
+            "column": 1,
+            "row": 125
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 125
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 83,
+      "row": 129
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\tests\\unit\\dash\\test_http_market_stream.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert payload[\"verb\"] == \"market.update\"\n            assert payload[\"sequence\"] == 1\n",
+          "end_location": {
+            "column": 1,
+            "row": 130
+          },
+          "location": {
+            "column": 1,
+            "row": 129
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 129
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 129,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 101,
+      "row": 130
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\tests\\unit\\dash\\test_http_market_stream.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "            assert csrf.encode() not in b\"\".join(chunks)\n            assert cookie.encode() not in b\"\".join(chunks)\n",
+          "end_location": {
+            "column": 1,
+            "row": 131
+          },
+          "location": {
+            "column": 1,
+            "row": 130
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 13,
+      "row": 130
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 130,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "SIM117",
+    "end_location": {
+      "column": 54,
+      "row": 277
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\static-context\\tests\\unit\\dash\\test_http_market_stream.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 276
+    },
+    "message": "Use a single `with` statement with multiple contexts instead of nested `with` statements",
+    "name": "multiple-with-statements",
+    "noqa_row": 276,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-with-statements"
+  }
+]

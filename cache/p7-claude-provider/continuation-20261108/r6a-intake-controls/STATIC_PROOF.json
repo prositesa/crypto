@@ -1,0 +1,35 @@
+{
+  "base": "0eb40fd6b48ab87676304630aea007ffb550fb2f",
+  "production_unchanged": true,
+  "prior_top_level_defs_preserved_except": [
+    "test_intake_entries_are_exactly_deploy_owned",
+    "_native_cli_install_main"
+  ],
+  "added_definitions": [
+    "_native_intake_record_size",
+    "test_intake_directory_maps_open_and_owner_refusals",
+    "test_intake_file_maps_open_and_owner_refusals",
+    "test_read_intake_maps_parent_and_read_refusals"
+  ],
+  "old_top_level_definition_count": 101,
+  "added_pytest_cases": 8,
+  "native_controls_previous": 47,
+  "native_controls_current": 48,
+  "lines": 2083,
+  "applied_blob": "8eaa721060fbba06147075635435f1f391c289cd",
+  "applied_file_sha256": "cafafcdf07c73247d1407366ea2e66475dd1c6284517adc339aff92df12c3cf4",
+  "patch_sha256": "9fcff95e33ab4cddf72ea26b4bcf9d88c031c3d3f8cc4d15426cae640bdadac7",
+  "ruff": "PASS",
+  "format": "PASS",
+  "runtime": "UNRUN-PENDING-LINUX",
+  "reserved_parametrize_request": false,
+  "pytest_functions": 36,
+  "pytest_cases_static": 120,
+  "mypy": "PASS: strict, no incremental, 10 explicit source files",
+  "mypy_initial_incomplete_inputs": "RED8 twice; preserved",
+  "control_map_delta": [
+    "INTAKE_PARENT",
+    "INTAKE_FILE",
+    "INTAKE_IO"
+  ]
+}

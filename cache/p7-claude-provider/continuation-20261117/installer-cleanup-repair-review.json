@@ -1,0 +1,60 @@
+{
+  "format": "crypto.source-review.v1",
+  "reviewer": "Codex /root/p7_census_controls",
+  "previous_full_review": "full-installer-review.json sha095ced353e04a7765d62c400a6b6eb6cb6fd254b6278c13b1788338dac843295 retained",
+  "reviewed_sources": [
+    {
+      "target": "deploy/router/brain_cli_install.py",
+      "lines": 1032,
+      "blob": "c7079fa0a96d0b6c6faf35642fddb54e21e57acb",
+      "sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "patch_sha256": "ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947"
+    },
+    {
+      "target": "tests/unit/deploy/test_brain_cli_install.py",
+      "lines": 2463,
+      "blob": "899613e78a910e73d5965556aa1f783474dd4c3e",
+      "sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+      "patch_sha256": "94e894f6aa785a01a77370ebbfc1dc7f701c54f2d49677023fcd9e2356408934"
+    }
+  ],
+  "verdict": "CLOSED_NO_BLOCKING_FINDINGS_SOURCE_ONLY",
+  "findings": [],
+  "closure": [
+    {
+      "id": "P7-INSTALL-F1",
+      "state": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "evidence": "install_tree retains primary BaseException identity, performs best-effort cleanup, adds bounded CLI_INSTALL_CLEANUP_RESIDUE notes; CliInstallError also keeps residue. Native cancellation success/failure witness checks identity, leftover exact names and content."
+    },
+    {
+      "id": "P7-INSTALL-F2",
+      "state": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "evidence": "_Created pending record before exclusive create; None identity prevents _remove from deleting an unmeasured existing name; actual persistent stat/fstat-failure controls verify debt and no blind removal. Conservative attempted-creation debt does not claim physical ownership."
+    },
+    {
+      "id": "P7-INSTALL-F3",
+      "state": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "evidence": "_publish records alternate final name before rename; _remove checks staging/final candidate identity and only deletes matching inode. Native post-rename cancellation verifies original tree removal; unrelated final directory preserved. Missing both names retains uncertain debt."
+    },
+    {
+      "id": "P7-INSTALL-F4",
+      "state": "SOURCE_CLOSED_RUNTIME_UNRUN",
+      "evidence": "_close_all attempts each descriptor once without ambiguous retry; preserves original exception and fixed close-failure note. _walk transfers current before closing previous so following is retired on failure; added real-FD control tests one/two close failures, exact code, notes, order and actual closed descriptors. Intake/install finalizers use same retirement. Successful publication then close failure refuses and preserves created-name debt."
+    }
+  ],
+  "checks": [
+    "Read entire changed ownership/cleanup surface and associated new tests; no unrequested public parsing/pin/mode/approval weakening.",
+    "42 unchanged original product function/class ASTs from prior945-line source were preserved; original tar/member/manifest/ELF/approval and installed-tree predicates unchanged.",
+    "Product1032lines sha9d430f8f; tests2463lines sha0c14dc39; current proof matches.",
+    "No literal reserved request parametrization; source/test AST parses.",
+    "Native fixture success/failure restoration uses real descriptors/created paths plus outer fixture cleanup; all runtime results remain UNRUN.",
+    "No test, product import/probe, Docker, router or deployment run by reviewer."
+  ],
+  "runtime": "UNRUN-PENDING-LINUX; source review closure does not prove failure controls or whole phase",
+  "remaining": [
+    "Root final static/type/pregate and physical hunk integration",
+    "new/affected Linux controls, native root install and failure cleanup witnesses",
+    "all phase acceptance dependencies/gates/release/B12"
+  ],
+  "identity_before_after": "HELD_IDENTICAL"
+}

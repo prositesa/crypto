@@ -1,0 +1,16 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "121d4885e433dd95ecc1e3b5a65354c13d27e921887de0b6032a479d87090c73",
+    "exit": 1,
+    "out": "unnecessary-literal-set: Unnecessary tuple literal (rewrite as a set literal)\n   --> src\\trader\\sys\\service\\paper_execution.py:313:16\n    |\n311 |             or result.not_trading\n312 |             or result.over_limit\n313 |             or set((*result.added, *result.already)) != {key.symbol for key in self._keys}\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n314 |         ):\n315 |             raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_ALL_SELECTED_KEYS_REQUIRED\")\n    |\nhelp: Rewrite as a set literal\n\nprivate-member-access: Private member accessed: `_runtime`\n   --> src\\trader\\sys\\service\\paper_execution.py:566:9\n    |\n564 |     NativePaperExecution._current(owner, retiring=retiring)  # noqa: SLF001 -- Exact original native owner association.\n565 |     if (\n566 |         owner._runtime is not runtime\n    |         ^^^^^^^^^^^^^^\n567 |         or owner._preview is not preview  # noqa: SLF001 -- Exact original native owner association.\n568 |         or owner._bundle is not bundle\n    |\n\nprivate-member-access: Private member accessed: `_bundle`\n   --> src\\trader\\sys\\service\\paper_execution.py:568:12\n    |\n566 |         owner._runtime is not runtime\n567 |         or owner._preview is not preview  # noqa: SLF001 -- Exact original native owner association.\n568 |         or owner._bundle is not bundle\n    |            ^^^^^^^^^^^^^\n569 |         or owner._financial is not financial  # noqa: SLF001 -- Exact original native owner association.\n570 |         or owner._hub is not hub  # noqa: SLF001 -- Exact original native owner association.\n    |\n\nFound 3 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "err": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "3bafc71954d44648c6108e7ba170e4ff8d7e2459fc05a93bfa7efa29889130fe",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  }
+]

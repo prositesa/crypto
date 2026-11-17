@@ -1,0 +1,52 @@
+{
+  "status": "PREPARED_BASELINE_ONLY_AWAITING_STABLE_AUTHOR_COMMIT",
+  "time_utc": "2026-11-17T03:12:29.716462+00:00",
+  "reviewer": "Codex p8_codex_completion independent of p8_grok_completion author",
+  "baseline_p7": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+  "baseline_identities": {
+    "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch": {
+      "source_commit": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+      "patch_sha256": "ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947",
+      "extracted_lf_sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "retained_cache_sha256": "8f3d17650ddafa8322056720f8033e3fafcccf84bdcf42342a918e74a0f587b0",
+      "retained_cache_matches_patch_after_only_lineending_normalization": true
+    },
+    "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch": {
+      "source_commit": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+      "patch_sha256": "94e894f6aa785a01a77370ebbfc1dc7f701c54f2d49677023fcd9e2356408934",
+      "extracted_lf_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+      "retained_cache_sha256": "6e28a58a184ef8882575bc707a4cfbdd351b867d3c813349bfc355c9818f4b1b",
+      "retained_cache_matches_patch_after_only_lineending_normalization": true
+    }
+  },
+  "partial_candidate_read": false,
+  "product_execution": false,
+  "review_checklist": [
+    "Exact row-selected closed payload layout only; no provider/version approval derived from a carried manifest or install_plan. Default Claude row and its historical verifier behavior remain.",
+    "Outer archive byte/hash pin checked before parsing; exact ordered member set according to IMAGE row with auxiliary Grok archives separately byte/hash pinned; reject extras, aliases, duplicate/missing or mutated entries.",
+    "Single-member TGZ fixed maximum based on IMAGE raw binary pin; bounded decompression, one gzip frame, exact inner path/header/member type/padding/end; no links or path extraction to filesystem.",
+    "Preserve distinction outer vendor archive digest versus installed raw executable digest. Raw payload passed to original VerifiedBundle and _stage only after exact raw length/hash/ELF/manifest checks.",
+    "_issued independently rechecks raw artifact against same IMAGE row, not compressed package bytes; changing VerifiedBundle artifact/type/provider/version/tar identity refuses before filesystem effects.",
+    "Compare original _stage/install_tree/_publish/_cleanup/lock/root/list/intake behavior and default Claude row AST. No model/Ollama intake or version/provider authority expansion merely from format support.",
+    "Production _APPROVED remains unchanged unless explicit reviewed current-input pins grant a row; prepared sample rows/tests do not claim installed/runtime acceptance.",
+    "Independent tiny raw/inner archive and Grok4member fixtures with literal expected bytes/hashes; preserve original tests; meaningful wrong-rawhash, wrong-inner/census, auxiliarypin, max-output, trailing/padding, canonical binding and issued-mutation controls.",
+    "Apply only published patch artifacts in isolated evidence to exact baseline and AST/format/type qualify, no product imports/tests on Windows; future Linux/native and actual external approvals remain OPEN."
+  ],
+  "baseline_facts": {
+    "approved_default": "Only claude_cli2.1.292 row",
+    "row_fields": [
+      "artifact_member",
+      "binary_name",
+      "artifact_bytes",
+      "artifact_sha256",
+      "tar_bytes",
+      "tar_sha256",
+      "installed_tree_sha256"
+    ],
+    "verified_bundle": "provider/version/tar_sha256 plus raw artifact bytes",
+    "stage": "bin0755 and bin/<binary>0555; artifact written unchanged then original tree measurement/publication",
+    "issued": "raw length and SHA checked before effects",
+    "acceptance": "IMAGE approval required; no activation from verification"
+  },
+  "next": "Root sends stable exact commit; read its patch blobs then independently reconstruct/apply and review resulting source. No verdict on partial candidate."
+}

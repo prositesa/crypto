@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE_REVIEW_APPROVED",
+  "reviewer": "p8_grok_completion independent of decoded driver delta",
+  "driver_sha256": "ef5d030083d820314adc3275336fbd4787809f6d6a32080f730d9ab55fbe68f0",
+  "previous_reviewed_sha256": "dd7e5e8533ea6d4c2d1d98e1a2cccaa8c51354a7ac8e8d573cea7727a286e708",
+  "product_source": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "product_files_sha256": {
+    "scripts/deploy/build_grok_bundle.py": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+    "scripts/deploy/verify_grok_bundle.py": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0"
+  },
+  "scope": "Read-only AST/text diff and actual argparse/build/verify contract read; no driver or product execution",
+  "findings": [],
+  "proof": [
+    "Only main function AST changes; all runner timeouts/logs/error/progress/noeffect helpers unchanged",
+    "Original Grok job retains wrapper/platform args and appends explicit --decoded-binary /p8-input/grok-1.0.52/grok-linux-arm64.decoded.data; current builder argparse accepts and passes keyword decoded_binary",
+    "Grok verification only appends --with-decoded-binary; verifier accepts store_true and selects four-member layout; other six bundle commands unchanged",
+    "Grok expected statuses change to BUNDLE_BUILT_RUNTIME_OPEN/BUNDLE_VERIFIED_RUNTIME_OPEN and match actual decoded branches; all other jobs already used those exact statuses",
+    "Both verifies bind decoded flag, size160670952, SHAfc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d, HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX, INSTALLATION_AND_RUNTIME_OPEN and logical/candidate tree equality to corresponding build",
+    "no_effects still requires installed_tree_measured/installed/executed/signature_verified false; actual product require_runtime_open also forces installable false",
+    "All seven bundle jobs retain2builds+2verifies, plus1server=29commands/8items; fullreport/physicalhash/size and verifier equality preserved"
+  ],
+  "limits": [
+    "Source review only: actual offline run and source receipt still required",
+    "Tree equality to builder is integration consistency; mathematical tree correctness remains the separately reviewed product source/test obligation",
+    "Host helper provenance remains DATA only, no installed/runtime or phase acceptance credit"
+  ]
+}

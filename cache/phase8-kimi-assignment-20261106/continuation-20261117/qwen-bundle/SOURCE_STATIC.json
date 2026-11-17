@@ -1,0 +1,41 @@
+{
+  "status": "SOURCE_STATIC_READY_RUNTIME_UNRUN",
+  "base": "b5c765bd165b",
+  "time_utc": "2026-11-17T02:34:10.962115+00:00",
+  "source_sha256": {
+    "scripts/deploy/build_ollama_model_bundle.py": "e6886263e8fbeaa16d30b4004425916210edf31a491b453f64217c7922d695bf",
+    "scripts/deploy/verify_ollama_model_bundle.py": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375",
+    "tests/unit/deploy/test_build_ollama_model_bundle.py": "a1dd7d7a8370a0f2ab001ea34ec07c1bae68645b2405a690d75cf3c6417de5df",
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py": "e8be4c19c87880b69e92e5c5b7c9f11f62e5a6dc5e25abaf98d6151303158573"
+  },
+  "held_llama_bodies": [
+    "_descriptor",
+    "_layers",
+    "_parse_manifest",
+    "_vendor_manifest",
+    "_chunks",
+    "_qualify_blob",
+    "_gguf",
+    "_canonical",
+    "_copy_blob",
+    "_stream_members",
+    "_write"
+  ],
+  "checks": {
+    "tests/unit/deploy/test_build_ollama_model_bundle.py": {
+      "existing_mutants_unique": 55
+    },
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py": {
+      "existing_mutants_unique": 43
+    }
+  },
+  "ruff": "PASS",
+  "mypy4": "PASS",
+  "runtime": "UNRUN_NO_WINDOWS_PRODUCT_TESTS",
+  "initial_failures": [
+    "Ruff line formatting, tuple parametrize, mutant exec noqa placement",
+    "mypy index narrowed from object and ModuleType dynamic PINS assignment",
+    "AST-only mutant inventory adapter needed MappingProxyType/name literal resolution; product was never imported"
+  ],
+  "contract": "Pinned Qwen1e2d21a4/1088; exact projector/model origins, runner/format, fixed177 config no rootfs, both GGUF3 DATA heads; Llama closed manifest parser unchanged."
+}

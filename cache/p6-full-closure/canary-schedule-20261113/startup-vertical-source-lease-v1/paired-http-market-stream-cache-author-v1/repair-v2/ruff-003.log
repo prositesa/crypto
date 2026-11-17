@@ -1,0 +1,13 @@
+unused-variable: Local variable `donor` is assigned to but never used
+   --> tests\unit\dash\test_http_market_stream.py:654:13
+    |
+653 |             monkeypatch.setattr(stream, "_TEST_DONOR_CALLS", calls, raising=False)
+654 |             donor = _zero_cell_donor
+    |             ^^^^^
+655 |             try:
+656 |                 with (
+    |
+help: Remove assignment to unused variable `donor`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

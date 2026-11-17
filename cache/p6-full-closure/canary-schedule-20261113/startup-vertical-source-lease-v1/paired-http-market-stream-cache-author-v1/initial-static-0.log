@@ -1,0 +1,1213 @@
+implicit-namespace-package: File `.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import asyncio
+14 | | import inspect
+15 | | import re
+16 | | from contextlib import asynccontextmanager
+17 | | from dataclasses import dataclass, field
+18 | | from pathlib import Path
+19 | | from types import CodeType, FunctionType
+20 | | from typing import TYPE_CHECKING, Final, NoReturn, cast
+21 | | from urllib.parse import parse_qsl
+22 | |
+23 | | from fastapi import FastAPI
+24 | |
+25 | | from trader_dash import assets as asset_source
+26 | | from trader_dash import core as core_source
+27 | | from trader_dash import devices as device_source
+28 | | from trader_dash import http_market_stream as stream_source
+29 | | from trader_dash import security as security_source
+30 | | from trader_dash.assets import PortalAsset, PortalAssets, PortalAssetsHeldError
+31 | | from trader_dash.core import PortalCoreClient, PortalCoreRefusedError
+32 | | from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
+33 | | from trader_dash.pairing import PortalPairingServer
+34 | | from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError
+35 | | from trader_dash.security import (
+36 | |     MAX_BODY_BYTES,
+37 | |     PAIR_PATH,
+38 | |     AdmissionReason,
+39 | |     AdmissionRefusedError,
+40 | |     PortalSecurity,
+41 | |     PrivateDeviceReply,
+42 | |     RefusalCode,
+43 | |     http_source_check,
+44 | |     http_source_declarations,
+45 | | )
+46 | | from trader_domain import brain_adminwire as aw
+47 | | from trader_domain import brain_portal_view as view_source
+48 | | from trader_domain import portal_security as policy
+49 | | from trader_domain.brain_catalog import ProviderId
+50 | | from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
+51 | | from trader_domain.brain_portal_view import PortalRead, private_view_bytes
+52 | | from trader_domain.canonical_json import canonical_bytes
+53 | | from trader_domain.clock import SystemClock
+54 | | from trader_domain.portal_devices import device_cookie_from_header
+55 | | from trader_domain.portal_http_prelude import WriteMethod
+   | |_________________________________________________________^
+56 |
+57 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+32 | from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
+33 + from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError
+34 | from trader_dash.pairing import PortalPairingServer
+   - from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError
+35 | from trader_dash.security import (
+   |
+
+private-member-access: Private member accessed: `_SOURCE_ROWS`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:172:8
+    |
+171 | def _sources(*owners: object) -> None:
+172 |     if stream_source._SOURCE_ROWS is not _STREAM_ROWS:
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+173 |         raise PortalHTTPHeldError
+174 |     _STREAM_ORIGIN.check()
+    |
+
+complex-structure: `__call__` is too complex (14 > 12)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:694:15
+    |
+692 |             raise
+693 |
+694 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+695 |         if scope["type"] != "http":
+696 |             raise PortalHTTPHeldError
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:694:15
+    |
+692 |             raise
+693 |
+694 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+695 |         if scope["type"] != "http":
+696 |             raise PortalHTTPHeldError
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:989:15
+    |
+987 |         await cast("Awaitable[None]", function(send, status, headers, body))
+988 |
+989 |     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+    |               ^^^^^^^^
+990 |         started = False
+991 |         task: asyncio.Task[object] | None = None
+    |
+
+private-member-access: Private member accessed: `_stream_owner`
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1082:33
+     |
+1080 |             self._collect(await asyncio.gather(_stop_http(http), return_exceptions=True))
+1081 |         consumers_retired = await self._retire_request()
+1082 |         if http is not None and http._stream_owner is not None:
+     |                                 ^^^^^^^^^^^^^^^^^^
+1083 |             owner = http._stream_owner
+1084 |             self._collect(await asyncio.gather(owner.close(), return_exceptions=True))
+     |
+
+private-member-access: Private member accessed: `_stream_owner`
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1083:21
+     |
+1081 |         consumers_retired = await self._retire_request()
+1082 |         if http is not None and http._stream_owner is not None:
+1083 |             owner = http._stream_owner
+     |                     ^^^^^^^^^^^^^^^^^^
+1084 |             self._collect(await asyncio.gather(owner.close(), return_exceptions=True))
+1085 |             consumers_retired = consumers_retired and owner.retired()
+     |
+
+private-member-access: Private member accessed: `_stream_owner`
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1087:17
+     |
+1085 |             consumers_retired = consumers_retired and owner.retired()
+1086 |             if owner.retired():
+1087 |                 http._stream_owner = None
+     |                 ^^^^^^^^^^^^^^^^^^
+1088 |         for owner, operation in (
+1089 |             (self._original_client, _CLIENT_CLOSE),
+     |
+
+private-member-access: Private member accessed: `_SOURCE_ROWS`
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1224:23
+     |
+1222 | )
+1223 | _UNAVAILABLE: Final = 503
+1224 | _STREAM_ROWS: Final = stream_source._SOURCE_ROWS
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+1225 | _STREAM_ORIGIN: Final = _Operation.of(stream_source, "stream_source_check")
+1226 | _SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1292:101
+     |
+1290 |         (PortalSecurity.paired_write, ("__wrapped__",)),
+1291 |         (PortalSecurity.healthz, ("__wrapped__",)),
+1292 |         (PortalCoreClient, ("__init__", "read", "disable", "health", "subscribe", "begin_close", "close")),
+     |                                                                                                     ^^^^^^^
+1293 |         (core_source, ("_disable_sources", "_health_sources")),
+1294 |         (stream_source, ("stream_source_check", "stream_query")),
+     |
+
+line-too-long: Line too long (125 > 100)
+    --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\app.py:1295:101
+     |
+1293 |         (core_source, ("_disable_sources", "_health_sources")),
+1294 |         (stream_source, ("stream_source_check", "stream_query")),
+1295 |         (HTTPMarketStream, ("__init__", "_check", "_watch", "_disconnected", "_wait", "run", "_finish", "close", "retired")),
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+1296 |         (PortalPairingServer, ("__init__", "start", "wait", "close")),
+1297 |         (DeviceCustody, ("close",)),
+     |
+
+implicit-namespace-package: File `.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:1:1
+
+typing-only-first-party-import: Move application import `trader_dash.core.PortalCoreClient` into a type-checking block
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:15:30
+   |
+14 | from trader_dash import core as core_source
+15 | from trader_dash.core import PortalCoreClient
+   |                              ^^^^^^^^^^^^^^^^
+16 | from trader_dash.security import PortalSecurity
+17 | from trader_domain import health_wire as wire
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_dash.security.PortalSecurity` into a type-checking block
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:16:34
+   |
+14 | from trader_dash import core as core_source
+15 | from trader_dash.core import PortalCoreClient
+16 | from trader_dash.security import PortalSecurity
+   |                                  ^^^^^^^^^^^^^^
+17 | from trader_domain import health_wire as wire
+18 | from trader_domain import portal_security as policy
+   |
+help: Move into type-checking block
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:22:5
+   |
+21 |   if TYPE_CHECKING:
+22 | /     from collections.abc import Callable
+23 | |     from starlette.types import Message, Receive, Send
+   | |______________________________________________________^
+24 |
+25 |   PATH: Final = "/api/v1/market/stream"
+   |
+help: Organize imports
+   |
+22 |     from collections.abc import Callable
+23 +
+24 |     from starlette.types import Message, Receive, Send
+   |
+
+error-suffix-on-exception-name: Exception name `_Disconnected` should be named with an Error suffix
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:36:7
+   |
+36 | class _Disconnected(Exception):
+   |       ^^^^^^^^^^^^^
+37 |     pass
+   |
+
+line-too-long: Line too long (125 > 100)
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:57:101
+   |
+55 |     """Finite module witness; the app retains the complete table before first use."""
+56 |     for owner, name, function, code, namespace, bindings, closure, contents in _SOURCE_ROWS:
+57 |         if ((namespace.get(name, _ABSENT) if owner is None else inspect.getattr_static(owner, name, _ABSENT)) is not function
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+58 |             or function.__code__ is not code or function.__globals__ is not namespace
+59 |             or function.__closure__ is not closure
+   |
+
+undefined-name: Undefined name `Awaitable`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:99:43
+    |
+ 97 |                                 function.__globals__, function.__closure__)
+ 98 |         self._channel: core_source._MarketChannel | None = None
+ 99 |         self._channel_close: Callable[[], Awaitable[None]] | None = None
+    |                                           ^^^^^^^^^
+100 |         self._operation: asyncio.Task[object] | None = None
+101 |         self._disconnect: asyncio.Task[None] | None = None
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:176:101
+    |
+174 |             self._channel_close = closer
+175 |             self._closer_origin = (closer, closer.__code__, closer.__globals__,
+176 |                                    closer.__closure__, tuple(cell.cell_contents for cell in closer.__closure__ or ()))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+177 |             await wait(asyncio.create_task(channel.__aenter__()))
+178 |             check()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:211:101
+    |
+209 |         results = await asyncio.gather(*tasks, return_exceptions=True)
+210 |         primary = next((value for value in results if isinstance(value, BaseException)
+211 |                         and not isinstance(value, (asyncio.CancelledError, StopAsyncIteration))), None)
+    |                                                                                                     ^^^
+212 |         try:
+213 |             if self._closer_origin is not None:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:219:21
+    |
+217 |                     or any(cell.cell_contents is not value
+218 |                            for cell, value in zip(closure or (), contents, strict=True))):
+219 |                     raise StreamHeldError
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+220 |                 changed = self._channel_close is not closer
+221 |                 await closer()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:223:21
+    |
+221 |                 await closer()
+222 |                 if changed:
+223 |                     raise StreamHeldError
+    |                     ^^^^^^^^^^^^^^^^^^^^^
+224 |         except BaseException as secondary:
+225 |             if primary is not None:
+    |
+
+private-member-access: Private member accessed: `_market_sources`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:271:22
+    |
+271 | _CORE_CHECK: Final = core_source._market_sources
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 | _CORE_CLOSER: Final = core_source._market_closer
+273 | _WIRE_CHECK: Final = wire.market_channel_check
+    |
+
+private-member-access: Private member accessed: `_market_closer`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:272:23
+    |
+271 | _CORE_CHECK: Final = core_source._market_sources
+272 | _CORE_CLOSER: Final = core_source._market_closer
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+273 | _WIRE_CHECK: Final = wire.market_channel_check
+274 | _WIRE_REQUEST: Final = wire.market_channel_request
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:279:101
+    |
+277 | _CANONICAL: Final = canonical_bytes
+278 | _METHODS: Final = tuple((name, inspect.getattr_static(HTTPMarketStream, name))
+279 |                        for name in ("__init__", "_check", "_watch", "_disconnected", "_wait", "run", "_finish", "close", "retired"))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 | # One local self-reference is sealed by the app's complete importer capsule and
+281 | # each instance's raw source witness. No generic source matcher is relaxed.
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:289:101
+    |
+287 |     for owner, names in (
+288 |         (None, ("stream_query", "stream_source_check", "_event", "_scope")),
+289 |         (HTTPMarketStream, ("__init__", "_check", "_watch", "_disconnected", "_wait", "run", "_finish", "close", "retired")),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+290 |     )
+291 |     for name in names
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:292:101
+    |
+290 |     )
+291 |     for name in names
+292 |     for function in (cast("FunctionType", globals()[name] if owner is None else inspect.getattr_static(owner, name)),)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+293 | )
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:295:25
+    |
+293 | )
+294 |
+295 | _CHECK_ORIGIN: Final = (HTTPMarketStream._check, HTTPMarketStream._check.__code__,
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+296 |                        HTTPMarketStream._check.__globals__,
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:295:50
+    |
+293 | )
+294 |
+295 | _CHECK_ORIGIN: Final = (HTTPMarketStream._check, HTTPMarketStream._check.__code__,
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^
+296 |                        HTTPMarketStream._check.__globals__,
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:296:24
+    |
+295 | _CHECK_ORIGIN: Final = (HTTPMarketStream._check, HTTPMarketStream._check.__code__,
+296 |                        HTTPMarketStream._check.__globals__,
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:297:36
+    |
+295 | _CHECK_ORIGIN: Final = (HTTPMarketStream._check, HTTPMarketStream._check.__code__,
+296 |                        HTTPMarketStream._check.__globals__,
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+    |
+
+private-member-access: Private member accessed: `_check`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:298:41
+    |
+296 |                        HTTPMarketStream._check.__globals__,
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+300 |                         HTTPMarketStream._finish.__globals__,
+    |
+
+private-member-access: Private member accessed: `_finish`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:299:26
+    |
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^
+300 |                         HTTPMarketStream._finish.__globals__,
+301 |                         tuple((key, HTTPMarketStream._finish.__globals__.get(key, _ABSENT))
+    |
+
+private-member-access: Private member accessed: `_finish`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:299:52
+    |
+297 |                        tuple((key, HTTPMarketStream._check.__globals__.get(key, _ABSENT))
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^
+300 |                         HTTPMarketStream._finish.__globals__,
+301 |                         tuple((key, HTTPMarketStream._finish.__globals__.get(key, _ABSENT))
+    |
+
+private-member-access: Private member accessed: `_finish`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:300:25
+    |
+298 |                              for key in HTTPMarketStream._check.__code__.co_names))
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+300 |                         HTTPMarketStream._finish.__globals__,
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^
+301 |                         tuple((key, HTTPMarketStream._finish.__globals__.get(key, _ABSENT))
+302 |                               for key in HTTPMarketStream._finish.__code__.co_names))
+    |
+
+private-member-access: Private member accessed: `_finish`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:301:37
+    |
+299 | _FINISH_ORIGIN: Final = (HTTPMarketStream._finish, HTTPMarketStream._finish.__code__,
+300 |                         HTTPMarketStream._finish.__globals__,
+301 |                         tuple((key, HTTPMarketStream._finish.__globals__.get(key, _ABSENT))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+302 |                               for key in HTTPMarketStream._finish.__code__.co_names))
+    |
+
+private-member-access: Private member accessed: `_finish`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\http_market_stream.py:302:42
+    |
+300 |                         HTTPMarketStream._finish.__globals__,
+301 |                         tuple((key, HTTPMarketStream._finish.__globals__.get(key, _ABSENT))
+302 |                               for key in HTTPMarketStream._finish.__code__.co_names))
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+
+implicit-namespace-package: File `.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\security.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\security.py:1:1
+
+line-too-long: Line too long (116 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\security.py:600:101
+    |
+598 |                 or function.__code__ is not code
+599 |                 or function.__closure__ is not closure
+600 |                 or any(cell.cell_contents is not value for cell, value in zip(closure or (), contents, strict=True))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+601 |                 or any(
+602 |                     function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
+    |
+
+private-member-access: Private member accessed: `_origin_matches`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\security.py:623:46
+    |
+621 |         if native.sec_fetch_site is not None and native.sec_fetch_site != retained.SAME_ORIGIN:
+622 |             self._refuse(retained.RequestRefusal.SEC_FETCH_SITE)
+623 |         if native.origin is not None and not retained._origin_matches(native.origin, self._policy.host):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+624 |             self._refuse(retained.RequestRefusal.ORIGIN)
+625 |         self._cookie(cookie)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\src\trader_dash\security.py:623:101
+    |
+621 |         if native.sec_fetch_site is not None and native.sec_fetch_site != retained.SAME_ORIGIN:
+622 |             self._refuse(retained.RequestRefusal.SEC_FETCH_SITE)
+623 |         if native.origin is not None and not retained._origin_matches(native.origin, self._policy.host):
+    |                                                                                                     ^^^^
+624 |             self._refuse(retained.RequestRefusal.ORIGIN)
+625 |         self._cookie(cookie)
+    |
+
+implicit-namespace-package: File `.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:2:1
+   |
+ 1 |   """Paired HTTP stream with original Core and hub; native roles remain tester DATA."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import asyncio
+ 5 | | import json
+ 6 | | import sys
+ 7 | | from contextlib import asynccontextmanager
+ 8 | | from dataclasses import dataclass, field
+ 9 | | from typing import TYPE_CHECKING
+10 | |
+11 | | import pytest
+12 | |
+13 | | from tests.unit.dash import test_core_market as market
+14 | | from tests.unit.dash import test_http_reads as http
+15 | | from tests.unit.marketdata import hubrig
+16 | | from trader_dash import app
+17 | | from trader_dash import http_market_stream as stream
+18 | | from trader_domain import portal_security as policy
+19 | | from trader_domain.portal_devices import token_digest
+   | |_____________________________________________________^
+20 |
+21 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+11 | import pytest
+   -
+12 | from tests.unit.dash import test_core_market as market
+13 | from tests.unit.dash import test_http_reads as http
+14 | from tests.unit.marketdata import hubrig
+15 +
+16 | from trader_dash import app
+   |
+
+unused-import: [*] `trader_dash.app` imported but unused
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:16:25
+   |
+14 | from tests.unit.dash import test_http_reads as http
+15 | from tests.unit.marketdata import hubrig
+16 | from trader_dash import app
+   |                         ^^^
+17 | from trader_dash import http_market_stream as stream
+18 | from trader_domain import portal_security as policy
+   |
+help: Remove unused import: `trader_dash.app`
+   |
+15 | from tests.unit.marketdata import hubrig
+   - from trader_dash import app
+16 | from trader_dash import http_market_stream as stream
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:22:5
+   |
+21 |   if TYPE_CHECKING:
+22 | /     from collections.abc import AsyncIterator
+23 | |     from pathlib import Path
+24 | |     from starlette.types import Message
+   | |_______________________________________^
+25 |
+26 |   pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
+   |
+help: Organize imports
+   |
+23 |     from pathlib import Path
+24 +
+25 |     from starlette.types import Message
+   |
+
+private-member-access: Private member accessed: `_role_companion`
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:34:14
+   |
+32 |     await rig.hold(12)
+33 |     async with http.http_data(path, patch) as data:
+34 |         with market._role_companion(patch):
+   |              ^^^^^^^^^^^^^^^^^^^^^^
+35 |             original_hub = data.native.service._hub
+36 |             data.native.service._hub = rig.hub
+   |
+
+private-member-access: Private member accessed: `_hub`
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:35:28
+   |
+33 |     async with http.http_data(path, patch) as data:
+34 |         with market._role_companion(patch):
+35 |             original_hub = data.native.service._hub
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^
+36 |             data.native.service._hub = rig.hub
+37 |             try:
+   |
+
+private-member-access: Private member accessed: `_hub`
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:36:13
+   |
+34 |         with market._role_companion(patch):
+35 |             original_hub = data.native.service._hub
+36 |             data.native.service._hub = rig.hub
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+37 |             try:
+38 |                 yield data
+   |
+
+private-member-access: Private member accessed: `_hub`
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:42:17
+   |
+40 |                 await data.native.client.close()
+41 |                 await data.native.service.close()
+42 |                 data.native.service._hub = original_hub
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+43 |     assert rig.hub._broker.subscriptions == 0
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:43:5
+   |
+41 |                 await data.native.service.close()
+42 |                 data.native.service._hub = original_hub
+43 |     assert rig.hub._broker.subscriptions == 0
+   |     ^^^^^^
+
+private-member-access: Private member accessed: `_broker`
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:43:12
+   |
+41 |                 await data.native.service.close()
+42 |                 data.native.service._hub = original_hub
+43 |     assert rig.hub._broker.subscriptions == 0
+   |            ^^^^^^^^^^^^^^^
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:95:17
+   |
+93 |                 await wait(browser.started)
+94 |                 scalar = await http.exchange(data.application, cookie=cookie)
+95 |                 assert scalar.status == 200
+   |                 ^^^^^^
+96 |                 await rig.hold(2)
+97 |                 await wait(browser.delivered)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+  --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:95:41
+   |
+93 |                 await wait(browser.started)
+94 |                 scalar = await http.exchange(data.application, cookie=cookie)
+95 |                 assert scalar.status == 200
+   |                                         ^^^
+96 |                 await rig.hold(2)
+97 |                 await wait(browser.delivered)
+   |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:103:13
+    |
+101 |                     await task
+102 |             start = next(m for m in browser.messages if m["type"] == "http.response.start")
+103 |             assert start["status"] == 200
+    |             ^^^^^^
+104 |             headers = dict(start["headers"])
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:103:39
+    |
+101 |                     await task
+102 |             start = next(m for m in browser.messages if m["type"] == "http.response.start")
+103 |             assert start["status"] == 200
+    |                                       ^^^
+104 |             headers = dict(start["headers"])
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:105:13
+    |
+103 |             assert start["status"] == 200
+104 |             headers = dict(start["headers"])
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+    |             ^^^^^^
+106 |             assert headers[b"cache-control"] == b"no-store"
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:106:13
+    |
+104 |             headers = dict(start["headers"])
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+106 |             assert headers[b"cache-control"] == b"no-store"
+    |             ^^^^^^
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:107:13
+    |
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+106 |             assert headers[b"cache-control"] == b"no-store"
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+    |             ^^^^^^
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:107:13
+    |
+105 |             assert headers[b"content-type"] == b"text/event-stream"
+106 |             assert headers[b"cache-control"] == b"no-store"
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+    |
+help: Break down assertion into multiple parts
+    |
+106 |             assert headers[b"cache-control"] == b"no-store"
+    -             assert b"content-length" not in headers and b"set-cookie" not in headers
+107 +             assert b"content-length" not in headers
+108 +             assert b"set-cookie" not in headers
+109 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:109:13
+    |
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+    |             ^^^^^^
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:109:13
+    |
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    |
+help: Break down assertion into multiple parts
+    |
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+    -             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+109 +             assert chunks
+110 +             assert all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+111 |             payload = json.loads(chunks[0][20:-2])
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:109:101
+    |
+107 |             assert b"content-length" not in headers and b"set-cookie" not in headers
+108 |             chunks = [m["body"] for m in browser.messages if m.get("more_body")]
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+    |                                                                                                     ^^^^^^^^^^^^^
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:111:13
+    |
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    |             ^^^^^^
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+113 |             assert data.native.client._market_channel is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:111:13
+    |
+109 |             assert chunks and all(c.startswith(b"event: market\ndata: ") and c.endswith(b"\n\n") for c in chunks)
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+113 |             assert data.native.client._market_channel is None
+    |
+help: Break down assertion into multiple parts
+    |
+110 |             payload = json.loads(chunks[0][20:-2])
+    -             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+111 +             assert payload["verb"] == "market.update"
+112 +             assert payload["sequence"] == 1
+113 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:112:13
+    |
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+    |             ^^^^^^
+113 |             assert data.native.client._market_channel is None
+114 |             assert before == data.observation()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:112:13
+    |
+110 |             payload = json.loads(chunks[0][20:-2])
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+113 |             assert data.native.client._market_channel is None
+114 |             assert before == data.observation()
+    |
+help: Break down assertion into multiple parts
+    |
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+    -             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+112 +             assert csrf.encode() not in b"".join(chunks)
+113 +             assert cookie.encode() not in b"".join(chunks)
+114 |             assert data.native.client._market_channel is None
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:113:13
+    |
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+113 |             assert data.native.client._market_channel is None
+    |             ^^^^^^
+114 |             assert before == data.observation()
+115 |     hubrig.run_hub(rig, scenario)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:113:20
+    |
+111 |             assert payload["verb"] == "market.update" and payload["sequence"] == 1
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+113 |             assert data.native.client._market_channel is None
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |             assert before == data.observation()
+115 |     hubrig.run_hub(rig, scenario)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:114:13
+    |
+112 |             assert csrf.encode() not in b"".join(chunks) and cookie.encode() not in b"".join(chunks)
+113 |             assert data.native.client._market_channel is None
+114 |             assert before == data.observation()
+    |             ^^^^^^
+115 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:118:101
+    |
+118 | @pytest.mark.parametrize("query", ["", "symbols=", "symbols=BTCUSDT,BTCUSDT", "x=BTCUSDT", "symbols=BTCUSDT&symbols=ETHUSDT"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+119 | def test_bad_query_never_reserves_native_stream(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str) -> None:
+120 |     rig = hubrig.make_hub()
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:119:101
+    |
+118 | @pytest.mark.parametrize("query", ["", "symbols=", "symbols=BTCUSDT,BTCUSDT", "x=BTCUSDT", "symbols=BTCUSDT&symbols=ETHUSDT"])
+119 | def test_bad_query_never_reserves_native_stream(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+120 |     rig = hubrig.make_hub()
+121 |     async def scenario() -> None:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:126:13
+    |
+124 |             browser = Browser()
+125 |             await browser.run(data, cookie, query=query)
+126 |             assert data.native.client._market_channel is None
+    |             ^^^^^^
+127 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") == 400
+128 |     hubrig.run_hub(rig, scenario)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:126:20
+    |
+124 |             browser = Browser()
+125 |             await browser.run(data, cookie, query=query)
+126 |             assert data.native.client._market_channel is None
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") == 400
+128 |     hubrig.run_hub(rig, scenario)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:127:13
+    |
+125 |             await browser.run(data, cookie, query=query)
+126 |             assert data.native.client._market_channel is None
+127 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") == 400
+    |             ^^^^^^
+128 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:127:101
+    |
+125 |             await browser.run(data, cookie, query=query)
+126 |             assert data.native.client._market_channel is None
+127 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") == 400
+    |                                                                                                     ^^^^^^^
+128 |     hubrig.run_hub(rig, scenario)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `400` with a constant variable
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:127:105
+    |
+125 |             await browser.run(data, cookie, query=query)
+126 |             assert data.native.client._market_channel is None
+127 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") == 400
+    |                                                                                                         ^^^
+128 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:131:101
+    |
+131 | @pytest.mark.parametrize("fault", ["unpaired", "head", "foreign-origin", "foreign-host", "foreign-site"])
+    |                                                                                                     ^^^^^
+132 | def test_stream_admission_refuses_before_native_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+133 |     rig = hubrig.make_hub()
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:132:101
+    |
+131 | @pytest.mark.parametrize("fault", ["unpaired", "head", "foreign-origin", "foreign-host", "foreign-site"])
+132 | def test_stream_admission_refuses_before_native_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+133 |     rig = hubrig.make_hub()
+134 |     async def scenario() -> None:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:143:13
+    |
+141 |             await browser.run(data, "" if fault == "unpaired" else cookie,
+142 |                               method="HEAD" if fault == "head" else "GET", headers=headers)
+143 |             assert data.native.client._market_channel is None
+    |             ^^^^^^
+144 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") != 200
+145 |     hubrig.run_hub(rig, scenario)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:143:20
+    |
+141 |             await browser.run(data, "" if fault == "unpaired" else cookie,
+142 |                               method="HEAD" if fault == "head" else "GET", headers=headers)
+143 |             assert data.native.client._market_channel is None
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+144 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") != 200
+145 |     hubrig.run_hub(rig, scenario)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:144:13
+    |
+142 |                               method="HEAD" if fault == "head" else "GET", headers=headers)
+143 |             assert data.native.client._market_channel is None
+144 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") != 200
+    |             ^^^^^^
+145 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:144:101
+    |
+142 |                               method="HEAD" if fault == "head" else "GET", headers=headers)
+143 |             assert data.native.client._market_channel is None
+144 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") != 200
+    |                                                                                                     ^^^^^^^
+145 |     hubrig.run_hub(rig, scenario)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `200` with a constant variable
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:144:105
+    |
+142 |                               method="HEAD" if fault == "head" else "GET", headers=headers)
+143 |             assert data.native.client._market_channel is None
+144 |             assert next(m["status"] for m in browser.messages if m["type"] == "http.response.start") != 200
+    |                                                                                                         ^^^
+145 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:148:101
+    |
+148 | def test_idle_device_revocation_retires_stream_without_producer_event(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+149 |     rig = hubrig.make_hub()
+150 |     async def scenario() -> None:
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:157:13
+    |
+155 |             await wait(browser.started)
+156 |             token = cookie.split("=", 1)[1]
+157 |             assert data.custody.revoke(token_digest(token))
+    |             ^^^^^^
+158 |             with pytest.raises(Exception, match="PORTAL_REQUEST_REFUSED"):
+159 |                 async with asyncio.timeout(3):
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:161:13
+    |
+159 |                 async with asyncio.timeout(3):
+160 |                     await task
+161 |             assert not any(m.get("more_body") for m in browser.messages)
+    |             ^^^^^^
+162 |             assert data.native.client._market_channel is None
+163 |     hubrig.run_hub(rig, scenario)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:162:13
+    |
+160 |                     await task
+161 |             assert not any(m.get("more_body") for m in browser.messages)
+162 |             assert data.native.client._market_channel is None
+    |             ^^^^^^
+163 |     hubrig.run_hub(rig, scenario)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:162:20
+    |
+160 |                     await task
+161 |             assert not any(m.get("more_body") for m in browser.messages)
+162 |             assert data.native.client._market_channel is None
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+163 |     hubrig.run_hub(rig, scenario)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:166:101
+    |
+166 | def test_second_stream_refuses_without_disturbing_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^
+167 |     rig = hubrig.make_hub()
+168 |     async def scenario() -> None:
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:175:27
+    |
+173 |             try:
+174 |                 await wait(first.started)
+175 |                 channel = data.native.client._market_channel
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:177:17
+    |
+175 |                 channel = data.native.client._market_channel
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+    |                 ^^^^^^
+178 |                 assert data.native.client._market_channel is channel
+179 |                 await rig.hold(1)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:177:101
+    |
+175 |                 channel = data.native.client._market_channel
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+    |                                                                                                     ^^^^^^^^^^
+178 |                 assert data.native.client._market_channel is channel
+179 |                 await rig.hold(1)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `503` with a constant variable
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:177:108
+    |
+175 |                 channel = data.native.client._market_channel
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+    |                                                                                                            ^^^
+178 |                 assert data.native.client._market_channel is channel
+179 |                 await rig.hold(1)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:178:17
+    |
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+178 |                 assert data.native.client._market_channel is channel
+    |                 ^^^^^^
+179 |                 await rig.hold(1)
+180 |                 await wait(first.delivered)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:178:24
+    |
+176 |                 await second.run(data, cookie)
+177 |                 assert next(m["status"] for m in second.messages if m["type"] == "http.response.start") == 503
+178 |                 assert data.native.client._market_channel is channel
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+179 |                 await rig.hold(1)
+180 |                 await wait(first.delivered)
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:187:101
+    |
+187 | def test_slow_send_keeps_one_pull_and_disconnect_cancels_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+188 |     rig = hubrig.make_hub()
+189 |     async def scenario() -> None:
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:197:23
+    |
+195 |             await rig.hold(1)
+196 |             await wait(browser.delivered)
+197 |             channel = data.native.client._market_channel
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+198 |             assert channel is not None
+199 |             sequence = channel._sequence
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:198:13
+    |
+196 |             await wait(browser.delivered)
+197 |             channel = data.native.client._market_channel
+198 |             assert channel is not None
+    |             ^^^^^^
+199 |             sequence = channel._sequence
+200 |             await rig.hold(3)
+    |
+
+private-member-access: Private member accessed: `_sequence`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:199:24
+    |
+197 |             channel = data.native.client._market_channel
+198 |             assert channel is not None
+199 |             sequence = channel._sequence
+    |                        ^^^^^^^^^^^^^^^^^
+200 |             await rig.hold(3)
+201 |             assert channel._sequence == sequence
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:201:13
+    |
+199 |             sequence = channel._sequence
+200 |             await rig.hold(3)
+201 |             assert channel._sequence == sequence
+    |             ^^^^^^
+202 |             await browser.close()
+203 |             async with asyncio.timeout(3):
+    |
+
+private-member-access: Private member accessed: `_sequence`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:201:20
+    |
+199 |             sequence = channel._sequence
+200 |             await rig.hold(3)
+201 |             assert channel._sequence == sequence
+    |                    ^^^^^^^^^^^^^^^^^
+202 |             await browser.close()
+203 |             async with asyncio.timeout(3):
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:205:13
+    |
+203 |             async with asyncio.timeout(3):
+204 |                 await task
+205 |             assert data.native.client._market_channel is None
+    |             ^^^^^^
+206 |     hubrig.run_hub(rig, scenario)
+    |
+
+private-member-access: Private member accessed: `_market_channel`
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:205:20
+    |
+203 |             async with asyncio.timeout(3):
+204 |                 await task
+205 |             assert data.native.client._market_channel is None
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+206 |     hubrig.run_hub(rig, scenario)
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> .cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\paired-http-market-stream-cache-author-v1\proposal\tests\unit\dash\test_http_market_stream.py:213:9
+    |
+211 |           facts = policy.RequestFacts(method="GET", kind=policy.RequestKind.READ,
+212 |                                       host="172.31.0.2:8443", client_ip="192.168.0.100")
+213 | /         with pytest.raises(Exception, match="PORTAL_REQUEST_REFUSED"):
+214 | |             with security.paired_stream(facts, None):
+    | |_____________________________________________________^
+215 |                   raise AssertionError("read facts cannot authorize stream")
+    |
+help: Combine `with` statements
+
+Found 105 errors.
+[*] 9 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

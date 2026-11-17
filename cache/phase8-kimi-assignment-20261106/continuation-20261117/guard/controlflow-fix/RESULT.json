@@ -1,0 +1,62 @@
+{
+  "status": "CANDIDATE_READY_FOR_ROOT_REVIEW",
+  "time_utc": "2026-11-17T02:35:08.690477+00:00",
+  "base_helper_sha256": "16650d2e5a0be8c6e7c51eece38a531f8ed81cd8aa0595ece4e3dc9373f9d37e",
+  "candidate_helper_sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+  "active_pregate_sha256": "fe38a841f916d09256227f57a175cf1f0e679dbac5df2b441a46cc9e1f0bd5bb",
+  "source_head": "b5c765bd165bb0fe46e6fcf96929b5e33c025196",
+  "source_file": "tests/unit/brain/test_fakecli.py",
+  "proof_ast_sha256": {
+    "_stdin_of": "6146841e97539910247278ea80c787625676927a9f6d9202ad817cfbf17c0f2b",
+    "test_codex_reads_its_prompt_on_stdin_as_its_spec_says": "6434256d4ff92924cc23662c32e95bc0b4018078b5a9c8bd74319f29210b6518",
+    "test_a_fake_replays_its_fixture_bytes_and_ending": "4e6f6b0d866bc779849973fe620ea7f58cb466c9bef8715d7b34e3070e5e6ef4"
+  },
+  "comparison_sha256": "f67ac5238557993d57d956e328399c4beaadb03ada330909d4095708ed0357c9",
+  "reference": "trader_domain.brain_specs.SPECS",
+  "original_actual_added_findings": [
+    "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+  ],
+  "candidate_added_line_cases": {
+    "actual_new": [],
+    "wrong_path": [
+      "tests/unit/brain/test_other.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "producer_changed": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "consumer_assertion_removed": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "consumer_expected_derived": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "spec_import_rebound": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.other.PromptVia.STDIN in fixture/row/oracle",
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.other.SPECS in fixture/row/oracle"
+    ],
+    "producer_alias_rebound": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "consumer_alias_rebound": [
+      "tests/unit/brain/test_fakecli.py:273: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "unrelated_if_oracle_same_file": [
+      "tests/unit/brain/test_fakecli.py:760: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle"
+    ],
+    "doc_only_outside_proof": []
+  },
+  "selfchecks": 64,
+  "product_imports_or_tests": false,
+  "active_tool_modified": false,
+  "justification": "_stdin_of reads original SPECS only to choose actual subprocess stdin. Exact consuming replay independently sets expected_input from kind and compares actual observed digest; companion prompt-via control stays exact. No generic if-context exemption. Changing producer/consumer AST, path, import binding, producer/consumer alias or compare loses proof. Other if-oracles stay guarded.",
+  "earlier_preparation_failures": [
+    "Two preparation assertions before any candidate write were CRLF/LF anchor mismatch; normalized read_text fixed it without touching active source.",
+    "First source-audit assertion incorrectly expected whole-file zero. Corrected to precise original added-line scope; unchanged earlier-line findings remain preserved and are not suppressed."
+  ],
+  "limits": [
+    "Finite AST identity proof only; no generic control/data-flow classification.",
+    "No runtime acceptance or active tool modification.",
+    "AST changes require proof review; comments outside pinned functions do not."
+  ],
+  "next": "Root independently reviews exact candidate; after approval pins/adopts through original tool workflow and runs current full pre-gate."
+}

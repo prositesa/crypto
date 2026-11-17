@@ -1,0 +1,5 @@
+base e00c5a18981cde9d713af4265c53ede6b9ab70d0 merge-base e00c5a189, HEAD 1bd7f715f, 11 changed files (2 .py)
+PREGATE-AFFECTED ["tests/unit/brain/test_fakecli.py", "tests/unit/brain/test_provider_status_codex.py"]
+PREGATE GREEN (static). Now run the focused leg on the 2 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/brain/test_fakecli.py tests/unit/brain/test_provider_status_codex.py

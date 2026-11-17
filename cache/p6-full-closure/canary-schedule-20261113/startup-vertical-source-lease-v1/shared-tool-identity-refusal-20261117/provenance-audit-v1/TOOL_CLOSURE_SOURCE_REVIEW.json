@@ -1,0 +1,76 @@
+{
+  "status": "STATIC_AST_SOURCE_CLOSURE_ONLY_NOT_EXECUTED_OR_RUNTIME_QUALIFIED",
+  "pregate": {
+    "raw_sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "LF_sha256": "97a573f3b4baf64cc6d3f0d9e0067596ff5a5e914ff0cd1fdfd6c7305dadd58f",
+    "bytes": 25984,
+    "lines": 488,
+    "CRLF": 488,
+    "AST_sha256": "026b1d09ca3ef7370d73a0bfd4b4ad4977d4d6f692066c3f825acc14f26ad978"
+  },
+  "original": {
+    "sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7",
+    "bytes": 24020,
+    "lines": 454,
+    "CRLF": 0,
+    "AST_sha256": "2b87faf24fda632ecb3a4398546ab54d626a46f6bc7fba1e4dc737e0b2436dfe",
+    "provenance": "Reconstructed exact3da9 by finite inverse and authenticated by independently saved original tool pin. It is an exact original byte counterpart, not falsely labelled a located archival copy."
+  },
+  "EOL_and_code": {
+    "EOL_only": false,
+    "added_semantic_LF_bytes": 1476,
+    "added_lines": 34,
+    "physical_CRLF_bytes": 488,
+    "public_tool_only_patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\shared-tool-identity-refusal-20261117\\provenance-audit-v1\\SEMANTIC_CHANGE.normalized.patch",
+      "sha256": "077e0336988d735efb3073f68e8e9b030a1af7a5f314e249e6913ba0adc51910",
+      "bytes": 2291
+    },
+    "all_original_logic_held_except_explicit_additions": "Known inverse recovers entire exact3da9 bytes; no old checking body removed. Current main wrapper/new helper call are additional semantics."
+  },
+  "new_literal_helper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\self_oracle_guard.py",
+    "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "bytes": 41328,
+    "ORACLE_HELPER_SHA256_match": true,
+    "literal_imports": [
+      "ast",
+      "hashlib",
+      "pathlib",
+      "re",
+      "sys"
+    ],
+    "no_product_imports": true,
+    "no_dynamic_code_invocation_inside_helper": true,
+    "active_interface": "findings(source,path,added,read_module) parses source with ast; read_module callback comes from pregate and returns text from tracked literal module candidates only. No target module is imported or executed.",
+    "pregate_helper_load": "Current pregate reads sibling literal self_oracle_guard.py, verifiesd01, exec/compile into p8_self_oracle_pinned namespace; helper __main__ block is not active. Finally rechecks helper bytes. This new literal executable tool dependency must be independently qualified, not treated as EOL.",
+    "standalone_CLI_limit": "The helper has a separate __main__ CLI reading explicit Path(name) source text and a --selfcheck using inert source strings. Neither branch was run here. No claim that arbitrary standalone caller paths are authorized."
+  },
+  "added_behavior": [
+    {
+      "at": "pregate.py:220-242",
+      "change": "Pinned helper loader, new main wrapper prints helperpin, invokes originalbody through _main_with_oracle and checks same helperbytes afterexit/error."
+    },
+    {
+      "at": "pregate.py:282-287",
+      "change": "New read_guard_module resolves literal module candidates against tracked inventory and existing text(blob) reader."
+    },
+    {
+      "at": "pregate.py:448-449",
+      "change": "Existing literal-pass checks retained; additional helper.findings on ADDED lines of changed tracked testfiles can append real refusal findings."
+    },
+    {
+      "at": "self_oracle_guard.py:32-575",
+      "change": "Lexical imported-subject constants/fixture rows/private-size calls require independently pinned expectations; actual inputs differ from oracle context; enum identity requires proved enum definitions/identity uses; frozen full-data constructors are narrowly recognized; only reachable collected literal pins count."
+    },
+    {
+      "at": "self_oracle_guard.py:23-30,487-514",
+      "change": "One exact stdin producer exception binds fixed path, three functionAST digests, exact comparisonAST and original SPECS/PromptVia imports/site. No generic pathname-only exemption inferred."
+    }
+  ],
+  "coverage_limits": [
+    "New guard applies only default pregate changed tests/added lines; --check-controls branch still invokes only old literal_pass_findings. Do not claim all untracked controls or dynamic purity are checked.",
+    "Unknown dynamic aliases/factories/helper proofs are not inferred; no runtime/native/phase acceptance comes from source parsing.",
+    "No selfcheck or candidate/original tool was executed by this audit. Any actual new RED must be preserved and corrected by owner, not waived."
+  ]
+}

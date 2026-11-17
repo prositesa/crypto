@@ -1,0 +1,196 @@
+{
+  "format": "P5_BATCH_C_ADMIN_PAPER_RISK_READ_PRECLAIM_V1",
+  "at_utc": "2026-11-17T03:18:12.530528+00:00",
+  "status": "READONLY_EXACT5_PROPOSAL_B_EARLIER_PROVIDER_PREREQUISITE_OPEN",
+  "author": "native_quote_integrated_review",
+  "owner": "Root samePR181; C not claimed yet",
+  "basis": {
+    "proposal52ac": "52acff5d64f78ff05dfbfdb20d88a6fba71fef6f4018265b923b8a4a16900cd5",
+    "plan": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    "A": "maintenance_recovery cache4 lease39ff; no overlap",
+    "B": "P6 Bootstrap357d/Corejoin3badd cache-only supplied byRoot, exact path not yet received; current physical Bootstrapb84. No integration assumed."
+  },
+  "claim_exact5": {
+    "src/trader/sys/service/native_paper_risk_reads.py": {
+      "new_absent": true
+    },
+    "tests/unit/service/test_native_paper_risk_reads.py": {
+      "new_absent": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "before_sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "before_sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22"
+    },
+    "tests/unit/service/test_admin_risk_status.py": {
+      "before_sha256": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc"
+    }
+  },
+  "effective_scope": "P5 E17 risk.status/service composition and E19; AMENDMENT5 keyless PAPER, no exchange writes/signing/new manual publicverb. No schema/Clock/financial authority change.",
+  "do_not_edit": [
+    "A Service/PaperExecution",
+    "B Bootstrap/P6 source",
+    "Native3932",
+    "Store",
+    "PFS/PPS",
+    "admin_reads.py",
+    "native_risk_reads.py",
+    "Domain wire",
+    "App",
+    "schema",
+    "Clock limits"
+  ],
+  "actual_contract": [
+    "Admin._prepare219 captures LIVE metadata_publication before PAPER exists; compose_admin121-129 creates exact NativeRiskReads for Durable only. Original risk.status projection already supports any native RiskState book and emits status-only rows, no account equity.",
+    "NativePaperRiskRepository.read4174 calls _capture_root4113, taking plain threading.Lock (created4081) with no timeout; then returns BookSnapshot with original durable_state copies, ledger/cash. Return only states, never recompute risk or expose balance.",
+    "Service runtime/preview getters are held by original NativePaperServiceOperations; _require_native_paper_service2101 authenticates earlier Store custody/full function roles/consumed primitives before returning operations. Same Service origins relation was issued at constructor/input completion. Use it, not genericProtocol/first observed object."
+  ],
+  "proposed_implementation": {
+    "new_reader": "NativePaperRiskReads belongs to actual _AdminLifetime, takes exact Store and original Bootstrap/provider carrier, retains initial Store/Clock and original native operation metadata. One RetainedJob[BookSnapshot|None] runs authenticated original NativePaperRiskRepository.read(repository,PAPER) offloop. Resolve the SAME Service via required B producer; invoke retained original Service runtime/preview operations only after bridge validation. Require original Runtime.require_configuration_store is Store, repository is started original, preview.risk owns SAME repository, earlier SourceOrigin.core matches original Core owner. Pre/post recheck same issued owner; no caller repository/root or health nomination.",
+    "lazy": "Admin starts before PAPER: original B provider returns None until original child relation is issued. Keep the SAME reader across initial/safety API snapshots, allow later genuine availability without resealing a first nonNone object. No dynamic generic callback accepted from callers.",
+    "bound": "Original read has an unbounded native Lock. RetainedJob.collect bounds observer wait ONLY. On timeout/cancel retain original work, refuse another submission while uncollected, discard late results, then drain/reap exact worker before owner/Store disposal. Do not acquire nonreentrant publication lock and call read. If hard native deadline is mandatory, C5 alone cannot provide it: separately claim a bounded original read producer; do not silently clone read/projection or claim timeout kills thread.",
+    "currentness": "Before returning, revalidate original provider/Service/Runtime/Store and same publication coordinates. Avoid another unbounded read just to check stamp. Exact final current-root check must use existing authenticated native metadata, no new root nomination; any unresolved currentness refuses. Source implementation review must prove this boundary.",
+    "compose": "Add optional exact native PAPER reader only to compose_admin and actual _AdminLifetime. Retain original LIVE NativeRiskReads unchanged. A small internal composite delegates to both configured readers, emits LIVE then PAPER, requires expected disjoint books; if a configured constituent unavailable, return None rather than silent subset. Unconfigured absent LIVE does not block keyless PAPER. Preserve existing StoreAdminReads duplicate/type checks and wire/peer list.",
+    "close": "Stop new reads on Admin withdrawal, quiesce and physically reap SAME reader job before _AdminLifetime returns to CoreServer/App Store disposal. Preserve original body/cleanup failure and pending debt. No extra root or Registry."
+  },
+  "B_required_producer": {
+    "gap": "Current b84 has only mutable _paper_service field, no separately retained original Bootstrap-child record readable by C. Sealing first nonNone would accept donated genuineService.",
+    "minimum": "Within B Bootstrap original __init__, create private once-filled child cell/record; original _start_paper stores actual newly constructed Service there and current field before first await. Define original metadata-only selector that returns None or SAME issued child, refuses field/Store/Clock/revocation mismatch. This is same-owner child lifetime state, not global registry.",
+    "earlier_custody": "Admin captures original selector/carrier through B original defining completion before first candidate lookup. Hold/check full Fn7 including cells/defaults and actual consumed primitives before calling. Immutable MethodType or fresh matching tuples alone are not issuance.",
+    "interface_proposed_not_existing": "One private paper_service_for_admin(bootstrap)->NativePaperService|None operation in genuine Bootstrap defining completion. Exact name/layout coordinated with B after actual357d/3badd code read, no C edits toB.",
+    "A_dependency": "Reader does not start Market or execution; Service runtime/preview readiness only. Financial refresh remains A outside collect/read.",
+    "disposition": "Claim C5 may proceed with explicit B dependency; no C runtime acceptance until B producer is delivered/pinned and exact prelookup custody proved. If unavailable Root must claim exact original producer extension, not fabricate API."
+  },
+  "new_control_scope": [
+    "Actual Core offloop + native Service: read returns original PAPER detached states and no Core/Paper DB/audit/outbox mutation, no equity in risk.status.",
+    "Admin starts pending then original B child becomes available: same reader serves PAPER; no API replacement/fake owner.",
+    "LIVE-only unchanged; genuine LIVE+PAPER combined with expected books, configured missing constituent unavailable, duplicate scopes refused.",
+    "Genuine foreign sameclock Service/repo, replaced provider/code/getter/cells/defaults and Core owner mismatches rejected before donated callback; restoration healthy.",
+    "Hold actual publication lock: loop sentinel progresses and observer times out; original worker retained/no second submission; release drains/discards late value and close physically reaps.",
+    "Repeated cancellation and close while read pending retains original worker/Service/Store; first error+cleanup debt unchanged.",
+    "Root/publication changes or revocation during read refuse result, no timestamp restamp; stale states retain original status.",
+    "Existing risk.status peer matrix/wire fields unchanged, UID1000 refused, no manual publicverb or paper account balance."
+  ],
+  "validation": "Author configuredRuff/format/ASTrequest0 and wholeinverse only after Root C5 claim. Root strictC5 on finalA+B+Corejoin inputs and original native controls; original LIVE tests reused only after dependency qualification. Integratedbatch/wholephase stillOPEN.",
+  "known_obligations": [
+    "Exact B provider implementation not in current physical source; contract proposed only.",
+    "Original native read callback and transitive consumed metadata must be authenticated before invocation.",
+    "NativeLock physically unbounded; boundedobserver/retaineddebt explicitly distinguished.",
+    "Final same-cut currentness must be proved without another unbounded read or arbitrary root."
+  ],
+  "function_pins": [
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "name": "NativePaperRiskRepository._capture_root",
+      "line": 4113,
+      "end": 4115,
+      "AST_sha256": "a024b0b8a0b93fb28bb48c317d16ebf8ee4adaaeda63909681577320a97a0949"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "name": "NativePaperRiskRepository.read",
+      "line": 4174,
+      "end": 4186,
+      "AST_sha256": "bfbb68c9a3823a77b9877ab6e6b0f11803dcc52f378365ee2b94c3d022ca44b0"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "name": "compose_admin",
+      "line": 97,
+      "end": 141,
+      "AST_sha256": "8e1e257523804be43f75e1bf83cea14b63af0934ecfbd1188c70aeb0810b802b"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "name": "_AdminLifetime.__init__",
+      "line": 163,
+      "end": 182,
+      "AST_sha256": "58a28ecbec2557fc078dc1c97edec581e345d414fcea20129162a9acbb8cf360"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "name": "_AdminLifetime._prepare",
+      "line": 219,
+      "end": 286,
+      "AST_sha256": "45e50775a0aeb45148b0eee42bb597b74b6e884a222450e1330fe69c8eb71b5d"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "name": "_AdminLifetime.handle",
+      "line": 313,
+      "end": 326,
+      "AST_sha256": "5f812083ccb3fd8c7773010701c8f92a0fa68b563c8712863d6c1baab7d5fd6f"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "name": "_AdminLifetime._retire",
+      "line": 341,
+      "end": 378,
+      "AST_sha256": "23705914e1d1fc6bd200645ff936c74c3feabeec80db83342acd66154d6783c4"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "name": "_complete_native_paper_service",
+      "line": 1923,
+      "end": 2161,
+      "AST_sha256": "fee2a5806210970108d2a869944856c9c944682baf3c43cc35d2e4b9c51fdc82"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "name": "_complete_native_preview_owner",
+      "line": 1316,
+      "end": 1330,
+      "AST_sha256": "528c062a66fa77fc48edee801d6b1ed2c15c4c2f5870522353d3b614467c7cf4"
+    },
+    {
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "name": "NativeRiskReads.states",
+      "line": 114,
+      "end": 158,
+      "AST_sha256": "a51e256eca74e45754f275c372c745c8d87b51727a2e542f365aabccb9d6f99a"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.start",
+      "line": 59,
+      "end": 69,
+      "AST_sha256": "42c4e75a5a525ed1db5e3889b0e969103e3e78417ec255644d0ea5703a7cbfff"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.collect",
+      "line": 95,
+      "end": 99,
+      "AST_sha256": "416497e86720dce020ea453d7884637ae45357efc11e8e9581b690107f04e834"
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "name": "RetainedJob.reap",
+      "line": 124,
+      "end": 131,
+      "AST_sha256": "4c282ec8ed0e01562e7f7027d05f89b97d6606bc6e90c6d4c9d07d2b29c3fa1d"
+    }
+  ],
+  "read_inputs_SHA256": {
+    "src/trader/sys/service/admin_composition.py": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+    "tests/unit/service/test_admin_composition.py": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+    "tests/unit/service/test_admin_risk_status.py": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+    "src/trader/sys/service/admin_reads.py": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+    "src/trader/sys/service/native_risk_reads.py": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+    "src/trader/sys/service/execution_bootstrap.py": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+    "src/trader/sys/service/paper_service.py": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9",
+    "src/trader/sys/service/paper_runtime.py": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+    "src/trader/sys/service/paper_inputs.py": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "src/trader/risk/native_paper.py": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+    "src/trader/risk/memory_store.py": "b0d73f42320ec96dcbaccf939fc0dc2eee2d30e764724962b9973b3cd2361703",
+    "src/trader/risk/durable_state.py": "f3c1fc147bee277d2a2120f4037e2939befef9396c5bb72875e0e333afcfa9aa",
+    "src/trader/store/runtime.py": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+    "src/trader/sys/service/paper_financial_source.py": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+    "src/trader_domain/admin_wire.py": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40"
+  },
+  "source_edits": false,
+  "runtime_Git_productimports_checks": false,
+  "authoring_failure": "First evidence-generation script had an unescaped apostrophe SyntaxError before any IO; rerun only metadata generation."
+}

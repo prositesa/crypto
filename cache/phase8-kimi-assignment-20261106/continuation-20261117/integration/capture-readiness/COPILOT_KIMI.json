@@ -1,0 +1,99 @@
+{
+  "status": "READ_ONLY_CAPTURE_READINESS_AUDIT",
+  "owner": "Root Phase8 B13 Copilot / B14 Kimi; helper p8_grok_completion only audits metadata",
+  "evidence_sha256": {
+    ".cache/brain-design/captures/copilot/README.md": "d1a5fcd6535ef6caaf49227475260630c46ad42a9d7da94e286fca533b2577ce",
+    ".cache/brain-design/capture-kit/copilot/copilot_capture.sh": "ef575e6a32879804f0df35e4c8801ea170205a34dafdcb5cd1504286b743c155",
+    ".cache/brain-design/PLAN.md": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    ".cache/p8-cli-artifacts/PROVENANCE.json": "9c98fcf12d84a845423434106004dfd9e81b6ed79132fec6d62ca43a72334293"
+  },
+  "scope_limits": "Only canonical capture inventory, README/kit source, plan and public artifact provenance were read. No account home/config/auth files, raw private sessions or provider CLI/network accessed.",
+  "providers": {
+    "copilot_cli": {
+      "version_pin": "1.0.95",
+      "capture_directory": ".cache/brain-design/captures/copilot",
+      "files": [
+        "README.md"
+      ],
+      "actual_capture_records": 0,
+      "status": "NOT_READY_NO_CAPTURED_WIRE_DATA",
+      "provenance": "README explicitly records 2026-10-15 capture attempts refused locally before any copilot command; no model call or credential file read. Artifact provenance only proves official binary archive1.0.95, not output shape.",
+      "kit": {
+        "path": ".cache/brain-design/capture-kit/copilot/copilot_capture.sh",
+        "prepared_cases": [
+          "01-help",
+          "02-success",
+          "03-unsatisfiable",
+          "04-invalid-flag",
+          "05-version"
+        ],
+        "argv": {
+          "help": [
+            "copilot",
+            "--help"
+          ],
+          "version": [
+            "copilot",
+            "--version"
+          ],
+          "call": [
+            "copilot",
+            "-p",
+            "<prompt>",
+            "-s",
+            "--output-format=json",
+            "--no-ask-user",
+            "--deny-tool=shell,write,read,url,memory",
+            "--disable-builtin-mcps",
+            "--no-custom-instructions",
+            "[--model <slug>]"
+          ],
+          "invalid": "same call plus --no-such-flag-o2"
+        },
+        "sanitization": "Prepared Perl redaction removes email, JWT, GitHub tokens, sk keys, bearer/keyvalue secrets, URL query values, account IDs, costs and long token-shaped runs while preserving UUID/hash/version. There is no captured record on which to verify sanitization.",
+        "dispatch_suitability": "Historical kit is not approved current dispatch: it targets trader-vps as trader, sources ~/.config/ai-tools/env.sh, creates raw/output/temp dirs and includes2 model calls. Current portal-owned sign-in/capture custody and current runner/no-production-test rules must replace this path; do not run unchanged.",
+        "declared_metadata": [
+          "redacted command",
+          "captured UTC",
+          "exit code",
+          "wall time",
+          "peak RSS",
+          "stdout/stderr bytes and stdout hash",
+          "empty cwd count"
+        ]
+      },
+      "missing": [
+        "Pinned1.0.95 --help/--version with actual stdout/stderr and exit status",
+        "Accepted exact tool-denial/no-custom-instruction argv; current comma-list syntax not proved for pin",
+        "Successful EXTRACT call wire framing and schema-invalid/unsatisfiable output",
+        "Signed-out/auth-expired/quota/timeout/cancellation/tool-event output with exact stream and wait status",
+        "Portal device-login/official logout flow and sanitization proof; sign-in happens only at Phase7/8 acceptance"
+      ]
+    },
+    "kimi_cli": {
+      "version_pin": "2.1.1",
+      "capture_directory_exists": false,
+      "actual_capture_records": 0,
+      "kit_directory_exists": false,
+      "status": "NOT_READY_NO_CAPTURED_WIRE_DATA",
+      "provenance": "Public official archive2.1.1 is pin-verified. User-recorded managed sign-in success2026-10-25 is historical account state, not parser framing evidence. KIMI-ENDED-20261109 and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 retain user renewal/sign-in timing.",
+      "documented_unverified_argv": [
+        "kimi",
+        "-p",
+        "<prompt>",
+        "--output-format",
+        "stream-json"
+      ],
+      "framing_claim": "PlanD24/D25 reference JSON-per-line documentation, explicitly says pinned2.1.1 help and O2captures still owed. No inference of accepted wire shape.",
+      "missing": [
+        "Pinned2.1.1 help/version and exact production flags with exit/stream evidence",
+        "Exact no-tool configuration/15deny-rule effectiveness and a tool-event refusal/LOCKDOWN sample",
+        "EXTRACT success and schema-invalid outputs",
+        "Signed-out/auth-expired/quota/timeout/cancellation output with exact waitstatus",
+        "Portal official device-login/logout and sanitized capture protocol; renewal/sign-in only at acceptance"
+      ]
+    }
+  },
+  "proposed_work": "No parser/prep implementation can be accepted from existing records. After real sanitized captures, add owned trader_domain brain_cli/spec rows and providers/copilot + providers/kimi prep/status modules with literal captured fixtures. Do not invent auth/quota strings or bypass held brain_specs/keys/scope/decider ownership.",
+  "next": "Root prepares current official portal capture session for acceptance; both providers remain BLOCKED_NO_O2_CAPTURES until then. Existing offline archive/bundle work continues independently."
+}

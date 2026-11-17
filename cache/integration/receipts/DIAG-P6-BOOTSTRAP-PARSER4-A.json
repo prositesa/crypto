@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-public-bootstrap-parser4-a",
+ "label": "DIAG-P6-BOOTSTRAP-PARSER4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-BOOTSTRAP-PARSER4-A",
+  "--",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T01:32:22Z",
+  "head": "1dc8a6bed807fbde48729d04a7fe74a19ed1510e",
+  "tree": "dcec8a00215b29a71bf934bfe3e9e4de1749ede2",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "04f1feae982e0b94cfc914b9e292c1756b398d917666886bd89fa0572edc7415"
+ },
+ "after": {
+  "utc": "2026-11-17T01:33:15Z",
+  "head": "1dc8a6bed807fbde48729d04a7fe74a19ed1510e",
+  "tree": "dcec8a00215b29a71bf934bfe3e9e4de1749ede2",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "04f1feae982e0b94cfc914b9e292c1756b398d917666886bd89fa0572edc7415"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-BOOTSTRAP-PARSER4-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

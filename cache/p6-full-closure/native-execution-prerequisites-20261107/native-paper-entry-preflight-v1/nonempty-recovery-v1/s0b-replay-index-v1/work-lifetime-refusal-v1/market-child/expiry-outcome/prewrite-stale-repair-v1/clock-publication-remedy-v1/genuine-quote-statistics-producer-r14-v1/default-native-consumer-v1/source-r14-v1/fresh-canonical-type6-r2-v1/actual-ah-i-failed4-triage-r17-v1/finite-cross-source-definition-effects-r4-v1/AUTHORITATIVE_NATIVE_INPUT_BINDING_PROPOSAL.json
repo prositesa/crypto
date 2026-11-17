@@ -1,0 +1,87 @@
+{
+  "schema": "HYG-SOURCE3-AUTHORITATIVE-INPUT-BINDING-PROPOSAL-1",
+  "status": "EXTRA_DATA2_LEASE_REQUIRED_BEFORE_TRACKED_EDITS",
+  "existing_before": {
+    "tests/architecture/rules/hygiene.py": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+    "tests/architecture/test_tripwires.py": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+    "tests/unit/boundary/test_hygiene_rule.py": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952"
+  },
+  "additional_literal_paths_before": {
+    "tests/fixtures/architecture/cpython3148_definition_effect_inputs.json": "ABSENT_VERIFIED",
+    "tests/fixtures/architecture/CPYTHON-3.14-LICENSE.txt": "ABSENT_VERIFIED"
+  },
+  "minimal_input_format": {
+    "target": {
+      "implementation": "cpython",
+      "python": [
+        3,
+        14,
+        8
+      ],
+      "gil": "regular"
+    },
+    "upstream": {
+      "project": "python/cpython",
+      "tag": "v3.14.8",
+      "license": "exact companion PSF text/not modified"
+    },
+    "native_C_sources": {
+      "logical_source_path": {
+        "upstream_url": "official tagged primary URL",
+        "sha256": "provenance/identity only",
+        "text": "full original C source; reached CFG is structurally proved"
+      }
+    },
+    "stdlib_Python_sources": {
+      "logical_module_name": {
+        "original_stdlib_relative_path": "fixed native stdlib path",
+        "actual_export_freeze": "Root-qualified source DATA",
+        "sha256": "identity only",
+        "text": "actual original source/AST, all reached effects still need proof"
+      }
+    },
+    "reference_observation": {
+      "freeze_sha256": "e2bcacc1257c1a8ec59a516d1a654801f38a4634acfdc3683ff5e9b5f246999d",
+      "role": "provenance/example only; never injected as current VM facts"
+    },
+    "limits": [
+      "No source name/hash gives purity",
+      "No pre-site B facts borrowed for post-site product",
+      "Unknown native/metaclass/site/product effects remain TOP"
+    ]
+  },
+  "binding_into_authoritative_test": [
+    "Same original test_no_import_time_side_effect_and_no_mutable_global_in_src always runs; no skip/path exemption or gate flag change.",
+    "It invokes ONE fixed source-analysis child with sys.executable -I -S -B -X utf8, fixed -c script and exact ROOT+public fixture. This isolates only the ANALYZER, not product/gate runtime flags.",
+    "Before importing json/pathlib/rule, fixed child captures original native sys/builtins/frozen bootstrap objects using same actual B guarded capture. It retains actual same-process __import__/cache/spec/loader object identities.",
+    "After framework imports, compare held original native objects/full relevant shapes BEFORE classifier use. Any mutation/unknown => nonzero/UNKNOWN, no resampling or first-seen matching pair.",
+    "Load data from public tracked fixture only, never .cache. Parse current public ROOT source ASTs; read fixed current target stdlib source paths and compare identity to fixture before their ASTs can be proof inputs.",
+    "Consume full tagged C reached-body effect proof and fresh same-child native observations; never use B JSON fields as a current-context grant.",
+    "Run source effect analysis only; NEVER import or execute product/source-map modules. Unknown source prefix/dependency callback cannot reuse bootstrap facts.",
+    "Return violations plus exact ROOT/stdlib/fixture/rule B/A identities. Parent checks child exit/schema/identities and original assert-empty; unknown/hardening obligations remain fail-closed."
+  ],
+  "necessary_implementation_locations": [
+    "NEW fixed native-source-analysis entry/helper inside already-owned hygiene.py (no additional Python worker file).",
+    "Existing tripwire function changes from in-process scan to checked fixed worker; source-map/violation semantics preserved.",
+    "Existing boundary unit tests include actual source-data rehash-with-operational-mutation controls, C path ordering/callback mutants, and original all101 assertions."
+  ],
+  "why_extra_data2": [
+    "Gate public snapshot prunes cache; authoritative checker cannot depend on ignored local evidence or a Root cache pathname.",
+    "Full proof inputs must travel with the same source snapshot and license. Hashes identify inputs, while reached body/operand/write rules establish effects.",
+    "Code constants duplicating megabytes of licensed sources inside rule/test would obscure the review and source provenance; two explicit public data/license files are the bounded alternative."
+  ],
+  "current_actual_inputs": {
+    "src/trader/risk/__init__.py": "bc60ff18b0cad42062e4cf3a5a0688ddfb9cb58643c4d9e80abeb1eb53256d49",
+    "src/trader/store/runtime.py": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640"
+  },
+  "original_parent_df326_is_historical": true,
+  "remaining": [
+    "Additional data2 claim before writes",
+    "Complete current parent import/effect operators and one actual statement proof",
+    "Configured static/type + actual causal/gate scope by Root",
+    "Independent integrated review"
+  ],
+  "no_writes_to_additional_paths": true,
+  "no_product_scanner_runtime_execution_by_author": true,
+  "phase5": "OPEN"
+}

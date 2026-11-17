@@ -1,0 +1,94 @@
+{
+  "status": "APPROVED_PATCH_SOURCE_ONLY_RUNTIME_AND_INTEGRATION_OPEN",
+  "time_utc": "2026-11-17T03:15:01.974841+00:00",
+  "reviewer": "Codex /root/p8_codex_completion independent of p8_grok_completion author and author-child reviewer",
+  "reviewed_commit": "36d182cf953ecf9d4bd98c97d1c34fc28f11a4f4",
+  "p7_exact_base": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+  "product_contract_source": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "clean_author_worktree_at_end": true,
+  "artifact_identities": {
+    "docs/evidence/phase-8/hunks/installer-formats/deploy__router__brain_cli_install.py.patch": {
+      "blob": "fa5f148dc8a1d94e3be0e32068f4babbf469a5ce",
+      "sha256": "e2be03869e2e672bb17d35f4dbd168035d25ca7c3c0429632973fc08421ea2ae"
+    },
+    "docs/evidence/phase-8/hunks/installer-formats/tests__unit__deploy__test_brain_cli_install.py.patch": {
+      "blob": "e4c6d1bd1901fd8e75d6b686889a037b59d812b9",
+      "sha256": "7a590ea2100f4b63ad76c5607762baa76486c84d16d805ba6fb940cb5ac0d25b"
+    },
+    "docs/evidence/phase-8/hunks/installer-formats/README.md": {
+      "blob": "d129a005d145c01a22ac39328b539b86e5f019a7",
+      "sha256": "b91f77d74fafcfb5affb12a46d20fad037a49a7beef0d2f6ce3c8035c6aad214"
+    }
+  },
+  "applied_files": {
+    "deploy/router/brain_cli_install.py": {
+      "baseline_patch_sha256": "ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947",
+      "baseline_source_sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "review_patch_sha256": "e2be03869e2e672bb17d35f4dbd168035d25ca7c3c0429632973fc08421ea2ae",
+      "applied_source_sha256": "03cc0cf82557f87b0309461226ac13c4b92c490a3827357a4b4d3bdb4c93432e",
+      "independent_git_apply_check": true
+    },
+    "tests/unit/deploy/test_brain_cli_install.py": {
+      "baseline_patch_sha256": "94e894f6aa785a01a77370ebbfc1dc7f701c54f2d49677023fcd9e2356408934",
+      "baseline_source_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+      "review_patch_sha256": "7a590ea2100f4b63ad76c5607762baa76486c84d16d805ba6fb940cb5ac0d25b",
+      "applied_source_sha256": "fd91493950560e8a97cf1ed00759633c4040355007cc4765379f4356d5490cf2",
+      "independent_git_apply_check": true
+    }
+  },
+  "method": "Read complete stable patch blobs and README; independently reconstruct exact P7 files from af404 patch blobs, git apply --check and apply with core.autocrlf=false in own ignored scratch; AST comparison and literal controls/source schema review. No imports of installer, product or tests, no pytest/Docker/router/provider execution, and no source edits.",
+  "findings": [],
+  "checks": [
+    {
+      "area": "Authority and closed layout selection",
+      "status": "PASS_STATIC",
+      "evidence": "_APPROVED AST exact; only existing Claude2.1.292 row remains. Extra fields default RAW_ELF, preserving original positional construction. _approved validates trusted IMAGE row before gzip; provider/version/name map fixed for four TGZ providers and Grok1.0.52, not selected by manifest. Auxiliary pins are IMAGE data, not discovered from input."
+    },
+    {
+      "area": "Actual existing installer consumer",
+      "status": "PASS_STATIC",
+      "evidence": "verify_bundle calls _layout_members for every row and _artifact on extracted raw content; creates original VerifiedBundle. _issued now derives raw pin and rechecks raw length/hash plus same outer tar digest before any effect. Original _stage writes verified.artifact unchanged. No parallel installer or inactive format adapter."
+    },
+    {
+      "area": "Original installation boundary",
+      "status": "PASS_STATIC",
+      "evidence": "53 original source definitions unchanged, including _gunzip/_members, VerifiedBundle, _stage/install_tree/_publish/_cleanup/_root/list/intake/main and sibling-loading. Root invocation hold, no-replace publication, mode/custody/tree measurement and cleanup remain original. Only ApprovedBundle/_approved/_artifact/_binding/verify_bundle/_issued changed."
+    },
+    {
+      "area": "Single-member vendor archive",
+      "status": "PASS_STATIC",
+      "evidence": "Pinned outer tar digest checked before parse. Vendor archive size/hash checked before bounded gzip decompression. Inner output limit is IMAGE raw size+12288; eof and no trailing/second frame required. Exact path and raw size, regular type, no link, admitted USTAR/GNU header/checksum/mode0755; block alignment, member padding and at least2 zero end blocks. Raw ELF size/hash/target checked afterward. Contract compatible with inspected51bf agy and shared pinned-CLI manifest layouts."
+    },
+    {
+      "area": "Grok four-member layout",
+      "status": "PASS_STATIC",
+      "evidence": "Exactly sorted wrapper/platform/decoded ELF/manifest paths with original canonical outer header rules and zero tail; two vendor archives separately size/hash checked from row. Raw ELF has separate mandatory size/hash. Manifest binary/path/provenance/runtime fields and two package fields bound to row. No decoder or vendor execution."
+    },
+    {
+      "area": "Manifest and acceptance state",
+      "status": "PASS_STATIC",
+      "evidence": "Original required provider/version/artifact/tree binding retained with exact value types. New layout checks are added for actual producer schemas, including raw bytes/hash/inner name or agy inventory and false runtime/install fields. Grok installable remainsFalse. IMAGE-row authority and actual tree measurement remain necessary; manifest cannot approve a row."
+    },
+    {
+      "area": "Test independence and compatibility",
+      "status": "PASS_STATIC",
+      "evidence": "118 original function/class ASTs unchanged. New fixture archive and raw ELF constructed independently of installer; exact provider/version/path cases literal; verified raw comparison differs from compressed input, _issued mutation refusal, malformed rows/inner archive shapes/Grokaux/extra member and typed manifest controls present. Claude real default row fields independently literal-pinned. New6refusal codes map to resolvable named controls; no duplicate definitions or reserved literal parametrize request."
+    }
+  ],
+  "compatibility_limits": [
+    "No operational approval row, provider allowlist/intake expansion, model store or Ollama path is added. New formats remain unusable operationally until original IMAGE owner publishes independently qualified row pins and required invocation/intake integration.",
+    "Grok auxiliary contents are opaque pinned DATA; this adapter does not repeat npm package parsing. Existing P8 builder/verifier qualification and authoritative outertar/aux/raw pins provide provenance.",
+    "Flexible admitted inner USTAR/GNU metadata is not a new approval source: trusted outertar and vendor SHA pin all bytes. Actual vendor bundle compatibility still needs Linux execution; source schema inspection is not a run.",
+    "Synthetic fixture tree strings test binding only; original native installer/tree measurement plus current real bundle/tree pins remain acceptance obligations.",
+    "No tests were executed by this reviewer; author Ruff/mypy results remain separate evidence in INSTALLER_PATCH_RESULT. Source approval does not equal Linux/native/install/release/fullphase acceptance."
+  ],
+  "validation_evidence": {
+    "own_apply_ast": ".cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\integration\\installer-join\\codex-review-36d182\\APPLY_AST_PROOF.json",
+    "own_apply_ast_sha256": "0b103f3b78f234e04123648b1cf2eb9d8db0a6bddcc1c9f2e3daa23898541d88",
+    "original_rawhash_refusal": ".cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\integration\\installer-join\\codex-review-36d182\\INITIAL_RAW_HASH_REFUSAL.json",
+    "author_static_result_sha256": "6af01649ef758c59ceeba0ea3aae89e83c03e0fe2902f9ca7e8e5d404c8ec63e"
+  },
+  "next": "Root may integrate the reviewed patch artifacts without changing frozen51bf product runtime source; apply to original P7 owner baseline in dependency order and qualify complete original installer tests plus new tests, real approved bundle/raw/tree pins and native installation/held invocation before activation.",
+  "product_executed": false,
+  "source_edited": false
+}

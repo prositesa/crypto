@@ -1,0 +1,41 @@
+{
+  "head": "a43ee213cf5b15b6538f0dc91121f5134115a6fc",
+  "source_commit": "cd5a326f138923705b8a7e1ce741f5fbfbdb1bf6",
+  "remote_head": "a43ee213cf5b15b6538f0dc91121f5134115a6fc",
+  "remote_matches_head": true,
+  "working_tree_clean": true,
+  "files": {
+    "scripts/deploy/build_grok_bundle.py": {
+      "sha256": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+      "physical_equals_HEAD": true,
+      "HEAD_equals_reviewed_source": true,
+      "matches_pre_pregate_static_record": true
+    },
+    "scripts/deploy/verify_grok_bundle.py": {
+      "sha256": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+      "physical_equals_HEAD": true,
+      "HEAD_equals_reviewed_source": true,
+      "matches_pre_pregate_static_record": true
+    },
+    "tests/unit/deploy/test_build_grok_bundle.py": {
+      "sha256": "fcd7f2c6a0674f8ccbb06f180a55287cecef305f109faa2e69ba4bb110ef3c46",
+      "physical_equals_HEAD": true,
+      "HEAD_equals_reviewed_source": true,
+      "matches_pre_pregate_static_record": true
+    },
+    "tests/unit/deploy/test_verify_grok_bundle.py": {
+      "sha256": "eac939c93cd7cd4434f481aef21aeec02106347ffac857ae724c21884566439a",
+      "physical_equals_HEAD": true,
+      "HEAD_equals_reviewed_source": true,
+      "matches_pre_pregate_static_record": true
+    }
+  },
+  "tools_after": {
+    "pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "tool_during_run_evidence": "Pregate logs helper pin d01b; loader pins before exec and rechecks byte equality in finally. No separately archived outer pregate pre-run byte snapshot; known reviewed42f09 hash and currentafter42f09 agree. Do not claim stronger formal pre/post proof.",
+  "source_before_evidence": "STATIC_CHECKS.json produced immediately before cd5 source commit; current and git source match all four hashes.",
+  "product_tests_run": false,
+  "linux_and_runtime_acceptance": "OPEN"
+}

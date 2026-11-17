@@ -1,0 +1,278 @@
+{
+  "reviewer": "Codex p8_grok_verifier read-only integrated acceptance audit",
+  "time_utc": "2026-11-17T02:44:34.526866+00:00",
+  "verdict": "PHASE8_OPEN_NOT_READY_FOR_FULL_ACCEPTANCE",
+  "frozen_audit_source": "b5c765bd165bb0fe46e6fcf96929b5e33c025196",
+  "observed_later_lane_head": "dc8e5e68bfeacc8a36d2b93aa56bb9199b287068",
+  "plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+  "effective_amendments": [
+    "B10/B13/B14",
+    "GROK-P8-20261109",
+    "KIMI-P8-20261109",
+    "P8-CODEX-COPILOT-LLAMA-20261112",
+    "P8-FULL-CLOSURE-20261117",
+    "SIGNIN-AT-P7-P8-ACCEPTANCE-20261113",
+    "EXIT-NAMES-P7-P8-20261113",
+    "NO-WINDOWS-TESTS-20261112",
+    "COMPONENT-PHASE-EXIT-20261108"
+  ],
+  "pull_requests": [
+    {
+      "number": 53,
+      "head": "add652385818848c83cc6afe71665bde556ad943",
+      "all_history_in_p8_lane": true,
+      "head_in_main": false,
+      "current_github_state": "OPEN_DRAFT observed gh pr view",
+      "changed_paths": [
+        {
+          "path": "docs/HANDOFF.md",
+          "head_blob": "b0b86b4f92f85c72b6b186c7cb67292e316e4c99",
+          "lane_blob": "2cea761b9d57950d1b2e218783e0f24e0af4ed80",
+          "exact_blob": false
+        },
+        {
+          "path": "docs/evidence/phase-8/report.md",
+          "head_blob": "080c8ce748b32d6ad0abb33237acdfe788935e61",
+          "lane_blob": "841c02fb695ae764e48d354ed6caf7ae7cc2931d",
+          "exact_blob": false
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "head_blob": "c7d99454f4d8f40c9f4322f85aa8aafa1ee4fb9f",
+          "lane_blob": "a4a3ee634c0526a3d31f4aee1690e5e9b0f7ceed",
+          "exact_blob": false
+        },
+        {
+          "path": "scripts/linux_gate.py",
+          "head_blob": "40e678cfd3be11a88e44e374a2341d5b1b5744ff",
+          "lane_blob": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+          "exact_blob": false
+        },
+        {
+          "path": "scripts/qualify_agy_artifact.py",
+          "head_blob": "6873a3c5dd37a4dd7f366e9402ce009fec63de27",
+          "lane_blob": "6873a3c5dd37a4dd7f366e9402ce009fec63de27",
+          "exact_blob": true
+        },
+        {
+          "path": "tests/unit/scaffold/test_qualify_agy_artifact.py",
+          "head_blob": "c83fc56100f1fe2255e6a5427e19fc34394e1e43",
+          "lane_blob": "af5c32bc4ab0fc0da71096f34a7efa19f4031e36",
+          "exact_blob": false
+        }
+      ],
+      "disposition": "Do not replay or independently reapply; changes completely in lane history. Close as superseded only after exact accepted carrier merged into main and inclusion verified; not now."
+    },
+    {
+      "number": 143,
+      "head": "38de5d5ecac6a8b5a2202020f76515235a4d7936",
+      "all_history_in_p8_lane": true,
+      "head_in_main": false,
+      "current_github_state": "OPEN_DRAFT observed gh pr view",
+      "changed_paths": [
+        {
+          "path": "docs/HANDOFF.md",
+          "head_blob": "4ada8998c1a14d846ec85ac2dab4e3fb9d43357c",
+          "lane_blob": "2cea761b9d57950d1b2e218783e0f24e0af4ed80",
+          "exact_blob": false
+        },
+        {
+          "path": "docs/evidence/phase-8/report.md",
+          "head_blob": "5625e80dbd6dd3df39170a810a34a4c06c141a94",
+          "lane_blob": "841c02fb695ae764e48d354ed6caf7ae7cc2931d",
+          "exact_blob": false
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "head_blob": "494b496e84d86ec19c39898fc23c72cfe7f426e6",
+          "lane_blob": "a4a3ee634c0526a3d31f4aee1690e5e9b0f7ceed",
+          "exact_blob": false
+        },
+        {
+          "path": "scripts/deploy/__init__.py",
+          "head_blob": "3aa869fc2fc42496793489f325e873f921971be3",
+          "lane_blob": "de902995848ee07c969108fb5e2b7964d6aff894",
+          "exact_blob": false
+        },
+        {
+          "path": "scripts/deploy/build_cli_bundle.py",
+          "head_blob": "3cab18f5f2571a7787d2255e4ebb2a1c9eb8c460",
+          "lane_blob": "d892fe6011c5e956ae4eefa31515613558f2750a",
+          "exact_blob": false
+        },
+        {
+          "path": "scripts/qualify_agy_artifact.py",
+          "head_blob": "6873a3c5dd37a4dd7f366e9402ce009fec63de27",
+          "lane_blob": "6873a3c5dd37a4dd7f366e9402ce009fec63de27",
+          "exact_blob": true
+        },
+        {
+          "path": "tests/unit/deploy/test_build_cli_bundle.py",
+          "head_blob": "f822c4325233da6bb764ee63052644eadff3f785",
+          "lane_blob": "372be5e8e861501f0decba8495e91090d2023da5",
+          "exact_blob": false
+        },
+        {
+          "path": "tests/unit/scaffold/test_qualify_agy_artifact.py",
+          "head_blob": "c83fc56100f1fe2255e6a5427e19fc34394e1e43",
+          "lane_blob": "af5c32bc4ab0fc0da71096f34a7efa19f4031e36",
+          "exact_blob": false
+        }
+      ],
+      "disposition": "Do not replay or independently reapply; changes completely in lane history. Close as superseded only after exact accepted carrier merged into main and inclusion verified; not now."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "P8-A1",
+      "scope": "Actual offline artifacts",
+      "exists": [
+        "scripts/qualify_agy_artifact.py",
+        "scripts/deploy/build_cli_bundle.py",
+        "scripts/deploy/verify_agy_bundle.py",
+        "scripts/deploy/build_grok_bundle.py",
+        "scripts/deploy/verify_grok_bundle.py",
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        "scripts/deploy/verify_pinned_cli_bundle.py",
+        "scripts/deploy/build_ollama_model_bundle.py",
+        "scripts/deploy/verify_ollama_model_bundle.py"
+      ],
+      "remaining": "Current frozen Linux A/B and real identical double builds for agy/Grok/Kimi/Codex/Copilot/Llama/Qwen; actual Ollama server qualification. Keep original failedA682 import attempt RED; repaired ef7f source still needs execution. Grok decoded payload absent: require real decoder measurement/binary/ELF/tree evidence before installability.",
+      "owner": "P8; Docker only when P6 releases",
+      "advance_now": true
+    },
+    {
+      "id": "P8-A2",
+      "scope": "Reviewed pending additions",
+      "exists": [
+        "Qwen original3548e7e08 plus independent-table pin0b98 branch75074133",
+        "Ollama serverd980",
+        "mypy target1cfde"
+      ],
+      "remaining": "Integrate reviewed additions and qualify actual current inputs. At audit end lane moved to dc8e5e68 with Qwen/server/type-target integrated; original b5 alone has none. Whole-tool/affected tests still owed.",
+      "owner": "P8",
+      "advance_now": true
+    },
+    {
+      "id": "P8-A3",
+      "scope": "CLI install/list/activation",
+      "exists": [
+        "P7 origin/claude/p07-lane af404bed has docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch and trader_release.py.patch; r4-r6 installer controls",
+        "existing deploy/router/brain_root_policy.py and brain_release.py"
+      ],
+      "remaining": "No deploy/router/brain_cli_install.py in b5 and no cli-install/cli-list/cli-activate strings in shipped trader_release.py. P7 install hunk approves only claude_cli2.1.292/plain ELF. P8 agy and pinned providers carry nested tgz, Grok candidate holds unmeasured payload, local models use separate store. Implement reviewed provider-specific consumed plan integration with P7 owner, not a second installer; activation/current flip requires original L0/lockdown/canary and rollback.",
+      "owner": "P7 installer+P6 held IMAGE/release; P8 package-format adapters/hunks",
+      "advance_now": "prepare additive plan/hunks with owner; no held-file edit"
+    },
+    {
+      "id": "P8-A4",
+      "scope": "Trusted version/tree publication",
+      "exists": [
+        "src/trader/sys/service/brain_installation.py::decode_specs",
+        "src/trader_harness/supervisor/startup.py::installed_cli",
+        "ProviderSpec/deciders four rows"
+      ],
+      "remaining": "Allfour spec tree_sha256 None and decider tree empty; agy remains1.3.5 while prepared artifact1.4.10. Couple actual installed-tree observation/bundle/version/profile pins, new captures and startup publication; cannot copy logical tree digest into brain.cli.tree.v1.",
+      "owner": "P6 IMAGE/installation +P8 artifacts",
+      "advance_now": "prepare exact metadata joins/hunks; production writes held"
+    },
+    {
+      "id": "P8-A5",
+      "scope": "Grok/Codex/Gemini runner integration",
+      "exists": [
+        "grok/prep.py::call_refusal, environment_refusal; grok/status.py::probe_report",
+        "chatgpt/prep.py::call_refusal; chatgpt/status.py::probe_report",
+        "gemini prep/status; brain_cli parsers; invocation.py/attest_client.py/brain_spawn_helper.py"
+      ],
+      "remaining": "No src importer consumes chatgpt/grok status/prep; BrainRunner says no CLI backend/prep ownership. Attach to original attestd/helper/account/status paths with exact homes/settings/tool lockdown and startup observation. Preserve native provider lease, request/context/deadline authority.",
+      "owner": "P6 runner/attestd/helper; P8 supplies bounded adapters",
+      "advance_now": "disjoint adapters possible only with exact P6 boundary release"
+    },
+    {
+      "id": "P8-A6",
+      "scope": "Signed-out status on real account path",
+      "exists": [
+        "src/trader_harness/supervisor/account_control.py::_report",
+        "captured Claude/Codex signedout exits1; rawwait256 admitted by spawn_profile"
+      ],
+      "remaining": "_report only calls parser when wait_status==0; signedout exit1 becomes CLI_ERROR rather than NOT_SIGNED_IN. Root-P6 must qualify/fix original status policy and tests, not P8 fixture edits.",
+      "owner": "P6 explicit existing file owner",
+      "advance_now": "send exact dependency; no concurrent edit"
+    },
+    {
+      "id": "P8-A7",
+      "scope": "Kimi/Copilot complete adapters",
+      "exists": [
+        "catalog IDs/uids/terms",
+        "single pinned bundle producer/verifier"
+      ],
+      "remaining": "SPECS has onlyClaude/agy/codex/grok. No providers/kimi or providers/copilot, parsers/capturedS01/S02/S10/S11, package grant, decider profile or ready status path; keys COPILOT/KIMI remain _never_true. Need O2 original captures first, then exact EXTRACT parsers/prep deny rules/status/tool-lockdown/enable/profile integration.",
+      "owner": "P8 after capture; shared profile/keys/scope P6",
+      "advance_now": "capture harness/data contracts only; do not invent uncaptured outputs"
+    },
+    {
+      "id": "P8-A8",
+      "scope": "Local runtime",
+      "exists": [
+        "local/__init__.py only atb5",
+        "Qwen/Llama bundle tool sources; proposed Ollama server qualifier"
+      ],
+      "remaining": "No providers/local/ollama.py or fallback supervisor/local_http.py, parser or localhost SCOPE-NET grant, local package row, service table entry. Need pinned Ollama bundle/delivery, ai-local0700 model store, original response/capture contract, one-call/thread/cadence/LOCAL_ROLES/weight0.15 controls, native per-model speed/memory O3 and BR6.",
+      "owner": "P8 local adapter +P6 IMAGE/network grants",
+      "advance_now": "prepare disjoint module only against original contract; native measurements wait"
+    },
+    {
+      "id": "P8-A9",
+      "scope": "Official captures/signins",
+      "exists": [
+        ".cache/brain-design/captures/{claude,agy,codex,grok}",
+        "Copilot capture-kit script and NOT_CAPTURED README"
+      ],
+      "remaining": "agy1.4.10 exact argv/status/quota/model/login captures; Grok quota/login/logout/signedout CALL/model beyond4.7; Codex exact argv without-o/device-auth/logout/quota/sandbox; Kimi and Copilot initial full captures; local response and performance. SIGNIN-AT-P7-P8-ACCEPTANCE: no early signin or renewal ask, one official portal session at acceptance. Old trader-vps capture scripts are historical and cannot authorize current production probing.",
+      "owner": "P8 preparation +user at acceptance",
+      "advance_now": "sanitize/preflight capture recipes, no provider execution"
+    },
+    {
+      "id": "P8-A10",
+      "scope": "Portal+Core/release joins",
+      "exists": [
+        "Core brain_admin/accounts/install/status owners; P6 portal branches ongoing",
+        "src/trader_dash on b5 is placeholder, so do not call P6 portal unstarted"
+      ],
+      "remaining": "Wire B11 official account signin, enable/disable/test/CLI activation through existing paired Core route with Host/Origin/CSRF; tiles/M80 status/account metadata provenance, no generic SSE email, comparison/discussion/decision source. Reuse current P6 B11/L12 delivery; no P17 rewrite.",
+      "owner": "P6 portal/Core +P7 B12",
+      "advance_now": "supply P8 projection contracts, not parallel same-file portal"
+    },
+    {
+      "id": "P8-A11",
+      "scope": "Phase acceptance and references",
+      "exists": [
+        "retained e3d88 A/B9621 clean; PR53 retainedA41100/B41100 artifact evidence",
+        "OpenMausBot analysis .cache/claude-85437152/openmausbot-20261107/ANALYSIS.md; P6 bounded reference evidence"
+      ],
+      "remaining": "Current source qualified tool/affectedA/B then whole requiredLinux/native gates, M01-M84 applicable integrated hardening, C8-C14/P0/B12 actual roles and native lifecycle, one integrated independent review, verifiedmainmerge/deploy/release. Full5/6 and formal7 prerequisite. Register exactB5/B6/B12/M79/M80 Phase8 exit names in keys.PHASE_EXIT_NAMES at closure (currently only1/4/5). Complete P8-specific OpenMausBot reference outcome/consumed controls without claiming source reference is runtime adoption.",
+      "owner": "P8 coordinator withP5/P6/P7",
+      "advance_now": "evidence reconciliation and exact exit/reference checklist; no completion claim"
+    }
+  ],
+  "priority_queue": [
+    "1 Current source pre-gate/type-target qualification; frozen affected Linux and real offline bundle builds when P6 releases Docker",
+    "2 Actual Grok decoder/binary/tree evidence and shared P7 installer-format integration plan",
+    "3 Narrow P6 status-exit1 dependency and runtime adapter contract coordination",
+    "4 Capture preparation + P8 reference/exit evidence matrix; user signin only at acceptance",
+    "5 Actual runtime/IMAGE/portal/native+phase gates and verifiedmainmerge/release after prerequisites"
+  ],
+  "stale_report_notes": [
+    "report.md current section still says31 guard checks/12 enum findings/2 pins; later guard1665/fe38 and finite-controlflow candidated01b evidence supersedes it",
+    "Local Qwen/server inputs are present and additions reviewed/integrated after b5; do not keep old no-input claim",
+    "Codex-copilot.md historical item22 stale report claim and installer revision numbers are historical; P7r6 later retained",
+    "P5/P6 portal work exists on independent branches; placeholder b5src/trader_dash does not mean no progress"
+  ],
+  "no_effects": [
+    "No source edits",
+    "No tests/Docker/router/provider execution",
+    "No credentials/transcripts read",
+    "No merge or closure action"
+  ],
+  "next": "Root owns actual closure queue; source/prquisite delivery may proceed without routine confirmation, preserving file leases and source-specific evidence."
+}

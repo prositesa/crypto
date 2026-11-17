@@ -1,0 +1,19 @@
+{
+  "status": "SOURCE_REVIEW_REQUIRED",
+  "identified_without_runtime": [
+    {
+      "scope": "new cleanup-error test",
+      "issue": "stream_case finally closes same data.native.client; native source200 retains failed cleanup task and re-raises debt on every close. Current test must expect this finalizer outcome or use separate extra native client as existing test_core_market does. Do not suppress product debt."
+    },
+    {
+      "scope": "new fixture role-source adaptation",
+      "issue": "all derived source capsules and nested _scope guards must be reviewed as a graph; no runtime confirmation yet."
+    },
+    {
+      "scope": "helper local source self-cycle",
+      "issue": "_SOURCE_ROWS omitted only locally and externally pinned by app; verify full closure of _CHECK_ORIGIN / _CLASS_ROWS and callback origins under same-object mutation."
+    }
+  ],
+  "all_runtime": "UNRUN; no acceptance claimed",
+  "source": "matches pending final2 compiler freeze; no code edited during static"
+}

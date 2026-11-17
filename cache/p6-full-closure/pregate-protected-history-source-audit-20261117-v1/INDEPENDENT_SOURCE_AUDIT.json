@@ -1,0 +1,75 @@
+{
+  "format": "independent-pregate-protected-history-source-audit-v1",
+  "at_utc": "2026-11-17T03:11:15.886303+00:00",
+  "author": "native_quote_integrated_review",
+  "status": "SOURCE_FINDING_CONFIRMED_STALE_PIN_OBLIGATION_UNRESOLVED_NO_PREGATE_EXECUTION",
+  "scope": "Canonical pregate42f09 + self_oracle_guardd01b and PR203 metadata. No ownerfile changes, no pregate/scanner/tests execution, no historical protected content IO.",
+  "tool_pins": {
+    "_wf/claude-85437152/pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "_wf/claude-85437152/self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "metadata_repro_sha256": "e6922992ceeb215984743b9dfd520cbfb8f9e0f12b55b3e39a6bd93d8f88add3",
+  "concrete_findings": [
+    {
+      "id": "PG-HISTORY-01",
+      "path": "_wf/claude-85437152/pregate.py",
+      "lines": [
+        340,
+        362,
+        369
+      ],
+      "cause": "5b collects old/new blob OIDs from log --raw plus merge-base:path into all_ids without forbidden-OID screening, then git cat-file --batch reads every selected body and SHA256s it. PR203 changes public bootstrap.example.toml from forbidden oldOID007735 to public eaa202; thus oldprotected bytes are selected through a public alias even if protected NAME is absent.",
+      "repro": "Metadata-only exact algorithm output proves badOID in all_ids; no command asking for that blob was executed."
+    },
+    {
+      "id": "PG-BASE-01",
+      "path": "_wf/claude-85437152/pregate.py",
+      "lines": [
+        307,
+        318
+      ],
+      "cause": "5 path-associated pin classification independently performs git show merge_base:path. A matching bootstrap.example.toml pin can read the SAME old forbidden body before5b. A5b-only guard does not close all historical read ingress."
+    },
+    {
+      "id": "PG-CURRENT-01",
+      "path": "_wf/claude-85437152/pregate.py",
+      "lines": [
+        270,
+        280,
+        322,
+        378,
+        381
+      ],
+      "cause": "Current changed_sha and later text scans also have no NAME/OID gate. On current203 the new example blob is public; that does not authorize historical007735 or current paths/aliases elsewhere. The guard belongs before every content reader, based on complete metadata admission, not only one batch."
+    }
+  ],
+  "self_oracle_disposition": {
+    "path": "_wf/claude-85437152/self_oracle_guard.py",
+    "scope": "findings(source,path,added,read_module) analyses self-derived expected values and finite input controlflow proof. It receives source text from caller; it does not construct protected metadata filters, authenticate OID-to-SHA256 witnesses, or replace historical whole-file hashing.",
+    "conclusion": "64 selfchecks +9 default controls can qualify their tested guard behavior, but do not prove stale-pin5b equivalence for forbidden history. No source expansion or test-result invalidation claimed beyond this missing input boundary."
+  },
+  "equivalent_proof": {
+    "available_in_actual42f09_d01b": "NONE. Actual code has no earlier authenticated mapping between prohibited Git SHA1 object ID and raw content SHA256; it computes mapping from bytes.",
+    "why_metadata_is_insufficient": "Git40hex blobOID is hash of blob header+body under Git SHA1. The desired raw-body SHA256 for literal matching cannot be reconstructed from OID/name/type/size alone; metadata-only batch-check or a current public file digest does not equal old raw-byte digest.",
+    "possible_only_if_already_retained": "An independently authoritative previously established OID↔rawSHA256 mapping for EVERY prohibited historical blob and complete same merge-base..HEAD inventory could replace reading those bodies. It must be authenticated outside candidate/tests and include exact algorithm/source identity/provenance; caller table, copied current test pins, fresh matching self-oracle values, or name-only promise are not that proof. Such proof is not consumed by current code and has not been established by this audit.",
+    "no_fake_substitutes": [
+      "Do not replace SHA256 with GitOID matching: existing literals are raw-body SHA256.",
+      "Do not skip protectedNAME/historyIDs, omit old commits, change mergebase toHEAD/current branch, or whitelist PR203.",
+      "Do not treat refreshed public bootstrap bytes or no-current-secret state as permission to read old prohibited blob.",
+      "Do not returnGREEN/zero findings when a required historical digest is unresolved."
+    ]
+  },
+  "minimum_truthful_boundary": {
+    "admission": "Before source Path reads/git show/batch requests, collect metadata for exact current tree, merge-base tree and exact retained history scope, resolve every requested blobOID and all known NAME/OID aliases. Reject any prohibited content read before launching it. Metadata access alone permitted.",
+    "on_unresolved": "Return explicit nonzero/unqualified HISTORICAL_PIN_PROOF_UNAVAILABLE for5/5b when the protected-history rawSHA256 proof cannot lawfully be established. Preserve full unresolved scope and previous actual exit0 as historical input-debt; do not label stale-pin check passed.",
+    "still_required": [
+      "Exact default mergebase/history scope and rename/copy alias treatment retained.",
+      "Full original public stale-pin detection remains for lawful inputs; unresolved protected branch must not disappear.",
+      "Meaningful control with public replacement whose oldOID is forbidden must refuse with ZERO forbidden git show/cat-file/PathIO calls.",
+      "Countercontrol with public old/new blobs and stale rawSHA256 literal must still refuse stale pin; current corrected literal must pass.",
+      "Source/config/tool/inventory before-after identity and fail-fast handoff; integrated tool-owner review and actual controls before using derivative as authoritative."
+    ],
+    "merge203": "Root authorized fullgate203 bypasses pregate for this separately documented task and continues. This audit does not stop that gate or claim fullPhase acceptance. P6 derivative which would require forbidden reads remains held before clone until lawful boundary/equivalent proof is established."
+  },
+  "limitations": "Read-only source/metadata audit, noruntime; does not self-qualify owner repair or allpregate cases. Existing41/64/9 actual passes remain bounded to their recorded inputs. No Gitbranch/physical/source changes."
+}

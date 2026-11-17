@@ -1,0 +1,23 @@
+{
+  "mode": "AST_ONLY_NO_VALIDATOR_EXECUTION",
+  "check_counts": {
+    "run": 2,
+    "_relay": 3,
+    "_wait": 2,
+    "_watch": 2,
+    "_deliver": 2
+  },
+  "outer_primary": "covers original EOF handler and terminal await",
+  "retirement": "genuine dict retained before await; original close capsule",
+  "ARCH_changed": [
+    "_assert_paired_stream_app",
+    "_assert_stream_guard_controls",
+    "test_stream_source_guards_refuse_same_scope_mutations"
+  ],
+  "ARCH_added": [
+    "_assert_stream_review_repairs",
+    "test_paired_stream_review_repairs_keep_primary_and_original_operations",
+    "test_paired_stream_review_repairs_reject_same_raw_mutants"
+  ],
+  "ARCH_removed": []
+}

@@ -1,0 +1,102 @@
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\unit\service\test_production_execution_inputs.py:227:9
+    |
+226 |       def observe(self, frame: FrameType, event: str, result: object) -> None:
+227 | /         if event == "return" and frame.f_code is self.open_code:
+228 | |             if type(result) is WriterConnection:
+    | |________________________________________________^
+229 |                   settings = result.settings
+230 |                   self.opened.append(
+    |
+help: Combine `if` statements using `and`
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\unit\service\test_production_execution_inputs.py:237:9
+    |
+235 |               assert type(market) is MarketSchemaOwner
+236 |               self.market = market
+237 | /         if event == "return" and frame.f_code is self.grade_code:
+238 | |             if frame.f_locals["self"] is self.owner._store:
+239 | |                 if self.mode == "revoke_before_market":
+    | |_______________________________________________________^
+240 |                       self.owner.revoke()
+241 |           if event == "call" and frame.f_code is self.market_code:
+    |
+help: Combine `if` statements using `and`
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\unit\service\test_production_execution_inputs.py:238:13
+    |
+236 |               self.market = market
+237 |           if event == "return" and frame.f_code is self.grade_code:
+238 | /             if frame.f_locals["self"] is self.owner._store:
+239 | |                 if self.mode == "revoke_before_market":
+    | |_______________________________________________________^
+240 |                       self.owner.revoke()
+241 |           if event == "call" and frame.f_code is self.market_code:
+    |
+help: Combine `if` statements using `and`
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> tests\unit\service\test_production_execution_inputs.py:241:9
+    |
+239 |                   if self.mode == "revoke_before_market":
+240 |                       self.owner.revoke()
+241 | /         if event == "call" and frame.f_code is self.market_code:
+242 | |             if frame.f_locals["operation"] == "open":
+    | |_____________________________________________________^
+243 |                   self.calls += 1
+244 |                   if self.mode == "hold":
+    |
+help: Combine `if` statements using `and`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_production_execution_inputs.py:296:5
+    |
+294 |         store.close()
+295 |         probe.restore()
+296 |     assert probe.market is not None and probe.market.closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+297 |     assert all(not thread.is_alive() for thread in probe.market._executor._threads)
+298 |     assert [(name, mode) for name, mode, _ in probe.opened] == [
+    |
+help: Break down assertion into multiple parts
+    |
+295 |         probe.restore()
+    -     assert probe.market is not None and probe.market.closed
+296 +     assert probe.market is not None
+297 +     assert probe.market.closed
+298 |     assert all(not thread.is_alive() for thread in probe.market._executor._threads)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_production_execution_inputs.py:382:5
+    |
+380 |         store.close()
+381 |         probe.restore()
+382 |     assert probe.market is not None and probe.market.closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+383 |     assert all(not thread.is_alive() for thread in probe.market._executor._threads)
+    |
+help: Break down assertion into multiple parts
+    |
+381 |         probe.restore()
+    -     assert probe.market is not None and probe.market.closed
+382 +     assert probe.market is not None
+383 +     assert probe.market.closed
+384 |     assert all(not thread.is_alive() for thread in probe.market._executor._threads)
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> tests\unit\service\test_production_execution_inputs.py:401:20
+    |
+399 |             try:
+400 |                 await owner.prepare(vault)
+401 |             except Exception as error:
+    |                    ^^^^^^^^^
+402 |                 failure = error
+403 |             assert failure is not None
+    |
+
+Found 7 errors.
+[*] 2 fixable with the `--fix` option.

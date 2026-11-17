@@ -1,0 +1,11 @@
+--- p8_self_oracle_pregate_candidate.py.before
++++ p8_self_oracle_pregate_candidate.py.after
+@@ -219,7 +219,7 @@
+ 
+ # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
+ # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
+-ORACLE_HELPER_SHA256 = "2fe4d8b0f34cb912728b20f3b577b92a4b8563605a39278ea5743552e656b172"
++ORACLE_HELPER_SHA256 = "96f28025bb8a47296affdb4fad9595a73fa9c6ed5254965a56a12bf8bc7c442d"
+ 
+ 
+ def load_oracle_guard():

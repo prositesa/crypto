@@ -1,0 +1,40 @@
+SELF-ORACLE-HELPER-SHA256 16650d2e5a0be8c6e7c51eece38a531f8ed81cd8aa0595ece4e3dc9373f9d37e
+base b5c765bd16 merge-base b5c765bd1, HEAD 3548e7e08, 5 changed files (4 .py)
+PREGATE RED:
+ - ruff format --check:
+  1471 +     mutant.__file__ = str(builder.__file__)
+  1472 +     monkeypatch.setitem(sys.modules, mutant.__name__, mutant)
+  1473 +     exec(  # noqa: S102 - exact source mutant
+  1474 +         compile(
+  1475 +             source.replace(anchor, "projector = {} if projectors else None"),
+  1476 +             str(builder.__file__),
+  1477 +             "exec",
+  1478 +         ),
+  1479 +         mutant.__dict__,
+  1480 +     )
+  1481 +     mutant.__dict__["PINS"] = builder.PINS
+  1482 +     assert _outcome(mutant, inputs, QWEN) == "BUILT"
+       |
+  
+  2 files would be reformatted, 2 files already formatted
+ - tests/unit/deploy/test_build_ollama_model_bundle.py:1089: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_ollama_model_bundle.py:1240: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_ollama_model_bundle.py:1338: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_ollama_model_bundle.py:1481: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 239, in main
+    return _main_with_oracle(oracle_guard)
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 480, in _main_with_oracle
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 488, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\pregate.py", line 242, in main
+    raise RuntimeError("self-oracle helper identity changed during pre-gate")
+RuntimeError: self-oracle helper identity changed during pre-gate

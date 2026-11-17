@@ -1,0 +1,46 @@
+{
+  "format": "phase8.independent-source-review.v1",
+  "reviewer": "Codex p8_grok_completion; independent of verifier author",
+  "source_commit": "a0e4f99dac2e3e748831ba5204e3b9ba0e389060",
+  "carrier_commit": "2244f194ada7a247ebb7c3bbb7d002146dfe1fb3",
+  "source_identities": {
+    "scripts/deploy/verify_grok_bundle.py": {
+      "sha256": "548890a900eff47d97d342f859434037993f1a8bbfdb3a6c52be98a594401bb4",
+      "git_blob": "34a1a7ce938075382d6fe42af4283a598a9f929e"
+    },
+    "tests/unit/deploy/test_verify_grok_bundle.py": {
+      "sha256": "fbfc977cb0847a2488562a9d6748b4538e5599e509dc91106b3139c297eb927d",
+      "git_blob": "adf1cefbaf7f89fc68eacd69a5731bae3a6594ee"
+    },
+    "scripts/deploy/build_grok_bundle.py": {
+      "sha256": "7931b166e2c6dbe4e1ce4edd7ef9d5f377c9b68a59c64da6b85949a06e8e5fac",
+      "git_blob": "caa7997ac22c5ba85ea0f64fdaceb7f315f5a8f2"
+    }
+  },
+  "review_scope": "Full added verifier (288 lines), full test file (651 lines), actual consumed builder functions and Python3.14 tarfile header serialization; read-only static source inspection. No test or product execution.",
+  "verdict": "SOURCE_APPROVED_WITH_NONBLOCKING_MINOR",
+  "blocking_findings": [],
+  "findings": [
+    {
+      "severity": "MINOR",
+      "file": "tests/unit/deploy/test_verify_grok_bundle.py",
+      "lines": [
+        308,
+        541
+      ],
+      "issue": "The exact compressed input bound _bundle_limit() is not independently pinned or exercised at its boundary. The healthy test pins _tar_limit(), BLOCK and BUNDLE_MARGIN separately, while the oversized-input test uses an input larger than the intended bound by approximately four KiB. An incorrect divisor in _bundle_limit (for example BLOCK // 2) can enlarge the permitted read by under that margin on these small fixtures and leave both tests passing. This does not identify a current incorrect source formula or a trust bypass; it is an omission in the resource-bound regression control.",
+      "action": "Add an independently computed expected _bundle_limit literal for the synthetic pinned sizes, plus boundary/one-over observations (a zero payload at the bound reaches GZIP_ENVELOPE; one over reaches INPUT_SIZE). If adding a named divisor or margin mutant, demonstrate that this same boundary control changes while the valid independent fixture remains valid. Do not size the fixture from verifier._bundle_limit itself."
+    }
+  ],
+  "reviewed_properties": [
+    "Descriptor reading refuses nonregular input, opens nofollow+nonblock, binds lstat/fstat/path identities, bounds the read and checks same-descriptor ctime after reading; no extraction or external program call.",
+    "Outer gzip requires the complete fixed10-byte header, bounded decompression, EOF, CRC validation through zlib and no extra member/trailing bytes.",
+    "Canonical header encoder agrees by source inspection with Python3.14 TarInfo regular-file USTAR fields including null device fields, short names, octal size/checksum, fixed owner/mode/mtime and magic/version; exact three names, pinned archive lengths, zero padding and exact final record size reject links/extra members and alternative encodings.",
+    "Embedded npm bytes are rehashed using trusted producer pins and SHA512 SRI, then revalidated through original census/package/installer/payload contracts.",
+    "Manifest duplicate keys, nonfinite/overflow and recursion errors are closed; exact canonical-byte comparison rejects altered nested fields and Python bool/int equality aliases. Expected values derive from requalified vendor bytes.",
+    "Success remains explicitly noninstallable/unmeasured/unexecuted with null tree hashes; carried metadata cannot grant activation authority.",
+    "Independent healthy fixture is assembled from literal package/manifest fields and tarfile headers, then required to match actual builder bytes before the verifier result is tested. Two actual source-mutant tests exercise header and manifest comparisons; runtime outcome remains unproven."
+  ],
+  "runtime_status": "UNRUN_PENDING_LINUX; source review is not gate or phase acceptance",
+  "remaining": "Address minor if desired before acceptance; original current affected Linux A/B and native/full gates, actual vendor double-build and larger phase dependencies remain with Root."
+}

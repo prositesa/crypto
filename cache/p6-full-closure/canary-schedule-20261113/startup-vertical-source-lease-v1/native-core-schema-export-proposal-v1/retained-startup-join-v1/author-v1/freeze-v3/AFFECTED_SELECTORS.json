@@ -1,0 +1,23 @@
+{
+  "new5_ALL_UNRUN": [
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_cancelled_observer_reuses_completed_market_once",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_market_open_failure_retains_primary_and_prevents_publication",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption"
+  ],
+  "old4_raw_AST_held": [
+    "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+    "test_revoked_default_owner_cannot_create_late_execution_inputs",
+    "test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "test_actual_preflight_cancellation_reuses_same_completed_store_open"
+  ],
+  "concretely_affected_retained_startup_existing": [
+    "tests/unit/service/test_production_execution_inputs.py::test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "tests/unit/service/test_production_execution_inputs.py::test_actual_preflight_cancellation_reuses_same_completed_store_open"
+  ],
+  "existing_default_native_fullflow": "tests/unit/service/test_app.py::test_native_default_public_reads_survive_missing_execution_without_effect_authority (3 original literals; app/test_app unchanged, behaviour changes because defaultprepare now opens actualMarket)",
+  "other_existing_affected": "Review current constructor/source capsule dependencies and Admin factory default startup vs new Runtime and retained bootstrap before expensive gates. Root chooses failed/new/concretely affected exact scope; no whole46/native44 automatic replay.",
+  "literal_reserved_request": [],
+  "scope": "AST selectors only. No collection/runtime/native execution claimed."
+}

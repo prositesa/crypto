@@ -1,0 +1,78 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_cli_install.py:503:16
+    |
+501 |         try:
+502 |             os.close(descriptor)
+503 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+504 |             failed += 1
+505 |     if failed:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_cli_install.py:748:16
+    |
+746 |         except FileNotFoundError:
+747 |             continue
+748 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+749 |             return False
+750 |         if entry.device is None or entry.inode is None:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_cli_install.py:759:16
+    |
+757 |             else:
+758 |                 os.unlink(name, dir_fd=entry.directory)
+759 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+760 |             return False
+761 |         return True
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_cli_install.py:771:16
+    |
+769 |         try:
+770 |             removed = _remove(entry)
+771 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+772 |             removed = False
+773 |         if not removed:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_cli_install.py:940:13
+    |
+938 |         _deploy_owned(before, stat.S_IFREG, _INTAKE_FILE_MODE, code="INTAKE_FILE")
+939 |         if before.st_size > maximum:
+940 |             raise CliInstallError("INTAKE_SIZE")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+941 |         data = _read_held(descriptor, before.st_size)
+942 |         if _stamp(os.fstat(descriptor)) != _stamp(before):
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_cli_install.py:943:13
+    |
+941 |         data = _read_held(descriptor, before.st_size)
+942 |         if _stamp(os.fstat(descriptor)) != _stamp(before):
+943 |             raise CliInstallError("INTAKE_CHANGED")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+944 |         return data
+945 |     except BaseException as exc:
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\brain_cli_install.py:944:9
+    |
+942 |         if _stamp(os.fstat(descriptor)) != _stamp(before):
+943 |             raise CliInstallError("INTAKE_CHANGED")
+944 |         return data
+    |         ^^^^^^^^^^^
+945 |     except BaseException as exc:
+946 |         primary = exc
+    |
+
+Found 7 errors.

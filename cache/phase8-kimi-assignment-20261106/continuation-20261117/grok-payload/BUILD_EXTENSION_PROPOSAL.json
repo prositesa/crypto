@@ -1,0 +1,127 @@
+{
+  "status": "PROPOSED_SOURCE_EXTENSION_NOT_IMPLEMENTED",
+  "time_utc": "2026-11-17T02:49:03.034295+00:00",
+  "input_provenance": {
+    "measurement_path": ".cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\grok-payload\\HOST_DATA_MEASUREMENT.json",
+    "measurement_sha256": "2850bb08d992dae9ef16b46cbf3b7d71e349e24b39af83d37e1447aa345319b4",
+    "grade": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+    "archive_sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+    "payload_sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c",
+    "decoded_bytes": 160670952,
+    "decoded_sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+    "decoded_elf_header": "7f454c460201010000000000000000000200b70001000000006b3a02000000004000000000000000a89f93090000000000000000400038000a00400015001400",
+    "decoder_source_sha256": {
+      "Measure-GrokPayload.cs": "f105285846e0bb377a76aef8b757ce75d27aca8c251270eeebd4defdb8c6efa7",
+      "measure_grok_payload.ps1": "a21b90b8cf1d85cf3ecfafe922d369bc80ca1fcbc393e9a0c836ff2915a40893"
+    },
+    "decoder_runtime_sha256": {
+      "System.IO.Compression.Brotli.dll": "f6ac00e499ec8f6cd60e092c83391ea9bc176baabed66e9479ddcea796de3448",
+      "System.IO.Compression.Native.dll": "5869c7b088d1886f19f91b8be0d4b6db89ddb07dcfb02fb7dd759c92ef722919",
+      "System.IO.Compression.dll": "99fc38bd6a7defd709b7459ff7e454543c15442d1c295238094504b6301a1050",
+      "pwsh.exe": "362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139"
+    },
+    "executable_file_exists_from_measurement": false
+  },
+  "source_scope": {
+    "edit": [
+      "scripts/deploy/build_grok_bundle.py",
+      "scripts/deploy/verify_grok_bundle.py",
+      "tests/unit/deploy/test_build_grok_bundle.py",
+      "tests/unit/deploy/test_verify_grok_bundle.py"
+    ],
+    "unchanged": [
+      "src/trader_domain/brain_specs.py",
+      "src/trader_safebox/attestd/data/deciders.toml",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/trader_release.py",
+      "all P6 runner/IMAGE files",
+      "pyproject/dependency locks"
+    ],
+    "no_runtime_dependency": "Builder/verifier use stdlib only, verify supplied decoded bytes; no Brotli import, decoder service, .NET, subprocess, network or vendor execution enters product source."
+  },
+  "entrypoints": {
+    "builder": "build_bundle(wrapper: Path, platform: Path, output: Path, *, decoded_binary: Path | None = None). CLI optional --decoded-binary. Existing positional call and omitted flag preserve legacy bytes/status exactly.",
+    "verifier": "verify_bundle(path: Path) auto-detects either exact3-member legacy layout or exact4-member completed-artifact layout; no mode flag inferred from user manifest booleans. Mode is determined by closed member set then validated against canonical manifest.",
+    "input_qualification": "New decoded input nofollow regular snapshot, exact160670952 cap/length, SHA256fc32410b..., ELF64LE/AArch64183/e_version1/ET_EXEC2/header64 match measured pin. Trusted closed data constants plus measurement reference; do not accept caller JSON/pin overrides. Check both original npm pins/markers unchanged.",
+    "artifact_preparation": "Current measurement did not save bytes. Root must separately approve updated host DATA helper exclusive *.data output, then source identity and no-execution checks; or independent Linux decode when available. No builder can manufacture missing decoded file from the hash."
+  },
+  "bundle_layout": {
+    "legacy": "Exactly artifact/grok-1.0.52.tgz, artifact/grok-linux-arm64-1.0.52.tgz, manifest.json unchanged.",
+    "with_binary": "Same three plus literal artifact/grok-linux-arm64.elf (0644 archive mode). Preserve both official tgz byte-for-byte; decoded entry is preparation output linked to approved pinned payload by measured digest, not a third vendor download.",
+    "ordering": "Existing sorted USTAR order and fixed gzip header. New member enters sorted order; exact header names/sizes/modes checked by verifier. Reject extra/duplicate/missing members and legacy/binary manifest mismatch.",
+    "identity": "tar_sha256 remains SHA256 of canonical uncompressed USTAR; bundle_sha256 identifies current encoder output. Both modes each deterministic, never claim same hash across modes."
+  },
+  "manifest_changes_only_completed_mode": {
+    "artifact_format": "Keep npm-tgz to describe platform vendor artifact; add decoded_binary_path: artifact/grok-linux-arm64.elf so Linux installer need not decode.",
+    "decoded_binary_measured": true,
+    "decoded_binary_bytes": 160670952,
+    "decoded_binary_sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+    "decoded_elf_header": "7f454c460201010000000000000000000200b70001000000006b3a02000000004000000000000000a89f93090000000000000000400038000a00400015001400",
+    "tree_inventory": [
+      {
+        "path": "bin/grok",
+        "bytes": 160670952,
+        "mode": "0555",
+        "sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+      }
+    ],
+    "tree_sha256": "a6a4dc104ad0f948d334281bdee54e1a42cc9e12b5f24c94c6bc5c1335c7deb7",
+    "candidate_installed_tree_inventory": [
+      [
+        "bin",
+        "dir",
+        493,
+        0,
+        null
+      ],
+      [
+        "bin/grok",
+        "file",
+        365,
+        160670952,
+        "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+      ]
+    ],
+    "candidate_installed_tree_sha256": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+    "install_plan": "DATA_ONLY preserves provider/target/mode/source; source becomes direct decoded member and sha256=measured decoded digest. Never an applied install.",
+    "artifact_preparation_complete": true,
+    "installable": false,
+    "installed_tree_measured": false,
+    "executed": false,
+    "installed": false,
+    "signature_verified": false,
+    "open_reason": "INSTALLATION_AND_RUNTIME_OPEN",
+    "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN; existing family convention",
+    "builder_status": "BUNDLE_BUILT_RUNTIME_OPEN (same completed-static-bundle convention as pinned CLI builder)",
+    "verifier_status": "BUNDLE_VERIFIED_RUNTIME_OPEN (same read-only verifier convention); legacy BUNDLE_CANDIDATE_VERIFIED_NOT_INSTALLABLE unchanged",
+    "provenance_grade": "Host DATA measurement only; record in source/evidence, do not present as native runtime qualification."
+  },
+  "validation_design": [
+    "Keep require_unmeasured_nulls unchanged for legacy mode; add separate completed-artifact validator rather than relaxing old guard. It requires every binary/tree field equal recomputed pinned values and all runtime/install flags false.",
+    "New _decoded_snapshot/_decoded_facts helpers verify size/SHA/ELF before output creation. No decoded read occurs when optional arg absent.",
+    "Verifier bounds expand deterministically by trusted decoded pin+one member overhead, not carried manifest size. Retain original legacy boundary helpers or mode-neutral strict maximum with inner exact legacy check; old boundary test must explicitly bind original mode.",
+    "Verify original npm artifacts first, then exact decoded entry pin and header, recompute logical and candidate-installed trees independently of carried data, compare every canonical field including false/0 types.",
+    "Host DATA result provides initial pin provenance only. Required Linux tests read completed bundle to prove native acceptance of bytes; future real root install must measure actual uid/modes/tree with original brain_root_policy."
+  ],
+  "independent_tests": [
+    "Old3-member fixture equality and status remain byte-identical; no decoded input and old forged digest fields still refuse.",
+    "Independent tiny ELF+literal pin patch for completed-mode tests, not expected rows from builder constants. Construct expected tree JSON bytes explicitly and hash with hashlib.",
+    "Correct optional file healthy build+verify, two deterministic builds, actual CLI --decoded-binary invocation in Linux, no output overwrite/no filesystem install.",
+    "Wrong decoded size/hash/ELF class/endian/machine/type/e_version, symlink/FIFO/changed source, absent file refuse before bundle output.",
+    "Missing/duplicate/extra decoded member, renamed member, mismatched mode/manifests, fake measured true or runtime flags, forged tree/byte/hash/ELF/provenance fields refuse.",
+    "Size bound just-at/+1 and compression-bomb/extra-frame/tar padding controls for completed variant without weakening legacy.",
+    "Actual source mutants: drop decoded hash, use vendor tar digest as installed binary, omit bin directory in installed tree, set runtime measured/installable flag; causal original controls must fail.",
+    "Requalify original importer graph and architecture; existing completed Linux passes reused only for unchanged source, not synthetic whole-current acceptance."
+  ],
+  "architecture_and_ownership": "Scripts/deploy preparation utilities already occupy this standard-library packaging seam and use canonical inventory data. No new src package/network/grant/decoder dependency required. P7 shared installer remains owner; its one-Claude raw-ELF input needs explicit reviewed extension to consume this direct artifact before install; this proposal does not silently implement that.",
+  "decision": "Recommended. Completion of static artifact bytes removes DECODED_BINARY_UNPINNED but does not set installable=true; installation/runtime remain explicit open obligations.",
+  "not_done": [
+    "No source changes",
+    "No decoded file saved",
+    "No Linux/native qualification",
+    "No actual installed-tree measurement",
+    "No provider execution",
+    "No release/pin migration/installer expansion"
+  ],
+  "next": "Root grants four-file source lease and separately reviewed data-output preparation; implement optional mode, integrated review, current Linux scope, actual builds, then P7 installer integration."
+}

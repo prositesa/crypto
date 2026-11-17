@@ -1,0 +1,64 @@
+{
+  "status": "REVIEW_PREPARATION_ONLY_AWAITING_STABLE_COMMIT",
+  "time_utc": "2026-11-17T02:55:37.938454+00:00",
+  "baseline": "374d15c8cafb9f7c852d8b03910e4442116712ef",
+  "baseline_sha256": {
+    "scripts/deploy/build_grok_bundle.py": "7931b166e2c6dbe4e1ce4edd7ef9d5f377c9b68a59c64da6b85949a06e8e5fac",
+    "scripts/deploy/verify_grok_bundle.py": "548890a900eff47d97d342f859434037993f1a8bbfdb3a6c52be98a594401bb4",
+    "tests/unit/deploy/test_build_grok_bundle.py": "c10939186828a89d0891b497d5a95e45822198ffa53dadd7dad8d62e0465e10c",
+    "tests/unit/deploy/test_verify_grok_bundle.py": "2931d508d4ecf91aec47a7a0f3092bd4fbd95ee298cf09c632ab90a3729208a8",
+    "deploy/router/brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e"
+  },
+  "proposal_sha256": "86fa1ccc5972a7b504d816c409a8dd5da3a8e0df690411e8a37cdafe69a0bd41",
+  "unstable_candidate_read": false,
+  "product_executed": false,
+  "checklist": [
+    {
+      "area": "legacy ABI and bytes",
+      "required": "build_bundle(wrapper,platform,output) with omitted decoded input follows identical old code path; old3-member canonical tar/gzip bytes/status and require_unmeasured_nulls remain. No global relaxed parser or changed old bounds. Compare original function/source hunks and independent legacy baseline fixture."
+    },
+    {
+      "area": "verification mode",
+      "required": "Verifier defaults preserve exact3-member legacy and its byte limit; explicit with_decoded_binary/decoded argument must select new4-member route. If proposal auto-detect used, require equivalent closed member-set proof before trust and no carriedbool switch. Seek root decision when mismatch."
+    },
+    {
+      "area": "new bounded4member",
+      "required": "Exactly two unchanged npm archives, one literal decoded ELF member, manifest; fixed metadata/sortedorder/padding/end. New bound from trusted decoded pin and fixedoverhead; legacy bound remains enforced. Check at-bound/+1, compressionbomb, absent/duplicate/extra/renamed entry."
+    },
+    {
+      "area": "trusted decoded input",
+      "required": "No decoder/subprocess/network/importdependency in builder/verifier. Exact160670952bytes/SHAfc32410b... pin, fixed64ELFheader class2/endian1/machine183/ET_EXEC2/version1, nofollowregular stable descriptor/path. Reject wrongsize/hash/ELF/symlink/FIFO/change before output."
+    },
+    {
+      "area": "provenance honesty",
+      "required": "Pin sourced from HOST_DATA measurement/materialization is DATA-only, notLinux/vendor runtime qualification. Existing vendorTGZ/payloadpins remain and decoded pin provenance explicit. No executable flag/install/load side effect."
+    },
+    {
+      "area": "canonical trees",
+      "required": "Logical trader.cli-tree.v1 uses its original canonical scheme; installedcandidate independently encodes compactASCII [brain.cli.tree.v1,rows] withoutLF; rows sorted, bin directory0755 integer493 and bin/grok0555 integer365 with size/digest. Match original policyalgorithm; actual rootownership/mode/tree still unmeasured."
+    },
+    {
+      "area": "status authorization",
+      "required": "Completedartifact flag only; installable=false, installed=false, executed=false, installed_tree_measured=false; open_reason INSTALLATION_AND_RUNTIME_OPEN. Never infer enable/activation/canary/scopeprofile privilege."
+    },
+    {
+      "area": "manifest correctness",
+      "required": "Strict canonical bytes compare includingfalse/0 aliases; new mode verifiedagainst independenttrustedpins notcarriedfields. Legacy forgedtree/decodedflags still refuse. New wronghash/tree/directory/ELF/provenance/memberfields refuse."
+    },
+    {
+      "area": "tests and regression",
+      "required": "Independentliteral tinyELF/pins/trees and same actualsource mutants for droppinghash/dir/flags. Preserve originalmutantanchors and original assertions; no self-derivedoracle. Confirm new tests AST selectors/reservednames and currentguard; no hostproduct execution."
+    },
+    {
+      "area": "ownership and acceptance",
+      "required": "Exactly four source/test files plus authorizedbranchHANDOFF; no P6/P7 specs/profile/installer/image/runtime change. Fullcurrentaffected/native/rootinstallation/providercapture gates remainOPEN."
+    }
+  ],
+  "acceptance_debt": [
+    "Current source-specific testqualification pending stablecommit review",
+    "HostDATAdecoded bytes must be validated onLinux before native qualification",
+    "Original P7installer rawELF route requires separate reviewedintegration",
+    "All runtime/activation/phasegates remainOPEN"
+  ],
+  "next": "Root supplies stable candidate commit; independent fullfour-file review with exactsourcehashes and issue-specific result. No candidate read or verdict before commit."
+}

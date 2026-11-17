@@ -1,0 +1,1115 @@
+{
+  "at": "2026-11-17T03:09:16.537709+00:00",
+  "status": "PASS_SOURCE_ONLY_INVERSE_OLD_BODY_AND_FINITE_CAUSAL_GRAPH",
+  "source3": {
+    "src/trader/store/runtime.py": {
+      "before_sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+      "after_sha256": "3e219a5b8cc92ebe9c3b02619bbca3f8dff3182afa19a653fbb3a51c935caa09",
+      "byte_inverse_exact": true,
+      "whole_module_AST_inverse_exact": true,
+      "hunks": 15,
+      "changed_original_functions": [
+        "ExecutionStoreRuntime.__init__",
+        "ExecutionStoreRuntime.market_schema_fact",
+        "ExecutionStoreRuntime.close"
+      ],
+      "new_functions": [
+        "ExecutionStoreRuntime.open_market_schema",
+        "ExecutionStoreRuntime.read_core_schema",
+        "ExecutionStoreRuntime.read_core_schema.capture",
+        "ExecutionStoreRuntime.read_core_schema.current",
+        "ExecutionStoreRuntime.schema_read_context",
+        "_release_reader_current"
+      ],
+      "before_functions": 54,
+      "after_functions": 60,
+      "actual_functions": {
+        "_settings": {
+          "raw_sha256": "2b3f0da0d937e9cabe7a31803c2245835b36273751aa9fadb2acda5dfe32babe",
+          "AST_sha256": "3d521d672567960a6c174e7480012547a3ec82b06091afaee0a92bf9f14fcd42",
+          "lines": [
+            55,
+            67
+          ]
+        },
+        "_require_off_loop": {
+          "raw_sha256": "9a33f5693c5d390cd9d9d3edc9c0d8c00fbc8998f71a84726f0cfa471c301246",
+          "AST_sha256": "0639435fb51f00dc2b54d4330912482c735db1b6c2199991eb5b6b3b68469dd1",
+          "lines": [
+            70,
+            76
+          ]
+        },
+        "ExecutionStoreRuntime.startup_refusals": {
+          "raw_sha256": "d9ec6b1758abae964247a1b64eff89b286cf27887d02b3360979618580606256",
+          "AST_sha256": "672192d012bc76c2d3c7b89eb0dbffbd435fa3baec8a212370f2bd0ddc93a2d0",
+          "lines": [
+            115,
+            126
+          ]
+        },
+        "ExecutionStoreRuntime.__init__": {
+          "raw_sha256": "8690fce285dc4eae342a3343294f06e0a8bba301e81c4cc434d7e6bba6b32fd9",
+          "AST_sha256": "cfbb358523a4ed598f39630c3d264d7b1a5e7ba7da9b898e7b9f5d2a6b92fee0",
+          "lines": [
+            128,
+            146
+          ]
+        },
+        "ExecutionStoreRuntime._core_owner": {
+          "raw_sha256": "67ab6e2c2605e9b71b16c369be77fba28f29bbd99aeb5ed67df52389c17247ad",
+          "AST_sha256": "99ffd19ccd31741737eac29be2447fcf0d777b7f172f58f97cdc426c8c775105",
+          "lines": [
+            148,
+            151
+          ]
+        },
+        "ExecutionStoreRuntime.health_snapshot": {
+          "raw_sha256": "c9b4d730413b49854394964e8a3289a57ac63fd97f5112ee54a50e86e118b43e",
+          "AST_sha256": "d384432d0d4103efd720216436b123c7b4b1540db151cfdab464d0daeb315e59",
+          "lines": [
+            153,
+            194
+          ]
+        },
+        "ExecutionStoreRuntime.core_writer": {
+          "raw_sha256": "25d0201da6f0fd7283e37729fc5302a64aa5a4bce1b48c4d61e7e90d687c1128",
+          "AST_sha256": "51ab83da2503397ed7a6e0cf0e5e9969a68940b4938944b31b407a2f0a9a20b7",
+          "lines": [
+            196,
+            203
+          ]
+        },
+        "ExecutionStoreRuntime._make_store": {
+          "raw_sha256": "3b95bacb31bf9b087b6ba6172802eea3b9d4f5fb0cb04130285f7490e2769a3e",
+          "AST_sha256": "7316bafe464596ad1a3d1f7513650acddbc60cb45e08982610f3c0dd95ba23e3",
+          "lines": [
+            205,
+            210
+          ]
+        },
+        "ExecutionStoreRuntime._grade": {
+          "raw_sha256": "6c6d364a4230020ae28f89b1aa91696715a7f124a47fcf2872be56aa16ca94c0",
+          "AST_sha256": "f1ce835948fb426154c8ab0d0c634de518108b459fce7fd2fc4d38cfb7122c11",
+          "lines": [
+            212,
+            215
+          ]
+        },
+        "ExecutionStoreRuntime.startup_call": {
+          "raw_sha256": "e926027f29234cd6e1c17f30a9fd653ea128d9588436894540ab212757adb585",
+          "AST_sha256": "164cf935377485c7c28b44287e5d84aaca89604677f710e5bc836cc62352483c",
+          "lines": [
+            217,
+            260
+          ]
+        },
+        "ExecutionStoreRuntime.startup_call.loaned": {
+          "raw_sha256": "43d77959defd402af07290b2e379dcd03c2aa6227bf6cab557571053c1614199",
+          "AST_sha256": "c50d6cd94169dba0fe2364cc89bec300b3e2b6f4a7139d6fa368b036e3dd4d71",
+          "lines": [
+            244,
+            258
+          ]
+        },
+        "ExecutionStoreRuntime.configuration_generation": {
+          "raw_sha256": "27428bbf98486682b94120d8819558d59963a7ca9a8fcb2813324540dd267c77",
+          "AST_sha256": "3e189c96a85f3e6bddd7731e3353a906e9d0ec409e6e929118d89c380082ed94",
+          "lines": [
+            262,
+            286
+          ]
+        },
+        "ExecutionStoreRuntime._generation_current": {
+          "raw_sha256": "2e97a56b131b17836fef179a7882cb278f06885825626bdceccf2b139f4c7807",
+          "AST_sha256": "3100350c0eb08e8e6fbbd998cf30d53f26fbae39749983be79462fbd44fc00c8",
+          "lines": [
+            288,
+            296
+          ]
+        },
+        "ExecutionStoreRuntime.observe_configuration": {
+          "raw_sha256": "100e37184230b4f5e995d25c018f87ba64fcbb9b66e54e4458f9b083df06d530",
+          "AST_sha256": "c3665d3d73aa608c03ba7dbc64a103cfb86f27ea4464f861054817a42dbe15aa",
+          "lines": [
+            298,
+            331
+          ]
+        },
+        "ExecutionStoreRuntime.open_paper_repository": {
+          "raw_sha256": "34413066c1e851dd1d370ada7ff2126f0ba7102f51aaf896689bd41ecdb309ae",
+          "AST_sha256": "6b76af6d611bcd142429c7aaf73af27568390a222052863a487910a32fb67e30",
+          "lines": [
+            333,
+            374
+          ]
+        },
+        "ExecutionStoreRuntime.open_paper_repository.construct": {
+          "raw_sha256": "529f7df29ed88b3ba5c637cdcafb03c14b5af85cfb59bc25985e93ccb434a9d8",
+          "AST_sha256": "8eb76d4786e07b3c3ff18b875b5b71bf4952ce9de846bf7565bfb1e863598cd1",
+          "lines": [
+            357,
+            372
+          ]
+        },
+        "ExecutionStoreRuntime.open_writer": {
+          "raw_sha256": "adc6abea0e63888c78c1e1d58b44c9fe5705207d05cf6bc9c2b1fafd3fcd5ea9",
+          "AST_sha256": "6e6da988bcab25bca22c8917fbf352a4bc4757d1a502e49b251834cd16c00478",
+          "lines": [
+            376,
+            404
+          ]
+        },
+        "ExecutionStoreRuntime.open_paper": {
+          "raw_sha256": "2b54e6b99ac71619628900eeefa14e8920de8487ff0e15062116a34dcab5b833",
+          "AST_sha256": "b1c4f407e2b7b875a9a0ca462de2438b80a4727014c6d76c13ea17b0db2f8a2c",
+          "lines": [
+            406,
+            433
+          ]
+        },
+        "ExecutionStoreRuntime.grade": {
+          "raw_sha256": "88fd136f4c24fb1766a0bddbf5d151eaefeeefcad2453164b6b5abbd55d2450b",
+          "AST_sha256": "d3cb00fc06f62ffc78e984c80e8597a6eea860fca6f10a92e3890a06befecc89",
+          "lines": [
+            435,
+            437
+          ]
+        },
+        "ExecutionStoreRuntime.core_schema_fact": {
+          "raw_sha256": "d9dc847f31c5c4a02e7064a84c8a492b364e1c8889df7f21bc0b8e4f71c863c9",
+          "AST_sha256": "4dfa5c6434a720d412bf35b87963d50c1e1a26f78accadb3d89f58f6e6d15568",
+          "lines": [
+            439,
+            441
+          ]
+        },
+        "ExecutionStoreRuntime.schema_read_context": {
+          "raw_sha256": "ad7908851cbc15e89103068bbcc9b9020ed40daad88cd174e4debb8393db46b8",
+          "AST_sha256": "77ec4bac92733e6b4d4f04f45846d9714b266c5673daec4f6e74ef5a7076d3b8",
+          "lines": [
+            443,
+            467
+          ]
+        },
+        "ExecutionStoreRuntime.read_core_schema": {
+          "raw_sha256": "0d78c521c4cfe2af477d5bdc559c862675353fb756549f879f9b57741dce4123",
+          "AST_sha256": "bef713a20c43051b90176bb41f01ca5b296924559ac607532b7e425b207f8b0b",
+          "lines": [
+            469,
+            553
+          ]
+        },
+        "ExecutionStoreRuntime.read_core_schema.current": {
+          "raw_sha256": "7c48cad4339e376a5315dc3d11f09ab139e100a2e9f5ee23e16ebb04fe18eab2",
+          "AST_sha256": "9dba39a33ead7ad5f31288b25bbc67a8b77d7c0380974e5681598a46d2b99969",
+          "lines": [
+            504,
+            529
+          ]
+        },
+        "ExecutionStoreRuntime.read_core_schema.capture": {
+          "raw_sha256": "22aded53c3ea774b7a439fdce806dfd2684f46f11f3ff04aee07513c9fd9b70f",
+          "AST_sha256": "01acf4095b5b7134cb38cf9247f54c29b75765eb8f49c55064b753506aad4825",
+          "lines": [
+            531,
+            539
+          ]
+        },
+        "ExecutionStoreRuntime.paper_schema_fact": {
+          "raw_sha256": "744e54dce628f478a64d74873bd50b5dec130cebeedce4d6091dc17dd650b3d1",
+          "AST_sha256": "0d02fc93a38ce7e56daf215c4090d6319e8324302dbfc0eb198cd0acedc74c38",
+          "lines": [
+            555,
+            558
+          ]
+        },
+        "ExecutionStoreRuntime.open_market_schema": {
+          "raw_sha256": "f8962e2f40f577bbab47a9720ec9db896f7625997f181edd4cec4e267ede69a1",
+          "AST_sha256": "2a6c97d2358335ccc9b46620168e2b65cd91248d898f5fffd5bd5e3b035a4964",
+          "lines": [
+            560,
+            595
+          ]
+        },
+        "ExecutionStoreRuntime.market_schema_fact": {
+          "raw_sha256": "ca2de5c8f1208c98329fd0b4b7886224b6aca0ea6b943ccf72623216ed7f6152",
+          "AST_sha256": "a3a885ab82b2e5ac4eb578614f4fe20bcf246d451bec1b94779f24a3ef447d4a",
+          "lines": [
+            597,
+            600
+          ]
+        },
+        "ExecutionStoreRuntime.amendments": {
+          "raw_sha256": "96787bf9465d6e311792c951c00668ea51806eafed66d4429927bc5cafe21767",
+          "AST_sha256": "5dc5731cac35fb884e8bede8c2b0109f6773a71c3768da55a20ddc8af5130e0e",
+          "lines": [
+            602,
+            605
+          ]
+        },
+        "ExecutionStoreRuntime.journal": {
+          "raw_sha256": "ea91718a45c0c94bea7f08dc851834babb7ba3c2bf68116a14ab36cdd0896b98",
+          "AST_sha256": "5d061cd78cd2ae2a25f815716c0379837bb835e137b9545229bee98e4def63c8",
+          "lines": [
+            607,
+            610
+          ]
+        },
+        "ExecutionStoreRuntime.intents": {
+          "raw_sha256": "e99503f092ea1370503302cb41799969c6f8996251241b56b9d1c8ea54cf5849",
+          "AST_sha256": "e9ddc59f3ce218926731aaa07f4cbc571025beedccecc107cda94b35b1c60b22",
+          "lines": [
+            612,
+            615
+          ]
+        },
+        "ExecutionStoreRuntime.risk": {
+          "raw_sha256": "aab39631bcc49e8dac7ffb8ba57630c98e4bc555303e2f4cd0c496849d96f42b",
+          "AST_sha256": "2312dd4d99888b7cea5072cbeb0c4a35bb3be46f33a3b15779248fa5f6cecf21",
+          "lines": [
+            617,
+            620
+          ]
+        },
+        "ExecutionStoreRuntime.risk_audit": {
+          "raw_sha256": "77886ac2b50888b9138926e22f3e69644b6823f63af19c27034b97089dbc5dc6",
+          "AST_sha256": "8250af318ae9bd94bef126c52a149da31ecb2ba526b9c06cda640c8f02e86a15",
+          "lines": [
+            622,
+            625
+          ]
+        },
+        "ExecutionStoreRuntime.portfolio": {
+          "raw_sha256": "9bdffefb4dfc39e8c74c35ea43da73e6ef1d7c7ad088c89013b6e60f054c0e6a",
+          "AST_sha256": "0c7a53b4bd203446254edccfad1a50d5010cc1c18649fb8ba519c50d93255395",
+          "lines": [
+            627,
+            630
+          ]
+        },
+        "ExecutionStoreRuntime.reconciliation": {
+          "raw_sha256": "a2ae53e6461e479ceaaa17bc445284655f5b03912245eea8664f615174716d21",
+          "AST_sha256": "ba40cf448f46578b3d4b518c0e9865d24be23c3d9b4845546817515cb506d045",
+          "lines": [
+            632,
+            635
+          ]
+        },
+        "ExecutionStoreRuntime.outbox": {
+          "raw_sha256": "500a03b1f1b133d5f40614edd7b2e596c7a8a903da065424c7881b3b4a34f3dc",
+          "AST_sha256": "85645e910c694a4afb62ea3a41d05899815a0dc9324857a1e38ec5108eb4d2c7",
+          "lines": [
+            637,
+            640
+          ]
+        },
+        "ExecutionStoreRuntime.close": {
+          "raw_sha256": "6432d8c40018251c2a5c6b4bc285fa998c19b552a76cd3aa85c074c54a7367d1",
+          "AST_sha256": "c562d148ecda83df1ef5734968223805b5821babe139edf08e81c127dd8a57b8",
+          "lines": [
+            642,
+            670
+          ]
+        },
+        "_make_paper_service_provider_completions": {
+          "raw_sha256": "8fb33c908f2e82f7cfdfc935992581918bc0a6dfea9f75124cf14a2f5efd17a9",
+          "AST_sha256": "e9e27682ba835c29f313939378a55aa895d0eecb3ea2147ba902f8549bbfa6dd",
+          "lines": [
+            687,
+            1154
+          ]
+        },
+        "_make_paper_service_provider_completions.function_role": {
+          "raw_sha256": "cc37e3fe39d93125e63b27a29b0d18ba00d566a4cafe8a034b3c024694b3b18a",
+          "AST_sha256": "c41e421aaad84b9acde278e2c16c3dd8aa402357ec79efa84fc37fc74d7162a7",
+          "lines": [
+            703,
+            713
+          ]
+        },
+        "_make_paper_service_provider_completions.class_image": {
+          "raw_sha256": "501d9a19b9972599e70610ff357198a27b0f40da9e8c247a79b1b4acac1daac7",
+          "AST_sha256": "f73226521d9aebd8449bc74d5b4d972ded185d95e2821689c272283af092bd62",
+          "lines": [
+            717,
+            731
+          ]
+        },
+        "_make_paper_service_provider_completions.current_image": {
+          "raw_sha256": "16b00af8d01e309f15bbafdb86d0d5a58ca4705ae8a8ac148d806b68a78c2795",
+          "AST_sha256": "aa922de4b13d3a229010a376815a5dcc71eef5ae725ac2309b8155413207e4c3",
+          "lines": [
+            733,
+            744
+          ]
+        },
+        "_make_paper_service_provider_completions.current_function": {
+          "raw_sha256": "dc54ad5e97cc763b33c6e8566610f37f699eab28aa59bf505c9ad4a6259fb60f",
+          "AST_sha256": "914fe5e57c5cd0c1672b43b4bb767438990fe3adc7daf0fc143ea8a746f523e6",
+          "lines": [
+            746,
+            760
+          ]
+        },
+        "_make_paper_service_provider_completions.canonical": {
+          "raw_sha256": "ba21571f12b459e218e471c496c02d6496e5281ce4b5b3d1e5302082309b72b2",
+          "AST_sha256": "1e335a23c8b7e3972e7995452b0c2f1fae95660e83eeec328ab7828f4013807b",
+          "lines": [
+            762,
+            790
+          ]
+        },
+        "_make_paper_service_provider_completions.complete": {
+          "raw_sha256": "2b460493c93b4efb23e103f2e6e27dd65c92d9e873c2692aec0b808f1b992bc1",
+          "AST_sha256": "a3e850adf56d999af8a2b4d226d7a67b94583cfd4c4653014f11ac891a27ac7f",
+          "lines": [
+            792,
+            815
+          ]
+        },
+        "_make_paper_service_provider_completions.collector_for_engine": {
+          "raw_sha256": "26bbab1bb0ee41a33cd344e4cfefd70832f4a5cfdaeaf1f6606d0d8be56eac7b",
+          "AST_sha256": "53a8bfc2d049913326d8f77bd413822aaf58eb8d7800c65ee3ab61ad44ce4886",
+          "lines": [
+            825,
+            841
+          ]
+        },
+        "_make_paper_service_provider_completions.open_repository": {
+          "raw_sha256": "9c8118ae656ed847e0560c9caf3c67448b7e8f2f3870ecde10b90652d358db03",
+          "AST_sha256": "419e48fd9525a488f7efe731174c37bbfb595b19b269daaf4b9c97775238a578",
+          "lines": [
+            853,
+            886
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_open": {
+          "raw_sha256": "3165769ff32dbb7e31c3c6cc55d20e44398cbee1709492216af48cf3d4229289",
+          "AST_sha256": "d03c541111396ded44ced0721a475a46a05921557ea26132e96f90a90c15d7c0",
+          "lines": [
+            890,
+            926
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_open.fields": {
+          "raw_sha256": "ca1b457dc2bedcefbe8649996e6dfc30bbbc1a3800f697786cddbab0b8b1149e",
+          "AST_sha256": "d661b78f770fe50083a8b1dc813138ab6fd8ca3419699d455055b70ec73e4ab1",
+          "lines": [
+            901,
+            905
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_open.open_paper": {
+          "raw_sha256": "219c55cd181cf1ca7482a67f3fcf5bc301a426b246817cd4065ae782d372ecba",
+          "AST_sha256": "d94b3007f18dfb1e5eaa8804eb376f0eab21774f6c9e8c50a719da2c7166689b",
+          "lines": [
+            907,
+            913
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_parts": {
+          "raw_sha256": "d62690420698631e6de8ab0c739ffa700a5ecfb360d1a725dbd959b291d24587",
+          "AST_sha256": "4b8a3506cd20d0d406c17b32fdc995ef02f05bcb0ab8399b5f2474ae39f5492c",
+          "lines": [
+            928,
+            1000
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_parts.parts": {
+          "raw_sha256": "5235fcfa1f9250162e2dc0b1a23d3a0057afd73cefa3faf4b52cf9c9cecac97a",
+          "AST_sha256": "687d7f8e6cea5f7ed5ed43eb524684cbebac0327a0532048bd6254b8054a46f5",
+          "lines": [
+            976,
+            980
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_parts.construct": {
+          "raw_sha256": "32dedaa960c359125fe6cd3c3af1a645776824eabbb8feb15741f448b132d5e7",
+          "AST_sha256": "1279aec4a0679cb6b6c60386727d0c2035f1db3baebb826efe99f42dda8bd8a4",
+          "lines": [
+            982,
+            991
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_wiring": {
+          "raw_sha256": "8b629d6d30a11a8905a06bbb92a19fccca100dc9e0be0bb44fe9e074e9e8d949",
+          "AST_sha256": "a37f17747be02b15ce1873e4ad4efabbf816151b216f2865ad9a2a194a7bdd9e",
+          "lines": [
+            1002,
+            1109
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_wiring.native_source": {
+          "raw_sha256": "fdccca8613205e1a5eee24151d6f4276a580155b381ce28daa1415cd829efada",
+          "AST_sha256": "90103e4d2993bfe51e799d74a9286c9582ae7b3fb92eb95b5819701ff74e1c08",
+          "lines": [
+            1069,
+            1084
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_wiring.fields": {
+          "raw_sha256": "0bfe9151f403644a6bc3e4a7691eb196414a186d1c9f729d9bf03fa4dedc2de8",
+          "AST_sha256": "0e14187e5303c94dbbc69229f2f2382a3c0c79b2a949e3224640fc3405c3f8dc",
+          "lines": [
+            1086,
+            1090
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_wiring.market": {
+          "raw_sha256": "a3f78c79ec329788655bf4b3196f8b4b88e8e186392cc93b26a20d35112909c0",
+          "AST_sha256": "4e192b3ca4a36e454278cd5452fd3e59bc51de1222481922a15cb2ee61bcb668",
+          "lines": [
+            1092,
+            1096
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_service_bridge": {
+          "raw_sha256": "8a1d0cb2b1167d959f6970c61f58bc865735dc329b2b1fbd478ded5f0088327b",
+          "AST_sha256": "4485c6c9ea61aee0321412598167952c3742d36812c347b9363770391726d4b8",
+          "lines": [
+            1111,
+            1152
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_service_bridge.current": {
+          "raw_sha256": "ddc1e2a6c10af5526838e386fb2093b42a3d8ab19c666484bdb437c507825926",
+          "AST_sha256": "09a14a0e0bb0a3e498a51a9813d63e56da53834fb3ee609e6c83415650e56f91",
+          "lines": [
+            1129,
+            1135
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_service_bridge.require": {
+          "raw_sha256": "21b11d6bffee5ca0010a74dbf02455dfc6b70ca20ae6c48ded4277049452b650",
+          "AST_sha256": "9e74da11004fc75f5d0e47cd5c084b867d8dbed9d34340fffd5dc8d6cee7b8b5",
+          "lines": [
+            1137,
+            1139
+          ]
+        },
+        "_make_paper_service_provider_completions.declare_service_bridge.declare": {
+          "raw_sha256": "43c3523ac2011dd490b01016af9d06b96184c7f0d5634f6779b4e66658f98885",
+          "AST_sha256": "be23dcbd355f21326d596ee06346c244e2da8e09f1cbe6d72d2ea49bdf74e34d",
+          "lines": [
+            1141,
+            1143
+          ]
+        },
+        "_release_reader_current": {
+          "raw_sha256": "c8dcedfc1fe1fd6b319cd9f1a5b741928e1cc42f7963b1f1f4e8594b840ab70d",
+          "AST_sha256": "9a66181e7b949275dfbcc0a6ea910d4f85d6cb89afa9bd9cfa05240a0f76e93b",
+          "lines": [
+            1200,
+            1215
+          ]
+        }
+      }
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+      "after_sha256": "357d6dc65b3591a14f55e5e41365aba5a6f064dda8101da082307370a699d000",
+      "byte_inverse_exact": true,
+      "whole_module_AST_inverse_exact": true,
+      "hunks": 2,
+      "changed_original_functions": [
+        "ProductionExecutionBootstrap.prepare",
+        "ProductionExecutionBootstrap.prepare.original_preflight"
+      ],
+      "new_functions": [],
+      "before_functions": 37,
+      "after_functions": 37,
+      "actual_functions": {
+        "_startup_wait": {
+          "raw_sha256": "8e50c54e47940e3465b1fec015e3bfc7730a5231bb0ba108143f20b195790057",
+          "AST_sha256": "6009d4ffcfa14cf0933adef5f50291af2cb3339b7f45dbe283146ed4ea75b175",
+          "lines": [
+            109,
+            116
+          ]
+        },
+        "_observe_close": {
+          "raw_sha256": "68c78e2a3b92f7eea6af89aeb70437ad0b40737c79336c8716e6e57123ff72af",
+          "AST_sha256": "c29297a0f8339ec0f479044d4def6920c6c0375ff7a6c93d92f70a33d6a5ee55",
+          "lines": [
+            119,
+            121
+          ]
+        },
+        "restore_durable_binance_clock_bundle": {
+          "raw_sha256": "c19879e69a5aeda50e904738482c659d18d432eb12c3314a9312e64057b7ae0b",
+          "AST_sha256": "54ea908b4edc00b1becb23d69fb7cd31db4809ee05d5a6ad2f4e024033a229fb",
+          "lines": [
+            124,
+            167
+          ]
+        },
+        "restore_durable_binance_clock_bundle.restore": {
+          "raw_sha256": "e0fde62f003c3072e938b09ac9b73a69b357be52ef0ad9bebf205c8eb2389dc3",
+          "AST_sha256": "839b97857956dad081116d98b0e4ce3590ac9fdf078e00e90a89ff0e7edd7460",
+          "lines": [
+            146,
+            162
+          ]
+        },
+        "_VaultState.state": {
+          "raw_sha256": "75209e6972ff951583195091bc34524c5b71311c35b047aced2a379a1e448c9b",
+          "AST_sha256": "6562f6203f12156716189da5a56eb5650247b47d5da8a82a353350c480974a35",
+          "lines": [
+            171,
+            171
+          ]
+        },
+        "_paper_service_role": {
+          "raw_sha256": "cc0d2d2e975f4900f83dbb8fbdfbf06e422acc20abfbea8c0307e202b27c8de0",
+          "AST_sha256": "e8f36f5a7be163f6a8961fd2e1bae5fd054d03b7a119b1a7c03a20e1148234c6",
+          "lines": [
+            181,
+            201
+          ]
+        },
+        "_paper_service_operations": {
+          "raw_sha256": "58394e56a923c14b566eaf10d819a8c4a3f70e857ca1bc41cbc578d0d6a93acc",
+          "AST_sha256": "00f0c00f57f193f1e79f7c87c2ebdc91739562a98277c3c4c828489a7920e72d",
+          "lines": [
+            204,
+            235
+          ]
+        },
+        "_observe_paper_start": {
+          "raw_sha256": "3b104cc95669dfcba6ec35ac8a02c9820bfe8f234ed49fa2c7d192a8de9f0a6d",
+          "AST_sha256": "68a5425cf1d8044ace282bc1892252972e9220ccc446066fa7c9e0665404472f",
+          "lines": [
+            238,
+            240
+          ]
+        },
+        "_paper_keys": {
+          "raw_sha256": "a65165aa56e0ee1a55afe2a681a87cf7904542136003e29216b244c0349b6e96",
+          "AST_sha256": "989bd9717f109024d5013a6f2fbe5e582e038d159b73b9bdea3339de3eaa96a9",
+          "lines": [
+            243,
+            287
+          ]
+        },
+        "ProductionExecutionBootstrap.__init__": {
+          "raw_sha256": "fe1a9365314033db93914c71697154cf1f3046b9bc3614dfad557ebcad1d3715",
+          "AST_sha256": "2832445b8163d83451cc7c880c118a8036ea8f346bda89eb40c61c4d3adfff78",
+          "lines": [
+            298,
+            350
+          ]
+        },
+        "ProductionExecutionBootstrap.start_paper": {
+          "raw_sha256": "95df09b77923afe9fc3aa206650254ef53e97059a77a6cc9d0a768369a2f037f",
+          "AST_sha256": "7f90ced05e3c88b04bc8b5fb1639bf02ba85e703fd9bb48fba5dbfbd60537dc0",
+          "lines": [
+            352,
+            368
+          ]
+        },
+        "ProductionExecutionBootstrap._paper_listing": {
+          "raw_sha256": "0d74363a186c936949e1dfb89e34e4b40fb8de044236b61ef42617bd658a1944",
+          "AST_sha256": "99022d8b353e6182d7f9f3f4b59167eabbdd47c1a7325619966c42952870c9fa",
+          "lines": [
+            370,
+            387
+          ]
+        },
+        "ProductionExecutionBootstrap._read_paper_public": {
+          "raw_sha256": "b354df83266423fe48ac3a57aefa5feffd045876fb8a6c2e25a0c38f14ca1121",
+          "AST_sha256": "918d8dc824ae0e397394e35afcf2b8e963bca9bd86b691808bb83362831be5c4",
+          "lines": [
+            389,
+            404
+          ]
+        },
+        "ProductionExecutionBootstrap._start_paper": {
+          "raw_sha256": "f693d2d2718675634a5096c421fe4cab6f491002819be52bf6cd3587b1409c32",
+          "AST_sha256": "7bcda948fcab4a302c26dd35dbd9b95070294852b273ba66c1c6fcd7518daa66",
+          "lines": [
+            406,
+            448
+          ]
+        },
+        "ProductionExecutionBootstrap._observe_paper_service": {
+          "raw_sha256": "92b9d2b6cafa5a8b2a474f943434a641e92b3a148d1449b316e6c9aea923c2c5",
+          "AST_sha256": "aa1208d73feaf1b23b8603a17fa3b242d83693a0557a69f47888d24c1f305549",
+          "lines": [
+            450,
+            463
+          ]
+        },
+        "ProductionExecutionBootstrap._retire_paper": {
+          "raw_sha256": "3594aa24fdeea606a6f65726dd4740e4bfc7e9702e57d33d6fe23a7466967319",
+          "AST_sha256": "814c126c75740acd91e2c9cd31380c523f904c3adb813d8336814041bce8d8ef",
+          "lines": [
+            465,
+            509
+          ]
+        },
+        "ProductionExecutionBootstrap._known_preflight": {
+          "raw_sha256": "fc7b65dc27f402a8bac875dd73d94b90d3bc5843c84c9e7198b0130faa731439",
+          "AST_sha256": "f4acaa4ceb571c4c0740f8442b8cf143121aa844f7e31875b8700712e9a37527",
+          "lines": [
+            511,
+            512
+          ]
+        },
+        "ProductionExecutionBootstrap.prepare": {
+          "raw_sha256": "702b7a2710124093ea6814060df85ec5eeb85dfb68ec65cb88087265b02b7a15",
+          "AST_sha256": "4fdf17bf4440b975d332d36c8a6ba84d738f362acac3ace3f2ccebe2522a6825",
+          "lines": [
+            514,
+            571
+          ]
+        },
+        "ProductionExecutionBootstrap.prepare.original_preflight": {
+          "raw_sha256": "7e596bbaa3d7f4ffdaf221070a84f0861404e13f99f912e931327acc505e97b9",
+          "AST_sha256": "b5d60e7b86b7c1e846516644bb485f418dbadbaedc20322933170fa3e19f5ac0",
+          "lines": [
+            527,
+            557
+          ]
+        },
+        "ProductionExecutionBootstrap.closed_now": {
+          "raw_sha256": "324ff339c31bb15aa1aaa54baa293d00661225e13d841e8e3a58df477da06692",
+          "AST_sha256": "49ce3f78a4ae0bd60c47cc2ca58e9c461c8fe7754b81dab293b75222210f91f3",
+          "lines": [
+            573,
+            574
+          ]
+        },
+        "ProductionExecutionBootstrap.observation_wait_ms": {
+          "raw_sha256": "4161ae43a2ab25f98a8930350429bfff55965c3866c6de9a0cbc16655a6160db",
+          "AST_sha256": "d7e617a399f49d4a17c874fe82ce56c1133cd9791977ac57e4e467559d81eb3a",
+          "lines": [
+            576,
+            578
+          ]
+        },
+        "ProductionExecutionBootstrap.market_settings": {
+          "raw_sha256": "5d2878d431e33032b5f77324bd91977014a4c70f338a7334a45beebecaa01f59",
+          "AST_sha256": "186ad728aff44f2c0a5811f40b5bcd8f3ef47a764980e7c26bf449461fccc65d",
+          "lines": [
+            580,
+            581
+          ]
+        },
+        "ProductionExecutionBootstrap.runtime": {
+          "raw_sha256": "116d42c8f42dafed24066840ae339cac4350b24ed8be424ba1e35bed037d8533",
+          "AST_sha256": "3c7b0603b8ee98b3555639687ac233e84c5e8dde2dc2a7e0855f8d59b55d95ab",
+          "lines": [
+            583,
+            767
+          ]
+        },
+        "ProductionExecutionBootstrap.runtime.restore": {
+          "raw_sha256": "59afe674f6f4bd06f76684924c44869502d2105d5920177f3b8398e192d293e8",
+          "AST_sha256": "58fa8126776bbe7c22d8b3e1a00594b00766abf5153ecbe928e19be290531f45",
+          "lines": [
+            624,
+            635
+          ]
+        },
+        "ProductionExecutionBootstrap._load_registry_metadata": {
+          "raw_sha256": "0799e267f63a7f2b8013618c2ce353210e7f7b0bbd0de3a78a022c1410ca46d6",
+          "AST_sha256": "bbb52647a6d764e14f5b0b644642f635e345625dd83059f67c19065689e83c42",
+          "lines": [
+            769,
+            782
+          ]
+        },
+        "ProductionExecutionBootstrap._restore_inputs": {
+          "raw_sha256": "b06d07535938e6ac8dbf64f5dcab6c06ce7b4263f96a9654ab7a6c471d8cc2dd",
+          "AST_sha256": "39935494b501ddc79b324fceebf7765c67982bcb6ac472322230c08565668877",
+          "lines": [
+            784,
+            811
+          ]
+        },
+        "ProductionExecutionBootstrap.metadata_publication": {
+          "raw_sha256": "a004776dbdd2155351b5ea5409e9244a4883b268176829424d4cfed883fcd489",
+          "AST_sha256": "9a6137cbc9a555e9c5a2f7395a263d7c54fe102dea9bc647d1bc167dea501f56",
+          "lines": [
+            813,
+            833
+          ]
+        },
+        "ProductionExecutionBootstrap.open_inputs": {
+          "raw_sha256": "51cc1a5835b1cda973559837fdbdf58fb1e6ed47d195a39623b27209a8a16bd7",
+          "AST_sha256": "7596fb0d07f5161a01fb832839fa71e6fdb7093bd264cd428a3683d0e9f0d247",
+          "lines": [
+            835,
+            841
+          ]
+        },
+        "ProductionExecutionBootstrap.start_execution": {
+          "raw_sha256": "8adf50d9d2606827a195652cf7e1bd06bd753aad081b0a2a7f8fae8ef6e38f44",
+          "AST_sha256": "777702e69d779aba273e38740fb9c4086eb3eb8e2932b213f8cf53b7a13baeeb",
+          "lines": [
+            843,
+            847
+          ]
+        },
+        "ProductionExecutionBootstrap.quiesce_reconciliation": {
+          "raw_sha256": "33d8e3abc3d2785e9777e9ec6e4f3b6ef2d54554fd83e7abedc0293b1daca494",
+          "AST_sha256": "66ccc44f4b829a90c37dcf0e94a066f4de631c7fd5083211c60367cea24bce73",
+          "lines": [
+            849,
+            852
+          ]
+        },
+        "ProductionExecutionBootstrap.revoke": {
+          "raw_sha256": "72f842d4d0681ce69d10ba7b14b89fceaf458c3c943e498362248b5c8c51c881",
+          "AST_sha256": "b0bb5c2f0c8672cc251e078d8c9193a42a3ae42f5a8dd16aa1461ee74159b7c5",
+          "lines": [
+            854,
+            859
+          ]
+        },
+        "ProductionExecutionBootstrap._reap": {
+          "raw_sha256": "a33f74337a762da35b0e9546b4673ef70056b7e1478cedb5f84ea6eaa0e77bfe",
+          "AST_sha256": "e46e76ff7ad0349a88bf3c810e964474bb5b4347a8b6d58f153ebbc9ed028320",
+          "lines": [
+            861,
+            893
+          ]
+        },
+        "ProductionExecutionBootstrap.reap": {
+          "raw_sha256": "a3f4db620c111165304e55c3d3c742c3cf9d553fcba8821ac2bf1cf2599405d7",
+          "AST_sha256": "d39260283169f12538989169acc690e00c92e06946b4177f8fefb65554c21106",
+          "lines": [
+            895,
+            899
+          ]
+        },
+        "ProductionExecutionBootstrap.workers_retired": {
+          "raw_sha256": "1c1a3cf4e43feba87f6bf15e85d0de34da6a132cf206182abcef0d8b05df3873",
+          "AST_sha256": "fb03ac2ec4e8b157489239027ee41f895f642b542213e4a4615528ea2537fa06",
+          "lines": [
+            901,
+            927
+          ]
+        },
+        "ProductionExecutionBootstrap.disposal_ready": {
+          "raw_sha256": "a98dee7dca55e82088d8b414bd599bbba53f36164f76a5520e14de13d7bb6668",
+          "AST_sha256": "859f297fcf911196f91d3eabf17e79b9fb75ca2a05513ea595ee0ee690933bed",
+          "lines": [
+            929,
+            935
+          ]
+        },
+        "ProductionExecutionBootstrap.non_flat": {
+          "raw_sha256": "dfe0a9869d8bf60fbd97b8d28a1f4572f27e805f5e14fe2c3633cfd7839c348a",
+          "AST_sha256": "ee89fac04b92782c914c548d7343c0e6102b13acfd044678d0b08aae6f9cb837",
+          "lines": [
+            937,
+            939
+          ]
+        },
+        "ProductionExecutionBootstrap.last_protect_verified_ns": {
+          "raw_sha256": "7932e8afa9d956f79431c99c9e6ffd76628fe168c16497fb06a226eac74d5d0d",
+          "AST_sha256": "65f34594f31e3e937ad459b4b1e272fb2a2c9bdf1fa4cd76453c7ec53c89129f",
+          "lines": [
+            941,
+            943
+          ]
+        }
+      }
+    },
+    "tests/unit/service/test_production_execution_inputs.py": {
+      "before_sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993",
+      "after_sha256": "6da04bbf468b00a6928629b81b6fdb8578aa21e6c781099b2a3617178188613c",
+      "byte_inverse_exact": true,
+      "whole_module_AST_inverse_exact": true,
+      "hunks": 6,
+      "changed_original_functions": [],
+      "new_functions": [
+        "_MetaStartupProfile.__init__",
+        "_MetaStartupProfile.install",
+        "_MetaStartupProfile.observe",
+        "_MetaStartupProfile.restore",
+        "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+        "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped.scenario",
+        "test_native_preflight_cancelled_observer_reuses_completed_market_once",
+        "test_native_preflight_cancelled_observer_reuses_completed_market_once.scenario",
+        "test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+        "test_native_preflight_installs_genuine_market_before_schema_reader_capture.scenario",
+        "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication",
+        "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication.scenario",
+        "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption",
+        "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption.scenario"
+      ],
+      "before_functions": 11,
+      "after_functions": 25,
+      "actual_functions": {
+        "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable": {
+          "raw_sha256": "124dd7af845d61377495c404057aef192cd0f17d4074ed2787eebf7cc29e84dc",
+          "AST_sha256": "a0d3a8d9aa5ce9b78f0a40cf28aa5060f9d32bc06487c82a07cf4cc0a7aaf971",
+          "lines": [
+            33,
+            61
+          ]
+        },
+        "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable.scenario": {
+          "raw_sha256": "62002441456295625d6826ba5493f6c40bf83c4a9252e3a0231e79ae4a3c3038",
+          "AST_sha256": "8edb4f65f6a6fd4488c41e42d79ef865304172908807c4a314ff5805d7765a73",
+          "lines": [
+            40,
+            56
+          ]
+        },
+        "test_revoked_default_owner_cannot_create_late_execution_inputs": {
+          "raw_sha256": "05b686142653c51b89287006a6c6fbed401f50f8651e31e39cae0c5cd5e0b7f6",
+          "AST_sha256": "cb9c1738b851df75c715627fd6826a4c74cc7d66c9ba9c1e71fe011e1f5ac578",
+          "lines": [
+            64,
+            77
+          ]
+        },
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release": {
+          "raw_sha256": "c3300d8faa5cb5f7c15cc78dd42e68e2e960daa7862f294311c8b8c56cd662d4",
+          "AST_sha256": "4dbf5da41ddc716f2c7cd28ce7380c44a99881935cad47f0954043d0dab70a2c",
+          "lines": [
+            80,
+            150
+          ]
+        },
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release.scenario": {
+          "raw_sha256": "80dc20d8b47f7e92e91c38beaec19124ed1cd7c63ae2a639e8fe270ec4a0475b",
+          "AST_sha256": "800309805348a064ccaab0291623166013069746fbc5e31c1ad2bcfc1d7ada48",
+          "lines": [
+            92,
+            145
+          ]
+        },
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release.scenario.runtime": {
+          "raw_sha256": "2d919147d373b1a757db06d4357026aecc28d09ca89a2188626cc41f55702e27",
+          "AST_sha256": "ce80b6b8944a3b393f22afc93f64c4ad875c6b68b56a4194bccbfee022433e73",
+          "lines": [
+            97,
+            108
+          ]
+        },
+        "test_service_pending_observation_retains_same_startup_on_cancel_until_release.scenario.write": {
+          "raw_sha256": "9edc84a411d7f530dfb8d47afbbacb23bc95c2df3d835582d6cf6168e1259425",
+          "AST_sha256": "bb68da7b4d6653006a52d9cdb2951f42ec6475e924aea81a0cb31363723b634b",
+          "lines": [
+            113,
+            116
+          ]
+        },
+        "VaultStateData.__init__": {
+          "raw_sha256": "10bab2e0503bd791c6fc021c5691ccca3f1e9ae19e566a2a15477dcdcbdf9be0",
+          "AST_sha256": "3a8371dfd6f6cb2c1be0700d60e20d5429ecffedce47a99673f320767c969312",
+          "lines": [
+            156,
+            158
+          ]
+        },
+        "VaultStateData.state": {
+          "raw_sha256": "1510643e12b91a4998c205c125a3fff55d4187194fbdc92d6fb336dc917ac90e",
+          "AST_sha256": "ad81634313e8dd55d81ea918dcbb6c706e23713d65651300c845493cabfde89f",
+          "lines": [
+            160,
+            164
+          ]
+        },
+        "test_actual_preflight_cancellation_reuses_same_completed_store_open": {
+          "raw_sha256": "0c6c8a24283e10c26e966b6a7aab5a24e7453c837eb2b041ef0e6b3043cb9128",
+          "AST_sha256": "a255fbac3722f00f527fe7d0a3a23835f93031105c23f682e9c71e7439fc245d",
+          "lines": [
+            167,
+            205
+          ]
+        },
+        "test_actual_preflight_cancellation_reuses_same_completed_store_open.scenario": {
+          "raw_sha256": "c96d9c647f5f2bc1980f9b1eba0721f545229efdce69c8252e0b4994cdee48ae",
+          "AST_sha256": "12841072eb46f1cc36abe86146b39b660f4df9a329da42afffe53fa420bb5663",
+          "lines": [
+            176,
+            197
+          ]
+        },
+        "_MetaStartupProfile.__init__": {
+          "raw_sha256": "30af2752fcd31ad52ce4ffe2b36d93797ee002d4049a6c33ec6b2c642f4e37bb",
+          "AST_sha256": "ca486986c509d61ca90e8fb05becacf4cdc5c38a291bf6e8db7e41ae9f61a93d",
+          "lines": [
+            211,
+            225
+          ]
+        },
+        "_MetaStartupProfile.observe": {
+          "raw_sha256": "d91d2a6791cff520aff41b2e58ba43c9f2366b8ae85c2cb251662b48fd53407e",
+          "AST_sha256": "cf247f71f1a5878846dd48862eb44c3694ae0c45db1d7e69ac178176dbcc5fe7",
+          "lines": [
+            227,
+            255
+          ]
+        },
+        "_MetaStartupProfile.install": {
+          "raw_sha256": "f72db2ee21d52f81fef3c4f72a1cdbb6aca23ca49df79e158baa7f82da239571",
+          "AST_sha256": "d08eb5b0db7810a0ecb82d002c756adeb11a34d07cb4827292fda575625e6099",
+          "lines": [
+            257,
+            258
+          ]
+        },
+        "_MetaStartupProfile.restore": {
+          "raw_sha256": "f28220633efdd04dc6ece5a86f005c6e60046481d94f2236ac86ca39268b1c2e",
+          "AST_sha256": "bced009801741bd0dfcc52981d78c156191c91d6851e9043cf7dc6d32975e5e3",
+          "lines": [
+            260,
+            262
+          ]
+        },
+        "test_native_preflight_installs_genuine_market_before_schema_reader_capture": {
+          "raw_sha256": "9850ac0367c26391993497e7709f573a91517d22c184c874892edd86a73d7e8b",
+          "AST_sha256": "bb5bcb43cad84e5a656faab1582993d0e29a3369d3c129057e11153f040fa87a",
+          "lines": [
+            265,
+            314
+          ]
+        },
+        "test_native_preflight_installs_genuine_market_before_schema_reader_capture.scenario": {
+          "raw_sha256": "eedfa6a5ea21556eaf6b17e8eb133f273591add32015d6ac4dec84e12c976a00",
+          "AST_sha256": "585aa32e20df2d86b477aac3c0c08ce48775ffa0576c4904af0ee0dbd090aba4",
+          "lines": [
+            275,
+            299
+          ]
+        },
+        "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption": {
+          "raw_sha256": "be13a5b39de9986a3c5017099e73c71f24ef073914aa23c6eda902887daf7919",
+          "AST_sha256": "0ba76cc62b3ba0ea625b3fef4f8de98d7af522104874984dd249493074cc2171",
+          "lines": [
+            317,
+            344
+          ]
+        },
+        "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption.scenario": {
+          "raw_sha256": "520cb4dab925ad1545aaded5708a15ca7933a342c2ea1a58991b0a3a6075fae4",
+          "AST_sha256": "cff73bde897533e2c088cc9683ce6d95bd7ce68bf551000cb819b0b8f382528c",
+          "lines": [
+            327,
+            337
+          ]
+        },
+        "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped": {
+          "raw_sha256": "6b7838c5d48b9e6a01ce49e54d805a5aeac17b85a71d4c0916828a4a2b0447bf",
+          "AST_sha256": "100420e1cd466abcf5eecdea0725f91cda4d968f74ba95541f5460c8284118ea",
+          "lines": [
+            347,
+            396
+          ]
+        },
+        "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped.scenario": {
+          "raw_sha256": "bbc97f3e49f27bd7cc941c609518e572eee9fe2f9d9c87ed37751f68c17685c8",
+          "AST_sha256": "4c12b821c0464f56f4d6d4a84e2792209381810f678c66af50505a0697b18ede",
+          "lines": [
+            357,
+            386
+          ]
+        },
+        "test_native_preflight_cancelled_observer_reuses_completed_market_once": {
+          "raw_sha256": "476d420256a8adb2caa7a475e9ab31117179078a485c5b2e1bdc47bd36dc603c",
+          "AST_sha256": "6e73bc0de03f9ed86ded2ba0e4eb1379576f4183276443e4fb879a773d73d49b",
+          "lines": [
+            399,
+            442
+          ]
+        },
+        "test_native_preflight_cancelled_observer_reuses_completed_market_once.scenario": {
+          "raw_sha256": "50e9b7e4d4e47a4226b633fba7616166c049a906cf88409b11b11fb68cc468e0",
+          "AST_sha256": "270ce470d02ef5134e1300b2283ae66e1f2ba634b73e2bc42520fe0b08660ec0",
+          "lines": [
+            408,
+            432
+          ]
+        },
+        "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication": {
+          "raw_sha256": "e39c985b227bcac4c346922148d4cc4bb77628200e71b1d0e0600d9dacf22585",
+          "AST_sha256": "0c5b5d92160903f8d7145e3549a5ef69bda309bad729f0410c14c4e2078d6aa5",
+          "lines": [
+            445,
+            478
+          ]
+        },
+        "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication.scenario": {
+          "raw_sha256": "a5deb5158f921456fb682373ce9ffd55dee3bc8daea027a0d676475289f47c9a",
+          "AST_sha256": "920e1ccf5430f02a7f2327fa5c538153f8c7a8aa4ad5c648f7bedde7cdb8a652",
+          "lines": [
+            455,
+            473
+          ]
+        }
+      }
+    }
+  },
+  "r16_helper_bodies_byteheld": 23,
+  "old4tests_byte_AST_held": [
+    "test_default_factory_calls_actual_owner_and_keeps_missing_inputs_unavailable",
+    "test_revoked_default_owner_cannot_create_late_execution_inputs",
+    "test_service_pending_observation_retains_same_startup_on_cancel_until_release",
+    "test_actual_preflight_cancellation_reuses_same_completed_store_open"
+  ],
+  "new5tests_ALL_UNRUN": [
+    "test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+    "test_native_preflight_cancelled_observer_reuses_completed_market_once",
+    "test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+    "test_native_preflight_market_open_failure_retains_primary_and_prevents_publication",
+    "test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption"
+  ],
+  "actual_selectors_new": [
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_cancelled_observer_retains_actual_market_worker_until_reaped",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_cancelled_observer_reuses_completed_market_once",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_installs_genuine_market_before_schema_reader_capture",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_market_open_failure_retains_primary_and_prevents_publication",
+    "tests/unit/service/test_production_execution_inputs.py::test_native_preflight_revoke_after_core_prevents_market_and_vault_consumption"
+  ],
+  "causal_AST": {
+    "healthy_original": "PASS",
+    "normalized_positive": "PASS",
+    "order": {
+      "core": 1,
+      "grade": 2,
+      "guarded_market": 3,
+      "vault_state": 4,
+      "NativePreflight": 5
+    },
+    "mutants": [
+      {
+        "name": "market_before_core",
+        "result": "REFUSED"
+      },
+      {
+        "name": "market_after_vault",
+        "result": "REFUSED"
+      },
+      {
+        "name": "missing_revocation_gate",
+        "result": "REFUSED"
+      },
+      {
+        "name": "missing_grade_gate",
+        "result": "REFUSED"
+      },
+      {
+        "name": "recovery_wait_false",
+        "result": "REFUSED"
+      },
+      {
+        "name": "foreign_runtime",
+        "result": "REFUSED"
+      }
+    ],
+    "scope": "Only literal original_preflight source/data/control graph. Not execution or generic authority check."
+  },
+  "literal_parametrize": [],
+  "runtime": "UNRUN; actual native job/scheduling/import/source joins require independent review and Root window",
+  "byte_inverse_payload": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\proof-v5\\WHOLE_BYTE_INVERSES.json",
+    "sha256": "d8709a6679d357695ca5f2c082ec7b82d391c816b5ab6443884fc29356fbfd2e"
+  }
+}

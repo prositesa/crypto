@@ -1,0 +1,56 @@
+{
+  "at_utc": "2026-11-17T03:01:54.398873+00:00",
+  "status": "SOURCE_TEST1_TWO_VALUE_ASSERTIONS_REPAIRED_NO_RUNTIME",
+  "lease_sha256": "7ef0560873488c53bfa7713dcf4b05496e7780e2b94c7ff3b4959e2f1751716f",
+  "analysis_sha256": "8434d6ed087f3ecad59cd0e1f340bd0aa9fbbc4f9f24d19582f34ddee66b9c00",
+  "actual_healthy1_result": "8b5fb229671917fd774dd5fc0210153631204c0c38c5b3d8f49be34fff78c6b3",
+  "before_sha256": "35a22dfe7a8da42c11f7652c3b524b57aac434c635d659a80ff027ac6c0dbeaf",
+  "after_sha256": "e93bc2b5ae7d7d305e3ccefba747afbd5267663a7f0862775d567d0c7fc2655a",
+  "whole_module_AST_inverse_only_two_triples": true,
+  "whole_RAW_inverse_only_two_blocks": true,
+  "read_once_each": true,
+  "fields": [
+    "scopes",
+    "latest",
+    "financial",
+    "risk",
+    "fingerprint"
+  ],
+  "identity": "after is not before; original independent issued wrappers and Store eq=False untouched",
+  "all_other_assertions_params_payloads_imports_fixture_budgets_unchanged": true,
+  "Store_RAW_held": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+  "selectors": [
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]"
+  ],
+  "cases": 8,
+  "literal_request0": true,
+  "checks": {
+    "status": "PASS",
+    "source_sha256": "e93bc2b5ae7d7d305e3ccefba747afbd5267663a7f0862775d567d0c7fc2655a",
+    "format_AST_exact": true,
+    "compile_only_no_execution": "PASS",
+    "tool_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+    "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "rows": {
+      "ruff": {
+        "exit": 0,
+        "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "format_check": {
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "historical_preflight_failures": "Snippet inverse attempts failed before metadata freeze (indentation, statement container handling). Final recursive all-statement-list AST inverse plus whole exact RAW block inverse passes. Source unchanged after initial formatting.",
+  "no_author_runtime_Mypy_product_import_Git_W_edits": true
+}

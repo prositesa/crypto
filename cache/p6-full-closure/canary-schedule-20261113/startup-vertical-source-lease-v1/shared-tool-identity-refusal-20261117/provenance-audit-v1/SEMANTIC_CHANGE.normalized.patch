@@ -1,0 +1,63 @@
+--- authenticated-original3da9-LF/pregate.py
+
++++ captured-current42f09-normalized-LF/pregate.py
+
+@@ -216,7 +216,33 @@
+
+     return found
+ 
+ 
++
++# The candidate binds and executes one immutable in-memory helper snapshot per invocation.
++# Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
++ORACLE_HELPER_SHA256 = "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
++
++
++def load_oracle_guard():
++    helper = Path(__file__).with_name("self_oracle_guard.py")
++    data = helper.read_bytes()
++    if hashlib.sha256(data).hexdigest() != ORACLE_HELPER_SHA256:
++        raise RuntimeError("self-oracle helper identity mismatch before load")
++    namespace = {"__name__": "p8_self_oracle_pinned", "__file__": str(helper)}
++    exec(compile(data, str(helper), "exec"), namespace)
++    return helper, data, namespace
++
++
+ def main():
++    helper, helper_bytes, oracle_guard = load_oracle_guard()
++    print("SELF-ORACLE-HELPER-SHA256 " + ORACLE_HELPER_SHA256)
++    try:
++        return _main_with_oracle(oracle_guard)
++    finally:
++        if helper.read_bytes() != helper_bytes:
++            raise RuntimeError("self-oracle helper identity changed during pre-gate")
++
++
++def _main_with_oracle(oracle_guard):
+     if len(sys.argv) > 1 and sys.argv[1] == "--check-controls":  # lesson 81 on untracked producers/controls
+         bad = []
+         for name in sys.argv[2:]:
+@@ -252,6 +278,13 @@
+
+ 
+     def sha(path):
+         return hashlib.sha256(blob(path)).hexdigest()
++
++    def read_guard_module(module):
++        relative = module.replace(".", "/")
++        for candidate in (relative + ".py", relative + "/__init__.py", "src/" + relative + ".py", "src/" + relative + "/__init__.py"):
++            if candidate in tracked:
++                return text(candidate)
++        return None
+ 
+     # 2/3 ruff + mypy on changed .py
+     if py and "--affected-only" not in sys.argv:
+@@ -413,6 +446,7 @@
+
+             return False
+ 
+         failures.extend(literal_pass_findings(tree, lines, f, added))
++        failures.extend(oracle_guard["findings"](source, f, added, read_guard_module))
+         for node in ast.walk(tree):
+             if not isinstance(node, ast.Call) or getattr(node, "lineno", 0) not in added:
+                 continue

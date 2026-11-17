@@ -1,0 +1,153 @@
+{
+  "format": "phase8.installer-join-proposal.v1",
+  "time_utc": "2026-11-17T02:53:42.327337+00:00",
+  "status": "READONLY_PROPOSAL_NOT_IMPLEMENTED",
+  "sources": {
+    "p7_head": "af404bedde1d79b41a82ddbd9753b7e5698982a0",
+    "p8_head": "374d15c8cafb9f7c852d8b03910e4442116712ef",
+    "p7": {
+      "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch": "ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947",
+      "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch": "a2425ae5748a770c5bb12dcb725879478224f49ac0e69517a51753067b699557",
+      "docs/evidence/phase-7/hunks/RECORD-r4b-brain-cli-install.md": "bf8d543f91efc9f32d673de5908365c24f98ba927646a50699fd79c146d224fc",
+      "docs/evidence/phase-7/hunks/RECORD-r4c-intake-cleanup.md": "d9ba829411856969a48916fd84b38cd364db51fdb9a28047eea3fcd8a2205997",
+      "docs/evidence/phase-7/report.md": "a3e8bf76d82bfe0fc42eccc7bde9d9168168d70603514844de3714266457d8e9"
+    },
+    "p8": {
+      "scripts/deploy/build_cli_bundle.py": "812c6d61ff0d7c2fa8f23e63741ae711573a9425b8850e8751d6fba30e5ff6ac",
+      "scripts/deploy/verify_agy_bundle.py": "77bdfecc3673f4afe598544d9a2834090554529f505c1a67ced75452a034ae7a",
+      "scripts/deploy/build_pinned_cli_bundle.py": "38316b8304947eab6a712df4e494f33e589e873a38e787d01e99c3ba4b6cd3ad",
+      "scripts/deploy/verify_pinned_cli_bundle.py": "509a468c0b2636b1d16a7edc913e2febaa7f73f49001fc52ca579cdab828401f",
+      "scripts/deploy/build_grok_bundle.py": "7931b166e2c6dbe4e1ce4edd7ef9d5f377c9b68a59c64da6b85949a06e8e5fac",
+      "scripts/deploy/verify_grok_bundle.py": "548890a900eff47d97d342f859434037993f1a8bbfdb3a6c52be98a594401bb4",
+      "scripts/deploy/build_ollama_model_bundle.py": "9380ff3ac895ce3796859bfbff6426080dfaf0451ae561864f8750965dba9f0c",
+      "scripts/deploy/verify_ollama_model_bundle.py": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375",
+      "scripts/deploy/qualify_ollama_server_artifact.py": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049",
+      "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    }
+  },
+  "p7_actual": {
+    "delivery": "PR204 contains new-file installer hunk and trader_release intake hunk; not shipped on main/p8 lane. Current12 patches assembled by P7 source reviews; repaired runtime still unrun.",
+    "approved_row": {
+      "provider": "claude_cli",
+      "version": "2.1.292",
+      "format": "raw ELF artifact in two-member USTAR bundle",
+      "artifact": "artifact/claude_linux_arm64",
+      "installed": "/data/bin/claude_cli/2.1.292/bin/claude",
+      "owner": "root:root",
+      "directories": "0755",
+      "binary": "0555"
+    },
+    "verifier": "verify_bundle(bytes,provider,version)->VerifiedBundle; requires immutable IMAGE row containing outer tar size/hash, raw artifact size/hash and brain.cli.tree.v1 hash; hashes full tar before parsing exact artifact then manifest; checks raw AArch64 ELF.",
+    "installer": "install_tree(VerifiedBundle) rechecks issuer data/IMAGE row before writes; owns root directory lock, inode-bound staging, one file write, measured original policy.tree_sha256, rename-no-replace, fsync, cleanup and debt propagation. Reuse this owner; do not copy it.",
+    "intake": "Receiver.cli_install only accepts CLI_PROVIDERS={claude_cli}, fixed gzip header, MAX_BUNDLE=536870912; publishes advisoryROOT_INSTALL_PENDING canonical record/bundle under deploy1003:1004. Root reader verifies ownership/modes/inodes and IMAGE pins.",
+    "activation": "Not implemented in current patch. cli-list reads intake/install observations. Public install_from_handoff() explicitly HELD. No cli-activate source; needs original runtime/L0/lockdown/canary approval and rollback under P6/P7 owners.",
+    "bounded_evidence": "P7 original builder/verifier A/B1521 + native diagnostic1521, true Linux double-build tarba65/tree4e07, newofflineA84/B84 retained; repaired installer129/native55 and intake controls not yet runtime accepted."
+  },
+  "format_matrix": [
+    {
+      "provider": "agy_cli",
+      "version": "1.4.10 prepared; runtime spec still1.3.5",
+      "outer": "manifest.json + artifact/cli_linux_arm64.tar.gz",
+      "nested": "exact bin/agy in vendor tgz, archive mode0755 -> installed0555",
+      "existing_report": "verify_agy_bundle install_plan rows bin/bin/agy; source_member + archive_member; candidate_installed_tree_sha256 brain.cli.tree.v1",
+      "p7_mismatch": "Raw-ELF ApprovedBundle.artifact currently receives outer artifact bytes, which are gzip; _artifact rejects and _stage would be wrong without decoding. No new version/tree pin may be taken from manifest alone.",
+      "adapter": "one nested-tgz decoder under IMAGE pin; preserve vendor archive and outer manifest, output only verified bin/agy bytes to original installer after exact member/ELF/digest/size checks"
+    },
+    {
+      "provider": "kimi_cli",
+      "version": "2.1.1",
+      "outer": "manifest.json + artifact/kimi-code-linux-arm64.tar.gz",
+      "nested": "exact member kimi -> bin/kimi0555",
+      "existing_report": "verify_pinned_cli_bundle, archive and binary digests, canonical installed tree, install_plan archive_member/source_member",
+      "p7_mismatch": "Nested archive plus not in _APPROVED/CLI_PROVIDERS",
+      "adapter": "same bounded one-member tgz decoder, binary pin8bcc retained"
+    },
+    {
+      "provider": "codex_cli",
+      "version": "0.162.1",
+      "outer": "manifest.json + artifact/codex-aarch64-unknown-linux-musl.tar.gz",
+      "nested": "exact codex-aarch64-unknown-linux-musl -> bin/codex0555",
+      "existing_report": "same pinned verifier; measured binary hash currently candidate, notIMAGE-published",
+      "p7_mismatch": "Nested archive plus not in _APPROVED/CLI_PROVIDERS",
+      "adapter": "same one-member tgz path after current double-build publishes exact outer/binary/tree pins"
+    },
+    {
+      "provider": "copilot_cli",
+      "version": "1.0.95",
+      "outer": "manifest.json + artifact/copilot-linux-arm64.tar.gz",
+      "nested": "exact copilot -> bin/copilot0555",
+      "existing_report": "same pinned verifier; measured binary hash candidate",
+      "p7_mismatch": "Nested archive and missing runtime/capture/spec/profile, not just package delivery",
+      "adapter": "same one-member tgz path only after independent pin and provider readiness; package support alone does notenable"
+    },
+    {
+      "provider": "grok_cli",
+      "version": "1.0.52",
+      "outer": "manifest.json plus wrapper+platform npm tgz",
+      "nested": "platform package/bin/grok.br is Brotli; no decoded executable in current bundle",
+      "existing_report": "verify_grok_bundle installable=false; no tree hash; decoded_binary_measured=false",
+      "p7_mismatch": "No approved raw ELF, three outer members, no decoded tree pin; must refuse. Not a nested-tgz shortcut.",
+      "adapter": "NONE until approved native offline decoder measurement binds decoded ELF/hash/tree and revised exact producer schema; keep current candidate noninstallable"
+    },
+    {
+      "provider": "ollama",
+      "models": [
+        "llama3.2:3b",
+        "qwen3.5:2b-q4_K_M"
+      ],
+      "outer": "manifest.json + vendor model manifest +6content-addressed blobs; about2GB, plus separate1.558GB Ollama server artifact",
+      "nested": "Model/data store, Qwen additionally projector/from metadata; no bin/binary tree",
+      "existing_report": "streaming verify_ollama_model_bundle model_store_plan root/data/ollama/models ai-local0700; no brain.cli.tree.v1; server qualifierDATA only",
+      "p7_mismatch": "Exceeds512MiB intake, full-buffer API unsafe, ownership/store semantics differ; model tag includes colon; server multi-file GNU tar.zst is notoneELF",
+      "adapter": "Do not put this through cli_install. Design separate bounded model-store intake owned by original P6 ai-local custody with streaming source and existing model-store plan; server packaging through P6 IMAGE lifecycle, no second generic installer here."
+    }
+  ],
+  "recommended_first_slice": {
+    "file": "NEW scripts/deploy/brain_cli_install_plan.py (P8-owned pure module; proposed, notcreated)",
+    "purpose": "Normalize already verified agy/pinned-CLI report to a typed INSTALL_CANDIDATE description for P7 owner review; no verification authority or writes.",
+    "types": [
+      "enum PayloadEncoding with RAW_ELF and SINGLE_MEMBER_TGZ only",
+      "frozen CliPayloadPlan(provider,version,encoding,source_member,archive_member,binary_path,binary_bytes,binary_sha256,outer_tar_bytes,outer_tar_sha256,candidate_tree_sha256)",
+      "separate explicit refusal for Grok unmeasured and LOCAL_MODEL_NOT_CLI"
+    ],
+    "input": "exact closed verifier report schema from verify_agy_bundle or verify_pinned_cli_bundle, plus caller expected provider/version. Report is untrustedDATA; pure shape/range/path check, exact known enums/paths only.",
+    "output": "DATA_ONLY_INSTALL_CANDIDATE with no installed/activated/ready flag; nested archive is still vendorbytes; no raw ELF synthesized or unpacked by this pure slice.",
+    "refuse": [
+      "unknown provider/version/extra keys",
+      "installablefalse or missing candidate hash/binary hash",
+      "non brain.cli.tree.v1",
+      "target path notexact /data/bin/provider/version/bin/binary",
+      "unmeasuredGrok",
+      "Ollama/model bundle intoCLI",
+      "schema bool/int confusion"
+    ],
+    "tests": "literal independent agy/Kimi/Codex/Copilot reportfixtures; one good row each; path/digest/archive-member/format/provider mutations; Grok/modelrefusal; noP7 source dependency or runtimeeffect",
+    "why_first": "Can be built under P8 lease without changing held P7/P6 files; one reviewable format contract, then P7 owner consumes it through original installer with independent IMAGE pins. No generic tar extraction framework."
+  },
+  "required_p7_owner_hunks_after_agreement": [
+    "Extend original ApprovedBundle with independently IMAGE-pinned payload_encoding and exact inner member plus raw binary size/hash; keep existing Claude row/default and alloriginal checks.",
+    "verify_bundle parses trusted outertar according to approvedrow, validates outer hash first, then bounded rawELF or exact single-memberTGZ. Returns same VerifiedBundle containing extracted binary bytes; _issued checks binaryagainstIMAGE pins.",
+    "Keep _stage/install_tree/_publish/_cleanup/lock/uid/tree measurement semantics unchanged; only consumeverified rawbytes. Never feed arbitrary offline install_plan rows to filesystem writes.",
+    "Extend CLI_PROVIDERS intake allowlist to exact approved rawCLIproviders only afterIMAGE pinconsumer implemented; initial512MiB cap sufficient for those CLI archives, notOllamamodels.",
+    "P6/P7 implement official invocation, currentactivation/canary/rollback and profilepublication separately; no implicitactivation in packagingadapter."
+  ],
+  "remaining_blockers": [
+    "P7 installer/intake cleanup runtime acceptance and prior5/6 closure",
+    "current realdoublebuilds and originalbinary/tree/outertar pins for eachversion",
+    "agy1.4.10capture/versionmigration",
+    "GrokdecodedELF provenance",
+    "Copilot/Kimi captures/adapters",
+    "Ollamaserver/model installationunderai-local custody",
+    "originalrootinvoker andactivation producer"
+  ],
+  "no_effects": [
+    "No source edits",
+    "No patch applied to owned files",
+    "No productimport or execution",
+    "No Docker/router/providercall",
+    "No credentials ortranscripts read",
+    "No newdownload",
+    "No acceptance ormergeclaim"
+  ],
+  "pinned_artifact_path_function_source": "def _artifact_path(row: PinRow) -> str:\n    \"\"\"The fixed bundle path of the verbatim vendor archive: artifact/<vendor file name>.\"\"\"\n    return f\"{ARTIFACT_DIRECTORY}/{row.source_url.rsplit('/', 1)[1]}\"\n"
+}

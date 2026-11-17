@@ -1,0 +1,52 @@
+{
+  "reviewer": "Codex p8_grok_verifier independent bounded review",
+  "time_utc": "2026-11-17T02:23:38.404017+00:00",
+  "verdict": "HOLD_NEEDS_CHANGES",
+  "source_hashes": {
+    "helper": "de959d93878dbafd7d6b50fc102d134725b0b6ef6c42498cef33eb57b0233d53",
+    "candidate": "ce0f7e77aa31e3560b4d0317b67bc42970a92c3505d2d9b9e73376d8be47f595",
+    "active_pregate": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "scope": "Narrow AST self-derived constant/private-size helper guard and immutable loader only; no dynamic purity theorem or runtime collection proof requested.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "file": "_wf/claude-85437152/self_oracle_guard.py",
+      "function": "collected",
+      "line": 339,
+      "issue": "A statically uncollectable Test* method can establish global independent-pin evidence. Classes defining __init__ or __new__, or with literal __test__ = False, and functions assigned literal __test__ = False all yield zero findings for later unpinned rows=[subject.LIMIT].",
+      "cause": "collected() accepts class name/parent/decorator shape and does not reject explicit collection suppressors.",
+      "expected": "The later rows=[subject.LIMIT] retains an unpinned-subject finding for all four literal counterexamples.",
+      "actual_probes": {
+        "class_init": [],
+        "class_new": [],
+        "class_test_false": [],
+        "function_test_false": []
+      },
+      "counterexample_sources": {
+        "class_init": "from scripts.deploy import example as subject\nclass TestPin:\n    def __init__(self):\n        pass\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n",
+        "class_new": "from scripts.deploy import example as subject\nclass TestPin:\n    def __new__(cls):\n        return object.__new__(cls)\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n",
+        "class_test_false": "from scripts.deploy import example as subject\nclass TestPin:\n    __test__ = False\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n",
+        "function_test_false": "from scripts.deploy import example as subject\ndef test_pin():\n    assert subject.LIMIT == 3\ntest_pin.__test__ = False\nrows=[subject.LIMIT]\n"
+      },
+      "collector_source": ".venv\\Lib\\site-packages\\_pytest\\python.py",
+      "collector_sha256": "b04488f5e46bf1ffe2e8344f81756e10b970dbfaf2f7f2f4d312becd6404df76",
+      "collector_evidence": "Class.collect lines757-775 returns [] for __test__ False, hasinit or hasnew; source read, not executed.",
+      "fix": "Conservatively reject own __init__/__new__, literal __test__ False on class/function and unsupported class inheritance before promoting a global collected-test pin. Add literal AST controls; no general dynamic theorem needed."
+    }
+  ],
+  "checks": {
+    "existing_50_ast_selfchecks": "PASS on exact old helper de959d938",
+    "direct_alias_and_bare_private_helpers": "correctly reported by independent literal probes",
+    "lexical_local_expected_and_unrelated_local_pin": "correctly reported; prior MAJOR repaired",
+    "frozen_dataclass_literal_constructor": "accepted; uppercase helper factory/default constructor cases stay refused",
+    "enum_identity_vs_value": "identity accepted; value refused without independent pin",
+    "unreachable_return_pin": "correctly refused",
+    "loader_before_after": "four AST-extracted loader probes PASS on ce0f7e77: exact once/two reads; wrong before hash refused; changed after bytes refused; original body error preserved with unchanged helper",
+    "actual_p8_five_files": "ROOT_ACTUAL_PIN_AUDIT reviewed and retained; not rerun merely for this review",
+    "product_execution": false,
+    "candidate_helper_main_mutation": false
+  },
+  "version_note": "This verdict applies only to de959/ce0f. Root began bounded repair to b54aec5a after findings sent; that new source has not received this verdict and will be reviewed separately.",
+  "next": "Review exact pinned collection-suppression delta after Root freezes its helper/candidate pair. Prior five MAJOR fixes remain accepted evidence."
+}

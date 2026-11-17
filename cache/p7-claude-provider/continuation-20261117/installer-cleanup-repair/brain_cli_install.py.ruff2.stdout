@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_cli_install.py:504:16
+    |
+502 |         try:
+503 |             os.close(descriptor)
+504 |         except BaseException as exc:
+    |                ^^^^^^^^^^^^^
+505 |             if first is None:
+506 |                 first = _mapped_error(code, exc) if isinstance(exc, OSError) else exc
+    |
+
+Found 1 error.

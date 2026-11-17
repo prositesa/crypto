@@ -1,0 +1,70 @@
+{
+  "src/trader_dash/http_market_stream.py": {
+    "compile": "PASS",
+    "witness_native_refusals": 6
+  },
+  "src/trader_dash/app.py": {
+    "compile": "PASS"
+  },
+  "tests/architecture/test_tripwires.py": {
+    "compile": "PASS"
+  },
+  "tests/unit/dash/test_http_market_stream.py": {
+    "compile": "PASS",
+    "selectors": [
+      {
+        "name": "test_paired_stream_actual_market_bytes_scalar_read_and_disconnect",
+        "cases": 1
+      },
+      {
+        "name": "test_bad_query_never_reserves_native_stream",
+        "cases": 5
+      },
+      {
+        "name": "test_stream_admission_refuses_before_native_open",
+        "cases": 5
+      },
+      {
+        "name": "test_idle_device_revocation_retires_stream_without_producer_event",
+        "cases": 1
+      },
+      {
+        "name": "test_second_stream_refuses_without_disturbing_first",
+        "cases": 1
+      },
+      {
+        "name": "test_slow_send_keeps_one_pull_and_disconnect_cancels_it",
+        "cases": 1
+      },
+      {
+        "name": "test_stream_security_kind_cannot_accept_read_facts",
+        "cases": 1
+      },
+      {
+        "name": "test_source_change_while_send_is_blocked_never_delivers_more_market_bytes",
+        "cases": 2
+      },
+      {
+        "name": "test_actual_stream_retirement_preserves_primary_and_explicit_cleanup_debt",
+        "cases": 3
+      },
+      {
+        "name": "test_genuine_event_eof_preserves_terminal_primary_and_actual_cleanup_secondary",
+        "cases": 3
+      },
+      {
+        "name": "test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores",
+        "cases": 5
+      },
+      {
+        "name": "test_error_constructor_code_refuses_before_first_consumer_without_donor_call",
+        "cases": 1
+      },
+      {
+        "name": "test_close_stream_retains_original_closer_after_class_replacement",
+        "cases": 1
+      }
+    ],
+    "cases": 30
+  }
+}

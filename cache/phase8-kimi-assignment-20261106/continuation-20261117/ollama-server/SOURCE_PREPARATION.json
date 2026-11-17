@@ -1,0 +1,24 @@
+{
+  "status": "SOURCE_WRITTEN_RUNTIME_UNRUN",
+  "source_base": "b5c765bd165bb0fe46e6fcf96929b5e33c025196",
+  "pins": {
+    "archive_bytes": 1558419074,
+    "archive_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+    "tar_bytes": 2248079360,
+    "members": 51,
+    "window_log_max": 23
+  },
+  "checks": {
+    "ruff": "PASS",
+    "mypy_configured3.13": "RED missing Python3.14 compression stubs; kept",
+    "mypy_strict_explicit3.14": "PASS2",
+    "AST_census": "exact51 verified against original data",
+    "runtime": "UNRUN"
+  },
+  "files": {
+    "scripts/deploy/qualify_ollama_server_artifact.py": "4110b9918dcfd41c55822bf01209d4d247af6cb4d86717aa69d4ac4ff421473f",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py": "b6d450ef2219d1cbccba1486698339e52a83cae3183c3ab33a7d7c7665dfe85e"
+  },
+  "effects": "none: no extraction, execution, install or network",
+  "next": "Root independent review, Linux tests and actual checksum-pinned artifact qualification; shared Python target correction remains Root"
+}

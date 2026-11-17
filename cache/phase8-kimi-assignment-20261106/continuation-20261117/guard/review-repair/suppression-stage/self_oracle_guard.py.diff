@@ -1,0 +1,46 @@
+--- before
++++ after
+@@ -335,17 +335,19 @@
+ 
+     def collection_disabled(scope):
+         owner = outer[scope]
+-        expected = scope.name + ".__test__"
+-        for statement in ast.walk(owner):
++        expected = set() if isinstance(scope, ast.Module) else {scope.name + ".__test__"}
++        if isinstance(owner, ast.ClassDef) and outer[owner] is tree:
++            expected.add(owner.name + "." + scope.name + ".__test__")
++        for statement in ast.walk(tree):
+             if isinstance(statement, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                 targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                 for target in targets:
+-                    if ast.unparse(target) == expected:
++                    if ast.unparse(target) in expected:
+                         # Any explicit assignment is uncertain unless the retained source
+                         # states True; False and dynamic values cannot prove collection.
+                         if not isinstance(getattr(statement, "value", None), ast.Constant) or statement.value.value is not True:
+                             return True
+-        if isinstance(scope, ast.ClassDef):
++        if isinstance(scope, (ast.ClassDef, ast.Module)):
+             for statement in scope.body:
+                 if isinstance(statement, (ast.Assign, ast.AnnAssign)):
+                     targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+@@ -357,7 +359,7 @@
+     def collected(scope):
+         if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) or not scope.name.startswith("test_"):
+             return False
+-        if collection_disabled(scope):
++        if collection_disabled(tree) or collection_disabled(scope):
+             return False
+         parent = outer[scope]
+         if parent is not tree:
+@@ -585,6 +587,10 @@
+         "test_class_disabled": (prefix + "class TestPin:\n    __test__ = False\n    def test_pin(self):\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "test_class_disabled_outside": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.__test__ = False\nrows=[subject.LIMIT]\n", True),
+         "test_function_disabled": (prefix + "def test_pin():\n    assert subject.LIMIT == 3\ntest_pin.__test__ = False\nrows=[subject.LIMIT]\n", True),
++        "test_method_disabled_qualified": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.test_pin.__test__ = False\nrows=[subject.LIMIT]\n", True),
++        "test_method_enabled_qualified": (prefix + "class TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.test_pin.__test__ = True\nrows=[subject.LIMIT]\n", False),
++        "test_module_disabled": (prefix + "__test__ = False\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
++        "test_module_enabled": (prefix + "__test__ = True\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", False),
+         "raise_before_pin": (prefix + "def test_pin():\n    raise ValueError()\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "false_assert_before_pin": (prefix + "def test_pin():\n    assert False\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "selected_branch_stop": (prefix + "def test_pin():\n    if False:\n        pass\n    else:\n        return\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),

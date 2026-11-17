@@ -1,0 +1,23 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "-"
+    ],
+    "returncode": 0
+  },
+  {
+    "args": [
+      "format",
+      "--no-cache",
+      "--check",
+      "--stdin-filename",
+      "tests/unit/deploy/test_entrypoint_static.py",
+      "-"
+    ],
+    "returncode": 1
+  }
+]

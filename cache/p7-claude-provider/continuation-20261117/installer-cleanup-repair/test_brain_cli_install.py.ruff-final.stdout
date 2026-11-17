@@ -1,0 +1,22 @@
+unused-lambda-argument: Unused lambda argument: `code`
+   --> tests\unit\deploy\test_brain_cli_install.py:767:58
+    |
+766 |     with monkeypatch.context() as patch:
+767 |         patch.setattr(install, "_walk", lambda _path, *, code: 31)
+    |                                                          ^^^^
+768 |         patch.setattr(install, "_intake_directory", directory)
+769 |         patch.setattr(install, "_intake_file", read)
+    |
+
+unused-lambda-argument: Unused lambda argument: `code`
+   --> tests\unit\deploy\test_brain_cli_install.py:819:63
+    |
+817 |     with monkeypatch.context() as patch:
+818 |         patch.setattr(install, "_root", lambda: None)
+819 |         patch.setattr(install, "_directory", lambda _path, *, code: 31)
+    |                                                               ^^^^
+820 |         patch.setattr(install, "_lock", lambda _descriptor: None)
+821 |         patch.setattr(install, "_publish", publish)
+    |
+
+Found 2 errors.

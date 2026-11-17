@@ -1,0 +1,33 @@
+{
+  "status": "CANDIDATE_HOLD_FOR_ROOT_REVIEW",
+  "time_utc": "2026-11-17T02:17:42.153084+00:00",
+  "helper_sha256": "96f28025bb8a47296affdb4fad9595a73fa9c6ed5254965a56a12bf8bc7c442d",
+  "candidate_sha256": "c6568d59d468684a57b514d92051fb0dbdcf8fb97383ac4ae990d81ccd141deb",
+  "selfchecks": 42,
+  "product_executed": false,
+  "changes": [
+    "Prove imported actual Enum/StrEnum class with literal members and no custom identity/equality/value creation before accepting direct identity uses",
+    "Permit enum parameters only when exact lexical parameter is consumed exclusively by is/is-not comparisons; `.value` and equality remain data requiring literal pins",
+    "Propagate explicit equality chains from independently pinned constants; cycles without independent seed refuse",
+    "Reject constructors with field defaults/factories, class reassignment or decorator assignment; retain narrow frozen dataclass literal constructor proof"
+  ],
+  "actual_audit": {
+    "tests/unit/deploy/test_build_cli_bundle.py": [],
+    "tests/unit/deploy/test_build_grok_bundle.py": [
+      "tests/unit/deploy/test_build_grok_bundle.py:470: unpinned subject constant scripts.deploy.build_grok_bundle.INSTALL_BIN_DIR in fixture/row/oracle"
+    ],
+    "tests/unit/deploy/test_verify_agy_bundle.py": [],
+    "tests/unit/brain/test_provider_status_grok.py": [
+      "tests/unit/brain/test_provider_status_grok.py:207: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:35: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle",
+      "tests/unit/brain/test_provider_status_grok.py:50: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI.value in fixture/row/oracle"
+    ],
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": []
+  },
+  "remaining": [
+    "INSTALL_BIN_DIR requires independent literal pin; function output is not independently proved",
+    "ProviderId.GROK_CLI alias is consumed both as identity and .value, so three findings remain until a literal value pin is supplied",
+    "Dynamic module mutation/import or runtime monkeypatch semantics are not inferred; no perfect purity theorem claimed",
+    "Candidate still awaits independent review; active tool remains original"
+  ]
+}

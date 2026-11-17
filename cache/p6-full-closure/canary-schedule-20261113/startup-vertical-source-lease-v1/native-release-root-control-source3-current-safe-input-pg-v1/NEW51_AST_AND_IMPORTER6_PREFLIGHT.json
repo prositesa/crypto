@@ -1,0 +1,224 @@
+{
+  "status": "CURRENT_IMMUTABLE_AST_LITERAL_SOURCE_ONLY_PREFLIGHT_PASS",
+  "head": "c5028d2cc45e417cda3f160e72505b688f371681",
+  "tree": "0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159",
+  "source_test_sha256": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+  "new_functions": 22,
+  "new_literal_cases": 51,
+  "new_selectors": [
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_excludes_denied_oid_alias_before_any_content",
+      "literal_cases": 2,
+      "parameters": [
+        "reverse"
+      ],
+      "line": 2732,
+      "function_AST_SHA256": "46e72a934dd411874809c0f28deee16fe96a1dfdf284d16c77465d52d0a93d3f"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2746,
+      "function_AST_SHA256": "d470d13db2a147dcbe112c2427b824df575d616ca5c440ccd656f7f7d5da8e73"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+      "literal_cases": 10,
+      "parameters": [
+        "entry"
+      ],
+      "line": 2770,
+      "function_AST_SHA256": "de594bb3f838981dc5822a1ec468394a7c4685dcd620c3ec0346bb20aaab8021"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_metadata_host_or_prefix_collisions_refuse",
+      "literal_cases": 2,
+      "parameters": [
+        "names"
+      ],
+      "line": 2776,
+      "function_AST_SHA256": "4d677f165400ec48e13603fbc8c14fd8665efd34e14ba7f256ccd97c4b90efc3"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2810,
+      "function_AST_SHA256": "0a94f4b73d160a1d752c68a8d2f15c646084a4e33b801e96550cfe31c7006e32"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2829,
+      "function_AST_SHA256": "1c4d9b89ede74ccc4ae99386ac6a629c25b39d680c396112cddca87e77a196f5"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2845,
+      "function_AST_SHA256": "4c25d6f33ae7034428323c5775f79a34484132011a88e2b45a4192aaf8802aa8"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_release_public_pack_reuses_original_writer_with_exact_public_members",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2866,
+      "function_AST_SHA256": "64b9a96baab72e22b9939ef295bfff4a74a7c0dc3b6e882cefea87b870505e1c"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_actual_public_loader_retains_trusted_denied_oid_without_private_leaf",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2899,
+      "function_AST_SHA256": "6eda05b3055f251f638d6800a70819f1f8b29c1d2b76dcfbd9336038d306657e"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_public_loader_identity_drift_refuses_before_first_blob",
+      "literal_cases": 2,
+      "parameters": [
+        "edge"
+      ],
+      "line": 2925,
+      "function_AST_SHA256": "b310502f8e0e730e19241d57e5c75f6bec00e2bb49cba2c20020e84dd57deda3"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_old_entry_uses_immutable_public_snapshot_after_target_window",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 2946,
+      "function_AST_SHA256": "05d3f7d33984107d329d9f3bf81388c453d519ea3769659d96ca2665fef4a79a"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3005,
+      "function_AST_SHA256": "d96e0d1719cfffc32ae1e8b47aff3a4db2aadeecd168908f291bc5207de979ee"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_job_accepts_only_one_exact_case_and_no_arguments",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3037,
+      "function_AST_SHA256": "f5a0d62601a29303645ef1be66f4b5b2c2d597b297ceee0657af2a84f8029e31"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_report_never_promotes_declared_schema_or_unqualified_facts",
+      "literal_cases": 12,
+      "parameters": [
+        "field"
+      ],
+      "line": 3166,
+      "function_AST_SHA256": "61181b5ead6db89a06432271b0c5229920ba3216fa4619c65fd39e93fd450394"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_report_requires_complete_current_source_bindings",
+      "literal_cases": 4,
+      "parameters": [
+        "field"
+      ],
+      "line": 3183,
+      "function_AST_SHA256": "c93d72d511c9ffdb1b84c5e035a420725ab68e1e97860cbdc36e6dda94c67de7"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_release_declared_ranges_never_become_original_root_observations",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3189,
+      "function_AST_SHA256": "356a497030cfe7f70e879553694d029793ec9a787aa37cb4b77092219c8664a5"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_cleanup_large_limits_are_only_exact_source_qualified_leaves",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3200,
+      "function_AST_SHA256": "762413948540388428aa5a6918f751c09cd9623493abbee92b6abb7f205e87a3"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_fixture_anchor_refuses_changed_ancestry_without_foreign_touch",
+      "literal_cases": 2,
+      "parameters": [
+        "replacement"
+      ],
+      "line": 3229,
+      "function_AST_SHA256": "40ee94b0cdd054ca45786945f289879c1bdafed30f77223c76ed426b50e746ee"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_root_qualification_rechecks_original_backend_lock_without_trusting_stage",
+      "literal_cases": 3,
+      "parameters": [
+        "change"
+      ],
+      "line": 3263,
+      "function_AST_SHA256": "01640227ab30506bede1913e9f3d9f2e92bb89d82ab0afa5fbbe799a9353d2ac"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_native_artifact_copy_enforces_aggregate_budget_before_next_read",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3288,
+      "function_AST_SHA256": "66b81a4e741cf317372e64c0ce88e3cf5606ad2095c9388a212bce7b5316911a"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_windows_artifact_reader_refuses_known_oid_alias_before_helper_blob_or_import",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3344,
+      "function_AST_SHA256": "80bbdb0d8df3d96b8b99e9dc4a5992c41b899c641e9780556e1befde1fa1bb46"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_new_native_case_missing_admitted_public_template_refuses_before_any_blob_or_build",
+      "literal_cases": 1,
+      "parameters": [],
+      "line": 3386,
+      "function_AST_SHA256": "38a88ebc862cac101c8f7dab8f63a1d86ba031289b956fc359878ff8a5977061"
+    }
+  ],
+  "reserved_request_absent": true,
+  "direct_importer6": {
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "direct_test_functions": 70,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    },
+    "tests/unit/scaffold/test_linux_gate_serial.py": {
+      "sha256": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14",
+      "direct_test_functions": 3,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+      "direct_test_functions": 135,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "211cce078016e36f70a5caa1e114e23d16775403ddca45cb07819e3418ae8668",
+      "direct_test_functions": 38,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    },
+    "tests/unit/scaffold/test_root_namespace_view.py": {
+      "sha256": "ad52d3747bbae33478d0a9117e9b30406a1c09b3a270f2169eeb2323d180a5ce",
+      "direct_test_functions": 12,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+      "direct_test_functions": 8,
+      "ordinary_context": "script import/default declarations/call-site owner dependency; no actual Root purpose execution inferred",
+      "exact_source_held_from_SOURCE3_IMPORTERS": true
+    }
+  },
+  "saved_selectors_SHA256": "33e22e8be7abb2c50496e2c6c3b9054c60f128b13660312ff053c6a62e59786f",
+  "saved_census_SHA256": "d05e0235963867b1615c113924323aa9fa83b32e275c5d1dcf7ef76fe47eb1f7",
+  "runtime_collection": "ALL_UNRUN",
+  "actual_native_Root_purpose": "NOT_GRANTED; native observed release hold case is not launched by this packet",
+  "old155": "REUSE_ORIGINAL_SCOPE_ONLY; no replay or current-root acceptance"
+}

@@ -1,0 +1,310 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index d9127abdbd..08505f80bb 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## ملخص للمستخدم (Arabic summary for the user)
+ 
++- المرحلة٨: أُصلحت تهيئة محاكاةCodex لتمنع إرسال نص الطلب إلى فحص الحالة والإصدار. بقيت بياناتالحالات ونتائجها كماهي؛ الفحص الثابت ناجح، والتحقق علىLinux باقٍ.
++
+ - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
+ 
+ - حزمة الخزنة اجتازت٢٣ فحصًا ثابتًا وضوابطها٣٣٥ على Linux و٣٣٥ على الراوتر. اكتمل نقل ملفّي التجهيز والتحقق منهما، ونجح التجهيز الأصلي على الراوتر مع بصمة الصورة الكاملة والمجلدات وصلاحياتها. جاهزة لأول أمر نسخ صورة من المستخدم؛ إنشاء الحاويات متوقفة وفحص هوياتها وصحتها ثم تشغيل الأدوار والقبول ما زال باقيًا.
+@@ -46,6 +48,8 @@ historical entries are removed, user 2026-10-31).
+ 
+ ## Now (current entries only)
+ 
++- P8 CODEX WIRE FOLLOW-UP 2026-11-17: Codex helper p8_codex_completion / Root01a1e732 / win-naji. Measured e00c5a189 provider-only stdin fixture fault repaired: _stdin_of now takes run kind, status/version receive empty input, and the existing replay uses an independent input-digest oracle. Recorded mutation descriptions, source-specific probe limits and S18-S21 derivations corrected. All28 Codex fixture payloads/exit/stop/expected outcomes held by static JSON comparison; only five derivation fields changed. Ruff and format GREEN, strict mypy2 GREEN, AST/literal parametrize checks GREEN, git diff--check GREEN. Earlier Ruff long-docstring and CRLF format failures preserved as actual initial failures, then corrected by wrapping/format only. No Windows product execution. NEXT commit source then current pre-gate, report exact affected scope to Root for Linux; prior9621 A/B on e3d88 unchanged and not credited to new source. Root owns shared ledger/rules and account_control exit1 integration; native/wholephase/merge/release remain OPEN.
++
+ ANSWER 2026-11-12 10:26 UTC TO CLAUDE: Your PRIMARY receiver ACK/pre-edit source qualification received; lease accepted exactly as stated, no overlap. Root3 agents continue source/tool foundation/S9/AnyIO. S9 current75d608 adds2actual controls only (cancel and genuine NOT_SENT/reopen), RootsourceIR27da66b6 CLOSED0_SOURCE_ONLY; runtimeUNRUN and currenteae supplier integration in progress, alloriginal38/product held. AnyIO4ab newmaintenanceAPI RootIR355e728c OPEN1 (new pin_change metadata not bound to actual merged/manifestrows); SAMEauthor fixes it, all actual locks still unchanged. No native/fullgate release.
+ 
+ - **Current U1 file size:** User's exact fileprint now confirms destination nvme1/trader-vps-si9b-9d92eeda-arm64.tar exists/type.tar/display160.9MiB/mtime2026-11-12 13:17:55. Display rounding is not exact-byte acceptance. Original size getter sent as normal copyable chat block; expected168741376, actualreplyPENDING. No repeatcopy/import/create/start.
+@@ -1741,7 +1745,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
+ | P6 L9 image, PID1 and wrappers | win-naji; ROOT Codex01a16a93 | ROOT Codex01a16a93/win-naji: FD3 actualexec repair20bf/5129 native10b501 andpeer a217 CLOSED0; actualIMAGE701 realCore4keycases b885, C6kill50 c31c2dad andC7NEXT3states d6c6a0a7 qualified. GID repairf5eadf05f actualARMIMAGE1c551e40/native e19a8b52 binds1003:1004/0755 undercontrolleddeploy1003/NNP1/caps0; boundedindependent review8257eb82 CLOSED0. Evidence image-integration-v1/{core-real-runtime-v1,release-root-group-repair-v1}. Owned retained fixture preferredIMAGE1c55/publicKAT_B/lastgen72; no reinitialization/reinstall/replay. Effective P5 AMEND5 means actual write producer is SI5, notCore; ROOT next recovers existing separate SI3 vault and SI4/SI5 prerequisites underA3, noCore shim/cross-import/TMP/LOCKEDexception. RuntimeStore/schema producer stillOPEN; actualE4 corev1/paperv2/marketNone, neverinvented0/1. ActualSSH/releasebroker/activation/currentB7E4/Router/C5calmrestart/fullP6 OPEN. |
+ | P6 L9 Linux service supervisor | win-naji; Codex01a16a93 ROOTcoord/phase9source | Kernel1cfc11PASS7e51+34retained=45distinct/peer54cdCLOSED0/staticGREEN. Original40+3RED preserved. Root4closed39. FullIMAGE/C1-C7/gates/deployL9OPEN. |
+ | Phase 7 Claude provider continuation | Claude 85437152 lane p7 (from Codex p78-20261108, saved source preserved) / win-naji; codex/p7-cli-bundle | RESUMED 2026-11-12 (PARALLEL-PHASES-7-20-20261112) as Claude 85437152 agent lane p7 on claude/p7-* stacked on e8679f09a; acceptance after full 5/6. Source e8679f09a pushed; new fixed-pin offline builderd556/test895 + measured Windows lesson67; source review670de574 CLOSED0, final statics/current clean pregate STATIC GREEN1path. HOST repaired20+reused9, symlink2 nativeUNRUN; original failures saved. Actual vendor binary/manifest local, actual two-build proof UNRUN; P7 DraftPR not yet created. NEXT after5/6 verify closure and current claims, create bounded DraftPR, native whole1 with receipt, actual builds then remaining full runtime/gates/train/merge/release/B12/exit. Full7 OPEN; router0 until Root releases capacity. |
+-| Phase 8 Gemini provider continuation (scope now Gemini, local model, Grok and Kimi: GROK-P8-20261109, KIMI-P8-20261109) | Claude 85437152 lane p8 (from Codex p78-20261108, saved source preserved) / win-naji; SAMEPR143 | RESUMED 2026-11-12 (PARALLEL-PHASES-7-20-20261112) as Claude 85437152 agent lane p8 on claude/p8-* stacked on b6941e0e4; acceptance after full 5/6. Source b6941e0e4 pushed adds actual IMAGE-compatible installed-tree candidate; HOSTnew4+affected1=5PASS/raw3dd5, statics/current clean pregate STATIC GREEN2paths; source review8729+delta bc09 CLOSED0. E01 old A187/B187 lack fullsource identity, no exact-head acceptance; old f21b bundles historical. NEXT after5/6 source/dependency refresh, native whole2 with receipt, actual current two-build proof; installer/activation/runtime/B12/full x86+ARM/train/merge/release/full8 OPEN. router0 until Root releases capacity; no shared 5/6 takeover. |
++| Phase 8 Codex wire follow-up | Codex p8_codex_completion / Root01a1e732 / win-naji | Source correction complete; Ruff/format/strictmypy2 and static payload/AST checks PASS. Current pre-gate and Linux affected run NEXT. Account-control exit1/shared ledger with Root; phase OPEN. |
+ | Kimi parallel supervision and quota follow-up | Codex01a18c40 / win-naji |17ONLY delivered; five-hour check2026-11-04 13:28UTC finds request STALLED, wire unchanged/no reply or tools. No quota error proven. Existing5hour follow-up; no duplicate message, preserve5/6 ownership. |
+ | Phase 9 multi-AI routing and ensemble | Claude 85437152 / win-naji (user 2026-10-29; before: Codex01a16a93) | RESUMED 2026-11-12 (PARALLEL-PHASES-7-20-20261112) as Claude 85437152 agent lane p9: map, then close Phase 9 completely, continuing Codex's branch codex/p9-ensemble (PR #31, DRAFT) and its sync-wip, never discarding it. Earlier evidence: source ffdb405c + repair 2e229bd4, 38 PASS, review CLOSED0; combined gate and full phase OPEN. |
+ | P6 B8 frozen candidate role-card source reuse | win-naji; Codex01a16a93 ROOTnative; phase9author/phase7review | source1b4bd733 FIRST30PASS1ed4=28new+2boundary/29KEPT; independent842eCLOSED0. Candidateonlynotactivated; NEXT combinedchanged-sourcegate/reuseproof; fullB8OPEN. |
+diff --git a/docs/evidence/phase-8/codex-copilot.md b/docs/evidence/phase-8/codex-copilot.md
+index 6d2ed6766e..d06cfb6c71 100644
+--- a/docs/evidence/phase-8/codex-copilot.md
++++ b/docs/evidence/phase-8/codex-copilot.md
+@@ -1,6 +1,6 @@
+ # Phase 8: Codex and Copilot providers (extension record)
+ 
+-Status: **OPEN**. Nothing here is GREEN, accepted, merge-ready or complete. This file records
++Status: **OPEN**. Nothing here is accepted, merge-ready or complete. This file records
+ what exists for Codex (`codex_cli`) and Copilot (`copilot_cli`) in the Phase 8 lane, what was
+ measured, and what still blocks them. It is an evidence record, not a product change: no file
+ under `src/`, `tests/`, `scripts/` or `deploy/` is edited by it.
+@@ -16,6 +16,34 @@ this round started) unless a line says otherwise. Line numbers of `src/trader_do
+ `tests/architecture/rules/scope_brain.py`, `tests/unit/brain/test_specs_codex.py` and
+ `tests/unit/brain/test_cli_parsers_codex.py` are the same on `origin/main` (equal blobs).
+ 
++## Current follow-up, 2026-11-17
++
++This section supersedes the dated baseline counts and UNRUN claims below. Root's saved lane
++`e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1` includes the Codex wire replay and M§80 work.
++Canonical `LINUX_LEGS.md` records 9,621 passed in each x86 Linux leg with clean, unchanged
++source receipts. Those source-specific passes are reused; they do not cover this follow-up.
++No Phase 8 router run or whole-phase acceptance is claimed.
++
++The Codex status test module has 11 test functions on the retained source. The current single
++producer is `scripts/deploy/build_pinned_cli_bundle.py`; the duplicate
++`build_codex_copilot_bundle.py` was removed by `27f6444688` (see Root's lane history). Its Codex,
++Copilot and Kimi rows and `verify_pinned_cli_bundle.py` remain subject to actual two-build and
++installation acceptance. Sections 1-9 below record the earlier baseline and its findings.
++
++Review follow-up on `e00c5a189`: `_stdin_of` now takes the fixture's run kind. Only a call using
++`PromptVia.STDIN` gets PROMPT; status/version get empty bytes, matching original
++`attestd.execution._collect` and `SCHEMALESS_KIND_NAMES`. The replay's observed input digest
++is checked against an independently stated run-kind expectation, so the old provider-only
++rule fails that control. Retained capture payloads and all exit/stop expectations are unchanged.
++The inaccurate replay-mutant descriptions are corrected, and each S18-S21 derivation points
++to the documented exit-0 handling. S11 and the status tests distinguish direct parser coverage
++from the account-control runtime's exit-0-only gate; that product integration stays with Phase 6.
++
++This follow-up has no Linux result yet. Root runs the current tool-derived affected scope,
++including importers and fixture consumers, with the required source receipts. The historical
++pre-gate's 10-path slice list and 13-path lane list are not substitutes for the new pre-gate.
++Source rules/ledger follow-up and the final integrated review remain Root's responsibilities.
++
+ ## 1. What exists for Codex (`codex_cli`)
+ 
+ | Piece | Where | Origin |
+diff --git a/docs/evidence/phase-8/hunks/codex-copilot/README.md b/docs/evidence/phase-8/hunks/codex-copilot/README.md
+index 6450684946..d9771c4478 100644
+--- a/docs/evidence/phase-8/hunks/codex-copilot/README.md
++++ b/docs/evidence/phase-8/hunks/codex-copilot/README.md
+@@ -5,6 +5,15 @@ of `docs/HANDOFF.md` on `origin/main`: ANSWER 2026-11-12 18:51 UTC TO CLAUDE (Ro
+ come as additive hunks in lane evidence) and the answer of 2026-11-12 18:56 UTC (Phase 8 lanes
+ 8b/8c take the same hunk route). Nothing here is applied, tested or accepted.
+ 
++## Current coordination, 2026-11-17
++
++This hunk still does not authorize editing the Phase 5/6-owned `brain_specs.py`. The target
++base and result blobs below are immutable historical identities; check the actual destination
++before applying. Root's retained lane `e3d88f4e0` has x86 A/B 9,621-pass receipts, which do not
++apply this hunk or accept its future target. Codex corpus follow-up keeps captured streams,
++uses empty status/version stdin, and leaves account-control exit-1 integration with Phase 6.
++Root owns current-main integration, the actual affected scope, and the final native checks.
++
+ ## Identity
+ 
+ | Item | Value |
+diff --git a/tests/fixtures/brain/README.md b/tests/fixtures/brain/README.md
+index 95d4e92804..a2ea7fdeab 100644
+--- a/tests/fixtures/brain/README.md
++++ b/tests/fixtures/brain/README.md
+@@ -58,12 +58,16 @@ each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the in
+ 
+ ### Streams
+ 
+-`stdout_lines` and `stderr_lines` hold what the CLI wrote on each stream, never a stream chosen
+-for a parser. A `status` cell is parsed from the stream the runner hands the status parser
++`stdout_lines` and `stderr_lines` keep each retained line on the stream the CLI wrote it to,
++never a stream chosen for a parser. A cell's derivation may explicitly withhold lines, such as
++the captured forbidden-shape request ids in Codex S10. A `status` cell is parsed from the
++stream selected for the original status parser
+ (`cli_fixtures.status_text`): standard error for `StatusParser.CODEX_LOGIN_STATUS`, chosen by the
+-same predicate as `trader_harness.supervisor.account_control` and `attest_result`, standard
+-output for every other provider. `codex login status` writes its state line on standard error
+-and nothing on standard output (case1 and case1b: 0 bytes of stdout), so Codex K01 and S11 keep
++same stream predicate as `trader_harness.supervisor.account_control` and `attest_result`,
++standard output for every other provider. This corpus evaluates the parser itself:
++`account_control._report` currently admits parsing only for exit 0, so its signed-out exit-1
++path still reports CLI_ERROR; the Phase 6 owner must qualify that runtime path separately.
++`codex login status` writes its state line on standard error and nothing on standard output (case1 and case1b: 0 bytes of stdout), so Codex K01 and S11 keep
+ that line in `stderr_lines` with `stdout_lines` empty.
+ 
+ ### Runner-stop endings
+diff --git a/tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json b/tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json
+index 29c4470535..09dac46630 100644
+--- a/tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json
++++ b/tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json
+@@ -4,7 +4,7 @@
+  "title": "sign-in-needed-status",
+  "provenance": "CAPTURED",
+  "source": ".cache/brain-design/captures/codex/case1b-login-status-signed-out.txt (sha256 ed2f926f78c67166..., captured 2026-10-24)",
+- "derivation": "the captured line on standard error, where the CLI wrote it (standard output was empty, 0 bytes; exit 1); the runner hands standard error to the status parser for StatusParser.CODEX_LOGIN_STATUS",
++ "derivation": "the captured line on standard error, where the CLI wrote it (standard output was empty, 0 bytes; exit 1); the original StatusParser.CODEX_LOGIN_STATUS stream predicate selects standard error; this parser corpus does not qualify account_control._report, which currently refuses parsing for exit 1",
+  "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+  "input": {
+   "kind": "status",
+diff --git a/tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json b/tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json
+index e1a51a7e34..0847152036 100644
+--- a/tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json
++++ b/tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json
+@@ -4,7 +4,7 @@
+  "title": "the-runners-deadline",
+  "provenance": "SYNTHETIC",
+  "source": "brain plan B5 matrix S18",
+- "derivation": "the runner's stop, reported with a partial stream",
++ "derivation": "the runner's stop, reported with a partial stream; exit 0 kept per the corpus README Runner-stop endings: the helper reports the CLI's own waitpid status after the stop's TERM",
+  "redactions": "nothing to redact",
+  "input": {
+   "kind": "call",
+diff --git a/tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json b/tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json
+index d40a01b705..6d331c3807 100644
+--- a/tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json
++++ b/tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json
+@@ -4,7 +4,7 @@
+  "title": "cancelled-by-core",
+  "provenance": "SYNTHETIC",
+  "source": "brain plan B5 matrix S19",
+- "derivation": "the runner's stop, reported with a partial stream",
++ "derivation": "the runner's stop, reported with a partial stream; exit 0 kept per the corpus README Runner-stop endings: the helper reports the CLI's own waitpid status after the stop's TERM",
+  "redactions": "nothing to redact",
+  "input": {
+   "kind": "call",
+diff --git a/tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json b/tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json
+index 90675dd3a4..53110f9f84 100644
+--- a/tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json
++++ b/tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json
+@@ -4,7 +4,7 @@
+  "title": "over-the-memory-cap",
+  "provenance": "SYNTHETIC",
+  "source": "brain plan B5 matrix S20",
+- "derivation": "the runner's stop, reported with a partial stream",
++ "derivation": "the runner's stop, reported with a partial stream; exit 0 kept per the corpus README Runner-stop endings: the helper reports the CLI's own waitpid status after the stop's TERM",
+  "redactions": "nothing to redact",
+  "input": {
+   "kind": "call",
+diff --git a/tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json b/tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json
+index 8398c72b17..767f9013cb 100644
+--- a/tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json
++++ b/tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json
+@@ -4,7 +4,7 @@
+  "title": "over-the-output-cap",
+  "provenance": "SYNTHETIC",
+  "source": "brain plan B5 matrix S21",
+- "derivation": "the runner's stop, reported with a partial stream",
++ "derivation": "the runner's stop, reported with a partial stream; exit 0 kept per the corpus README Runner-stop endings: the helper reports the CLI's own waitpid status after the stop's TERM",
+  "redactions": "nothing to redact",
+  "input": {
+   "kind": "call",
+diff --git a/tests/unit/brain/test_fakecli.py b/tests/unit/brain/test_fakecli.py
+index e48964cd2a..0cebe03cf5 100644
+--- a/tests/unit/brain/test_fakecli.py
++++ b/tests/unit/brain/test_fakecli.py
+@@ -5,22 +5,26 @@ version), the fake writes exactly the fixture's standard output and standard err
+ followed by ``\\n``), ends with the fixture's exit code or signal, and writes its observation
+ record. A call that the runner stops (S18-S21) and agy's live-stop watch (S11) wait until the
+ test stops them; a stopped Codex call then ends with the exit 0 its fixture records (the README's
+-"Runner-stop endings"). Claude and Codex read their prompt on standard input (``PromptVia.STDIN``),
+-agy does not. The behaviours a harness needs are each proven here: a SIG_IGN fake survives TERM
+-and dies on KILL, a grandchild with ``setsid`` reports another session, a 10 MiB flood on standard
+-error finishes when it is drained, S21 writes past the 4 MiB output cap. Cases that need POSIX
++"Runner-stop endings"). Claude and Codex call runs read their prompt on standard input
++(``PromptVia.STDIN``); status and version runs receive empty input, as the original schemaless
++execution contract requires. agy does not read standard input. The behaviours a harness needs
++are each proven here: a SIG_IGN fake survives TERM and dies on KILL, a grandchild with ``setsid``
++reports another session, a 10 MiB flood on standard error finishes when it is drained, S21
++writes past the 4 MiB output cap. Cases that need POSIX
+ signals, ``fork`` or ``/proc`` run on Linux (the authoritative gate), not on Windows.
+ 
+ Each Codex control below and one mutant that turns it RED (lesson 81):
+ 
+-* the replay of every Codex process fixture: ``codex_cli`` dropped from ``FAKE_PROVIDERS``
+-  (``write_fake`` refuses it), the K01/S11 state line moved back to standard output (the bytes
+-  differ), or the fake's old exit-code-first ending (a stopped S18-S21 then dies by TERM, -15);
++* the replay of every Codex process fixture: the fake writes ``stderr_lines`` to stdout, its
++  TERM handler exits 1 instead of the recorded 0, or its old exit-code-first ending lets a
++  stopped S18-S21 die by TERM (-15). Dropping ``codex_cli`` from ``FAKE_PROVIDERS`` instead
++  fails the behaviour-table check because its ``behaviours.json`` row remains;
+ * the waiting set: ``waits_to_be_stopped`` back to its exit-code-first rule (Codex S18-S21 then
+   leave the set, and ``write_fake`` accepts S18 without a ``sleep_s``);
+ * the unstopped code: the same old ending (an unstopped Codex S19 then exits 0, not 125);
+-* standard input: ``read_stdin`` dropped from the Codex default row, or ``_stdin_of`` giving Codex
+-  no prompt (the observed digest then differs);
++* standard input: ``read_stdin`` dropped from the Codex default row, ``_stdin_of`` giving a
++  Codex call no prompt, or its old provider-only rule sending PROMPT on status/version (the
++  observed digest differs from the independent run-kind expectation);
+ * the arguments: a Codex model the spec's ``model_regex`` refuses;
+ * the count: a process fixture added, removed or turned into another kind (78 = 27 + 25 + 26).
+ """
+@@ -264,9 +268,11 @@ def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+             os.close(ready.read_end)
+ 
+ 
+-def _stdin_of(provider: ProviderId) -> bytes | None:
+-    """The prompt, where the spec reads it on standard input (Claude; Codex's ``exec -``)."""
+-    return PROMPT if SPECS[provider].prompt_via is PromptVia.STDIN else None
++def _stdin_of(fixture: Fixture) -> bytes | None:
++    """Match the original execution input: a call prompt, or empty schemaless input."""
++    if SPECS[fixture.provider].prompt_via is not PromptVia.STDIN:
++        return None
++    return PROMPT if fixture.kind == "call" else b""
+ 
+ 
+ def _expected_stdout(fixture: Fixture, behaviour: Mapping[str, object]) -> bytes:
+@@ -303,7 +309,7 @@ def test_claude_reads_its_prompt_on_stdin_and_agy_does_not() -> None:
+ 
+ def test_codex_reads_its_prompt_on_stdin_as_its_spec_says() -> None:
+     """``CODEX_ARGV`` runs ``exec -`` with ``PromptVia.STDIN``: the prompt comes on standard input,
+-    for every scenario of the fake, the stopped ones included."""
++    for call scenarios, the stopped ones included; status/version have no prompt."""
+     assert SPECS[_CODEX].argv_template[:2] == ("exec", "-")
+     assert SPECS[_CODEX].prompt_via is PromptVia.STDIN
+     assert behaviour_of(_CODEX, "S01") == {"read_stdin": True}
+@@ -312,7 +318,8 @@ def test_codex_reads_its_prompt_on_stdin_as_its_spec_says() -> None:
+     for provider in FAKE_PROVIDERS:
+         reads = behaviour_of(provider, "S01").get("read_stdin", False)
+         assert reads is (SPECS[provider].prompt_via is PromptVia.STDIN), provider
+-        assert (_stdin_of(provider) is not None) is reads, provider
++        fixture = load(fixture_path(provider, "S01"))
++        assert (_stdin_of(fixture) is not None) is reads, provider
+ 
+ 
+ def test_every_fixture_the_runner_must_stop_waits_and_every_other_does_not() -> None:
+@@ -366,7 +373,7 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
+     places = _places(tmp_path)
+     behaviour = behaviour_of(fixture.provider, fixture.scenario)
+     arguments = _arguments(fixture)
+-    stdin = _stdin_of(fixture.provider)
++    stdin = _stdin_of(fixture)
+     if waits_to_be_stopped(fixture):
+         ready = Ready.open()
+         launcher = write_fake(
+@@ -406,7 +413,12 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
+     seen = read_observation(places.observe)
+     assert (seen["provider"], seen["scenario"]) == (fixture.provider.value, fixture.scenario)
+     assert seen["argv"] == arguments
+-    assert seen["stdin_sha256"] == (None if stdin is None else hashlib.sha256(stdin).hexdigest())
++    # Independent of _stdin_of: its old provider-only rule must fail for schemaless runs.
++    expected_input = PROMPT if fixture.kind == "call" else b""
++    expected_digest = (
++        hashlib.sha256(expected_input).hexdigest() if behaviour.get("read_stdin") else None
++    )
++    assert seen["stdin_sha256"] == expected_digest
+ 
+ 
+ # --- the observation record ---------------------------------------------------------------------
+diff --git a/tests/unit/brain/test_provider_status_codex.py b/tests/unit/brain/test_provider_status_codex.py
+index f4186b229a..261e16b617 100644
+--- a/tests/unit/brain/test_provider_status_codex.py
++++ b/tests/unit/brain/test_provider_status_codex.py
+@@ -7,7 +7,9 @@ fake CLIs of ``tests/unit/brain/fakecli`` run as real processes, each stream joi
+ after each line as ``cli_fixtures.load`` joins them. The version text is standard output; the
+ status text is the STANDARD ERROR of ``codex login status``, where the CLI writes its state line
+ with standard output empty (O2 case1 and case1b CAPTURED: exit 0 signed in, exit 1 signed out),
+-and the stream the runner hands the parser for ``StatusParser.CODEX_LOGIN_STATUS``. A Codex
++and the stream the original status-parser predicate selects. These direct L0/L1 probes do not
++qualify ``account_control._report``: that runtime path currently admits parsing only for exit 0,
++so its signed-out exit-1 case reports CLI_ERROR pending the Phase 6 owner's qualification. A Codex
+ version other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable or
+ conflicting status text is CLI_ERROR (Error), never a guessed sign-in, and every report carries
+ the account, tree digest and time it was given.
+@@ -308,7 +310,7 @@ def test_codex_probe_from_the_fake_cli_processes(
+     reason: BrainReason | None,
+     shown: ProviderDisplay,
+ ) -> None:
+-    """The status text is the status process's STANDARD ERROR, as the runner hands it over."""
++    """The direct probe consumes STANDARD ERROR; account-control exit-1 admission is separate."""
+     version_out, version_err = _run_fake(tmp_path, "K02")
+     status_out, status_err = _run_fake(tmp_path, status)
+     assert (version_err, status_out) == ("", "")

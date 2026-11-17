@@ -1,0 +1,22 @@
+{
+  "status": "PREPARED_NOT_EXECUTED_AWAITING_ROOT_REVIEW",
+  "source_sha256": {
+    "Measure-GrokPayload.cs": "fe514fdfc70f022c466182d6a741e8f501162b03dc6932c34ce345931debff40",
+    "measure_grok_payload.ps1": "abc0a09ea65e05f8cfce02988f0b2acf146a1b18f18c6842833c6f28b0bf7ff1",
+    "run_measurement.py": "767eecb225eb50a7030a62fd2c90d149b06cb4330db6a7dadf28aa18ede48cea"
+  },
+  "originals": {
+    "Measure-GrokPayload.cs": "f105285846e0bb377a76aef8b757ce75d27aca8c251270eeebd4defdb8c6efa7",
+    "measure_grok_payload.ps1": "a21b90b8cf1d85cf3ecfafe922d369bc80ca1fcbc393e9a0c836ff2915a40893",
+    "run_measurement.py": "cfb9e2d28d1ed03f25cca73cec9667823a373872f4435d19b933b4482fdad1a5"
+  },
+  "checks": "PythonAST plus source guards only; no C# compile, selfcheck, decode or materialize execution",
+  "mode": "Materialize only explicit; Selfcheck remains default and uses MemoryStream sink only",
+  "failure_policy": "No deletion or move. New partial DATA stays INVALID_PARTIAL_NEVER_USABLE; existing destination refuses before decode and remains untouched. No success without postclose size/hash/header and helper/runtime beforeafter identity.",
+  "expected": {
+    "bytes": 160670952,
+    "sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+  },
+  "timeouts": "C#180s; wrapper210s unchanged",
+  "next": "Root review then explicit Selfcheck and Materialize only under existing authority; no producttest/LINUXacceptance"
+}

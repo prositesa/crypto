@@ -1,0 +1,42 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "original": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_p6_actual_source_count_native2546_20261114.py",
+  "original_sha256": "ae03e47ea5a333b9f259682120575f1a854772e60028f5881b8534e0476ae87d",
+  "new_script": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_p6_native201_private_oracle_pg_prepare_20261117.py",
+  "new_sha256": "8b998b053f167355824bfa26d320adb91487e8a4cd3829b315420267e4b74976",
+  "inverse_recovers_entire_original_bytes": true,
+  "count_guard_literal_unchanged": true,
+  "default_child_argv_unchanged": true,
+  "full_RAW_index_HEAD_capture_logic_unchanged_except_added_pair_and_metadata_checks": true,
+  "changes": [
+    {
+      "old": "\"\"\"Root orchestration only: exact frozen input and the unchanged canonical pre-gate.\"\"\"",
+      "new": "\"\"\"Root private Native201 preparation: unchanged new safety pair, precontent metadata fence. Prepared only; execution requires Root review and safe default-history qualification.\"\"\""
+    },
+    {
+      "old": "T = R / '_wf/claude-85437152/pregate.py'\nTSHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'",
+      "new": "PREPARATION = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/shared-tool-identity-refusal-20261117/provenance-audit-v1/private-current-pg-preparation-v1'\nT = PREPARATION / 'tools/pregate.py'\nH = T.with_name('self_oracle_guard.py')\nTSHA = '42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9'\nHSHA = 'd01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58'\nassert (HEAD, TREE, expected_count) == ('c5028d2cc45e417cda3f160e72505b688f371681', '0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159', 2546)\nassert N == extended_io(PREPARATION / 'actual-current-pg-v2', R / '.cache/p6-full-closure')\nassert work_name == 'p6-native-source3-current-safe-input-pg-oracle'"
+    },
+    {
+      "old": "assert sha(T.read_bytes()) == TSHA and not N.exists() and not F.exists()\nN.mkdir()",
+      "new": "def pair_identity():\n    assert sha(T.read_bytes()) == TSHA\n    assert sha(H.read_bytes()) == HSHA\n\n\ndef root_git(*args):\n    return subprocess.check_output(['git', '-c', 'core.fsmonitor=false', *args], cwd=R, env=env)\n\n\ndef metadata_rows(raw):\n    assert raw.endswith(b'\\0') and b'\\0\\0' not in raw\n    rows, folded = {}, set()\n    for record in raw[:-1].split(b'\\0'):\n        meta, name_raw = record.split(b'\\t', 1)\n        mode, kind, oid = meta.decode('ascii').split()\n        name = name_raw.decode('utf-8')\n        parts = name.split('/')\n        assert mode in ('100644', '100755') and kind == 'blob'\n        assert re.fullmatch('[0-9a-f]{40}', oid)\n        assert name and all(part not in ('', '.', '..') for part in parts)\n        assert not any(c in name for c in ('\\\\', ':', '\\r', '\\n'))\n        assert name not in rows and name.casefold() not in folded\n        rows[name] = {'mode': mode, 'git_blob': oid}\n        folded.add(name.casefold())\n    return rows\n\n\ndef precontent_metadata():\n    # Metadata only: no cat-file/show/archive/status/checkout/source stat here.\n    assert root_git('rev-parse', HEAD + '^{tree}').decode().strip() == TREE\n    target_raw = root_git('ls-tree', '-r', '-z', HEAD)\n    target = metadata_rows(target_raw)\n    assert len(target) == expected_count\n    default_ref = root_git('rev-parse', 'origin/main').decode().strip()\n    base = root_git('merge-base', 'origin/main', HEAD).decode().strip()\n    base_raw = root_git('ls-tree', '-r', '-z', base)\n    base_rows = metadata_rows(base_raw)\n    history = root_git('log', '--raw', '--no-abbrev', '--format=', base + '..' + HEAD)\n    refused = []\n    for source, rows in [('target', target), ('default_merge_base', base_rows)]:\n        for name, item in rows.items():\n            if name.rsplit('/', 1)[-1].casefold() == 'bootstrap.toml' or item['git_blob'] == OID:\n                refused.append({'source': source, 'name': name, 'git_blob': item['git_blob']})\n    # Default step 5b requests prior OIDs, including removed/replaced aliases.\n    for line in history.decode('utf-8').splitlines():\n        if not line.startswith(':'):\n            continue\n        meta, separator, name = line.partition('\\t')\n        fields = meta.split()\n        assert separator and len(fields) >= 5\n        assert all(re.fullmatch('[0-9a-f]{40}', value) for value in fields[2:4])\n        if OID in fields[2:4] or any(piece.rsplit('/', 1)[-1].casefold() == 'bootstrap.toml' for piece in name.split('\\t')):\n            refused.append({'source': 'default_history_metadata', 'metadata_row': line})\n    return {'head': HEAD, 'tree': TREE, 'count': expected_count, 'default_origin_main': default_ref, 'default_merge_base': base, 'target_metadata_sha256': sha(target_raw), 'base_metadata_sha256': sha(base_raw), 'history_metadata_sha256': sha(history), 'refused': refused, 'no_protected_content_access': True}\n\n\npair_identity()\nassert not N.exists() and not F.exists()\nmetadata = precontent_metadata()\nif metadata['refused']:\n    refusal = PREPARATION / 'PRELAUNCH_METADATA_REFUSAL.json'\n    with refusal.open('x', encoding='utf-8') as stream:\n        json.dump({'status': 'REFUSED_BEFORE_MATERIALIZATION_OR_PG', 'metadata': metadata}, stream, indent=2)\n        stream.write('\\n')\n    raise SystemExit('Refused: default source/history includes a denied name or OID; no worktree or PG launched')\nN.mkdir()\n(N / 'PRECONTENT_METADATA.json').write_text(json.dumps(metadata, indent=2) + '\\n', encoding='utf-8')"
+    },
+    {
+      "old": "    assert sha(T.read_bytes()) == TSHA\n    return",
+      "new": "    pair_identity()\n    assert root_git('rev-parse', 'origin/main').decode().strip() == metadata['default_origin_main']\n    assert precontent_metadata() == metadata\n    return"
+    },
+    {
+      "old": "'pregate_sha256': TSHA, 'public_scope_clean'",
+      "new": "'pregate_sha256': TSHA, 'self_oracle_helper_sha256': HSHA, 'public_scope_clean'"
+    },
+    {
+      "old": "'tool_sha256': TSHA, 'mode': 'CURRENT_CANONICAL_DEFAULT_FULL_AFFECTED_NO_OVERRIDES'",
+      "new": "'tool_sha256': TSHA, 'helper_sha256': HSHA, 'mode': 'CURRENT_PRIVATE_EXACT_PAIR_DEFAULT_FULL_AFFECTED_NO_OVERRIDES'"
+    },
+    {
+      "old": "'tool_sha256': TSHA, 'stdout_sha256'",
+      "new": "'tool_sha256': TSHA, 'helper_sha256': HSHA, 'stdout_sha256'"
+    }
+  ],
+  "remaining_refusal": "Current merge-base/history contains known-denied old OID, so driver refuses before worktree/PG. No original stale-pin safety removed. Shared origin/main concurrency must also remain stable; before/after checks alone are not an authority claim against adversarial races."
+}

@@ -1,0 +1,21 @@
+unused-function-argument: Unused function argument: `built`
+    --> tests\unit\deploy\test_brain_cli_install.py:1166:5
+     |
+1164 | @pytest.mark.parametrize("site", ["walk", "owner", "read"])
+1165 | def test_read_intake_maps_parent_and_read_refusals(
+1166 |     built: Built, site: str, monkeypatch: pytest.MonkeyPatch
+     |     ^^^^^
+1167 | ) -> None:
+1168 |     # Mutants: change the walk/release-owner code, or remove the OSError -> INTAKE_IO map.
+     |
+
+too-many-statements: Too many statements (51 > 50)
+    --> tests\unit\deploy\test_brain_cli_install.py:1907:5
+     |
+1907 | def _native_intake_read_refusals(releases: Path, bin_root: Path, built: Built) -> list[str]:
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1908 |     _intake, _version, bundle, record = _intake_paths(releases)
+1909 |     _assert_intake(releases, built.bundle)
+     |
+
+Found 2 errors.

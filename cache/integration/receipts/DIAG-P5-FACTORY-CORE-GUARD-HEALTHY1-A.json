@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-core-guard-healthy1-a",
+ "label": "DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A",
+  "--",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write"
+ ],
+ "before": {
+  "utc": "2026-11-17T02:33:49Z",
+  "head": "ba5ad10611de1d60ac9858584e07fa940e397ccb",
+  "tree": "5e901ca0bffe54a732ef765628d17a3f516ab432",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "baa6d7e219109c972c2fd8533e6510960a88482137a20d405e00d9edd2499c65"
+ },
+ "after": {
+  "utc": "2026-11-17T02:35:14Z",
+  "head": "ba5ad10611de1d60ac9858584e07fa940e397ccb",
+  "tree": "5e901ca0bffe54a732ef765628d17a3f516ab432",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "baa6d7e219109c972c2fd8533e6510960a88482137a20d405e00d9edd2499c65"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+  "RED DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

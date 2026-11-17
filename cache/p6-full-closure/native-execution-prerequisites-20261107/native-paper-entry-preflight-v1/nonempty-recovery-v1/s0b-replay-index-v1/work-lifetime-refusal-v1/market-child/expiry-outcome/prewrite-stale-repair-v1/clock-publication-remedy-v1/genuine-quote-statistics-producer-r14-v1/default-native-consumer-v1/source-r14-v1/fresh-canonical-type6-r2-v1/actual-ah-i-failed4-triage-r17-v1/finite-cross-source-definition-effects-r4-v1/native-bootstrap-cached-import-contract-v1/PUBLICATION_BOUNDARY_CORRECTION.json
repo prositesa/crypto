@@ -1,0 +1,20 @@
+{
+  "schema": "HYG-NATIVE-ORIGIN-PUBLICATION-BOUNDARY-1",
+  "status": "SOURCE-WIP-FAIL-CLOSED; NO-ACTUAL-SITE-CLOSED",
+  "before_rule_sha256": "c8ac991a4010f3b60b196a9f70485e3a506c69211c0aac63d3f7dc7686609058",
+  "after_rule_sha256": "552e45de523520112597c94482bfc1883ac0f23b9ce0c89535cbc5e7cd94c3ab",
+  "removed_admission": "Ordering plus blacklist of five Python-call spellings",
+  "actual_unresolved_edges": [
+    "_PyBuiltin_Init",
+    "_PyImport_FixupBuiltin",
+    "_PyBuiltins_AddExceptions",
+    "_PyType_Lookup",
+    "PyDict_Copy/refcount finalization under actual owned receiver/reference invariants",
+    "pre-publication interpreter helpers and _PyXI_Init before observed boundary"
+  ],
+  "next_required_proof": "Bounded native receiver/effect summaries for every reached edge, or a separately authorized exact original-native bootstrap effect contract with explicit environment assumptions; never a hash/name purity allowlist",
+  "current_expected_native_context": "B DATA only; never a product post-site/current-VM grant",
+  "actual_source_chain": "bc60 parent -> sys then collections.abc/types/typing; source availability and cached analyzer modules are not sufficient",
+  "no_runtime_or_scanner_execution": true,
+  "phase5": "OPEN"
+}

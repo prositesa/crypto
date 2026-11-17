@@ -1,0 +1,46 @@
+{
+  "source": "1bd7f715fc045caa716360ba75e7cd59c7b63af5",
+  "base": "e00c5a18981cde9d713af4265c53ede6b9ab70d0",
+  "sha256": {
+    "docs/HANDOFF.md": "0878672d4885cd574cc4f408c84da06a28e24fd73e178b977da4d28d9151e2eb",
+    "docs/evidence/phase-8/codex-copilot.md": "d90776d9799b18f6f060320f0d018427b93ef5aeaa0e195cad61c9dba13fe9a2",
+    "docs/evidence/phase-8/hunks/codex-copilot/README.md": "daf5a8e56fea068dee9de0c6499228142f2402364f6a3a24ed73ca60940ad519",
+    "tests/fixtures/brain/README.md": "3956d1ab47476ae8561cba612c162272466600c29af31d636c9dc3ee8a9079a4",
+    "tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json": "223392a068fdd4687660ccbbc57337bc21aa31086ec926e009b1f0bf95b9e419",
+    "tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json": "565351857bf953359a3747f1d4b8e8a0d34adabe6c78e9b53b8aaacb4f084129",
+    "tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json": "953bc71f89183a4a7d096c11309ec5f619bf859d76858bcb6ab19d47b2a2d411",
+    "tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json": "e77caa868844aa1e02c3e658dd4bb35a4c10c2ba0cf3e1c328649edfb8745302",
+    "tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json": "34b382546475e37570f8c9014983d3b3115e7c43660c7c6c5d829676201ca0dd",
+    "tests/unit/brain/test_fakecli.py": "c729736229a11d9a147f5f6efa5ea2dcbf631d63947be73ca6aabfd8532f8b09",
+    "tests/unit/brain/test_provider_status_codex.py": "6b325ec3d005f2a9850fc9a2fa9b8ee08ee9376cee4edc3e91385841bb74e581"
+  },
+  "patch_sha256": "ad841f322395d0419ea6cb41f32d738191fc3c95b5b8794d586956602be649bd",
+  "product_files_changed": false,
+  "qualified_runtime": false,
+  "measured_contract": "attestd execution._collect line201 writes b empty when rendered is None; STATUS/VERSION schemaless line167-168 forbids prompt",
+  "payload_comparison": "All 28 Codex JSON objects equal base for every key except derivation; five derivations updated; no input or expect value changed",
+  "previous_checks": [
+    {
+      "result": "RED",
+      "check": "ruff check",
+      "detail": "Introduced long docstring line 149 chars; fixed by wrapping"
+    },
+    {
+      "result": "RED",
+      "check": "ruff format --check",
+      "detail": "Two changed Python files needed format/line-ending normalization; formatted with tool"
+    },
+    {
+      "result": "PASS",
+      "check": "ruff check + format final"
+    },
+    {
+      "result": "PASS",
+      "check": "strict mypy both changed Python files"
+    },
+    {
+      "result": "PASS",
+      "check": "AST literal parametrize names and git diff whitespace"
+    }
+  ]
+}

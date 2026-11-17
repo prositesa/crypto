@@ -1,0 +1,48 @@
+--- a/tests/unit/service/test_native_paper_inputs.py
++++ b/tests/unit/service/test_native_paper_inputs.py
+@@ -231,21 +231,7 @@
+             assert packet.stage_a is None
+             assert preview._pending == {}
+             assert preview.parts.quotes._cache == {}
+-            after = await paper.native_flat_history()
+-            assert after is not before
+-            assert (
+-                after.scopes,
+-                after.latest,
+-                after.financial,
+-                after.risk,
+-                after.fingerprint,
+-            ) == (
+-                before.scopes,
+-                before.latest,
+-                before.financial,
+-                before.risk,
+-                before.fingerprint,
+-            )
++            assert await paper.native_flat_history() == before
+ 
+     run_async(scenario())
+ 
+@@ -896,21 +882,7 @@
+                 )
+             ).policy is None
+             assert preview._pending == {}
+-            after = await paper.native_flat_history()
+-            assert after is not before
+-            assert (
+-                after.scopes,
+-                after.latest,
+-                after.financial,
+-                after.risk,
+-                after.fingerprint,
+-            ) == (
+-                before.scopes,
+-                before.latest,
+-                before.financial,
+-                before.risk,
+-                before.fingerprint,
+-            )
++            assert await paper.native_flat_history() == before
+ 
+     run_async(scenario())
+ 

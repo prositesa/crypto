@@ -1,0 +1,33 @@
+--- a/src/trader/marketdata/candle_store.py
++++ b/src/trader/marketdata/candle_store.py
+@@ -2175,6 +2175,7 @@
+         operation, code, home, cells, contents, defaults, keywords, items = kept
+         if native_type(operation) is not function_kind or operation.__class__ is not function_kind:
+             raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        original_operation: FunctionType = operation
+         if (
+             home is not namespace
+             or operation.__code__ is not code
+@@ -2216,7 +2217,7 @@
+             or role[2] is not home
+         ):
+             raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+-        return cast("_ContractSourceView | None", operation(sink))
++        return cast("_ContractSourceView | None", original_operation(sink))
+ 
+     def current(store: CandleStore) -> dict[str, Any]:
+         if not observation_sealed:
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -3475,9 +3475,10 @@
+     if type(value) is not list or len(value) != 1:
+         raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
+     kept = value[0]
++    native_tuple_kind: object = ().__class__
+     role_kind: type[_CandleContextRole] = tuple
+     if (
+-        role_kind is not ().__class__
++        role_kind is not native_tuple_kind
+         or type(kept) is not tuple
+         or len(kept)
+         != len(("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items"))

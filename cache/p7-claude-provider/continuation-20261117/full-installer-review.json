@@ -1,0 +1,110 @@
+{
+  "format": "crypto.source-review.v1",
+  "reviewer": "Codex /root/p7_census_controls",
+  "scope": "Full existing945-line root installer and2083-line installer-control hunk, intake integration, current tree measurement/decider contracts; distinct from earlier closedr6 delta review",
+  "reviewed_head": "6c80098fa3a1e27f80b6de8a7977642b5b4c448b",
+  "pins": [
+    {
+      "path": "docs/evidence/phase-7/hunks/deploy__router__brain_cli_install.py.patch",
+      "sha256": "d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941",
+      "blob": "7f2644ed35a133cfec5853acaea6d543a7310c3b"
+    },
+    {
+      "path": "docs/evidence/phase-7/hunks/tests__unit__deploy__test_brain_cli_install.py.patch",
+      "sha256": "9fcff95e33ab4cddf72ea26b4bcf9d88c031c3d3f8cc4d15426cae640bdadac7",
+      "blob": "fd2f3be7ef4e3a441ca93d97cb2874460112c5b1"
+    },
+    {
+      "path": "docs/evidence/phase-7/hunks/deploy__router__trader_release.py.patch",
+      "sha256": "84e0105645fcb55f8ed3a74eedebada558f5b2fbfbef2d3e41c4449e1e40dd5d",
+      "blob": "1ee2c14810ffd83f8faa6f4a1dd3fcf5e321f457"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "blob": "8b87bd694e190bc62dab7d38fb0763a996a882df"
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "blob": "566f881c233d026f4d4959598029c8f06dd65db0"
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "blob": "9438e478a067846064c78ef454d93e6cf002ff93"
+    }
+  ],
+  "verdict": "NEEDS_CHANGES",
+  "findings": [
+    {
+      "id": "P7-INSTALL-F1",
+      "severity": "MAJOR",
+      "location": "applied brain_cli_install.py:733-735 (install_tree BaseException handler)",
+      "problem": "The BaseException branch calls _cleanup but discards its returned residue. If an original cancellation/unexpected exception occurs after names are created and a removal is refused/fails, the original exception escapes with no record of owned names left behind. Contradicts documented every-failure residue contract. Existing OSError tests do not exercise this branch.",
+      "source_trace": [
+        "A raised KeyboardInterrupt or another BaseException from _write_all/_measure after staging enters handler733.",
+        "_cleanup returns names when _remove sees mismatched inode or OSError.",
+        "Return tuple is ignored; caller sees only original exception."
+      ],
+      "control_shape": "In native root fixture inject a custom BaseException after an actual created file, arrange one owned cleanup unlink/rmdir to return OSError, assert original exception identity remains inspectable AND exact cleanup debt remains visible; also cancellation with successful cleanup stays the same original exception and no residue.",
+      "minimal_fix": "Capture original exception and cleanup result. Preserve original exception identity/chain and convey nonempty cleanup residue through an explicit cleanup exception grouped with original (BaseExceptionGroup when needed), or another existing supported immutable debt carrier; never silently discard it. Keep ordinary CliInstallError public codes fixed."
+    },
+    {
+      "id": "P7-INSTALL-F2",
+      "severity": "MAJOR",
+      "location": "applied brain_cli_install.py:547-550 and574-582 (creation before bookkeeping)",
+      "problem": "Successful mkdir/open occurs before the created name is entered in state.created. A subsequent os.stat/fstat failure leaves a real newly created name absent from cleanup accounting; install_tree reports INSTALL_IO with empty residue if no earlier recorded parent captures it. _new_file closes its descriptor but leaves the file; _new_directory leaves the directory.",
+      "source_trace": [
+        "mkdir succeeds at547; os.stat548 raises EIO -> created list never appended -> outer cleanup cannot know provider/stage name.",
+        "open(O_CREAT|O_EXCL) succeeds574-579; fstat581 raises EIO -> finally closes fd, created list lacks name.",
+        "A previously existing provider makes orphan staging/file debt independent of removal of new provider."
+      ],
+      "control_shape": "Native root controls make actual mkdir or file open succeed, inject stat/fstat failure at the immediate metadata step, then verify original I/O failure plus explicit recorded leftover debt or proved safe cleanup. Include a persistent metadata failure so a second stat cannot falsely pretend identity was obtained.",
+      "minimal_fix": "Guard the entire post-create registration sequence. Preserve a name/debt obligation immediately on successful exclusive creation before any further fallible metadata read; resolve it to an inode-backed _Created once identity is measured. If identity cannot be obtained, retain explicit unknown cleanup debt and do not delete an unverified name. Merge helper debt with outer _cleanup residue instead of overwriting it. Do not use unsafe unlink/rmdir without identity."
+    },
+    {
+      "id": "P7-INSTALL-F3",
+      "severity": "MAJOR",
+      "location": "applied brain_cli_install.py:687-689 (_publish rename then record rebind)",
+      "problem": "The atomic rename can complete before state.created[index] is rebound to the final version name. A BaseException in the following Python boundary leaves the directory recorded only under the vanished .staging name. Cleanup removes children through held directory descriptors, sees the old staging path missing and reports success, while the renamed empty version directory remains unreported.",
+      "source_trace": [
+        "renameat2 succeeds moving staged directory to version at687.",
+        "Injected cancellation from a wrapper immediately after calling the real _rename_new prevents689.",
+        "Cleanup removes file/bin by held descriptors; _remove for old staging sees FileNotFound and returnsTrue, leaving final version directory."
+      ],
+      "control_shape": "Wrap the real _rename_new in native fixture to raise custom BaseException immediately after successful syscall. Verify final version is safely removed only if it matches recorded staged inode; preserve an unrelated target and record uncertain debt.",
+      "minimal_fix": "Make post-rename exception recovery reconcile the staged inode against the final name before cleanup. On confirmed same inode rebind its recorded name; on uncertainty retain explicit debt and do not assume vanished staging means cleaned. Preserve original error and cleanup debt as inF1."
+    },
+    {
+      "id": "P7-INSTALL-F4",
+      "severity": "MAJOR",
+      "location": "applied brain_cli_install.py:736-739,905-906 (_close loops), and propagation from helper close paths",
+      "problem": "Unprotected os.close calls in finally can replace the original operation exception and stop retirement of later descriptors. In install_tree a first held-descriptor close error prevents remaining held closes and bin_root close, potentially retaining the directory flock. _read_intake likewise stops at the first failure. Existing refusal controls only exercise successful closes.",
+      "source_trace": [
+        "Original operation raises; handler builds error/debt; finally begins closing.",
+        "os.close on first held descriptor raises OSError -> pending original exception replaced and remaining descriptors skipped.",
+        "bin_root holding flock is never attempted."
+      ],
+      "control_shape": "Instrument close so one call performs the actual close then raises a synthetic OSError; verify all later descriptors, including flock fd, are attempted exactly once and original exception is preserved with separate cleanup failure. Also successful operation with close failure must not report success.",
+      "minimal_fix": "Attempt retirement of every owned descriptor, collecting cleanup errors while retaining original failure. Do not retry an ambiguous close by numeric fd (possible reuse). Surface original+cleanup failures explicitly; no success report while cleanup failed. Apply same fail-safe retirement pattern to _read_intake and helper ownership transitions that can mask original errors."
+    }
+  ],
+  "reviewed_positive_constraints": [
+    "Only exact provider/version IMAGE row selects approvals; intake manifest never grants authority.",
+    "Pinned tar digest checked before strict two-member tar parsing; decompression bounded to tar_bytes+1; fixed gzip envelope/one member/trailing-data refusal; static ELF inspection and artifact pin.",
+    "Root check precedes filesystem effects for public installation; fixed /data/bin root, nofollow directory descriptors, root0755 parent checks, nonblocking directory flock.",
+    "Exclusive new file creation, fixed modes, staged and postpublish protected tree measurements, Linux renameat2 NOREPLACE with no overwrite fallback.",
+    "Intake files opened read-only NOFOLLOW NONBLOCK; exact owner/group/modes/nlink, per-file bound and before-after fstat stamp; parsed record+actual bundle digest advisory only.",
+    "Original protected policy tree algorithm and decider binary/version contract unchanged; empty decider tree pin still HELD, install does not activate or execute.",
+    "Public errors contain closed codes; private residue contains fixed/created names only. Root verifier never outputs bundle bytes or credentials."
+  ],
+  "explicit_limits": [
+    "No product code/test imported or run on Windows; source traces only, not reproduced runtime findings.",
+    "No Docker/router/build/deploy/credential/signin action.",
+    "Existing profile pins and actual Linux two-build/installed-tree/call-chain/native acceptance remain prerequisites.",
+    "Source loader assumes future Root-owned image invocation; current caller remains HELD and this review does not release it.",
+    "Ordinary symlink/owner/race controls exist but are still unrun as applied hunks."
+  ],
+  "next": "Preserve this review, repair F1-F4 under original installer hunk ownership with focused native failure/accounting controls, then one delta review before qualifying assembled Linux/runtime scope."
+}

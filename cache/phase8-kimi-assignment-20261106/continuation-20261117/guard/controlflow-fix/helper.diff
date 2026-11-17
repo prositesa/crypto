@@ -1,0 +1,83 @@
+--- reviewed16650
++++ controlflow_candidate
+@@ -5,6 +5,7 @@
+ Dynamic aliases, dynamic factories and arbitrary helper proof are not inferred.
+ """
+ import ast
++import hashlib
+ import re
+ from pathlib import Path
+ 
+@@ -15,6 +16,18 @@
+ PURE_BUILTINS = CONTAINERS | {"len", "bytes", "bytearray"}
+ SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+ 
++
++
++# One finite, independently reviewed input-producer proof. These are AST identities,
++# not path-only waivers. Any branch/value/assertion/import-binding change loses this proof.
++CONTROLFLOW_PATH = "tests/unit/brain/test_fakecli.py"
++CONTROLFLOW_FUNCTIONS = {
++    "_stdin_of": "6146841e97539910247278ea80c787625676927a9f6d9202ad817cfbf17c0f2b",
++    "test_codex_reads_its_prompt_on_stdin_as_its_spec_says": "6434256d4ff92924cc23662c32e95bc0b4018078b5a9c8bd74319f29210b6518",
++    "test_a_fake_replays_its_fixture_bytes_and_ending": "4e6f6b0d866bc779849973fe620ea7f58cb466c9bef8715d7b34e3070e5e6ef4",
++}
++CONTROLFLOW_COMPARE = "f67ac5238557993d57d956e328399c4beaadb03ada330909d4095708ed0357c9"
++CONTROLFLOW_REFERENCE = "trader_domain.brain_specs.SPECS"
+ 
+ def findings(source, path, added=None, read_module=None):
+     tree = ast.parse(source)
+@@ -471,6 +484,35 @@
+             result.append(node)
+         return result
+ 
++    def input_controlflow_proved(node):
++        # The tested distinction is actual stdin setup versus an expected-value oracle.
++        # General if/return expressions cannot prove that distinction; recognize only
++        # this reviewed producer and both independent consuming controls at exact ASTs.
++        if path != CONTROLFLOW_PATH or reference(node) != CONTROLFLOW_REFERENCE:
++            return False
++        declarations = [entry for entry in tree.body if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef))]
++        for name, digest in CONTROLFLOW_FUNCTIONS.items():
++            matches = [entry for entry in declarations if entry.name == name]
++            if len(matches) != 1 or bindings[tree].get(name) != [("other", None, matches[0])]:
++                return False
++            if hashlib.sha256(ast.dump(matches[0], include_attributes=False).encode("utf-8")).hexdigest() != digest:
++                return False
++        producer = next(entry for entry in declarations if entry.name == "_stdin_of")
++        if binding("_stdin_of", tree) != ("other", None, producer):
++            return False
++        compare = next((entry for entry in ancestors(node) if isinstance(entry, ast.Compare)), None)
++        if compare is None or scope_of.get(node) is not producer:
++            return False
++        if hashlib.sha256(ast.dump(compare, include_attributes=False).encode("utf-8")).hexdigest() != CONTROLFLOW_COMPARE:
++            return False
++        prompt = next((entry for entry in ast.walk(compare) if isinstance(entry, ast.Name) and entry.id == "PromptVia"), None)
++        if prompt is None or reference(prompt) != "trader_domain.brain_specs.PromptVia":
++            return False
++        # Exact ASTs include the original direct if/return form and independent digest
++        # assertion. This explicit parent check keeps the exemption at its input site.
++        parent = parents.get(compare)
++        return isinstance(parent, ast.If) and parent.test is compare and parents.get(parent) is producer
++
+     def oracle_context(node):
+         above = ancestors(node)
+         for ancestor in above:
+@@ -517,6 +559,8 @@
+         if added is not None and line not in added:
+             continue
+         if not oracle_context(node):
++            continue
++        if input_controlflow_proved(node):
+             continue
+         k = key(node)
+         parent = parents.get(node)
+@@ -602,6 +646,8 @@
+         "conditional_pin": (prefix + "def test_pin():\n    if False:\n        assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n", True),
+         "shadowed_definition": (prefix + "EXPECTED=subject.LIMIT\ndef unrelated():\n    EXPECTED=3\nassert subject.LIMIT == EXPECTED\n", True),
+         "shadowed_builtin": (prefix + "def list(x):\n    return subject.LIMIT\nassert subject.LIMIT == list([3])\n", True),
++        "if_expected_disguise": (prefix + "def expected():\n    if subject.LIMIT == 3:\n        return 3\n    return 4\n", True),
++        "if_result_disguise": (prefix + "def test_a():\n    if subject.LIMIT == actual:\n        result = True\n    else:\n        result = False\n    assert result\n", True),
+     }
+     for name, (source, expected) in checks.items():
+         got = findings(source, name, {1} if name == "added_only" else None, modules.get)

@@ -1,0 +1,549 @@
+{
+  "schema": "P5_DEFAULT_NATIVE_CONSUMER_EXECUTABLE_PROPOSAL_2",
+  "at_utc": "2026-11-17T03:05:13.508945+00:00",
+  "status": "READ_ONLY_BEFORE_EDIT_PROPOSAL_NO_SOURCE_LEASE_OR_RUNTIME_CREDIT",
+  "owner": "Root PR181 coordination; proposed subsequent author lease only",
+  "prior_proposal_read": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-native-consumer-prerequisites-v1\\DEFAULT_NATIVE_CONSUMER_PREREQUISITES_R1.json",
+    "sha256": "83eaecf087541db99c162820ac6726fa99a437ced51960925db9069a0b4a581c",
+    "bytes": 21999
+  },
+  "current_context": {
+    "root_supplied": "Wba5 +Serviceb197 +FactoryR16",
+    "actual_source_authority": "Full file hashes below; no Git operation performed",
+    "HANDOFF_read": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\docs\\HANDOFF.md",
+      "sha256": "f3d727e10422ade26826ef1901bca755291ba6024376d036fd96d634d2a16b7b",
+      "bytes": 1168199
+    },
+    "runtime_source": "NativePaperRuntime1d629 and Store fab734, not historical Runtime5d8"
+  },
+  "effective_plan": {
+    "P5": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+      "bytes": 208390
+    },
+    "clauses": [
+      "E17 1697 internal MANUAL IntentIntake exists; no public manual-order verb before Phase17",
+      "AMENDMENT5 2276 E15/E18 remain keyless; PaperVenue never reaches sbox; original PaperGuardFacts",
+      "Existing real schemas/grade/config generation remain prerequisites; no new CoreSchemaRoot prerequisite, SQLite bypass, fake zero or alternate financial root"
+    ]
+  },
+  "current_four_gaps": [
+    {
+      "id": "D1",
+      "proof": "Service._start571-649 creates/binds its OWN native MarketRuntime but explicitly leaves start/watch to caller647. Existing Bootstrap._observe_paper_service450-459 returns as soon as start returns runtime, without accessing/starting that native hub. Existing app starts only the distinct initial public hub678.",
+      "changed_since83ea": "Service now returns SAME runtime834/868; old erroneous return/default type blocker fixed. Native hub activation gap remains."
+    },
+    {
+      "id": "D2",
+      "proof": "Service creates exactly one NativePaperInputs853 and stores it867; Inputs.__init__1242 creates the correct RiskEngine(repository,self). No default caller uses that preview.risk to construct Plans/Publication/Admission/Records/ExecEngine. Existing protection engine has explicit ENTRY-refusing _NoEntry and cannot serve as primary.",
+      "required": "Use original preview.risk, not new RiskEngine/RiskCollector or scripted test adapters."
+    },
+    {
+      "id": "D3",
+      "proof": "NativePFS8eff has bind_entry1979, observe_flat_market2222 and refresh_market2153 in original source role table; Service only binds protection and quote/preview. Neither default startup nor app schedules paired MARKET. Native quote cache/publication is DATA, not financial/account/GR1 refresh.",
+      "required": "Bind primary once then actual original paired MARKET outside risk collect; no timestamp repair."
+    },
+    {
+      "id": "D4",
+      "proof": "Admin composition121-129 uses NativeRiskReads only if Durable publication exists. NativeRiskReads._capture103 selects RiskBook.LIVE. Admin startup precedes PAPER in app704/717, so it needs a lazy actual owner provider or a later original composition refresh; preview object presence alone cannot serve PAPER states.",
+      "required": "Reuse RiskReadPort.states with actual native PAPER BookSnapshot and preserve LIVE/peer/wire semantics."
+    }
+  ],
+  "minimal_execution_sequence": [
+    {
+      "step": 1,
+      "goal": "Complete actual native PAPER public-data lifecycle before exposing primary owner",
+      "files": [
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/paper_execution.py (new)"
+      ],
+      "functions": "Service._start/_service_quote_inputs plus proposed PaperExecution.start: obtain SAME authenticated MarketRuntime/source/clock/keys and preview; await original hub.start once, watch every actual selected key; classify unknown/not_trading/over_limit without narrowing to reference pairs; readiness waits reuse existing observation budget and never imply approval.",
+      "ordering": "Subscribe to original events before allowing primary admission. No separate market_runtime or new public-source graph."
+    },
+    {
+      "step": 2,
+      "goal": "Construct one primary actor family from original preview.risk",
+      "files": [
+        "src/trader/sys/service/paper_execution.py (new)",
+        "src/trader/sys/service/paper_service.py"
+      ],
+      "functions": "Proposed PaperExecution construction: IntentIntake(preview.risk); NativePaperPlans(runtime=runtime,financial=the original Service/PFS,clock_bundle=clock_bundle,market=preview.parts.market,intake=intake,scope=actual sole native USD_M scope); NativePaperEntryPublication(runtime,risk=preview.risk,plans); NativePaperEntryAdmission(runtime,risk=preview.risk,publication); NativePaperOrderRecords(runtime,admission); NativePaperContractPrices(same source,bundle); original ExecEngine(clock=original,journal/orders/settlement=records,writes=actual plans-owned PaperVenue,rows=WRITE_TABLE,admission,plans,intake,original timing/boot); bind_order_machine(records); records.bind_engine(engine); NativePaperSettings(runtime,records,plans); original Source.bind_entry(records,plans,prices) ONCE.",
+      "mandatory_adapters": "Only thin real PAPER occupancy from one original records machine snapshot/dispatch origins and actual configured NativePaperClockBundle uncertainty. No StoreOccupiedInstruments (it is exact Durable/LIVE), no _ScriptedM78Cycle/_ControlledVenueStatus/_ActualPolicyCeilings. Legacy oms/outcomes must remain explicit refusal paths while actual asynchronous records own settlement; never fabricate ACK.",
+      "scope": "Current NativePaperPlans itself permits sole USD_M. Preserve full actual selected USD_M key set; do not add/pretend COIN-M or later-venue actors. Unsupported scope stays typed unavailable."
+    },
+    {
+      "step": 3,
+      "goal": "Issue first paired observation and continuously refresh through original writer",
+      "files": [
+        "src/trader/sys/service/paper_execution.py (new)"
+      ],
+      "functions": "Proposed prepare_admission/submit/evaluate/prepare_settings and retained MARKET worker. Use original authenticated Source economic method selector for bind_entry/observe_flat_market/refresh_market and exact current records snapshot. Empty orders+dispatches+dispatch_states -> observe_flat_market; existing primary ->refresh_market; original neither-case refusal remains. Wait for actual method return/final installation before original risk admission.",
+      "serial_lifetime": "One owner lock orders MARKET, submit and settings; pre-admission MARKET executes BEFORE ExecEngine.submit/records.enter_primary/NativePaperEntryAdmission. Never write inside NativePaperInputs.collect/read-only scope or while an old issued Work is held. Background worker coalesces original Hub notifications and same-owner dirty state, does not submit financial work concurrently with active primary/settings. Keep pending physical tasks/debt on cancellation and drain before Service._quiesce_preview/financial/market/clock/runtime close.",
+      "events": "Use MarketHub.subscribe_events902 and original MarketEventKind TOP/MARK/VERDICT/GLOBAL/UNIVERSE/INVALIDATED/HEALTH, event payload only wakes current actual-source read. CONFLATE_BY_KEY is existing policy. Deterministic capacity can be derived from key-kind space (4 symbol kinds * full selected keys +3 global kinds) within existing MAX_EVENT_QUEUE100000; no new wallclock interval. Record counters and fail/hold on unexplained drop/rejection; never infer readiness from queue notifications. Exact policy/capacity is a new reviewed owner choice, not existing configured sampling cadence.",
+      "limits": "Use caller first deadline clamped by original Source.read_wait_ns/report wait. No renewal, retry-to-win, raiseTTL or fake snapshot times. A failed original MARKET leaves original pending/error state, not current=True."
+    },
+    {
+      "step": 4,
+      "goal": "Default caller retains and exposes same native primary owner",
+      "files": [
+        "src/trader/sys/service/paper_service.py",
+        "src/trader/sys/service/execution_bootstrap.py (DEFER P6)",
+        "src/trader/sys/service/app.py (only if existing bootstrap invocation is insufficient)"
+      ],
+      "functions": "Service owns _execution and closed read-only operation/property through existing defining service completion; start returns original Runtime unchanged. Bootstrap._observe_paper_service retains actual service execution after real start and makes an internal MANUAL intake/submit accessor available; _retire_paper drains it before service close. Existing app.start_owned calls start_paper already: prefer keep app unchanged if bootstrap accessor/lifetime completes the whole path. No public verb/new endpoint required.",
+      "dependency": "Do not author execution_bootstrap.py until Root receives P6 exact frozen Runtimefab/bootstrapb84/test7e37 cache join; compose literal hunks on that delivered candidate, not obsolete whole-file copy. Runtime/store/testproductioninputs remain P6-owned, no edits proposed."
+    },
+    {
+      "step": 5,
+      "goal": "Bind actual PAPER risk.status without borrowing LIVE state",
+      "files": [
+        "src/trader/sys/service/native_paper_risk_reads.py (new)",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/execution_bootstrap.py (DEFER P6)",
+        "tests/unit/service/test_admin_risk_status.py",
+        "tests/unit/service/test_admin_composition.py"
+      ],
+      "functions": "Implement NativePaperRiskReads.states as async bounded read of the same Service execution/runtime NativePaperRiskRepository.read(PAPER) BookSnapshot; exact original source/Runtime/repository association checked before and after retained worker. Return detached native states unchanged, no own mutation or favorable defaults. Existing BookSnapshot already uses durable_state copies; do not read Durable financial_head to authenticate PAPER.",
+      "startup_join": "Admin currently starts before PAPER. Give it a retained original lazy provider from Bootstrap that returns unavailable until that SAME Service owner exists; do not first-bind an arbitrary caller object or reset Admin authority. Optional named paper_risk input in compose_admin keeps existing NativeRiskReads(LIVE) unchanged; a small read-only compositor combines configured LIVE+PAPER results, validates distinct book/scope and treats a configured unavailable owner as unavailable rather than silently claiming a complete subset.",
+      "contract": "RiskReadPort.states current wire carries no balances; original Admin._risk checks typed states/duplicates. Preserve peer matrix and existing risk.status envelope; no paper equity presented as exchange account balance."
+    }
+  ],
+  "literal_proposed_lease_batches": {
+    "A_minimum_primary_and_market": {
+      "existing": [
+        "src/trader/sys/service/paper_service.py",
+        "tests/unit/service/test_native_paper_service.py"
+      ],
+      "new": [
+        "src/trader/sys/service/paper_execution.py",
+        "tests/unit/service/test_default_paper_execution.py"
+      ],
+      "before_authoring": "Root explicit claim required; finish author independent of P6-owned files. New owner must be included in actual Service defining callback custody before first use, not a late app nomination."
+    },
+    "B_default_caller_after_P6freeze": {
+      "existing": [
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/service/test_default_paper_bootstrap.py"
+      ],
+      "conditional_not_initial": [
+        "src/trader/sys/service/app.py",
+        "tests/unit/service/test_app.py"
+      ],
+      "do_not_touch": [
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/paper_runtime.py",
+        "tests/unit/service/test_production_execution_inputs.py"
+      ],
+      "before_authoring": "Root joins P6 frozen hunks first. Existing app717 already calls start_paper; only claim app if exact final caller check demonstrates additional change is needed."
+    },
+    "C_admin_paper_read": {
+      "existing": [
+        "src/trader/sys/service/admin_composition.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_admin_risk_status.py"
+      ],
+      "new": [
+        "src/trader/sys/service/native_paper_risk_reads.py",
+        "tests/unit/service/test_native_paper_risk_reads.py"
+      ],
+      "shared_deferred": "execution_bootstrap.py lazy provider hunk belongs batchB or serialized Root join. admin_reads.py and native_risk_reads.py remain unchanged unless concrete interface proof requires a literal hunk."
+    }
+  },
+  "existing_required_selectors_verified_by_AST": [
+    "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_key_selection_keeps_every_supported_listed_contract_not_reference_or_watch_limit",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_cancelled_public_observer_keeps_same_original_readiness_until_physical_retirement",
+    "tests/unit/service/test_default_paper_bootstrap.py::test_defining_read_origins_refuse_before_first_downstream_import_and_restore_actual_graph",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "tests/unit/service/test_admin_composition.py::test_composition_never_invents_authority_or_financial_state",
+    "tests/unit/service/test_admin_composition.py::test_composed_native_publication_serves_risk_status_on_the_same_store",
+    "tests/unit/service/test_admin_risk_status.py::test_unknown_or_unbounded_collection_is_unavailable",
+    "tests/unit/service/test_admin_risk_status.py::test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+    "tests/unit/service/test_admin_risk_status.py::test_read_wait_ends_a_stalled_source_while_the_loop_keeps_running"
+  ],
+  "new_required_controls_PROPOSED_NOT_EXISTING": [
+    "test_default_paper_owner_starts_same_native_hub_and_binds_exact_preview_risk_once",
+    "test_default_paper_primary_uses_original_records_and_commits_first_flat_market_before_admission",
+    "test_default_paper_market_events_coalesce_without_a_second_financial_owner_or_read_scope_write",
+    "test_default_paper_cancel_retains_market_and_primary_tasks_until_real_retirement",
+    "test_default_paper_all_selected_keys_and_unavailable_key_never_shrink_to_reference_subset",
+    "test_default_paper_refuses_foreign_service_preview_clock_records_and_donated_constructor_before_call",
+    "test_native_paper_risk_status_reads_same_detached_book_without_live_publication",
+    "test_admin_waiting_paper_owner_is_unavailable_then_uses_same_original_owner_without_recomposition",
+    "test_admin_live_and_paper_states_preserve_scope_and_do_not_mix_publications"
+  ],
+  "current_dependencies": [
+    "Serviceb197 and actual offloop fixture35a22 integrated; latest healthy1 failed only nativeeqFalse history wrapper assertion per Root8b5fb229, current test-only repair7ef056 pending. Do not use its pending result as producer readiness.",
+    "CandleR6 source reviewed1c949; actual strict3 RED7 in2files, R7 type repair pending Root. All-selected-key favorable entry remains dependent on genuine candle/market data, not composition existence.",
+    "PFS8eff and original paired MARKET methods already exist; no PFS/Native/Store schema mutation proposed.",
+    "P6 cache-only join3 owns Runtimefab +execution_bootstrapb84 +testproduction7e37; no concurrent authorship. Root freeze/composition release needed before batchB.",
+    "Original HYG failure scopes, current authoritative gates, all-phase E17/E19 exits/review/verified merges/release remain separate OPEN; this proposal grants no acceptance."
+  ],
+  "source_pins": {
+    "src/trader/sys/service/paper_service.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+      "sha256": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9",
+      "bytes": 93721
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_runtime.py",
+      "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+      "bytes": 56457
+    },
+    "src/trader/store/runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\store\\runtime.py",
+      "sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+      "bytes": 48888
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\execution_bootstrap.py",
+      "sha256": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+      "bytes": 42229
+    },
+    "src/trader/sys/service/app.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\app.py",
+      "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+      "bytes": 36107
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\admin_composition.py",
+      "sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+      "bytes": 21142
+    },
+    "src/trader/sys/service/native_risk_reads.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\native_risk_reads.py",
+      "sha256": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+      "bytes": 7638
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\admin_reads.py",
+      "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+      "bytes": 12518
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_financial_source.py",
+      "sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "bytes": 345532
+    },
+    "src/trader/sys/service/paper_protection_source.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_protection_source.py",
+      "sha256": "8ddda218f74e6cf2ba90c171e67645306c5a5710e6db14027ca286328f823248",
+      "bytes": 74400
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_plans.py",
+      "sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "bytes": 55348
+    },
+    "src/trader/sys/service/paper_entry_publication.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_entry_publication.py",
+      "sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+      "bytes": 6030
+    },
+    "src/trader/sys/service/paper_entry.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_entry.py",
+      "sha256": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+      "bytes": 13214
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_order_records.py",
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+      "bytes": 65986
+    },
+    "src/trader/sys/service/paper_settings.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_settings.py",
+      "sha256": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+      "bytes": 17684
+    },
+    "src/trader/sys/service/paper_contract_prices.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_contract_prices.py",
+      "sha256": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+      "bytes": 13537
+    },
+    "src/trader/risk/native_paper.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\risk\\native_paper.py",
+      "sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+      "bytes": 318555
+    },
+    "src/trader/execution/engine.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\engine.py",
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "src/trader/execution/intake.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\intake.py",
+      "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+      "bytes": 9780
+    },
+    "src/trader/marketdata/session.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+      "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "bytes": 109602
+    },
+    "src/trader/marketdata/events.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\events.py",
+      "sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+      "bytes": 14153
+    },
+    "src/trader/marketdata/feeds.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\feeds.py",
+      "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+      "bytes": 12119
+    },
+    "src/trader/admin/ctl/market_real_wiring.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_real_wiring.py",
+      "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+      "bytes": 18544
+    },
+    "tests/unit/service/test_default_paper_bootstrap.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_bootstrap.py",
+      "sha256": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+      "bytes": 41193
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_inputs.py",
+      "sha256": "35a22dfe7a8da42c11f7652c3b524b57aac434c635d659a80ff027ac6c0dbeaf",
+      "bytes": 48022
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "bytes": 52134
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_market_refresh.py",
+      "sha256": "5dc99b6486ad14fcb806208cfbb8a11f1292e0db227d55a1850b817e0a0d6885",
+      "bytes": 45897
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_admin_composition.py",
+      "sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+      "bytes": 37389
+    },
+    "tests/unit/service/test_admin_risk_status.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_admin_risk_status.py",
+      "sha256": "bedb264892aef5dabf7440651b03b12bbecc52e2a0001adb49559fc08756e3dc",
+      "bytes": 8647
+    },
+    "tests/unit/service/test_app.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_app.py",
+      "sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+      "bytes": 57907
+    }
+  },
+  "selected_function_AST_pins": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService._start",
+      "line": 571,
+      "end_line": 649,
+      "AST_sha256": "1d0063f31d2ba0c83c173fc228b77e696cad77229fcf43f13b1366d70ed51170"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService._close",
+      "line": 748,
+      "end_line": 804,
+      "AST_sha256": "fb5b8a7b0f3bd082ea0f7b10c647552a922af081d82e0b80d51497db4fcccb42"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService.market_runtime",
+      "line": 698,
+      "end_line": 703,
+      "AST_sha256": "6e7f58e0feaa21d7d73828781b478fbb50937400d2ea768d887578535e33f997"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "NativePaperService.preview_inputs",
+      "line": 721,
+      "end_line": 728,
+      "AST_sha256": "b4946e1467dcf98e4beab1883ad45d119947994925f9866330383df232b96d3c"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "_service_quote_inputs",
+      "line": 829,
+      "end_line": 868,
+      "AST_sha256": "76d5ac3cdbb973bc74cf95a6429aa98c09601a0de7938e85c4f0aa4c6942affb"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "qualified_name": "_source_operation",
+      "line": 270,
+      "end_line": 288,
+      "AST_sha256": "400e79cc90cfa766a8d71766d249f480cc6a25edd1f3703abb10d5e7ca314ab8"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._start_paper",
+      "line": 406,
+      "end_line": 448,
+      "AST_sha256": "7bcda948fcab4a302c26dd35dbd9b95070294852b273ba66c1c6fcd7518daa66"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._observe_paper_service",
+      "line": 450,
+      "end_line": 463,
+      "AST_sha256": "aa1208d73feaf1b23b8603a17fa3b242d83693a0557a69f47888d24c1f305549"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap._retire_paper",
+      "line": 465,
+      "end_line": 509,
+      "AST_sha256": "814c126c75740acd91e2c9cd31380c523f904c3adb813d8336814041bce8d8ef"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "qualified_name": "ProductionExecutionBootstrap.metadata_publication",
+      "line": 800,
+      "end_line": 820,
+      "AST_sha256": "9a6137cbc9a555e9c5a2f7395a263d7c54fe102dea9bc647d1bc167dea501f56"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "qualified_name": "NativePaperInputs.__init__",
+      "line": 1168,
+      "end_line": 1242,
+      "AST_sha256": "701d549c824f5c8929ec9e5457a067a0a16b948ee4a4a0d3e4264c24fcb7b497"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "qualified_name": "NativePaperInputs.collect",
+      "line": 1244,
+      "end_line": 1304,
+      "AST_sha256": "8b908235010063f25aeb5834e14cdb0253d36ffc7ff237ebfb8969ef426bb764"
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "qualified_name": "_financial_owner",
+      "line": 186,
+      "end_line": 218,
+      "AST_sha256": "89b9a4ed698afdb208538174e82c27fa373894d0bb3d07c0cb0df9b4bf1cc32e"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.bind_entry",
+      "line": 1979,
+      "end_line": 2045,
+      "AST_sha256": "8aed413d2ef6aaa567d9cfeec71cba13eedab6277c284e6ee3c13f37801e5b7a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.observe_flat_market",
+      "line": 2222,
+      "end_line": 2291,
+      "AST_sha256": "f3160c01d53d5f871eab61e15f6932b5129876d711799662af4767e3d9c527eb"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource.refresh_market",
+      "line": 2153,
+      "end_line": 2220,
+      "AST_sha256": "59b0b782add6fa35d6731508c570a6ed97e919cc251e8341036918eb2e631166"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "qualified_name": "NativePaperFinancialSource._run_market",
+      "line": 2408,
+      "end_line": 2454,
+      "AST_sha256": "a9c59ead01e3a8da9745f056f70eb536b50ed74e02707a5e8d07c2ac567c4014"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "qualified_name": "compose_admin",
+      "line": 97,
+      "end_line": 141,
+      "AST_sha256": "8e1e257523804be43f75e1bf83cea14b63af0934ecfbd1188c70aeb0810b802b"
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "qualified_name": "_AdminLifetime._prepare",
+      "line": 219,
+      "end_line": 286,
+      "AST_sha256": "45e50775a0aeb45148b0eee42bb597b74b6e884a222450e1330fe69c8eb71b5d"
+    },
+    {
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "qualified_name": "NativeRiskReads._capture",
+      "line": 83,
+      "end_line": 105,
+      "AST_sha256": "5a13d5111a8a48c1463eeb199b5d4fb9ba5cb30afaf511d23e84a813493025d8"
+    },
+    {
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "qualified_name": "NativeRiskReads.states",
+      "line": 114,
+      "end_line": 158,
+      "AST_sha256": "a51e256eca74e45754f275c372c745c8d87b51727a2e542f365aabccb9d6f99a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "qualified_name": "NativePaperPlans.__init__",
+      "line": 227,
+      "end_line": 331,
+      "AST_sha256": "a55a98693a145fce6e6144d08622f5849b2b5bbe3c76040bdb2a5268a3f780be"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "qualified_name": "NativePaperOrderRecords.bind_engine",
+      "line": 193,
+      "end_line": 230,
+      "AST_sha256": "bffb0e1f7c399d75af7bade12d1fcc22828677fb5a080c018d7862858162edc6"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "qualified_name": "NativePaperOrderRecords.load_keys",
+      "line": 450,
+      "end_line": 457,
+      "AST_sha256": "7aca3edc2fc6a28a425ebfebc8c914771bb99bb49dac1132f4c254e18753960d"
+    },
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "qualified_name": "NativePaperOrderRecords.record",
+      "line": 459,
+      "end_line": 471,
+      "AST_sha256": "6cd15c40d9af00a6c15ba363cba39756d4b5289ad61b26a4a78cbdeaccdbd206"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "qualified_name": "NativePaperRiskRepository.read",
+      "line": 4174,
+      "end_line": 4186,
+      "AST_sha256": "bfbb68c9a3823a77b9877ab6e6b0f11803dcc52f378365ee2b94c3d022ca44b0"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "qualified_name": "MarketHub.subscribe_events",
+      "line": 902,
+      "end_line": 915,
+      "AST_sha256": "afa806622eea944cb968feae571b2d1a4b31aada7393c675455c5bd267b10ecb"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "qualified_name": "ExecEngine.submit",
+      "line": 664,
+      "end_line": 673,
+      "AST_sha256": "c0e30b07b546767acd7711dc617cfd7bfeff5bb8fa908b2ae5dea0be6797600d"
+    }
+  ],
+  "source_edits": false,
+  "runtime_imports_tests_jobs": false,
+  "git_or_physical_writes": false,
+  "limitations": [
+    "No favorable original risk answer or runtime cure claimed. Production occupancy/funding/candle/guard values must come only from actual owners.",
+    "No CoreSchemaRoot/current SQLite fake0/alternate Root requirement introduced; preserve existing real Store schema guards.",
+    "No protected bootstrap NAME/OID007735 content/stat/hash was accessed. Explicit public source allowlist only.",
+    "Read-only searches returned absent risk/intake.py, risk/ports.py, marketdata/config.py and market_subscription.py; corrected to actual execution/intake.py, risk/memory_store.py and marketdata/session.py. These errors did not justify any source conclusion."
+  ]
+}

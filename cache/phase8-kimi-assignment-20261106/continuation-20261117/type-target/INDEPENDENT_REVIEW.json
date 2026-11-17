@@ -1,0 +1,33 @@
+{
+  "format": "phase8.independent-config-review.v1",
+  "reviewer": "Codex p8_grok_completion independent of config author",
+  "source_commit": "1cfde88876bc080e0edcc9dda175d7f6abf31368",
+  "raw_sha256": "d37a36a3e1c39ec1991262cb668f6711773b5a9363c7e46c9a031330e8055eca",
+  "committed_blob_sha256": "654c3cf1fcb2590c41435f19b51f3c30ad4ae22433fef231b898aae58b671040",
+  "parent_blob_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "verdict": "SOURCE_APPROVED",
+  "findings": [],
+  "scope": "Only pyproject TOML target and rationale comment; branch HANDOFF separately records result. No source edits or product tests.",
+  "proof": "Parsed old/new TOML deep equality after replacing only tool.mypy.python_version3.13 with3.14; all other TOML values identical. RawCRLF equals committedLF after Git-normalization. Initial byte-only check rejected line endings then corrected without editing source.",
+  "consistency": [
+    "Requires-python already>=3.14,<3.15 and classifier3.14; gates runPython3.14.8; target now checks that actual stdlib including compression.zstd.",
+    "Ruff syntax target remainspy313. Strict mode, warn_unreachable, warn_return_any, Pydantic plugin, Linuxplatform, file coverage and ignores remain unchanged. No typing exclusion/dynamic import/ignore is introduced.",
+    "Python version-sensitive branches/stdlib annotations across the tree may have new errors. Existing3.13-typed results cannot be claimed as full3.14 typing acceptance; actual whole-tree Linux mypy remains required."
+  ],
+  "concrete_input_consumers": {
+    "architecture": [
+      "tests/architecture/test_import_contracts.py and test_import_contracts_mv.py consume tool.importlinter unchanged",
+      "tests/architecture/rules/linter.py copies real pyproject then reads tool.importlinter unchanged"
+    ],
+    "frozen": [
+      "tests/safebox/frozen/test_boundary.py consumes tool.importlinter contracts unchanged; pyproject outside its MANIFEST trees"
+    ],
+    "tooling": [
+      "tests/unit/scaffold/test_tooling.py::test_mypy_runs_in_strict_mode uses real config: directly affected target; strict expected refusal unchanged by source reading",
+      "tests/unit/scaffold/test_lock.py reads project dependencies unchanged",
+      "tests/unit/scaffold/test_no_windows.py reads pytest marker table unchanged"
+    ],
+    "pins": "No literal Python3.13 target assertion or full pyproject SHA pin found in searched architecture/frozen/tooling files. No pin repair required by this delta."
+  },
+  "acceptance_status": "SOURCE_REVIEW_ONLY; no merge request, no whole-tree typing/runtime/phase acceptance. Full affected scope remains tool-derived."
+}

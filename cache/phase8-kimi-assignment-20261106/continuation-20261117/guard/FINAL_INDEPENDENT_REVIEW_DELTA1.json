@@ -1,0 +1,38 @@
+{
+  "reviewer": "Codex p8_grok_verifier independent bounded delta review",
+  "time_utc": "2026-11-17T02:24:08.650631+00:00",
+  "verdict": "HOLD_NEEDS_CHANGES",
+  "source_hashes": {
+    "helper": "b54aec5a2e6bfe8e1ab014882ccdc14b21b4a8101b1855594a72805cd239fc43",
+    "candidate": "2203149406908296d2f492c0b5fbf57b738b129065abe18d66d902f8976e9d77",
+    "active": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+  },
+  "closed_findings": [
+    "Own __init__/__new__, class literal __test__ False, and module function.__test__ False now correctly preserve unpinned finding.",
+    "Unknown class bases refuse; plain literal object base remains supported.",
+    "58 AST selfchecks passed. Prior loader and other scope checks unchanged."
+  ],
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "file": "_wf/claude-85437152/self_oracle_guard.py",
+      "function": "collection_disabled",
+      "line": 336,
+      "issue": "Same collection-suppression class remains for module literal __test__ = False and qualified TestPin.test_pin.__test__ = False. collection_disabled compares only scope.name + .__test__ and checks bare __test__ only in ClassDef, so both direct source spellings still exempt a later rows=[subject.LIMIT].",
+      "counterexamples": {
+        "method_disabled_external": "from scripts.deploy import example as subject\nclass TestPin:\n    def test_pin(self):\n        assert subject.LIMIT == 3\nTestPin.test_pin.__test__ = False\nrows=[subject.LIMIT]\n",
+        "module_disabled": "from scripts.deploy import example as subject\n__test__ = False\ndef test_pin():\n    assert subject.LIMIT == 3\nrows=[subject.LIMIT]\n"
+      },
+      "actual": {
+        "method_disabled_external": [],
+        "module_disabled": []
+      },
+      "expected": "One unpinned-subject finding on later rows in each case.",
+      "collector_evidence": ".venv/Lib/site-packages/_pytest/python.py PyCollector.collect:400 checks module.__test__; pytest_pycollect_makeitem:244 checks function.__test__. Read-only source, no pytest execution.",
+      "fix": "Recognize the module literal and class-qualified method spelling when deciding whether a test can contribute a global pin. Preserve conservative handling for dynamic values."
+    }
+  ],
+  "product_executed": false,
+  "candidate_helper_main_mutated": false,
+  "next": "Root supplies completed exact helper/candidate hashes; reviewer checks only these new collection-suppression cases and retained selfchecks."
+}

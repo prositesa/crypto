@@ -1,0 +1,316 @@
+{
+  "status": "APPROVED_SOURCE_REVIEW_ONLY_NO_BLOCKING_FINDINGS",
+  "time_utc": "2026-11-17T02:59:33.114589+00:00",
+  "reviewer": "Codex /root/p8_codex_completion, independent of author p8_grok_verifier",
+  "baseline": "374d15c8cafb9f7c852d8b03910e4442116712ef",
+  "reviewed_commit": "cd5a326f138923705b8a7e1ce741f5fbfbdb1bf6",
+  "current_worktree_head": "a43ee213cf5b15b6538f0dc91121f5134115a6fc",
+  "four_reviewed_blobs_equal_current_head": true,
+  "current_worktree_head_and_files_stable": true,
+  "source_identities": {
+    "scripts/deploy/build_grok_bundle.py": {
+      "baseline_git_blob": "caa7997ac22c5ba85ea0f64fdaceb7f315f5a8f2",
+      "reviewed_git_blob": "38e4c2e31810cbdb4b16b8ec4cb7d299d32750cf",
+      "reviewed_sha256": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+      "baseline_sha256": "7931b166e2c6dbe4e1ce4edd7ef9d5f377c9b68a59c64da6b85949a06e8e5fac",
+      "worktree_raw_sha256": "7c14139768df11573d5abde9637954afc2afda8363223a973e4b876f998c0e69",
+      "same_at_current_head": true
+    },
+    "scripts/deploy/verify_grok_bundle.py": {
+      "baseline_git_blob": "34a1a7ce938075382d6fe42af4283a598a9f929e",
+      "reviewed_git_blob": "c6487d07e024461a066e69c5751c1fb78b78e166",
+      "reviewed_sha256": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+      "baseline_sha256": "548890a900eff47d97d342f859434037993f1a8bbfdb3a6c52be98a594401bb4",
+      "worktree_raw_sha256": "4c4b315b9fc14393d345a5f83039be24181966a02318297e02f3656fa52c3fb0",
+      "same_at_current_head": true
+    },
+    "tests/unit/deploy/test_build_grok_bundle.py": {
+      "baseline_git_blob": "2a7cb24abb3bab679b0a1b055c51df8942a262f3",
+      "reviewed_git_blob": "20ea238ad44a51acf716cd5caa1da23e5ba59094",
+      "reviewed_sha256": "fcd7f2c6a0674f8ccbb06f180a55287cecef305f109faa2e69ba4bb110ef3c46",
+      "baseline_sha256": "c10939186828a89d0891b497d5a95e45822198ffa53dadd7dad8d62e0465e10c",
+      "worktree_raw_sha256": "fcd7f2c6a0674f8ccbb06f180a55287cecef305f109faa2e69ba4bb110ef3c46",
+      "same_at_current_head": true
+    },
+    "tests/unit/deploy/test_verify_grok_bundle.py": {
+      "baseline_git_blob": "12fa2b1953f42b1e00851d403b2bef4250ee9fed",
+      "reviewed_git_blob": "a7fb012ce3a0f3096eb85638a4bb1e0eb38c55a8",
+      "reviewed_sha256": "eac939c93cd7cd4434f481aef21aeec02106347ffac857ae724c21884566439a",
+      "baseline_sha256": "2931d508d4ecf91aec47a7a0f3092bd4fbd95ee298cf09c632ab90a3729208a8",
+      "worktree_raw_sha256": "eac939c93cd7cd4434f481aef21aeec02106347ffac857ae724c21884566439a",
+      "same_at_current_head": true
+    }
+  },
+  "ast_comparison": {
+    "scripts/deploy/build_grok_bundle.py": {
+      "unchanged_existing_functions": [
+        "_identity",
+        "_snapshot",
+        "_sri",
+        "_gunzip",
+        "_padded",
+        "_tar_length",
+        "_header",
+        "_check_member",
+        "_trailer",
+        "_members",
+        "_qualify",
+        "_pairs",
+        "_constant",
+        "_finite",
+        "_package_json",
+        "_common_facts",
+        "_wrapper_facts",
+        "_platform_facts",
+        "_vendor_contract",
+        "_unmeasured_fields",
+        "require_unmeasured_nulls",
+        "_package_row",
+        "_manifest",
+        "_canonical",
+        "_tar_bytes",
+        "_gzip"
+      ],
+      "changed_existing_functions": [
+        "build_bundle",
+        "main"
+      ],
+      "removed_existing_functions": [],
+      "new_functions": [
+        "decoded_facts",
+        "require_runtime_open",
+        "decoded_manifest"
+      ]
+    },
+    "scripts/deploy/verify_grok_bundle.py": {
+      "unchanged_existing_functions": [
+        "_identity",
+        "_octal",
+        "_canonical_header",
+        "_qualify",
+        "_canonical",
+        "_pairs",
+        "_nonfinite"
+      ],
+      "changed_existing_functions": [
+        "_tar_limit",
+        "_bundle_limit",
+        "_snapshot",
+        "_gunzip",
+        "_members",
+        "_manifest",
+        "verify_bundle",
+        "main"
+      ],
+      "removed_existing_functions": [],
+      "new_functions": []
+    },
+    "tests/unit/deploy/test_build_grok_bundle.py": {
+      "unchanged_existing_functions": [
+        "_sha256",
+        "_sri_text",
+        "_json",
+        "_wrapper_package",
+        "_platform_package",
+        "_postinstall",
+        "_healthy",
+        "_entry",
+        "_entries",
+        "_tar",
+        "_gz",
+        "_census",
+        "_install",
+        "_inputs",
+        "_read",
+        "_expected_tar",
+        "_encoding_checks",
+        "_built_manifest",
+        "_refused",
+        "_outcome",
+        "_refusal_path",
+        "_replace_pin",
+        "test_approved_pins_are_the_measured_literals",
+        "test_census_literals_agree_with_registry_metadata",
+        "test_install_plan_matches_b5_grok_spec",
+        "test_install_plan_matches_safebox_decider_profile",
+        "_admitted_tree_file_modes",
+        "test_install_mode_is_an_image_admitted_file_mode",
+        "test_two_builds_are_identical_and_carry_both_tarballs_verbatim",
+        "test_manifest_is_the_claude_envelope_plus_the_npm_fields",
+        "test_no_tree_digest_is_reported_while_the_binary_is_unmeasured",
+        "test_unmeasured_fields_are_the_decoded_binary_fields",
+        "_forge_unmeasured",
+        "_manifest_digest_outcome",
+        "test_build_refuses_a_digest_that_reaches_the_manifest",
+        "test_build_refuses_a_digest_that_reaches_the_report",
+        "test_sri_mismatch_is_refused",
+        "_noncanonical_sri",
+        "test_malformed_sri_is_refused",
+        "test_size_and_sha256_pins_are_enforced",
+        "_first_changed",
+        "_renamed_last",
+        "_mode_changed",
+        "_size_changed",
+        "test_member_census_is_exact",
+        "_typed",
+        "_symlink",
+        "test_only_ustar_regular_files_are_admitted",
+        "_dirty_padding",
+        "test_tar_padding_and_end_marker_are_exact",
+        "_named_gzip",
+        "_bad_crc",
+        "test_gzip_is_exactly_one_plain_member",
+        "_with_member",
+        "test_package_json_facts_are_closed",
+        "test_installer_contract_markers_are_the_measured_statements",
+        "_marker_build",
+        "_marker_outcomes",
+        "test_each_installer_contract_marker_is_required_once",
+        "_launcher_outcome",
+        "test_wrapper_launcher_must_be_the_node_launcher",
+        "test_payload_member_is_pinned",
+        "test_symlink_and_nonregular_inputs_are_refused",
+        "test_existing_output_is_never_overwritten",
+        "test_main_prints_closed_reports",
+        "_mutants",
+        "_healthy_outcome",
+        "_bundle_member_names",
+        "_bundle_encoding",
+        "_cases",
+        "_mutant_module",
+        "test_every_named_mutant_and_control_is_measured",
+        "test_named_mutant_measurement"
+      ],
+      "changed_existing_functions": [],
+      "removed_existing_functions": [],
+      "new_functions": [
+        "_decoded_input",
+        "test_host_data_measurement_pins_are_exact_literals",
+        "test_optional_decoded_build_is_deterministic_and_still_runtime_open",
+        "test_decoded_input_is_pinned_before_output_creation",
+        "test_decoded_digest_source_mutant_admits_the_corrupted_fixture",
+        "test_decoded_cli_requires_no_decoder_or_execution"
+      ]
+    },
+    "tests/unit/deploy/test_verify_grok_bundle.py": {
+      "unchanged_existing_functions": [
+        "_hash",
+        "_json",
+        "_package_members",
+        "_entry",
+        "_npm",
+        "_gz",
+        "_pin",
+        "_package_row",
+        "_manifest",
+        "built",
+        "_write",
+        "test_independent_fixture_matches_real_builder_and_verifies",
+        "test_fixed_gzip_header_every_byte",
+        "test_gzip_integrity_and_single_member",
+        "_checksum",
+        "test_every_tar_metadata_field_is_canonical",
+        "test_padding_is_zero",
+        "test_exact_tar_extent_and_members",
+        "_manifest_input",
+        "test_manifest_does_not_supply_its_own_trust",
+        "test_every_unmeasured_field_stays_null",
+        "test_manifest_closed_json_contract",
+        "test_nested_plan_and_package_inventory_are_bound",
+        "test_embedded_artifact_bytes_and_vendor_sri_are_rechecked",
+        "test_requalified_vendor_archive_rejects_bad_package_facts",
+        "test_payload_pin_is_checked_after_vendor_envelope",
+        "test_input_shapes_never_block_or_follow_links",
+        "test_opened_inode_must_be_the_original",
+        "test_input_changed_during_read_is_refused",
+        "test_inflated_input_bound_is_enforced",
+        "_mutant",
+        "test_real_source_mutants_defeat_the_named_controls",
+        "test_bundle_limit_exact_boundary_and_divisor_mutant",
+        "test_cli_success_and_failure_are_data_only"
+      ],
+      "changed_existing_functions": [
+        "_archive",
+        "_refused"
+      ],
+      "removed_existing_functions": [],
+      "new_functions": [
+        "decoded_built",
+        "test_independent_decoded_fixture_builder_and_verifier_agree",
+        "test_each_mode_rejects_the_other_layout",
+        "test_decoded_manifest_cannot_supply_pins_or_claim_runtime",
+        "test_embedded_decoded_payload_is_independently_requalified",
+        "test_decoded_layout_bounds_are_literal_and_enforced",
+        "test_decoded_manifest_equality_real_mutant",
+        "test_decoded_cli_is_explicit"
+      ]
+    }
+  },
+  "scope": "Four Grok builder/verifier/test files. Branch HANDOFF ownership record does not affect source review. No source files edited by reviewer.",
+  "review_method": "Exact git commit bytes, complete four-file diff and relevant full functions; static AST/literal assertions and independent hash arithmetic. Product/test modules never imported. No product tests executed.",
+  "findings": [],
+  "resolved_possible_findings": [
+    {
+      "item": "Builder report may omit computed tree digests",
+      "result": "Not a defect: report literal reads both fields from chosen manifest before decoded update at lines706-708, preserving computed hashes. Independent fixture checks both manifest and report."
+    }
+  ],
+  "checks": [
+    {
+      "area": "Legacy default",
+      "result": "PASS_STATIC",
+      "evidence": "All prior builder helpers unchanged; only build_bundle/main extended. Omitted decoded arg follows identical manifest/tar/gzip helpers with original two artifacts. Legacy limit formulas keep original defaults; strict unmeasured guard unchanged. Every original builder test function AST unchanged."
+    },
+    {
+      "area": "Explicit verification mode",
+      "result": "PASS_STATIC",
+      "evidence": "Keyword-only with_decoded_binary=False and CLI store_true select trusted fixed bounds/member tuple; carried manifest data never selects mode. Both cross-mode refusal cases present."
+    },
+    {
+      "area": "Exact four-member envelope",
+      "result": "PASS_STATIC",
+      "evidence": "One literal member with exact size added to sorted tuple. Same canonical USTAR headers, extent, padding and trailer checks retained. Four headers plus worst padding/trailer15355 bytes fit20480 fixed overhead; bounds use source pins."
+    },
+    {
+      "area": "Decoded input and provenance",
+      "result": "PASS_STATIC",
+      "evidence": "Size160670952/SHAfc32410b/header64 equal retained host DATA measurement. Existing nofollow regular-file snapshot reused. Exact size/digest and ELF64LE/ET_EXEC/AArch64/version checks precede output. No decoder, network, subprocess or vendor execution introduced."
+    },
+    {
+      "area": "Trees and reports",
+      "result": "PASS_STATIC",
+      "evidence": "Independent literal arithmetic reproduces proposal logical/candidate-installed hashes. Installed rows match baseline brain_root_policy compact ASCII encoding with bin0755/file0555. Both reports include computed hashes; actual custody and installed tree remain unmeasured."
+    },
+    {
+      "area": "Strict manifest/runtime states",
+      "result": "PASS_STATIC",
+      "evidence": "Verifier requalifies both npm artifacts and decoded pin, recomputes expected manifest and compares exact canonical bytes/types. Runtime/install flags must be exact False; measured/preparation flags exact True with fixed host-only provenance and OPEN reason."
+    },
+    {
+      "area": "Independent fixtures and controls",
+      "result": "PASS_STATIC",
+      "evidence": "Non-executable110-byte fixture, independent literal SHA, tree bytes and expected reports. Real source pin literals separately checked. Corruption, cross-mode refusal, forged runtime/tree fields, bounds and source mutants cover core new paths. Existing verifier tests unchanged except optional helper args. No reserved request literal parametrize names."
+    }
+  ],
+  "measurement_evidence": {
+    "path": ".cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\grok-payload\\HOST_DATA_MATERIALIZATION.json",
+    "sha256": "011d1c7820d3ce89c8335c8714ae22fe5119e929ea6af78d33cd4f84956e25b4",
+    "grade": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX"
+  },
+  "independent_actual_tree_hashes": {
+    "logical": "a6a4dc104ad0f948d334281bdee54e1a42cc9e12b5f24c94c6bc5c1335c7deb7",
+    "candidate_installed": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712"
+  },
+  "nonblocking_notes": [
+    "Builder docstring null-field/install-plan paragraph is understood as default mode from preceding context; explicitly qualifying it could improve clarity. No behavioral defect established.",
+    "Proposal initially described autodetection; implemented explicit opt-in is the stricter agreed requirement."
+  ],
+  "limits_and_remaining_acceptance": [
+    "This receipt does not claim pytest, Linux runtime, authoritative gate, actual bundle build, installed-tree measurement, provider execution or phase closure.",
+    "Author/root static and pregate terminal results remain separate evidence.",
+    "Applicable Linux tests/actual build plus separately reviewed P7 installer integration remain required.",
+    "Synthetic110-byte fixture intentionally lacks executable body; it tests data format rather than ELF loadability/ABI compatibility."
+  ],
+  "product_executed": false,
+  "source_edited": false
+}

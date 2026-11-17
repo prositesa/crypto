@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-17T02:59:40.316010+00:00",
+  "cause_source": "native FlatHistory deliberately eq=False; every actual read creates a distinct registered identity. All five DATA fields matched; test234 incorrectly compares wrapper identity. Service guard passed on this healthy case; other15 still unrun after its fix.",
+  "complete_source_identity": true,
+  "diagnostic_only": true,
+  "failure": [
+    {
+      "fingerprint": "6f13d65ef3c4fe47a297746b40545eb2bd1a78788eb5ba229facccdbf926d96e",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+      "kind": "failed",
+      "lines": [
+        "E           assert _NativeFlatHistory(scopes=(VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),), latest=(PaperSaved(transition=PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), operation_id='GENESIS', operation='G",
+        "E",
+        "E             Matching attributes:",
+        "E             ['scopes', 'latest', 'financial', 'risk', 'fingerprint']"
+      ]
+    }
+  ],
+  "next": "test-only explicit all5 DATA comparison at234 and equivalent885, assert distinct wrappers; Store and all custody checks unchanged.",
+  "outcomes": {
+    "failed": 1
+  },
+  "outer_result_sha256": "e64b842629dd556dd912b7ed64486887401315a195700c3f0c63d5fbc800e75d",
+  "passed": 0,
+  "phase5": "OPEN",
+  "pytest_seconds": 18.9,
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_head": "ba5ad10611de1d60ac9858584e07fa940e397ccb",
+  "tree": "5e901ca0bffe54a732ef765628d17a3f516ab432"
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-17T02:29:25.806440+00:00",
+  "read_only_reason": "Progress lines unchanged for several polls; observe own two gate processes without executing in containers or changing their budgets.",
+  "stats": [
+    "cdc66aebf359 181.91% 1.05GiB / 4GiB",
+    "bd72a60f7da6 100.41% 1014MiB / 4GiB"
+  ],
+  "processes": {
+    "cdc66aebf359": [
+      "PID                 PPID                COMMAND             ELAPSED             TIME",
+      "972                 949                 docker-init         24:22               00:00:00",
+      "985                 972                 python              24:22               00:00:02",
+      "1032                985                 python              24:20               00:00:01",
+      "1046                985                 python              22:51               00:14:26",
+      "21617               1046                python              00:00               00:00:00"
+    ],
+    "bd72a60f7da6": [
+      "PID                 PPID                COMMAND             ELAPSED             TIME",
+      "1018                994                 docker-init         24:21               00:00:00",
+      "1031                1018                python              24:21               00:00:03",
+      "1033                1031                python              24:20               00:00:01",
+      "1218                1031                python              21:41               00:14:27",
+      "21618               1218                python              00:01               00:00:01"
+    ]
+  }
+}

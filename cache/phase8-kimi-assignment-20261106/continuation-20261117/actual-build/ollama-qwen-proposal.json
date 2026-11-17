@@ -1,0 +1,138 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_RUN",
+  "commands": [
+    [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/deploy/qualify_ollama_server_artifact.py",
+      "--artifact",
+      "/p8-input/ollama-0.40.3/ollama-linux-arm64.tar.zst"
+    ],
+    [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/deploy/build_ollama_model_bundle.py",
+      "--model",
+      "qwen3.5:2b-q4_K_M",
+      "--manifest",
+      "/p8-input/qwen3.5-2b-q4_K_M/manifest.json",
+      "--blobs-dir",
+      "/p8-input/qwen3.5-2b-q4_K_M/blobs",
+      "--output",
+      "/p8-out/qwen-1.tar.gz"
+    ],
+    [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/deploy/build_ollama_model_bundle.py",
+      "--model",
+      "qwen3.5:2b-q4_K_M",
+      "--manifest",
+      "/p8-input/qwen3.5-2b-q4_K_M/manifest.json",
+      "--blobs-dir",
+      "/p8-input/qwen3.5-2b-q4_K_M/blobs",
+      "--output",
+      "/p8-out/qwen-2.tar.gz"
+    ],
+    [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/deploy/verify_ollama_model_bundle.py",
+      "--bundle",
+      "/p8-out/qwen-1.tar.gz"
+    ],
+    [
+      "/opt/venv/bin/python",
+      "-I",
+      "scripts/deploy/verify_ollama_model_bundle.py",
+      "--bundle",
+      "/p8-out/qwen-2.tar.gz"
+    ]
+  ],
+  "order_note": "Server qualifier first: read-only ~1.56GB compressed source pass + streamed decode/hash. Then two Qwen builds and verification of EACH output. Stop after any nonzero command. No provider/runtime execution.",
+  "source_prerequisites": {
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "source_commit": "75074133f1",
+      "sha256": "9380ff3ac895ce3796859bfbff6426080dfaf0451ae561864f8750965dba9f0c"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "source_commit": "75074133f1",
+      "sha256": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375"
+    },
+    "scripts/deploy/qualify_ollama_server_artifact.py": {
+      "source_commit": "d980d8db2b",
+      "sha256": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049"
+    }
+  },
+  "driver_observations": {
+    "p8_actual_build_sha256": "4cdaf3faeb899073b1abeb9696cc05d9cd0295a6482070ccc17902ab839a1de0",
+    "p8_run_actual_build_sha256": "9df3ddfacc5c88a71a3b3f845b09a34d5c845a994c036cb45900b05fb4c34a7c",
+    "current_driver": "Six jobs only: agy/kimi/codex/copilot/grok/llama. No Qwen or Ollama server qualifier. Verifies first output only. Do not claim those missing operations ran.",
+    "mounts": "Existing readonly /p8-input whole .cache/p8-cli-artifacts covers both input roots. /p8-out is writable output. /p8-tools currently mounts only _wf/claude-85437152 so this cache proposal is NOT visible there. Root must copy/review proposal into owned driver mount or bind its directory explicitly. /work source snapshot must contain both accepted Qwen files and server qualifier before invocation.",
+    "orchestrator_staleness": "Current p8_run_actual_build.py still names source p8-source-b5 HEADb5 and prior pregate-a682. It cannot qualify newly integrated source by renaming output; Root must bind actual frozen source/head/pregate/driver hashes and source receipts before dispatch."
+  },
+  "input_inventory": {
+    "qwen_manifest": {
+      "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/manifest.json",
+      "bytes": 1088,
+      "expected_sha256": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7"
+    },
+    "qwen_blobs": [
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+        "bytes": 177,
+        "expected_sha256": "37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220"
+      },
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+        "bytes": 671372768,
+        "expected_sha256": "5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b"
+      },
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+        "bytes": 1274396992,
+        "expected_sha256": "20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c"
+      },
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+        "bytes": 13,
+        "expected_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+      },
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "bytes": 11343,
+        "expected_sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+      },
+      {
+        "linux_path": "/p8-input/qwen3.5-2b-q4_K_M/blobs/sha256-9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+        "bytes": 65,
+        "expected_sha256": "9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff"
+      }
+    ],
+    "qwen_total_blob_bytes": 1945781358,
+    "qwen_blob_count": 6,
+    "server": {
+      "linux_path": "/p8-input/ollama-0.40.3/ollama-linux-arm64.tar.zst",
+      "bytes": 1558419074,
+      "expected_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+      "tar_bytes": 2248079360,
+      "members": 51
+    }
+  },
+  "expected_outputs": {
+    "qwen": "Compressed bundle hash/size and canonical tar hash are UNMEASURED until actual Linux builds. Require both build reports equal, physical hashes and sizes equal, both verifier reports matching tar/hash/blob facts. No invented expected bundle hash.",
+    "server": "Require STATIC_OLLAMA_SERVER_QUALIFIED_RUNTIME_OPEN, archive pin exact, tar_bytes2248079360,51members, main ELF64/little/AArch64; actual tar_sha/member hashes unmeasured.",
+    "no_effects": "executed/installed/signature_verified/installed_tree_measured false; Qwen loaded and installed_layout_measured false. Output is DATA, not deploy/readiness."
+  },
+  "runtime_selectors_ast_validated": [
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_official_pins_and_complete_member_census",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_streamed_artifact_is_data_only_and_links_are_preserved",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_untrusted_input_is_refused_before_decoder",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_link_graph_is_bounded_inside_declared_archive",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_zstd_stream_endings_are_not_silently_ignored",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_concatenated_standard_frames_cover_one_exact_tar",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_real_source_mutants_turn_the_original_control_red",
+    "tests/unit/deploy/test_qualify_ollama_server_artifact.py::test_decoder_initialization_failure_is_a_closed_cli_refusal"
+  ],
+  "scope_note": "Selectors prioritize healthy, trust-first, symlink, frame, mutant and constructor paths; do not replace complete tool-derived affected scope for acceptance. All runtime UNRUN."
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "PURE AST/compile source proof; no product imports/execution/Mypy/runtime",
+  "base_R7_freeze": "37da5ffe73689079041259141e879752408c3cef54439a5dd6d8548df2d868ef",
+  "actual_RED4": "366c723e32dd67d6706220479cf9768355ccc78ad8cba69c9e85b02ab204ec92",
+  "files": {
+    "src/trader/marketdata/candle_store.py": {
+      "old_sha256": "5135fb66706dccf4aa42947d810edfc44bf67b97837d1782d80dc5b27e414657",
+      "new_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "whole_AST_inverse": true,
+      "inverse_counts": {
+        "held_function": 1,
+        "held_call": 1,
+        "held_native_type": 0,
+        "type_identity_rhs": 0
+      },
+      "changed_functions": [
+        "_make_contract_candle_ports",
+        "_make_contract_candle_ports.source_context"
+      ],
+      "all_original_raise_assert_nodes_unchanged": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old_sha256": "b1567ebf16ca06a524c965a236c03b988f4b7c366a80411c02f0ee83dfd14942",
+      "new_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "whole_AST_inverse": true,
+      "inverse_counts": {
+        "held_function": 0,
+        "held_call": 0,
+        "held_native_type": 1,
+        "type_identity_rhs": 1
+      },
+      "changed_functions": [
+        "_original_candle_store_seal"
+      ],
+      "all_original_raise_assert_nodes_unchanged": true
+    }
+  },
+  "PAGE": {
+    "CandleStore._complete_source_series": 892,
+    "CandleStore.add_history": 1027
+  },
+  "Domain_line_803": "UNCHANGED read-only prerequisite; no Domain edit",
+  "semantics": {
+    "Store": "Same exact kind guard precedes local assignment; same original FunctionType object held before mutable-role IS comparisons and called once at old return site. No operation/original_operation assignment exists between capture and dispatch. All metadata predicates, errors and callback order held.",
+    "Source": "Fresh empty-tuple class is held as object before the existing role_kind assignment. Same exact native identity comparison is first; no new invocation or changed field access. All remaining guards and full8 return exact."
+  },
+  "all_other_three_RAW_held": true,
+  "source_R6_review_reuse": "C01c949 source-only; no runtime acceptance"
+}

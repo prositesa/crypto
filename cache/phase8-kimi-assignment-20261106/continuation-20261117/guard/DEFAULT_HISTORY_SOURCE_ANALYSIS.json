@@ -1,0 +1,10 @@
+{
+  "status": "READONLY_SOURCE_ANALYSIS_NO_HISTORY_BLOBS_READ",
+  "section": "default5b",
+  "same_as_preserved_original_3da9": true,
+  "normalized_section_sha256": "1ff754d0285ad05da743717e82d871654a1aa11da5c589bad9fe8efefa4a132a",
+  "finding": "Existing default5b enumerates old/new blob IDs from gitlog then reads all via cat-file--batch. Added-line oracle change does not create or alter this block. No preexisting security proof for default history reads is available in P8 review.",
+  "proposal": "Owner should add explicit provenance-aware metadata denylist/allowlist boundary before any history blob read. Denied object must return unresolved qualifying failure with no read, never silently skip stale-pin checks. For removed sensitive revisions, reviewed trusted SHA evidence may replace byte read only through explicit policy/receipt, not base narrowing orignored warnings.",
+  "changes_made": false,
+  "tools_current_held": true
+}

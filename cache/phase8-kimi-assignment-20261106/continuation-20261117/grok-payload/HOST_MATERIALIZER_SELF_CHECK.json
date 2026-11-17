@@ -1,0 +1,52 @@
+{
+  "data": {
+    "exists": false
+  },
+  "data_state": "NO_OUTPUT_MODE",
+  "driver_after_sha256": "767eecb225eb50a7030a62fd2c90d149b06cb4330db6a7dadf28aa18ede48cea",
+  "driver_sha256": "767eecb225eb50a7030a62fd2c90d149b06cb4330db6a7dadf28aa18ede48cea",
+  "executable_output": false,
+  "helper_source_after_sha256": {
+    "Measure-GrokPayload.cs": "fe514fdfc70f022c466182d6a741e8f501162b03dc6932c34ce345931debff40",
+    "measure_grok_payload.ps1": "abc0a09ea65e05f8cfce02988f0b2acf146a1b18f18c6842833c6f28b0bf7ff1"
+  },
+  "helper_source_sha256": {
+    "Measure-GrokPayload.cs": "fe514fdfc70f022c466182d6a741e8f501162b03dc6932c34ce345931debff40",
+    "measure_grok_payload.ps1": "abc0a09ea65e05f8cfce02988f0b2acf146a1b18f18c6842833c6f28b0bf7ff1"
+  },
+  "identity_unchanged": true,
+  "installed": false,
+  "mode": "Selfcheck",
+  "product_executed": false,
+  "result": {
+    "checks": {
+      "cap": "DECODED_CAP",
+      "healthy": "Done_all_input_exact_digest",
+      "invalid": "BROTLI_INVALID",
+      "second_stream": "TRAILING_PAYLOAD",
+      "streamed_data": "MemorySinkExact_no_file",
+      "trailing": "TRAILING_PAYLOAD",
+      "truncated": "BROTLI_TRUNCATED"
+    },
+    "mode": "SELF_CHECK",
+    "product_executed": false,
+    "status": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX"
+  },
+  "returncode": 0,
+  "runtime_after_sha256": {
+    "System.IO.Compression.Brotli.dll": "f6ac00e499ec8f6cd60e092c83391ea9bc176baabed66e9479ddcea796de3448",
+    "System.IO.Compression.Native.dll": "5869c7b088d1886f19f91b8be0d4b6db89ddb07dcfb02fb7dd759c92ef722919",
+    "System.IO.Compression.dll": "99fc38bd6a7defd709b7459ff7e454543c15442d1c295238094504b6301a1050",
+    "pwsh.exe": "362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139"
+  },
+  "runtime_sha256": {
+    "System.IO.Compression.Brotli.dll": "f6ac00e499ec8f6cd60e092c83391ea9bc176baabed66e9479ddcea796de3448",
+    "System.IO.Compression.Native.dll": "5869c7b088d1886f19f91b8be0d4b6db89ddb07dcfb02fb7dd759c92ef722919",
+    "System.IO.Compression.dll": "99fc38bd6a7defd709b7459ff7e454543c15442d1c295238094504b6301a1050",
+    "pwsh.exe": "362a356ce7f0940ec74f73a8fc2c990a2cc24a38a11c90bbd8eca947110ad139"
+  },
+  "status": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "4f791714315d47f6125d2c2c296986bd0d1b505bec5a01c520a0a8a18775fd14"
+}

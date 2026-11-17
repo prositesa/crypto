@@ -1,0 +1,17 @@
+{
+  "status": "CANDIDATE_HOLD_ROOT_FINAL_REVIEW",
+  "helper_sha256": "b54aec5a2e6bfe8e1ab014882ccdc14b21b4a8101b1855594a72805cd239fc43",
+  "candidate_sha256": "2203149406908296d2f492c0b5fbf57b738b129065abe18d66d902f8976e9d77",
+  "static_selfchecks": 58,
+  "root_counterexample": [
+    "root_class_probe:6: unpinned subject constant scripts.deploy.example.LIMIT in fixture/row/oracle"
+  ],
+  "repairs": [
+    "Owning Test class must have no constructor binding or external __init__/__new__ assignment",
+    "Only no base or unshadowed object base is accepted; inherited unknown construction remains unproved",
+    "Class __test__ false/dynamic and direct known class/function __test__ assignment suppress global proof",
+    "Active original unchanged; no product run"
+  ],
+  "limits": "Narrow source-known pytest collection checks only; dynamic runtime rebinding is outside static proof and still requires source review/gates",
+  "active_sha256": "3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7"
+}

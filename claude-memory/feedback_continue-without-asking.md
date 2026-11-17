@@ -26,3 +26,6 @@ User2026-11-08: P78-PAUSE-UNTIL-P56-20261108 in readme-answers supersedes the sa
 
 
 User2026-11-13 P6-QUALITY-WITHOUT-FREEZE-20261113: after objecting to repeated errors, he explicitly rejected Codex proposing a freeze of required additions. Continue all existing Phase6 requirements in parallel with repairs; improve healthy-path/contract/integration verification, keep complete scope and document actual outcomes. A quality complaint is not a pause request. The unexecuted blanket-freeze proposal was withdrawn; current task/source/gate status belongs only in HANDOFF.
+
+
+User2026-11-17 reaffirmation P7-OWN-REVIEW-MERGE-20261117: the responsible assistant reviews and merges qualifying PRs itself; a draft is not waiting for routine user approval. Continue the saved Phase7 work and reuse Claude's exact receipts. Current progress and ownership stay exclusively in HANDOFF; this adds no permission to waive dependencies, gates or the user-only account/LIVE acts.

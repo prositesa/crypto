@@ -1,0 +1,69 @@
+{
+  "format": "native-history-value-assertion-readonly-preflight-v1",
+  "at": "2026-11-17T02:58:42.254758+00:00",
+  "status": "DEFINITE_TEST_ORACLE_FAULT_READONLY_NO_SOURCE_CHANGE",
+  "actual_failure": {
+    "head": "ba5ad10611de1d60ac9858584e07fa940e397ccb",
+    "tree": "5e901ca0bffe54a732ef765628d17a3f516ab432",
+    "outer_result_sha256": "e64b842629dd556dd912b7ed64486887401315a195700c3f0c63d5fbc800e75d",
+    "stdout_sha256": "6c71f2b323b2dccaf52a140d77e2150ce373614eb250f4d5eb09cbb852e8930b",
+    "process_exit": 1,
+    "one_actual_failed_case": "test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "diagnostic": "All five attributes match; equality false is wrapper identity by eq=False. Preserve original failure."
+  },
+  "source_pins_before_after": {
+    "src/trader/store/repos/paper.py": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322",
+    "tests/unit/service/test_native_paper_inputs.py": "35a22dfe7a8da42c11f7652c3b524b57aac434c635d659a80ff027ac6c0dbeaf",
+    "tests/unit/service/test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py": "8fec431526185769be7a441416db403c30eef38b3ff018604fa2774895b5b68c",
+    "src/trader_domain/risk_inputs.py": "d3002119c19009fd0abb654a2c0ca5584a38958db7d804636ef96d2c6f782a7b"
+  },
+  "mechanism": [
+    "_NativeFlatHistory frozen slots weakref dataclass declares eq=False at paper.py389; object equality compares identity.",
+    "Every native_flat_history read constructs a NEW _NativeFlatHistory1359 and registers that exact original read object in _native_flat_reads1362 with actual Writer weakref and canonical value bytes.",
+    "_check_native_flat_history1376 looks up actual object identity, validates same Writer, scope, canonical bytes and physical fingerprint. This is a provenance invariant, not a value equality bug.",
+    "SystemJournal copied_history control replaces history with dataclasses.replace(history) at1504; its copied equal DATA must not inherit read provenance. Changing product eq=False or caching read wrapper would break that contract."
+  ],
+  "precise_minimum_test_delta": {
+    "path": "tests/unit/service/test_native_paper_inputs.py",
+    "locations": [
+      234,
+      885
+    ],
+    "replace": "assert await paper.native_flat_history() == before",
+    "with": "after = await paper.native_flat_history()\nassert after is not before\nassert (after.scopes, after.latest, after.financial, after.risk, after.fingerprint) == (before.scopes, before.latest, before.financial, before.risk, before.fingerprint)",
+    "all_five_exact_fields": [
+      "scopes",
+      "latest",
+      "financial",
+      "risk",
+      "fingerprint"
+    ],
+    "meaning": "Compare unchanged committed DATA of two fresh reads; do not assert same identity across independent captures. Same captured `paper` owner and surrounding runtime identity remain unchanged. Both actual reads are authentic returned objects, no copied wrapper accepted as authorization.",
+    "no_helper_needed": "Direct explicit tuple5 introduces no new serializer/callback/class access. Existing _native_flat_history_bytes466 includes all5 but unnecessary private helper dependency for this assertion.",
+    "no_product_fix": true,
+    "no_skip_or_timeout_or_payload_change": true
+  },
+  "affected_cases": {
+    "measured_failed": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "same_predicate_not_yet_measured_here": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+    "parametrized_values": [
+      "input_sys",
+      "input_type",
+      "source_getter",
+      "source_lookup",
+      "engine_source",
+      "engine_repository",
+      "engine_hash"
+    ],
+    "actual_control_count": 8,
+    "other_existing_oracles": "test_native_paper_fresh_bootstrap926-931 compares latest/financial/risk values, not wrappers. Existing system-journal copied-history refusal must remain unchanged."
+  },
+  "boundaries": {
+    "Root_claim_required_before_edit": true,
+    "author_no_source_mutation": true,
+    "author_no_runtime_product_import_tests_typecheck": true,
+    "phase5": "OPEN",
+    "Root_next": "Record exact test1 assertion lease; repair only2 comparisons, preserve all unrelated oracles and payloads, add explicit identity checks; configured static/type then affected8 controls subject actual prior failed set. No routine oldpassed replay."
+  }
+}

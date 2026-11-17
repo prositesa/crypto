@@ -1,0 +1,34 @@
+{
+  "status": "NEEDS_CHANGES_BEFORE_AUTONOMOUS_DISPATCH",
+  "source_sha256": "c2ce4f0b3cf0f7a5fabc840726687633575dad217881aebf1250d3e3cda91d22",
+  "reviewer": "p8_grok_completion independent source read",
+  "execution": "NONE",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "issue": "Pins record current helper/gate/self bytes but never compare to reviewed expected hashes before import/dispatch. Beforeafter equality alone can execute unreviewed replacement.",
+      "fix": "Require external expected driver/gate/self SHA arguments and verify before import/container."
+    },
+    {
+      "severity": "MAJOR",
+      "issue": "Finally identity/hash/image observation can raise before terminal receipt is written; no explicit own-label retirement evidence.",
+      "fix": "Guard each terminal observation, record errors/UNKNOWN and nonzero; always best-effort write; query exact own-label containers after _single and require absent."
+    },
+    {
+      "severity": "MINOR",
+      "issue": "Symbolic-ref treats every nonzero as detached, including Git errors.",
+      "fix": "Accept only return1 as detached and reject other nonzero."
+    }
+  ],
+  "verified": [
+    "source/read-only mounts and output resolved containment",
+    "actualnetworkfalse native originalrunner",
+    "explicit head+clean tracked-file bytes pre/post",
+    "currentPG source/log hash checked",
+    "P6 active prefix preflight present, still external lease required"
+  ],
+  "limits": [
+    "No atomic resource lease acquired; external Root coordination remains necessary",
+    "Checks cannot elevate old runtime results or future innerdriver code to acceptance"
+  ]
+}

@@ -15,7 +15,9 @@ decoded ELF is in neither tarball. The wrapper's ``bin/grok`` is a node launcher
 trader installation never uses.
 
 Python 3.14's standard library and the locked deps/ hold no brotli decoder, so the decoded
-binary's bytes, SHA256 and ELF header are UNMEASURED here, and with them every tree digest.
+binary's bytes, SHA256 and ELF header remain UNMEASURED in the default three-member mode.
+An optional --decoded-binary supplies separately prepared bytes pinned to the retained
+HOST DATA measurement; that mode carries the binary and candidate tree, never installs it.
 The manifest records them as null (``decoded_binary_measured`` false, ``installable`` false,
 ``open_reason`` DECODED_BINARY_UNPINNED); a guard refuses any record that reports a digest
 while that measurement is absent. The DATA-only install plan names the target
@@ -37,12 +39,34 @@ import json
 import math
 import os
 import stat
+import struct
+import sys
 import tarfile
 import zlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
+
+# Direct isolated invocation loads the same fixed repository package as the verifier.
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+ELF_HEADER_BYTES: Final = 64
+DECODED_MEMBER: Final = "artifact/grok-linux-arm64.elf"
+DECODED_BYTES: Final = 160_670_952
+DECODED_SHA256: Final = "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+DECODED_HEADER: Final = bytes.fromhex(
+    "7f454c460201010000000000000000000200b70001000000006b3a020000000040000000"
+    "00000000a89f93090000000000000000400038000a00400015001400"
+)
+DECODED_STATUS: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
+DECODED_OPEN_REASON: Final = "INSTALLATION_AND_RUNTIME_OPEN"
+# continuation-20261117/grok-payload/HOST_DATA_MEASUREMENT.json: DATA-only
+# .NET Brotli decoding of the exact payload, complete input consumed. Subsequent
+# HOST_DATA_MATERIALIZATION.json (011d1c7820d3...) independently rechecked the retained
+# 160670952 bytes, digest and header. No installed/native runtime claim.
+DECODED_PROVENANCE: Final = "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX"
 
 APPROVED_VERSION: Final = "1.0.52"
 PROVIDER: Final = "grok_cli"
@@ -529,6 +553,88 @@ def _manifest(wrapper: _Qualified, platform: _Qualified) -> dict[str, object]:
     return record
 
 
+def decoded_facts(content: bytes) -> tuple[int, str, str]:
+    """Check supplied decoded bytes only; never invoke a decoder or executable."""
+    if len(content) != DECODED_BYTES:
+        raise QualificationError("DECODED_SIZE")
+    digest = hashlib.sha256(content).hexdigest()
+    if digest != DECODED_SHA256:
+        raise QualificationError("DECODED_SHA256")
+    header = content[:ELF_HEADER_BYTES]
+    if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
+        raise QualificationError("DECODED_ELF")
+    if struct.unpack_from("<HHI", header, 16) != (2, 183, 1) or header != DECODED_HEADER:
+        raise QualificationError("DECODED_ELF")
+    return len(content), digest, header.hex()
+
+
+def require_runtime_open(record: Mapping[str, object]) -> None:
+    """A measured artifact is never an installed tree or a runtime acceptance result."""
+    if any(
+        record.get(name) is not False
+        for name in (
+            "installable",
+            "installed_tree_measured",
+            "installed",
+            "executed",
+            "signature_verified",
+        )
+    ):
+        raise QualificationError("RUNTIME_STATE")
+    if (
+        record.get("decoded_binary_measured") is not True
+        or record.get("artifact_preparation_complete") is not True
+        or record.get("open_reason") != DECODED_OPEN_REASON
+        or record.get("decoded_provenance") != DECODED_PROVENANCE
+    ):
+        raise QualificationError("DECODED_BINARY_STATE")
+
+
+def decoded_manifest(
+    wrapper: _Qualified, platform: _Qualified, content: bytes
+) -> dict[str, object]:
+    """Complete the static artifact, keeping every installation/runtime flag false."""
+    size, digest, header = decoded_facts(content)
+    record = _manifest(wrapper, platform)
+    path = "bin/grok"
+    inventory = [{"path": path, "bytes": size, "mode": "0555", "sha256": digest}]
+    installed = [["bin", "dir", 0o755, 0, None], [path, "file", 0o555, size, digest]]
+    record.update(
+        {
+            "decoded_binary_path": DECODED_MEMBER,
+            "decoded_binary_measured": True,
+            "decoded_binary_bytes": size,
+            "decoded_binary_sha256": digest,
+            "decoded_elf_header": header,
+            "decoded_provenance": DECODED_PROVENANCE,
+            "artifact_preparation_complete": True,
+            "tree_inventory": inventory,
+            "tree_sha256": hashlib.sha256(
+                _canonical({"format": TREE_FORMAT, "files": inventory})
+            ).hexdigest(),
+            "candidate_installed_tree_inventory": installed,
+            "candidate_installed_tree_sha256": hashlib.sha256(
+                json.dumps(
+                    [INSTALLED_TREE_FORMAT, installed], ensure_ascii=True, separators=(",", ":")
+                ).encode("ascii")
+            ).hexdigest(),
+            "open_reason": DECODED_OPEN_REASON,
+            "install_plan": {
+                "kind": "DATA_ONLY",
+                "provider": PROVIDER,
+                "binary_name": INSTALL_BINARY_NAME,
+                "bin_dir": INSTALL_BIN_DIR,
+                "target": INSTALL_TARGET,
+                "mode": "0555",
+                "source": DECODED_MEMBER,
+                "sha256": digest,
+            },
+        }
+    )
+    require_runtime_open(record)
+    return record
+
+
 def _canonical(value: object) -> bytes:
     return (
         json.dumps(
@@ -565,21 +671,28 @@ def _gzip(archive: bytes) -> bytes:
     return output.getvalue()
 
 
-def build_bundle(wrapper: Path, platform: Path, output: Path) -> dict[str, object]:
+def build_bundle(
+    wrapper: Path, platform: Path, output: Path, *, decoded_binary: Path | None = None
+) -> dict[str, object]:
     """Qualify both fixed snapshots, then exclusively create one deterministic candidate."""
     wrapper_qualified = _qualify(WRAPPER_PIN, wrapper)
     platform_qualified = _qualify(PLATFORM_PIN, platform)
     _wrapper_facts(wrapper_qualified.contents[PACKAGE_JSON_MEMBER])
     _platform_facts(platform_qualified.contents[PACKAGE_JSON_MEMBER])
     _vendor_contract(wrapper_qualified.contents, platform_qualified.contents)
-    manifest = _manifest(wrapper_qualified, platform_qualified)
-    archive = _tar_bytes(
-        manifest,
-        (
-            (WRAPPER_PIN.artifact_member, wrapper_qualified.content),
-            (PLATFORM_PIN.artifact_member, platform_qualified.content),
-        ),
+    decoded = None if decoded_binary is None else _snapshot(decoded_binary, DECODED_BYTES)
+    manifest = (
+        _manifest(wrapper_qualified, platform_qualified)
+        if decoded is None
+        else decoded_manifest(wrapper_qualified, platform_qualified, decoded)
     )
+    artifacts = [
+        (WRAPPER_PIN.artifact_member, wrapper_qualified.content),
+        (PLATFORM_PIN.artifact_member, platform_qualified.content),
+    ]
+    if decoded is not None:
+        artifacts.append((DECODED_MEMBER, decoded))
+    archive = _tar_bytes(manifest, artifacts)
     bundle = _gzip(archive)
     report: dict[str, object] = {
         "status": REPORT_STATUS,
@@ -602,7 +715,22 @@ def build_bundle(wrapper: Path, platform: Path, output: Path) -> dict[str, objec
         "executed": False,
         "installed": False,
     }
-    require_unmeasured_nulls(report)
+    if decoded is None:
+        require_unmeasured_nulls(report)
+    else:
+        report.update(
+            {
+                "status": DECODED_STATUS,
+                "decoded_binary_measured": True,
+                "decoded_binary_bytes": manifest["decoded_binary_bytes"],
+                "decoded_binary_sha256": manifest["decoded_binary_sha256"],
+                "decoded_elf_header": manifest["decoded_elf_header"],
+                "decoded_provenance": DECODED_PROVENANCE,
+                "artifact_preparation_complete": True,
+                "open_reason": DECODED_OPEN_REASON,
+            }
+        )
+        require_runtime_open(report)
     # Exclusive creation preserves any existing file, symlink or directory. An interrupted
     # write stays as an incomplete artifact for inspection, never a success or overwrite.
     try:
@@ -620,9 +748,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--wrapper", type=Path, required=True)
     parser.add_argument("--platform", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--decoded-binary", type=Path)
     args = parser.parse_args(argv)
     try:
-        report = build_bundle(args.wrapper, args.platform, args.output)
+        report = build_bundle(
+            args.wrapper, args.platform, args.output, decoded_binary=args.decoded_binary
+        )
     except (QualificationError, ValueError, OSError) as exc:
         reason = str(exc) if isinstance(exc, QualificationError) else "INPUT_INVALID"
         print(json.dumps({"status": "REFUSED", "reason": reason}))

@@ -1451,3 +1451,205 @@ def test_named_mutant_measurement(
     # The helpers resolve ``builder`` when called, so the same runner now builds with the mutant.
     monkeypatch.setitem(globals(), "builder", mutated)
     assert run(changed, monkeypatch) == outcome
+
+
+# DATA-only HOST measurement pins (HOST_DATA_MEASUREMENT.json, 2026-11-17). The tiny
+# fixture shares the literal measured header but has no executable body; its complete
+# bytes/digest below are independent inputs, never copied from builder constants.
+DECODED_TEST_HEADER = bytes.fromhex(
+    "7f454c460201010000000000000000000200b70001000000006b3a020000000040000000"
+    "00000000a89f93090000000000000000400038000a00400015001400"
+)
+DECODED_TEST_BYTES = DECODED_TEST_HEADER + b"synthetic decoded fixture: no executable body\n"
+DECODED_TEST_SHA256 = "77f8ac8947dc284498acd45b4cd255ec7543973f72ce15bc166dbc079cd45d14"
+
+
+def _decoded_input(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    assert len(DECODED_TEST_BYTES) == 110
+    assert hashlib.sha256(DECODED_TEST_BYTES).hexdigest() == DECODED_TEST_SHA256
+    monkeypatch.setattr(builder, "DECODED_BYTES", 110)
+    monkeypatch.setattr(builder, "DECODED_SHA256", DECODED_TEST_SHA256)
+    path = tmp_path / "decoded.data"
+    path.write_bytes(DECODED_TEST_BYTES)
+    return path
+
+
+def test_host_data_measurement_pins_are_exact_literals() -> None:
+    assert builder.DECODED_BYTES == 160670952
+    assert builder.DECODED_SHA256 == (
+        "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+    )
+    assert builder.DECODED_HEADER == (
+        b"\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+        b"\x02\x00\xb7\x00\x01\x00\x00\x00\x00k:\x02\x00\x00\x00\x00"
+        b"@\x00\x00\x00\x00\x00\x00\x00\xa8\x9f\x93\x09\x00\x00\x00\x00"
+        b"\x00\x00\x00\x00@\x008\x00\x0a\x00@\x00\x15\x00\x14\x00"
+    )
+    assert builder.DECODED_MEMBER == "artifact/grok-linux-arm64.elf"
+    assert builder.DECODED_STATUS == "BUNDLE_BUILT_RUNTIME_OPEN"
+    assert builder.DECODED_OPEN_REASON == "INSTALLATION_AND_RUNTIME_OPEN"
+    assert builder.DECODED_PROVENANCE == "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX"
+
+
+def test_optional_decoded_build_is_deterministic_and_still_runtime_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    decoded = _decoded_input(tmp_path, monkeypatch)
+    first, second = tmp_path / "first.bundle", tmp_path / "second.bundle"
+    report = builder.build_bundle(wrapper, platform, first, decoded_binary=decoded)
+    builder.build_bundle(wrapper, platform, second, decoded_binary=decoded)
+    assert first.read_bytes() == second.read_bytes()
+    names, manifest, payloads = _read(first)
+    assert names == [
+        "artifact/grok-1.0.52.tgz",
+        "artifact/grok-linux-arm64-1.0.52.tgz",
+        "artifact/grok-linux-arm64.elf",
+        "manifest.json",
+    ]
+    assert payloads["artifact/grok-1.0.52.tgz"] == wrapper.read_bytes()
+    assert payloads["artifact/grok-linux-arm64-1.0.52.tgz"] == platform.read_bytes()
+    assert payloads["artifact/grok-linux-arm64.elf"] == DECODED_TEST_BYTES
+    assert set(manifest) == CLAUDE_ENVELOPE_KEYS | NPM_KEYS | {
+        "decoded_binary_path",
+        "decoded_provenance",
+        "artifact_preparation_complete",
+    }
+    assert manifest["decoded_binary_path"] == "artifact/grok-linux-arm64.elf"
+    assert manifest["tree_inventory"] == [
+        {"path": "bin/grok", "bytes": 110, "mode": "0555", "sha256": DECODED_TEST_SHA256}
+    ]
+    assert manifest["candidate_installed_tree_inventory"] == [
+        ["bin", "dir", 493, 0, None],
+        ["bin/grok", "file", 365, 110, DECODED_TEST_SHA256],
+    ]
+    assert manifest["install_plan"] == {
+        "kind": "DATA_ONLY",
+        "provider": "grok_cli",
+        "binary_name": "grok",
+        "bin_dir": "/data/bin/grok_cli/1.0.52/bin",
+        "target": "/data/bin/grok_cli/1.0.52/bin/grok",
+        "mode": "0555",
+        "source": "artifact/grok-linux-arm64.elf",
+        "sha256": DECODED_TEST_SHA256,
+    }
+    assert report["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    for record in (manifest, report):
+        assert record["tree_sha256"] == (
+            "f162f30c7fee265426f0eaa5328f845582f84bea6c0d461d93510a2441449232"
+        )
+        assert record["candidate_installed_tree_sha256"] == (
+            "319d3be63eb00ff7d74e79053e6d8ca28622aa86dbdcb6bddc14a65510871eba"
+        )
+        assert record["decoded_binary_measured"] is True
+        assert record["artifact_preparation_complete"] is True
+        assert record["decoded_binary_bytes"] == 110
+        assert record["decoded_binary_sha256"] == DECODED_TEST_SHA256
+        assert record["decoded_elf_header"] == DECODED_TEST_HEADER.hex()
+        assert record["decoded_provenance"] == "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX"
+        assert record["open_reason"] == "INSTALLATION_AND_RUNTIME_OPEN"
+        for flag in (
+            "installable",
+            "installed_tree_measured",
+            "installed",
+            "executed",
+            "signature_verified",
+        ):
+            assert record[flag] is False
+
+
+@pytest.mark.parametrize(
+    ("kind", "reason"),
+    [
+        ("short", "DECODED_SIZE"),
+        ("long", "INPUT_SIZE"),
+        ("digest", "DECODED_SHA256"),
+        ("header", "DECODED_ELF"),
+        ("machine", "DECODED_ELF"),
+        ("version", "DECODED_ELF"),
+        ("link", "INPUT_NOT_REGULAR"),
+    ],
+)
+def test_decoded_input_is_pinned_before_output_creation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str, reason: str
+) -> None:
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    decoded = _decoded_input(tmp_path, monkeypatch)
+    changed = bytearray(DECODED_TEST_BYTES)
+    if kind == "short":
+        changed = changed[:-1]
+    elif kind == "long":
+        changed += b"x"
+    elif kind == "digest":
+        changed[-1] ^= 1
+    elif kind == "link":
+        link = tmp_path / "decoded-link"
+        link.symlink_to(decoded)
+        decoded = link
+    else:
+        offset = {"header": 0, "machine": 18, "version": 20}[kind]
+        changed[offset] ^= 1
+        monkeypatch.setattr(builder, "DECODED_SHA256", hashlib.sha256(changed).hexdigest())
+    if kind != "link":
+        decoded.write_bytes(changed)
+    output = tmp_path / "refused.bundle"
+    with pytest.raises(builder.QualificationError, match=f"^{reason}$"):
+        builder.build_bundle(wrapper, platform, output, decoded_binary=decoded)
+    assert not output.exists()
+
+
+def test_decoded_digest_source_mutant_admits_the_corrupted_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    decoded = _decoded_input(tmp_path, monkeypatch)
+    changed = DECODED_TEST_BYTES[:-1] + b"!"
+    decoded.write_bytes(changed)
+    output = tmp_path / "mutant.bundle"
+    with pytest.raises(builder.QualificationError, match=r"^DECODED_SHA256$"):
+        builder.build_bundle(wrapper, platform, output, decoded_binary=decoded)
+    source = Path(builder.__file__).read_text(encoding="utf-8")
+    old = "if digest != DECODED_SHA256:"
+    assert source.count(old) == 1
+    name = "scripts.deploy._decoded_digest_mutant"
+    module = ModuleType(name)
+    module.__file__ = builder.__file__
+    module.__package__ = "scripts.deploy"
+    monkeypatch.setitem(sys.modules, name, module)
+    exec(compile(source.replace(old, "if False:"), builder.__file__, "exec"), module.__dict__)  # noqa: S102
+    for field in (
+        "WRAPPER_PIN",
+        "PLATFORM_PIN",
+        "PAYLOAD_SHA256",
+        "DECODED_BYTES",
+        "DECODED_SHA256",
+    ):
+        monkeypatch.setattr(module, field, getattr(builder, field))
+    report = module.build_bundle(wrapper, platform, output, decoded_binary=decoded)
+    assert report["decoded_binary_sha256"] == hashlib.sha256(changed).hexdigest()
+    assert output.exists()
+
+
+def test_decoded_cli_requires_no_decoder_or_execution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    decoded = _decoded_input(tmp_path, monkeypatch)
+    assert (
+        builder.main(
+            [
+                "--wrapper",
+                str(wrapper),
+                "--platform",
+                str(platform),
+                "--output",
+                str(tmp_path / "cli.bundle"),
+                "--decoded-binary",
+                str(decoded),
+            ]
+        )
+        == 0
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    assert report["installable"] is False

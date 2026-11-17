@@ -541,3 +541,12 @@ original bytes, exact proposed source, `CANDIDATE_SOURCE_PROOF.json`, lint/type 
 original failed drafting checks. Ruff is clean on both source files. The final strict mypy
 run passed with ten explicit transitive source files. Independent review and all new
 runtime checks remain OPEN; the previous 1521-pass legs do not qualify this changed source.
+
+
+Independent cleanup-repair source review: CLOSED0 on the exact installer source SHA256
+`9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1` and test source SHA256
+`0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055`, preserved in
+`installer-cleanup-repair-review.json`, SHA256
+`7fb49645d72f007ed81c280c95945341c0cfe95ca427a704be181f3c812c42b0` at the existing
+continuation-20261117 evidence path. Source commit `e334a046b7f5d32e44095c8ecbcf40c770e733dd`.
+The final strict mypy run passed on ten source files. Runtime checks remain UNRUN.

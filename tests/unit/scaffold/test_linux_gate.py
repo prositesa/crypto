@@ -1303,3 +1303,9 @@ def test_the_arm64_command_runs_on_the_chosen_test_container(
     with pytest.raises(SystemExit) as refused:
         gate.main(["arm64", "--label", "L1", "--target", "trader-vps"])
     assert refused.value.code == EXIT_USAGE
+
+
+def test_the_arm64_target_oracles_pin_their_subject_constants() -> None:
+    """Independent literal pins for the exit codes the arm64 target test compares with."""
+    assert EXIT_GREEN == 0
+    assert EXIT_USAGE == 2

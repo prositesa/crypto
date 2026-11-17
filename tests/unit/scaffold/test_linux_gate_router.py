@@ -3128,3 +3128,12 @@ def test_installed_role_inner_checks_the_host_name_of_its_jobs_target(
             gate.router_role_inner_main(run)
         assert str(refused.value) == refusal
     assert asked == [HOSTNAMES[name]] * len(HOSTNAMES)
+
+
+def test_the_router_selector_oracles_pin_their_subject_constants() -> None:
+    """Independent literal pins for the subject constants the target-selector tests compare with."""
+    assert EXIT_GREEN == 0
+    assert EXIT_USAGE == 2
+    assert EXIT_INFRA == 3
+    assert gate.LEGS == ("A", "B")
+    assert gate.TARGET_MARKER == "LINUX-GATE-TARGET "

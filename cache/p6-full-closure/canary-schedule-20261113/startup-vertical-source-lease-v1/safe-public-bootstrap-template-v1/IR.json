@@ -1,0 +1,92 @@
+{
+  "format": "p6.safe-public-bootstrap-template.independent-source-review.v1",
+  "at_utc": "2026-11-17T00:15:50.366488+00:00",
+  "reviewer": "/root/p6_disable_role_review, nonauthor fresh template",
+  "disposition": "C0_SOURCE_ONLY_ON_EXACT_FRESH_CANDIDATE; suitable for Root owned atomic installation under its existing one-public-file claim",
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\candidate.toml",
+    "sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+    "git_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+    "bytes": 554,
+    "distinct_from_denied_opaque_oid": true,
+    "candidate_receipt_sha256": "ebbd9b25a21727aee55f6a0769f6bff58f04701c304f5066c6b1f1d31c496a3d"
+  },
+  "source_context": {
+    "frozen_head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+    "allowed6": {
+      "src/trader/config/bootstrap.py": {
+        "metadata": "100644 61196f606699f6368c09154799c151b0a1ef8713 0\tsrc/trader/config/bootstrap.py",
+        "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8"
+      },
+      "src/trader/config/vocab.py": {
+        "metadata": "100644 19e44d0556d8cdd5d145d6bb2508f0819c356da2 0\tsrc/trader/config/vocab.py",
+        "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+      },
+      "tests/unit/deploy/test_wrappers_static.py": {
+        "metadata": "100644 4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0 0\ttests/unit/deploy/test_wrappers_static.py",
+        "sha256": "957a7c5c4e764cafbbf5890e04f2b1a2367cf901ff5055cb0a89a7d55390b25c"
+      },
+      "deploy/router/Dockerfile": {
+        "metadata": "100644 4172a62263aeecd2e467608ddd8df69a41f18ec0 0\tdeploy/router/Dockerfile",
+        "sha256": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9"
+      },
+      "deploy/router/entrypoint.sh": {
+        "metadata": "100644 0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6 0\tdeploy/router/entrypoint.sh",
+        "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+      },
+      "deploy/router/supervisor_image.py": {
+        "metadata": "100644 26223cf3e025e34e0f4d352246f16d93042a090a 0\tdeploy/router/supervisor_image.py",
+        "sha256": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac"
+      }
+    },
+    "metadata_before_content": "All6 exact known public paths passed frozen-head scoped ls-tree mode100644/typeblob/path/OID checks; denied007735 was excluded before any public blob read. Only those exact admitted public OIDs were read and hashes matched; no runtime/product imports."
+  },
+  "findings": [],
+  "qualified_contract": [
+    "Native stdlib TOML parse produces exactly5 sections and the exact required model fields, with strings/native integer/native integer-list types. No unknown key, secret/token/provider credential or activation directive appears. The entire document is554bytes, far below original65536 bound.",
+    "Original BootstrapConfig/PathsSection198–287 and Directory validators114–174 require all4 canonical absolute Linux directories outside harness home; all candidate paths satisfy lexical requirements and are pairwise disjoint by POSIX segments. No overlapping/data-root or /home/trader path is introduced.",
+    "Candidate run_dir /run/trader-core agrees with actual supervisor_image.CORE_RUN49 and actual Core endpoint3940. It is separate from Root supervisor /run/trader-vps48. Omitted socket_path intentionally preserves original BootstrapConfig.ipc_socket_path default run_dir/core.sock281–287, within actual sun_path108 limit.",
+    "dashboard host172.31.0.2 is exactly allowed by original _dashboard_host209–212; port8443 is a native strict integer within1024..49151. This is a local endpoint declaration, not a listener/TLS/browser acceptance claim.",
+    "ipc kindunix_socket is the actual IpcKind.UNIX_SOCKET value in vocab81–89. Peer UIDs0/1002/1003 are unique and exactly the original admitted Root/portal/deploy peer set; no generic peer, Core UID substitution or permission change.",
+    "release.current0.0.0.dev0 matches the original non-path release label regex99; it is declaration data only, not observed VERSION/schema/facts or installed release acceptance. service.shutdown_timeout_s20 retains the original strict positive <=20 bound and default.",
+    "The existing frozen wrapper static test42–53 requires exactly candidate dashboard/ipc/service/release values and5 sections; its disjoint-path expectations agree. Dockerfile127 copies the public template to /etc/trader/bootstrap.toml and actual supervisor_image.BOOTSTRAP56 consumes that destination. No parser, wrapper, test, image or startup companion change is needed for this literal contract."
+  ],
+  "data_observations": {
+    "TOML": {
+      "paths": {
+        "data_dir": "/data/state",
+        "backups_dir": "/data/backups",
+        "logs_dir": "/data/logs",
+        "run_dir": "/run/trader-core"
+      },
+      "dashboard": {
+        "host": "172.31.0.2",
+        "port": 8443
+      },
+      "ipc": {
+        "kind": "unix_socket",
+        "allowed_peer_uids": [
+          0,
+          1002,
+          1003
+        ]
+      },
+      "release": {
+        "current": "0.0.0.dev0"
+      },
+      "service": {
+        "shutdown_timeout_s": 20
+      }
+    },
+    "default_socket_path": "/run/trader-core/core.sock",
+    "default_socket_utf8_bytes": 26,
+    "pairwise_POSIX_disjoint": true
+  },
+  "limits": [
+    "Original parse_bootstrap/Pydantic/secret-scan runtime was NOT executed; its actual load, file custody, kernel ephemeral-port state, service startup, package build/context, Docker/native/router/Root acceptance remain UNRUN. Source qualification cannot grant deployment or financial authority.",
+    "The original protected file and protected public-template alias content/stat/hash/copy/materialization were never read or queried. No attempt to declassify or whitelist007735 occurs; its deny policy remains unchanged. Only the independently authored fresh candidate bytes are qualified.",
+    "This receipt does not claim that fresh candidate is already installed or mirrored. Root owns atomic replacement, Git/HF/source identity verification and any later explicitly qualified original gates/runtime. No template path operation was performed by reviewer.",
+    "Native3 frozen526bb continues to describe its historical missing-template HOLD; new template installation is a separate source identity/input change to be qualified before any current cohort/gate acceptance."
+  ],
+  "root_next": "Install only exact fresh candidateb0ad under the already claimed public template path without reading/stat/hash/copying old alias bytes; preserve opaque oldOIDdeny, verify new publicOID/hash and exact file/HF commit; qualify new input source identity before original parser/native/build/gates. Reviewer resumes pending Native3 integrated source review from PROGRESS_001469367."
+}

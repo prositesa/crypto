@@ -256,18 +256,22 @@ class SchemaReads:
         if self._core_task is not None:
             if not self._core_task.done():
                 return False
-            self._failed |= self._core_task.cancelled() or self._core_task.exception() is not None
+            self._failed |= self._core_task.cancelled()
+            if not self._core_task.cancelled():
+                self._core_task.exception()
             self._core_task = None
         if self._cleanup is not None:
             if not self._cleanup.done():
                 return False
-            self._failed |= self._cleanup.cancelled() or self._cleanup.exception() is not None
+            self._failed |= self._cleanup.cancelled()
+            if not self._cleanup.cancelled():
+                self._cleanup.exception()
             self._failed |= self._job is None or not self._job.physical_reaped
             if not self._failed:
                 self._job = self._cleanup = None
         return not self._failed
 
-    def _check_context(self, started: int, deadline: int) -> None:
+    def _check_context(self, last: int, deadline: int) -> int:
         clock, owner, market, generation, budget = self._context
         current = self.runtime.schema_read_context()
         now = clock.monotonic_ns()
@@ -281,9 +285,10 @@ class SchemaReads:
             or market is None
             or self._closed
             or type(now) is not int
-            or not started <= now < deadline
+            or not last <= now < deadline
         ):
             raise AdminReadError("SCHEMA_READ_CONTEXT_REVOKED")
+        return now
 
     async def _market(self, deadline: int) -> SchemaFact | None:
         clock, _owner, _market, _generation, budget = self._context
@@ -292,12 +297,17 @@ class SchemaReads:
         try:
             job.start(self.runtime.market_schema_fact, deadline_ns=deadline)
             result = await job.collect(deadline_ns=deadline)
-            self._cleanup = asyncio.create_task(job.reap())
-            await asyncio.shield(self._cleanup)
+            if self._cleanup is None:
+                self._cleanup = asyncio.create_task(job.reap())
+            try:
+                await asyncio.shield(self._cleanup)
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                if not job.physical_reaped:
+                    raise
             self._job = self._cleanup = None
             return result
         finally:
-            if self._job is not None and self._cleanup is None:
+            if self._job is job and self._cleanup is None:
                 # Result timeout/cancellation leaves one actual native cleanup
                 # retained. No late result is recycled into another request.
                 self._cleanup = asyncio.create_task(self._job.reap())
@@ -305,6 +315,7 @@ class SchemaReads:
     async def _pair(self, started: int, deadline: int) -> tuple[SchemaFact, SchemaFact] | None:
         core_fact: SchemaFact | None = None
         market_fact: SchemaFact | None = None
+        last = started
         for stage in range(_SCHEMA_STAGE_COUNT):
             proof = _SCHEMA_CHECK_ORIGIN
             if (
@@ -316,7 +327,7 @@ class SchemaReads:
                 or not proof[0]()
             ):
                 return None
-            self._check_context(started, deadline)
+            last = self._check_context(last, deadline)
             if stage == 0:
                 self._core_task = asyncio.create_task(
                     self.runtime.read_core_schema(deadline_ns=deadline)
@@ -372,11 +383,16 @@ class SchemaReads:
                 # the exact reader await has now finished, without data reuse.
                 self._failed = True
             self._core_task = None
-        if self._job is not None:
+        job = self._job
+        if job is not None:
             if self._cleanup is None:
-                self._cleanup = asyncio.create_task(self._job.reap())
-            await asyncio.shield(self._cleanup)
-            if not self._job.physical_reaped:
+                self._cleanup = asyncio.create_task(job.reap())
+            try:
+                await asyncio.shield(self._cleanup)
+            except (StoreError, MigrationError, WriterClosedError, TimeoutError, ValueError):
+                if not job.physical_reaped:
+                    raise
+            if not job.physical_reaped:
                 raise AdminReadError("SCHEMA_RETIREMENT_UNCONFIRMED")
             self._job = self._cleanup = None
 
@@ -424,7 +440,16 @@ class StoreAdminReads:
         if self._schemas is not None:
             if _SCHEMA_OPERATIONS is not _SCHEMA_OPERATIONS_ORIGIN:
                 return None
-            for binding, kind, name, operation, code, namespace, cells, values in _SCHEMA_OPERATIONS:
+            for (
+                binding,
+                kind,
+                name,
+                operation,
+                code,
+                namespace,
+                cells,
+                values,
+            ) in _SCHEMA_OPERATIONS:
                 if (
                     globals().get(binding) is not kind
                     or vars(kind).get(name) is not operation
@@ -432,7 +457,10 @@ class StoreAdminReads:
                     or operation.__code__ is not code
                     or operation.__globals__ is not namespace
                     or operation.__closure__ is not cells
-                    or any(cell.cell_contents is not value for cell, value in zip(cells or (), values, strict=True))
+                    or any(
+                        cell.cell_contents is not value
+                        for cell, value in zip(cells or (), values, strict=True)
+                    )
                 ):
                     return None
             facts = await self._schemas.read()
@@ -542,6 +570,14 @@ class StoreAdminReads:
 def _schema_operations_current() -> bool:
     if _SCHEMA_OPERATIONS is not _SCHEMA_OPERATIONS_ORIGIN:
         return False
+    kind, mro, slots = _SCHEMA_JOB_NATIVE
+    if (
+        RetainedJob is not kind
+        or type(kind) is not type
+        or kind.__mro__ != mro
+        or any(vars(kind).get(name) is not value for name, value in slots)
+    ):
+        return False
     return all(
         globals().get(binding) is kind
         and vars(kind).get(name) is operation
@@ -549,12 +585,22 @@ def _schema_operations_current() -> bool:
         and operation.__code__ is code
         and operation.__globals__ is namespace
         and operation.__closure__ is cells
-        and all(cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True))
+        and all(
+            cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True)
+        )
         for binding, kind, name, operation, code, namespace, cells, values in _SCHEMA_OPERATIONS
     )
 
 
 _SCHEMA_STAGE_COUNT = 3
+_SCHEMA_JOB_NATIVE = (
+    RetainedJob,
+    RetainedJob.__mro__,
+    tuple(
+        (name, vars(RetainedJob).get(name))
+        for name in ("__new__", "__getattribute__", "__setattr__", "__delattr__", "__dict__")
+    ),
+)
 _SCHEMA_OPERATIONS = tuple(
     (
         binding,

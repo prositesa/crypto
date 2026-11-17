@@ -1,0 +1,70 @@
+{
+  "at": "2026-11-17T00:13:23.699553+00:00",
+  "status": "FRESH_PUBLIC_CANDIDATE_STDLIB_TOML_AND_LITERAL_CONTRACT_PASS_SOURCE_REVIEW_PENDING",
+  "author": "RootCodex01a1d35d-6f16",
+  "mainclaim": "d3294f955283a988cbc4169267e8ba7a5163ba8f",
+  "cacheclaim_sha256": "471435811b9272d620f07e6b4b1efd7273af94d3f1716c2eebdff46802c68c13",
+  "candidate_sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+  "candidate_git_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+  "candidate_bytes": 554,
+  "old_opaque_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "old_alias_read_stat_hash_copy_materialized": false,
+  "new_content_source": "independently written from explicitly allowed parser and image/entrypoint/test contracts; no old content read",
+  "inputs": {
+    "src/trader/config/bootstrap.py": {
+      "metadata": "100644 61196f606699f6368c09154799c151b0a1ef8713 0\tsrc/trader/config/bootstrap.py",
+      "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8"
+    },
+    "src/trader/config/vocab.py": {
+      "metadata": "100644 19e44d0556d8cdd5d145d6bb2508f0819c356da2 0\tsrc/trader/config/vocab.py",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "metadata": "100644 4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0 0\ttests/unit/deploy/test_wrappers_static.py",
+      "sha256": "957a7c5c4e764cafbbf5890e04f2b1a2367cf901ff5055cb0a89a7d55390b25c"
+    },
+    "deploy/router/Dockerfile": {
+      "metadata": "100644 4172a62263aeecd2e467608ddd8df69a41f18ec0 0\tdeploy/router/Dockerfile",
+      "sha256": "29219d26df1095f2ef1c40ff9babdbab262371f5d7a8b807850f64425dc504d9"
+    },
+    "deploy/router/entrypoint.sh": {
+      "metadata": "100644 0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6 0\tdeploy/router/entrypoint.sh",
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+    },
+    "deploy/router/supervisor_image.py": {
+      "metadata": "100644 26223cf3e025e34e0f4d352246f16d93042a090a 0\tdeploy/router/supervisor_image.py",
+      "sha256": "f843294e275abeb4681992e3919b08d4abb34ccb711c14f276e8acf1ab1c46ac"
+    }
+  },
+  "model_fields": {
+    "paths": {
+      "data_dir": "/data/state",
+      "backups_dir": "/data/backups",
+      "logs_dir": "/data/logs",
+      "run_dir": "/run/trader-core"
+    },
+    "dashboard": {
+      "host": "172.31.0.2",
+      "port": 8443
+    },
+    "ipc": {
+      "kind": "unix_socket",
+      "allowed_peer_uids": [
+        0,
+        1002,
+        1003
+      ]
+    },
+    "release": {
+      "current": "0.0.0.dev0"
+    },
+    "service": {
+      "shutdown_timeout_s": 20
+    }
+  },
+  "original_parser_runtime": "UNRUN; no product imports/pytest on Windows",
+  "source_companions": "NONE_AUTHORIZED_OR_EDITED",
+  "scope": "one public TOML + own HF; exact runtime /run/trader-core retained; socket_path omitted uses original default; declared release label not observed VERSION/schema/facts/activation",
+  "review": "INDEPENDENT_PENDING_BEFORE_PHYSICAL_REPLACE",
+  "native_router": "NO_GRANT;.3 remains Claude until explicit user return"
+}

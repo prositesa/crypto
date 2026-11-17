@@ -1,0 +1,43 @@
+{
+  "at_utc": "2026-11-17T00:41:48.333452+00:00",
+  "status": "SOURCE_TEST1_CONFIGURED_STATIC_PASS_REVIEW_AND_RUNTIME_OPEN",
+  "before_sha256": "957a7c5c4e764cafbbf5890e04f2b1a2367cf901ff5055cb0a89a7d55390b25c",
+  "after_sha256": "ca4e3837a735c0214ad92043cac205509993d61d9928b48182530c4c59acb6a7",
+  "before_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+  "after_git_oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632",
+  "root_claim_sha256": "fbaee96f245c6c5f0149d73510107f016984addb7e1d493c4eccf86fbb715c06",
+  "own_beforeclaim_sha256": "5a08e483334e4cc7888f1adee52028f735fe9c45ceed7c322d1743ed3ce8d32c",
+  "ownHF_claim_commit_pushed_before_test_edit": "fafa904df3941275b4418c7303f271ec2014ee50",
+  "whole_byte_inverse_exact": true,
+  "whole_module_AST_inverse_exact": true,
+  "exact_changes": "ONE from trader.config import parse_bootstrap, ONE existingtest firstread reused as text, actual original parser result + JSONmodel equality + default actualsocketPath assertion",
+  "other3function_bytes_AST_held": {
+    "test_wrappers_root_only_env_i_and_no_secret_shell_handling": "c711b4de10514aff1ae3822b51b8f79bb97444b94f8ae84d34aa8de9631575fd",
+    "test_health_is_fixed_liveness_only_and_has_no_external_endpoint": "cdf8ab12e1e5c8fde69af802e48744f7171b1319becb27e297cc950b57d34834",
+    "test_documentation_keeps_c3_and_unimplemented_runtime_explicit": "3ad04a30c3d58aaf0c762804f5dc3d97cf9bf7a0facaa1e041f135a6884015c2"
+  },
+  "all_old_bootstrap_assert_count": 7,
+  "all_old_assertions_literals_held": true,
+  "new_assertions": 2,
+  "same_shipped_text_once": "OriginalUTF8text read exactlyonce and supplied to both stdlibtomllib and actualparse_bootstrap; nofixture/mock/stub/replacementparser",
+  "new_test_functions": 0,
+  "actual_target_selector": "tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+  "runtime": "UNRUN; no product/test import on Windows",
+  "static_result_sha256": "8f1cb78e1b45dd848dd7a29303d0635a85f71e2e1dca3cdf19f0a3ea80a753d7",
+  "static_context": "OriginalPG203 frozen6965/package source unchanged; ignoredstatic candidate/config byteexact atlogicalpath, actualimmutablePGsrc viaMYPYPATH; no per-rule/importwaiver, noPGcopyedit",
+  "prior_static_context_refusal": "static001 S10127 absoluteoutside-root relativepolicy mismatch preserved; before/aftercandidateca4e unchanged, format/mypy notstarted afterfail; configured002 usesoriginaltestrelativepath and passesall3",
+  "prior_results_not_retagged": [
+    "PG20338a243 measuredsource1/nonpy0/0 only",
+    "Native integrated reviewf7dc source526bb only",
+    "FreshTOMLb0ad/eaaIR685source-only"
+  ],
+  "nonauthor_review": "ROOT_OPEN; author does not self-C0",
+  "source_inputs": {
+    "pyproject.toml": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "src/trader/config/__init__.py": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/config/vocab.py": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+    "deploy/router/bootstrap.example.toml": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734"
+  },
+  "phase_native_build": "OPEN_NOT_GRANTED"
+}

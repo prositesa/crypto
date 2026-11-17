@@ -1,0 +1,134 @@
+--- a/tests/unit/service/test_native_paper_inputs.py
++++ b/tests/unit/service/test_native_paper_inputs.py
+@@ -46,7 +46,9 @@
+     from collections.abc import AsyncIterator, Iterator
+     from types import CodeType
+ 
++    from trader.config.settings import Settings
+     from trader.store.connection import WriterConnection
++    from trader.store.writer_thread import WriterThread
+     from trader_domain.risk_intent import TradeIntent
+ 
+ 
+@@ -69,6 +71,67 @@
+     )
+ 
+ 
++async def _join_actual_core_worker[T](
++    worker: asyncio.Task[T], cancellations: list[asyncio.CancelledError]
++) -> T:
++    while not worker.done():
++        try:
++            await asyncio.shield(worker)
++        except asyncio.CancelledError as error:
++            if worker.done() and worker.cancelled():
++                break
++            if not cancellations:
++                cancellations.append(error)
++    return worker.result()
++
++
++@asynccontextmanager
++async def _offloop_actual_core(
++    directory: Path, clock: SystemClock
++) -> AsyncIterator[tuple[Settings, store_runtime.ExecutionStoreRuntime, WriterThread]]:
++    manager = actual_core(directory, clock)
++    cancellations: list[asyncio.CancelledError] = []
++    opening = asyncio.create_task(asyncio.to_thread(manager.__enter__))
++    try:
++        values = await _join_actual_core_worker(opening, cancellations)
++    except BaseException as error:
++        if cancellations and error is not cancellations[0]:
++            raise BaseExceptionGroup(
++                "actual Core entry failed after observer cancellation", [cancellations[0], error]
++            ) from None
++        raise
++    interrupted = cancellations[0] if cancellations else None
++    failure: BaseException | None = interrupted
++    try:
++        if interrupted is None:
++            yield values
++    except BaseException as error:
++        failure = error
++        raise
++    finally:
++        closing = asyncio.create_task(
++            asyncio.to_thread(
++                manager.__exit__,
++                None if failure is None else type(failure),
++                failure,
++                None if failure is None else failure.__traceback__,
++            )
++        )
++        try:
++            await _join_actual_core_worker(closing, cancellations)
++        except BaseException as error:
++            first = (
++                failure if failure is not None else (cancellations[0] if cancellations else None)
++            )
++            if first is not None and error is not first:
++                raise BaseExceptionGroup("actual Core cleanup failed", [first, error]) from None
++            raise
++        if interrupted is not None:
++            raise interrupted
++        if failure is None and cancellations:
++            raise cancellations[0]
++
++
+ @asynccontextmanager
+ async def _factory_case(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@@ -79,22 +142,24 @@
+     ):
+         clock = rig.clock
+         assert type(clock) is SystemClock
+-        with actual_core(tmp_path, clock) as (settings, store, _core):
+-            async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+-                service = NativePaperService(
+-                    settings,
+-                    store,
+-                    public_source=source,
+-                    public_parts=parts,
+-                    wiring=wiring,
+-                    keys=(service_cases.BTC,),
+-                )
+-                try:
+-                    with _note_original_funding_pair_failure(), observe_original_setup_failure():
+-                        assert type(await service.start()) is NativePaperRuntime
+-                    yield service
+-                finally:
+-                    await service.close()
++        async with (
++            _offloop_actual_core(tmp_path, clock) as (settings, store, _core),
++            service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
++        ):
++            service = NativePaperService(
++                settings,
++                store,
++                public_source=source,
++                public_parts=parts,
++                wiring=wiring,
++                keys=(service_cases.BTC,),
++            )
++            try:
++                with _note_original_funding_pair_failure(), observe_original_setup_failure():
++                    assert type(await service.start()) is NativePaperRuntime
++                yield service
++            finally:
++                await service.close()
+ 
+ 
+ async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:
+@@ -663,7 +728,11 @@
+             assert original is not None
+             donor_directory = tmp_path / "same-clock-other-core"
+             donor_directory.mkdir()
+-            with actual_core(donor_directory, preview.parts.clock) as (_, _, other_core):
++            async with _offloop_actual_core(donor_directory, preview.parts.clock) as (
++                _,
++                _,
++                other_core,
++            ):
+                 assert other_core is not original
+                 try:
+                     store._core = other_core

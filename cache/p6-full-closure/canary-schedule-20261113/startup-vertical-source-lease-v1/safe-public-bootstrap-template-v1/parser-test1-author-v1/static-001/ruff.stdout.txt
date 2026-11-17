@@ -1,0 +1,283 @@
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:16:5
+   |
+14 | def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
+15 |     text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
+16 |     assert '[ "$(id -u)" -eq 0 ]' in text
+   |     ^^^^^^
+17 |     assert "exec env -i" in text
+18 |     assert "--wrapper-vault" in text
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:17:5
+   |
+15 |     text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
+16 |     assert '[ "$(id -u)" -eq 0 ]' in text
+17 |     assert "exec env -i" in text
+   |     ^^^^^^
+18 |     assert "--wrapper-vault" in text
+19 |     assert "--wrapper-ctl" in text
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:18:5
+   |
+16 |     assert '[ "$(id -u)" -eq 0 ]' in text
+17 |     assert "exec env -i" in text
+18 |     assert "--wrapper-vault" in text
+   |     ^^^^^^
+19 |     assert "--wrapper-ctl" in text
+20 |     assert '"$mode" "$@"' in text
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:19:5
+   |
+17 |     assert "exec env -i" in text
+18 |     assert "--wrapper-vault" in text
+19 |     assert "--wrapper-ctl" in text
+   |     ^^^^^^
+20 |     assert '"$mode" "$@"' in text
+21 |     unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:20:5
+   |
+18 |     assert "--wrapper-vault" in text
+19 |     assert "--wrapper-ctl" in text
+20 |     assert '"$mode" "$@"' in text
+   |     ^^^^^^
+21 |     unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+22 |     assert text.count(unset_keys) == 1
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:22:5
+   |
+20 |     assert '"$mode" "$@"' in text
+21 |     unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+22 |     assert text.count(unset_keys) == 1
+   |     ^^^^^^
+23 |     assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
+24 |     assert "/proc/1/environ" not in text
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:23:5
+   |
+21 |     unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+22 |     assert text.count(unset_keys) == 1
+23 |     assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
+   |     ^^^^^^
+24 |     assert "/proc/1/environ" not in text
+25 |     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:24:5
+   |
+22 |     assert text.count(unset_keys) == 1
+23 |     assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
+24 |     assert "/proc/1/environ" not in text
+   |     ^^^^^^
+25 |     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+26 |     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:26:5
+   |
+24 |     assert "/proc/1/environ" not in text
+25 |     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+26 |     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker
+   |     ^^^^^^
+27 |     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl" in docker
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:27:5
+   |
+25 |     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+26 |     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker
+27 |     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl" in docker
+   |     ^^^^^^
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:32:5
+   |
+30 | def test_health_is_fixed_liveness_only_and_has_no_external_endpoint() -> None:
+31 |     text = (DEPLOY / "health.sh").read_text(encoding="utf-8")
+32 |     assert "exec env -i" in text
+   |     ^^^^^^
+33 |     assert "supervisor_image.py --health" in text
+34 |     assert all(
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:33:5
+   |
+31 |     text = (DEPLOY / "health.sh").read_text(encoding="utf-8")
+32 |     assert "exec env -i" in text
+33 |     assert "supervisor_image.py --health" in text
+   |     ^^^^^^
+34 |     assert all(
+35 |         word not in text for word in ("curl ", "wget ", "https://", "172.31.", "TRADER_VAULT_KEY")
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:34:5
+   |
+32 |     assert "exec env -i" in text
+33 |     assert "supervisor_image.py --health" in text
+34 |     assert all(
+   |     ^^^^^^
+35 |         word not in text for word in ("curl ", "wget ", "https://", "172.31.", "TRADER_VAULT_KEY")
+36 |     )
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:38:5
+   |
+36 |     )
+37 |     caller = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+38 |     assert "def liveness(" in caller
+   |     ^^^^^^
+39 |     assert 'run.read("status.json", MAX_META)' in caller
+40 |     assert "parent != pid" in caller
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:39:5
+   |
+37 |     caller = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+38 |     assert "def liveness(" in caller
+39 |     assert 'run.read("status.json", MAX_META)' in caller
+   |     ^^^^^^
+40 |     assert "parent != pid" in caller
+41 |     assert "HEALTH_AGE_NS: Final = 30 * 1_000_000_000" in caller
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:40:5
+   |
+38 |     assert "def liveness(" in caller
+39 |     assert 'run.read("status.json", MAX_META)' in caller
+40 |     assert "parent != pid" in caller
+   |     ^^^^^^
+41 |     assert "HEALTH_AGE_NS: Final = 30 * 1_000_000_000" in caller
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:41:5
+   |
+39 |     assert 'run.read("status.json", MAX_META)' in caller
+40 |     assert "parent != pid" in caller
+41 |     assert "HEALTH_AGE_NS: Final = 30 * 1_000_000_000" in caller
+   |     ^^^^^^
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:48:5
+   |
+46 |     value = tomllib.loads(text)
+47 |     config = parse_bootstrap(text)
+48 |     assert config.model_dump(mode="json", exclude_none=True) == value
+   |     ^^^^^^
+49 |     assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")
+50 |     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:49:5
+   |
+47 |     config = parse_bootstrap(text)
+48 |     assert config.model_dump(mode="json", exclude_none=True) == value
+49 |     assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")
+   |     ^^^^^^
+50 |     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
+51 |     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:50:5
+   |
+48 |     assert config.model_dump(mode="json", exclude_none=True) == value
+49 |     assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")
+50 |     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
+   |     ^^^^^^
+51 |     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
+52 |     assert value["service"] == {"shutdown_timeout_s": 20}
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:51:5
+   |
+49 |     assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")
+50 |     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
+51 |     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
+   |     ^^^^^^
+52 |     assert value["service"] == {"shutdown_timeout_s": 20}
+53 |     assert value["release"] == {"current": "0.0.0.dev0"}
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:52:5
+   |
+50 |     assert value["dashboard"] == {"host": "172.31.0.2", "port": 8443}
+51 |     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
+52 |     assert value["service"] == {"shutdown_timeout_s": 20}
+   |     ^^^^^^
+53 |     assert value["release"] == {"current": "0.0.0.dev0"}
+54 |     paths = tuple(Path(text) for text in value["paths"].values())
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:53:5
+   |
+51 |     assert value["ipc"] == {"kind": "unix_socket", "allowed_peer_uids": [0, 1002, 1003]}
+52 |     assert value["service"] == {"shutdown_timeout_s": 20}
+53 |     assert value["release"] == {"current": "0.0.0.dev0"}
+   |     ^^^^^^
+54 |     paths = tuple(Path(text) for text in value["paths"].values())
+55 |     for first in paths:
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:56:9
+   |
+54 |     paths = tuple(Path(text) for text in value["paths"].values())
+55 |     for first in paths:
+56 |         assert first.is_absolute()
+   |         ^^^^^^
+57 |         for second in paths:
+58 |             assert first == second or not first.is_relative_to(second)
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:58:13
+   |
+56 |         assert first.is_absolute()
+57 |         for second in paths:
+58 |             assert first == second or not first.is_relative_to(second)
+   |             ^^^^^^
+59 |     assert set(value) == {"paths", "dashboard", "ipc", "release", "service"}
+   |
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:59:5
+   |
+57 |         for second in paths:
+58 |             assert first == second or not first.is_relative_to(second)
+59 |     assert set(value) == {"paths", "dashboard", "ipc", "release", "service"}
+   |     ^^^^^^
+
+assert: Use of `assert` detected
+  --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\p6-public-bootstrap-template\tests\unit\deploy\test_wrappers_static.py:79:9
+   |
+77 |         "Q-SI3-1/A3",
+78 |     ):
+79 |         assert phrase in text
+   |         ^^^^^^
+
+Found 27 errors.

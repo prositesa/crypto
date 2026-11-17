@@ -1,0 +1,519 @@
+{
+  "at": "2026-11-17T00:32:04.946830+00:00",
+  "status": "AST_ONLY_BODY_DIFF_AND_LITERAL_CENSUS_NOT_COLLECTION",
+  "functions": {
+    "src/trader/store/runtime.py": {
+      "old_count": 52,
+      "new_count": 58,
+      "old_changed": {
+        "ExecutionStoreRuntime.__init__": {
+          "before": {
+            "raw_sha256": "a9a263fbca29d75dab8dc7b68f3bc8d4479fc03e99f9fa06f8b8e2223ba54c26",
+            "AST_sha256": "779e5a6155e59267a44160a74293adcac8d1577e0fc8969f8bfc29735d278f90",
+            "lines": [
+              120,
+              135
+            ]
+          },
+          "after": {
+            "raw_sha256": "8690fce285dc4eae342a3343294f06e0a8bba301e81c4cc434d7e6bba6b32fd9",
+            "AST_sha256": "cfbb358523a4ed598f39630c3d264d7b1a5e7ba7da9b898e7b9f5d2a6b92fee0",
+            "lines": [
+              126,
+              144
+            ]
+          }
+        },
+        "ExecutionStoreRuntime.market_schema_fact": {
+          "before": {
+            "raw_sha256": "8caa065bb0570151d14aa1a9492b5b9d774c421d038a23f86c185660df4ad62b",
+            "AST_sha256": "0889453e717e52cdbcde471de26e80e2b742f9022c9f6d16b53643b08a001fef",
+            "lines": [
+              437,
+              440
+            ]
+          },
+          "after": {
+            "raw_sha256": "ca2de5c8f1208c98329fd0b4b7886224b6aca0ea6b943ccf72623216ed7f6152",
+            "AST_sha256": "a3a885ab82b2e5ac4eb578614f4fe20bcf246d451bec1b94779f24a3ef447d4a",
+            "lines": [
+              595,
+              598
+            ]
+          }
+        },
+        "ExecutionStoreRuntime.close": {
+          "before": {
+            "raw_sha256": "fc23be4fb5065cde326a2183fdbb25945ca6fee454c24262afc366a17514cb95",
+            "AST_sha256": "485dcd57074d9a42f330e8539f5e9f8f4673b1a653504fcbde3ed3ec843903d8",
+            "lines": [
+              482,
+              500
+            ]
+          },
+          "after": {
+            "raw_sha256": "6432d8c40018251c2a5c6b4bc285fa998c19b552a76cd3aa85c074c54a7367d1",
+            "AST_sha256": "c562d148ecda83df1ef5734968223805b5821babe139edf08e81c127dd8a57b8",
+            "lines": [
+              640,
+              668
+            ]
+          }
+        }
+      },
+      "new_names": [
+        "ExecutionStoreRuntime.open_market_schema",
+        "ExecutionStoreRuntime.read_core_schema",
+        "ExecutionStoreRuntime.read_core_schema.capture",
+        "ExecutionStoreRuntime.read_core_schema.current",
+        "ExecutionStoreRuntime.schema_read_context",
+        "_release_reader_current"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "old_count": 15,
+      "new_count": 24,
+      "old_changed": {
+        "StoreAdminReads.__init__": {
+          "before": {
+            "raw_sha256": "cff9b20b8a2f230909878e19b90325220eb7f13a930e90b4201c3111b814ce0b",
+            "AST_sha256": "ad25656220b5f33f40df34b864280c1ac0da75b4eb5564cec06e01ed95295482",
+            "lines": [
+              224,
+              247
+            ]
+          },
+          "after": {
+            "raw_sha256": "e12e9531a9ed7168003a4c0e52a21431b0f612e1cd3e9c0a931a9b25170d11ae",
+            "AST_sha256": "479fe1ff767b40dae9c8b24c9344cafa928e018deb04418ede406efe0db7d81e",
+            "lines": [
+              401,
+              430
+            ]
+          }
+        },
+        "StoreAdminReads._read": {
+          "before": {
+            "raw_sha256": "266c2efcbb8bd0a7848b895e1bc226a5d24548c1ccae7adbfcdc04c4f9d54f4c",
+            "AST_sha256": "4fef0d007bc45363f849fbbe664fa680100edc78b54f8fd63c1bc0a37cbdcc15",
+            "lines": [
+              265,
+              275
+            ]
+          },
+          "after": {
+            "raw_sha256": "382161e2508e653169fe3f4634c71c0395dc0da09a276e9152c0ec215841f6bc",
+            "AST_sha256": "7f4eb832ef20db4003f7d62e761c3d9e98f2c3bf3c829067f275c58e713dea3f",
+            "lines": [
+              492,
+              514
+            ]
+          }
+        },
+        "StoreAdminReads.read": {
+          "before": {
+            "raw_sha256": "e1d6611db83e3b88d0cc21368ec4fbb2d86449756072beeac342f6791f7fb3ae",
+            "AST_sha256": "0b6c194c0c960718625afc179ed66a017e06b1fa2d8caa6879fe5d038d6504d9",
+            "lines": [
+              277,
+              327
+            ]
+          },
+          "after": {
+            "raw_sha256": "c6d4bc251218abe2cc7f8aaca71ebf8839ee7f3c13030c8c628507adc3e153fb",
+            "AST_sha256": "a61384c6d3e5e4976328fb00a06e5dd1f9f0c6260e8988e8d81c2b4f7b25f0c2",
+            "lines": [
+              516,
+              567
+            ]
+          }
+        }
+      },
+      "new_names": [
+        "SchemaReads.__init__",
+        "SchemaReads._check_context",
+        "SchemaReads._market",
+        "SchemaReads._pair",
+        "SchemaReads._previous_retired",
+        "SchemaReads.read",
+        "SchemaReads.reap",
+        "StoreAdminReads._schemas_status",
+        "_schema_operations_current"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "old_count": 22,
+      "new_count": 22,
+      "old_changed": {
+        "compose_admin": {
+          "before": {
+            "raw_sha256": "8c611ccec7fc78c68f349928820b292490d1be1a6bedc6b2ef87ee0876d3c96a",
+            "AST_sha256": "8e1e257523804be43f75e1bf83cea14b63af0934ecfbd1188c70aeb0810b802b",
+            "lines": [
+              97,
+              141
+            ]
+          },
+          "after": {
+            "raw_sha256": "1b8ea69990050a1dbedffe60f9f0e97e9668c696437c0c8e2739bb742dc1849d",
+            "AST_sha256": "6b6db7afeed14a7be2a578e9ab39837984edc2ccd40b9eed0b07e395e83e3dc4",
+            "lines": [
+              112,
+              160
+            ]
+          }
+        },
+        "_AdminLifetime.__init__": {
+          "before": {
+            "raw_sha256": "6450ded46e04d4e30bd9cbdca4f92f9a28fbaf10e2ebe1332f94d7e278e76b3d",
+            "AST_sha256": "58a28ecbec2557fc078dc1c97edec581e345d414fcea20129162a9acbb8cf360",
+            "lines": [
+              163,
+              182
+            ]
+          },
+          "after": {
+            "raw_sha256": "964a60973988b39062004c8c6c3b99bd125e1abf783292ddba67516445a77c54",
+            "AST_sha256": "72918624c50203213a0513d5815826afb4ab440035aedff39171e223489a44ee",
+            "lines": [
+              182,
+              216
+            ]
+          }
+        },
+        "_AdminLifetime._prepare": {
+          "before": {
+            "raw_sha256": "2ec96e333f6bdd3d4172bfe03c5819d8f3184586eca4da37aadeb87519355d9d",
+            "AST_sha256": "45e50775a0aeb45148b0eee42bb597b74b6e884a222450e1330fe69c8eb71b5d",
+            "lines": [
+              219,
+              286
+            ]
+          },
+          "after": {
+            "raw_sha256": "09a7598183e4c3a340a7af6786bfbf114b9ec62ca6fa3fae547ae9e7802b2a04",
+            "AST_sha256": "e2b6c3d21756662ced1de64141278393eee30d711e0172b1b4796e3b0edb5c10",
+            "lines": [
+              253,
+              322
+            ]
+          }
+        },
+        "_AdminLifetime._prepare.initial_snapshot": {
+          "before": {
+            "raw_sha256": "8f07c1c9105526689b433a5686b1d215fc30e2e776aa7797559b04f4b0046579",
+            "AST_sha256": "fdd9c77299f4f61265ab19e1c70c096763b2c6c626ba9782fbc697d85b637fc5",
+            "lines": [
+              222,
+              230
+            ]
+          },
+          "after": {
+            "raw_sha256": "d8a13a955db9d47ed9c86f6de099b33c041f198af56d7d6a81147540ae278014",
+            "AST_sha256": "c2a9ca37e1524fddf4829a329bdc55bb4309f6297f23b1dbfe7c31788f266da5",
+            "lines": [
+              256,
+              265
+            ]
+          }
+        },
+        "_AdminLifetime._prepare.open_safety": {
+          "before": {
+            "raw_sha256": "c5c192459b899173267477a848f134d4942a03b260759cb79b2894830a67e4b2",
+            "AST_sha256": "0fa676c59180c4581c90c888cd1ff1e6613ea08a325f154754b932c5a90b8bf0",
+            "lines": [
+              241,
+              278
+            ]
+          },
+          "after": {
+            "raw_sha256": "a7c77a2fff5324fc9ebeacea35fcfd1ba555402605656e9515f7848da95542ee",
+            "AST_sha256": "b2c1ff5bd05eafae4374b45b1984327f7f3efc5181bb388a4ed4d92dee6070aa",
+            "lines": [
+              276,
+              314
+            ]
+          }
+        },
+        "_AdminLifetime._retire": {
+          "before": {
+            "raw_sha256": "5e257954baab64ac4bb4342505b86a5b61179bfb9de50531f6c78ae25fb26211",
+            "AST_sha256": "23705914e1d1fc6bd200645ff936c74c3feabeec80db83342acd66154d6783c4",
+            "lines": [
+              341,
+              378
+            ]
+          },
+          "after": {
+            "raw_sha256": "69008531ce1cf403130d21596ac8f583527cc79c49177dbf0133340c1ef55c0b",
+            "AST_sha256": "4a6c847459d2ba35f46ff6e63d05e6c580b5fde3468789e2a3bfcac9c7ceb770",
+            "lines": [
+              377,
+              415
+            ]
+          }
+        }
+      },
+      "new_names": [],
+      "old_all_other_raw_AST_held": true
+    },
+    "src/trader/sys/service/app.py": {
+      "old_count": 45,
+      "new_count": 45,
+      "old_changed": {},
+      "new_names": [],
+      "old_all_other_raw_AST_held": true
+    },
+    "src/trader_domain/admin_wire.py": {
+      "old_count": 14,
+      "new_count": 19,
+      "old_changed": {
+        "peer_may": {
+          "before": {
+            "raw_sha256": "afd47b2e79fe97451e79d033ed7c00be3de107a362ab9629729c166c564cf827",
+            "AST_sha256": "ed8d7cdf1c89c850b7d3ece4b205f0fdcc8ceecd291bf06ede9d6bd192af0f62",
+            "lines": [
+              426,
+              429
+            ]
+          },
+          "after": {
+            "raw_sha256": "241352c6a0cb606f6f9ddad9d89b719dc51ea8f470cf68d33d4266494ba393ff",
+            "AST_sha256": "f200d9c5352e2427e480d4aaa2a052e1363415d37654ee7f6da042398dc5fb8b",
+            "lines": [
+              491,
+              496
+            ]
+          }
+        }
+      },
+      "new_names": [
+        "ReadReply.release_schema_rows",
+        "_release_schema_row",
+        "_schema_hash",
+        "_schema_integer",
+        "_schema_migration"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "old_count": 16,
+      "new_count": 16,
+      "old_changed": {},
+      "new_names": [],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "old_count": 19,
+      "new_count": 36,
+      "old_changed": {},
+      "new_names": [
+        "_assert_actual_schema_pair",
+        "_schema_command",
+        "schema_runtime",
+        "test_schema_cancel_keeps_original_market_job_retained_until_physical_reap",
+        "test_schema_cancel_keeps_original_market_job_retained_until_physical_reap.scenario",
+        "test_schema_cancel_keeps_original_market_job_retained_until_physical_reap.scenario.observe",
+        "test_schema_one_outer_deadline_refuses_late_market_result_without_reuse",
+        "test_schema_one_outer_deadline_refuses_late_market_result_without_reuse.scenario",
+        "test_schema_one_outer_deadline_refuses_late_market_result_without_reuse.scenario.observe",
+        "test_schema_reads_missing_market_never_substitute_paper_or_provision_on_read",
+        "test_schema_reads_observe_real_pair_freshly_without_store_writes",
+        "test_schema_reads_observe_real_pair_freshly_without_store_writes.scenario",
+        "test_schema_reads_reject_same_runtime_context_drift_and_fresh_owner_restores",
+        "test_schema_reads_reject_same_runtime_context_drift_and_fresh_owner_restores.scenario",
+        "test_schema_reads_use_original_reader_while_financial_writer_job_is_held",
+        "test_schema_reads_use_original_reader_while_financial_writer_job_is_held.held_writer",
+        "test_schema_reads_use_original_reader_while_financial_writer_job_is_held.scenario"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "old_count": 37,
+      "new_count": 46,
+      "old_changed": {},
+      "new_names": [
+        "_open_release_market",
+        "_release_command",
+        "test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal",
+        "test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal.scenario",
+        "test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root",
+        "test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root.scenario",
+        "test_release_schema_composition_rejects_another_real_runtime_source",
+        "test_release_schema_composition_without_explicit_source_is_unavailable",
+        "test_release_schema_composition_without_explicit_source_is_unavailable.scenario"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/service/test_app.py": {
+      "old_count": 88,
+      "new_count": 88,
+      "old_changed": {},
+      "new_names": [],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "old_count": 16,
+      "new_count": 23,
+      "old_changed": {
+        "test_the_verb_list_is_pinned_to_4_3_as_amended": {
+          "before": {
+            "raw_sha256": "1d40d3edabb9f176054dde553c00282b7f1287279c8599ca7d4d6a7d7c41cf0f",
+            "AST_sha256": "c0870388e6954c0d3b092ddb2ba1f60772b5499e5294402d37042aa8b47c6ebf",
+            "lines": [
+              59,
+              80
+            ]
+          },
+          "after": {
+            "raw_sha256": "36dd8586a10c695f62b841551cb6fa40ce1a962c7c55d3e48455f599debf3986",
+            "AST_sha256": "3747fce0f30217dd589ce1876772e30ca7c3f98879af816ed3d9d277eec4f9f8",
+            "lines": [
+              61,
+              83
+            ]
+          }
+        },
+        "test_the_peer_matrix_is_exact": {
+          "before": {
+            "raw_sha256": "7dd4154391511cd74b5a95e91ec1a1cb16b1281e961882b283182de949978e2d",
+            "AST_sha256": "0f1786447504feef38a8e0e6970b35d8494305dbc408e2f9c4436cd38a3e0769",
+            "lines": [
+              106,
+              112
+            ]
+          },
+          "after": {
+            "raw_sha256": "05db0c6441f06248eb212f27dd2358f0c0f00a825459a78a3b7e7245e5ad1a09",
+            "AST_sha256": "d09f0485aff8bf7500f53ed8e0177ca06dfbb0b50393b67ec6ef2e3c06c33bd6",
+            "lines": [
+              109,
+              116
+            ]
+          }
+        }
+      },
+      "new_names": [
+        "_release_payload",
+        "_release_rows",
+        "test_release_schemas_original_codec_refuses_bad_fact_field",
+        "test_release_schemas_original_codec_refuses_nonexact_pair_structure",
+        "test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields",
+        "test_release_schemas_refuses_nonroot_and_nonnative_uid_data",
+        "test_release_schemas_request_refuses_caller_selected_facts"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "old_count": 14,
+      "new_count": 16,
+      "old_changed": {},
+      "new_names": [
+        "_release_schema_exchange",
+        "test_release_schema_socket_routes_original_codec_to_root_only_real_store_reads"
+      ],
+      "old_all_other_raw_AST_held": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "old_count": 122,
+      "new_count": 130,
+      "old_changed": {},
+      "new_names": [
+        "_assert_release_schema_goal",
+        "_assert_release_schema_native_retirement",
+        "_assert_release_schema_read_contract",
+        "_assert_release_schema_retained_budget",
+        "_release_schema_method",
+        "_release_schema_sources",
+        "test_release_schema_rejects_same_raw_causal_context_mutants",
+        "test_release_schema_uses_closed_root_read_and_original_bounded_retirement"
+      ],
+      "old_all_other_raw_AST_held": true
+    }
+  },
+  "new_tests": [
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_reads_observe_real_pair_freshly_without_store_writes",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_reads_use_original_reader_while_financial_writer_job_is_held",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_reads_missing_market_never_substitute_paper_or_provision_on_read",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_reads_reject_same_runtime_context_drift_and_fresh_owner_restores",
+      "literal_cases": 5
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_cancel_keeps_original_market_job_retained_until_physical_reap",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_schema_one_outer_deadline_refuses_late_market_result_without_reuse",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_release_schema_composition_without_explicit_source_is_unavailable",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_release_schema_composition_rejects_another_real_runtime_source",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_refuses_nonroot_and_nonnative_uid_data",
+      "literal_cases": 10
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_bad_fact_field",
+      "literal_cases": 26
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_nonexact_pair_structure",
+      "literal_cases": 9
+    },
+    {
+      "selector": "tests/unit/service/test_admin_wire.py::test_release_schemas_request_refuses_caller_selected_facts",
+      "literal_cases": 8
+    },
+    {
+      "selector": "tests/unit/service/test_server_admin.py::test_release_schema_socket_routes_original_codec_to_root_only_real_store_reads",
+      "literal_cases": 3
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_release_schema_uses_closed_root_read_and_original_bounded_retirement",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_release_schema_rejects_same_raw_causal_context_mutants",
+      "literal_cases": 6
+    }
+  ],
+  "new_direct_testfunctions": 18,
+  "new_literal_cases": 78,
+  "new_dynamic_case_functions": [],
+  "old_test6_direct_count": 84,
+  "legacy_dynamic_selectors_UNRUN": [
+    "tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader"
+  ],
+  "reserved_request_absent": true,
+  "scope": "Literal function selectors and parameter-list lengths only. Old dynamic AdminVerb/REQUESTS collection is affected by new enum/request and remains UNRUN; no old/new aggregate runtime acceptance."
+}

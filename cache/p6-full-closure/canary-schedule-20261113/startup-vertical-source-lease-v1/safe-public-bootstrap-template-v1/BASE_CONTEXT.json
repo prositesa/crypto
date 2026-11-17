@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-17T00:17:02.222547+00:00",
+  "status": "ACTUAL_TASK_BASE_SOURCE_CONTEXT_QUALIFIED_FOR_ONE_PUBLIC_TEMPLATE_ONLY",
+  "head": "e93e400259b576c550602a719322aec511b5dd54",
+  "inputs": {
+    "src/trader/config/bootstrap.py": {
+      "oid": "61196f606699f6368c09154799c151b0a1ef8713",
+      "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "same_as_prior_review": true
+    },
+    "src/trader/config/vocab.py": {
+      "oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+      "same_as_prior_review": true
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+      "sha256": "957a7c5c4e764cafbbf5890e04f2b1a2367cf901ff5055cb0a89a7d55390b25c",
+      "same_as_prior_review": true
+    },
+    "deploy/router/Dockerfile": {
+      "oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+      "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "same_as_prior_review": false
+    },
+    "deploy/router/entrypoint.sh": {
+      "oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+      "same_as_prior_review": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "same_as_prior_review": false
+    }
+  },
+  "qualified_unchanged_semantics": "Parser/vocab/wrapper assertions/entrypoint bytes exact to685d review. Actual base Docker COPY retains0644 example -> /etc/trader/bootstrap.toml; actual base supervisor CORE_RUN exactly Path(/run/trader-core).",
+  "different_whole_image_sources": [
+    "deploy/router/Dockerfile",
+    "deploy/router/supervisor_image.py"
+  ],
+  "limit": "Whole image source/behaviour not declared unchanged or accepted. No IMAGE/native/runtime credit. Only exact template contract, actual existing parser/test bodies unchanged.",
+  "old_alias_content_read_stat_hash_materialize": false,
+  "candidate_sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+  "source_review_sha256": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149"
+}

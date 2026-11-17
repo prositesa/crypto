@@ -1,0 +1,764 @@
+--- a/tests/architecture/rules/hygiene.py
++++ b/tests/architecture/rules/hygiene.py
+@@ -25,7 +25,6 @@
+ import re
+ import tokenize
+ from collections import Counter
+-from collections.abc import Mapping
+ from dataclasses import dataclass
+ 
+ from tests.architecture.rules.sources import Resolver, Violation
+@@ -173,21 +172,6 @@
+     items: tuple["_DefinitionValue", ...] = ()
+ 
+ 
+-@dataclass(frozen=True, slots=True)
+-class _ImportFootprint:
+-    """Initializer integrity is separate from declaration-effect acceptance."""
+-
+-    facts: "_DefinitionFacts"
+-    writes: frozenset[tuple[object, str]]
+-    contains_own_state: bool
+-
+-
+-@dataclass(slots=True)
+-class _LocalDictionary:
+-    owner: str
+-    values: dict[tuple[str, object], _DefinitionValue]
+-
+-
+ class _ModuleBindings(ast.NodeVisitor):
+     """Bindings of this module only; nested runtime scopes cannot shadow its builtins."""
+ 
+@@ -224,31 +208,16 @@
+     overloaded operator can supply a fact. Cross-source completion calls remain findings.
+     """
+ 
+-    def __init__(
+-        self,
+-        tree: ast.Module,
+-        program: "_SourceDefinitionProof | None" = None,
+-        label: str = "",
+-        *,
+-        initializing: bool = False,
+-    ) -> None:
++    def __init__(self, tree: ast.Module) -> None:
+         self.tree = tree
+-        self.program, self.label = program, label
+-        self.initializing = initializing
+-        self.initialization_owner = label
+-        self.own_state = False
+         self.bindings: dict[str, _DefinitionValue] = {}
+         self.module_names = _ModuleBindings(tree).names
+         self.builtins_original = not self.module_names["__builtins__"]
+ 
+     def fork(self) -> "_DefinitionFacts":
+-        result = _DefinitionFacts(
+-            self.tree, self.program, self.label, initializing=self.initializing
+-        )
++        result = _DefinitionFacts(self.tree)
+         result.bindings.update(self.bindings)
+         result.builtins_original = self.builtins_original
+-        result.initialization_owner = self.initialization_owner
+-        result.own_state = self.own_state
+         return result
+ 
+     def blocked(self) -> "_DefinitionFacts":
+@@ -263,16 +232,11 @@
+             return _DefinitionValue(type(node.value).__name__, node.value)
+         if isinstance(node, ast.Name):
+             return self.bindings.get(node.id)
+-        result = self._derived_value(node)
+-        if result is None and self.program is not None and isinstance(node, ast.Call):
+-            return self.program.call(node, self)
+-        return result
++        return self._derived_value(node)
+ 
+     def _derived_value(self, node: ast.expr) -> _DefinitionValue | None:
+         if isinstance(node, ast.Tuple):
+             return self._tuple(node)
+-        if isinstance(node, ast.Dict) and self.program is not None:
+-            return self.program.dictionary(node, self)
+         if isinstance(node, ast.Attribute):
+             return self._attribute(node)
+         if isinstance(node, ast.Subscript):
+@@ -319,7 +283,6 @@
+             not self.builtins_original
+             or not isinstance(node.func, ast.Name)
+             or self.module_names[node.func.id]
+-            or node.func.id in self.bindings
+             or node.keywords
+             or len(node.args) != 1
+         ):
+@@ -369,7 +332,6 @@
+             and isinstance(failure.exc.func, ast.Name)
+             and failure.exc.func.id in {"RuntimeError", "TypeError", "ValueError"}
+             and not self.module_names[failure.exc.func.id]
+-            and failure.exc.func.id not in self.bindings
+             and len(failure.exc.args) == 1
+             and isinstance(failure.exc.args[0], ast.Constant)
+             and type(failure.exc.args[0].value) is str
+@@ -429,13 +391,7 @@
+             return self._extend(node)
+         if isinstance(node, ast.For):
+             return self._loop(node)
+-        if isinstance(node, ast.If):
+-            return self.guard(node)
+-        return (
+-            self.program is not None
+-            and isinstance(node, ast.Expr)
+-            and self.value(node.value) is not None
+-        )
++        return isinstance(node, ast.If) and self.guard(node)
+ 
+     def _annotation(self, node: ast.expr | None) -> bool:
+         if node is None or isinstance(node, ast.Constant):
+@@ -480,31 +436,16 @@
+             for statement in node.body
+         )
+ 
+-    def _definition_binding(self, node: ast.stmt) -> bool:
+-        if isinstance(node, ast.ClassDef) and self._class(node):
+-            identity = node if self.program is None else object()
+-            self.bindings[node.name] = _DefinitionValue("class", identity, owned=True)
+-            return True
+-        if self.program is not None and isinstance(node, ast.Import | ast.ImportFrom):
+-            imported = self.program.import_bindings(node, self)
+-            if imported is not None:
+-                self.bindings.update(imported)
+-                return True
+-        return False
+-
+     def observe(self, node: ast.stmt) -> None:
+         if not self.builtins_original:
+             return
+         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+             return
+         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and self._function(node):
+-            self.bindings[node.name] = (
+-                _DefinitionValue("function", node, owned=True)
+-                if self.program is None
+-                else self.program.define(node, self)
+-            )
++            self.bindings[node.name] = _DefinitionValue("function", node, owned=True)
+             return
+-        if self._definition_binding(node):
++        if isinstance(node, ast.ClassDef) and self._class(node):
++            self.bindings[node.name] = _DefinitionValue("class", node, owned=True)
+             return
+         if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+             value = self.value(node.value)
+@@ -525,286 +466,6 @@
+         # carry a definition fact across it, including work hidden in an assignment.
+         self.bindings.clear()
+         self.builtins_original = False
+-
+-
+-class _SourceDefinitionProof:
+-    """A bounded original-source call proof, never a Python source evaluator.
+-
+-    Only already-proved lexical functions, native definition data and their metadata are
+-    callable inputs. Missing imported bodies, cycles, decorators, dynamic receivers and
+-    every unsupported eager statement stop the proof. Function bodies returned as values
+-    are deferred; their defaults and annotations still pass the original definition check.
+-    """
+-
+-    def __init__(self, sources: Mapping[str, ast.Module]) -> None:
+-        self.sources = dict(sources)
+-        self.labels: dict[str, str] = {}
+-        self.modules: dict[str, _ImportFootprint | None] = {}
+-        self.loading: set[str] = set()
+-        self.functions: dict[
+-            object, tuple[ast.FunctionDef | ast.AsyncFunctionDef, _DefinitionFacts, str]
+-        ] = {}
+-        self.calling: set[object] = set()
+-        self.dictionaries: dict[object, _LocalDictionary] = {}
+-        self.writes: set[tuple[object, str]] = set()
+-        self.state_writes: set[object] = set()
+-        self.reasons: list[tuple[str, int, str]] = []
+-        for label in self.sources:
+-            name = label.removeprefix("src/").removesuffix(".py")
+-            name = name.removesuffix("/__init__").replace("/", ".")
+-            if name in self.labels:
+-                self.labels[name] = ""
+-            else:
+-                self.labels[name] = label
+-
+-    def failure(self, label: str, node: ast.AST, detail: str) -> None:
+-        self.reasons.append((label, getattr(node, "lineno", 0), detail))
+-
+-    def define(
+-        self, node: ast.FunctionDef | ast.AsyncFunctionDef, facts: _DefinitionFacts
+-    ) -> _DefinitionValue:
+-        # Each actual definition evaluation allocates a distinct function. Sharing the AST
+-        # does not make two factory results aliases or give them the same closure state.
+-        identity = object()
+-        self.functions[identity] = node, facts, facts.initialization_owner
+-        return _DefinitionValue("function", identity, owned=True)
+-
+-    def dictionary(self, node: ast.Dict, facts: _DefinitionFacts) -> _DefinitionValue | None:
+-        values: dict[tuple[str, object], _DefinitionValue] = {}
+-        for key_node, value_node in zip(node.keys, node.values, strict=True):
+-            if not isinstance(key_node, ast.Constant):
+-                return None
+-            key = self.scalar_key(facts.value(key_node))
+-            value = facts.value(value_node)
+-            if key is None or value is None or not self.native_data(value):
+-                return None
+-            values[key] = value
+-        identity = object()
+-        self.dictionaries[identity] = _LocalDictionary(facts.initialization_owner, values)
+-        return _DefinitionValue("local_dictionary", identity)
+-
+-    @staticmethod
+-    def scalar_key(value: _DefinitionValue | None) -> tuple[str, object] | None:
+-        if value is None or value.kind not in {"str", "int", "bytes", "NoneType"}:
+-            return None
+-        return value.kind, value.identity
+-
+-    def native_data(self, value: _DefinitionValue) -> bool:
+-        if value.kind == "tuple":
+-            return all(self.native_data(item) for item in value.items)
+-        return value.kind in {"str", "int", "bool", "bytes", "NoneType", "float", "complex"}
+-
+-    def initialization_write(self, node: ast.Assign, facts: _DefinitionFacts) -> bool:
+-        """A fresh provider-owned scalar table cannot mutate an importer or its builtins.
+-
+-        This is an integrity footprint ONLY. It never grants declaration purity and never
+-        suppresses the original provider's HYG-2 mutable-state finding. Shared/imported
+-        receivers, unknown values, callbacks and possible finalizers remain unavailable.
+-        """
+-        if not facts.initializing or len(node.targets) != 1:
+-            return False
+-        target = node.targets[0]
+-        if not isinstance(target, ast.Subscript):
+-            return False
+-        receiver, key, value = (
+-            facts.value(target.value),
+-            self.scalar_key(facts.value(target.slice)),
+-            facts.value(node.value),
+-        )
+-        region = None if receiver is None else self.dictionaries.get(receiver.identity)
+-        if (
+-            receiver is None
+-            or receiver.kind != "local_dictionary"
+-            or region is None
+-            or region.owner != facts.initialization_owner
+-            or key is None
+-            or value is None
+-            or not self.native_data(value)
+-        ):
+-            return False
+-        region.values[key] = value
+-        self.writes.add((receiver.identity, "item"))
+-        self.state_writes.add(receiver.identity)
+-        facts.own_state = True
+-        return True
+-
+-    def module(self, name: str) -> _ImportFootprint | None:
+-        label = self.labels.get(name)
+-        if not label or label in self.loading:
+-            return None
+-        if label in self.modules:
+-            return self.modules[label]
+-        self.loading.add(label)
+-        facts = _DefinitionFacts(self.sources[label], self, label, initializing=True)
+-        self.modules[label] = None
+-        prior_writes = self.writes.copy()
+-        prior_state = self.state_writes.copy()
+-        try:
+-            for statement in facts.tree.body:
+-                if not self.advance(statement, facts):
+-                    self.failure(
+-                        label, statement, "unknown imported initializer write/callback footprint"
+-                    )
+-                    return None
+-            summary = _ImportFootprint(
+-                facts,
+-                frozenset(self.writes - prior_writes),
+-                facts.own_state or bool(self.state_writes - prior_state),
+-            )
+-            self.modules[label] = summary
+-            return summary
+-        finally:
+-            self.loading.remove(label)
+-
+-    def import_bindings(
+-        self, node: ast.Import | ast.ImportFrom, caller: _DefinitionFacts
+-    ) -> dict[str, _DefinitionValue] | None:
+-        if not isinstance(node, ast.ImportFrom) or not node.module or node.level:
+-            return None
+-        summary = self.module(node.module)
+-        if summary is None or summary.facts.label == caller.initialization_owner:
+-            return None
+-        result: dict[str, _DefinitionValue] = {}
+-        for alias in node.names:
+-            value = summary.facts.bindings.get(alias.name)
+-            if alias.name == "*" or value is None:
+-                return None
+-            result[alias.asname or alias.name] = value
+-        return result
+-
+-    def advance(self, node: ast.stmt, facts: _DefinitionFacts) -> bool:
+-        if isinstance(node, ast.Pass):
+-            return True
+-        if isinstance(node, ast.Assign) and self.initialization_write(node, facts):
+-            return True
+-        if facts.accepts(node):
+-            return True
+-        facts.observe(node)
+-        return facts.builtins_original
+-
+-    def call(self, node: ast.Call, facts: _DefinitionFacts) -> _DefinitionValue | None:
+-        if node.keywords or any(isinstance(arg, ast.Starred) for arg in node.args):
+-            return None
+-        function = facts.value(node.func)
+-        values = [facts.value(arg) for arg in node.args]
+-        if (
+-            function is None
+-            or function.kind != "function"
+-            or any(value is None for value in values)
+-            or function.identity not in self.functions
+-            or not isinstance(self.functions[function.identity][0], ast.FunctionDef)
+-        ):
+-            return None
+-        arguments = tuple(value for value in values if value is not None)
+-        return self.invoke(function.identity, arguments, facts)
+-
+-    def invocation(
+-        self, identity: object, arguments: tuple[_DefinitionValue, ...], caller: _DefinitionFacts
+-    ) -> _DefinitionFacts | None:
+-        record = self.functions.get(identity)
+-        if record is None:
+-            return None
+-        function, definition, _owner = record
+-        args = function.args
+-        positional = [*args.posonlyargs, *args.args]
+-        if (
+-            not definition.builtins_original
+-            or args.vararg is not None
+-            or args.kwarg is not None
+-            or args.kwonlyargs
+-            or len(arguments) > len(positional)
+-            or len(arguments) < len(positional) - len(args.defaults)
+-        ):
+-            return None
+-        current = definition.fork()
+-        current.initializing = caller.initializing
+-        current.initialization_owner = caller.initialization_owner
+-        for name in _locally_bound(function):
+-            current.bindings.pop(name, None)
+-        missing = len(positional) - len(arguments)
+-        defaults = [definition.value(node) for node in args.defaults[-missing:]] if missing else []
+-        if any(value is None for value in defaults):
+-            return None
+-        values = (*arguments, *(value for value in defaults if value is not None))
+-        current.bindings.update(
+-            (argument.arg, value) for argument, value in zip(positional, values, strict=True)
+-        )
+-        return current
+-
+-    def invoke(
+-        self,
+-        identity: object,
+-        arguments: tuple[_DefinitionValue, ...],
+-        caller: _DefinitionFacts,
+-    ) -> _DefinitionValue | None:
+-        function = self.functions[identity][0]
+-        if identity in self.calling:
+-            self.failure(caller.label, function, "recursive eager call")
+-            return None
+-        current = self.invocation(identity, arguments, caller)
+-        if current is None:
+-            return None
+-        self.calling.add(identity)
+-        try:
+-            return self.body(function.body, current)
+-        finally:
+-            self.calling.remove(identity)
+-
+-    def body(self, statements: list[ast.stmt], facts: _DefinitionFacts) -> _DefinitionValue | None:
+-        for node in statements:
+-            if isinstance(node, ast.Return):
+-                return (
+-                    _DefinitionValue("NoneType", None)
+-                    if node.value is None
+-                    else facts.value(node.value)
+-                )
+-            if isinstance(node, ast.Assign) and self.own_write(node, facts):
+-                continue
+-            if not self.advance(node, facts):
+-                self.failure(facts.label, node, "unproved eager function-body effect")
+-                return None
+-        return _DefinitionValue("NoneType", None)
+-
+-    def own_write(self, node: ast.Assign, facts: _DefinitionFacts) -> bool:
+-        """Only fresh native function display metadata; no arbitrary descriptor dispatch.
+-
+-        Definition-state maps, class setters, slots caches and imported metaclasses remain
+-        unproved in this first slice. They must never be approved by a matching Fn7 row.
+-        """
+-        if len(node.targets) != 1 or not isinstance(node.targets[0], ast.Attribute):
+-            return False
+-        target = node.targets[0]
+-        receiver, value = facts.value(target.value), facts.value(node.value)
+-        record = None if receiver is None else self.functions.get(receiver.identity)
+-        allowed = (
+-            receiver is not None
+-            and receiver.kind == "function"
+-            and receiver.owned
+-            and record is not None
+-            and record[1].label == facts.label
+-            and record[2] == facts.initialization_owner
+-            and target.attr in {"__name__", "__qualname__"}
+-            and value is not None
+-            and value.kind == "str"
+-        )
+-        if allowed and receiver is not None:
+-            self.writes.add((receiver.identity, target.attr))
+-        return allowed
+-
+-
+-def definition_source_reasons(
+-    tree: ast.Module, label: str, sources: Mapping[str, ast.Module]
+-) -> tuple[tuple[str, int, str], ...]:
+-    """Explain unavailable original import/effect proof; no runtime imports or acceptance."""
+-    program = _SourceDefinitionProof(sources)
+-    actual = sources.get(label)
+-    if actual is None or ast.dump(actual) != ast.dump(tree):
+-        return ((label, 0, "source-map root does not match actual scanned AST"),)
+-    facts = _DefinitionFacts(tree, program, label)
+-    for node in tree.body:
+-        if not program.advance(node, facts):
+-            program.failure(label, node, "unproved original eager prefix")
+-    return tuple(program.reasons)
+ 
+ 
+ def _statement_findings(
+@@ -832,16 +493,10 @@
+     return findings
+ 
+ 
+-def scan_import_time_state(
+-    tree: ast.Module, label: str, *, sources: Mapping[str, ast.Module] | None = None
+-) -> list[Violation]:
+-    """Flag import-time work; optional actual AST inputs prove only reached definition effects."""
++def scan_import_time_state(tree: ast.Module, label: str) -> list[Violation]:
++    """Flag import-time work, mutable global state and ``global`` statements in ``tree``."""
+     resolver = Resolver(tree)
+-    actual = None if sources is None else sources.get(label)
+-    matched = actual is not None and ast.dump(actual) == ast.dump(tree)
+-    program = _SourceDefinitionProof(sources) if sources is not None and matched else None
+-    facts = _DefinitionFacts(tree, program, label)
+-    findings = _statement_findings(tree.body, resolver, label, facts)
++    findings = _statement_findings(tree.body, resolver, label, _DefinitionFacts(tree))
+     containers = _module_containers(tree.body, resolver)
+     mutated = _mutated_names(tree, set(containers))
+     for name, node in containers.items():
+--- a/tests/unit/boundary/test_hygiene_rule.py
++++ b/tests/unit/boundary/test_hygiene_rule.py
+@@ -298,284 +298,3 @@
+         finding.rule == "HYG-1" and finding.line == target
+         for finding in scan_text(scan_import_time_state, healthy)
+     )
+-
+-
+-# Explicit MODEL source graphs. These are not actual product-import or HYG82 passes.
+-SOURCE_EFFECT_PAIRS = (
+-    (
+-        "metadata read",
+-        "def inspect(fn):\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\ndel original\n",
+-        False,
+-    ),
+-    (
+-        "own nested function display sealing",
+-        (
+-            "def make(fn):\n    def check():\n        return fn.__code__\n"
+-            "    check.__name__ = 'check'\n    return check\n"
+-        ),
+-        "from dependency import make\ndef original(): pass\ncheck = make(original)\ncheck()\n",
+-        False,
+-    ),
+-    (
+-        "deferred runtime body",
+-        "def make(fn):\n    def later():\n        return open('runtime-only')\n    return later\n",
+-        "from dependency import make\ndef original(): pass\nlater = make(original)\n",
+-        False,
+-    ),
+-    (
+-        "eager body IO",
+-        "def inspect(fn):\n    open('forbidden')\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "IO hidden in reached assignment",
+-        "def inspect(fn):\n    value = open('forbidden')\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "runtime callback",
+-        "def inspect(fn):\n    return fn()\n",
+-        (
+-            "from dependency import inspect\ndef original():\n"
+-            "    return open('forbidden')\ninspect(original)\n"
+-        ),
+-        True,
+-    ),
+-    (
+-        "foreign metadata write",
+-        "def inspect(fn):\n    fn.__name__ = 'foreign'\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "operational map write",
+-        "def inspect(fn):\n    state = {}\n    state[fn] = fn\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager nested default",
+-        "def inspect(fn):\n    def later(value=open('forbidden')): pass\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager nested decorator",
+-        "def inspect(fn):\n    @open('forbidden')\n    def later(): pass\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager nested annotation",
+-        "def inspect(fn):\n    def later(value: open('forbidden')): pass\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager class base",
+-        "def inspect(fn):\n    class Local(open('forbidden')): pass\n    return fn.__code__\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager metaclass",
+-        (
+-            "def inspect(fn):\n    class Local(metaclass=open('forbidden')): pass\n"
+-            "    return fn.__code__\n"
+-        ),
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "eager condition callback",
+-        (
+-            "def inspect(fn):\n    if open('forbidden'):\n        return fn.__code__\n"
+-            "    return fn.__code__\n"
+-        ),
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "callee import missing from proof",
+-        "from missing import callback\ndef inspect(fn):\n    return callback(fn)\n",
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n",
+-        True,
+-    ),
+-    (
+-        "caller alias rebound",
+-        "def inspect(fn):\n    return fn.__code__\n",
+-        (
+-            "from dependency import inspect\ndef original(): pass\n"
+-            "inspect = unknown\ninspect(original)\n"
+-        ),
+-        True,
+-    ),
+-)
+-
+-
+-@pytest.mark.parametrize(
+-    ("_case", "dependency", "source", "violates"),
+-    SOURCE_EFFECT_PAIRS,
+-    ids=[row[0] for row in SOURCE_EFFECT_PAIRS],
+-)
+-def test_explicit_source_body_effects_are_proved_before_imported_call(
+-    _case: str, dependency: str, source: str, *, violates: bool
+-) -> None:
+-    sources = {
+-        "dependency.py": ast.parse(dependency),
+-        "subject.py": ast.parse(source),
+-    }
+-    actual = scan_import_time_state(sources["subject.py"], "subject.py", sources=sources)
+-    assert ("HYG-1" in rules_of(actual)) is violates
+-
+-
+-def test_reached_original_source_mutation_invalidates_proof_then_restores() -> None:
+-    source = "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
+-    healthy = "def inspect(fn):\n    return fn.__code__\n"
+-    hostile = "def inspect(fn):\n    open('forbidden')\n    return fn.__code__\n"
+-    original = ast.parse(source)
+-    for dependency, violates in ((healthy, False), (hostile, True), (healthy, False)):
+-        sources = {"subject.py": original, "dependency.py": ast.parse(dependency)}
+-        actual = scan_import_time_state(original, "subject.py", sources=sources)
+-        assert ("HYG-1" in rules_of(actual)) is violates
+-
+-
+-def test_source_graph_cycle_and_stale_root_cannot_supply_original_callee() -> None:
+-    source = "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
+-    actual = ast.parse(source)
+-    cyclic = {
+-        "subject.py": actual,
+-        "dependency.py": ast.parse(
+-            "from subject import original\ndef inspect(fn): return fn.__code__\n"
+-        ),
+-    }
+-    stale = {
+-        "subject.py": ast.parse("def original(): pass\n"),
+-        "dependency.py": ast.parse("def inspect(fn): return fn.__code__\n"),
+-    }
+-    for sources in (cyclic, stale):
+-        assert "HYG-1" in rules_of(scan_import_time_state(actual, "subject.py", sources=sources))
+-
+-
+-def test_source_effect_proof_does_not_waive_mutable_global_or_global_statement() -> None:
+-    source = (
+-        "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
+-        "CACHE = {}\ndef mutate():\n    global CACHE\n    CACHE = {}\n"
+-    )
+-    actual = ast.parse(source)
+-    sources = {
+-        "subject.py": actual,
+-        "dependency.py": ast.parse("def inspect(fn): return fn.__code__\n"),
+-    }
+-    assert {"HYG-2", "HYG-3"} <= rules_of(
+-        scan_import_time_state(actual, "subject.py", sources=sources)
+-    )
+-
+-
+-# MODEL initializer integrity is not provider purity or actual HYG82 acceptance.
+-_INITIALIZER_FOOTPRINT_PAIRS = (
+-    ("own scalar table", "OPS = {}\nOPS['boot'] = 0\n", False),
+-    ("same-region alias", "OPS = {}\nALIAS = OPS\nALIAS['boot'] = 0\n", False),
+-    ("unknown RHS callback", "OPS = {}\nOPS['boot'] = probe()\n", True),
+-    ("unknown condition", "OPS = {}\nif probe():\n    OPS['boot'] = 0\n", True),
+-    ("unknown key", "OPS = {}\nOPS[probe()] = 0\n", True),
+-    ("foreign receiver", "from foreign import OPS\nOPS['boot'] = 0\n", True),
+-    ("unknown imported initializer", "from unavailable import OPS\n", True),
+-    ("possible value finalizer", "OPS = {}\nOPS['boot'] = opaque\n", True),
+-)
+-
+-
+-@pytest.mark.parametrize(
+-    ("_case", "prefix", "violates"),
+-    _INITIALIZER_FOOTPRINT_PAIRS,
+-    ids=[row[0] for row in _INITIALIZER_FOOTPRINT_PAIRS],
+-)
+-def test_import_write_footprint_does_not_certify_provider_purity(
+-    _case: str, prefix: str, *, violates: bool
+-) -> None:
+-    provider = ast.parse(prefix + "def exported(): return 1\n")
+-    subject = ast.parse("from dependency import exported\nexported()\n")
+-    sources = {
+-        "dependency.py": provider,
+-        "subject.py": subject,
+-        "foreign.py": ast.parse("OPS = {}\n"),
+-    }
+-    imported = scan_import_time_state(subject, "subject.py", sources=sources)
+-    assert ("HYG-1" in rules_of(imported)) is violates
+-    own = scan_import_time_state(provider, "dependency.py", sources=sources)
+-    if "OPS = {}" in prefix:
+-        assert "HYG-2" in rules_of(own)
+-
+-
+-@pytest.mark.parametrize("operation", ["exported", "mutate"])
+-def test_imported_call_inherits_declaration_mode_not_initializer_privileges(
+-    operation: str,
+-) -> None:
+-    provider = ast.parse(
+-        "OPS = {}\nOPS['boot'] = 0\n"
+-        "def exported(): return 1\n"
+-        "def mutate():\n    OPS['runtime'] = 1\n"
+-    )
+-    subject = ast.parse(f"from dependency import {operation}\n{operation}()\n")
+-    sources = {"dependency.py": provider, "subject.py": subject}
+-    imported = scan_import_time_state(subject, "subject.py", sources=sources)
+-    assert ("HYG-1" in rules_of(imported)) is (operation == "mutate")
+-    assert "HYG-2" in rules_of(scan_import_time_state(provider, "dependency.py", sources=sources))
+-
+-
+-@pytest.mark.parametrize("first_is_hostile", [False, True])
+-def test_two_factory_allocations_keep_distinct_live_closure_origins(
+-    *, first_is_hostile: bool
+-) -> None:
+-    provider = ast.parse(
+-        "def make(callback):\n    def exported(): return callback()\n    return exported\n"
+-    )
+-    first, second = ("hostile", "healthy") if first_is_hostile else ("healthy", "hostile")
+-    subject = ast.parse(
+-        "from dependency import make\n"
+-        "def healthy(): return 1\n"
+-        "def hostile(): return probe()\n"
+-        f"first = make({first})\nsecond = make({second})\nfirst()\n"
+-    )
+-    sources = {"dependency.py": provider, "subject.py": subject}
+-    findings = scan_import_time_state(subject, "subject.py", sources=sources)
+-    assert ("HYG-1" in rules_of(findings)) is first_is_hostile
+-
+-
+-@pytest.mark.parametrize("shadow", ["type", "RuntimeError"])
+-def test_local_parameter_cannot_nominate_native_primitive_or_error(shadow: str) -> None:
+-    if shadow == "type":
+-        healthy = "def inspect(unused, fn): return fn.__code__\n"
+-        hostile = "def inspect(type, fn): return type(fn)\n"
+-    else:
+-        healthy = (
+-            "def inspect(unused, fn):\n"
+-            "    if fn.__code__ is not None: raise RuntimeError('bad')\n"
+-            "    return fn.__code__\n"
+-        )
+-        hostile = healthy.replace("unused, fn", "RuntimeError, fn")
+-    subject = ast.parse(
+-        "from dependency import inspect\n"
+-        "def original(): pass\n"
+-        "def donor(value): return probe()\n"
+-        "inspect(donor, original)\n"
+-    )
+-    for provider, violates in ((healthy, False), (hostile, True), (healthy, False)):
+-        sources = {"dependency.py": ast.parse(provider), "subject.py": subject}
+-        findings = scan_import_time_state(subject, "subject.py", sources=sources)
+-        assert ("HYG-1" in rules_of(findings)) is violates
+-
+-
+-def test_later_import_cannot_mutate_previously_exported_function_metadata() -> None:
+-    subject = ast.parse("from dependency import exported\nfrom later import ready\nexported()\n")
+-    sources = {
+-        "subject.py": subject,
+-        "dependency.py": ast.parse("def exported(): return 1\n"),
+-        "later.py": ast.parse(
+-            "from dependency import exported\nexported.__name__ = 'changed'\nready = 1\n"
+-        ),
+-    }
+-    assert "HYG-1" in rules_of(scan_import_time_state(subject, "subject.py", sources=sources))
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -1263,16 +1263,7 @@
+ 
+ 
+ def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+-    sources = {
+-        label_of(path): ast.parse(path.read_text(encoding="utf-8"), filename=label_of(path))
+-        for path in SRC_CODE
+-    }
+-    findings = [
+-        finding
+-        for label, tree in sources.items()
+-        for finding in scan_import_time_state(tree, label, sources=sources)
+-    ]
+-    assert _render(findings) == []
++    assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+ 
+ 
+ def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:

@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "function-call-in-default-argument: Do not perform function call `_original_candle_store_seal` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable\n    --> src\\trader\\admin\\ctl\\market_source.py:3510:43\n     |\n3509 | def _make_candle_original_context(\n3510 |     store_seal_role: _CandleContextRole = _original_candle_store_seal(),\n     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3511 | ) -> tuple[Callable[[BinanceMarketSource], None], Callable[[object], None]]:\n3512 |     \"\"\"Retain the genuine defining Context once; never enroll a runtime caller.\"\"\"\n     |\n\nFound 1 error.\n",
+  "stderr": ""
+}

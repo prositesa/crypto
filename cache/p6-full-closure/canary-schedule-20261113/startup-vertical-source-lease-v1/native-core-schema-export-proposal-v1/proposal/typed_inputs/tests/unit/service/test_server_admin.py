@@ -10,8 +10,8 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.test_admin import owners, request, rows
 from tests.unit.brain.test_admin import receive as brain_receive
-from tests.unit.service.test_server import FakePublicHub, health, receive
 from tests.unit.service.test_execution_store import configured
+from tests.unit.service.test_server import FakePublicHub, health, receive
 from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.runtime import ExecutionStoreRuntime
@@ -278,7 +278,9 @@ def test_release_schema_socket_routes_original_codec_to_root_only_real_store_rea
                 allowed_uids=frozenset({0, 1002, 1003}),
                 admin=api,
             )
-            command = ReleaseSchemasRequest(v=1, request_id="socket-schemas", verb="release.schemas")
+            command = ReleaseSchemasRequest(
+                v=1, request_id="socket-schemas", verb="release.schemas"
+            )
             try:
                 await service.start()
                 as_peer(monkeypatch, 0)

@@ -1,0 +1,119 @@
+{
+  "schema": "FINITE-NATIVE-CACHED-IMPORT-OBSERVATION-PROPOSAL-1",
+  "status": "FIXED_METADATA_ONLY_REQUEST_NOT_QUALIFIED",
+  "no_product_scanner_import": "Required; sys/builtins/frozen bootstrap native dictionary metadata only. Do not import/execute typing or product. No environment/credential/config dump.",
+  "native_source_manifest": "35af2cac7002470849e21650bddd3e1c20a80945eecfb257a778536eb03b0a51",
+  "actual_prior_inputs": [
+    "08270cc2f23e924bcfcc088a9ca388f58cb454223b8795fb883382bfc7239af1",
+    "818c7e1d10e6e9957407e319c6959a2e58900341e39a5410cba062b3a7228102"
+  ],
+  "requested_fixed_fields": {
+    "interpreter": [
+      "implementation CPython",
+      "version_info tuple exact3.14.8",
+      "machine x86_64",
+      "isolated==1",
+      "literal xoptions keys/utf8/importtime state only (no other values)",
+      "actual governed argv contains no -X importtime and -I ignores PYTHONPROFILEIMPORTTIME"
+    ],
+    "native_kind": [
+      "type(sys) is same original ModuleType witnessed by prior0827 DATA",
+      "type(ModuleType) is literal metaclass; native immutable flags/MRO exact",
+      "type(builtin __import__) is [].append native builtin-function-or-method kind",
+      "__import__.__self__ is native builtins module; readonly __name__ == __import__"
+    ],
+    "cache": [
+      "exact native dict sys.modules",
+      "cache[sys] is original sys; cache[builtins] is original builtins",
+      "cache[_frozen_importlib] is original native module",
+      "raw original importing module __builtins__ is builtins.__dict__ or same original builtins module",
+      "all above pointer equalities repeat before/after observations"
+    ],
+    "sys_spec": [
+      "sys native module rawdict contains __spec__ and __loader__",
+      "spec exact original bootstrap ModuleSpec class identity",
+      "ModuleSpec native type metaclass and exact MRO (ModuleSpec, object)",
+      "every MRO __getattribute__ is original object.__getattribute__; no __getattr__",
+      "class MRO has no _initializing descriptor/member",
+      "spec raw native dict _initializing absent OR exact native bool False (record presence and scalar; no getattr)",
+      "spec raw name sys, origin built-in, loader IS earlier original BuiltinImporter",
+      "sys raw __loader__ IS same BuiltinImporter; its source-definition class binding is held in original frozen-bootstrap module"
+    ],
+    "original_loader": [
+      "BuiltinImporter class exact original frozen bootstrap binding; same spec/cache pointer joins",
+      "read actual stdlib importlib/_bootstrap.py bytes only if needed to join installed Python source to official tag; no target execution"
+    ]
+  },
+  "not_required_or_permitted": [
+    "No audit-hook registration/removal/probing. C cached branch contains no audit call; unknown divergent path remains TOP.",
+    "No call of BuiltinImporter/find_spec/create_module/exec_module. Those are NOT reached by initialized unchanged cache path.",
+    "No runtime product/Source/Core/Writer/Task, no ROOT/ARM/financial authority.",
+    "No sys.modules changes, no builtin replacement, no target module import."
+  ],
+  "finite_C_reasoning": [
+    {
+      "source": "Python/bltinmodule.c",
+      "function": "builtin___import___impl",
+      "lines": [
+        282,
+        288
+      ],
+      "effect": "directly delegates to C PyImport_ImportModuleLevelObject"
+    },
+    {
+      "source": "Python/import.c",
+      "function": "import_get_module",
+      "lines": [
+        230,
+        242
+      ],
+      "effect": "native exact-dict optional lookup only; non-native cache unknown"
+    },
+    {
+      "source": "Python/import.c",
+      "function": "import_ensure_initialized",
+      "lines": [
+        258,
+        300
+      ],
+      "effect": "noninitializing original native spec skips Python lock/unlock call; importtime2 IO must be excluded"
+    },
+    {
+      "source": "Objects/moduleobject.c",
+      "function": "_PyModuleSpec_IsInitializing",
+      "lines": [
+        858,
+        870
+      ],
+      "effect": "requires original native attribute access plus absent/False native bool; proxies/descriptors unknown"
+    },
+    {
+      "source": "Python/import.c",
+      "function": "PyImport_ImportModuleLevelObject",
+      "lines": [
+        3818,
+        3919
+      ],
+      "effect": "level0/simple literal/no fromlist + unchanged native cached module returns cached object; missing/changed cache invokes find_and_load and is UNKNOWN"
+    },
+    {
+      "source": "Python/pylifecycle.c",
+      "function": "pycore_interp_init",
+      "lines": [
+        895,
+        935
+      ],
+      "effect": "interpreter constructs sys and import core before Python user module execution"
+    },
+    {
+      "source": "Python/sysmodule.c",
+      "function": "_PySys_Create",
+      "lines": [
+        4161,
+        4207
+      ],
+      "effect": "native Module instance inserted under sys during VM bootstrap"
+    }
+  ],
+  "required_checker_semantics": "Contract applies only to an Import AST with one absolute simple cached name, earlier qualified bootstrap evidence, pristine native import/cache/spec and no preceding unknown source effect. It provides importer-integrity only; no declaration/callee purity. Any violated/unknown field, changed cache/spec/builtin/source dependency => TOP."
+}

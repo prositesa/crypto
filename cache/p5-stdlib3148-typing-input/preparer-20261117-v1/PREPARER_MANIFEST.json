@@ -1,0 +1,71 @@
+{
+  "format": "stdlib3148-typing-only-preparer-v1",
+  "at_utc": "2026-11-17T00:10:24.348380+00:00",
+  "status": "PREPARED_AST_ONLY_NOT_EXECUTED_ROOT_REVIEW_AND_EXECUTION_REQUIRED",
+  "runner": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_stdlib3148_typing_source_input_20261117.py",
+  "runner_sha256": "0d9cebd401a5ad42519e9023120129601ffc8c04133356d7324820c9d841f12d",
+  "runner_bytes": 7751,
+  "original_runner": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_stdlib3148_source_input_20261114.py",
+  "original_runner_sha256": "815c1a57881ed095dffd525938e6a10e4918de5974dbba4a03cdd52787f23dcf",
+  "adaptation_patch_sha256": "bede26817251a872062b1d21d2070cd65a7d42bf3212bb37d19ad975876cc860",
+  "fixed_child_sha256": "1591f571a318fa2e6042b4d55219afe461113436ecf13481defd82cd8c16aaa5",
+  "snapshot": {
+    "head": "e9c1083dcebcb079fac68d96f582122b54e0ee4b",
+    "tree": "e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d",
+    "metadata_count": 2593,
+    "public_RAW_count": 2592,
+    "future_detached_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-stdlib3148-typing-input-b",
+    "new_unused_label": "DIAG-P5-STDLIB3148-TYPING-INPUT-B",
+    "future_output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-stdlib3148-typing-input\\DIAG-P5-STDLIB3148-TYPING-INPUT-B"
+  },
+  "governed_tools": {
+    "wrapper": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "snapshot_linux_gate_sha256": "f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+    "invocation": "UNCHANGED original run_with_receipt --diagnostic run --label -- python -I -c FIXED_CHILD"
+  },
+  "protected": {
+    "name": "deploy/router/bootstrap.toml",
+    "oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "alias_set_exact": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "method": "First git metadata pass on fixed snapshot BEFORE wrapper/source reads and snapshot creation; repeated inside every full capture before any source Path/stat/read. Protected source path omitted from Path/stat/read/hash and receives no physical byte credit."
+  },
+  "reused_prior_DATA": {
+    "old_outer_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-stdlib3148-input\\DIAG-P5-STDLIB3148-INPUT-A\\OUTER_RESULT.json",
+    "old_outer_result_sha256": "36aa4504c136d66da058db4ff1d409fdb3d9bd63a66516f217a6f424fed34ee6",
+    "head": "e9c1083dcebcb079fac68d96f582122b54e0ee4b",
+    "tree": "e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d",
+    "exit": 0,
+    "source_before_after_exact": true,
+    "exports_not_repeated": [
+      "types",
+      "copyreg"
+    ],
+    "root_reference": "Root supplied actual0827 remains independently reusable; no repeated export here."
+  },
+  "data_only": {
+    "named_file": "typing.py",
+    "path": "exact sysconfig stdlib root/typing.py",
+    "python": [
+      3,
+      14,
+      8
+    ],
+    "implementation": "cpython",
+    "machine": "x86_64",
+    "target_imported_or_executed": false,
+    "project_scanner_tests_imported_or_executed": false,
+    "network_used_by_fixed_child": false,
+    "source_export": "Full UTF-8 base64 and SHA256/length, AST parsing only, typing.py bytes equal before/after; full outer stdout/stderr retained."
+  },
+  "actual_root_run_required": [
+    "Root review exact runner hash/patch/preflight.",
+    "Runner checks complete2593 metadata/2592 publicRAW and original source git blobs before and after; same exact source, tools and clean detached snapshot.",
+    "Original governed receipt decides Linux job exit and CLEAN; retain all original wrapper/runner logs/receipt. Nonzero remains failure/unqualified.",
+    "No type, product purity, ARM, runtime behavior or phase credit from this source DATA export."
+  ],
+  "root_command": "C:/Python314/python.exe -I -B -X utf8 \"C:/Users/NSDAA/CRYPTO/_wf/codex-01a187fc/run_stdlib3148_typing_source_input_20261117.py\"",
+  "author_did_not_execute_runner": true
+}

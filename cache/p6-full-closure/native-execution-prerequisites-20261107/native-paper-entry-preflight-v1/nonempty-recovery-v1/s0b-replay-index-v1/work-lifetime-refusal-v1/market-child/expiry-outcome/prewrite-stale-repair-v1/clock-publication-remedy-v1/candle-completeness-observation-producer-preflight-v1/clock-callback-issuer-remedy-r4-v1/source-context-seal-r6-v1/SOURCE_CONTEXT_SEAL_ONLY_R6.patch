@@ -1,0 +1,516 @@
+--- a/src/trader/marketdata/candle_store.py
++++ b/src/trader/marketdata/candle_store.py
+@@ -1918,7 +1918,7 @@
+     Callable[[CandleStore, _Sym, _Frame, Candle], None],
+     Callable[[CandleStore, str], OwnedContractPrice | None],
+     Callable[[CandleStore, str], tuple[OwnedContractPrice, tuple[object, ...], object] | None],
+-    Callable[[], None],
++    Callable[[object | None], None],
+ ]:
+     """Defining originals for this finite new scalar path, before consumer import."""
+     kind = CandleStore
+@@ -2016,28 +2016,104 @@
+ 
+     observation_methods: tuple[tuple[str, _SeriesFunction], ...] = ()
+     observation_sealed = False
+-
+-    def seal_observation_methods() -> None:
++    source_keeper: list[tuple[object, ...]] = []
++    native_type: Callable[[object], type[object]] = ().__class__.__class__
++    native_metaclass: object = ().__class__.__class__
++    module_kind, function_kind = ModuleType, FunctionType
++    module_cache = sys.modules
++    native_size, native_zip, native_next, native_any = len, zip, next, any
++    list_kind = [].__class__
++    tuple_kind: type[tuple[object, ...]] = ().__class__
++    str_kind: type[str] = "".__class__
++    completion_error, source_error = RuntimeError, ValueError
++
++    def seal_observation_methods(source_role: object | None = None) -> None:
+         nonlocal observation_methods, observation_sealed
+-        if observation_sealed:
+-            raise RuntimeError("candle observation originals already completed")
+-        observation_methods = tuple(
+-            (name, _series_function_image(vars(kind)[name]))
+-            for name in (
+-                "closed",
+-                "coverage",
+-                "series_facts",
+-                "venue_of",
+-                "_facts_of",
+-                "series_observation",
+-                "series_observation_publication",
+-                "_observation_reading",
+-                "_observation_body",
+-                "_observe_series",
+-                "_read_observation",
++        if source_role is None:
++            if observation_sealed:
++                raise completion_error("candle observation originals already completed")
++            observation_methods = tuple(
++                (name, _series_function_image(vars(kind)[name]))
++                for name in (
++                    "closed",
++                    "coverage",
++                    "series_facts",
++                    "venue_of",
++                    "_facts_of",
++                    "series_observation",
++                    "series_observation_publication",
++                    "_observation_reading",
++                    "_observation_body",
++                    "_observe_series",
++                    "_read_observation",
++                )
+             )
+-        )
+-        observation_sealed = True
++            observation_sealed = True
++            source_keeper.append(
++                (
++                    seal_observation_methods,
++                    seal_observation_methods.__code__,
++                    seal_observation_methods.__globals__,
++                    seal_observation_methods.__closure__,
++                    tuple(c.cell_contents for c in seal_observation_methods.__closure__ or ()),
++                    seal_observation_methods.__defaults__,
++                    seal_observation_methods.__kwdefaults__,
++                    tuple((seal_observation_methods.__kwdefaults__ or {}).items()),
++                )
++            )
++            return
++        if (
++            not observation_sealed
++            or native_type(source_keeper) is not list_kind
++            or native_size(source_keeper) != 1
++        ):
++            raise completion_error("candle Source originals already completed")
++        if (
++            native_type(source_role) is not tuple_kind
++            or source_role.__class__ is not tuple_kind
++            or native_size(source_role)
++            != native_size(
++                ("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items")
++            )
++        ):
++            raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++        operation = source_role[0]
++        module = module_cache.get("trader.admin.ctl.market_source")
++        if (
++            native_type(operation) is not function_kind
++            or operation.__class__ is not function_kind
++            or module is None
++            or native_type(module) is not module_kind
++            or operation.__globals__ is not module.__dict__
++        ):
++            raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++        source_kind = module.__dict__.get("BinanceMarketSource")
++        if source_kind is None or native_type(source_kind) is not native_metaclass:
++            raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++        value = source_kind.__dict__.get("_candle_read_context")
++        for name in ("checker", "completed"):
++            if native_type(value) is not function_kind or value.__class__ is not function_kind:
++                raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++            if native_any(native_type(n) is not str for n in value.__code__.co_freevars):
++                raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++            value = native_next(
++                (
++                    cell.cell_contents
++                    for field_name, cell in native_zip(
++                        value.__code__.co_freevars, value.__closure__ or (), strict=True
++                    )
++                    if field_name == name
++                ),
++                None,
++            )
++        if (
++            native_type(value) is not list_kind
++            or value.__class__ is not list_kind
++            or native_size(value) != 1
++            or value[0] is not source_role
++        ):
++            raise source_error("CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED")
++        source_keeper.append(source_role)
+ 
+     observation_data = tuple(
+         (owner, name, _series_function_image(operation))
+@@ -2062,43 +2138,82 @@
+         )
+ 
+     def source_context(sink: object) -> _ContractSourceView | None:
+-        module = sys.modules.get("trader.admin.ctl.market_source")
+-        if type(module) is not ModuleType:
+-            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+-        namespace = vars(module)
++        module = module_cache.get("trader.admin.ctl.market_source")
++        if module is None or native_type(module) is not module_kind:
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        namespace = module.__dict__
+         native_read, native_code, native_globals = _CONTRACT_NATIVE_SOURCE_READ_ROLE
+         if (
+             native_read.__code__ is not native_code
+             or native_read.__globals__ is not native_globals
+             or native_globals.get("_READ_NATIVE_QUALITY_OPERATIONS") is not native_read
+         ):
+-            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         native = native_read()
+         original_run = native[1]
+         if not isinstance(original_run, FunctionType):
+             raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+-        if type(sink) is not native[0] or original_run.__globals__ is not namespace:
+-            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        if native_type(sink) is not native[0] or original_run.__globals__ is not namespace:
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         storage = type.__getattribute__(native[0], "__dict__").get("__dict__")
+-        if type(storage) is not GetSetDescriptorType:
++        if native_type(storage) is not GetSetDescriptorType:
+             raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         source_fields = storage.__get__(sink, native[0])
+-        if type(source_fields) is not dict or source_fields.get("_ready") is not True:
++        if native_type(source_fields) is not dict or source_fields.get("_ready") is not True:
+             return None  # Original bind captures pre-existing DATA before exposing the Source.
++        if (
++            native_type(source_keeper) is not list_kind
++            or native_size(source_keeper) != native_size(("definition", "Source"))
++            or native_type(kept := source_keeper[1]) is not tuple_kind
++            or kept.__class__ is not tuple_kind
++            or native_size(kept)
++            != native_size(
++                ("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items")
++            )
++        ):
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        operation, code, home, cells, contents, defaults, keywords, items = kept
++        if native_type(operation) is not function_kind or operation.__class__ is not function_kind:
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        if (
++            home is not namespace
++            or operation.__code__ is not code
++            or operation.__globals__ is not home
++            or operation.__closure__ is not cells
++            or operation.__defaults__ is not defaults
++            or operation.__kwdefaults__ is not keywords
++            or native_type(contents) is not tuple_kind
++            or contents.__class__ is not tuple_kind
++            or native_size(operation.__closure__ or ()) != native_size(contents)
++            or native_any(
++                c.cell_contents is not v
++                for c, v in native_zip(operation.__closure__ or (), contents, strict=True)
++            )
++            or native_type(items) is not tuple_kind
++            or items.__class__ is not tuple_kind
++        ):
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++        actual_keywords = operation.__kwdefaults__ or {}
++        if native_size(actual_keywords) != native_size(items) or native_any(
++            native_type(pair) is not tuple_kind
++            or pair.__class__ is not tuple_kind
++            or native_size(pair) != native_size(("name", "value"))
++            or native_type(pair[0]) is not str_kind
++            or pair[0].__class__ is not str_kind
++            or actual_keywords.get(pair[0]) is not pair[1]
++            for pair in items
++        ):
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         role = namespace.get("_CONTRACT_SOURCE_CONTEXT_ROLE")
+-        if type(role) is not tuple or len(role) != _CONTRACT_CONTEXT_ROLE_SIZE:
+-            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+-        raw_operation, code, original_namespace = role
+-        if not isinstance(raw_operation, FunctionType):
+-            raise TypeError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+-        operation = raw_operation
+         if (
+-            namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
+-            or operation.__code__ is not code
+-            or operation.__globals__ is not namespace
+-            or original_namespace is not namespace
++            native_type(role) is not tuple
++            or native_size(role) != _CONTRACT_CONTEXT_ROLE_SIZE
++            or namespace.get("_CONTRACT_SOURCE_CONTEXT") is not operation
++            or role[0] is not operation
++            or role[1] is not code
++            or role[2] is not home
+         ):
+-            raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
++            raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+         return cast("_ContractSourceView | None", operation(sink))
+ 
+     def current(store: CandleStore) -> dict[str, Any]:
+@@ -2350,5 +2465,4 @@
+ 
+ 
+ # All actual late role bindings exist before the one defining-original metadata completion.
+-_SERIES_OBSERVATION_SEAL()
+-del _SERIES_OBSERVATION_SEAL
++_SERIES_OBSERVATION_SEAL(None)
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -3446,9 +3446,72 @@
+ ]
+ 
+ 
+-def _make_candle_original_context() -> tuple[
+-    Callable[[BinanceMarketSource], None], Callable[[object], None]
+-]:
++def _original_candle_store_seal() -> _CandleContextRole:
++    """Borrow the original fourth completion from the earlier Store definition, not its alias."""
++    raw_type: Callable[[object], type[object]] = ().__class__.__class__
++    role = _CONTRACT_CANDLE_READ_ROLE
++    if type(role) is not tuple or len(role) != len(("fn", "code", "home")):
++        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    read, read_code, home = role
++    if (
++        type(read) is not FunctionType
++        or read.__code__ is not read_code
++        or read.__globals__ is not home
++        or home.get("CandleStore") is not CandleStore
++    ):
++        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    value: object = read
++    for name in ("current", "source_context", "source_keeper"):
++        if type(value) is not FunctionType or value.__class__ is not FunctionType:
++            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++        if any(raw_type(n) is not str for n in value.__code__.co_freevars):
++            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++        for field, cell in zip(value.__code__.co_freevars, value.__closure__ or (), strict=True):
++            if field == name:
++                value = cell.cell_contents
++                break
++        else:
++            raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    if type(value) is not list or len(value) != 1:
++        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    kept = value[0]
++    role_kind: type[_CandleContextRole] = ().__class__
++    if (
++        type(kept) is not tuple
++        or len(kept)
++        != len(("fn", "code", "home", "closure", "contents", "defaults", "keywords", "items"))
++        or kept.__class__ is not role_kind
++    ):
++        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    operation, code, namespace, cells, contents, defaults, keywords, items = kept
++    if (
++        type(operation) is not FunctionType
++        or operation.__code__ is not code
++        or operation.__globals__ is not namespace
++        or namespace is not home
++        or operation.__closure__ is not cells
++        or operation.__defaults__ is not defaults
++        or operation.__kwdefaults__ is not keywords
++        or type(contents) is not tuple
++        or len(operation.__closure__ or ()) != len(contents)
++        or any(
++            c.cell_contents is not v
++            for c, v in zip(operation.__closure__ or (), contents, strict=True)
++        )
++        or type(items) is not tuple
++        or len(keywords or {}) != len(items)
++        or any((keywords or {}).get(k) is not v for k, v in items)
++    ):
++        raise ValueError("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
++    return kept
++
++
++_CANDLE_STORE_COMPLETION = _original_candle_store_seal()
++
++
++def _make_candle_original_context(
++    store_seal_role: _CandleContextRole = _CANDLE_STORE_COMPLETION,
++) -> tuple[Callable[[BinanceMarketSource], None], Callable[[object], None]]:
+     """Retain the genuine defining Context once; never enroll a runtime caller."""
+     completed: list[_CandleContextRole] = []
+     namespace = globals()
+@@ -3500,6 +3563,30 @@
+             or context.__class__ is not FunctionType
+         ):
+             raise error("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
++        (
++            complete_store,
++            store_code,
++            store_home,
++            store_cells,
++            store_values,
++            store_defaults,
++            store_keywords,
++            store_items,
++        ) = store_seal_role
++        if (
++            complete_store.__code__ is not store_code
++            or complete_store.__globals__ is not store_home
++            or complete_store.__closure__ is not store_cells
++            or complete_store.__defaults__ is not store_defaults
++            or complete_store.__kwdefaults__ is not store_keywords
++            or any(
++                c.cell_contents is not v
++                for c, v in zip(store_cells or (), store_values, strict=True)
++            )
++            or len(store_keywords or {}) != len(store_items)
++            or any((store_keywords or {}).get(k) is not v for k, v in store_items)
++        ):
++            raise error("CANDLE_ORIGINAL_STORE_COMPLETION_REQUIRED")
+         completed.append(
+             (
+                 context,
+@@ -3512,6 +3599,8 @@
+                 tuple((context.__kwdefaults__ or {}).items()),
+             )
+         )
++        complete_store(completed[0])
++        store_home.pop("_SERIES_OBSERVATION_SEAL", None)
+ 
+     return original_context, seal
+ 
+@@ -4242,7 +4331,13 @@
+ )
+ 
+ _CANDLE_DATA_ENTRIES_SEAL(_CONTRACT_SOURCE_CONTEXT)
+-del _CANDLE_DATA_ENTRIES_SEAL, _complete_candle_data_entries, _make_candle_original_context
++del (
++    _CANDLE_DATA_ENTRIES_SEAL,
++    _complete_candle_data_entries,
++    _make_candle_original_context,
++    _original_candle_store_seal,
++    _CANDLE_STORE_COMPLETION,
++)
+ 
+ 
+ def _contract_price_update(  # noqa: C901, PLR0911 -- Keep independent exact raw/receipt/serving-generation refusals before the one native publication.
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -7,8 +7,11 @@
+ 
+ import asyncio
+ import json
++import subprocess
++import sys
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
++from pathlib import Path
+ from types import FunctionType, MappingProxyType
+ from typing import TYPE_CHECKING, Any
+ 
+@@ -1896,3 +1899,122 @@
+     restored = world.source.collect_stage_a(world.intent())
+     assert restored.series
+     assert world.repository._capture_root() is root
++
++
++def test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    world = _world()
++    before = world.repository._capture_root()
++    calls: list[str] = []
++
++    def donor(_source: object) -> None:
++        globals()["_CANDLE_PRODUCER_MODEL_CALLS"].append("called")
++
++    # The hostile MODEL uses the ACTUAL Source namespace and matching pair.
++    nominated = FunctionType(donor.__code__, vars(market_native))
++    with monkeypatch.context() as mutation:
++        mutation.setitem(vars(market_native), "_CANDLE_PRODUCER_MODEL_CALLS", calls)
++        mutation.setattr(market_native, "_CONTRACT_SOURCE_CONTEXT", nominated)
++        mutation.setattr(
++            market_native,
++            "_CONTRACT_SOURCE_CONTEXT_ROLE",
++            (
++                nominated,
++                nominated.__code__,
++                nominated.__globals__,
++            ),
++        )
++        report = _read_original_hourly_history(world)
++        assert not report.complete
++        assert len(report.series) == 1
++        assert report.series[0].state is SeriesState.FAILED
++        assert report.series[0].reason == "ValueError"
++        assert calls == []
++        after = world.repository._capture_root()
++        assert after.head == before.head
++        assert after.books is before.books
++        assert after.receipts is before.receipts
++        assert after.contexts is before.contexts
++        assert after.records is before.records
++        assert after.clock is before.clock
++    _repeat_original_hourly_history(world)
++    assert world.source.series_completeness(BTC, Timeframe.H1) is not None
++
++
++_COLD_CANDLE_COMPLETION = r"""
++import json
++import sys
++from types import ModuleType
++sys.path[:0] = [sys.argv[1], sys.argv[2]]
++import trader.marketdata.candle_store as store
++name = "trader.admin.ctl.market_source"
++assert name not in sys.modules
++seal = store._SERIES_OBSERVATION_SEAL
++calls = []
++def foreign(_source):
++    calls.append("donor")
++row = (foreign, foreign.__code__, foreign.__globals__, foreign.__closure__, (),
++       foreign.__defaults__, foreign.__kwdefaults__, ())
++def refused():
++    try:
++        seal(row)
++    except ValueError as exc:
++        assert str(exc) == "CANDLE_ORIGINAL_SOURCE_COMPLETION_REQUIRED"
++    else:
++        raise AssertionError("cold foreign context consumed original completion")
++refused()
++assert calls == []
++partial = ModuleType(name)
++sys.modules[name] = partial
++try:
++    refused()
++    assert calls == []
++finally:
++    assert sys.modules.get(name) is partial
++    del sys.modules[name]
++import trader.admin.ctl.market_source as source
++assert sys.modules[name] is source
++assert not hasattr(store, "_SERIES_OBSERVATION_SEAL")
++try:
++    seal(row)
++except RuntimeError as exc:
++    assert str(exc) == "candle Source originals already completed"
++else:
++    raise AssertionError("completed original context seal accepted second completion")
++assert calls == []
++from tests.unit.ctl.test_stage_a_wiring import _world, _repeat_original_hourly_history, BTC
++from trader_domain.candles import Timeframe
++world = _world()
++_repeat_original_hourly_history(world)
++assert world.source.series_completeness(BTC, Timeframe.H1) is not None
++assert world.hub.live_tasks == 0
++print(json.dumps({"absent": "REFUSED", "incomplete": "REFUSED", "second": "REFUSED",
++                  "donor_calls": 0, "actual_history": "PUBLISHED"}))
++"""
++
++
++def test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable() -> None:
++    result = subprocess.run(
++        [
++            sys.executable,
++            "-I",
++            "-c",
++            _COLD_CANDLE_COMPLETION,
++            str(Path(market_native.__file__).parents[3]),
++            str(Path(__file__).parents[3]),
++        ],
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        check=False,
++        timeout=60,
++    )
++    assert result.returncode == 0, (result.stdout, result.stderr)
++    assert json.loads(result.stdout) == {
++        "absent": "REFUSED",
++        "incomplete": "REFUSED",
++        "second": "REFUSED",
++        "donor_calls": 0,
++        "actual_history": "PUBLISHED",
++    }

@@ -1,0 +1,324 @@
+{
+  "format": "p6.native-core-schema-export.independent-source-review.v1",
+  "at_utc": "2026-11-17T00:54:20.255003+00:00",
+  "reviewer": "/root/p6_sse_fixture_fix; independent nonauthor of Core5/tests/schema/dependency proposal",
+  "disposition": "C0_FROZEN_CACHE_PROPOSAL_SOURCE_ONLY_CURRENT_OWNER_AND_DEFAULT_STARTUP_JOIN_UNQUALIFIED",
+  "blocking_source_findings_within_frozen_bounded_proposal": [],
+  "review_subject": {
+    "checkpoint_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\CHECKPOINT.json",
+    "checkpoint_sha256": "26514d580bdd1d493754e93a2dd03916a4a9ce17d6baeb0f0e87e3b7567e1834",
+    "manifest_sha256": "85c52c1eb9a1118be3fd559c55b2815b018e81b7d2b694c8d7a0b9b3a9b53996",
+    "source_proof_sha256": "9113747d8ee0b06839c2043041af69ee50cdc09ae9cbb852bd522019fe9af1f6",
+    "review_source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\target",
+    "base_P5_head": "06eccff6bc09791d1f1712142549e46038514d6e",
+    "base_Meta202_head": "e557f36fce496a8794a92ed7bc369de6d5edb917",
+    "before_cache_claim_sha256": "cc5f5e49e6a1af0345c4977b8170d41a5d2e341068f11f2e7ea62da8d89eb299",
+    "preflight_sha256": "7932a3d1c41ee6e4d7307b19240c2f0a4289ba6f5d6dbbefa980bc8098c0852b",
+    "mutable_WIP_6396_credit": "NONE; only final frozen pins accepted for this review"
+  },
+  "exact_final_core5_pins": {
+    "src/trader/store/runtime.py": "c369c4512091bff2b62d5beb79a9e917ce1d123eb0bee2c44fad302e3a37eb7e",
+    "src/trader/sys/service/admin_reads.py": "4d1cbdfc08285e55f2f87c57ca2efe27a7a1348225626fb470d70f726356c6ec",
+    "src/trader/sys/service/admin_composition.py": "0e863a57b1890eb9f372754bd8005068cbe76352d69c26aece10f87afa8b5532",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader_domain/admin_wire.py": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489"
+  },
+  "exact_final_test6_pins": {
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/service/test_admin_reads.py": "20d2372c082277892b850425bd2904279b9c14b0dd6dae8ca18e007875076c06",
+    "tests/unit/service/test_admin_composition.py": "2a777070c0d0c8c46b20d5e6b816d35d668967a25a8f81435d934d3dcd65c5e8",
+    "tests/unit/service/test_app.py": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+    "tests/unit/service/test_admin_wire.py": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf",
+    "tests/unit/service/test_server_admin.py": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce"
+  },
+  "finite4_pins": {
+    "tests/architecture/test_tripwires.py": "3f3bd715f278bf88aa8decd2eab7cc986e57950a3ffdda882d5d94928d1bb605",
+    "docs/ARCHITECTURE.md": "d8fa2264b1ca69297f13a73f7d360002bf3a117e2efd5417e444d0758fb46579",
+    "AGENTS.md": "20b7c0496a2728ffcb639361c0d637345c1c69647a6378a6680702c4377a79b8",
+    "docs/spec/mistakes-ledger.md": "02a8e72ae63fafc365ff813880ea8212b219ccb19bdde7d1d3752be30aa4d3da"
+  },
+  "all20_pins": {
+    "AGENTS.md": "20b7c0496a2728ffcb639361c0d637345c1c69647a6378a6680702c4377a79b8",
+    "docs/ARCHITECTURE.md": "d8fa2264b1ca69297f13a73f7d360002bf3a117e2efd5417e444d0758fb46579",
+    "docs/spec/mistakes-ledger.md": "02a8e72ae63fafc365ff813880ea8212b219ccb19bdde7d1d3752be30aa4d3da",
+    "src/trader/store/market_schema.py": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+    "src/trader/store/migrate.py": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+    "src/trader/store/migrations/0005_market.sql": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+    "src/trader/store/runtime.py": "c369c4512091bff2b62d5beb79a9e917ce1d123eb0bee2c44fad302e3a37eb7e",
+    "src/trader/sys/service/admin_composition.py": "0e863a57b1890eb9f372754bd8005068cbe76352d69c26aece10f87afa8b5532",
+    "src/trader/sys/service/admin_reads.py": "4d1cbdfc08285e55f2f87c57ca2efe27a7a1348225626fb470d70f726356c6ec",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader_domain/admin_wire.py": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+    "tests/architecture/test_tripwires.py": "3f3bd715f278bf88aa8decd2eab7cc986e57950a3ffdda882d5d94928d1bb605",
+    "tests/unit/service/test_admin_composition.py": "2a777070c0d0c8c46b20d5e6b816d35d668967a25a8f81435d934d3dcd65c5e8",
+    "tests/unit/service/test_admin_reads.py": "20d2372c082277892b850425bd2904279b9c14b0dd6dae8ca18e007875076c06",
+    "tests/unit/service/test_admin_wire.py": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf",
+    "tests/unit/service/test_app.py": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+    "tests/unit/service/test_server_admin.py": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+    "tests/unit/store/test_e4_migrate.py": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+    "tests/unit/store/test_execution_runtime.py": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+    "tests/unit/store/test_market_schema.py": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554"
+  },
+  "independent_scope_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\independent-review-v1\\INDEPENDENT_SCOPE_PROOF.json",
+    "sha256": "f72e793240809d7addf38fe53361293c05fb50886ca2d7d8786c30ba26098e96",
+    "method": "Independently reconstructed every all20 structured byte patch forward and backward on frozen base/dependency/target; parsed whole Python AST and literal selector names without importing or executing product/test code. Exact saved static rows verified against final pins; no static rerun.",
+    "boundaries": {
+      "P5_TO_METADATA_PLANNED": "7 changed paths; all20 byte and wholePython AST inverse exact",
+      "METADATA_TO_CORE_PROPOSAL": "12 changed paths; all20 byte and wholePython AST inverse exact",
+      "P5_TO_COMPOSED_PROPOSAL": "17 changed paths; all20 byte and wholePython AST inverse exact"
+    },
+    "old84": {
+      "tests/unit/store/test_execution_runtime.py": {
+        "old_direct_count": 13,
+        "old_raw_AST_exact": 13,
+        "changed_old": []
+      },
+      "tests/unit/service/test_admin_reads.py": {
+        "old_direct_count": 12,
+        "old_raw_AST_exact": 12,
+        "changed_old": []
+      },
+      "tests/unit/service/test_admin_composition.py": {
+        "old_direct_count": 14,
+        "old_raw_AST_exact": 14,
+        "changed_old": []
+      },
+      "tests/unit/service/test_app.py": {
+        "old_direct_count": 25,
+        "old_raw_AST_exact": 25,
+        "changed_old": []
+      },
+      "tests/unit/service/test_admin_wire.py": {
+        "old_direct_count": 15,
+        "old_raw_AST_exact": 13,
+        "changed_old": [
+          "test_the_verb_list_is_pinned_to_4_3_as_amended",
+          "test_the_peer_matrix_is_exact"
+        ]
+      },
+      "tests/unit/service/test_server_admin.py": {
+        "old_direct_count": 5,
+        "old_raw_AST_exact": 5,
+        "changed_old": []
+      }
+    },
+    "old17_request_payloads_prefix_exact": true,
+    "new_functions": 18,
+    "new_literal_cases": 78,
+    "reserved_request_absent": true,
+    "all_new_pytest_collection_and_runtime": "UNRUN"
+  },
+  "code_and_contract_assessment": [
+    {
+      "contract": "Genuine actual Store schema facts, no caller-selected substitute",
+      "evidence": [
+        "src/trader/store/runtime.py:442-568",
+        "src/trader/store/migrate.py:135-165",
+        "src/trader/store/market_schema.py:323-327,399-433"
+      ],
+      "assessment": "Core path uses original WriterThread.read_snapshot and ReaderThread on actual ReaderConnection, with original observe_schema under a read-only snapshot. Market path calls the exact already-open same-runtime MarketSchemaOwner fresh metadata getter through service-owned RetainedJob. Neither getter opens/provisions a missing database. P5 CORE registered migration history is unchanged; migrate delta is only MARKET mapping+enum. No paper.db or source/version0/range substitution."
+    },
+    {
+      "contract": "Closed Root-only original AdminWire1/Core socket route",
+      "evidence": [
+        "src/trader_domain/admin_wire.py:91-134,167-210,273-280,349-374,491-496",
+        "src/trader/sys/service/admin_reads.py:492-567",
+        "tests/unit/service/test_server_admin.py:248-317"
+      ],
+      "assessment": "release.schemas is a new READ, Root UID0 only with strict native-int UID check. Request admits only original inherited v/request_id and verb; no path/version/clock/uid/timeout/facts/authority fields. Reply requires exactly ordered core.db then market.db and six ordered fields each; positive native version, migration identity, lowercase64hex digests and native nonnegative observed time. Existing original server/API/codec handle peer authority; no new endpoint or Root SQLite reader."
+    },
+    {
+      "contract": "One result acceptance deadline and retained physical retirement",
+      "evidence": [
+        "src/trader/sys/service/admin_reads.py:255-397,538-565,595",
+        "src/trader/store/runtime.py:468-568",
+        "src/trader/sys/service/retained_job.py:95-135",
+        "src/trader/store/reader_thread.py:37-72,141-160"
+      ],
+      "assessment": "Public StoreAdminReads retains its original outer asyncio.timeout. SchemaReads passes one absolute Clock deadline through Core and Market, and its three-stage loop checks context after Market/reap as well as before reads. Native APIs remain relative; no absolute worker deadline is fabricated. Shielded actual Core task and service-owned Market job/cleanup remain held after cancellation/timeout; no late result is recycled. A new admission waits for prior work/physical-reap disposition; failed/unknown state refuses."
+    },
+    {
+      "contract": "Same native owner/Clock/generation and verifier lifetime",
+      "evidence": [
+        "src/trader/store/runtime.py:442-466,1058-1109",
+        "src/trader/sys/service/admin_reads.py:232-291,570-645",
+        "src/trader/sys/service/admin_composition.py:61-76,196-213"
+      ],
+      "assessment": "Frozen exact runtime type/current native Writer, original Clock, Market owner identity, generation and registered budget are rechecked. Finite module-completion operation/code/globals/closure-cell bindings and selected checker origin are verified before invocation and after real suspensions. This is a qualified service path witness, not a declaring-export, arbitrary-caller or whole-heap guarantee."
+    },
+    {
+      "contract": "Borrower retirement before Store disposal, failure remains debt",
+      "evidence": [
+        "src/trader/sys/service/admin_composition.py:377-418",
+        "src/trader/sys/service/app.py:431-512",
+        "src/trader/store/runtime.py:641-672"
+      ],
+      "assessment": "Factory retirement includes SchemaReads before existing retained jobs and preserves every failure. Original app awaits factory.reap before Store/vault disposal and aborts disposal on unconfirmed factory retirement. Runtime sets _closed before owner waits, so schema_read_context refuses the generation immediately; it clears _generation after the close attempts and retains actual close failures/Market retirement debt. No failure is relabelled closed or healthy."
+    },
+    {
+      "contract": "Existing P5 authority/health/R17/source scope retained",
+      "evidence": [
+        "SOURCE_PROOF.json old_function_scope",
+        "P5_TO_METADATA_PLANNED.BYTE_PATCH.json",
+        "METADATA_TO_CORE_PROPOSAL.BYTE_PATCH.json"
+      ],
+      "assessment": "Runtime existing30 functions change only constructor/market getter/close with explicit Meta lifetime islands; other27 including health_snapshot remain held. Core registry5 is preserved. app/test_app/test_execution_runtime whole bytes held. No financial operation, risk authority, LIVE switch, new writer or provider/collector replacement is introduced. Documentation is exact Meta two islands plus bounded source proposal append; historical rejected wide-doc candidate remains unqualified."
+    }
+  ],
+  "required_adoption_prerequisites_not_source_defects": [
+    {
+      "id": "OWNER_CONTEXT_DRIFT",
+      "status": "BLOCKS_PHYSICAL_ADOPTION_UNTIL_OWNER_REQUALIFICATION",
+      "evidence": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\CURRENT_OWNER_OBSERVATION.json",
+      "evidence_sha256": "e596746a18e201aafe382d6813260aa43be3897c668a7a58ce3cffa3e83b1956",
+      "observed_head": "58085839f682b9d49651d0f3e0444f0619e1dbd9",
+      "changed_inputs": {
+        "src/trader/store/runtime.py": {
+          "mode": "100644",
+          "index_oid": "1839ec37e2f8d1392b026914832fbc52ca2cb02c",
+          "status": "MEASURED_PUBLIC_SELECTED_ONLY",
+          "sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+          "current_is_frozen_claim": false
+        },
+        "src/trader/sys/service/paper_inputs.py": {
+          "mode": "100644",
+          "index_oid": "dd7ab8716d85b0520784d0c01e119a4df4817b48",
+          "status": "MEASURED_PUBLIC_SELECTED_ONLY",
+          "sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+          "current_is_frozen_claim": false
+        },
+        "src/trader/sys/service/paper_runtime.py": {
+          "mode": "100644",
+          "index_oid": "abbaec9fb3a2f09ce9bcd596e3b446c3346884f3",
+          "status": "MEASURED_PUBLIC_SELECTED_ONLY",
+          "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+          "current_is_frozen_claim": false
+        },
+        "src/trader/sys/service/paper_service.py": {
+          "mode": "100644",
+          "index_oid": "8a73b66992d7f7500402ac4a051c498dd3494492",
+          "status": "MEASURED_PUBLIC_SELECTED_ONLY",
+          "sha256": "c079eeef11c2869b4de438930b70bcb3cbdc9221b1cc1ad33bb2a6be1ab817ea",
+          "current_is_frozen_claim": false
+        }
+      },
+      "action": "P5 owner must apply only explicit contextual islands on its then-current claimed source and qualify Runtime/R17/provider/health/constructor/collector inputs. Do not overwrite current Runtime with c369 whole-file. Observation58085839 is a historical snapshot; author reports current728eb914 startup preflight under a new task, not qualified by this review."
+    },
+    {
+      "id": "DEFAULT_META_STARTUP_JOIN",
+      "status": "UNQUALIFIED_UNAPPLIED; NO_DEFAULT_SCHEMA_SUCCESS",
+      "evidence": [
+        "frozen target/src/trader/sys/service/app.py:613-659,743-746",
+        "frozen target/src/trader/sys/service/admin_composition.py:196-213",
+        "dependency/MINIMUM_DISPOSITION.json"
+      ],
+      "action": "Original app does not open Market metadata. Native startup calls bootstrap.prepare in retained start_owned, while SchemaReads captures the market lifetime during AdminLifetime construction. The P5 owner must integrate genuine Market initialization through the actual retained native startup before that capture, preserve cancellation/reap and stopping barriers, and qualify app/test/Runtime conflicts under an exact new physical lease. Explicit fixture initialization is not this integration."
+    },
+    {
+      "id": "NATIVE_CONSUMER_AND_CURRENT_HYG",
+      "status": "SEPARATE_FUTURE_OWNERSHIP_AND_RUNTIME_UNRUN",
+      "action": "Native release consumer/parser source and current HYG tripwire context require their own exact source/input qualification. Reuse contextual finite ARCH append after its owner claim; never replace a current whole architecture module with the frozen prefix. Core.sock authenticated native UID and current producer exports are still unproved here."
+    }
+  ],
+  "test_evidence_and_limits": {
+    "actual_test_code_inspected": "Fresh actual isolated Store Core+Market observations, missing-Market no provisioning/paper substitute, native writer contention, context drift, Market cancellation/deadline retention, same-runtime composition, factory retirement and original Unix codec route. Wire field/pair/type/caller-extra controls have genuine positive/restoration oracles.",
+    "held_financial_writer_oracle_limit": {
+      "path": "tests/unit/service/test_admin_reads.py:534-537",
+      "observation": "This one test permits observed=None while the writer is held. It proves no unbounded loop block and preserves the native writer/control state; it does not prove successful schema availability during that hold. Other healthy read tests supply positive actual facts. No production defect or new test requirement is inferred from an availability guarantee not claimed by this bounded proposal."
+    },
+    "native_UID_limit": "Direct api.handle UID arguments and injected socket peer IDs are explicitly DATA; neither is authenticated native Root/Core proof.",
+    "clock_limit": "ManualClock cases prove supplied-domain behavior; native clock/kernel scheduling and real failure timing are UNRUN.",
+    "no_acceptance_from_codec_DATA": "Literal version5/checksums in codec fixture are labeled DATA and cannot become observed SchemaFact or installed schema facts. [0,0] declared ranges are not exported."
+  },
+  "saved_static_evidence_reused_without_rerun": {
+    "exact9_Ruff_format_rows": {
+      "src/trader/sys/service/admin_composition.py": {
+        "exact_final_pin": "0e863a57b1890eb9f372754bd8005068cbe76352d69c26aece10f87afa8b5532",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-source-r2/RESULT.json",
+        "receipt_sha256": "fec73512fc8e9edf09d9394c120973a81563d35d8621066984d6436510a0f46d",
+        "rerun": false
+      },
+      "src/trader/sys/service/admin_reads.py": {
+        "exact_final_pin": "4d1cbdfc08285e55f2f87c57ca2efe27a7a1348225626fb470d70f726356c6ec",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-changed-r1/RESULT.json",
+        "receipt_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb",
+        "rerun": false
+      },
+      "tests/unit/service/test_admin_reads.py": {
+        "exact_final_pin": "20d2372c082277892b850425bd2904279b9c14b0dd6dae8ca18e007875076c06",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-changed-r1/RESULT.json",
+        "receipt_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb",
+        "rerun": false
+      },
+      "tests/unit/service/test_server_admin.py": {
+        "exact_final_pin": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-changed-r1/RESULT.json",
+        "receipt_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb",
+        "rerun": false
+      },
+      "src/trader/store/runtime.py": {
+        "exact_final_pin": "c369c4512091bff2b62d5beb79a9e917ce1d123eb0bee2c44fad302e3a37eb7e",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-repaired3-final/RESULT.json",
+        "receipt_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c",
+        "rerun": false
+      },
+      "tests/unit/service/test_admin_composition.py": {
+        "exact_final_pin": "2a777070c0d0c8c46b20d5e6b816d35d668967a25a8f81435d934d3dcd65c5e8",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-repaired3-final/RESULT.json",
+        "receipt_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c",
+        "rerun": false
+      },
+      "tests/architecture/test_tripwires.py": {
+        "exact_final_pin": "3f3bd715f278bf88aa8decd2eab7cc986e57950a3ffdda882d5d94928d1bb605",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "static-repaired3-final/RESULT.json",
+        "receipt_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c",
+        "rerun": false
+      },
+      "src/trader_domain/admin_wire.py": {
+        "exact_final_pin": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "wire-notes.json",
+        "receipt_sha256": "ad25443fd10783fb06975c07094791b7e692af04bf5185097ed3c3fb8a63d6e0",
+        "rerun": false
+      },
+      "tests/unit/service/test_admin_wire.py": {
+        "exact_final_pin": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf",
+        "configured_Ruff_format_saved_exit0": true,
+        "receipt": "wire-notes.json",
+        "receipt_sha256": "ad25443fd10783fb06975c07094791b7e692af04bf5185097ed3c3fb8a63d6e0",
+        "rerun": false
+      }
+    },
+    "strictMypy9": {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\mypy-integrated9-r2\\RESULT.json",
+      "result_sha256": "6fd84d146eef4aad2956140efcf858ef8e2e1fce42611acbfa65a4fbf39d0ad3",
+      "log_sha256": "f645b10e21546f038559fbaaffb91f957d61ada15bed410cfd1fd85e15524598",
+      "exit": 0
+    },
+    "earlier_failures": "FAILURE_HISTORY.json and original logs retained; partial earlier RED static rows not upgraded, only matching final per-file passes reused."
+  },
+  "effective_owner_and_scope": {
+    "authority": "Root cc5f cache-only implementation/review grant; no physical Core/test/native consumer lease. P5 owns source and exact startup integration. Linux/router runtime, P5 AMEND5 write authority and Q-SI3A3 vault custody remain unchanged.",
+    "effective_qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\EFFECTIVE_QUALIFICATION.json",
+    "effective_qualification_sha256": "37379c55d079db7104f72b054a0fc93e80aa081c3f419575852a5d2c6ea14c31",
+    "current_readme_dca353": "Reviewed author receipt: router custody/research-only append, no Schema/L10/financial scope expansion; .3 remains Claude-held.",
+    "no_lease_from_C0": true
+  },
+  "review_actions": {
+    "physical_source_Git_HF_changes": 0,
+    "product_or_test_imports": 0,
+    "pytest_Docker_native_build_SSH": 0,
+    "protected007735_content_stat_hash_copy_blob_archive": 0,
+    "new_caller_authority_or_schema_facts": 0,
+    "write_scope": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\independent-review-v1"
+  },
+  "remaining_acceptance": "All18/78 runtime/collection and affected old scopes UNRUN. Current owner integration/default startup/native consumer/root observation/actual .3/authoritative gates/final review/verified main merge/release/deploy/PAPER/fullPhase6 remain OPEN. This C0 closes only independent source review of the exact frozen cache component."
+}

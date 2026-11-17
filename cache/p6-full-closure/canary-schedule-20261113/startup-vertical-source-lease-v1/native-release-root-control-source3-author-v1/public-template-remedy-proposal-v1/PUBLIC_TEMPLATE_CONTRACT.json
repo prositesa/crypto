@@ -1,0 +1,240 @@
+{
+  "status": "READONLY_SEMANTIC_PROPOSAL_ONLY_NO_TOML_BYTES_WRITTEN",
+  "source_head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+  "upstream_path": "deploy/router/bootstrap.example.toml",
+  "purpose": "Safely reauthor one public image bootstrap input from admitted parser, allowed specifications and public consumer contracts; unblock public input admission only.",
+  "protected_alias_policy": {
+    "known_opaque_denied_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "old_public_named_alias": "deploy/router/bootstrap.example.toml",
+    "protected_name": "deploy/router/bootstrap.toml",
+    "old_alias_content_read_stat_hash_copy_materialize": 0,
+    "deny_policy_retained": true,
+    "replacement_oid_required": "must be newly computed from fresh public bytes after authorization and differ from denied OID; not computed or claimed here"
+  },
+  "new_values_not_serialized_template": [
+    {
+      "key": "paths.data_dir",
+      "toml_type": "string",
+      "required": true,
+      "proposed_value": "/data/state",
+      "evidence": [
+        "src/trader/config/bootstrap.py:198-206",
+        "tests/unit/config/support.py:15-19",
+        "deploy/router/supervisor_image.py:50",
+        "deploy/router/entrypoint.sh:665-673"
+      ]
+    },
+    {
+      "key": "paths.backups_dir",
+      "toml_type": "string",
+      "required": true,
+      "proposed_value": "/data/backups",
+      "evidence": [
+        "src/trader/config/bootstrap.py:198-206",
+        "tests/unit/config/support.py:15-19",
+        "deploy/router/entrypoint.sh:665-673",
+        ".cache/linux-design/PLAN.md:436-441"
+      ]
+    },
+    {
+      "key": "paths.logs_dir",
+      "toml_type": "string",
+      "required": true,
+      "proposed_value": "/data/logs",
+      "evidence": [
+        "src/trader/config/bootstrap.py:198-206",
+        "tests/unit/config/support.py:15-19",
+        "deploy/router/supervisor_image.py:51",
+        ".cache/linux-design/PLAN.md:438"
+      ]
+    },
+    {
+      "key": "paths.run_dir",
+      "toml_type": "string",
+      "required": true,
+      "proposed_value": "/run/trader-core",
+      "evidence": [
+        "src/trader/config/bootstrap.py:198-206",
+        "deploy/router/supervisor_image.py:49",
+        "deploy/router/entrypoint.sh:685-688"
+      ],
+      "fixture_note": "tests/unit/config/support.py /data/run is a valid synthetic parser fixture, not the current image Core endpoint"
+    },
+    {
+      "key": "dashboard.host",
+      "toml_type": "string",
+      "required": false,
+      "parser_default": "127.0.0.1",
+      "proposed_value": "172.31.0.2",
+      "evidence": [
+        "src/trader/config/bootstrap.py:209-226",
+        "tests/unit/deploy/test_wrappers_static.py:44",
+        ".cache/linux-design/PLAN.md:429"
+      ]
+    },
+    {
+      "key": "dashboard.port",
+      "toml_type": "integer",
+      "required": true,
+      "proposed_value": 8443,
+      "bounds": [
+        1024,
+        49151
+      ],
+      "evidence": [
+        "src/trader/config/bootstrap.py:60-67",
+        "src/trader/config/bootstrap.py:225",
+        "tests/unit/deploy/test_wrappers_static.py:44",
+        ".cache/linux-design/PLAN.md:429"
+      ]
+    },
+    {
+      "key": "ipc.kind",
+      "toml_type": "string enum",
+      "required": true,
+      "proposed_value": "unix_socket",
+      "parser_alternative": "loopback_tcp",
+      "evidence": [
+        "src/trader/config/bootstrap.py:229-243",
+        "tests/unit/config/test_bootstrap.py:89-99",
+        "tests/unit/deploy/test_wrappers_static.py:45"
+      ]
+    },
+    {
+      "key": "ipc.allowed_peer_uids",
+      "toml_type": "array of strict integers",
+      "required": false,
+      "parser_default": [
+        0,
+        1002,
+        1003
+      ],
+      "proposed_value": [
+        0,
+        1002,
+        1003
+      ],
+      "bounds": "nonempty unique subset of 0/1002/1003; bool/string/float not coerced",
+      "evidence": [
+        "src/trader/config/bootstrap.py:176-192",
+        "src/trader/config/bootstrap.py:243",
+        "tests/unit/deploy/test_wrappers_static.py:45"
+      ]
+    },
+    {
+      "key": "release.current",
+      "toml_type": "string",
+      "required": true,
+      "proposed_value": "0.0.0.dev0",
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$",
+      "meaning": "plain release label only; no path, installed receipt, activation, schemas, compatibility or successful startup is asserted",
+      "evidence": [
+        "src/trader/config/bootstrap.py:96-99",
+        "src/trader/config/bootstrap.py:258-263",
+        "tests/unit/config/support.py:28",
+        "tests/unit/deploy/test_wrappers_static.py:47"
+      ]
+    },
+    {
+      "key": "service.shutdown_timeout_s",
+      "toml_type": "integer",
+      "required": false,
+      "parser_default": 20,
+      "proposed_value": 20,
+      "bounds": [
+        1,
+        20
+      ],
+      "evidence": [
+        "src/trader/config/bootstrap.py:246-255",
+        "tests/unit/deploy/test_wrappers_static.py:46"
+      ]
+    }
+  ],
+  "intentionally_omitted_optional_key": {
+    "key": "ipc.socket_path",
+    "parser_default": "paths.run_dir/core.sock",
+    "derived_endpoint": "/run/trader-core/core.sock",
+    "evidence": [
+      "src/trader/config/bootstrap.py:281-287",
+      "src/trader/config/bootstrap.py:312-344",
+      "deploy/router/supervisor_image.py:3938-3940"
+    ],
+    "reason": "current router table oracle requires only kind and allowed_peer_uids; no need for duplicate path configuration"
+  },
+  "structure": {
+    "tables": [
+      "paths",
+      "dashboard",
+      "ipc",
+      "release",
+      "service"
+    ],
+    "explicit_keys": 10,
+    "required_keys": 7,
+    "extra_keys": "forbidden",
+    "service_table": "optional to parser but explicitly required by current image semantic oracle"
+  },
+  "constraints": [
+    "UTF-8, preferably new plain ASCII spelling with LF; load_bootstrap accepts UTF-8 BOM but it is unnecessary. File <=65536 bytes; no unknown table or key, no coercion or secret-like key/value.",
+    "All four paths must be absolute canonical POSIX text, nonoverlapping, not root and not under /home/trader or effective runtime.harness.root. No slash aliases, traversal, controls, trailing slash or backslash.",
+    "Directory UTF-8 length <=4054, each component <=255; Unix socket path including NUL fits 108 bytes. Parser checks textual rules; actual Linux filesystem ownership/links/mounts remain separate runtime checks.",
+    "The existing image pins only dashboard host172.31.0.2 port8443; a semantically valid loopback configuration would fail its intended portal endpoint contract. Port-vs-actual-kernel ephemeral check remains runtime dependent.",
+    "Do not add secret material, vault transport names or values, credentials, mode/PAPER/LIVE switches, risk limits, provider settings, schema observations or source/release qualification facts to bootstrap."
+  ],
+  "consumer_contracts": [
+    {
+      "path": "src/trader/config/bootstrap.py",
+      "entry": "parse_bootstrap / load_bootstrap",
+      "contract": "semantic TOML strict model; no fixed document-byte pin",
+      "proof_lines": "567-619"
+    },
+    {
+      "path": "deploy/router/Dockerfile",
+      "entry": "COPY line127",
+      "contract": "literal source basename bootstrap.example.toml to /etc/trader/bootstrap.toml mode0644. Current image owner context is Root; no write permission for nonRoot. No Dockerfile change required."
+    },
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "entry": "ROUTER_FILES / context_files",
+      "contract": "required named bytes copied unchanged; manifest binds per-file SHA/size and complete source-inventory SHA. New public template bytes require a new qualified source/context identity; no hardcoded old template-body digest.",
+      "proof_lines": "45-68,288-328"
+    },
+    {
+      "path": "tests/unit/deploy/test_wrappers_static.py",
+      "entry": "test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+      "contract": "tomllib semantic equality for dashboard/ipc/service/release plus absolute nonnested paths and exact top-level table set; no exact old byte spelling",
+      "proof_lines": "42-53"
+    },
+    {
+      "path": "tests/unit/config/test_bootstrap.py",
+      "entry": "example_keys / test_the_example_file_*",
+      "contract": "these consume PROJECT_ROOT/bootstrap.example.toml, a different legacy teaching file with deliberately commented required values. Do not change or read that separate file for this remedy.",
+      "proof_lines": "909-954"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "entry": "BOOTSTRAP / CORE_RUN / actual Core launch",
+      "contract": "fixed /etc/trader/bootstrap.toml and /run/trader-core are current runtime topology; fresh semantic config is not proof of native observe, startup or PAPER success",
+      "proof_lines": "49-56,2020,2054,3938-3940"
+    }
+  ],
+  "spec_precedence": {
+    "Linux_router_only": "docs/spec/RULES-PRECEDENCE.md:43-49",
+    "existing_L9_contract": ".cache/linux-design/PLAN.md:425-447",
+    "no_secret_public_bootstrap": ".cache/linux-design/PLAN.md:429 and current bootstrap parser schema",
+    "phase_acceptance": "preserve M84/M85 and current later amendments; no criterion closed by this proposal"
+  },
+  "validation_state": {
+    "TOML_authored": false,
+    "original_parser_run": false,
+    "pytest": false,
+    "build": false,
+    "native_Root": false,
+    "startup": false,
+    "PAPER": false,
+    "defaults_acceptance": false,
+    "full_phase6_acceptance": false
+  },
+  "remaining_debt": "REQUIRED_PUBLIC_TEMPLATE_HOLD: current source template aliases the denied opaque Git object. Source3 early refusal remains correct until authorized fresh public replacement is committed, metadata-admitted and reviewed with affected source identities."
+}

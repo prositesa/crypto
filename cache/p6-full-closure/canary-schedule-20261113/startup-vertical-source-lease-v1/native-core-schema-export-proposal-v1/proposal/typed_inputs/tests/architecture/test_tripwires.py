@@ -3676,3 +3676,154 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
     assert changed != source
     with pytest.raises((AssertionError, StopIteration)):
         _assert_si7_local_sql_context(changed)
+
+
+def _release_schema_method(
+    source: str, owner: str, member: str
+) -> ast.FunctionDef | ast.AsyncFunctionDef:
+    tree = ast.parse(source)
+    kind = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == owner)
+    return next(
+        node
+        for node in kind.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == member
+    )
+
+
+def _assert_release_schema_read_contract(sources: dict[str, str]) -> None:
+    wire = ast.unparse(ast.parse(sources["wire"]))
+    assert "RELEASE_SCHEMAS = 'release.schemas'" in wire
+    assert "AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ" in wire
+    assert "_RELEASE_READ" in wire
+    assert "frozenset({ROOT_UID})" in wire
+    tree = ast.parse(sources["wire"])
+    kind = next(
+        n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "ReleaseSchemasRequest"
+    )
+    assert [
+        n.target.id
+        for n in kind.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+    ] == ["verb"]
+    core = ast.unparse(
+        _release_schema_method(sources["runtime"], "ExecutionStoreRuntime", "read_core_schema")
+    )
+    assert "await WriterThread.read_snapshot(owner, capture, timeout_ms=remaining_ms)" in core
+    assert "observe_schema(reader, clock)" in core
+    assert "core_schema_fact(" not in core
+    assert ".call(" not in core
+    assert "deadline_ns - started" in core
+    assert "_RELEASE_READER_CHECK_ORIGIN" in core
+
+
+def _assert_release_schema_retained_budget(sources: dict[str, str]) -> None:
+    read = ast.unparse(_release_schema_method(sources["reads"], "SchemaReads", "read"))
+    pair = ast.unparse(_release_schema_method(sources["reads"], "SchemaReads", "_pair"))
+    market = ast.unparse(_release_schema_method(sources["reads"], "SchemaReads", "_market"))
+    assert "started + budget * NS_PER_MS" in read
+    assert "budget * NS_PER_MS" not in pair
+    assert "self.runtime.read_core_schema(deadline_ns=deadline)" in pair
+    assert "await self._market(deadline)" in pair
+    assert "job.start(self.runtime.market_schema_fact, deadline_ns=deadline)" in market
+    assert "await job.collect(deadline_ns=deadline)" in market
+    assert "self.runtime.market_schema_fact()" not in market
+    assert "asyncio.shield(self._cleanup)" in market
+    assert "proof[0].__code__ is not proof[1]" in pair
+    assert pair.index("proof[0].__code__") < pair.index("not proof[0]()")
+
+
+def _assert_release_schema_native_retirement(sources: dict[str, str]) -> None:
+    retire = ast.unparse(
+        _release_schema_method(sources["composition"], "_AdminLifetime", "_retire")
+    )
+    constructor = ast.unparse(
+        _release_schema_method(sources["composition"], "_AdminLifetime", "__init__")
+    )
+    close = ast.unparse(_release_schema_method(sources["app"], "_ResourceClose", "_run"))
+    assert "(self._schemas, *self._jobs)" in retire
+    assert "await job.reap()" in retire
+    assert "constructor.__code__ is not code" in constructor
+    assert constructor.index("constructor.__code__") < constructor.index(
+        "self._schemas = kind(store)"
+    )
+    assert close.index("await factory.reap()") < close.index("self._ports.store.close")
+    module = ast.parse(sources["reads"])
+    line = {
+        node.name: node.lineno
+        for node in module.body
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef))
+    }
+    assignments = {
+        target.id: node.lineno
+        for node in module.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+    assert line["SchemaReads"] < assignments["_SCHEMA_OPERATIONS"]
+    assert line["StoreAdminReads"] < assignments["_SCHEMA_OPERATIONS"]
+    assert assignments["_SCHEMA_OPERATIONS_ORIGIN"] < assignments["_SCHEMA_CHECK"]
+    assert line["_schema_operations_current"] < assignments["_SCHEMA_CHECK"]
+
+
+def _assert_release_schema_goal(sources: dict[str, str]) -> None:
+    _assert_release_schema_read_contract(sources)
+    _assert_release_schema_retained_budget(sources)
+    _assert_release_schema_native_retirement(sources)
+
+
+def _release_schema_sources() -> dict[str, str]:
+    paths = {
+        "wire": "trader_domain/admin_wire.py",
+        "runtime": "trader/store/runtime.py",
+        "reads": "trader/sys/service/admin_reads.py",
+        "composition": "trader/sys/service/admin_composition.py",
+        "app": "trader/sys/service/app.py",
+    }
+    return {name: (SRC_ROOT / path).read_text(encoding="utf-8") for name, path in paths.items()}
+
+
+def test_release_schema_uses_closed_root_read_and_original_bounded_retirement() -> None:
+    original = _release_schema_sources()
+    for sources in (
+        original,
+        {name: ast.unparse(ast.parse(text)) for name, text in original.items()},
+    ):
+        _assert_release_schema_read_contract(sources)
+        _assert_release_schema_retained_budget(sources)
+        _assert_release_schema_native_retirement(sources)
+
+
+@pytest.mark.parametrize(
+    "fault", ["peer", "writer", "deadline", "inline_market", "retirement", "checker_order"]
+)
+def test_release_schema_rejects_same_raw_causal_context_mutants(fault: str) -> None:
+    sources = _release_schema_sources()
+    _assert_release_schema_read_contract(sources)
+    _assert_release_schema_retained_budget(sources)
+    _assert_release_schema_native_retirement(sources)
+    mutations = {
+        "peer": ("wire", "frozenset({ROOT_UID})", "frozenset({ROOT_UID, PORTAL_UID})"),
+        "writer": (
+            "runtime",
+            "await WriterThread.read_snapshot(owner, capture, timeout_ms=remaining_ms)",
+            "owner.schema_fact()",
+        ),
+        "deadline": (
+            "reads",
+            "await self._market(deadline)",
+            "await self._market(deadline + self._context[4] * NS_PER_MS)",
+        ),
+        "inline_market": (
+            "reads",
+            "job.start(self.runtime.market_schema_fact, deadline_ns=deadline)",
+            "self.runtime.market_schema_fact()",
+        ),
+        "retirement": ("composition", "(self._schemas, *self._jobs)", "tuple(self._jobs)"),
+        "checker_order": ("reads", "or not proof[0]()", "or not True"),
+    }
+    key, before, after = mutations[fault]
+    assert before in sources[key]
+    sources[key] = sources[key].replace(before, after)
+    with pytest.raises((AssertionError, ValueError)):
+        _assert_release_schema_goal(sources)

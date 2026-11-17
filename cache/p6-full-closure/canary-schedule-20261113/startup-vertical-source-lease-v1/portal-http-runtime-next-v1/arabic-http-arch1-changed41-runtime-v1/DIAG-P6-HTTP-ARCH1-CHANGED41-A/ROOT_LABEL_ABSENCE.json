@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-17T00:44:47.530153+00:00",
+  "status": "EXACT_LABEL_NO_REMAINING_DOCKER_CONTAINERS",
+  "argv": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-HTTP-ARCH1-CHANGED41-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "scope": "Owned exactlabel only; no othercontainers read or changed. P5 otherjob not touched."
+}

@@ -22,7 +22,7 @@ from tests.unit.config.support import row
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
-from trader.admin.api.api import AdminApi
+from trader.admin.api.api import AdminApi, AdminApiError
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
 from trader.config.settings import Settings
@@ -1033,7 +1033,7 @@ def test_release_schema_composition_rejects_another_real_runtime_source(
                 api = await asyncio.to_thread(composition.compose_admin, runtime, schemas=source)
                 assert isinstance(await api.handle(0, _release_command()), ReadReply)
                 assert await foreign.read() is not None
-                with pytest.raises(ValueError):
+                with pytest.raises(AdminApiError, match=r"^ADMIN_SCHEMA_RUNTIME_REQUIRED$"):
                     await asyncio.to_thread(composition.compose_admin, runtime, schemas=foreign)
                 assert isinstance(await api.handle(0, _release_command()), ReadReply)
                 assert await foreign.read() is not None
@@ -1045,3 +1045,61 @@ def test_release_schema_composition_rejects_another_real_runtime_source(
         assert (sequence(runtime), sequence(other)) == before
     finally:
         other.close()
+
+
+def test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Genuine factory/Store DATA; no installed schema, authority or native UID proof."""
+    settings = native_admin_settings(tmp_path)
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    store.open_writer(
+        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+    )
+    _open_release_market(store)
+    owner = store.core_writer
+    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", tmp_path / "absent-schema-safety")
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+
+    async def scenario() -> None:
+        factory.bind_lifetime(asyncio.Event())
+        server = factory(
+            FakePublicHub(),
+            health,
+            path=tmp_path / "schema-native.sock",
+            socket_gid=os.getgid(),
+            allowed_uids=frozenset({0, 1002, 1003}),
+        )
+        lifetime = factory._lifetime
+        assert type(lifetime) is composition._AdminLifetime
+        try:
+            await asyncio.shield(lifetime._startup)
+            api = current_admin(lifetime)
+            assert type(api) is AdminApi
+            source = lifetime._schemas
+            assert type(source) is SchemaReads
+            reads = api._ports.reads
+            assert type(reads) is StoreAdminReads
+            assert reads._schemas is source
+            reply = await lifetime.handle(0, _release_command())
+            assert type(reply) is ReadReply
+            assert tuple(dict(value)["database_name"] for value in reply.rows) == (
+                "core.db",
+                "market.db",
+            )
+            await factory.reap()
+            assert source._closed
+            assert source._job is None
+            assert source._core_task is None
+            assert not owner.closed
+            assert isinstance(await lifetime.handle(0, _release_command()), RefusedReply)
+        finally:
+            await server.close()
+            await factory.reap()
+            await bootstrap.reap()
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        store.close()

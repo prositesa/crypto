@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/dash/test_app.py tests/unit/dash/test_security.py tests/unit/dash/test_http_reads.py tests/unit/dash/test_http_disable.py tests/unit/dash/test_http_healthz.py tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [100%]
+216 passed in 160.38s (0:02:40)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T00:54:09.790516+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 199916, "steps": {"snapshot": {"exit": 0, "seconds": 27.3, "tail": "{\"files\": 2554, \"directories\": 206, \"skipped\": 0}", "files": 2554, "directories": 206, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 163.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 216}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

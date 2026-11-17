@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-arch1-changed41-a",
+ "label": "DIAG-P6-HTTP-ARCH1-CHANGED41-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-ARCH1-CHANGED41-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_http_operation_graph_refuses_same_raw_forward_capture_mutants",
+  "tests/architecture/test_tripwires.py::test_static_capture_cycle_refuses_same_raw_order_and_importer_mutants",
+  "tests/architecture/test_tripwires.py::test_static_failure_producers_refuse_same_raw_native_and_fallback_mutants",
+  "tests/architecture/test_tripwires.py::test_static_http_refuses_same_raw_context_mutants",
+  "tests/architecture/test_tripwires.py::test_static_resumed_security_refuses_same_raw_delegate_mutants",
+  "tests/architecture/test_tripwires.py::test_static_http_has_original_six_routes_admission_headers_and_lifetime",
+  "tests/architecture/test_tripwires.py::test_static_decorated_selectors_reject_same_source_decorator_drift",
+  "tests/architecture/test_tripwires.py::test_static_source_rows_are_original_subject_grants_without_new_authority"
+ ],
+ "before": {
+  "utc": "2026-11-17T00:40:18Z",
+  "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+  "tree": "5a271187ccca14e59b0f68e6d865602c803cef35",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "834ed50eaed142d83fc7a322c4a82af04a3625cc97d2e28dabe52da885ab2894"
+ },
+ "after": {
+  "utc": "2026-11-17T00:41:05Z",
+  "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+  "tree": "5a271187ccca14e59b0f68e6d865602c803cef35",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "834ed50eaed142d83fc7a322c4a82af04a3625cc97d2e28dabe52da885ab2894"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HTTP-ARCH1-CHANGED41-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

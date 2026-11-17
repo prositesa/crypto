@@ -1,0 +1,96 @@
+{
+  "A_source_availability_sha256": "3e96a9799071133fe4cfee7b1b9dbfcacecaad15a7caa8d24b2f78c8bfbe3ee7",
+  "after_capture_serialization_imports": [
+    "json",
+    "platform"
+  ],
+  "all2593metadata2592public_RAW_before_after_exact": true,
+  "at": "2026-11-17T01:02:20.492825+00:00",
+  "driver_argv_flags": [
+    "-I",
+    "-S",
+    "-B",
+    "-X",
+    "utf8",
+    "-c",
+    "<FIXED_CHILD>"
+  ],
+  "driver_prerequisite_imports": [
+    "sys",
+    "builtins"
+  ],
+  "exact_label_absent": true,
+  "facts": {
+    "all_metadata_pointer_joins_before_after_exact": true,
+    "all_selected_native_dictionary_keys_str_before_after": true,
+    "dont_write_bytecode": 1,
+    "fixed_argv_length": 8,
+    "fixed_argv_prefix": [
+      "-I",
+      "-S"
+    ],
+    "gil_enabled": true,
+    "ignore_environment": 1,
+    "importing_builtins_original": true,
+    "importtime_present": false,
+    "initializing_present": false,
+    "initializing_value": false,
+    "isolated": 1,
+    "native_cache_original_sys_builtins_frozen": true,
+    "native_gil_query_kind_name_self_and_identity": true,
+    "native_import_kind_name_self": true,
+    "native_module_kind_mro_immutable": true,
+    "native_original_module_spec_class_mro": true,
+    "no_site": 1,
+    "observations_before_json_platform_imports": true,
+    "original_builtin_importer_spec_loader_join": true,
+    "regular_abi_empty": true,
+    "spec_name": "sys",
+    "spec_origin": "built-in",
+    "spec_original_object_getattribute_no_getattr_initializing_descriptor": true,
+    "xoption_keys": [
+      "utf8"
+    ]
+  },
+  "implementation": "cpython",
+  "limits": [
+    "-S applies only to this DATA extraction; no production/gate interpreter flags changed.",
+    "Prerequisite sys/builtins IMPORT_NAME occurs before observations. No experimental importer/target initializer/audit probe/product/scanner/test call.",
+    "Name/self/nativekind observations alone are not interpreter import_func identity. Original identity requires separately proved tagged-C bootstrap with no earlier Python callout, plus every conditional input.",
+    "C cached-path source proof, current-source preceding-effect proof and own declaration purity remain separate and UNQUALIFIED by this record. Any unknown site/product/runtime prefix or changed cache/spec/builtin remains UNKNOWN/TOP.",
+    "ActualLinuxx86_64CPython3.14.8/GIL regular only; not ARM/financial/readiness/phase authority.",
+    "A bootstrap.py source file reused, not re-exported; A post-site metadata remains observational, not upgraded."
+  ],
+  "machine": "x86_64",
+  "original_artifacts": {
+    "receipt.json": {
+      "bytes": 6951,
+      "sha256": "0001cded362a062c5fd09d3f0ed9645d0bffa89b2a396f14fe28898cac7f0dd5"
+    },
+    "run.log": {
+      "bytes": 1962,
+      "sha256": "d017ae80baaa06b44adace2b83fab3541b5d60538851400d010efce450608d6a"
+    },
+    "summary.json": {
+      "bytes": 581,
+      "sha256": "eb06d62bd77ec0e0ee9f388bfe66f0371954b49beaad20e9fb325f312bd4d121"
+    }
+  },
+  "original_receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "outer_result_sha256": "606d83b5eecd2ca049528b00fa1e8b4ffa51bf32b5c6b3089ae76232685a233b",
+  "phase5": "OPEN",
+  "python": [
+    3,
+    14,
+    8
+  ],
+  "source_file_reused_from_A": {
+    "bytes": 57937,
+    "original_path": "/usr/local/lib/python3.14/importlib/_bootstrap.py",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-bootstrap-data\\DIAG-P5-NATIVE-BOOTSTRAP-DATA-A\\actual-stdlib\\_bootstrap.py",
+    "sha256": "e50d35b1191ecbc5f7faecc73f54efd242bcf24c510e4ea5eb64bfba9458c0e3"
+  },
+  "source_head": "728eb914894c75f79c0d9c050ecfb8d3e88b5c27",
+  "source_tree": "e25caceb26b34b9a9eba975dc77f6fa4f8b6ac95",
+  "status": "ACTUAL_EARLY_BOOTSTRAP_METADATA_DATA_ONLY_NOT_C_EFFECT_OR_DECLARATION_ACCEPTANCE"
+}

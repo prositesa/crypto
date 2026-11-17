@@ -1,0 +1,335 @@
+{
+  "status": "FINAL_METADATA_ONLY_PLAN_READY_FOR_ROOT_RELEASE_NOT_EXECUTED",
+  "authorization_barrier": "Do not edit any target source/index/ref/HF until Root provides the new main before-target claim commit and explicit release. Root alone edits canonical/main HANDOFF. Current child scope is cache-only.",
+  "decision": "One public path is replayed as an ordinary single-parent dependency commit on each existing target branch, with exact origin trailers and owner-specific HF in that same commit. No full main/source-branch merge and no new branch. This is a manual exact-path replay via metadata index plumbing, not a claim that porcelain git cherry-pick was executed.",
+  "why_not_porcelain_cherry_pick": "Local Git2.56.0 help offers no metadata-only/no-old-blob guarantee for cherry-pick or merge-tree --write-tree; a patch/ort/fallback/content conflict path may open the forbidden base. Do not run it merely because target/base OIDs happen to match.",
+  "why_not_true_three_way_now": [
+    "Real common ancestors differ; source203 parent includes qualified main code not owned/qualified as a dependency on target branches. Existing sourcebase-vs-target tree differences are116/111/117/15, beyond this one public path.",
+    "A true3-way read-tree may be metadata-only without -u, but all incoming main changes and conflicts would still require full explicit scope qualification and ownership. The new input does not need that expansion.",
+    "Do not create a two-parent merge commit whose tree discards the other parent code while recording it as merged; use a normal child of the target and explicit source-origin mapping."
+  ],
+  "source": {
+    "status": "SOURCE203_QUALIFIED_FOR_ONE_PUBLIC_TEMPLATE_ONLY",
+    "source_commit": "6965d6439c7e8b49668ecf62e43759bc5877db12",
+    "source_parent": "e93e400259b576c550602a719322aec511b5dd54",
+    "source_tree": "e160db70d96fc7dc1d0d5c13396dceac898f0c6b",
+    "source_pr": "https://github.com/prositesa/crypto/pull/203",
+    "source_delta_metadata": [
+      {
+        "path": "deploy/router/bootstrap.example.toml",
+        "base": [
+          "100644",
+          "blob",
+          "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+        ],
+        "source": [
+          "100644",
+          "blob",
+          "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+        ]
+      },
+      {
+        "path": "docs/HANDOFF.md",
+        "base": [
+          "100644",
+          "blob",
+          "1b6f471fd19d8cc189b5a07a6b8bab2a6bbfa994"
+        ],
+        "source": [
+          "100644",
+          "blob",
+          "16bb9318a4615d5cd736578741b6c98bab732a79"
+        ]
+      }
+    ],
+    "source_template_sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+    "source_template_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+    "source_template_bytes": 554,
+    "denied_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "delivery_receipt_sha256": "e5f2084b8e71aaf5bac64b43bd691cdb3350116bf7c6aded192b0cfad3fe55b9",
+    "source_review_sha256": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149",
+    "taskbase_context_sha256": "afedad446d470a44a4e3180c0c18eeffd0a97a3de7bdb739b122a8f2843b974e",
+    "target_input_qualification": {
+      "199": {
+        "head": "b7641e7ad65fbd1994a785ab755fcac0244e4a7f",
+        "qualified_literal_template_contract_inputs": {
+          "src/trader/config/bootstrap.py": {
+            "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "src/trader/config/vocab.py": {
+            "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "tests/unit/deploy/test_wrappers_static.py": {
+            "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/Dockerfile": {
+            "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          },
+          "deploy/router/entrypoint.sh": {
+            "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/supervisor_image.py": {
+            "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          }
+        },
+        "matched_inputs": 6,
+        "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+      },
+      "200": {
+        "head": "75263d62fa4a7f092b9ede272fce4650c70a59b5",
+        "qualified_literal_template_contract_inputs": {
+          "src/trader/config/bootstrap.py": {
+            "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "src/trader/config/vocab.py": {
+            "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "tests/unit/deploy/test_wrappers_static.py": {
+            "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/Dockerfile": {
+            "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          },
+          "deploy/router/entrypoint.sh": {
+            "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/supervisor_image.py": {
+            "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          }
+        },
+        "matched_inputs": 6,
+        "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+      },
+      "201": {
+        "head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+        "qualified_literal_template_contract_inputs": {
+          "src/trader/config/bootstrap.py": {
+            "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "src/trader/config/vocab.py": {
+            "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "tests/unit/deploy/test_wrappers_static.py": {
+            "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/Dockerfile": {
+            "target_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/entrypoint.sh": {
+            "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/supervisor_image.py": {
+            "target_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          }
+        },
+        "matched_inputs": 6,
+        "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+      },
+      "202": {
+        "head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46",
+        "qualified_literal_template_contract_inputs": {
+          "src/trader/config/bootstrap.py": {
+            "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "src/trader/config/vocab.py": {
+            "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "tests/unit/deploy/test_wrappers_static.py": {
+            "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/Dockerfile": {
+            "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          },
+          "deploy/router/entrypoint.sh": {
+            "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+            "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+          },
+          "deploy/router/supervisor_image.py": {
+            "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+            "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+          }
+        },
+        "matched_inputs": 6,
+        "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+      }
+    },
+    "supersedes_initial_pending_status_only": "METADATA_PROOF.json remains immutable historical capture. Its4/6 vs6/6 comparison was against Native201 original context; this addendum matches all6 each against the two actually qualified contexts, without declaring different Docker/supervisor modules unchanged.",
+    "source_review_limit": "original parser/pytest/build/native/runtime all UNRUN; IR C0 is source-only",
+    "protected_old_content_or_fs_operations": 0
+  },
+  "owned_paths_each_target": [
+    "deploy/router/bootstrap.example.toml",
+    "docs/HANDOFF.md target ownclaim/result only"
+  ],
+  "read_only_preflight_per_target": [
+    "Resolve exact already-existing branch/worktree from known claim and metadata; record immutable local targetHEAD/rootTREE/parents and expected remote branch OID. Read only ls-tree/ls-files --stage metadata, not status/diff/refresh/checkout.",
+    "Verify Root main before-target claim names this delivery, four target owners and the two exact owned paths. Disjoint ownership is mandatory; integrate sequentially per target and preserve latest own HF row/Now/Arabic summary.",
+    "Recheck source203 origin commit,parent,root tree, exact2 source changed paths, public template mode100644/blob/eaa202 and source IR685df plus actual-baseafedad. Do not import source203 HANDOFF content over target HANDOFF.",
+    "Require each target template metadata100644/blob/007735 at its captured HEAD, or if alreadyeaa202 prove prior delivery and skip duplicate work. Any third OID/mode, unresolved index stage or changed expectedHEAD is a metadata refusal; recapture/requalify, no fallback merge.",
+    "Compare all6 relevant target public input OIDs with SOURCE203_QUALIFICATION_UPDATE.json. Current199/200/202 use qualified taskbase Docker d864 and supervisor bc62; Native201 uses qualified IR Docker4172 and supervisor26223. A changed OID needs public source qualification before touching it; never infer unchanged whole image.",
+    "Prove the complete target Git-tree metadata census has no denied-OID alias except the single soon-replaced public path. Any other protected name or denied-OID alias stays excluded and separately reported; never read/stat its path or blob.",
+    "Capture actual index stage0 name/mode/OID metadata and require it matches frozen targetHEAD before replacing owned entries; preserve all other staged/source work and fail before mutation on a collision. Do not claim physical whole-tree cleanliness."
+  ],
+  "future_mutation_workflow_only_after_Root_release": [
+    {
+      "step": 1,
+      "action": "Read ONLY freshly qualified new candidate bytes from the Root-owned cache or exact new admitted OID, validate b0ad SHA/554bytes/eaa202. Do not inspect old public leaf. Prepare target own HF by rereading its current public admitted HF and preserving other sessions; no canonical/main HF edits."
+    },
+    {
+      "step": 2,
+      "action": "Stage the new public leaf through a new exclusive owned temporary regular file in qualified target parent, then atomic replacement of only bootstrap.example.toml. No exists/stat/hash/read/open/truncate/copy of old alias. Do likewise with authorized public HF. Record exact new bytes/OIDs; keep old refusals."
+    },
+    {
+      "step": 3,
+      "action": "Use a new isolated owned index path under existing evidence folder, with GIT_INDEX_FILE set only for these calls. git read-tree <captured-targetHEAD> without -u/--reset, then update-index --cacheinfo for exactly template and new target HF OIDs. Do not populate/restore any source working tree or touch global Git configuration."
+    },
+    {
+      "step": 4,
+      "action": "git write-tree on that isolated index; verify complete ls-tree resulting metadata delta from targetHEAD equals template+targetHF only, no stage conflicts, count unchanged, no new denied OID/name. All other name/mode/type/OIDs must exactly equal frozen targetHEAD. Compute final root including actual new HF; template-only projection IDs below are illustrative metadata proofs, not final commit roots."
+    },
+    {
+      "step": 5,
+      "action": "Create ordinary single-parent git commit-tree <verified-tree> -p <captured-targetHEAD> with integrator author and explicit Origin trailers. Update only owned entries in actual target index from immutable OIDs (never refresh), verify its whole metadata tree equals verified final tree. Use update-ref refs/heads/<target> <newcommit> <captured-targetHEAD> as CAS; no reset/rebase/force/two-parent merge."
+    },
+    {
+      "step": 6,
+      "action": "Recheck expected remote branch via ls-remote metadata before push. Normal push uses pack.window=0 and --no-thin, as source203 delivery did, to avoid old blob delta/thin-base reads: git -c pack.window=0 push --no-thin origin <newcommit>:refs/heads/<target>. No force. Verify remoteHEAD and actual PR head exactly equals newcommit; preserve local recovery evidence if a race refuses push."
+    },
+    {
+      "step": 7,
+      "action": "Freeze per-target new public inputs/whole nameOID inventory, metadata-only exact delta proof, public source3/consumer identities and all affected check dispositions in existing evidence. Target HF Now,row,Arabic summary travel in the same commit. Record old authoritative results as their original component/source identities. No gate/native/SSH/.3 scheduling is part of this delivery."
+    }
+  ],
+  "bounded_future_argv_examples_not_executed": [
+    [
+      "git",
+      "read-tree",
+      "<captured-targetHEAD>"
+    ],
+    [
+      "git",
+      "update-index",
+      "--cacheinfo",
+      "100644,eaa2021c1f614a2da1c5c9c484555758e3b21a02,deploy/router/bootstrap.example.toml"
+    ],
+    [
+      "git",
+      "update-index",
+      "--cacheinfo",
+      "100644,<new-own-HF-oid>,docs/HANDOFF.md"
+    ],
+    [
+      "git",
+      "write-tree"
+    ],
+    [
+      "git",
+      "commit-tree",
+      "<verified-final-tree>",
+      "-p",
+      "<captured-targetHEAD>"
+    ],
+    [
+      "git",
+      "update-ref",
+      "refs/heads/<existing-target-branch>",
+      "<newcommit>",
+      "<captured-targetHEAD>"
+    ],
+    [
+      "git",
+      "-c",
+      "pack.window=0",
+      "push",
+      "--no-thin",
+      "origin",
+      "<newcommit>:refs/heads/<existing-target-branch>"
+    ]
+  ],
+  "required_origin_trailers": {
+    "Template-Origin-Commit": "6965d6439c7e8b49668ecf62e43759bc5877db12",
+    "Template-Origin-Path": "deploy/router/bootstrap.example.toml",
+    "Template-Origin-OID": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+    "Template-Origin-SHA256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+    "Template-Origin-Review": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149",
+    "Template-Taskbase-Context": "afedad446d470a44a4e3180c0c18eeffd0a97a3de7bdb739b122a8f2843b974e",
+    "Dependency-Delivery-Mode": "metadata-index-exact-path-replay"
+  },
+  "current_target_projections": {
+    "199": {
+      "branch": "codex/p6-portal-arabic-assets",
+      "parent_head": "b7641e7ad65fbd1994a785ab755fcac0244e4a7f",
+      "existing_tree": "47916818709d856aacfc6c6bdbe21d1bffa6c4c7",
+      "files": 2553,
+      "template_only_projected_tree": "b5ec01af2bc74db23d860ad6fd25f408c9fe9b0f",
+      "qualification": "Pure SHA1 over Git tree metadata; no Git object/index/ref mutation. Final actual HF changes produce a different root."
+    },
+    "200": {
+      "branch": "codex/p6-public-market-stream",
+      "parent_head": "75263d62fa4a7f092b9ede272fce4650c70a59b5",
+      "existing_tree": "1829611e6802e29795d464999cf379e598866fa1",
+      "files": 2545,
+      "template_only_projected_tree": "de7cb94d888241f59f89b29c1e15cb7559e151dc",
+      "qualification": "Pure SHA1 over Git tree metadata; no Git object/index/ref mutation. Final actual HF changes produce a different root."
+    },
+    "201": {
+      "branch": "codex/p6-native-release-facts",
+      "parent_head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+      "existing_tree": "3d58cda80b564655c6716fc501a0266f278a94ef",
+      "files": 2546,
+      "template_only_projected_tree": "98e428bc91a80cbfb7923ef92987e9d6e8cb0717",
+      "qualification": "Pure SHA1 over Git tree metadata; no Git object/index/ref mutation. Final actual HF changes produce a different root."
+    },
+    "202": {
+      "branch": "codex/p6-market-schema-metadata",
+      "parent_head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46",
+      "existing_tree": "9c1169db4cccdc4b4472a053fa03ae6d69f6cb4d",
+      "files": 2490,
+      "template_only_projected_tree": "f3c1de0e7fbfb364cf9f7f097d8e4f1659f83db2",
+      "qualification": "Pure SHA1 over Git tree metadata; no Git object/index/ref mutation. Final actual HF changes produce a different root."
+    }
+  },
+  "affected_input_checks_before_any_future_authoritative_gate": [
+    "New template itself: exact fresh public OID/SHA/size/type, strict stdlib TOML/source contract IR retained. Original parse_bootstrap/Pydantic/secret-scan on actual newly admitted public text remains UNRUN until an existing authorized Linux check window.",
+    "Existing direct router selector tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host plus relevant existing bootstrap schema/IPC/path/host selectors. No new tests or test edits granted here; root-level legacy example tests consume a different file.",
+    "Existing image-context pure input-copy/manifest SHA/size/inventory binding checks and existing Docker/source literal contracts. Template changes source/context digest even though Docker/parser/test code is held; no whole image/runtime acceptance or old artifact retagging.",
+    "Run affected existing architecture/pre-gate checks only after actual dependency input qualification and new frozen source identity. Reuse prior valid unchanged component tests; do not replay all SSE/HTTP/native155 merely because a new HF/source digest exists. Record concrete dependency impact before selecting additional scope.",
+    "Native201 source3 metadata/public input preparation must now admit new template while denying old007735 and all aliases before any blob read. Re-freeze current producer/context/lock/interpreter inputs for later Root canary; old required-template refusal stays historical evidence. No actual producer/build/native run granted.",
+    "No .3/native/Root/SSH/.2/runtime window; .3 remains Claude-held. Startup/PAPER/default/release/phase acceptance remain OPEN. PR203 and target Draft PRs are not auto-merged."
+  ],
+  "failure_rules": [
+    "Any unexpected HEAD/index/remote/source origin/input OID/mode/census mismatch stops dependent ready/commit/push; no shell fallthrough.",
+    "Do not invoke patch-format diff, show content of old template, checkout/restore, generic status/refresh, full archive, porcelain cherry-pick, merge-tree --write-tree, force/reset/rebase or broad main synchronization in this task.",
+    "Known deniedOID remains a trusted deny input after replacement even when no current tracked alias remains. Fresh source admission is not a name whitelist or historical declassification."
+  ],
+  "task_execution_record": {
+    "target_source_edits": 0,
+    "Git_mutations": 0,
+    "target_HF_edits": 0,
+    "protected_old_alias_blob_or_FS_operations": 0,
+    "tests_build_imports_native": 0,
+    "cache_only": true
+  }
+}

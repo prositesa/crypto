@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-17T00:47:36.187988+00:00",
+  "status": "SOURCE_TEST1_AUTHORING_ONLY_STATIC_PENDING",
+  "lease_sha256": "768cd61ca56ba57f43bc991ed2a7427ba56feefecf086c861b06d973081f812b",
+  "actual_failed16_result": "4c6d1903c977ba480cbe3bb14c14c7c6d89b5a7e85b635650ccdf728223777e3",
+  "path": "tests/unit/service/test_native_paper_inputs.py",
+  "before_sha256": "39c5abff1ccdcbd13ddb76f82439079b524f294910625f1ac264e4a6705343c6",
+  "after_unformatted_sha256": "26ea2fa1edcfa3596f1672621dca6b7011f88e547e5ca93f2a59e0ca5b507ff0",
+  "assert_AST_all_unchanged": true,
+  "whole_RAW_inverse_exact": true,
+  "new_helpers": [
+    "_join_actual_core_worker",
+    "_offloop_actual_core"
+  ],
+  "old_function_RAW_changes_only": [
+    "_factory_case",
+    "test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+  ],
+  "lifetime": "Register opening Task before first await; shield/drain through repeat cancellation; failed enter self-cleans original manager; successful enter closes SAME manager exactly once offloop even if observer cancelled before yield; body first error and actual cleanup error grouped without masking. No new timeout/budget/guard waiver.",
+  "product_changes": false,
+  "new_tests_or_parametrize": false,
+  "author_Mypy_runtime_import_Git": false
+}

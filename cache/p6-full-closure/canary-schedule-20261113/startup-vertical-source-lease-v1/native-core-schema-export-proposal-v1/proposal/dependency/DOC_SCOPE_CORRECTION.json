@@ -1,0 +1,34 @@
+{
+  "at": "2026-11-17T00:18:49.483703+00:00",
+  "status": "EXACT_META10_DOC_SCOPE_ONLY_WIDE_CANDIDATE_REJECTED",
+  "rejected_sha256": "a15a7833e68bd8750c4809fb0f4d59512fde8313c91cf367120a4af35054ebff",
+  "base_sha256": "d028628e125ba23312207b5bdaed677231721f7040fe888d5f65d96cad71fe9d",
+  "minimal_dependency_sha256": "d028628e125ba23312207b5bdaed677231721f7040fe888d5f65d96cad71fe9d",
+  "exact_original_Meta10_doc_patch_sha256": "fa16de91e13c33356c8280c950ec37c66d472cc135060ba73204493d689409cb",
+  "final_target_sha256": "4d92c62e7f3c9d10faced583c198986c52c91c7f89c3b6f9b8157dc6cd050258",
+  "byte_inverse_checks": [
+    {
+      "flags": [
+        "--reverse",
+        "--check"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "flags": [
+        "--reverse"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "flags": [],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reason": "Common-ancestor candidate included unrelated provider prose. It remains preserved and UNQUALIFIED/rejected. Only original Meta10 two-hunk doc change plus original own L10 appendix now remains.",
+  "preparation_refusal": "Initial finalizer correctly stopped at append-byte guard: evidence .write_text had CRLF while target append was LF. Original bytes preserved, normalized evidence text compared explicitly; no target writes occurred before that refusal.",
+  "physical_source_or_index_edits": false
+}

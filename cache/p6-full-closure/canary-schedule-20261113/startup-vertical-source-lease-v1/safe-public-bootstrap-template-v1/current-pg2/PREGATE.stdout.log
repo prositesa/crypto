@@ -1,0 +1,5 @@
+base origin/main merge-base e93e40025, HEAD 1dc8a6bed, 3 changed files (1 .py)
+PREGATE-AFFECTED ["tests/unit/deploy/test_wrappers_static.py"]
+PREGATE GREEN (static). Now run the focused leg on the 1 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/deploy/test_wrappers_static.py

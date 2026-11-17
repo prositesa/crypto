@@ -1,0 +1,183 @@
+{
+  "at": "2026-11-17T01:28:29.520116+00:00",
+  "authoritative_gate": false,
+  "complete_source_identity": true,
+  "deselected": 0,
+  "first_actual_blocker": "All16 now pass actualCore offloop setup and reach Service.core_current guard1262, PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED. Atleastone concreteSource fault: core_primitives retains input_home.get(name,absent)1219 but validates get(name)1254; ordinarymissing builtin module bindings compare None againstactualfresh object1134. No test or product guard relaxation justified; exact other subpredicate status unknown until corrected runtime.",
+  "label_absent": true,
+  "original_failures": [
+    {
+      "fingerprint": "bd5d7c30ee5d01f3b4733add974e7e1c0746abd8f693d25fcc49eacc772cda6a",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5011124212,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1663222701],[\"FUNDING_REFRESH\",\"START\",132135124382592,1681699208],[\"OWNED_POINT\",\"START\",132135124382592,1682385499],[\"OWNED_POINT\",\"RETURN\",132135124382592,1683785465],[\"HISTORY_IO\",\"START\",132135124382592,1684115844],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "36565ed939d94197a131d877d53026213b52f12bf5e4f7771967471d0163ac72",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4684346254,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1658662217],[\"FUNDING_REFRESH\",\"START\",132135124382592,1682282227],[\"OWNED_POINT\",\"START\",132135124382592,1682901252],[\"OWNED_POINT\",\"RETURN\",132135124382592,1683994138],[\"HISTORY_IO\",\"START\",132135124382592,1684284354],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "b9a6e0c13f424e1ff095d14d114bb746712ea46677b9ce8340fc340d56764a79",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5105929334,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1762055924],[\"FUNDING_REFRESH\",\"START\",132135124382592,1776681235],[\"OWNED_POINT\",\"START\",132135124382592,1777341824],[\"OWNED_POINT\",\"RETURN\",132135124382592,1778611481],[\"HISTORY_IO\",\"START\",132135124382592,1778921081],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "ea15f6715aeb3cd3439171ff9eb49fbbf3a32485b6cd050ef3abb00870746074",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4495411067,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1538987201],[\"FUNDING_REFRESH\",\"START\",132135124382592,1555193840],[\"OWNED_POINT\",\"START\",132135124382592,1555792737],[\"OWNED_POINT\",\"RETURN\",132135124382592,1557035563],[\"HISTORY_IO\",\"START\",132135124382592,1557332314],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "541dc755d8e94a617fc06487973e70677bf4a681369d7b25748f651299d9645a",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4824677163,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1733253807],[\"FUNDING_REFRESH\",\"START\",132135124382592,1746921777],[\"OWNED_POINT\",\"START\",132135124382592,1747397308],[\"OWNED_POINT\",\"RETURN\",132135124382592,1748483203],[\"HISTORY_IO\",\"START\",132135124382592,1748736990],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "e02b0d415d18cee30f8928cc1b6c484662a22a7d4c7f06805b539dfdca9e3dab",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4723752107,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1620480491],[\"FUNDING_REFRESH\",\"START\",132135124382592,1638211133],[\"OWNED_POINT\",\"START\",132135124382592,1639065275],[\"OWNED_POINT\",\"RETURN\",132135124382592,1641020107],[\"HISTORY_IO\",\"START\",132135124382592,1641593419],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "44064413156923564a19148d3b6f7294ff95674d75a934b3a452e35faa571762",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4549486704,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1623537236],[\"FUNDING_REFRESH\",\"START\",132135124382592,1642400532],[\"OWNED_POINT\",\"START\",132135124382592,1643177976],[\"OWNED_POINT\",\"RETURN\",132135124382592,1644591399],[\"HISTORY_IO\",\"START\",132135124382592,1644965401],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "727a30b03ea1d7963a4f4c143bc457e846e083679f768d96cb7e95e76171f75e",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4908071258,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1687850360],[\"FUNDING_REFRESH\",\"START\",132135124382592,1704387364],[\"OWNED_POINT\",\"START\",132135124382592,1704997781],[\"OWNED_POINT\",\"RETURN\",132135124382592,1706234164],[\"HISTORY_IO\",\"START\",132135124382592,1706533733],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "d79ada52700e833cd090fb4716d74980de349f60355fb35ed6e0253589730bc5",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4555287720,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1576076863],[\"FUNDING_REFRESH\",\"START\",132135124382592,1591582434],[\"OWNED_POINT\",\"START\",132135124382592,1592230340],[\"OWNED_POINT\",\"RETURN\",132135124382592,1593485379],[\"HISTORY_IO\",\"START\",132135124382592,1593796275],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "cf652d8bf407a8035c093c1021ec7160ad42b8b2a8c65eb48c3f620d242563b9",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5168441709,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1764164635],[\"FUNDING_REFRESH\",\"START\",132135124382592,1778763631],[\"OWNED_POINT\",\"START\",132135124382592,1779332350],[\"OWNED_POINT\",\"RETURN\",132135124382592,1780338300],[\"HISTORY_IO\",\"START\",132135124382592,1780611710],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "87df696fcca22e6e10a2944d3e97260cd9c62eaf0872e9baca6dba917eb6d2ea",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5205813088,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1942254290],[\"FUNDING_REFRESH\",\"START\",132135124382592,1957196395],[\"OWNED_POINT\",\"START\",132135124382592,1957863406],[\"OWNED_POINT\",\"RETURN\",132135124382592,1958970653],[\"HISTORY_IO\",\"START\",132135124382592,1959256642],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "2c3b027fd18e29e52e36e13cd950f2399f8c39f8807686599773c1e4e76b771e",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4838546492,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1657921550],[\"FUNDING_REFRESH\",\"START\",132135124382592,1674694382],[\"OWNED_POINT\",\"START\",132135124382592,1675285288],[\"OWNED_POINT\",\"RETURN\",132135124382592,1676408355],[\"HISTORY_IO\",\"START\",132135124382592,1676784521],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "a23c5ac04281f00aa4701fc5816f637dd648d5725416bce87eebee6f38186d53",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4857936143,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1747397011],[\"FUNDING_REFRESH\",\"START\",132135124382592,1767633723],[\"OWNED_POINT\",\"START\",132135124382592,1768336727],[\"OWNED_POINT\",\"RETURN\",132135124382592,1769555092],[\"HISTORY_IO\",\"START\",132135124382592,1769866415],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "130d1df359ae9cecfaf93b5ff0ca51f3a337f5a361c833b3f6771c75bbc53fe5",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5670098041,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1999328488],[\"FUNDING_REFRESH\",\"START\",132135124382592,2031897711],[\"OWNED_POINT\",\"START\",132135124382592,2032927065],[\"OWNED_POINT\",\"RETURN\",132135124382592,2034860622],[\"HISTORY_IO\",\"START\",132135124382592,2035434807],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "80b37098d8f8f7ef18faf5f1594b5c9b15ff7df264315dcd572d1c0cab7fd8b0",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5024002455,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1711572324],[\"FUNDING_REFRESH\",\"START\",132135124382592,1729553999],[\"OWNED_POINT\",\"START\",132135124382592,1730206257],[\"OWNED_POINT\",\"RETURN\",132135124382592,1731670935],[\"HISTORY_IO\",\"START\",132135124382592,1732120896],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "8e99cf911956b9979d7a002346c372e6a23fc10dc8add1b03248338d6aec3747",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+      "kind": "failed",
+      "lines": [
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":4878523195,\"events\":[[\"BOOTSTRAP\",\"START\",132135124382592,1821890976],[\"FUNDING_REFRESH\",\"START\",132135124382592,1838348843],[\"OWNED_POINT\",\"START\",132135124382592,1839195121],[\"OWNED_POINT\",\"RETURN\",132135124382592,1840859410],[\"HISTORY_IO\",\"START\",132135124382592,1841307771],[\"HI",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED"
+      ]
+    }
+  ],
+  "outcomes": {
+    "failed": 16
+  },
+  "outer_result_sha256": "cbc500e1d3e24fc40513b45b84016f49387a970362b775bb4821376ea7598b66",
+  "passed": 0,
+  "phase5": "OPEN",
+  "pytest_seconds": 116.1,
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "receipt_sha256": "5cf99aef203875275c3d1abd8daf45ee45fb1897fe6036a8a4d2234f44906ec0",
+  "skips": {},
+  "source_commit": "75c8f6b4b643fca10f530d2b547bc6f2888abf4c",
+  "source_tree": "4373d92a9a63eef0e8675866c20e61859c0c01c8",
+  "summary_sha256": "a3e4c5ad467662dc421742978682e4f1c56615ee6756cec181c700087a7663db"
+}

@@ -1,0 +1,20 @@
+[
+  "tests/unit/service/test_admin_reads.py::test_schema_reads_observe_real_pair_freshly_without_store_writes",
+  "tests/unit/service/test_admin_reads.py::test_schema_reads_use_original_reader_while_financial_writer_job_is_held",
+  "tests/unit/service/test_admin_reads.py::test_schema_reads_missing_market_never_substitute_paper_or_provision_on_read",
+  "tests/unit/service/test_admin_reads.py::test_schema_reads_reject_same_runtime_context_drift_and_fresh_owner_restores",
+  "tests/unit/service/test_admin_reads.py::test_schema_cancel_keeps_original_market_job_retained_until_physical_reap",
+  "tests/unit/service/test_admin_reads.py::test_schema_one_outer_deadline_refuses_late_market_result_without_reuse",
+  "tests/unit/service/test_admin_composition.py::test_release_schema_composition_without_explicit_source_is_unavailable",
+  "tests/unit/service/test_admin_composition.py::test_release_schema_composition_exposes_only_same_actual_runtime_metadata_to_root",
+  "tests/unit/service/test_admin_composition.py::test_release_schema_composition_rejects_another_real_runtime_source",
+  "tests/unit/service/test_admin_composition.py::test_native_factory_owns_one_schema_source_and_reaps_before_store_disposal",
+  "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_round_trip_keeps_exact_pair_and_fields",
+  "tests/unit/service/test_admin_wire.py::test_release_schemas_refuses_nonroot_and_nonnative_uid_data",
+  "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_bad_fact_field",
+  "tests/unit/service/test_admin_wire.py::test_release_schemas_original_codec_refuses_nonexact_pair_structure",
+  "tests/unit/service/test_admin_wire.py::test_release_schemas_request_refuses_caller_selected_facts",
+  "tests/unit/service/test_server_admin.py::test_release_schema_socket_routes_original_codec_to_root_only_real_store_reads",
+  "tests/architecture/test_tripwires.py::test_release_schema_uses_closed_root_read_and_original_bounded_retirement",
+  "tests/architecture/test_tripwires.py::test_release_schema_rejects_same_raw_causal_context_mutants"
+]

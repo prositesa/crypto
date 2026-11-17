@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-17T01:01:01.364239+00:00",
+  "status": "EXACT_LABEL_NO_REMAINING_CONTAINERS",
+  "argv": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=DIAG-P6-HTTP-INHERITED-CONTEXT-A",
+    "--format",
+    "{{.ID}} {{.Names}}"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "other_containers": "UNTOUCHED"
+}

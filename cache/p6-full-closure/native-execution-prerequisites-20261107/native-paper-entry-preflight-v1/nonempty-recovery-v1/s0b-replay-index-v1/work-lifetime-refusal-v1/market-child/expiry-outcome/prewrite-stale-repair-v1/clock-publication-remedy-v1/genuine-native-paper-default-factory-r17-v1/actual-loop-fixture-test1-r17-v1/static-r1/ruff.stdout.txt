@@ -1,0 +1,36 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> tests\unit\service\test_native_paper_inputs.py:106:13
+    |
+104 |     try:
+105 |         if cancellations:
+106 |             raise cancellations[0]
+    |             ^^^^^^^^^^^^^^^^^^^^^^
+107 |         yield values
+108 |     except BaseException as error:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_native_paper_inputs.py:108:12
+    |
+106 |             raise cancellations[0]
+107 |         yield values
+108 |     except BaseException as error:
+    |            ^^^^^^^^^^^^^
+109 |         failure = error
+110 |     closing = asyncio.create_task(
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_native_paper_inputs.py:141:9
+    |
+139 |           clock = rig.clock
+140 |           assert type(clock) is SystemClock
+141 | /         async with _offloop_actual_core(tmp_path, clock) as (settings, store, _core):
+142 | |             async with service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring):
+    | |___________________________________________________________________________________________________^
+143 |                   service = NativePaperService(
+144 |                       settings,
+    |
+help: Combine `with` statements
+
+Found 3 errors.

@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-17T00:21:42.299432+00:00",
+  "status": "BEFORE_FOUR_BRANCH_EXACT_PUBLIC_TEMPLATE_DEPENDENCY_REPLAY",
+  "owner": "RootCodex01a1d35d-6f16 delegates p6_sse_fixture_fix exactonepublicfile+ownHF per target",
+  "origin_source_commit": "6965d6439c7e8b49668ecf62e43759bc5877db12",
+  "origin_PR": 203,
+  "candidate_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+  "candidate_sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+  "source_review_sha256": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149",
+  "base_context_sha256": "afedad446d470a44a4e3180c0c18eeffd0a97a3de7bdb739b122a8f2843b974e",
+  "targets": [
+    {
+      "PR": 199,
+      "branch": "codex/p6-portal-arabic-assets",
+      "expected_head": "b7641e7ad65fbd1994a785ab755fcac0244e4a7f"
+    },
+    {
+      "PR": 200,
+      "branch": "codex/p6-public-market-stream",
+      "expected_head": "75263d62fa4a7f092b9ede272fce4650c70a59b5"
+    },
+    {
+      "PR": 201,
+      "branch": "codex/p6-native-release-facts",
+      "expected_head": "526bb24b44ce42c07840cc2059239cc1059ee27f"
+    },
+    {
+      "PR": 202,
+      "branch": "codex/p6-market-schema-metadata",
+      "expected_head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46"
+    }
+  ],
+  "scope": "Each target FIRST ownHF claim-only normalcommit/push, then exactfreshsource atomicreplacement+ownHF result SAME normalchildcommit, Origin-Commit and Origin-PR trailers. Prove full metadata tree identity except publictemplate+HF. No oldtemplate read/stat/blob/materialization/patch/diff, no fullbranchmerge/cherry-pick/force/reset/rebase. No other production edits, no new grants or tests. Preserve old7 alias historical debt; deny unchanged.",
+  "runtime": "UNRUN; after exactsourcequalified, Root reuses original gates for failed/changed41 plus changed publictemplate consumer context only. No155/134/44 blanket replay. .3 remainsClaude, noRootnative."
+}

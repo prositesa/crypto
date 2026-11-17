@@ -1,0 +1,55 @@
+{
+  "schema": "HYG-R4-CONFIGURED-STATIC-1",
+  "at": "2026-11-17T00:23:18.393812+00:00",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "rows": {
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "a7a9a998e217f2fbc3e5759d8915bcc2cf4e9a152cfd6c7a34c4fe7b67c037a7",
+      "bytes": 37082,
+      "ruff": {
+        "exit": 1,
+        "stdout": "line-too-long: Line too long (107 > 100)\n   --> tests\\architecture\\rules\\hygiene.py:645:101\n    |\n643 |             for statement in facts.tree.body:\n644 |                 if not self.advance(statement, facts):\n645 |                     self.failure(label, statement, \"unknown imported initializer write/callback footprint\")\n    |                                                                                                     ^^^^^^^\n646 |                     return None\n647 |             summary = _ImportFootprint(\n    |\n\nFound 1 error.\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ast_compile_only": true
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "sha256": "9f14d24939ef44ab9b624dbf94e1256231236c96f2f9b5514e7494623081c3b9",
+      "bytes": 24679,
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ast_compile_only": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "c9337481369bc7b025407d50ca5d1ad501664cb132e57327bdf0cd9e85083889",
+      "bytes": 162796,
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ast_compile_only": true
+    }
+  },
+  "no_scanner_product_or_test_execution": true,
+  "all82_acceptance": "OPEN",
+  "status": "RED"
+}

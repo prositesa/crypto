@@ -1,0 +1,485 @@
+{
+  "at": "2026-11-17T00:48:03.791120+00:00",
+  "status": "IMMUTABLE_CACHE_CORE_SCHEMA_EXPORT_PROPOSAL_FOR_INDEPENDENT_P5_REVIEW",
+  "claim_sha256": "cc5f5e49e6a1af0345c4977b8170d41a5d2e341068f11f2e7ea62da8d89eb299",
+  "base": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+    "HEAD": "06eccff6bc09791d1f1712142549e46038514d6e",
+    "tree": "1dbb97f744458db88062d0e13caed0c671ef076b",
+    "branch": "claude/p5-primary-receiver",
+    "selected_public_dirty": "",
+    "currentHF_sha256": "ae23831175f4e66cf92f4dad1b08e3d88643457ba56e17678144a644c3885504",
+    "mapping": "Known P5 owner worktree metadata + branch claude/p5-primary-receiver + original e9c ancestry + owner HANDOFF Now27/row1780 corroborate current owner. Canonical main is not the current-owner base.",
+    "HF_actual_custody": "Physical Root3f775+factoryR8c113+HYGpartial2 769e. Later R9-05cache5f01/factory32+internal503 is RED/UNQUALIFIED and not physically integrated. Root/P5 remains owner."
+  },
+  "Meta_dependency_original10": {
+    "docs/ARCHITECTURE.md": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\docs\\ARCHITECTURE.md",
+      "sha256": "2658338c7ab37906b6a4d2e3c1b25d93c03654af50b7dd49f9cd60efab432b04"
+    },
+    "src/trader/store/market_schema.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\src\\trader\\store\\market_schema.py",
+      "sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b"
+    },
+    "src/trader/store/migrate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\src\\trader\\store\\migrate.py",
+      "sha256": "b2ce059b7bc6590d750fac97159b25971735d492e654d4dbba782ae2cb65910d"
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\src\\trader\\store\\migrations\\0005_market.sql",
+      "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9"
+    },
+    "src/trader/store/runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\src\\trader\\store\\runtime.py",
+      "sha256": "eb125c367cf82ab7e6cb7168f78a992ae1db30f0f3a6fb333a8b52ae0172e9bb"
+    },
+    "src/trader/sys/service/app.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\src\\trader\\sys\\service\\app.py",
+      "sha256": "8b1e012eba4cff19edc096c9bb7126c43cd19b220f4820c1ea0dfb5b1fd929b0"
+    },
+    "tests/unit/service/test_app.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\tests\\unit\\service\\test_app.py",
+      "sha256": "3da561681137c91d6a0e113c946be3d3025d6e1a21410d6ce226ac43dea181b4"
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\tests\\unit\\store\\test_e4_migrate.py",
+      "sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761"
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\tests\\unit\\store\\test_execution_runtime.py",
+      "sha256": "bf78b2c588fc296c479a9081a83a8dcaa99fba206b7f056328dd6386d438808c"
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\dependency\\meta-e557\\tests\\unit\\store\\test_market_schema.py",
+      "sha256": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554"
+    }
+  },
+  "snapshots20": {
+    "AGENTS.md": {
+      "base": {
+        "sha256": "9948586414bf88e9eb1be7b86c9f87dad75accd3a27f8a6b8c0445cade3a30ca",
+        "bytes": 225089
+      },
+      "dependency": {
+        "sha256": "9948586414bf88e9eb1be7b86c9f87dad75accd3a27f8a6b8c0445cade3a30ca",
+        "bytes": 225089
+      },
+      "target": {
+        "sha256": "20b7c0496a2728ffcb639361c0d637345c1c69647a6378a6680702c4377a79b8",
+        "bytes": 225842
+      }
+    },
+    "docs/ARCHITECTURE.md": {
+      "base": {
+        "sha256": "d028628e125ba23312207b5bdaed677231721f7040fe888d5f65d96cad71fe9d",
+        "bytes": 126874
+      },
+      "dependency": {
+        "sha256": "b6c250e8fb78c468deefa09105b284e5039e4e51cf15dda9b4a03154c66eb819",
+        "bytes": 127592
+      },
+      "target": {
+        "sha256": "d8fa2264b1ca69297f13a73f7d360002bf3a117e2efd5417e444d0758fb46579",
+        "bytes": 128913
+      }
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "base": {
+        "sha256": "8c960be461e842ced8b4cd8091af2fa3286ecea87d19c8be061ef29adb3b7726",
+        "bytes": 190268
+      },
+      "dependency": {
+        "sha256": "8c960be461e842ced8b4cd8091af2fa3286ecea87d19c8be061ef29adb3b7726",
+        "bytes": 190268
+      },
+      "target": {
+        "sha256": "02a8e72ae63fafc365ff813880ea8212b219ccb19bdde7d1d3752be30aa4d3da",
+        "bytes": 191664
+      }
+    },
+    "src/trader/store/market_schema.py": {
+      "base": null,
+      "dependency": {
+        "sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+        "bytes": 20377
+      },
+      "target": {
+        "sha256": "26ea2fe89cdd607302db41fb2e680a3d39eaafbd717b31b046a77db2b3c4396b",
+        "bytes": 20377
+      }
+    },
+    "src/trader/store/migrate.py": {
+      "base": {
+        "sha256": "4dbf04365bc863762acc370e152f1356d114fc1fee40383fe2a040d4adfc5655",
+        "bytes": 7353
+      },
+      "dependency": {
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+        "bytes": 7422
+      },
+      "target": {
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e",
+        "bytes": 7422
+      }
+    },
+    "src/trader/store/migrations/0005_market.sql": {
+      "base": null,
+      "dependency": {
+        "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+        "bytes": 785
+      },
+      "target": {
+        "sha256": "f2fbfa4fca37872131f92186441700d6e050e750b04934fe0245e0f71a5693e9",
+        "bytes": 785
+      }
+    },
+    "src/trader/store/runtime.py": {
+      "base": {
+        "sha256": "a130aa8fbb11693dd8eeea5094d823164a825aed84e5d1f39efaedb2d9e0ade5",
+        "bytes": 37771
+      },
+      "dependency": {
+        "sha256": "294c5d68a29a25eb404abe306043dd8eeb8e42755d6b0e6c4fafa8d4298fe9fc",
+        "bytes": 40438
+      },
+      "target": {
+        "sha256": "c369c4512091bff2b62d5beb79a9e917ce1d123eb0bee2c44fad302e3a37eb7e",
+        "bytes": 46978
+      }
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "base": {
+        "sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+        "bytes": 21142
+      },
+      "dependency": {
+        "sha256": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063",
+        "bytes": 21142
+      },
+      "target": {
+        "sha256": "0e863a57b1890eb9f372754bd8005068cbe76352d69c26aece10f87afa8b5532",
+        "bytes": 22716
+      }
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "base": {
+        "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+        "bytes": 12518
+      },
+      "dependency": {
+        "sha256": "82040b7e9d7c4af122f0abe782883780af15c510c70957eea637a3ecfd3d48f7",
+        "bytes": 12518
+      },
+      "target": {
+        "sha256": "4d1cbdfc08285e55f2f87c57ca2efe27a7a1348225626fb470d70f726356c6ec",
+        "bytes": 25218
+      }
+    },
+    "src/trader/sys/service/app.py": {
+      "base": {
+        "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+        "bytes": 36107
+      },
+      "dependency": {
+        "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+        "bytes": 36107
+      },
+      "target": {
+        "sha256": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+        "bytes": 36107
+      }
+    },
+    "src/trader_domain/admin_wire.py": {
+      "base": {
+        "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+        "bytes": 21392
+      },
+      "dependency": {
+        "sha256": "30bab49b698e45d309315c4bb7076cd1048b0dd90cb3a414caa9be6ec2d83b40",
+        "bytes": 21392
+      },
+      "target": {
+        "sha256": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+        "bytes": 23937
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "base": {
+        "sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+        "bytes": 162530
+      },
+      "dependency": {
+        "sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+        "bytes": 162530
+      },
+      "target": {
+        "sha256": "3f3bd715f278bf88aa8decd2eab7cc986e57950a3ffdda882d5d94928d1bb605",
+        "bytes": 168950
+      }
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "base": {
+        "sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+        "bytes": 37389
+      },
+      "dependency": {
+        "sha256": "54ef8b51348c2cdf212547e64ebaaed3bff492edcd5a2d3819453939db12ee22",
+        "bytes": 37389
+      },
+      "target": {
+        "sha256": "2a777070c0d0c8c46b20d5e6b816d35d668967a25a8f81435d934d3dcd65c5e8",
+        "bytes": 44001
+      }
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "base": {
+        "sha256": "a75bfd0f0fc28f4bd2c67886b13aff3d0953e649b6d0ccfb7850e57c6cd66d53",
+        "bytes": 16836
+      },
+      "dependency": {
+        "sha256": "a75bfd0f0fc28f4bd2c67886b13aff3d0953e649b6d0ccfb7850e57c6cd66d53",
+        "bytes": 16836
+      },
+      "target": {
+        "sha256": "20d2372c082277892b850425bd2904279b9c14b0dd6dae8ca18e007875076c06",
+        "bytes": 28129
+      }
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "base": {
+        "sha256": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+        "bytes": 9842
+      },
+      "dependency": {
+        "sha256": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+        "bytes": 9842
+      },
+      "target": {
+        "sha256": "fd6c619dfd31fb987be7e78f039eb0f7b4ff7d249f6c99e334fc000c77e370bf",
+        "bytes": 15242
+      }
+    },
+    "tests/unit/service/test_app.py": {
+      "base": {
+        "sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+        "bytes": 57907
+      },
+      "dependency": {
+        "sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+        "bytes": 57907
+      },
+      "target": {
+        "sha256": "7c7794807c02bf282c82aa2d7a78125a046dd5f8b6fdf25721cf9485ec0611e1",
+        "bytes": 57907
+      }
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "base": {
+        "sha256": "e88cc40936b615913cac0d3a9551815a5cd3854b0057c4726785bc06dc17eb03",
+        "bytes": 7633
+      },
+      "dependency": {
+        "sha256": "e88cc40936b615913cac0d3a9551815a5cd3854b0057c4726785bc06dc17eb03",
+        "bytes": 7633
+      },
+      "target": {
+        "sha256": "715baf109ff4c25fbccd0d2439d73841eaba6232c63ed702b44b704eb979a0ce",
+        "bytes": 11702
+      }
+    },
+    "tests/unit/store/test_e4_migrate.py": {
+      "base": {
+        "sha256": "abeaac7ae90fc93ec52f857aa8e0ab16d47f12a6339da6754ddeb017e9c95958",
+        "bytes": 5661
+      },
+      "dependency": {
+        "sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+        "bytes": 7877
+      },
+      "target": {
+        "sha256": "77cb4eff4540fefe85e3a2bf8dea9ca98441b88cb94085fa1c991b8766d0c761",
+        "bytes": 7877
+      }
+    },
+    "tests/unit/store/test_execution_runtime.py": {
+      "base": {
+        "sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+        "bytes": 12097
+      },
+      "dependency": {
+        "sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+        "bytes": 12097
+      },
+      "target": {
+        "sha256": "07e147c3131bf18ccd994434132a6c0cd70eea18f98dc1e9e159f6f565233a64",
+        "bytes": 12097
+      }
+    },
+    "tests/unit/store/test_market_schema.py": {
+      "base": null,
+      "dependency": {
+        "sha256": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554",
+        "bytes": 29299
+      },
+      "target": {
+        "sha256": "cefa50e6319f26e47e22bf4986f1e84d358bcadd403cdeb55c83e576d5161554",
+        "bytes": 29299
+      }
+    }
+  },
+  "review_source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\target",
+  "core_goal": "NEWRoot0-only release.schemas/AdminWire1 exact orderedactualCore+Market sixfields; no callerpath/UID/version/clock, no newWriter/RootSQLite/financialauthority. ExistingasyncReader+serviceRetainedJob oneouterresultdeadline, retained physicalcleanup through factory before Store.",
+  "boundaries": {
+    "P5_TO_METADATA_PLANNED": {
+      "changed_files": [
+        "docs/ARCHITECTURE.md",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/migrations/0005_market.sql",
+        "src/trader/store/runtime.py",
+        "tests/unit/store/test_e4_migrate.py",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "all20_byte_forward_inverse": true,
+      "all_python_whole_AST_inverse": true,
+      "structured_patch_sha256": "b99e550936a6eecafeb999f08ae74ea351327692f80dd73921e22b5e73041020",
+      "contextual_patch_sha256": "49aed9215552a2ea6a12f5963c98654776ae953ab0d53c015538cc82e3a4da28"
+    },
+    "METADATA_TO_CORE_PROPOSAL": {
+      "changed_files": [
+        "AGENTS.md",
+        "docs/ARCHITECTURE.md",
+        "docs/spec/mistakes-ledger.md",
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/admin_reads.py",
+        "src/trader_domain/admin_wire.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_admin_reads.py",
+        "tests/unit/service/test_admin_wire.py",
+        "tests/unit/service/test_server_admin.py"
+      ],
+      "all20_byte_forward_inverse": true,
+      "all_python_whole_AST_inverse": true,
+      "structured_patch_sha256": "4cedbf51d32ce83c402dcba6549e29e89afedf06bbfe0f52828d652c8252d64a",
+      "contextual_patch_sha256": "4770f67f4ff9667da4831d7c5febb9cda89887d53bda0bf4d55474b3e32ad5cd"
+    },
+    "P5_TO_COMPOSED_PROPOSAL": {
+      "changed_files": [
+        "AGENTS.md",
+        "docs/ARCHITECTURE.md",
+        "docs/spec/mistakes-ledger.md",
+        "src/trader/store/market_schema.py",
+        "src/trader/store/migrate.py",
+        "src/trader/store/migrations/0005_market.sql",
+        "src/trader/store/runtime.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/admin_reads.py",
+        "src/trader_domain/admin_wire.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_admin_reads.py",
+        "tests/unit/service/test_admin_wire.py",
+        "tests/unit/service/test_server_admin.py",
+        "tests/unit/store/test_e4_migrate.py",
+        "tests/unit/store/test_market_schema.py"
+      ],
+      "all20_byte_forward_inverse": true,
+      "all_python_whole_AST_inverse": true,
+      "structured_patch_sha256": "55267ec34804e3a621acec549bf617f1b663a6cf0ee51ff88d99750ba0c40bb6",
+      "contextual_patch_sha256": "3296c6aebbc4cb9b19f8d3a1cc2b7b4b3cc20a1b7b7e1a185949422c07fffab2"
+    }
+  },
+  "contextual_HYG_companion": "tests/architecture/test_tripwires.py is frozen5c834 prefix + finite append only; physical HYG6402 remains other owner. Adopt contextual hunk only after current-owner qualification, never whole-file replacement.",
+  "source_proof_sha256": "9113747d8ee0b06839c2043041af69ee50cdc09ae9cbb852bd522019fe9af1f6",
+  "effective_qualification_sha256": "37379c55d079db7104f72b054a0fc93e80aa081c3f419575852a5d2c6ea14c31",
+  "owner_observation_sha256": "e596746a18e201aafe382d6813260aa43be3897c668a7a58ce3cffa3e83b1956",
+  "failure_history_sha256": "71b323ede81b968be6bf8ebe0ffe0fc05874a0e4ba41fff56d54f01a647ea634",
+  "static9": {
+    "src/trader/sys/service/admin_composition.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-source-r2/RESULT.json",
+      "result_sha256": "fec73512fc8e9edf09d9394c120973a81563d35d8621066984d6436510a0f46d"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-changed-r1/RESULT.json",
+      "result_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb"
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-changed-r1/RESULT.json",
+      "result_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb"
+    },
+    "tests/unit/service/test_server_admin.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-changed-r1/RESULT.json",
+      "result_sha256": "38b6b602994ad0ef1851fd5853fcc1f728d0f9b2558a252c19f97ee17d001fcb"
+    },
+    "src/trader/store/runtime.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-repaired3-final/RESULT.json",
+      "result_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-repaired3-final/RESULT.json",
+      "result_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "kind": "configuredRuff/format/AST",
+      "evidence": "static-repaired3-final/RESULT.json",
+      "result_sha256": "3acd569b8d92f64c043ca7b2fff03ccfccdf71d8e591bddf05219bfb4923a09c"
+    },
+    "src/trader_domain/admin_wire.py": {
+      "kind": "agentconfiguredRuff/format/AST",
+      "evidence": "wire-notes.json",
+      "result_sha256": "ad25443fd10783fb06975c07094791b7e692af04bf5185097ed3c3fb8a63d6e0"
+    },
+    "tests/unit/service/test_admin_wire.py": {
+      "kind": "agentconfiguredRuff/format/AST",
+      "evidence": "wire-notes.json",
+      "result_sha256": "ad25443fd10783fb06975c07094791b7e692af04bf5185097ed3c3fb8a63d6e0"
+    }
+  },
+  "strict_mypy9": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\mypy-integrated9-r2\\RESULT.json",
+    "result_sha256": "6fd84d146eef4aad2956140efcf858ef8e2e1fce42611acbfa65a4fbf39d0ad3",
+    "log_sha256": "f645b10e21546f038559fbaaffb91f957d61ada15bed410cfd1fd85e15524598",
+    "exit": 0
+  },
+  "pure_AST_original_and_normalized_positive_6causal_refusals": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\PURE_ARCH_RESULT_v2.json",
+    "sha256": "c44290be10d7ec6db724240e6e6eb44bd0f9c320ea656e5c0a596d292934b948",
+    "runtime_credit": false
+  },
+  "test_scope": {
+    "old_test6_direct": 84,
+    "old82_byte_AST_held": true,
+    "old2wire_list_matrix_minimumcompanions": true,
+    "old17REQUESTS_ASTprefix_exact": true,
+    "new_functions": 18,
+    "new_literal_cases": 78,
+    "selectors_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\NEW_TEST_SELECTORS.json",
+    "selectors_sha256": "c7a10bc806c0114d9d46c607896a3de1786fde3ff47029ec63a19fe1732b578f",
+    "census_sha256": "7411f5d7956b67c95109d6fe77c5de93b0c9ea0afb4dc1b64ecfd09716b2d81b",
+    "reserved_request_absent": true,
+    "all_runtime_collection_UNRUN": true,
+    "affected_legacy": "AdminVerb/REQUESTS dynamic enum/request consumers and currentP5 native composition/lifecycle remain affected; no combined run/old-pass replay or collection credit"
+  },
+  "design_OPEN": [
+    "Meta startup versus currentP5 retained native startup conflicts remain unapplied; app/test_app originalbyteheld, explicit fixture startup does not prove default integration.",
+    "Native relative APIs provide one outer result deadline plus retained cleanup, not invented absolute physical worker budget.",
+    "Module-completion operation witnesses cover qualified Core/service path; no declaring-export/allheap/standalone-origin claim.",
+    "Protected deployment/template aliases007735 unread; no fullsource/IMAGE/gate/native/default/fullPhase acceptance."
+  ],
+  "current_owner_changed_inputs": [
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/paper_inputs.py",
+    "src/trader/sys/service/paper_runtime.py",
+    "src/trader/sys/service/paper_service.py"
+  ],
+  "next": "Independent nonauthor frozen source/dependency/ABI review -> P5 exact current-owner context qualification and explicit physical lease before any actual integration. Resolve unapplied metadata startup app/test conflicts while preserving latestR17/health/constructor/collector; then original currentPG and newly collected/affected runtime under separately owned window. Nativeconsumer2+supervisor thirdparser separate afterNative3. No fullphase/native/default/merge/deploy acceptance.",
+  "custody": "Source target20 frozen; p6_http_source returns exclusive review custody to Root/P5. No further source mutation without explicit follow-up. Root owns HF/main/memory/Git/cache mirror; sync73287historicalTERMINAL1LOCK_HELD/no mirrorcredit."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-17T00:45:00.877030+00:00",
+  "status": "CURRENT_EFFECTIVE_CHANGES_READONLY_NOT_REQUALIFIED_PHASE_ACCEPTANCE",
+  "rows": {
+    "docs/spec/readme-answers.md": {
+      "frozen_claim_sha256": "2b73d03415792ea820ba78bce760670c613b1d5f2e96fd3010482438cc49e2b9",
+      "observed_current_sha256": "dca35370e35315b9fedc7905be3ae6b2abf45839f98149dad478de873a982a89",
+      "current_exact": false,
+      "diff": [
+        "--- \n",
+        "+++ \n",
+        "@@ -2038,2 +2038,18 @@\n",
+        " - LEARN-MINOR-LADDER-20261113 (Phase 14 learn_stage): small parameter changes during learning (L4 MINOR steps) go through the full S0-S4 ladder before they apply; the 'live from the first day' reading (readme-answers line 193) does not exempt them.",
+        " - P9-SEATS-DEFERRED-20261113 (Phase 9 routing.<ROLE> seats BULL/BEAR/RISK/FINAL for Kimi, Copilot): the default seats of the new providers wait until they actually run after Phase 8; then the phase owner proposes the seats from their measured performance. Mistral stays out (never approved).",
+        "+",
+        "+## 2026-11-16 - Claude may use the router test container while Codex is stopped",
+        "+",
+        "+Claude's request (2026-11-13) and reminder for router capacity got no answer; Root's last HANDOFF line was 2026-11-14 18:05 UTC. The user said: «كوديكس موقف سوي كل الاختبارات اللي تبيها». Decision ROUTER-WHILE-CODEX-STOPPED-20261116: while Codex is stopped, Claude runs the native router legs it needs on trader-test (.3) through the official runner (run_with_receipt.py, router-pytest), one job at a time, with START and terminal lines in HANDOFF, and returns .3 to Root when it ends (the user's earlier instruction). trader-vps and .2/.4/.5 stay untouched, and no image, role or RouterOS action is included.",
+        "+",
+        "+## 2026-11-16 - trader-test .3 stays with Claude's tests until the user says otherwise",
+        "+",
+        "+The user said: «لاترجع لكوديكس لسه كوديكس موقف خلنا نكمل كل الفحوصات وبعدين اقولك وش تسوي لما ترجعها له بقولك». Decision ROUTER-KEEP-UNTIL-USER-20261116, amending ROUTER-WHILE-CODEX-STOPPED-20261116: Claude does not return .3 to Root when its router queue ends; it keeps running all the checks it needs there, one job at a time with START and terminal lines in HANDOFF, until the user tells it to return .3 and how.",
+        "+",
+        "+## 2026-11-17 - Idea to study: top-trader (Smart Money) leaderboards as an input, on every exchange",
+        "+",
+        "+The user showed Binance's Smart Money / top traders page (7-day PnL and ROI of leading traders, positions marked private) and asked to keep it as an idea and to carry it beyond Binance («اي كفكره حاطينها الا وتقدر تنسخها لبعد بايينس»). Decision SMART-MONEY-IDEA-20261117, a RESEARCH CANDIDATE, not a scope change: study, for Binance first and then Bybit, OKX and Kraken, whether their official leaderboard or copy-trading data (lead-trader ROI, PnL, positions where public) can be read through an official, permitted channel, and whether it improves the bot's decisions, measured in the Lab and in virtual books before any use. Constraints from existing decisions stay: official channels only, no scraping against terms, no API key beyond the approved ones, the bot's own risk rules and isolated margin unchanged, and no blind copying of another trader's positions (private positions cannot be seen anyway). Owning phases: Phase 10 (opportunity inputs) with evaluation in Phases 12-14; the phase owner records the finding.",
+        "+",
+        "+## 2026-11-17 - trader-test .3 goes back to Codex after phase 17's router leg",
+        "+",
+        "+Codex resumed work. Claude asked when to return .3: after phase 17's running leg, after the whole queue, or at once; the user chose «1». Decision ROUTER-RETURN-AFTER-P17-20261117, ending ROUTER-KEEP-UNTIL-USER-20261116: Claude lets the running p17 router leg finish, starts no further leg (p8, p9 and p20 stay unrun on the router), and returns .3 to Root with a HANDOFF line naming the last leg's run-directory removal and lock state."
+      ]
+    }
+  },
+  "scope": "Frozen claim/effective bytes retained; current amendments are exposed for owner review before physical adoption, not silently substituted."
+}

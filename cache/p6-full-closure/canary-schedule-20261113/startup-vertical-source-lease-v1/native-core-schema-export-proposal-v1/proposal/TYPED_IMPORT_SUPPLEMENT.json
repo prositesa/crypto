@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-17T00:17:28.797530+00:00",
+  "status": "FINITE_FROZEN_PUBLIC_PY_TYPED_IMPORT_SUPPLEMENT_NO_STUBS",
+  "source_HEAD": "06eccff6bc09791d1f1712142549e46038514d6e",
+  "rows": {
+    "scripts/linux_uid_peer_fixture.py": {
+      "mode": "100644",
+      "git_oid": "f9a2635086fb1bffb919cedf849babecc8f24db5",
+      "sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496",
+      "bytes": 23868
+    },
+    "scripts/__init__.py": {
+      "mode": "100644",
+      "git_oid": "d7b5fb2acf56661c57cf8056bb7566c1b4d2d8d6",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+      "bytes": 182
+    },
+    "deploy/router/brain_release.py": {
+      "mode": "100644",
+      "git_oid": "2d18e6949002932ea88c03157641e9ac904fb706",
+      "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "bytes": 57959
+    }
+  },
+  "initial_mypy9_REFUSAL_log_sha256": "3abfb4182d7d31233de9019c0d34a2f86784af506a524ff61c5dce8a54f9ba18",
+  "reason": "Original test dependency imports deploy.router.brain_release and scripts.linux_uid_peer_fixture were absent from Python-only cache. Only explicit .py module closure and package parents copied from frozen public Git objects after OID metadata screening. No source edits/product imports/no template/deploy config/fullpack reads.",
+  "forbidden_OID_prefix_007735_screened_before_blob": true,
+  "original_2081_rows_also_metadata_screened": true
+}

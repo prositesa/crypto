@@ -1,0 +1,114 @@
+{
+  "format": "actual-failed16-offloop-core-fixture-test1-proof",
+  "at_utc": "2026-11-17T00:55:55.803297+00:00",
+  "source_before": "39c5abff1ccdcbd13ddb76f82439079b524f294910625f1ac264e4a6705343c6",
+  "source_after": "35a22dfe7a8da42c11f7652c3b524b57aac434c635d659a80ff027ac6c0dbeaf",
+  "changed_old_functions_only": [
+    "_factory_case",
+    "test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+  ],
+  "all_other_old_functions_RAW_exact": true,
+  "all159_original_assertions_AST_lexical_exact": true,
+  "whole_original_module_AST_exact_after_only_two_context_invocation_changes_and_new_helper_import_removal": true,
+  "all_original_payloads_mutations_oracles_budgets_literal_parametrize_AST_held": true,
+  "whole_ordinary_patch_and_inverse_RAW_exact": true,
+  "selectors_AST_literal": [
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+    "tests/unit/service/test_native_paper_inputs.py::test_factory_rejects_nonparts_before_reading_donated_attributes",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+    "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+    "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+    "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+    "tests/unit/service/test_native_paper_inputs.py::test_earlier_store_publication_survives_import_order_and_refuses_cold_aliases"
+  ],
+  "affected_factory_callers_AST": [
+    "test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+    "test_real_factory_scope_drains_before_caller_lifetime_ends",
+    "test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+    "test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+    "test_real_factory_censuses_every_book_key_before_any_public_refresh",
+    "test_real_factory_capture_return_reauthenticates_before_original_callbacks",
+    "test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+    "test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+    "test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+    "test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+    "test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+    "test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+    "test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+    "test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+    "test_unissued_provider_row_refuses_before_donated_closure_values_length",
+    "test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+    "test_constructor_transport_replacement_refuses_before_its_self_getter"
+  ],
+  "parametrize_literals": [
+    {
+      "test": "test_real_factory_capture_return_reauthenticates_before_original_callbacks",
+      "literal_names": [
+        "target"
+      ],
+      "decorator_AST": "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='target'), List(elts=[Constant(value='_require'), Constant(value='classify_effect')], ctx=Load())])"
+    },
+    {
+      "test": "test_issued_engine_authenticates_before_source_lookup_or_candidate_hash",
+      "literal_names": [
+        "target"
+      ],
+      "decorator_AST": "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='target'), List(elts=[Constant(value='input_sys'), Constant(value='input_type'), Constant(value='source_getter'), Constant(value='source_lookup'), Constant(value='engine_source'), Constant(value='engine_repository'), Constant(value='engine_hash')], ctx=Load())])"
+    },
+    {
+      "test": "test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+      "literal_names": [
+        "target"
+      ],
+      "decorator_AST": "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='target'), List(elts=[Constant(value='funding'), Constant(value='core_guard'), Constant(value='store_canonical')], ctx=Load())])"
+    },
+    {
+      "test": "test_earlier_store_publication_survives_import_order_and_refuses_cold_aliases",
+      "literal_names": [
+        "first_import",
+        "donation"
+      ],
+      "decorator_AST": "Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Tuple(elts=[Constant(value='first_import'), Constant(value='donation')], ctx=Load()), List(elts=[Tuple(elts=[Constant(value='store'), Constant(value='none')], ctx=Load()), Tuple(elts=[Constant(value='native'), Constant(value='none')], ctx=Load()), Tuple(elts=[Constant(value='store'), Constant(value='canonical')], ctx=Load()), Tuple(elts=[Constant(value='store'), Constant(value='paired')], ctx=Load()), Tuple(elts=[Constant(value='native'), Constant(value='parent')], ctx=Load()), Tuple(elts=[Constant(value='store'), Constant(value='constructor')], ctx=Load())], ctx=Load())])"
+    }
+  ],
+  "request_reserved_count": 0,
+  "no_new_tests": true,
+  "no_new_changed_suppressions": true,
+  "helper_lifetime_trace": {
+    "opening": "Register actual to_thread(manager.__enter__) Task before awaiting; shield/drain repeated caller cancellation, retain first cancellation. Failed entry self-cleans original actual_core/_core; never __exit__ failed enter again.",
+    "cancel_before_yield": "After successful real entry with recorded cancellation, skip yielding and close SAME manager once offloop before rethrowing first cancellation.",
+    "body": "Catch exact BaseException, store SAME object and immediately rethrow into finally; no inherited sys.exception or error truthiness.",
+    "closing": "Invoke SAME original manager.__exit__(type(failure),failure,traceback) once in retained offloop task; shield/drain repeated observer cancellation. Existing actual_core/_core have no suppression branch.",
+    "first_error_cleanup": "Actual cleanup failure grouped with original first body/cancellation error; no masking/retry/clean-disposal claim. Normal close lets body exception propagate; entry/close observer cancellation reraised only after worker completes.",
+    "thread_contract": "Original actual_core/_core have no caller-thread lock across yield; Store owns separate WriterThread. Same actual manager/settings/store/Core/Clock/rows; entry/exit both offloop."
+  },
+  "context_pins_before_after": {
+    "tests/unit/service/test_native_paper_financial_source.py": "0a33c0c23b767a84bb2b63a5008560a9ab523ea9307fde110aac8c42cbca3719",
+    "tests/unit/service/test_paper_profiles.py": "8eaed937befd762059bdff54bfecd1d3da87c8613add40713ed416c5e2acc372",
+    "src/trader/store/runtime.py": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+    "src/trader/store/writer_thread.py": "29ba112fd254a2a15cd9805991213ad760a6b675656f10eda49a3e74156fb8ed",
+    "src/trader/sys/service/paper_inputs.py": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+    "src/trader/sys/service/paper_service.py": "c079eeef11c2869b4de438930b70bcb3cbdc9221b1cc1ad33bb2a6be1ab817ea"
+  },
+  "historical_events": [
+    "Actual23 7PASS16FAIL before product ON_EVENT_LOOP guard retained4c6d1903.",
+    "static-r1 actualRED3 retained; corrected try/finally/catch and combined async contexts without waiver.",
+    "Oracle BFS comparison and literal string-only param-name preflight stopped before final freeze: changed nesting requires lexical assertion order, and existing two-name tuple now parsed as literal too. Whole-module normalized AST, all159 assertions and all parameter decorator payloads are exact.",
+    "static-r2 intermediate PASS retained historical; finalr3 replaces inherited sys.exception with exact catch/rethrow for first-error custody."
+  ],
+  "remaining": "Root type1 then actualfailed16 only; cold6/kernel1 unchanged passed evidence separate. No author type/runtime/fullphase credit."
+}

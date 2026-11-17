@@ -1,0 +1,81 @@
+{
+  "at_utc": "2026-11-17T00:19:43.089915+00:00",
+  "status": "R16_SOURCE3_CONFIGURED_RUFF_FORMAT_PASS_ACTUAL_TYPE_PENDING",
+  "author": "native_quote_integrated_review",
+  "root_claim": "Root W9207837/mainc851dad own3 release; no physical edits",
+  "actual_prior_Mypy22_result": "f0db66a406bb6b33797b39257a6a04650a16a6ffd83aadd3ec2b09e897e5f8ba",
+  "prior_own5_freeze": "3fb6e721b20ba80c8eddf97d270a96a2d271785848da3145dec34a648d8bbc48",
+  "sibling3_context_freeze": "ac0d861552bb48695d7c35710a2f61017aacf4827a05586b590c83b86d45be5a",
+  "rows": {
+    "src/trader/store/runtime.py": {
+      "before_r15_sha256": "71756e6921da7201c3281bdc0dcbdd01a0533a2d0286401bb858ba4f50a1c19c",
+      "after_r16_sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+      "bytes": 48888,
+      "ordinary_patch_inverse_RAW_exact": true
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "before_r15_sha256": "73b447b9cfe8c5c57abae32f604afd1e5f523e2d82e653d70a2b6561d2598b06",
+      "after_r16_sha256": "2aea0c93f427dabee0720831960d1a50887801e169008e2e7a23d7b12d8f1a71",
+      "bytes": 203689,
+      "ordinary_patch_inverse_RAW_exact": true
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "before_r15_sha256": "ede3b38c5198b4abe256f0d7a666d46afffe8b821e61f8f89475e04321a2d840",
+      "after_r16_sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+      "bytes": 56457,
+      "ordinary_patch_inverse_RAW_exact": true
+    }
+  },
+  "full_patch_sha256": "3618312eba5bdf813e966ca44a0bf4e50257147e895f7ae6ab7e0829b38a7d7f",
+  "inverse_patch_sha256": "1333f455c011e9103beb4fb4d7edfc65432bf7768d8b853173a23a8c7995eaf0",
+  "proof_sha256": "4cb183ea2298ee7a642aa63a565ad8c032f0dc7cc7e8885dd23aa7daab429fec",
+  "configured_static_reuse": {
+    "Store_Prepared": "static-r1/RESULTS.json individual exact source rows0/1 PASS; overallRuntimeRED remains RED",
+    "static_r1_result_sha256": "d3a762614fffa94a9637bc7d92de8041c33255083d4d712448cf32b331a87888",
+    "Runtime": "static-r2-runtime1/RESULTS.json PASS",
+    "static_r2_result_sha256": "23a442d45374b9430ecdadd339eeb08af26d0394e70759b50aa7d4137fbeb77d",
+    "ruff_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+    "pyproject_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+  },
+  "unchanged_other7": {
+    "src/trader/risk/__init__.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\type-r15-five-v1\\freeze-r1\\source\\src\\trader\\risk\\__init__.py",
+      "sha256": "bc60ff18b0cad42062e4cf3a5a0688ddfb9cb58643c4d9e80abeb1eb53256d49",
+      "unchanged_context_only": true
+    },
+    "src/trader/risk/engine.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\type-r15-five-v1\\freeze-r1\\source\\src\\trader\\risk\\engine.py",
+      "sha256": "7e2e7f523418b550f4fd3c75625aeb2ef1d2bdf330614f0f76cf19cdfb00b3f9",
+      "unchanged_context_only": true
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\typing-balance3-r15-v1\\delivery-type3-r15\\src\\trader\\sys\\service\\paper_inputs.py",
+      "sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+      "unchanged_context_only": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\typing-balance3-r15-v1\\delivery-type3-r15\\src\\trader\\sys\\service\\paper_service.py",
+      "sha256": "c079eeef11c2869b4de438930b70bcb3cbdc9221b1cc1ad33bb2a6be1ab817ea",
+      "unchanged_context_only": true
+    },
+    "tests/unit/risk/test_native_paper_entry_kernel.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\source-freeze-r9-14-v1\\source\\tests\\unit\\risk\\test_native_paper_entry_kernel.py",
+      "sha256": "c6eabdbb390c707e4c61376ff0cc02a2af1f1eb6a21e166514d5dbdf55cb4adf",
+      "unchanged_context_only": true
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\typing-balance3-r15-v1\\delivery-type3-r15\\tests\\unit\\service\\test_native_paper_inputs.py",
+      "sha256": "67f5fb805f02e36ef023eb96e33f72cc59e2060e35e59317e1850f26b22ed27b",
+      "unchanged_context_only": true
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-f17-core-caller-r9-v1\\source-freeze-r9-14-v1\\source\\tests\\unit\\service\\test_native_paper_service.py",
+      "sha256": "23bce4e818f30f06a6fffe704607dc91e82d3c678d54a8a203b3abdd3c542fdb",
+      "unchanged_context_only": true
+    }
+  },
+  "Native3932_held": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+  "no_author_Mypy_runtime_import_Git_W_source": true,
+  "Root_owned_inputTest_not_edited": true,
+  "remaining": "Root failed3 actual type qualification; independently reviewed final joint source; current native runtime/gates/fullPhase5 OPEN"
+}

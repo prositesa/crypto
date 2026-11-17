@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-17T00:29:18.557459+00:00",
+  "status": "PURE_ORIGINAL_ARCH_AST_GUARD_ONLY_NO_PRODUCT_EXECUTION",
+  "rows": [
+    {
+      "positive": "original",
+      "result": "PASS"
+    },
+    {
+      "positive": "normalized",
+      "result": "PASS"
+    },
+    {
+      "causal_mutant": "peer",
+      "result": "REFUSED"
+    },
+    {
+      "causal_mutant": "writer",
+      "result": "REFUSED"
+    },
+    {
+      "causal_mutant": "deadline",
+      "result": "REFUSED"
+    },
+    {
+      "causal_mutant": "inline_market",
+      "result": "REFUSED"
+    },
+    {
+      "causal_mutant": "retirement",
+      "result": "REFUSED"
+    },
+    {
+      "causal_mutant": "checker_order",
+      "result": "REFUSED"
+    }
+  ],
+  "source_pins": {
+    "src/trader_domain/admin_wire.py": "7e5d2282f8d9802a85bd25a8780a643a4e0d9152ec2c98d83b25838217e42489",
+    "src/trader/store/runtime.py": "c369c4512091bff2b62d5beb79a9e917ce1d123eb0bee2c44fad302e3a37eb7e",
+    "src/trader/sys/service/admin_reads.py": "4d1cbdfc08285e55f2f87c57ca2efe27a7a1348225626fb470d70f726356c6ec",
+    "src/trader/sys/service/admin_composition.py": "0e863a57b1890eb9f372754bd8005068cbe76352d69c26aece10f87afa8b5532",
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3"
+  },
+  "guard_source_sha256": "3f3bd715f278bf88aa8decd2eab7cc986e57950a3ffdda882d5d94928d1bb605",
+  "scope": "Execute only selected original AST architecture helper definitions in stdlib ast/builtins namespace. Product sources are parsed only. No imports/product execution/pytest/runtime/native/gate result."
+}

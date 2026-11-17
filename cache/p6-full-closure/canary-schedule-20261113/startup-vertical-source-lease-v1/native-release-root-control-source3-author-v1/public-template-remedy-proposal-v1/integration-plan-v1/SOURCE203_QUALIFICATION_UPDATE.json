@@ -1,0 +1,171 @@
+{
+  "status": "SOURCE203_QUALIFIED_FOR_ONE_PUBLIC_TEMPLATE_ONLY",
+  "source_commit": "6965d6439c7e8b49668ecf62e43759bc5877db12",
+  "source_parent": "e93e400259b576c550602a719322aec511b5dd54",
+  "source_tree": "e160db70d96fc7dc1d0d5c13396dceac898f0c6b",
+  "source_pr": "https://github.com/prositesa/crypto/pull/203",
+  "source_delta_metadata": [
+    {
+      "path": "deploy/router/bootstrap.example.toml",
+      "base": [
+        "100644",
+        "blob",
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      ],
+      "source": [
+        "100644",
+        "blob",
+        "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      ]
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "base": [
+        "100644",
+        "blob",
+        "1b6f471fd19d8cc189b5a07a6b8bab2a6bbfa994"
+      ],
+      "source": [
+        "100644",
+        "blob",
+        "16bb9318a4615d5cd736578741b6c98bab732a79"
+      ]
+    }
+  ],
+  "source_template_sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+  "source_template_oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+  "source_template_bytes": 554,
+  "denied_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "delivery_receipt_sha256": "e5f2084b8e71aaf5bac64b43bd691cdb3350116bf7c6aded192b0cfad3fe55b9",
+  "source_review_sha256": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149",
+  "taskbase_context_sha256": "afedad446d470a44a4e3180c0c18eeffd0a97a3de7bdb739b122a8f2843b974e",
+  "target_input_qualification": {
+    "199": {
+      "head": "b7641e7ad65fbd1994a785ab755fcac0244e4a7f",
+      "qualified_literal_template_contract_inputs": {
+        "src/trader/config/bootstrap.py": {
+          "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "src/trader/config/vocab.py": {
+          "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/Dockerfile": {
+          "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        },
+        "deploy/router/entrypoint.sh": {
+          "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/supervisor_image.py": {
+          "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        }
+      },
+      "matched_inputs": 6,
+      "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+    },
+    "200": {
+      "head": "75263d62fa4a7f092b9ede272fce4650c70a59b5",
+      "qualified_literal_template_contract_inputs": {
+        "src/trader/config/bootstrap.py": {
+          "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "src/trader/config/vocab.py": {
+          "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/Dockerfile": {
+          "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        },
+        "deploy/router/entrypoint.sh": {
+          "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/supervisor_image.py": {
+          "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        }
+      },
+      "matched_inputs": 6,
+      "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+    },
+    "201": {
+      "head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+      "qualified_literal_template_contract_inputs": {
+        "src/trader/config/bootstrap.py": {
+          "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "src/trader/config/vocab.py": {
+          "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/Dockerfile": {
+          "target_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/entrypoint.sh": {
+          "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/supervisor_image.py": {
+          "target_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        }
+      },
+      "matched_inputs": 6,
+      "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+    },
+    "202": {
+      "head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46",
+      "qualified_literal_template_contract_inputs": {
+        "src/trader/config/bootstrap.py": {
+          "target_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "src/trader/config/vocab.py": {
+          "target_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "target_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/Dockerfile": {
+          "target_oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        },
+        "deploy/router/entrypoint.sh": {
+          "target_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "qualification": "EXACT_NATIVE201_IR685DF_PUBLIC_INPUT"
+        },
+        "deploy/router/supervisor_image.py": {
+          "target_oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+          "qualification": "EXACT_TASKBASE_AFEDAD_PUBLIC_INPUT_TEMPLATE_CONTRACT_ONLY"
+        }
+      },
+      "matched_inputs": 6,
+      "limit": "No whole-image/native/runtime/phase acceptance; only exact template contract qualified."
+    }
+  },
+  "supersedes_initial_pending_status_only": "METADATA_PROOF.json remains immutable historical capture. Its4/6 vs6/6 comparison was against Native201 original context; this addendum matches all6 each against the two actually qualified contexts, without declaring different Docker/supervisor modules unchanged.",
+  "source_review_limit": "original parser/pytest/build/native/runtime all UNRUN; IR C0 is source-only",
+  "protected_old_content_or_fs_operations": 0
+}

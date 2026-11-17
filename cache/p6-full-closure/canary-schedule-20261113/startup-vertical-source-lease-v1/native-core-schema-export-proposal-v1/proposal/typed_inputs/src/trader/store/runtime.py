@@ -497,8 +497,10 @@ class ExecutionStoreRuntime:
         ):
             return None
         remaining_ms = (deadline_ns - started) // NS_PER_MS
+        last = started
 
         def current() -> None:
+            nonlocal last
             proof = _RELEASE_READER_CHECK_ORIGIN
             if (
                 _RELEASE_READER_CHECK is not proof
@@ -519,9 +521,10 @@ class ExecutionStoreRuntime:
                 or observed[3] is not generation
                 or observed[4] != budget
                 or type(now) is not int
-                or not started <= now < deadline_ns
+                or not last <= now < deadline_ns
             ):
                 raise TimeoutError("SCHEMA_READ_CONTEXT_REVOKED")
+            last = now
 
         def capture(reader: ReaderConnection, check: Callable[[], None]) -> SchemaFact | None:
             check()
@@ -1080,7 +1083,8 @@ _RELEASE_SCHEMA_OBSERVER = observe_schema
 
 
 def _release_reader_current() -> bool:
-    if _RELEASE_SCHEMA_READER_TABLE is not _RELEASE_SCHEMA_READER_ORIGIN:
+    table = _RELEASE_SCHEMA_READER_TABLE
+    if table is not _RELEASE_SCHEMA_READER_ORIGIN:
         return False
     return all(
         globals().get(binding) is kind
@@ -1089,8 +1093,10 @@ def _release_reader_current() -> bool:
         and operation.__code__ is code
         and operation.__globals__ is namespace
         and operation.__closure__ is cells
-        and all(cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True))
-        for binding, kind, name, operation, code, namespace, cells, values in _RELEASE_SCHEMA_READER_TABLE
+        and all(
+            cell.cell_contents is value for cell, value in zip(cells or (), values, strict=True)
+        )
+        for binding, kind, name, operation, code, namespace, cells, values in table
     )
 
 

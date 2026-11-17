@@ -1,0 +1,92 @@
+{
+  "schema": "P5_ACTUAL_LOOP_FIXTURE_TEST1_INDEPENDENT_SOURCE_REVIEW_1",
+  "at_utc": "2026-11-17T01:00:05.681064+00:00",
+  "reviewer": "/root/maintenance_recovery; nonauthor",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "blocking_source_findings": [],
+  "lease": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\P5_FACTORY_ACTUAL_LOOP_FIXTURE_TEST1_CACHE_LEASE_20261117.json",
+    "sha256": "768cd61ca56ba57f43bc991ed2a7427ba56feefecf086c861b06d973081f812b",
+    "bytes": 1945
+  },
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\actual-loop-fixture-test1-r17-v1\\freeze-r3\\SOURCE_FREEZE_TEST1_OFFLOOP_CORE_R3.json",
+    "sha256": "6aa1cc6d01d429ee15d6d4ed773c20a63a7d0c22e626d07dc3ae735676085360",
+    "bytes": 1927
+  },
+  "original_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-factory-r16-test1-type-repair\\test_native_paper_inputs.py",
+    "sha256": "39c5abff1ccdcbd13ddb76f82439079b524f294910625f1ac264e4a6705343c6",
+    "bytes": 45617
+  },
+  "reviewed_immutable_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\actual-loop-fixture-test1-r17-v1\\freeze-r3\\source\\tests\\unit\\service\\test_native_paper_inputs.py",
+    "sha256": "35a22dfe7a8da42c11f7652c3b524b57aac434c635d659a80ff027ac6c0dbeaf",
+    "bytes": 48022
+  },
+  "author_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\actual-loop-fixture-test1-r17-v1\\freeze-r3\\SOURCE_PROOF_AND_SELECTOR_AST.json",
+    "sha256": "1af19746812b8487432c7724d735a61df497ec1523592a9bf087615f952ed9d5",
+    "bytes": 10322
+  },
+  "read_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\actual-loop-fixture-test1-r17-v1\\freeze-r3\\FULL.patch",
+    "sha256": "136faf02b6618855e671cd53603d069bc26fb5161e48227d8dc31094498ce759",
+    "bytes": 5143
+  },
+  "read_inverse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\actual-loop-fixture-test1-r17-v1\\freeze-r3\\INVERSE.patch",
+    "sha256": "4573aba60b210399c341bec703f1af650078858efa3e95f28eaaed7bf9fb8f43",
+    "bytes": 5143
+  },
+  "independent_scope": {
+    "ordinary_inverse_hunks": 4,
+    "whole_RAW_inverse_exact": true,
+    "whole_AST_projection_exact": true,
+    "projection_removed_only": {
+      "new_helpers": [
+        "_join_actual_core_worker",
+        "_offloop_actual_core"
+      ],
+      "TYPE_CHECKING_imports": [
+        "Settings",
+        "WriterThread"
+      ],
+      "same_manager_context_invocation_changes": 2
+    },
+    "changed_original_functions_only": [
+      "_factory_case",
+      "test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+    ],
+    "all_other_original_functions_RAW_exact": true,
+    "original_assertions_AST_lexical_exact": 159,
+    "all_original_test_names_and_parametrize_decorators_exact": true,
+    "no_new_tests": true,
+    "original_payloads_mutations_refusals_oracles_and_timebudgets_held_by_whole_projection": true
+  },
+  "lifetime_review": {
+    "actual_source": "actual_core calls original _core(settings rows unchanged), obtains original Writer owner via startup_call and yields. Original _core performs store.open_writer/startup_call then always store.close in finally. No caller-thread lock held over yield; store.close/WriterThread.close retain original joins and thread checks.",
+    "registration": "Same actual_core manager is constructed once. Exactly one __enter__ is submitted via asyncio.to_thread and its Task is retained before awaiting; no original Store offloop guard is removed.",
+    "observer_cancellation": "Helper shields the retained worker; repeated caller cancellations preserve first cancellation and continue joining until the worker is done, then retrieve its result. No functional timeout/retry/TTL alteration or uncancel/current_task shortcut.",
+    "entry_failure": "A failed original entry is not closed a second time; original contextmanager/_core already unwind on entry failure. If observer cancellation and entry failure coexist, both exact exception objects remain in a BaseExceptionGroup.",
+    "cancelled_successful_entry": "If entry succeeds after recorded observer cancellation, helper never yields to test body. It runs the same actual manager.__exit__ offloop once and drains it before rethrowing first cancellation.",
+    "body_first_error": "Exact body BaseException is caught, stored as the same object, and re-raised through finally; no inherited sys.exception inference. Same actual exception type/object/traceback is passed to original __exit__. Original actual_core has no suppression branch.",
+    "exit_once": "One retained closing Task invokes same manager.__exit__ exactly once; shielding drains repeated caller cancellation. Cleanup failure groups with original body/entry-cancellation error, preserving both identities and debt. Normal completion propagates original body error or first observer cancellation after cleanup.",
+    "context_order": "Combined async-with preserves original nesting: Core opens before _public; service.close before _public exits; then exact Core closes. The same-clock foreign-Core donor uses the same offloop helper with original directory/clock and unchanged assertions/restoration."
+  },
+  "context_pins_independently_verified": {
+    "tests/unit/service/test_native_paper_financial_source.py": "0a33c0c23b767a84bb2b63a5008560a9ab523ea9307fde110aac8c42cbca3719",
+    "tests/unit/service/test_paper_profiles.py": "8eaed937befd762059bdff54bfecd1d3da87c8613add40713ed416c5e2acc372",
+    "src/trader/store/runtime.py": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+    "src/trader/store/writer_thread.py": "29ba112fd254a2a15cd9805991213ad760a6b675656f10eda49a3e74156fb8ed",
+    "src/trader/sys/service/paper_inputs.py": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+    "src/trader/sys/service/paper_service.py": "c079eeef11c2869b4de438930b70bcb3cbdc9221b1cc1ad33bb2a6be1ab817ea"
+  },
+  "actual_failure_preserved": {
+    "result_sha256": "4c6d1903c977ba480cbe3bb14c14c7c6d89b5a7e85b635650ccdf728223777e3",
+    "source_commit": "728eb914894c75f79c0d9c050ecfb8d3e88b5c27",
+    "status": "historical 7PASS16FAIL before-product offloop guard; no relabel"
+  },
+  "execution": "Reviewer performed only source/stdlib AST and ordinary patch review; no product imports, Mypy, tests, Docker, Git, physical W or source edits. Only this cache disposition written.",
+  "qualification": "SOURCE_ONLY; Root concurrent type1 and actual previously failed16 qualification remain separate. Passed cold6/kernel1 not replayed; no runtime or wholePhase5 acceptance claimed."
+}

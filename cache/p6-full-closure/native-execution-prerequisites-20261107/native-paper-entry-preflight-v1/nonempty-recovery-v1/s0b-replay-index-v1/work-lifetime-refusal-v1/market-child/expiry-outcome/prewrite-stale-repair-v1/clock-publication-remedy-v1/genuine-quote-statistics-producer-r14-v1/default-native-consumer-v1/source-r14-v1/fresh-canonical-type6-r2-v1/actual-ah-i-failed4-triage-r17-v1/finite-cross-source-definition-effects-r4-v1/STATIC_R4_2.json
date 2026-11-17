@@ -1,0 +1,41 @@
+{
+  "schema": "HYG-R4-CONFIGURED-STATIC-2",
+  "at": "2026-11-17T00:29:45.501400+00:00",
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "rows": {
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "30244f69a3b33164b0825d84de1fc5f445c75d7d945d663cdb918b76bffa05f1",
+      "bytes": 37128,
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ast_compile_only": true
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "sha256": "2d04d3356967cb30f89d576a73ce9ccdad363bc2f04b810a7326212c2f3ba371",
+      "bytes": 24629,
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ast_compile_only": true
+    }
+  },
+  "unchanged_tripwire_reuses": "STATIC_R4_1.json bothPASS",
+  "no_scanner_product_or_test_execution": true,
+  "all82_acceptance": "OPEN",
+  "status": "PASS"
+}

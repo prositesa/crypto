@@ -1,0 +1,153 @@
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -1005,30 +1005,29 @@
+ 
+ # Publish only from this actual defining frame through the EXISTING original parent issuer.
+ _store_native_type: Callable[[object], type[object]] = ().__class__.__class__
+-_store_type_of: Callable[[object], type[object]] = _store_native_type
+ _store_native_tuple: type[tuple[object, ...]] = ().__class__
+ _store_sys = (lambda: None).__globals__.get("sys")
+-_store_module_kind = _store_type_of(_store_sys)
++_store_module_kind = _store_native_type(_store_sys)
+ if (
+-    _store_type_of(_store_module_kind) is not _store_native_type
++    _store_native_type(_store_module_kind) is not _store_native_type
+     or _store_module_kind.__name__ != "module"
+     or _store_module_kind.__flags__ & (1 << 9)
+     or not _store_module_kind.__flags__ & (1 << 8)
+     or _store_module_kind.__mro__ != (_store_module_kind, ().__class__.__base__)
+     or _store_sys is not sys
+-    or _store_type_of(_store_sys.__dict__.get("_getframe")) is not [].append.__class__
++    or _store_native_type(_store_sys.__dict__.get("_getframe")) is not [].append.__class__
+     or _store_sys.__dict__["_getframe"].__self__ is not _store_sys
+-    or _store_type_of(_store_modules := _store_sys.__dict__.get("modules")) is not {}.__class__
+-    or _store_type_of(_store_risk_parent) is not _store_module_kind
++    or _store_native_type(_store_modules := _store_sys.__dict__.get("modules")) is not {}.__class__
++    or _store_native_type(_store_risk_parent) is not _store_module_kind
+     or _store_modules.get("trader.risk") is not _store_risk_parent
+-    or _store_type_of(_store_native := _store_modules.get("trader.risk.native_paper"))
++    or _store_native_type(_store_native := _store_modules.get("trader.risk.native_paper"))
+     is not _store_module_kind
+ ):
+     raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+ _store_parent_home = _store_risk_parent.__dict__
+ _store_parent_metadata = _store_parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+ if (
+-    _store_type_of(_store_parent_metadata) is not _store_native_tuple
++    _store_native_type(_store_parent_metadata) is not _store_native_tuple
+     or _store_parent_metadata.__len__()
+     != ("module", "home", "kind", "mro", "image", "operations", "helpers").__len__()
+     or _store_native.__dict__.get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
+@@ -1036,16 +1035,16 @@
+     or _store_parent_metadata[0] is not _store_risk_parent
+     or _store_parent_metadata[1] is not _store_parent_home
+     or _store_parent_home.get("_NativeOperatingExecutionOrigin") is not _store_parent_metadata[2]
+-    or _store_type_of(_store_parent_metadata[2]) is not _store_native_type
+-    or _store_type_of(_store_parent_metadata[3]) is not _store_native_tuple
+-    or _store_type_of(_store_parent_metadata[4]) is not _store_native_tuple
+-    or _store_type_of(_store_parent_metadata[6]) is not _store_native_tuple
++    or _store_native_type(_store_parent_metadata[2]) is not _store_native_type
++    or _store_native_type(_store_parent_metadata[3]) is not _store_native_tuple
++    or _store_native_type(_store_parent_metadata[4]) is not _store_native_tuple
++    or _store_native_type(_store_parent_metadata[6]) is not _store_native_tuple
+     or _store_parent_metadata[2].__mro__ != _store_parent_metadata[3]
+     or True
+     in _store_native_tuple(
+-        _store_type_of(pair) is not _store_native_tuple
++        _store_native_type(pair) is not _store_native_tuple
+         or pair.__len__() != ("name", "value").__len__()
+-        or _store_type_of(pair[0]) is not "".__class__
++        or _store_native_type(pair[0]) is not "".__class__
+         for pair in _store_parent_metadata[4]
+     )
+     or True
+@@ -1053,15 +1052,15 @@
+         _store_parent_metadata[2].__dict__.get(name) is not value
+         for name, value in _store_parent_metadata[4]
+     )
+-    or _store_type_of(_store_parent_metadata[5]) is not _store_native_tuple
++    or _store_native_type(_store_parent_metadata[5]) is not _store_native_tuple
+     or _store_parent_metadata[5].__len__() != ("declare", "require").__len__()
+ ):
+     raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+ if True in _store_native_tuple(
+-    _store_type_of(pair) is not _store_native_tuple
++    _store_native_type(pair) is not _store_native_tuple
+     or pair.__len__() != ("name", "role").__len__()
+-    or _store_type_of(pair[0]) is not "".__class__
+-    or _store_type_of(pair[1]) is not _store_native_tuple
++    or _store_native_type(pair[0]) is not "".__class__
++    or _store_native_type(pair[1]) is not _store_native_tuple
+     or pair[1].__len__()
+     != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+     for pair in _store_parent_metadata[5]
+@@ -1075,15 +1074,15 @@
+     *_store_parent_metadata[6],
+ ):
+     if (
+-        _store_type_of(_store_role) is not _store_native_tuple
++        _store_native_type(_store_role) is not _store_native_tuple
+         or _store_role.__len__()
+         != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+-        or _store_type_of(_store_role[0]) is not (lambda: None).__class__
++        or _store_native_type(_store_role[0]) is not (lambda: None).__class__
+         or _store_role[0].__code__ is not _store_role[1]
+         or _store_role[0].__globals__ is not _store_role[2]
+         or _store_role[2] is not _store_parent_home
+         or _store_role[0].__closure__ is not _store_role[3]
+-        or _store_type_of(_store_role[4]) is not _store_native_tuple
++        or _store_native_type(_store_role[4]) is not _store_native_tuple
+         or (_store_role[0].__closure__ or ()).__len__() != _store_role[4].__len__()
+         or True
+         in _store_native_tuple(
+@@ -1095,7 +1094,7 @@
+         or _store_role[0].__kwdefaults__ is not None
+         or _store_role[5] is not None
+         or _store_role[6] is not None
+-        or _store_type_of(_store_role[7]) is not _store_native_tuple
++        or _store_native_type(_store_role[7]) is not _store_native_tuple
+         or _store_role[7].__len__() != 0
+     ):
+         raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+--- a/src/trader/risk/paper_prepared.py
++++ b/src/trader/risk/paper_prepared.py
+@@ -828,7 +828,6 @@
+ 
+ 
+ def _earlier_store_publication() -> _StoreCollectionPublication:
+-    native_type: Callable[[object], type[object]] = ().__class__.__class__
+     # Earlier parent-issued Store publication, never a matching first-consumer export.
+     parent_metadata = _operating_metadata
+     if parent_metadata is None or type(parent_metadata) is not tuple:
+@@ -853,7 +852,7 @@
+     original_roles = retained_publication[3]
+     for fn, code, home, cells, values, defaults, keywords, items in original_roles:
+         if (
+-            native_type(fn) is not FunctionType
++            type(fn) is not FunctionType
+             or fn.__code__ is not code
+             or fn.__globals__ is not home
+             or fn.__closure__ is not cells
+--- a/src/trader/sys/service/paper_runtime.py
++++ b/src/trader/sys/service/paper_runtime.py
+@@ -195,7 +195,6 @@
+             financial_policy=request.policy,
+             financial_source=request.source,
+         )
+-        held: PaperRepository = paper
+         transport = native_storage(store, "__dict__").get("_paper_input_constructor_origin")
+         if transport is None or (
+             native_type(transport) is not native_method or transport.__class__ is not MethodType
+@@ -209,10 +208,10 @@
+             or raw[1] is not paper
+         ):
+             raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+-        origin = _StorePaperOrigin(store, held, held.owner, runtime._clock, transport)  # noqa: SLF001
++        origin = _StorePaperOrigin(store, paper, paper.owner, runtime._clock, transport)  # noqa: SLF001
+         runtime._store_paper_origin = origin  # noqa: SLF001
+         issued[runtime] = (native_ref(origin), native_ref(transport))
+-        return held
++        return paper
+ 
+     def require_original(runtime: NativePaperRuntime) -> ExecutionStoreRuntime:
+         if (

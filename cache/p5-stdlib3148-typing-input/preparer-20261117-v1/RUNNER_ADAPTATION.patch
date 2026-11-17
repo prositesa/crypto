@@ -1,0 +1,57 @@
+--- run_stdlib3148_source_input_20261114.py
++++ run_stdlib3148_typing_source_input_20261117.py
+@@ -11,9 +11,9 @@
+ R=Path('C:/Users/NSDAA/CRYPTO')
+ HEAD='e9c1083dcebcb079fac68d96f582122b54e0ee4b'
+ TREE='e3645c91ec5fa29f9ca2c4ddc269f28dc6b9c87d'
+-F=R/'.claude/worktrees/p5-stdlib3148-input-a'
+-N=R/'.cache/p5-stdlib3148-input/DIAG-P5-STDLIB3148-INPUT-A'
+-LABEL='DIAG-P5-STDLIB3148-INPUT-A'
++F=R/'.claude/worktrees/p5-stdlib3148-typing-input-b'
++N=R/'.cache/p5-stdlib3148-typing-input/DIAG-P5-STDLIB3148-TYPING-INPUT-B'
++LABEL='DIAG-P5-STDLIB3148-TYPING-INPUT-B'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+@@ -29,6 +29,20 @@
+     with p.open('xb') as f:f.write(json.dumps(obj,sort_keys=True,ensure_ascii=False,indent=2).encode('utf-8'))
+     return sha(p.read_bytes())
+ assert sys.executable.lower().replace('\\','/')=='c:/python314/python.exe'
++# Complete fixed snapshot NAME/OID aliases BEFORE any source/helper content IO.
++preflight_entries={}
++for value in git(R,'ls-tree','-r','-z',HEAD).split(b'\0'):
++    if not value:continue
++    raw,name=value.split(b'\t',1);mode,kind,oid=raw.decode('ascii').split()
++    name=name.decode('utf-8')
++    assert name not in preflight_entries and kind=='blob' and mode in ('100644','100755')
++    assert '\\' not in name and not name.startswith('/') and all(x not in ('','.','..') for x in name.split('/'))
++    assert all(ord(c)>=32 and ord(c)!=127 for c in name)
++    preflight_entries[name]={'mode':mode,'git_blob':oid}
++assert len(preflight_entries)==2593
++assert preflight_entries[PROTECTED]['git_blob']==OID
++assert [n for n,row in preflight_entries.items() if row['git_blob']==OID]==[PROTECTED]
++assert git(R,'rev-parse',HEAD+'^{tree}').decode().strip()==TREE
+ assert sha(WRAPPER.read_bytes())==WSHA
+ assert not N.exists() and not F.exists()
+ N.mkdir(parents=True)
+@@ -73,9 +87,9 @@
+     assert sha(WRAPPER.read_bytes())==WSHA
+     return {'head':HEAD,'tree':TREE,'metadata_count':len(rows),'public_RAW_count':len(rows)-1,'files':rows,'protected':'NAME_OID_ONLY_UNREAD_NO_CREDIT','detached_public_clean':True}
+ before=capture();bsha=dump('BEFORE.json',before)
+-CHILD = "import ast,base64,builtins,copyreg,hashlib,json,platform,sys,sysconfig,types\nfrom pathlib import Path\nassert sys.version_info[:3]==(3,14,8)\nassert sys.implementation.name=='cpython' and platform.machine()=='x86_64'\nroot=Path(sysconfig.get_path('stdlib')).resolve()\nmodules={}\nfor name,module in (('types',types),('copyreg',copyreg)):\n p=Path(module.__file__).resolve()\n assert p.parent==root and p.name==name+'.py'\n raw=p.read_bytes();ast.parse(raw.decode('utf-8'),filename=str(p))\n modules[name]={'original_path':str(p),'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'utf8_base64':base64.b64encode(raw).decode('ascii')}\nfacts={'FunctionType_is_lambda_type':types.FunctionType is (lambda:None).__class__,'builtin_type_is_literal_metaclass':builtins.type is ().__class__.__class__,'ModuleType_is_sys_type':types.ModuleType is sys.__class__,'CodeType_is_lambda_code_type':types.CodeType is (lambda:None).__code__.__class__}\nassert all(facts.values())\nprint('STDLIB_SOURCE_DATA '+json.dumps({'python':list(sys.version_info[:3]),'implementation':sys.implementation.name,'machine':platform.machine(),'stdlib_root':str(root),'sources':modules,'native_export_identity_observations':facts,'limits':'Actual x86_64 Linux3.14.8 source DATA only; not ARM/source-effect purity/financial authority/phase acceptance'},sort_keys=True))\n"
++CHILD = "import ast,base64,hashlib,json,platform,stat,sys,sysconfig\nfrom pathlib import Path\nassert sys.version_info[:3]==(3,14,8)\nassert sys.implementation.name=='cpython' and platform.machine()=='x86_64'\nroot=Path(sysconfig.get_path('stdlib')).resolve()\np=root/'typing.py'\nassert stat.S_ISREG(p.lstat().st_mode) and not p.is_symlink()\nassert p.resolve().parent==root and p.resolve().name=='typing.py'\nbefore=p.read_bytes()\nast.parse(before.decode('utf-8'),filename=str(p))\nsource={'original_path':str(p),'sha256':hashlib.sha256(before).hexdigest(),'bytes':len(before),'utf8_base64':base64.b64encode(before).decode('ascii')}\nafter=p.read_bytes()\nassert before==after\nprint('STDLIB_SOURCE_DATA '+json.dumps({'python':list(sys.version_info[:3]),'implementation':sys.implementation.name,'machine':platform.machine(),'stdlib_root':str(root),'sources':{'typing':source},'stdlib_source_before_after_exact':True,'target_module_imported_or_executed':False,'limits':'Actual x86_64 Linux CPython3.14.8 typing.py source DATA only; no product/scanner/test imports or execution/network; prior types/copyreg DATA reused, not re-exported; not ARM/source-effect purity/financial authority/phase acceptance'},sort_keys=True))\n"
+ compile(CHILD,'<fixed-stdlib-source-data-command>','exec')
+-dump('START.json',{'head':HEAD,'tree':TREE,'label':LABEL,'command_sha256':sha(CHILD.encode('utf-8')),'scope':'STDLIB_SOURCE_INPUT_EXTRACTION_NOT_TEST_OR_PURITY_ACCEPTANCE','wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'modules':['types','copyreg'],'no_project_imports':True,'target':'Actual governed x86_64 Linux CPython3.14.8'})
++dump('START.json',{'head':HEAD,'tree':TREE,'label':LABEL,'command_sha256':sha(CHILD.encode('utf-8')),'scope':'TYPING_ONLY_STDLIB_SOURCE_INPUT_EXTRACTION_NOT_TEST_OR_PURITY_ACCEPTANCE','wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'modules':['typing'],'no_project_imports':True,'target':'Actual governed x86_64 Linux CPython3.14.8'})
+ with (N/'OUTER.stdout.log').open('xb') as out,(N/'OUTER.stderr.log').open('xb') as err:
+     child=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(WRAPPER),str(F),LABEL,'--diagnostic','run','--label',LABEL,'--','python','-I','-c',CHILD],cwd=R,env=env,stdout=out,stderr=err)
+     dump('PROCESS.json',{'workflow_pid':os.getpid(),'receipt_pid':child.pid})
+@@ -83,7 +97,7 @@
+     code=child.wait()
+ after=capture();asha=dump('AFTER.json',after)
+ exact=before==after and sha(WRAPPER.read_bytes())==WSHA
+-dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2593metadata2592public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN'})
++dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2593metadata2592public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','target_file':'typing.py','protected_aliases_before_content_io':[PROTECTED],'original_governed_runner_unchanged':True})
+ print('TERMINAL',code,'ALL_PUBLIC_IDENTITY',exact,flush=True)
+ print((N/'OUTER.stdout.log').read_text(encoding='utf-8')[-3500:])
+ print((N/'OUTER.stderr.log').read_text(encoding='utf-8')[-1000:])

@@ -1,0 +1,77 @@
+{
+  "status": "SOURCE_AST_COMPILE_BYTE_PROOF_ONLY_TYPE_RUNTIME_UNRUN",
+  "owned_files": 3,
+  "joined_files": 5,
+  "files": {
+    "src/trader/marketdata/candle_store.py": {
+      "old": "b8ea8f466d9a362732c26fa9b235bc8a14f7033bc6ac7c257211850a9f0c4f70",
+      "new": "8198fbd972e02bbeaad3ae5303fad1dec48c21ec9c22730f4e9ad8595aa80e53",
+      "changed_original_functions": [
+        "_make_contract_candle_ports",
+        "_make_contract_candle_ports.seal_observation_methods",
+        "_make_contract_candle_ports.source_context"
+      ],
+      "unchanged_original_functions_RAW_AST": 88,
+      "whole_AST_inverse_or_held": true,
+      "whole_RAW_inverse": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "old": "f4a87a9567b57503220243efe6749a02f04f8c1652a8069b2c0475741fe7324c",
+      "new": "ad657439ccc3d0eb543615bfa088f68955443e2d157f178ad37348aac79f3c85",
+      "changed_original_functions": [
+        "_make_candle_original_context",
+        "_make_candle_original_context.seal"
+      ],
+      "unchanged_original_functions_RAW_AST": 155,
+      "whole_AST_inverse_or_held": true,
+      "whole_RAW_inverse": true
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "old": "bf7c4fd753aaa8c5f10941680603db493f4d828de7c4d09da96fc217b7da8a3d",
+      "new": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9",
+      "changed_original_functions": [],
+      "unchanged_original_functions_RAW_AST": 100,
+      "whole_AST_inverse_or_held": true,
+      "whole_RAW_inverse": true
+    },
+    "tests/unit/marketdata/test_candle_store_stream.py": {
+      "old": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "new": "0a6571c851ab8a8e3c15576f91677af52f599f3710d2576abad8b0e92638c61d",
+      "changed_original_functions": [],
+      "unchanged_original_functions_RAW_AST": 52,
+      "whole_AST_inverse_or_held": true,
+      "whole_RAW_inverse": true
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "old": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "new": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "changed_original_functions": [],
+      "unchanged_original_functions_RAW_AST": 108,
+      "whole_AST_inverse_or_held": true,
+      "whole_RAW_inverse": true
+    }
+  },
+  "Store_original_prefix_through1916_RAW_exact": true,
+  "private_return4_and_public3_ports": true,
+  "old_R5_test_functions_RAW_AST_exact": 100,
+  "old_test_asserts_exact": true,
+  "cold_script_compile_only": true,
+  "PAGE_actual_compile_pins": {
+    "CandleStore._complete_source_series": 892,
+    "CandleStore.add_history": 1027,
+    "Domain._SourceOperations._complete": 803
+  },
+  "defining_order": [
+    "Store constructs same3 operational ports+existing fourth seal with shared keeper object",
+    "StoreEOF explicitly seal(None): original observation_methods/flag set and original seal full8 captured, before any Source census",
+    "Source's immediate defining helper borrows original seal from earlier read/current/source_context keeper, not mutable sealalias; native metadata checks before attrs",
+    "Used immutable Source data default retains seal full8 before Source function/Context census",
+    "Source original keeper validates held seal full8, appends ITS own completed Context full8, invokes original Store seal with that SAME row",
+    "Store reads actual installed Source keeper metadata only, requires original completed[0] IS supplied row; native4 is NOT invoked/needed atEOF",
+    "Store appends Source row in same holder, no None/flag/tuple closure-cell rebind after Source census",
+    "Source removes consumed Store sealalias and deletes its used constructors/default alias; saved seal refuses second completion"
+  ],
+  "trust_boundary": "Original defining Source/Store EOF and earlier private-definition retention; absent/incomplete cold foreign preseed and late live-global-pair donation are addressed. Arbitrary fully coherent private-closure/module rewriting before original Source import is not claimed as a new sandbox. Runtime actors/Roots/Tasks/debt are not retained in the metadata holder; collectible function/closure cycle is reported, no weakref callbacks or registry.",
+  "private_ABI_exception": "Same returned port count4; fourth callback accepts optional source_role data. Original Store method phase is now explicit seal(None), same prior point/order. Public3 operational ports/OwnedSeries11/terminal2/callback3 unchanged; no extra port/DTO/map/Root.",
+  "no_clock_or_financial_producer_change": "All old class producer/getter/math/error/abort bodies RAW exact. Original Context callback now held before actual history/stream dispatch; no new Clock/HTTP/StageA call, restamp, favorable coverage, financial actor/write or limit change."
+}

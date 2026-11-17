@@ -1,0 +1,276 @@
+{
+  "format": "p6.safe-public-bootstrap-template.integrated-source-review.v1",
+  "at_utc": "2026-11-17T01:05:05.236679+00:00",
+  "reviewer": "/root/p6_sse_fixture_fix",
+  "role_and_independence": {
+    "actual_PR203_source_authorship": "NONE. Fresh TOML authored by Root; parser test companion authored by p6_disable_role_review.",
+    "prior_contribution": "Reviewer earlier studied the public parser/spec contract in cache and delivered exact qualified template dependency copies to branches199/200/201/202. Those are separate from PR203 source authorship and are disclosed here.",
+    "reused_nonauthor_reviews": [
+      "685df template peer review by p6_disable_role_review",
+      "32a8358 parser-test1 review by Root, nonauthor of test companion"
+    ],
+    "this_batch": "One independent integrated source review of final PR203 template+existing test+ownHF, combined flow and source boundaries. No fresh runtime/static execution."
+  },
+  "disposition": "C0_INTEGRATED_SOURCE_REVIEW_ONLY_REQUIRED_TASK_FULL_GATES_OPEN_NOT_READY_FOR_MERGE",
+  "findings": [],
+  "subject": {
+    "PR": 203,
+    "branch": "codex/p6-public-bootstrap-template",
+    "base_branch": "main",
+    "head": "1dc8a6bed807fbde48729d04a7fe74a19ed1510e",
+    "tree": "dcec8a00215b29a71bf934bfe3e9e4de1749ede2",
+    "tracked_files": 2487,
+    "actual_PR_state_checked": "OPEN/Draft/head1dc8a6/noautoMergeRequest",
+    "base_source": "e93e400259b576c550602a719322aec511b5dd54",
+    "template_origin_commit": "6965d6439c7e8b49668ecf62e43759bc5877db12",
+    "template_origin_tree": "e160db70d96fc7dc1d0d5c13396dceac898f0c6b",
+    "test_beforeclaim_commit": "fafa904df3941275b4418c7303f271ec2014ee50",
+    "ordinary_oneparent_chain": "e93e ->6965 freshtemplate+HF ->fafa ownHFclaim ->1dc test1+HF",
+    "owned_final_delta": [
+      "deploy/router/bootstrap.example.toml",
+      "tests/unit/deploy/test_wrappers_static.py",
+      "docs/HANDOFF.md"
+    ]
+  },
+  "exact_public_input_pins": {
+    "deploy/router/bootstrap.example.toml": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+      "sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+      "bytes": 554
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632",
+      "sha256": "ca4e3837a735c0214ad92043cac205509993d61d9928b48182530c4c59acb6a7",
+      "bytes": 3448
+    },
+    "src/trader/config/__init__.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "a25161e8837b3e173a274269963bb8ba79dd5faa",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+      "bytes": 1889
+    },
+    "src/trader/config/bootstrap.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "61196f606699f6368c09154799c151b0a1ef8713",
+      "sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "bytes": 26250
+    },
+    "src/trader/config/vocab.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+      "bytes": 5536
+    },
+    "deploy/router/Dockerfile": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+      "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261",
+      "bytes": 9866
+    },
+    "deploy/router/supervisor_image.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "bc62a30de96db81b6abafa23cede74518bfad8b0",
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "bytes": 150717
+    },
+    "AGENTS.md": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "5900f2ad4bf1fadf92bbfaed2cc5988d40e28afd",
+      "sha256": "63581a44cf11b62c96f2612e7a6946ad4bd6ec47eded4c35d7a4a676fb8123e9",
+      "bytes": 108675
+    },
+    "docs/spec/master-prompt.md": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "4d608ad146a2e7189dd8f62cc283be74a67fed86",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "bytes": 31215
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "ef0065f6d76a29fb043e43113431d65004d1e47d",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "scripts/linux_gate.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+      "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "bytes": 246165
+    },
+    "pyproject.toml": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197
+    },
+    "requirements.lock": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "787bb6e9c7b97493082bec3f894b3e64fa9553d3",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "bytes": 8721
+    },
+    "requirements-dev.lock": {
+      "mode": "100644",
+      "kind": "blob",
+      "oid": "b9d15d2b3e85f21edc682e904c0fd47634b9f13d",
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "bytes": 13986
+    }
+  },
+  "metadata_and_inverse_proofs": {
+    "complete_final_name_mode_type_OID_count": 2487,
+    "denied_OID_and_protected_name_absent_before_any_public_blob_read": true,
+    "base_e93e_to_final_changed_only": [
+      "deploy/router/bootstrap.example.toml",
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_wrappers_static.py"
+    ],
+    "source6965_to_final_changed_only": [
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_wrappers_static.py"
+    ],
+    "all_other_fulltree_metadata_exact": true,
+    "old_template_blob_in_base": "metadata_only; NEVER read/stat/hash/copy/blob/diff/patch",
+    "test_wholebyte_inverse": "Independently removed only original parse_bootstrap import, replaced read-once/stdTOML/parser/model/default-socket block with prior one-line stdTOML load; complete resulting bytes exactly957a7c5 before module. Whole AST inverse exact.",
+    "old_test_assertions": "All old assertions/literals preserved; all other3 function bodies raw/AST held. Same existing four test functions; one changed body/one literal case, no new test or reserved request parameter.",
+    "parser_import_closure": "trader.config.__init__ is exact a251 OID/5bec SHA in e93e,6965,1dc and reexports original parse_bootstrap from trader.config.bootstrap (line21). Parser61c/vocab206d/package/config/grants/locks all held."
+  },
+  "combined_flow_assessment": [
+    {
+      "scope": "Fresh public image input",
+      "evidence": "deploy/router/bootstrap.example.toml:5-23; peer685df +actual-baseafedad",
+      "result": "Exactly5 allowed tables and10 explicit fields. Genuine public POSIX siblings /data/state,/data/backups,/data/logs,/run/trader-core; declared local172.31.0.2:8443; unix_socket+original peer UIDs; release label0.0.0.dev0 and shutdown20. No secret, provider setting, risk/financial authority, schema facts or startup/activation directive. FreshOIDeaa202 differs from retained denied007735. Existing Docker COPY/CORE_RUN literal contracts remain qualified; whole different image sources are not declared unchanged."
+    },
+    {
+      "scope": "Same shipped text reaches both parsers",
+      "evidence": "tests/unit/deploy/test_wrappers_static.py:44-59",
+      "result": "Reads the current deploy/router public template once as explicit UTF8; sends that same text to stdlib tomllib and original parse_bootstrap. Original model_dump JSON/exclude_none equality checks parser defaults/enums/strict field normalization against complete shipped semantic data, not a duplicate fake model. Derived IPC socket is asserted /run/trader-core/core.sock. Every previous dashboard/IPC/service/release/path/table oracle remains."
+    },
+    {
+      "scope": "No guard/producer bypass",
+      "evidence": "Complete metadata inverse and bounded test inverse; original parser/bootstrap/pkg/config/locks unchanged",
+      "result": "No parser validation, type/secret/path checks, production code, fixture, package grant, original image/receiver/sourceguard or authoritative gate was relaxed. No mock, UID fabrication or caller-selected data replaces original parser behavior. Root-level commented bootstrap.example.toml is a separate legacy example and is outside this change."
+    },
+    {
+      "scope": "Bounded test value",
+      "evidence": "Original bootstrap parser contract and actual new assertion call",
+      "result": "This is the meaningful input coupling missing from old stdlib-only check: actual shipped public template must satisfy the original product schema and derive its current runtime socket. It does not prove load_bootstrap filesystem custody, Linux ownership/mounts, actual listener/TLS, native service startup, PAPER, compatibility or deployment."
+    }
+  ],
+  "reused_review_and_author_receipts": {
+    "template_peer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\IR.json",
+      "sha256": "685df03030e040f46bac999de40bf6ccfd603d30a160977998064e8a33fa3149",
+      "status": "C0 exactfreshb0ad source-only"
+    },
+    "actual_taskbase_context": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\BASE_CONTEXT.json",
+      "sha256": "afedad446d470a44a4e3180c0c18eeffd0a97a3de7bdb739b122a8f2843b974e",
+      "scope": "qualifies original COPY/CORE_RUN plus4 exact inputs only; no whole-image claim"
+    },
+    "test_peer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\parser-test1-root-review-v1\\RESULT.json",
+      "sha256": "32a8358dae28ddfcbcae074d1f4bf5f61b1697e067264675b06d1407bc8b70ca",
+      "status": "C0_BOUNDED_INDEPENDENT_TEST1_SOURCE_ONLY"
+    },
+    "test_checkpoint": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\parser-test1-author-v1\\checkpoint-001-final-test1\\CHECKPOINT.json",
+      "sha256": "3a7c1d6d44f73d508855c7a07a599b805a160058322ed2b59b8ddbb642b0a5c5"
+    },
+    "test_source_commit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\parser-test1-author-v1\\SOURCE_COMMIT.json",
+      "sha256": "b318326c15afcb63ca248d21b7b27f182559f39b58096c12abf3c31cf2b82a32",
+      "scope": "exacttest+ownHF committed1dc; full2487 index/tree metadata equal; deliberately no blanket absent-worktree-as-delete inference"
+    },
+    "test_configured_static": {
+      "sha256": "8f1cb78e1b45dd848dd7a29303d0635a85f71e2e1dca3cdf19f0a3ea80a753d7",
+      "status": "Saved configured source/test static pass reused; initial wrong-context S101 refusal retained; no waiver/reexecution"
+    }
+  },
+  "actual_gate_state_as_of_review": {
+    "old_source6965_PG1": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\current-pg1\\RESULT.json",
+      "sha256": "38a243987738ad8d466d12f4eb593a14f28b985a7f9e6f46b158bc529554b85d",
+      "exit": 0,
+      "affected": [],
+      "credit": "Historical static0/0 only, not parser-test runtime or authoritative task acceptance; preserved unchanged"
+    },
+    "current_source1dc_PG2": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\safe-public-bootstrap-template-v1\\current-pg2\\RESULT.json",
+      "sha256": "3a74db34aa98e3f03a24db1da652248490e03c1e401d45957d04db4070874bca",
+      "exit": 0,
+      "head": "1dc8a6bed807fbde48729d04a7fe74a19ed1510e",
+      "tree": "dcec8a00215b29a71bf934bfe3e9e4de1749ede2",
+      "metadata_and_RAW_before_after_exact": true,
+      "affected": [
+        "tests/unit/deploy/test_wrappers_static.py"
+      ],
+      "PG_metadata_fence_sha256": "83f41e78e4cfb4e8628538786d64c90b743c8d5de66417530e5d3e659c5f0ea2",
+      "credit": "TERMINAL_STATIC_ONLY; one affected file; this is not tools+bothFULLpytest gate"
+    },
+    "focused_original_parser_case": "PENDING_ROOT_RECEIPT at review; reviewer did not run or assume pass",
+    "authoritative_task_gate": "NOT_GREEN/OPEN; no accepted complete strict-tools+fullA+fullB receipt supplied for final1dc",
+    "required_router_native_and_phase_acceptance": "OPEN; current .3 custody remains Claude; no review-origin execution authority",
+    "merge_ready": false,
+    "phase6_ready": false
+  },
+  "authoritative_gate_obligations": {
+    "AGENTS_source": {
+      "sha256": "63581a44cf11b62c96f2612e7a6946ad4bd6ec47eded4c35d7a4a676fb8123e9",
+      "lines": "100-104,228-240,254-257,292-296,335-340",
+      "rule": "Task/phase completion requires its gate green; merge requires actual complete scope, closed integrated review and all required authoritative gates GREEN on the source merged. Focused passes/mergeable/empty CI are not whole gate. Changed config inputs require explicit dependency qualification and affected architecture checks."
+    },
+    "M84_M85": {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "lines": "255-259",
+      "rule": "Do not advance phases before required tests; Design/Implement/Test/Run/Validate/Document remains the component method. No new TOML-only or test-only exemption exists here."
+    },
+    "actual_existing_task_gate": {
+      "path": "scripts/linux_gate.py",
+      "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "lines": "1774-1830 and5535-5540",
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/linux_gate.py",
+        "gate",
+        "--label",
+        "<TASK>"
+      ],
+      "scope": "Existing gate_main ensures native x86_64/amd64 image, runs stricttools and both complete pytest legs, judges strictly with no known-failure exceptions. --serial changes scheduling only; it does not narrow scope. Gate source itself is unchanged."
+    },
+    "ordered_remaining_checks": "Root joins the already-running changed parser case on exact1dc after currentPG2, qualifies affected config/architecture input impact, then obtains required original authoritative task/full-gate evidence on exact source using existing governed workflow. Preserve any RED/INFRA and fix under owner; no invented baseline exception. Reuse valid unchanged receipts after explicit source/input qualification; do not rerun Green merely for review.",
+    "router_obligation": "AGENTS explicitly adds native router legs/router-gate for applicable target-hardware/phase acceptance, through existing runner and current custody. This batch has no rule waiving those obligations and grants no .3/native window. Their outstanding status cannot be concealed by x86/static/focused results.",
+    "scope_distinction": "Closing this PR source batch review is bounded component evidence. It does not complete release/deployment/native/default/PAPER/fullPhase6 or waive any plan-required acceptance."
+  },
+  "later_receipt_join_conditions": [
+    "A Root runtime/gate receipt may be appended/joined without rereading unchanged code when source/template/test/parser/import/pyproject/locks/gate-rule pins above remain held and full source/archive identity is verified for that run.",
+    "Keep each actual receipt head/tree/source manifest/tool/image/lock/selector/exit/strict cleanup outcome; never relabel old6965 static0/0 as current runtime or infer fullA/B from one case.",
+    "Any actual changed reviewed product/test/parser/config/grant/dependency input needs explicit delta/impact qualification before extending this C0. Coordination-only HF changes must be demonstrated as such and retain the actual run identity; no automatic whole-source acceptance."
+  ],
+  "review_action_limits": {
+    "source_test_product_Git_HF_edits": 0,
+    "product_imports_or_new_static_runs": 0,
+    "pytest_Docker_build_native_SSH_tools_gate_runs": 0,
+    "old007735_alias_content_stat_hash_copy_blob_diff_patch_archive": 0,
+    "writes": "only integrated-review-v1 cache receipt/checkpoint",
+    "prior_RED_and_refusal_history": "preserved; no replay/overwrite/retag"
+  },
+  "final_limit": "C0 integrated SOURCE only on final1dc/Tdcec/2487. Required authoritative task/full gates and runtime remain OPEN; PR203 remains Draft/noautoMerge and not ready. Phase6 remains OPEN."
+}

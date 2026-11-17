@@ -1,0 +1,5 @@
+The required public router bootstrap template shared an object identity with a denied historical configuration path, so current source snapshots could not qualify it. Reauthor the public template from the existing parser, image and wrapper-test contracts, keeping the declared Linux paths, portal endpoint, IPC peers, shutdown limit and release label.
+
+Only the public TOML and its HANDOFF record change. The replacement was written from fresh permitted bytes and installed atomically without reading or materializing the denied object. The original deny policy remains in force.
+
+Validation: stdlib TOML and literal contract checks pass; independent source review is closed on candidate SHA b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734. The actual base parser/vocab/wrapper/entrypoint inputs match the reviewed inputs, and its Docker COPY and Core run-directory contracts were qualified separately. Original Linux parser/consumer checks and current gates remain unrun. This draft is not ready for merge and does not accept IMAGE, router deployment or Phase 6.

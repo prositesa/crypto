@@ -1,0 +1,424 @@
+{
+  "scope": "METADATA_ONLY_NO_OLD_BLOB_OR_WORKTREE_ACCESS",
+  "git_version": "git version 2.56.0.windows.3",
+  "source_base": {
+    "head": "e93e400259b576c550602a719322aec511b5dd54",
+    "tree": "83377ead07994274c0c3fabfdcd70de16838275d",
+    "parents": [
+      "cee25f885b71fdf35cc6435cd346e0563825e895"
+    ]
+  },
+  "observed_main": {
+    "head": "c851dadb30c95b7d6ee611263e1580ed14ea803e",
+    "tree": "31b04c3fd806960f0e0adfde3c67ac68955e9a83",
+    "parents": [
+      "e93e400259b576c550602a719322aec511b5dd54"
+    ]
+  },
+  "candidate": {
+    "status": "FRESH_PUBLIC_CANDIDATE_STDLIB_TOML_AND_LITERAL_CONTRACT_PASS_SOURCE_REVIEW_PENDING",
+    "sha256": "b0ad3c1274e6d08ba3174632e3189e6522f48ff5207bfd5074a8eff2fc14b734",
+    "oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02",
+    "bytes": 554,
+    "source_commit": "NOT_YET_QUALIFIED_OR_PUBLISHED",
+    "receipt_sha256": "ebbd9b25a21727aee55f6a0769f6bff58f04701c304f5066c6b1f1d31c496a3d"
+  },
+  "denied_oid_retained": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+  "branches": {
+    "199": {
+      "branch": "codex/p6-portal-arabic-assets",
+      "head": "b7641e7ad65fbd1994a785ab755fcac0244e4a7f",
+      "tree": "47916818709d856aacfc6c6bdbe21d1bffa6c4c7",
+      "parents": [
+        "6455d4020b3729c3641966dcb1b3e44a85c53680"
+      ],
+      "source_base_common_ancestor": "b2af3ff87de14566a87128d914b9a77aefd6b35a",
+      "source_base_is_target_ancestor": false,
+      "target_is_source_base_ancestor": false,
+      "files": 2553,
+      "flat_metadata_sha256": "86acbf4272a3a824642db52208648134ad9a611930839029bf932a85f306e1c7",
+      "old_public_template_metadata": [
+        "100644",
+        "blob",
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      ],
+      "all_denied_oid_names_metadata_only": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "new_template_metadata": [
+        "100644",
+        "blob",
+        "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      ],
+      "projected_template_only_tree_oid": "b5ec01af2bc74db23d860ad6fd25f408c9fe9b0f",
+      "projection_state": "PURE_METADATA_CALCULATION_NO_GIT_OBJECT_INDEX_REF_OR_FILE_WRITTEN",
+      "projection_root_hash_matches_original_tree": true,
+      "projected_changed_paths": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "candidate_origin_input_comparison": {
+        "src/trader/config/bootstrap.py": {
+          "origin_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "target": [
+            "100644",
+            "blob",
+            "61196f606699f6368c09154799c151b0a1ef8713"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "src/trader/config/vocab.py": {
+          "origin_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "target": [
+            "100644",
+            "blob",
+            "19e44d0556d8cdd5d145d6bb2508f0819c356da2"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "origin_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "target": [
+            "100644",
+            "blob",
+            "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/Dockerfile": {
+          "origin_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+          "target": [
+            "100644",
+            "blob",
+            "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2"
+          ],
+          "same_qualified_origin_input": false
+        },
+        "deploy/router/entrypoint.sh": {
+          "origin_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "target": [
+            "100644",
+            "blob",
+            "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/supervisor_image.py": {
+          "origin_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+          "target": [
+            "100644",
+            "blob",
+            "bc62a30de96db81b6abafa23cede74518bfad8b0"
+          ],
+          "same_qualified_origin_input": false
+        }
+      },
+      "main_vs_target_changed_paths": 116,
+      "sourcebase_vs_target_changed_paths": 116,
+      "commonbase_to_sourcebase_paths": 4,
+      "commonbase_to_target_paths": 114,
+      "overlapping_changed_path_names": [
+        "AGENTS.md",
+        "docs/HANDOFF.md"
+      ]
+    },
+    "200": {
+      "branch": "codex/p6-public-market-stream",
+      "head": "75263d62fa4a7f092b9ede272fce4650c70a59b5",
+      "tree": "1829611e6802e29795d464999cf379e598866fa1",
+      "parents": [
+        "33078aad7485b8fe6ed3ee9281430280d0f53950"
+      ],
+      "source_base_common_ancestor": "b2af3ff87de14566a87128d914b9a77aefd6b35a",
+      "source_base_is_target_ancestor": false,
+      "target_is_source_base_ancestor": false,
+      "files": 2545,
+      "flat_metadata_sha256": "4be8c06d723dae3aee119183d661b1c7610c4927b6cc28a52870b80298360f91",
+      "old_public_template_metadata": [
+        "100644",
+        "blob",
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      ],
+      "all_denied_oid_names_metadata_only": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "new_template_metadata": [
+        "100644",
+        "blob",
+        "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      ],
+      "projected_template_only_tree_oid": "de7cb94d888241f59f89b29c1e15cb7559e151dc",
+      "projection_state": "PURE_METADATA_CALCULATION_NO_GIT_OBJECT_INDEX_REF_OR_FILE_WRITTEN",
+      "projection_root_hash_matches_original_tree": true,
+      "projected_changed_paths": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "candidate_origin_input_comparison": {
+        "src/trader/config/bootstrap.py": {
+          "origin_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "target": [
+            "100644",
+            "blob",
+            "61196f606699f6368c09154799c151b0a1ef8713"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "src/trader/config/vocab.py": {
+          "origin_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "target": [
+            "100644",
+            "blob",
+            "19e44d0556d8cdd5d145d6bb2508f0819c356da2"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "origin_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "target": [
+            "100644",
+            "blob",
+            "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/Dockerfile": {
+          "origin_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+          "target": [
+            "100644",
+            "blob",
+            "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2"
+          ],
+          "same_qualified_origin_input": false
+        },
+        "deploy/router/entrypoint.sh": {
+          "origin_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "target": [
+            "100644",
+            "blob",
+            "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/supervisor_image.py": {
+          "origin_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+          "target": [
+            "100644",
+            "blob",
+            "bc62a30de96db81b6abafa23cede74518bfad8b0"
+          ],
+          "same_qualified_origin_input": false
+        }
+      },
+      "main_vs_target_changed_paths": 111,
+      "sourcebase_vs_target_changed_paths": 111,
+      "commonbase_to_sourcebase_paths": 4,
+      "commonbase_to_target_paths": 109,
+      "overlapping_changed_path_names": [
+        "AGENTS.md",
+        "docs/HANDOFF.md"
+      ]
+    },
+    "201": {
+      "branch": "codex/p6-native-release-facts",
+      "head": "526bb24b44ce42c07840cc2059239cc1059ee27f",
+      "tree": "3d58cda80b564655c6716fc501a0266f278a94ef",
+      "parents": [
+        "e2c5c920c7490cf7a96bdb44ec5d2251e16b715f"
+      ],
+      "source_base_common_ancestor": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+      "source_base_is_target_ancestor": false,
+      "target_is_source_base_ancestor": false,
+      "files": 2546,
+      "flat_metadata_sha256": "d3e4acd612798c68a6b3a08088128998fd0c4d3382c3a2652ab73dfd0a4cabda",
+      "old_public_template_metadata": [
+        "100644",
+        "blob",
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      ],
+      "all_denied_oid_names_metadata_only": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "new_template_metadata": [
+        "100644",
+        "blob",
+        "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      ],
+      "projected_template_only_tree_oid": "98e428bc91a80cbfb7923ef92987e9d6e8cb0717",
+      "projection_state": "PURE_METADATA_CALCULATION_NO_GIT_OBJECT_INDEX_REF_OR_FILE_WRITTEN",
+      "projection_root_hash_matches_original_tree": true,
+      "projected_changed_paths": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "candidate_origin_input_comparison": {
+        "src/trader/config/bootstrap.py": {
+          "origin_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "target": [
+            "100644",
+            "blob",
+            "61196f606699f6368c09154799c151b0a1ef8713"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "src/trader/config/vocab.py": {
+          "origin_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "target": [
+            "100644",
+            "blob",
+            "19e44d0556d8cdd5d145d6bb2508f0819c356da2"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "origin_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "target": [
+            "100644",
+            "blob",
+            "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/Dockerfile": {
+          "origin_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+          "target": [
+            "100644",
+            "blob",
+            "4172a62263aeecd2e467608ddd8df69a41f18ec0"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/entrypoint.sh": {
+          "origin_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "target": [
+            "100644",
+            "blob",
+            "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/supervisor_image.py": {
+          "origin_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+          "target": [
+            "100644",
+            "blob",
+            "26223cf3e025e34e0f4d352246f16d93042a090a"
+          ],
+          "same_qualified_origin_input": true
+        }
+      },
+      "main_vs_target_changed_paths": 117,
+      "sourcebase_vs_target_changed_paths": 117,
+      "commonbase_to_sourcebase_paths": 5,
+      "commonbase_to_target_paths": 116,
+      "overlapping_changed_path_names": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "docs/spec/readme-answers.md"
+      ]
+    },
+    "202": {
+      "branch": "codex/p6-market-schema-metadata",
+      "head": "29b22908c70c226659b1d5eedd66eb0e8bad3e46",
+      "tree": "9c1169db4cccdc4b4472a053fa03ae6d69f6cb4d",
+      "parents": [
+        "e557f36fce496a8794a92ed7bc369de6d5edb917"
+      ],
+      "source_base_common_ancestor": "c434ac0af3e6fda2e885e782324d378d54a6f013",
+      "source_base_is_target_ancestor": false,
+      "target_is_source_base_ancestor": false,
+      "files": 2490,
+      "flat_metadata_sha256": "cc35b38676c1f77d80b1bd2d11fe987d2009762686db0c3fd360dd9783ca0726",
+      "old_public_template_metadata": [
+        "100644",
+        "blob",
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      ],
+      "all_denied_oid_names_metadata_only": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "new_template_metadata": [
+        "100644",
+        "blob",
+        "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      ],
+      "projected_template_only_tree_oid": "f3c1de0e7fbfb364cf9f7f097d8e4f1659f83db2",
+      "projection_state": "PURE_METADATA_CALCULATION_NO_GIT_OBJECT_INDEX_REF_OR_FILE_WRITTEN",
+      "projection_root_hash_matches_original_tree": true,
+      "projected_changed_paths": [
+        "deploy/router/bootstrap.example.toml"
+      ],
+      "candidate_origin_input_comparison": {
+        "src/trader/config/bootstrap.py": {
+          "origin_oid": "61196f606699f6368c09154799c151b0a1ef8713",
+          "target": [
+            "100644",
+            "blob",
+            "61196f606699f6368c09154799c151b0a1ef8713"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "src/trader/config/vocab.py": {
+          "origin_oid": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+          "target": [
+            "100644",
+            "blob",
+            "19e44d0556d8cdd5d145d6bb2508f0819c356da2"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "tests/unit/deploy/test_wrappers_static.py": {
+          "origin_oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+          "target": [
+            "100644",
+            "blob",
+            "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/Dockerfile": {
+          "origin_oid": "4172a62263aeecd2e467608ddd8df69a41f18ec0",
+          "target": [
+            "100644",
+            "blob",
+            "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2"
+          ],
+          "same_qualified_origin_input": false
+        },
+        "deploy/router/entrypoint.sh": {
+          "origin_oid": "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6",
+          "target": [
+            "100644",
+            "blob",
+            "0b01ffa33e00e522fbb76b86f8c91d32b9efc3b6"
+          ],
+          "same_qualified_origin_input": true
+        },
+        "deploy/router/supervisor_image.py": {
+          "origin_oid": "26223cf3e025e34e0f4d352246f16d93042a090a",
+          "target": [
+            "100644",
+            "blob",
+            "bc62a30de96db81b6abafa23cede74518bfad8b0"
+          ],
+          "same_qualified_origin_input": false
+        }
+      },
+      "main_vs_target_changed_paths": 15,
+      "sourcebase_vs_target_changed_paths": 15,
+      "commonbase_to_sourcebase_paths": 3,
+      "commonbase_to_target_paths": 13,
+      "overlapping_changed_path_names": [
+        "docs/HANDOFF.md"
+      ]
+    }
+  },
+  "source_base_template_metadata": [
+    "100644",
+    "blob",
+    "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+  ],
+  "observed_main_template_metadata": [
+    "100644",
+    "blob",
+    "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+  ]
+}

@@ -1,0 +1,31 @@
+private-member-access: Private member accessed: `_clock`
+   --> src\trader\sys\service\paper_runtime.py:213:58
+    |
+211 |             raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+212 |         origin = _StorePaperOrigin(
+213 |             store, retained_paper, retained_paper.owner, runtime._clock, transport
+    |                                                          ^^^^^^^^^^^^^^
+214 |         )  # noqa: SLF001
+215 |         runtime._store_paper_origin = origin  # noqa: SLF001
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> src\trader\sys\service\paper_runtime.py:214:12
+    |
+212 |         origin = _StorePaperOrigin(
+213 |             store, retained_paper, retained_paper.owner, runtime._clock, transport
+214 |         )  # noqa: SLF001
+    |            ^^^^^^^^^^^^^^
+215 |         runtime._store_paper_origin = origin  # noqa: SLF001
+216 |         issued[runtime] = (native_ref(origin), native_ref(transport))
+    |
+help: Remove unused `noqa` directive
+    |
+213 |             store, retained_paper, retained_paper.owner, runtime._clock, transport
+    -         )  # noqa: SLF001
+214 +         )
+215 |         runtime._store_paper_origin = origin  # noqa: SLF001
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

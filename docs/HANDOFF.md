@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- المرحلة٨: بدأ إعداد ترقيعات مخزن النماذج المحلي ضمن B14، دون تعديل ملفات التشغيل المحجوزة. التحقق المتدفق يبقى مشتركًا مع الفاحص الحالي؛ لا موافقات أو تفعيل جديد.
+
 - المرحلة٨: جُمعت ترقيعات صيغ المُثبّت بعد مراجعة مستقلة، مع بقاء صلاحياته وموافقاته الأصلية. المصدر النهائي مجمد وفحصه الثابت ناجح؛ التطبيق لدى المرحلة٧ وفحوص Linux والقبول الكامل باقية.
 
 - المرحلة ٨: نجح الفحص الرسمي للمصدر 51bf6488 على ١٢ مسارًا، وثبتت مطابقة الملفات الـ٢٥١٦ في النسخة المجمدة. خطة Linux تشمل ١٣ مسارًا وتنتظر مورد المرحلة ٦. حزمة Grok الجديدة مراجعة وتحمل البيانات المقاسة دون تثبيت أو تشغيل؛ المراجع والربط والتقاطات الحسابات والقبول النهائي ما زالت مفتوحة.
@@ -108,6 +110,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+- P8 LOCAL MODEL STORE CLAIM 2026-11-17 Codex helper p8_grok_completion / Root01a1e732 / win-naji; canonicalf3318a855, codex/p8-local-model-store base5c86add12a3bc9b802e8cff1b64d367f80358005. PATCH/CACHE only: new docs/evidence/phase-8/hunks/local-model-store/{4patches,README} plus branchHANDOFF. Actual verifier/runtime sources held; apply only ignoredscratch. Design9f1257 approvedwithRootrefinements: injectedClock, readonlysourceFD, fixedroot/quarantine, same1109dirs0700/files0600, mandatoryclosedpins tableEMPTY, optionalprivateverifiertee, manifestlast/nooverwrite, EXDEVhardrefuse, originalerror/debtpreserved; no server/invoker/CLIlimit change. NEXT source-firstpatchprep+static then independentreview; runtimeUNRUN.
 
 - P8 CURRENT 2026-11-17 Codex01a1e732/win-naji: productsource51bf6488 frozenclean2516rawfiles; finalPGGREEN12/e3d88, hostmypy2002PASS, Linux13plannedNOTRUN/P6fullgateexclusive. Reportaa1c docs-onlypreserves2514productfiles/history. Thiscommit merges installerformatpatch36d182cf into samePR205: twoadditivepatches+README applyafterP7af404 only, independentIRbdfac3bc APPROVEDsource, exactresult03cc0cf8/fd914939. ExistingClaude_APPROVED/53defs/118tests held; newraw/tgz/Grok4 formats consumedbyoriginalverifier/_issued/_stage; noapprovalrows/intake/rootinvocation/activation. RuntimeUNRUN; freeze51bf remainsproductchecksource, hunksmustqualifywhenP7applies. GrokDATA011d validhostonly; actual29commandbuild unrun, driver9a7/ef5d reviewed. PR53/143inlanehistory/notmain; full8OPEN/prior5-6-7, Linux/native/currentinstallation/IMAGE/runner/portal/officialcaptures/signins/fullgate/IR/verifiedmerge/release remain. NEXT deliverhunksP7/P6; afterresourcerelease runfrozenLinux13+actualbuild. Sharedtools42f09/d01bheldwhileRootP6default5bhistoryprivacyfix private; P8metadata826OIDs no007735, nohistoricalcontentreread. Cachemirrorunconfirmed. Integration diff-check initially flags unified-patch blank context lines as trailing-space; original validpatch bytes retained, exactflags independentlyreviewed; scoped nonpatchdocs diff-check thenpass, no codewhitespaceexception.
 
@@ -2242,6 +2246,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P8 local model store patch preparation | Codex helper p8_grok_completion / Root01a1e732 / win-naji; codex/p8-local-model-store | CLAIMED f3318a855; design9f125+Rootrefinements, patch/cacheonly. Exact4patches+README/branchHF, noactualheldsource, sourcefirst/staticthenreview, nooperationalpins/runtime. |
 | P8 optional decoded Grok bundle | Root Codex 01a1e732; author p8_grok_verifier / win-naji | SOURCE REVIEW CLOSED: cd5/a43 merged51bf, IR d2fff; legacy three-member contract and limits held, optional exact decoded ELF/candidate trees with installable=false. Final integrated PG GREEN12; runtime qualification/build/install OPEN. Inner driver ef5d and host9a7 source-approved. NEXT governed Linux13 and actual build after P6 resource release; no phase acceptance. |
 | P6 portal operator pairing Unix transport | Codex01a1d35d-6f16 / Pairauthor controls / Coreauthor IR / Rootgrants / win-naji; DRAFT PR187 | Sourceb5bf/test4d3/PG8GREEN; failedfields9 actual1PASS/CLEANf79b0fe3 withproductwire/canonical held. Oldfull342279 retains3224PASS1FAIL/RED, nofreshwhole3225GREEN; fixture-only defect/oracles unchanged. Laterintegratedreview/native1002-1003/operator/default/release/full6OPEN. |
 | P6 current-device HTTP admission consumer | Codex01a1d35d-6f16 / sameHTTPauthor4 + Rootarchitecture2 / win-naji; codex/p6-portal-request-admission; DRAFT [PR190](https://github.com/prositesa/crypto/pull/190) | DRAFT PR190 source6f4 PG8GREEN/2503; IR0f+7a46C0. Healthy4+87=91distinct diagnostics preserved. Originalnormal845 formal8 actual3253PASS/0other/CLEAN74c19cb7/sourceheld,2070.7s; boundedx86affectedAcomplete, notnative/phaseacceptance. ActualHTTPfactory/Core/HTTPS/SSE/default/finaltrain/release/full6OPEN; noautoMerge. |

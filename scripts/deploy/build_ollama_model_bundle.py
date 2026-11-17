@@ -1,13 +1,12 @@
-"""Qualify the approved Ollama registry model llama3.2:3b and build one offline B10/B14 bundle.
+"""Qualify the approved Ollama registry Llama/Qwen models and build an offline B10/B14 bundle.
 
 Phase 8 (readme-answers P8-CODEX-COPILOT-LLAMA-20261112: the user wants Meta's Llama beside the
 approved Qwen). Brain plan B10 delivers the local model bundle (Ollama plus the model blob) the
-same way as the CLI bundles, in B14; this tool covers the model half for one closed pin row. The
+same way as the CLI bundles, in B14; this tool covers the model half for two closed pin rows. The
 manifest size and SHA256 of that row are the values measured at the approved download
-(.cache/p8-cli-artifacts/PROVENANCE.json, local-model row, verdict VERIFIED, 2026-11-12). The
-approved Qwen 3.5 2b model of install-ai-tools.sh (its weights digest is still unpinned there)
-and the Ollama 0.40.3 server have no laptop artifact: both stay OPEN, and no row, size or digest
-is invented for them here.
+(.cache/p8-cli-artifacts/PROVENANCE.json, local-model row, verdict VERIFIED, 2026-11-12).
+The Qwen 3.5 2b row binds its 2026-11-17 original manifest and preserves its projector and
+model from fields. The Ollama server is a separate artifact; this model tool does not install it.
 
 Qualification, all of it before the output file exists:
 - The vendor manifest is one no-follow snapshot: lstat regular, O_NOFOLLOW open, fstat identity
@@ -15,7 +14,9 @@ Qualification, all of it before the output file exists:
   it is parsed. It is then strict JSON (duplicate keys, NaN/Infinity and out-of-range numbers are
   refused with closed codes), a Docker image manifest v2 whose config is the image-config
   descriptor and whose layers come only from the closed Ollama model/template/license/params
-  set, with exactly one model and one params layer. Every digest is sha256 plus 64 lowercase hex
+  set, with exactly one model and one params layer. The exact Qwen shape additionally requires
+  one projector and its pinned runner/format/from metadata. Every digest is sha256 plus
+  64 lowercase hex
   and unique; every size is an integer above zero that a USTAR header can hold.
 - Only the blobs the manifest names are opened, as <blobs-dir>/sha256-<hex>; the directory is
   checked with lstat and never enumerated. Each blob gets the same custody, its exact size and a
@@ -79,7 +80,8 @@ OPEN_REASON: Final = "MODEL_STORE_CONTRACT_OPEN"
 STATUS_BUILT: Final = "BUNDLE_BUILT_RUNTIME_OPEN"
 # The value of trader_domain.brain_catalog ProviderId.OLLAMA (brain_catalog.py line 48).
 PROVIDER: Final = "ollama"
-MODELS: Final = ("llama3.2:3b",)
+QWEN_MODEL: Final = "qwen3.5:2b-q4_K_M"
+MODELS: Final = ("llama3.2:3b", QWEN_MODEL)
 REGISTRY: Final = "registry.ollama.ai"
 NAMESPACE: Final = "library"
 MANIFEST_MEMBER: Final = "manifest.json"
@@ -95,6 +97,7 @@ MANIFEST_SCHEMA_VERSION: Final = 2
 MANIFEST_MEDIA_TYPE: Final = "application/vnd.docker.distribution.manifest.v2+json"
 CONFIG_MEDIA_TYPE: Final = "application/vnd.docker.container.image.v1+json"
 MODEL_MEDIA_TYPE: Final = "application/vnd.ollama.image.model"
+PROJECTOR_MEDIA_TYPE: Final = "application/vnd.ollama.image.projector"
 TEMPLATE_MEDIA_TYPE: Final = "application/vnd.ollama.image.template"
 LICENSE_MEDIA_TYPE: Final = "application/vnd.ollama.image.license"
 PARAMS_MEDIA_TYPE: Final = "application/vnd.ollama.image.params"
@@ -171,6 +174,16 @@ PINS: Final[Mapping[str, ModelPin]] = MappingProxyType(
             model_family="llama",
             file_type="Q4_K_M",
         ),
+        "qwen3.5:2b-q4_K_M": ModelPin(
+            model="qwen3.5:2b-q4_K_M",
+            provider="ollama",
+            source_url="https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
+            manifest_bytes=1088,
+            manifest_sha256="1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+            licence="Apache-2.0",
+            model_family="qwen35",
+            file_type="Q4_K_M",
+        ),
     }
 )
 
@@ -217,6 +230,7 @@ class _Qualified:
     identities: Mapping[str, Identity]
     config: Mapping[str, str | None]
     gguf: Mapping[str, int]
+    projector: Mapping[str, int] | None = None
 
 
 _MANIFEST_CUSTODY: Final = _Codes(
@@ -240,6 +254,8 @@ _PARAMS_JSON: Final = _JsonCodes(
 
 def _parts(model: str) -> tuple[str, str]:
     """The registry name and tag of a model reference such as llama3.2:3b."""
+    if model == QWEN_MODEL:
+        return "qwen3.5", "2b-q4_K_M"
     match = _MODEL_TEXT.fullmatch(model)
     if match is None:
         raise QualificationError("PIN_TABLE")
@@ -443,6 +459,55 @@ def _parse_manifest(content: bytes) -> tuple[Blob, ...]:
     return blobs
 
 
+def _qwen_manifest(content: bytes) -> tuple[Blob, ...]:
+    """Parse only the approved Qwen manifest shape; keep its original bytes in the bundle."""
+    data = _strict_json(content, _MANIFEST_JSON)
+    if (
+        set(data) != {"schemaVersion", "mediaType", "config", "layers", "runner", "format"}
+        or type(data.get("schemaVersion")) is not int
+        or data["schemaVersion"] != MANIFEST_SCHEMA_VERSION
+        or data.get("mediaType") != MANIFEST_MEDIA_TYPE
+        or data["runner"] != "llamacpp"
+        or data["format"] != "gguf"
+    ):
+        raise QualificationError("MANIFEST_SCHEMA")
+    qwen_config = _descriptor(data["config"])
+    if qwen_config.media_type != CONFIG_MEDIA_TYPE:
+        raise QualificationError("MANIFEST_CONFIG")
+    layers = data["layers"]
+    kinds = (
+        PROJECTOR_MEDIA_TYPE,
+        MODEL_MEDIA_TYPE,
+        TEMPLATE_MEDIA_TYPE,
+        LICENSE_MEDIA_TYPE,
+        PARAMS_MEDIA_TYPE,
+    )
+    if type(layers) is not list or len(layers) != len(kinds):
+        raise QualificationError("MANIFEST_LAYER_COUNT")
+    blobs = [qwen_config]
+    for value, kind in zip(layers, kinds, strict=True):
+        source = "mmproj.gguf" if kind == PROJECTOR_MEDIA_TYPE else "model.gguf"
+        has_source = kind in {PROJECTOR_MEDIA_TYPE, MODEL_MEDIA_TYPE}
+        keys = DESCRIPTOR_KEYS | {"from"} if has_source else DESCRIPTOR_KEYS
+        if type(value) is not dict or set(value) != keys or value.get("mediaType") != kind:
+            raise QualificationError("MANIFEST_SCHEMA")
+        if has_source and value["from"] != source:
+            raise QualificationError("MANIFEST_SCHEMA")
+        # Validate the descriptor fields without re-encoding or changing the pinned manifest.
+        blob = _descriptor(
+            {"mediaType": value["mediaType"], "digest": value["digest"], "size": value["size"]}
+        )
+        blobs.append(blob)
+    digests = [blob.sha256 for blob in blobs]
+    if len(digests) != len(set(digests)):
+        raise QualificationError("MANIFEST_DIGEST_DUPLICATE")
+    return tuple(blobs)
+
+
+def _model_manifest(content: bytes, row: ModelPin) -> tuple[Blob, ...]:
+    return _qwen_manifest(content) if row.model == QWEN_MODEL else _parse_manifest(content)
+
+
 def _blobs_directory(path: Path) -> None:
     """The blob directory is a real directory; it is checked, never listed."""
     try:
@@ -455,7 +520,7 @@ def _blobs_directory(path: Path) -> None:
 
 def _retained(blob: Blob) -> int:
     """How many leading bytes the content check of a blob keeps, bounded before any read."""
-    if blob.media_type == MODEL_MEDIA_TYPE:
+    if blob.media_type in {MODEL_MEDIA_TYPE, PROJECTOR_MEDIA_TYPE}:
         return GGUF_HEADER.size
     if blob.media_type in JSON_MEDIA_TYPES:
         if blob.size > MAX_JSON_BLOB_BYTES:
@@ -487,6 +552,36 @@ def _data_text(value: object) -> str | None:
 
 def _config_facts(content: bytes, layers: tuple[Blob, ...], row: ModelPin) -> dict[str, str | None]:
     config = _strict_json(content, _CONFIG_JSON)
+    if row.model == QWEN_MODEL:
+        if (
+            set(config)
+            != {
+                "model_format",
+                "model_family",
+                "model_families",
+                "model_type",
+                "file_type",
+                "renderer",
+                "parser",
+                "requires",
+            }
+            or config["model_format"] != "gguf"
+            or config["model_family"] != "qwen35"
+            or config["model_families"] != ["qwen35"]
+            or config["model_type"] != "1.9B"
+            or config["file_type"] != "Q4_K_M"
+            or config["renderer"] != "qwen3.5"
+            or config["parser"] != "qwen3.5"
+            or config["requires"] != "0.30.0"
+        ):
+            raise QualificationError("QWEN_CONFIG_FACTS")
+        return {
+            "model_format": "gguf",
+            "model_family": "qwen35",
+            "file_type": "Q4_K_M",
+            "architecture": None,
+            "os": None,
+        }
     if (
         config.get("model_format") != MODEL_FORMAT
         or config.get("model_family") != row.model_family
@@ -540,7 +635,14 @@ def _qualify(blobs_dir: Path, blobs: tuple[Blob, ...], row: ModelPin) -> _Qualif
     (params,) = [layer for layer in layers if layer.media_type == PARAMS_MEDIA_TYPE]
     gguf = _gguf(heads[model.sha256])
     _strict_json(heads[params.sha256], _PARAMS_JSON)
-    return _Qualified(MappingProxyType(identities), MappingProxyType(facts), MappingProxyType(gguf))
+    projectors = [layer for layer in layers if layer.media_type == PROJECTOR_MEDIA_TYPE]
+    projector = _gguf(heads[projectors[0].sha256]) if projectors else None
+    return _Qualified(
+        MappingProxyType(identities),
+        MappingProxyType(facts),
+        MappingProxyType(gguf),
+        MappingProxyType(projector) if projector is not None else None,
+    )
 
 
 def _canonical(value: object) -> bytes:
@@ -556,7 +658,7 @@ def _bundle_manifest(
     row: ModelPin, vendor: bytes, blobs: tuple[Blob, ...], qualified: _Qualified
 ) -> dict[str, object]:
     name, tag = _parts(row.model)
-    return {
+    result: dict[str, object] = {
         "format": BUNDLE_FORMAT,
         "provider": row.provider,
         "version": tag,
@@ -594,6 +696,9 @@ def _bundle_manifest(
         "installed": False,
         "loaded": False,
     }
+    if qualified.projector is not None:
+        result["projector_gguf"] = dict(qualified.projector)
+    return result
 
 
 class _TarSink:
@@ -721,7 +826,7 @@ def build_bundle(model: str, manifest: Path, blobs_dir: Path, output: Path) -> d
     """Qualify one pinned model from its manifest and blobs, then exclusively create one bundle."""
     row = _row(model)
     vendor = _vendor_manifest(manifest, row)
-    blobs = _parse_manifest(vendor)
+    blobs = _model_manifest(vendor, row)
     qualified = _qualify(blobs_dir, blobs, row)
     bundle_manifest = _bundle_manifest(row, vendor, blobs, qualified)
     name, tag = _parts(row.model)

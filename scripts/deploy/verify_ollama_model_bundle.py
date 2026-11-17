@@ -41,8 +41,8 @@ Nothing is extracted, written, installed, loaded or executed, and no signature i
 registry manifest is unsigned and the pin is the only authority. The model-store plan returned is
 DATA only (the candidate OLLAMA_MODELS root /data/ollama/models, owner ai-local, mode 0700 and the
 store paths of brain plan 3.1 and install-ai-tools.sh); the store contract stays open
-(MODEL_STORE_CONTRACT_OPEN) and no layout is claimed as measured. The approved Qwen model and the
-Ollama server have no pin row: they stay OPEN, and this verifier knows nothing about them.
+(MODEL_STORE_CONTRACT_OPEN) and no layout is claimed as measured. The Qwen row also verifies
+the projector GGUF data and its exact vendor schema; the Ollama server stays a separate artifact.
 """
 
 import argparse
@@ -490,9 +490,14 @@ def _qualified(
     (params,) = [layer for layer in layers if layer.media_type == builder.PARAMS_MEDIA_TYPE]
     gguf = builder._gguf(records[_blob_member(model)].head)  # noqa: SLF001
     builder._strict_json(_json_blob(records, params), builder._PARAMS_JSON)  # noqa: SLF001
+    projectors = [layer for layer in layers if layer.media_type == builder.PROJECTOR_MEDIA_TYPE]
+    projector = builder._gguf(records[_blob_member(projectors[0])].head) if projectors else None  # noqa: SLF001
     identities: dict[str, builder.Identity] = {}
     return builder._Qualified(  # noqa: SLF001
-        MappingProxyType(identities), MappingProxyType(facts), MappingProxyType(gguf)
+        MappingProxyType(identities),
+        MappingProxyType(facts),
+        MappingProxyType(gguf),
+        MappingProxyType(projector) if projector is not None else None,
     )
 
 
@@ -509,7 +514,7 @@ def _check(records: Mapping[str, _Record]) -> _Verified:
     pinned = (row.manifest_bytes, row.manifest_sha256)
     if (len(vendor), hashlib.sha256(vendor).hexdigest()) != pinned:
         raise QualificationError("MANIFEST_PIN")
-    blobs = builder._parse_manifest(vendor)  # noqa: SLF001
+    blobs = builder._model_manifest(vendor, row)  # noqa: SLF001
     members = {_blob_member(blob): blob for blob in blobs}
     if set(records) != {builder.MANIFEST_MEMBER, vendor_member, *members}:
         raise QualificationError("TAR_MEMBER_SET")

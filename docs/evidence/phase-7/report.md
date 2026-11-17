@@ -480,3 +480,28 @@ publish a bounded Draft PR. Then qualify/apply the held installer/image/activati
 with their current owner, complete runner/S01-S26/hardening, actual root/native checks,
 B12/real-account acceptance at its approved time, full gates, review, verified merges and
 required deployment. Phase7 stays OPEN until all required scope and prior dependencies close.
+
+
+### Actual Linux reproducibility result
+
+`P7-LINUX-TWO-BUILD-20261117` completed on original lane source `0eb40fd6b`, Linux x86_64,
+Python3.14.8. Both builds and both offline verifications passed; the two reports and gzip
+files agree. Input artifact and vendor-manifest digests stayed fixed before/after, and all
+2,506 tracked physical source files plus the source receipt stayed identical. The copied
+Linux snapshot counted2,507 because it also contains the generated source-tree metadata;
+that does not claim an additional tracked source file.
+
+- Uncompressed tar:250,808,320 bytes,
+  `ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576`.
+- Linux gzip:110,318,926 bytes,
+  `aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568`.
+- Candidate installed-tree digest remains
+  `4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238`.
+- Receipt:PROVEN_CLEAN_AND_UNCHANGED; result
+  `.cache/p7-claude-provider/continuation-20261117/two-build-result.json`
+  SHA256`79814f83890210d61a7beacb4997f36308038311264c8aeb17d7abbed7827bb0`.
+
+This closes the Linux offline two-build item on the unchanged builder/verifier source.
+The binary was neither executed nor installed, no signature was claimed, and candidate
+tree identity is still not a measured installed-tree pin. Root/native install and final
+phase acceptance remain OPEN. Earlier Windows evidence stays historical.

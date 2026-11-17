@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from scripts.deploy import build_claude_bundle as builder
 from scripts.deploy import verify_claude_bundle as verifier
 
@@ -704,3 +706,162 @@ def test_main_reports_json_and_data_free_refusals(
     output = capsys.readouterr().out
     assert json.loads(output) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
     assert "absent" not in output
+
+
+# Closed public refusal vocabulary, independent of the implementation's raise sites.
+_PROPERTY_REFUSALS = frozenset(
+    {
+        "INPUT_SIZE",
+        "INPUT_NOT_REGULAR",
+        "INPUT_CHANGED",
+        "GZIP_INVALID",
+        "GZIP_TRUNCATED",
+        "GZIP_SECOND_MEMBER",
+        "GZIP_TRAILING_BYTES",
+        "GZIP_ENVELOPE",
+        "TAR_SIZE",
+        "TAR_TRUNCATED",
+        "TAR_HEADER",
+        "TAR_NOT_USTAR",
+        "TAR_PAX_HEADER",
+        "TAR_LINK",
+        "TAR_DEVICE",
+        "TAR_MEMBER_TYPE",
+        "TAR_MEMBER_NAME",
+        "TAR_TRAILING_DATA",
+        "TAR_DUPLICATE_MEMBER",
+        "TAR_MEMBER_SET",
+        "TAR_MEMBER_ORDER",
+        "TAR_MEMBER_MODE",
+        "TAR_MEMBER_OWNER",
+        "TAR_MEMBER_OWNER_NAME",
+        "TAR_MEMBER_MTIME",
+        "MANIFEST_SIZE",
+        "MANIFEST_JSON",
+        "MANIFEST_DUPLICATE_KEY",
+        "MANIFEST_SHAPE",
+        "MANIFEST_NOT_CANONICAL",
+        "MANIFEST_SOURCE_DIGEST",
+        "MANIFEST_FIELDS",
+        "MANIFEST_FLAG",
+        "MANIFEST_TREE_DIGEST",
+        "MANIFEST_INSTALLED_TREE_DIGEST",
+        "MANIFEST_MISMATCH",
+        "ARTIFACT_PIN",
+        "ELF_HEADER",
+        "ELF_TARGET",
+        "BUNDLE_NOT_CANONICAL",
+    }
+)
+_PROPERTY_JSON = st.recursive(
+    st.one_of(
+        st.none(),
+        st.booleans(),
+        st.integers(min_value=-(10**40), max_value=10**40),
+        st.text(max_size=40),
+    ),
+    lambda children: st.one_of(
+        st.lists(children, max_size=4),
+        st.dictionaries(st.text(max_size=20), children, max_size=4),
+    ),
+    max_leaves=12,
+)
+
+
+def _property_outcome(path: Path) -> tuple[str, object]:
+    try:
+        report = verifier.verify_bundle(path)
+    except builder.QualificationError as exc:
+        code, arguments = str(exc), exc.args
+    else:
+        assert report["status"] == verifier.STATUS
+        assert report["installed"] is report["executed"] is False
+        return "VERIFIED", report
+    # Membership rejects raw input/path text, interpolated details and unknown failures.
+    assert code in _PROPERTY_REFUSALS
+    assert arguments == (code,)
+    return "REFUSED", code
+
+
+def _property_check_bytes(built: Built, payload: bytes) -> None:
+    path = built.root / "property-input.tar.gz"
+    path.write_bytes(payload)
+    names = sorted(item.name for item in built.root.iterdir())
+    first = _property_outcome(path)
+    assert _property_outcome(path) == first
+    assert path.read_bytes() == payload
+    assert sorted(item.name for item in built.root.iterdir()) == names
+
+
+def _property_manifest_bundle(built: Built, raw: bytes) -> bytes:
+    entries = _unpack(gzip.decompress(built.bundle))
+    entries[1][0].size = len(raw)
+    entries[1] = entries[1][0], raw
+    return _gz(_pack(entries))
+
+
+def test_property_untrusted_bundle_bytes_have_closed_deterministic_outcomes(built: Built) -> None:
+    # Fixtures are established once, outside Hypothesis; each example overwrites its own input.
+    @settings(max_examples=150, deadline=None)
+    @given(payload=st.one_of(st.binary(max_size=4096), st.just(built.bundle)))
+    def check(payload: bytes) -> None:
+        _property_check_bytes(built, payload)
+
+    check()
+
+
+def test_property_arbitrary_gzip_payload_reaches_the_tar_parser(built: Built) -> None:
+    @settings(max_examples=150, deadline=None)
+    @given(archive=st.binary(max_size=4096))
+    def check(archive: bytes) -> None:
+        _property_check_bytes(built, _gz(archive))
+
+    check()
+
+
+def test_property_untrusted_manifest_bytes_have_closed_deterministic_outcomes(
+    built: Built,
+) -> None:
+    # Valid gzip/header/member layers keep arbitrary bytes at the JSON boundary.
+    @settings(max_examples=150, deadline=None)
+    @given(raw=st.binary(max_size=4096))
+    def check(raw: bytes) -> None:
+        _property_check_bytes(built, _property_manifest_bundle(built, raw))
+
+    check()
+
+
+def test_property_structured_manifest_values_have_closed_deterministic_outcomes(
+    built: Built,
+) -> None:
+    original = json.loads(_unpack(gzip.decompress(built.bundle))[1][1])
+    keys = tuple(original)
+
+    @settings(max_examples=150, deadline=None)
+    @given(key=st.sampled_from(keys), value=_PROPERTY_JSON)
+    def check(key: str, value: object) -> None:
+        data = dict(original)
+        data[key] = value
+        _property_check_bytes(built, _property_manifest_bundle(built, _canonical(data)))
+
+    check()
+
+
+def test_property_valid_encodings_keep_the_complete_tar_identity(built: Built) -> None:
+    archive = gzip.decompress(built.bundle)
+    expected = verifier.verify_bundle(built.path)
+
+    @settings(max_examples=40, deadline=None)
+    @given(level=st.integers(min_value=0, max_value=9), split=st.booleans())
+    def check(level: int, split: bool) -> None:
+        payload = _reencoded(archive, level=level, split=split)
+        _property_check_bytes(built, payload)
+        path = built.root / "property-input.tar.gz"
+        actual = verifier.verify_bundle(path)
+        variable = {"bundle_bytes", "bundle_sha256"}
+        assert {key: value for key, value in actual.items() if key not in variable} == {
+            key: value for key, value in expected.items() if key not in variable
+        }
+        assert actual["bundle_sha256"] == hashlib.sha256(payload).hexdigest()
+
+    check()

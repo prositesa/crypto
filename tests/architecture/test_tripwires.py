@@ -64,6 +64,10 @@ from tests.architecture.rules.scope_mv import (
     PINNED_MV_RESTRICTED,
     pinned_mv_stream_grants,
 )
+from tests.architecture.rules.scope_portal import (
+    EARLY_PORTAL_PACKAGES,
+    EARLY_PORTAL_PLANS,
+)
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
@@ -142,6 +146,9 @@ ALL_GRANTS += KR_GRANTS
 BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
 ALL_GRANTS += EARLY_BRAIN_GRANTS
+# Phase 6 Linux L12 / brain B11: the early portal package, with no scope grants.
+BEFORE_EARLY_PORTAL_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= EARLY_PORTAL_PACKAGES
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # L8: exact local Unix networking only; no signer, private stream or process grant.
@@ -1239,6 +1246,16 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
     assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
     assert _may_hold_code("trader_harness.supervisor")
+
+
+def test_the_early_portal_opens_only_its_own_package_and_names_both_plans() -> None:
+    assert {"trader_dash"} == EARLY_PORTAL_PACKAGES
+    assert EARLY_PORTAL_PACKAGES.isdisjoint(BEFORE_EARLY_PORTAL_PACKAGES)
+    assert set(_packages()) >= EARLY_PORTAL_PACKAGES
+    assert all(_may_hold_code(name) for name in EARLY_PORTAL_PACKAGES)
+    text = (SRC_ROOT / "trader_dash" / "__init__.py").read_text(encoding="utf-8")
+    assert all(plan in text for plan in EARLY_PORTAL_PLANS)
+    assert not names_phase(text, 1)
 
 
 def test_phase18_obs_package_exists_and_names_its_plan() -> None:

@@ -5,22 +5,26 @@ version), the fake writes exactly the fixture's standard output and standard err
 followed by ``\\n``), ends with the fixture's exit code or signal, and writes its observation
 record. A call that the runner stops (S18-S21) and agy's live-stop watch (S11) wait until the
 test stops them; a stopped Codex call then ends with the exit 0 its fixture records (the README's
-"Runner-stop endings"). Claude and Codex read their prompt on standard input (``PromptVia.STDIN``),
-agy does not. The behaviours a harness needs are each proven here: a SIG_IGN fake survives TERM
-and dies on KILL, a grandchild with ``setsid`` reports another session, a 10 MiB flood on standard
-error finishes when it is drained, S21 writes past the 4 MiB output cap. Cases that need POSIX
+"Runner-stop endings"). Claude and Codex call runs read their prompt on standard input
+(``PromptVia.STDIN``); status and version runs receive empty input, as the original schemaless
+execution contract requires. agy does not read standard input. The behaviours a harness needs
+are each proven here: a SIG_IGN fake survives TERM and dies on KILL, a grandchild with ``setsid``
+reports another session, a 10 MiB flood on standard error finishes when it is drained, S21
+writes past the 4 MiB output cap. Cases that need POSIX
 signals, ``fork`` or ``/proc`` run on Linux (the authoritative gate), not on Windows.
 
 Each Codex control below and one mutant that turns it RED (lesson 81):
 
-* the replay of every Codex process fixture: ``codex_cli`` dropped from ``FAKE_PROVIDERS``
-  (``write_fake`` refuses it), the K01/S11 state line moved back to standard output (the bytes
-  differ), or the fake's old exit-code-first ending (a stopped S18-S21 then dies by TERM, -15);
+* the replay of every Codex process fixture: the fake writes ``stderr_lines`` to stdout, its
+  TERM handler exits 1 instead of the recorded 0, or its old exit-code-first ending lets a
+  stopped S18-S21 die by TERM (-15). Dropping ``codex_cli`` from ``FAKE_PROVIDERS`` instead
+  fails the behaviour-table check because its ``behaviours.json`` row remains;
 * the waiting set: ``waits_to_be_stopped`` back to its exit-code-first rule (Codex S18-S21 then
   leave the set, and ``write_fake`` accepts S18 without a ``sleep_s``);
 * the unstopped code: the same old ending (an unstopped Codex S19 then exits 0, not 125);
-* standard input: ``read_stdin`` dropped from the Codex default row, or ``_stdin_of`` giving Codex
-  no prompt (the observed digest then differs);
+* standard input: ``read_stdin`` dropped from the Codex default row, ``_stdin_of`` giving a
+  Codex call no prompt, or its old provider-only rule sending PROMPT on status/version (the
+  observed digest differs from the independent run-kind expectation);
 * the arguments: a Codex model the spec's ``model_regex`` refuses;
 * the count: a process fixture added, removed or turned into another kind (78 = 27 + 25 + 26).
 """
@@ -264,9 +268,11 @@ def _run(  # noqa: PLR0913 - one process run with every knob a test sets
             os.close(ready.read_end)
 
 
-def _stdin_of(provider: ProviderId) -> bytes | None:
-    """The prompt, where the spec reads it on standard input (Claude; Codex's ``exec -``)."""
-    return PROMPT if SPECS[provider].prompt_via is PromptVia.STDIN else None
+def _stdin_of(fixture: Fixture) -> bytes | None:
+    """Match the original execution input: a call prompt, or empty schemaless input."""
+    if SPECS[fixture.provider].prompt_via is not PromptVia.STDIN:
+        return None
+    return PROMPT if fixture.kind == "call" else b""
 
 
 def _expected_stdout(fixture: Fixture, behaviour: Mapping[str, object]) -> bytes:
@@ -303,7 +309,7 @@ def test_claude_reads_its_prompt_on_stdin_and_agy_does_not() -> None:
 
 def test_codex_reads_its_prompt_on_stdin_as_its_spec_says() -> None:
     """``CODEX_ARGV`` runs ``exec -`` with ``PromptVia.STDIN``: the prompt comes on standard input,
-    for every scenario of the fake, the stopped ones included."""
+    for call scenarios, the stopped ones included; status/version have no prompt."""
     assert SPECS[_CODEX].argv_template[:2] == ("exec", "-")
     assert SPECS[_CODEX].prompt_via is PromptVia.STDIN
     assert behaviour_of(_CODEX, "S01") == {"read_stdin": True}
@@ -312,7 +318,8 @@ def test_codex_reads_its_prompt_on_stdin_as_its_spec_says() -> None:
     for provider in FAKE_PROVIDERS:
         reads = behaviour_of(provider, "S01").get("read_stdin", False)
         assert reads is (SPECS[provider].prompt_via is PromptVia.STDIN), provider
-        assert (_stdin_of(provider) is not None) is reads, provider
+        fixture = load(fixture_path(provider, "S01"))
+        assert (_stdin_of(fixture) is not None) is reads, provider
 
 
 def test_every_fixture_the_runner_must_stop_waits_and_every_other_does_not() -> None:
@@ -366,7 +373,7 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
     places = _places(tmp_path)
     behaviour = behaviour_of(fixture.provider, fixture.scenario)
     arguments = _arguments(fixture)
-    stdin = _stdin_of(fixture.provider)
+    stdin = _stdin_of(fixture)
     if waits_to_be_stopped(fixture):
         ready = Ready.open()
         launcher = write_fake(
@@ -406,7 +413,12 @@ def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fi
     seen = read_observation(places.observe)
     assert (seen["provider"], seen["scenario"]) == (fixture.provider.value, fixture.scenario)
     assert seen["argv"] == arguments
-    assert seen["stdin_sha256"] == (None if stdin is None else hashlib.sha256(stdin).hexdigest())
+    # Independent of _stdin_of: its old provider-only rule must fail for schemaless runs.
+    expected_input = PROMPT if fixture.kind == "call" else b""
+    expected_digest = (
+        hashlib.sha256(expected_input).hexdigest() if behaviour.get("read_stdin") else None
+    )
+    assert seen["stdin_sha256"] == expected_digest
 
 
 # --- the observation record ---------------------------------------------------------------------

@@ -5,6 +5,15 @@ of `docs/HANDOFF.md` on `origin/main`: ANSWER 2026-11-12 18:51 UTC TO CLAUDE (Ro
 come as additive hunks in lane evidence) and the answer of 2026-11-12 18:56 UTC (Phase 8 lanes
 8b/8c take the same hunk route). Nothing here is applied, tested or accepted.
 
+## Current coordination, 2026-11-17
+
+This hunk still does not authorize editing the Phase 5/6-owned `brain_specs.py`. The target
+base and result blobs below are immutable historical identities; check the actual destination
+before applying. Root's retained lane `e3d88f4e0` has x86 A/B 9,621-pass receipts, which do not
+apply this hunk or accept its future target. Codex corpus follow-up keeps captured streams,
+uses empty status/version stdin, and leaves account-control exit-1 integration with Phase 6.
+Root owns current-main integration, the actual affected scope, and the final native checks.
+
 ## Identity
 
 | Item | Value |

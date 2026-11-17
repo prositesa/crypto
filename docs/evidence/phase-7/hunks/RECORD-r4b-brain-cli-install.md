@@ -1,6 +1,8 @@
 # RECORD r4b: B10 IMAGE CLI bundle verifier and tree installer (new-file hunk set)
 
-Status: DELIVERED AS HUNKS ONLY, updated in round 6 (slice r6a). Every test is
+Status: DELIVERED AS HUNKS ONLY. The current cleanup repair addresses the four full-review
+findings; its independent delta review and Linux/native checks remain OPEN. Earlier round-6
+control results are retained below. Every test is
 **UNRUN-PENDING-LINUX**. The evidence in this record is static only: git apply, ruff, ruff
 format, mypy, `pregate.py --check-controls` and an AST census, run in scratch worktrees on the
 Windows host (no pytest, no product-code execution). The first draft of this record also cited
@@ -19,12 +21,12 @@ Plan reference: `.cache/brain-design/PLAN.md` B10 "CLI bundles" (lines 1112-1117
 producer and installer must use this exact versioned algorithm"); report.md round 2 pins; the
 r4c intake contract in [README.md](README.md) ("Intake contract").
 
-## The hunk set (current round 6)
+## The hunk set (current cleanup repair)
 
 | patch | target (new file) | patch SHA256 | applied blob | applied file SHA256 | lines |
 |---|---|---|---|---|---|
-| `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` | `d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941` | `0a8c058997afd355fa2f13191c0993064cc84f8e` | `9205413daef33effe65680aab187f811d65d8f3735f3dd546d54e3dfd5d01616` | 945 |
-| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` | `9fcff95e33ab4cddf72ea26b4bcf9d88c031c3d3f8cc4d15426cae640bdadac7` | `8eaa721060fbba06147075635435f1f391c289cd` | `cafafcdf07c73247d1407366ea2e66475dd1c6284517adc339aff92df12c3cf4` | 2083 |
+| `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` | `ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947` | `c7079fa0a96d0b6c6faf35642fddb54e21e57acb` | `9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1` | 1032 |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` | `94e894f6aa785a01a77370ebbfc1dc7f701c54f2d49677023fcd9e2356408934` | `899613e78a910e73d5965556aa1f783474dd4c3e` | `0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055` | 2463 |
 
 Superseded round-4 identities (history only): module patch `a856a284...d028`, blob
 `ee593f104a`, 745 lines; test patch `8cd3a22c...fb3b`, blob `2208425e72`, 1171 lines.
@@ -39,8 +41,8 @@ Hunk index entries (the content rule 9 asks of `hunks/README.md`, which carries 
   head, so both patches are pure new-file diffs; no existing line is removed or changed.
 - Open branches in `open_branch_files.txt` that change either target path: none.
 - Tests covering the module: `tests/unit/deploy/test_brain_cli_install.py` (this hunk set),
-  36 test functions, 120 cases by static count of the parametrize lists, plus the explicit
-  native root mode `--root-native-cli-install` with 48 named native controls. All
+  43 test functions, 129 cases by static count of the parametrize lists, plus the explicit
+  native root mode `--root-native-cli-install` with 55 named native controls. All
   UNRUN-PENDING-LINUX.
 
 ## Consumed inputs and their open branches (measured, read only)
@@ -405,7 +407,8 @@ synthetic pins. In order:
   `install_from_intake`: CLI_TREE_INSTALLED with the pin and the builder content, the intake
   unchanged; the rerun is CLI_TREE_ALREADY_INSTALLED; the listing INSTALLED.
 
-Its current 48 control names are printed in one JSON report (47 before round 6). Which runner executes it natively is
+Its current cleanup-repair report carries 55 control names (47 before round 6, 48 after
+the first r6a change). Which runner executes it natively is
 Root's choice: `scripts/linux_gate.py router-pytest --root-control` accepts only `si9-fd3`,
 `sbox-installed-role` and `sbox-installed-metadata` on main (lines 1899-1900), so no existing
 runner mode starts it; no router or Docker leg ran here.
@@ -485,3 +488,65 @@ native B receipts cover the lane's original 3-path scope, not this unapplied tes
 All eight added ordinary cases and the added native control remain UNRUN-PENDING-LINUX;
 Root must assemble the r4c intake and installer hunks before affected checks. Native root
 runner selection, actual install, activation and whole-phase acceptance remain OPEN.
+
+
+## Full-review cleanup repair (2026-11-17)
+
+The independent whole-installer review found four MAJOR issues in the original implementation.
+Its complete findings remain in
+`.cache/p7-claude-provider/continuation-20261117/full-installer-review.json`.
+This repair changes only the existing installer and control hunks. Original refusal codes,
+IMAGE approval rows, tar/ELF validation, no-follow flags, root ownership and modes, no-replace
+publication, intake contract and the HELD invocation point remain fixed.
+
+- **F1: cancellation cleanup debt.** `install_tree` keeps the original `BaseException` object.
+  Cleanup runs newest-first and merges unresolved owned names into a fixed
+  `CLI_INSTALL_CLEANUP_RESIDUE:` JSON note; `CliInstallError.residue` keeps the same public
+  shape and original code. A cleanup interruption is noted as `CLI_INSTALL_REMOVE_FAILED`
+  and subsequent recorded names are still attempted. No bundle bytes or arbitrary paths
+  are added to a note. OSError retains its existing public INSTALL_IO mapping and its
+  original suppressed context; previously attached fixed cleanup notes survive that mapping.
+- **F2: creation bookkeeping.** Before exclusive mkdir/open, `_Created` records an unresolved
+  obligation with no inode identity. Successful metadata binds it to the actual inode. If
+  metadata fails persistently, the name remains explicit residue, never an empty-success
+  result and never an unconditional unlink/rmdir. If creation itself may have failed, the
+  same conservative obligation is reported unless absence is actually observed.
+- **F3: the rename boundary.** Before rename, the staged inode record carries its possible
+  final name. Cleanup checks the staged name and then the final name, deleting only the
+  recorded inode. An unrelated final name is preserved and reported; if both names are
+  absent after an attempted rename the final name remains uncertain debt. Normal successful
+  return converts the record to the final name as before.
+- **F4: descriptor retirement.** `_close_all` attempts every owned descriptor once and never
+  retries a numeric descriptor after ambiguous close. The first operation error is retained;
+  fixed `CLI_INSTALL_CLOSE_FAILED` notes record retirement failures. A successful operation
+  followed by a close failure raises instead of reporting success, retaining the names that
+  may remain. `_walk` transfers its new descriptor before retiring the prior one; on failure
+  the new descriptor is also retired. The same pattern covers directory checks, created
+  files/directories, provider opens, intake files and the full intake descriptor stack.
+
+The new ordinary controls cover actual close-then-error retirement, preserving cancellation,
+refusing success after a failed close, intake stack retirement on success and failure,
+unknown-identity debt without blind deletion, dual-name uncertainty, the actual walk transfer
+with one or both close calls failing after retirement, and a successful publish
+followed by failed retirement. Seven native control results cover actual staging cancellation
+with and without failed unlink, persistent metadata failures after mkdir and file creation,
+cancellation immediately after the real no-replace rename, preservation of an unrelated final
+name, and continued retirement of every descriptor including the flock owner. The metadata
+fault uses actual created descriptor identities rather than reading `/proc` recursively from
+the global fstat replacement. These controls are **UNRUN-PENDING-LINUX**; their mutant claims
+are source traces, not measured runtime results.
+
+Evidence: `.cache/p7-claude-provider/continuation-20261117/installer-cleanup-repair/` contains
+original bytes, exact proposed source, `CANDIDATE_SOURCE_PROOF.json`, lint/type outputs and
+original failed drafting checks. Ruff is clean on both source files. The final strict mypy
+run passed with ten explicit transitive source files. Independent review and all new
+runtime checks remain OPEN; the previous 1521-pass legs do not qualify this changed source.
+
+
+Independent cleanup-repair source review: CLOSED0 on the exact installer source SHA256
+`9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1` and test source SHA256
+`0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055`, preserved in
+`installer-cleanup-repair-review.json`, SHA256
+`7fb49645d72f007ed81c280c95945341c0cfe95ca427a704be181f3c812c42b0` at the existing
+continuation-20261117 evidence path. Source commit `e334a046b7f5d32e44095c8ecbcf40c770e733dd`.
+The final strict mypy run passed on ten source files. Runtime checks remain UNRUN.

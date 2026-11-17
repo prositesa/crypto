@@ -1,9 +1,9 @@
 diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c0993064cc84f8e
+index 0000000000000000000000000000000000000000..c7079fa0a96d0b6c6faf35642fddb54e21e57acb
 --- /dev/null
 +++ b/deploy/router/brain_cli_install.py
-@@ -0,0 +1,945 @@
+@@ -0,0 +1,1032 @@
 +# IMAGE is a protected standalone script namespace, never a product import path.
 +# ruff: noqa: INP001
 +"""IMAGE root verifier and tree installer of an approved CLI bundle (B10).
@@ -256,9 +256,10 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +    directory: int
 +    name: str
-+    device: int
-+    inode: int
++    device: int | None
++    inode: int | None
 +    is_directory: bool
++    published_name: str | None = None
 +
 +
 +# Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
@@ -480,6 +481,45 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +        raise CliInstallError("INSTALL_NOT_ROOT")
 +
 +
++def _cleanup_note(exc: BaseException, residue: tuple[str, ...]) -> None:
++    """Keep the original failure and expose only bounded names from this run's ledger."""
++    if not residue:
++        return
++    if isinstance(exc, CliInstallError):
++        exc.residue = tuple(dict.fromkeys((*exc.residue, *residue)))
++    exc.add_note("CLI_INSTALL_CLEANUP_RESIDUE:" + json.dumps(residue, separators=(",", ":")))
++
++
++def _mapped_error(code: str, original: BaseException) -> CliInstallError:
++    """Retain cleanup notes when the public contract maps a raw I/O failure."""
++    error = CliInstallError(code)
++    for note in getattr(original, "__notes__", ()):
++        error.add_note(note)
++    return error
++
++
++def _close_all(
++    descriptors: Sequence[int], *, original: BaseException | None = None, code: str = "INSTALL_IO"
++) -> None:
++    """Attempt every owned close once; never retry an ambiguously closed numeric fd."""
++    first = original
++    failed = 0
++    for descriptor in descriptors:
++        try:
++            os.close(descriptor)
++        except BaseException as exc:  # noqa: BLE001 - retire all FDs, re-raise first after loop.
++            if first is None:
++                first = _mapped_error(code, exc) if isinstance(exc, OSError) else exc
++            failed += 1
++    if failed:
++        if first is None:
++            raise RuntimeError("CLI_INSTALL_RETIREMENT_STATE")
++        for _ in range(failed):
++            first.add_note("CLI_INSTALL_CLOSE_FAILED")
++        if original is None:
++            raise first
++
++
 +def _check_directory(descriptor: int, modes: frozenset[int], *, code: str) -> None:
 +    details = os.fstat(descriptor)
 +    if (
@@ -491,10 +531,7 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +
 +def _walk(path: Path, *, code: str) -> int:
-+    """Hold path through no-follow descriptors from /: / and every component before the
-+    last root-owned at 0711/0755, each checked once, right before it is descended. A
-+    symlink, other shape or missing component refuses with ``code``. The last component
-+    is held unchecked: its owner rule is the caller's, and so is the descriptor."""
++    """Hold path through no-follow descriptors; retire each consumed ancestor once."""
 +    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
 +        raise CliInstallError(code)
 +    try:
@@ -505,13 +542,14 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +        for component in path.parts[1:]:
 +            _check_directory(current, _ANCESTOR_MODES, code=code)
 +            following = os.open(component, _DIRECTORY_FLAGS, dir_fd=current)
-+            os.close(current)
-+            current = following
-+    except OSError:
-+        os.close(current)
-+        raise CliInstallError(code) from None
-+    except BaseException:
-+        os.close(current)
++            previous, current = current, following
++            _close_all((previous,), code=code)
++    except OSError as exc:
++        error = _mapped_error(code, exc)
++        _close_all((current,), original=error, code=code)
++        raise error from None
++    except BaseException as exc:
++        _close_all((current,), original=exc, code=code)
 +        raise
 +    return current
 +
@@ -522,8 +560,8 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +    current = _walk(path, code=code)
 +    try:
 +        _check_directory(current, _PARENT_MODES, code=code)
-+    except BaseException:
-+        os.close(current)
++    except BaseException as exc:
++        _close_all((current,), original=exc, code=code)
 +        raise
 +    return current
 +
@@ -549,19 +587,21 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +
 +def _new_directory(parent: int, name: str, created: list[_Created], *, mode: int) -> int:
-+    """Create, record and hold one root directory; private until its caller widens it."""
++    """Ledger the exclusive-create obligation before any fallible metadata lookup."""
++    index = len(created)
++    created.append(_Created(parent, name, None, None, is_directory=True))
 +    os.mkdir(name, mode=_PRIVATE_MODE, dir_fd=parent)
 +    details = os.stat(name, dir_fd=parent, follow_symlinks=False)
 +    record = _Created(parent, name, details.st_dev, details.st_ino, is_directory=True)
-+    created.append(record)
++    created[index] = record
 +    descriptor = os.open(name, _DIRECTORY_FLAGS, dir_fd=parent)
 +    try:
 +        _same_inode(os.fstat(descriptor), record)
 +        os.fchmod(descriptor, mode)
 +        os.fsync(descriptor)
 +        os.fsync(parent)
-+    except BaseException:
-+        os.close(descriptor)
++    except BaseException as exc:
++        _close_all((descriptor,), original=exc)
 +        raise
 +    return descriptor
 +
@@ -576,35 +616,41 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +
 +def _new_file(parent: int, name: str, data: bytes, created: list[_Created]) -> None:
-+    """Exclusively create, record, fill and seal one root file 0555."""
++    """Ledger the name first; an unmeasured created inode is debt, never blindly deleted."""
++    index = len(created)
++    created.append(_Created(parent, name, None, None, is_directory=False))
 +    descriptor = os.open(
 +        name,
 +        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
 +        _CREATE_MODE,
 +        dir_fd=parent,
 +    )
++    primary: BaseException | None = None
 +    try:
 +        details = os.fstat(descriptor)
-+        created.append(_Created(parent, name, details.st_dev, details.st_ino, is_directory=False))
++        created[index] = _Created(parent, name, details.st_dev, details.st_ino, is_directory=False)
 +        _write_all(descriptor, data)
 +        os.fchmod(descriptor, _FILE_MODE)
 +        os.fsync(descriptor)
++    except BaseException as exc:
++        primary = exc
++        raise
 +    finally:
-+        os.close(descriptor)
++        _close_all((descriptor,), original=primary)
 +    os.fsync(parent)
 +
 +
 +def _provider(bin_root: int, provider: str, created: list[_Created]) -> int:
 +    if not _exists(bin_root, provider):
-+        os.close(_new_directory(bin_root, provider, created, mode=_DIRECTORY_MODE))
++        _close_all((_new_directory(bin_root, provider, created, mode=_DIRECTORY_MODE),))
 +    try:
 +        descriptor = os.open(provider, _DIRECTORY_FLAGS, dir_fd=bin_root)
 +    except OSError:
 +        raise CliInstallError("INSTALL_PARENT") from None
 +    try:
 +        _check_directory(descriptor, _PARENT_MODES, code="INSTALL_PARENT")
-+    except BaseException:
-+        os.close(descriptor)
++    except BaseException as exc:
++        _close_all((descriptor,), original=exc)
 +        raise
 +    return descriptor
 +
@@ -690,9 +736,10 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +    index = len(state.created)
 +    _stage(provider, stage, verified, row, state)
 +    _measure(directory / stage, row, code="INSTALL_TREE_DIGEST")
++    # Register both names before the syscall: cancellation may follow a completed rename.
++    state.created[index] = replace(state.created[index], published_name=verified.version)
 +    _rename_new(provider, stage, verified.version)
-+    # The published tree is the staged inode under its final name: still this run's to remove.
-+    state.created[index] = replace(state.created[index], name=verified.version)
++    state.created[index] = replace(state.created[index], name=verified.version, published_name=None)
 +    os.fsync(provider)
 +    return "CLI_TREE_INSTALLED", _measure(
 +        directory / verified.version, row, code="INSTALL_TREE_DIGEST"
@@ -700,49 +747,75 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +
 +def _remove(entry: _Created) -> bool:
-+    try:
-+        details = os.stat(entry.name, dir_fd=entry.directory, follow_symlinks=False)
-+    except FileNotFoundError:
++    names = (entry.name,) if entry.published_name is None else (entry.name, entry.published_name)
++    for name in names:
++        try:
++            details = os.stat(name, dir_fd=entry.directory, follow_symlinks=False)
++        except FileNotFoundError:
++            continue
++        except OSError:
++            return False
++        if entry.device is None or entry.inode is None:
++            return False
++        if (details.st_dev, details.st_ino) != (entry.device, entry.inode):
++            return False
++        try:
++            if entry.is_directory:
++                os.rmdir(name, dir_fd=entry.directory)
++            else:
++                os.unlink(name, dir_fd=entry.directory)
++        except OSError:
++            return False
 +        return True
-+    except OSError:
-+        return False
-+    if (details.st_dev, details.st_ino) != (entry.device, entry.inode):
-+        return False
-+    try:
-+        if entry.is_directory:
-+            os.rmdir(entry.name, dir_fd=entry.directory)
-+        else:
-+            os.unlink(entry.name, dir_fd=entry.directory)
-+    except OSError:
-+        return False
-+    return True
++    # A rename was attempted and neither candidate can be identified: keep uncertain debt.
++    return entry.published_name is None
 +
 +
-+def _cleanup(created: list[_Created]) -> tuple[str, ...]:
-+    """Remove, newest first, only recorded names that are still this run's inodes."""
-+    return tuple(entry.name for entry in reversed(created) if not _remove(entry))
++def _cleanup(created: list[_Created], *, original: BaseException | None = None) -> tuple[str, ...]:
++    """Best-effort reverse retirement; unresolved identities are visible, never removed."""
++    residue: list[str] = []
++    for entry in reversed(created):
++        try:
++            removed = _remove(entry)
++        except BaseException:
++            if original is None:
++                raise
++            original.add_note("CLI_INSTALL_REMOVE_FAILED")
++            removed = False
++        if not removed:
++            residue.append(entry.published_name or entry.name)
++    return tuple(residue)
 +
 +
 +def install_tree(verified: VerifiedBundle) -> dict[str, object]:
-+    """Install one verified bundle as an immutable root tree; never activate or execute it."""
++    """Install one immutable root tree; preserve the first failure and all cleanup debt."""
 +    row = _issued(verified)
 +    _root()
 +    bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
 +    state = _Run()
++    primary: BaseException | None = None
 +    try:
 +        _lock(bin_root)
 +        status, measured = _publish(bin_root, verified, row, state)
 +    except CliInstallError as exc:
-+        raise CliInstallError(exc.code, residue=_cleanup(state.created)) from None
-+    except OSError:
-+        raise CliInstallError("INSTALL_IO", residue=_cleanup(state.created)) from None
-+    except BaseException:
-+        _cleanup(state.created)
++        primary = exc
++        _cleanup_note(exc, _cleanup(state.created, original=exc))
++        raise
++    except OSError as exc:
++        primary = _mapped_error("INSTALL_IO", exc)
++        _cleanup_note(primary, _cleanup(state.created, original=primary))
++        raise primary from None
++    except BaseException as exc:
++        primary = exc
++        _cleanup_note(exc, _cleanup(state.created, original=exc))
 +        raise
 +    finally:
-+        for descriptor in reversed(state.held):
-+            os.close(descriptor)
-+        os.close(bin_root)
++        try:
++            _close_all((*reversed(state.held), bin_root), original=primary)
++        except BaseException as exc:
++            # Publication may have succeeded. Closed parent FDs cannot authorize removal.
++            _cleanup_note(exc, tuple(entry.name for entry in reversed(state.created)))
++            raise
 +    return _report(status, verified, measured)
 +
 +
@@ -762,7 +835,7 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +
 +def list_installed() -> dict[str, object]:
 +    """Read-only cli-list DATA for every IMAGE-approved row; never repairs or removes."""
-+    os.close(_directory(_BIN_ROOT, code="LIST_PARENT"))
++    _close_all((_directory(_BIN_ROOT, code="LIST_PARENT"),), code="LIST_PARENT")
 +    rows: list[dict[str, object]] = []
 +    for provider, version in sorted(_APPROVED):
 +        target = _BIN_ROOT / provider / version
@@ -873,26 +946,37 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +        return stream.read(size + 1)
 +
 +
++def _read_intake_file(descriptor: int, maximum: int) -> bytes:
++    before = os.fstat(descriptor)
++    _deploy_owned(before, stat.S_IFREG, _INTAKE_FILE_MODE, code="INTAKE_FILE")
++    if before.st_size > maximum:
++        raise CliInstallError("INTAKE_SIZE")
++    data = _read_held(descriptor, before.st_size)
++    if _stamp(os.fstat(descriptor)) != _stamp(before):
++        raise CliInstallError("INTAKE_CHANGED")
++    return data
++
++
 +def _intake_file(directory: int, name: str, maximum: int) -> bytes:
 +    """One deploy-written intake file, read through its held no-follow descriptor."""
 +    descriptor = _intake_open(directory, name, _INTAKE_FILE_FLAGS, code="INTAKE_FILE")
++    primary: BaseException | None = None
 +    try:
-+        before = os.fstat(descriptor)
-+        _deploy_owned(before, stat.S_IFREG, _INTAKE_FILE_MODE, code="INTAKE_FILE")
-+        if before.st_size > maximum:
-+            raise CliInstallError("INTAKE_SIZE")
-+        data = _read_held(descriptor, before.st_size)
-+        if _stamp(os.fstat(descriptor)) != _stamp(before):
-+            raise CliInstallError("INTAKE_CHANGED")
++        data = _read_intake_file(descriptor, maximum)
++    except BaseException as exc:
++        primary = exc
++        raise
++    else:
 +        return data
 +    finally:
-+        os.close(descriptor)
++        _close_all((descriptor,), original=primary, code="INTAKE_IO")
 +
 +
 +def _read_intake(provider: str, version: str, row: ApprovedBundle) -> bytes:
 +    """The bundle bytes of /data/releases/cli-intake/<provider>/<version>, bound to its
 +    record; every directory and file held through no-follow descriptors, nothing written."""
 +    held: list[int] = []
++    primary: BaseException | None = None
 +    try:
 +        current = _walk(_RELEASES, code="INTAKE_PARENT")
 +        held.append(current)
@@ -903,13 +987,16 @@ index 0000000000000000000000000000000000000000..0a8c058997afd355fa2f13191c099306
 +        record = _intake_record(raw, provider, version, row)
 +        data = _intake_file(current, CLI_BUNDLE, _bundle_bound(row))
 +        _intake_binding(data, record)
-+    except OSError:
-+        raise CliInstallError("INTAKE_IO") from None
++    except OSError as exc:
++        primary = _mapped_error("INTAKE_IO", exc)
++        raise primary from None
++    except BaseException as exc:
++        primary = exc
++        raise
 +    else:
 +        return data
 +    finally:
-+        for descriptor in reversed(held):
-+            os.close(descriptor)
++        _close_all(tuple(reversed(held)), original=primary, code="INTAKE_IO")
 +
 +
 +def install_from_intake(provider: str, version: str) -> dict[str, object]:

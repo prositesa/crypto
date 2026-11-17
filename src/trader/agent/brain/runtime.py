@@ -274,6 +274,7 @@ class _Pending:
     session: Session
     debit: AiDispatchRecord
     check: OutputCheck | None
+    completed_status: _CompletedStatus | None = None
 
 
 class _StatusPhase(StrEnum):
@@ -2109,6 +2110,7 @@ class BrainRuntime:
             )
             return True
         if request.purpose is CallPurpose.PROBE:
+            self._canaries.discard((debit.provider_id, debit.account_id, debit.model_id))
             self.book.rebuild()
             previous = self.book.state_record(debit.provider_id, debit.account_id)
             if previous is None or previous.state is not ProviderBookState.CHECKING:
@@ -2126,7 +2128,13 @@ class BrainRuntime:
                     )
                 )
                 self.book.rebuild()
-        self._pending[request.request_id] = _Pending(queued, session, debit, check)
+        self._pending[request.request_id] = _Pending(
+            queued,
+            session,
+            debit,
+            check,
+            self._status_completed.get((session.provider_id, request.account_id)),
+        )
         try:
             verb = (
                 LinkVerb.PROBE_CANARY
@@ -2283,6 +2291,68 @@ class BrainRuntime:
         self._wake.set()
         return receipt
 
+    def _probe_current(self, pending: _Pending) -> bool:
+        """A completed probe grants readiness only in its original still-current context."""
+        debit, session, status = pending.debit, pending.session, pending.completed_status
+        key = (debit.provider_id, debit.account_id)
+        available = self.available
+        if (
+            not available
+            or status is None
+            or self._status_completed.get(key) is not status
+            or self._sessions.get(debit.provider_id) is not session
+        ):
+            return False
+        try:
+            self._installation_check(debit.provider_id)
+            self._completed_status(session, debit.account_id)
+            self._eligible_state(debit.provider_id, debit.account_id)
+            activation, generation = self._probe_context(debit.provider_id, debit.account_id)
+        except BudgetRefusedError as error:
+            if error.reason is not BrainReason.CLI_ERROR:
+                raise
+            return False
+        except RuntimeRefusedError as error:
+            if error.code not in {
+                "INSTALLATION_UNAVAILABLE",
+                "STATUS_OPERATION_IN_PROGRESS",
+                "SIGNED_IN_CONTEXT_REQUIRED",
+                "ACTIVE_ACCOUNT_REQUIRED",
+                "PROVIDER_DISABLED",
+            }:
+                raise
+            return False
+        group = (
+            "forecaster"
+            if debit.role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if debit.role is Role.FINAL
+            else "advisor"
+        )
+        spec = self._specs.get(debit.provider_id)
+        context = canonical_sha256(
+            (
+                debit.provider_id,
+                debit.account_id,
+                activation,
+                generation,
+                session.hello.start_nonce,
+                session.hello.tree_sha256,
+                debit.model_id,
+            )
+        )
+        return (
+            self.available
+            and self._sessions.get(debit.provider_id) is session
+            and self._status_completed.get(key) is status
+            and self._models.get((debit.provider_id, group)) == debit.model_id
+            and spec is not None
+            and model_accepted(spec, debit.model_id)
+            and (debit.context_ref, debit.context_generation, debit.context_sha256)
+            == ("core:" + activation[:59], generation, context)
+            and self.clock.now_utc_ns() <= debit.deadline_utc_ns
+        )
+
     def _probe(self, pending: _Pending, result: BrainCallResult) -> None:
         good = False
         if (
@@ -2301,7 +2371,7 @@ class BrainRuntime:
                 )
             except ValueError:
                 good = False
-        if good:
+        if good and self._probe_current(pending):
             if pending.debit.context_generation > 0:
                 # Only a canary in an activation's context admits DECISION calls.
                 self._canaries.add((result.provider_id, result.account_id, result.model))

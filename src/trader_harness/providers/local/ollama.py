@@ -490,7 +490,12 @@ class OllamaAdapter:
         # This reserve was removed from the network budget before any send. UTC
         # jumps cannot erase the cleanup opportunity; no detached task is used.
         try:
-            async with asyncio.timeout(_CLEANUP_SECONDS):
+            mono = self._clock.monotonic_ns()
+            expiry = attempt.start[1] + attempt.deadline - attempt.start[0]
+            if not _integer(mono, attempt.start[1], MAX_INT64) or mono >= expiry:
+                self._unretired.extend(attempt.closers)
+                return TimeoutError("local cleanup monotonic budget exhausted")
+            async with asyncio.timeout(min(_CLEANUP_SECONDS, (expiry - mono) / _SECOND)):
                 error = await self._close_resources(attempt.closers)
         except BaseException as exc:  # noqa: BLE001 - cleanup outcome never masks primary
             error = exc

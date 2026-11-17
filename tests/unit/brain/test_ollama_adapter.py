@@ -641,15 +641,28 @@ async def test_original_request_mutation_does_not_change_retained_snapshot() -> 
 
 
 @pytest.mark.asyncio
-async def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt() -> None:
+async def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     entered, wait = asyncio.Event(), asyncio.Event()
     body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
+    original = asyncio.timeout
+    scopes: list[asyncio.Timeout] = []
+
+    def recorded(delay: float | None) -> asyncio.Timeout:
+        scope = original(delay)
+        scopes.append(scope)
+        return scope
+
+    monkeypatch.setattr(asyncio, "timeout", recorded)
     adapter = ollama.OllamaAdapter(
         _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
     )
-    # Five seconds are reserved for cleanup, leaving a finite 1ms body budget.
-    result = await adapter.generate(_call(deadline_utc_ns=5_001_000_001))
-    assert entered.is_set()
+    task = asyncio.create_task(adapter.generate(_call()))
+    await entered.wait()
+    # Reschedule the real owned timeout only after the body actually waits.
+    scopes[0].reschedule(0)
+    result = await task
     assert isinstance(result, ollama.LocalFailure)
     assert result.reason is BrainReason.TIMEOUT
     assert result.cleanup_failed
@@ -657,3 +670,50 @@ async def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt(
     assert body.closed == 1
     with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
         await adapter.aclose()
+
+
+@pytest.mark.asyncio
+async def test_exhausted_monotonic_budget_retains_cleanup_until_explicit_close() -> None:
+    clock = ManualClock(1)
+    body = FinalizingBody((_data(),))
+
+    def handle(_request: httpx2.Request) -> httpx2.Response:
+        clock._monotonic_ns = 60_000_000_000
+        return httpx2.Response(200, headers={"Content-Type": "application/json"}, stream=body)
+
+    adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
+    result = await adapter.generate(_call())
+    assert isinstance(result, ollama.LocalFailure)
+    assert result.cleanup_failed
+    assert body.closed == 0
+    refused = await adapter.generate(_call())
+    assert isinstance(refused, ollama.LocalFailure)
+    assert refused.reason is BrainReason.DISABLED
+    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+        await adapter.aclose()
+    assert body.closed == 1
+
+
+@pytest.mark.asyncio
+async def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = ManualClock(1)
+    original = asyncio.timeout
+    budgets: list[float | None] = []
+
+    def traced(delay: float | None) -> asyncio.Timeout:
+        budgets.append(delay)
+        return original(delay)
+
+    def handle(_request: httpx2.Request) -> httpx2.Response:
+        clock._monotonic_ns = 58_000_000_000
+        return httpx2.Response(
+            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+        )
+
+    monkeypatch.setattr(asyncio, "timeout", traced)
+    adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
+    async with adapter:
+        assert type(await adapter.generate(_call())) is ollama.LocalReply
+    assert budgets == [55.0, 2.0, 5]

@@ -13,8 +13,8 @@ permanently disables this instance; no closed flag is treated as cleanup proof.
 import asyncio
 import hashlib
 import re
-from collections.abc import AsyncIterator
-from dataclasses import dataclass, replace
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Final, Self
 
 import httpx2
@@ -151,11 +151,9 @@ class LocalTags:
     models: tuple[LocalModel, ...]
 
 
-def generate_body(request: BrainCallRequest, limits: LocalLimits) -> bytes:
-    """Build the documented request consumed by generate, with no caller overrides."""
-    if type(request) is not BrainCallRequest or type(limits) is not LocalLimits:
+def _request_copy(request: BrainCallRequest) -> BrainCallRequest:
+    if type(request) is not BrainCallRequest:
         raise ValueError("LOCAL_REQUEST")
-    replace(limits)
     native = BrainCallRequest.model_validate(
         {name: getattr(request, name) for name in BrainCallRequest.model_fields}, strict=True
     )
@@ -166,6 +164,10 @@ def generate_body(request: BrainCallRequest, limits: LocalLimits) -> bytes:
         or native.model_id not in MODELS
     ):
         raise ValueError("LOCAL_REQUEST")
+    return native
+
+
+def _body(native: BrainCallRequest, limits: LocalLimits) -> bytes:
     return canonical_bytes(
         {
             "model": native.model_id,
@@ -182,6 +184,13 @@ def generate_body(request: BrainCallRequest, limits: LocalLimits) -> bytes:
             },
         }
     )
+
+
+def generate_body(request: BrainCallRequest, limits: LocalLimits) -> bytes:
+    """Build the documented request consumed by generate, with no caller overrides."""
+    if type(limits) is not LocalLimits:
+        raise ValueError("LOCAL_LIMITS")
+    return _body(_request_copy(request), replace(limits))
 
 
 def _object(raw: bytes) -> dict[str, object] | None:
@@ -332,6 +341,8 @@ class _Attempt:
     iterator: AsyncIterator[bytes] | None = None
     cancellation: asyncio.CancelledError | None = None
     cancel_count: int = 0
+    caught: BaseException | None = None
+    closers: list[Callable[[], Awaitable[None]]] = field(default_factory=list)
 
 
 def _cancel_context(error: BaseException) -> asyncio.CancelledError | None:
@@ -368,6 +379,7 @@ class OllamaAdapter:
         self._busy = False
         self._closed = False
         self._cleanup_failed = False
+        self._unretired: list[Callable[[], Awaitable[None]]] = []
         pool = httpx2.Limits(max_connections=1, max_keepalive_connections=1)
         if transport is None:
             transport = httpx2.AsyncHTTPTransport(retries=0, trust_env=False, limits=pool)
@@ -400,15 +412,16 @@ class OllamaAdapter:
 
     async def generate(self, request: BrainCallRequest) -> LocalReply | LocalFailure:
         try:
-            body = generate_body(request, self._limits)
+            native = _request_copy(request)
+            body = _body(native, self._limits)
         except (ValueError, TypeError, AttributeError):
             return LocalFailure(BrainReason.INVALID_OUTPUT, "local_request")
         result = await self._exchange(
             GENERATE_METHOD,
             GENERATE_PATH,
             body,
-            request.deadline_utc_ns,
-            request.model_id,
+            native.deadline_utc_ns,
+            native.model_id,
         )
         if isinstance(result, LocalReply | LocalFailure):
             return result
@@ -428,9 +441,9 @@ class OllamaAdapter:
         body: bytes | None,
     ) -> bytes | LocalFailure:
         seconds = self._remaining(attempt.start, attempt.deadline)
-        if seconds <= 0:
-            return LocalFailure(BrainReason.TIMEOUT, "local_deadline")
-        async with asyncio.timeout(seconds) as timer:
+        if seconds <= _CLEANUP_SECONDS:
+            return LocalFailure(BrainReason.DEADLINE_TOO_SHORT, "local_cleanup_reserve")
+        async with asyncio.timeout(seconds - _CLEANUP_SECONDS) as timer:
             attempt.timer = timer
             if self._remaining(attempt.start, attempt.deadline) <= 0:
                 return LocalFailure(BrainReason.TIMEOUT, "local_deadline")
@@ -451,30 +464,40 @@ class OllamaAdapter:
                 auth=None,
                 follow_redirects=False,
             )
+            if not isinstance(attempt.response.stream, httpx2.AsyncByteStream):
+                raise TypeError("LOCAL_STREAM")
+            attempt.closers.append(attempt.response.stream.aclose)
             return await self._read(attempt)
 
-    async def _retire(self, attempt: _Attempt) -> BaseException | None:
-        if attempt.response is None:
-            return None
+    async def _close_resources(
+        self,
+        closers: list[Callable[[], Awaitable[None]]],
+    ) -> BaseException | None:
         first: BaseException | None = None
-        resources = [attempt.iterator, attempt.response]
-        for resource in resources:
-            close = getattr(resource, "aclose", None)
-            if close is None:
-                continue
+        for close in tuple(closers):
             try:
-                left = self._remaining(attempt.start, attempt.deadline)
-                expired = attempt.timer is not None and attempt.timer.expired()
-                if left <= 0 or expired:
-                    return first or TimeoutError("local cleanup budget exhausted")
-                async with asyncio.timeout(min(left, _CLEANUP_SECONDS)):
-                    await close()
-            except BaseException as exc:  # noqa: BLE001 - preserve primary and attempt both owned resources
-                if isinstance(exc, asyncio.CancelledError):
-                    attempt.cancellation = exc
+                await close()
+            except asyncio.CancelledError:
+                raise
+            except BaseException as exc:  # noqa: BLE001 - retain debt and attempt other owned resource
                 if first is None:
                     first = exc
+            else:
+                closers.remove(close)
         return first
+
+    async def _retire(self, attempt: _Attempt) -> BaseException | None:
+        # This reserve was removed from the network budget before any send. UTC
+        # jumps cannot erase the cleanup opportunity; no detached task is used.
+        try:
+            async with asyncio.timeout(_CLEANUP_SECONDS):
+                error = await self._close_resources(attempt.closers)
+        except BaseException as exc:  # noqa: BLE001 - cleanup outcome never masks primary
+            error = exc
+            if isinstance(exc, asyncio.CancelledError):
+                attempt.cancellation = exc
+        self._unretired.extend(attempt.closers)
+        return error
 
     def _finished(
         self,
@@ -486,7 +509,7 @@ class OllamaAdapter:
     ) -> LocalReply | LocalTags | LocalFailure:
         task = asyncio.current_task()
         if task is not None and task.cancelling() > attempt.cancel_count:
-            original = _cancel_context(error) if error is not None else None
+            original = _cancel_context(attempt.caught) if attempt.caught is not None else None
             error = original or attempt.cancellation or asyncio.CancelledError()
         elif attempt.timer is not None and attempt.timer.expired():
             error = None
@@ -497,7 +520,7 @@ class OllamaAdapter:
             raise error
         if isinstance(close_error, asyncio.CancelledError):
             raise close_error
-        if close_error is not None:
+        if close_error is not None or self._cleanup_failed:
             if isinstance(primary, LocalFailure):
                 return replace(primary, cleanup_failed=True)
             return LocalFailure(BrainReason.CLI_ERROR, "local_cleanup", cleanup_failed=True)
@@ -511,6 +534,37 @@ class OllamaAdapter:
         except ValueError:
             return LocalFailure(BrainReason.CLI_ERROR, "local_clock")
         return LocalFailure(BrainReason.TIMEOUT, "local_deadline") if left <= 0 else parsed
+
+    def _record_masked_cleanup(self, attempt: _Attempt) -> None:
+        caught = attempt.caught
+        if caught is None or isinstance(caught, (asyncio.CancelledError, TimeoutError)):
+            return
+        if _cancel_context(caught) is not None or (
+            attempt.timer is not None and attempt.timer.expired()
+        ):
+            self._cleanup_failed = True
+
+    async def _run_attempt(
+        self,
+        attempt: _Attempt,
+        method: str,
+        path: str,
+        body: bytes | None,
+    ) -> tuple[bytes | LocalFailure, BaseException | None]:
+        try:
+            return await self._attempt(attempt, method, path, body), None
+        except (TimeoutError, httpx2.TimeoutException) as exc:
+            attempt.caught = exc
+            return LocalFailure(BrainReason.TIMEOUT, "local_timeout"), None
+        except httpx2.RequestError as exc:
+            attempt.caught = exc
+            return LocalFailure(BrainReason.NETWORK_UNREACHABLE, "local_network"), None
+        except (ValueError, TypeError) as exc:
+            attempt.caught = exc
+            return LocalFailure(BrainReason.CLI_ERROR, "local_clock_or_http"), None
+        except BaseException as exc:  # noqa: BLE001 - caller re-raises after owned cleanup
+            attempt.caught = exc
+            return LocalFailure(BrainReason.CLI_ERROR, "local_http"), exc
 
     async def _exchange(
         self,
@@ -539,17 +593,18 @@ class OllamaAdapter:
             attempt = _Attempt(
                 start, deadline, cancel_count=0 if task is None else task.cancelling()
             )
-            primary = await self._attempt(attempt, method, path, body)
-        except (TimeoutError, httpx2.TimeoutException):
-            primary = LocalFailure(BrainReason.TIMEOUT, "local_timeout")
-        except httpx2.RequestError:
-            primary = LocalFailure(BrainReason.NETWORK_UNREACHABLE, "local_network")
-        except (ValueError, TypeError):
+            primary, error = await self._run_attempt(attempt, method, path, body)
+        except (ValueError, TypeError) as exc:
+            if attempt is not None:
+                attempt.caught = exc
             primary = LocalFailure(BrainReason.CLI_ERROR, "local_clock_or_http")
         except BaseException as exc:  # noqa: BLE001 - re-raised after bounded response retirement
             error = exc
+            if attempt is not None:
+                attempt.caught = exc
         finally:
             if attempt is not None:
+                self._record_masked_cleanup(attempt)
                 close_error = await self._retire(attempt)
             if close_error is not None:
                 self._cleanup_failed = True
@@ -558,7 +613,7 @@ class OllamaAdapter:
             if attempt is None:
                 if error is not None:
                     raise error
-                return primary
+                return LocalFailure(BrainReason.CLI_ERROR, "local_clock_or_http")
             return self._finished(primary, error, close_error, attempt, model)
         finally:
             self._busy = False
@@ -584,7 +639,7 @@ class OllamaAdapter:
     async def _read(self, attempt: _Attempt) -> bytes | LocalFailure:
         response = attempt.response
         if response is None:
-            return LocalFailure(BrainReason.CLI_ERROR, "local_http")
+            raise ValueError("LOCAL_RESPONSE")
         failure = self._headers_failure(response)
         if failure is not None:
             return failure
@@ -595,6 +650,9 @@ class OllamaAdapter:
             return LocalFailure(BrainReason.INVALID_OUTPUT, "local_body_type")
         iterator = response.stream.__aiter__()
         attempt.iterator = iterator
+        if not isinstance(iterator, AsyncGenerator):
+            return LocalFailure(BrainReason.CLI_ERROR, "local_iterator")
+        attempt.closers.insert(0, iterator.aclose)
         async for chunk in iterator:
             if type(chunk) is not bytes:
                 return LocalFailure(BrainReason.INVALID_OUTPUT, "local_body_type")
@@ -613,9 +671,19 @@ class OllamaAdapter:
             return
         prior_debt = self._cleanup_failed
         self._busy = True
+        error: BaseException | None = None
         try:
             async with asyncio.timeout(_CLEANUP_SECONDS):
-                await self._client.aclose()
+                error = await self._close_resources(self._unretired)
+                try:
+                    await self._client.aclose()
+                except asyncio.CancelledError:
+                    raise
+                except Exception as client_error:  # noqa: BLE001 - preserve first owned cleanup failure
+                    if error is None:
+                        error = client_error
+                    else:
+                        error.add_note("local client cleanup also failed")
         except BaseException:
             self._cleanup_failed = True
             raise
@@ -623,6 +691,9 @@ class OllamaAdapter:
             self._closed = True
         finally:
             self._busy = False
+        if error is not None:
+            self._cleanup_failed = True
+            raise error
         if prior_debt:
             raise RuntimeError("LOCAL_CLEANUP_INCOMPLETE")
 

@@ -512,11 +512,10 @@ async def test_clock_regression_after_header_prevents_answer_and_records_debt() 
     adapter = ollama.OllamaAdapter(_limits(), clock, transport=httpx2.MockTransport(handle))
     result = await adapter.generate(_call())
     assert isinstance(result, ollama.LocalFailure)
-    assert result.cleanup_failed
-    assert adapter.cleanup_failed
-    assert body.closed == 0
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
-        await adapter.aclose()
+    assert result.detail_code == "local_clock"
+    assert not adapter.cleanup_failed
+    assert body.closed == 1
+    await adapter.aclose()
 
 
 @pytest.mark.asyncio
@@ -571,7 +570,12 @@ async def test_iterator_finalizer_cannot_replace_external_cancellation() -> None
         await task
     assert body.finalized == 1
     assert body.closed == 1
-    await adapter.aclose()
+    assert adapter.cleanup_failed
+    refused = await adapter.generate(_call())
+    assert isinstance(refused, ollama.LocalFailure)
+    assert refused.reason is BrainReason.DISABLED
+    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+        await adapter.aclose()
 
 
 @pytest.mark.asyncio
@@ -594,3 +598,62 @@ async def test_parser_work_is_included_in_final_clock_check(
         result = await adapter.generate(_call())
     assert isinstance(result, ollama.LocalFailure)
     assert result.reason is BrainReason.TIMEOUT
+
+
+@pytest.mark.asyncio
+async def test_cleanup_reserve_refuses_short_deadline_before_http() -> None:
+    calls = 0
+
+    def handle(_request: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        raise AssertionError("must not send")
+
+    adapter = ollama.OllamaAdapter(
+        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+    )
+    async with adapter:
+        result = await adapter.generate(_call(deadline_utc_ns=5_000_000_001))
+    assert isinstance(result, ollama.LocalFailure)
+    assert result.reason is BrainReason.DEADLINE_TOO_SHORT
+    assert calls == 0
+
+
+@pytest.mark.asyncio
+async def test_original_request_mutation_does_not_change_retained_snapshot() -> None:
+    request = _call()
+
+    def handle(sent: httpx2.Request) -> httpx2.Response:
+        request.__dict__["model_id"] = "qwen3.5:2b-q4_K_M"
+        request.__dict__["deadline_utc_ns"] = 0
+        assert json.loads(sent.content)["model"] == "llama3.2:3b"
+        return httpx2.Response(
+            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+        )
+
+    adapter = ollama.OllamaAdapter(
+        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+    )
+    async with adapter:
+        result = await adapter.generate(request)
+    assert type(result) is ollama.LocalReply
+    assert result.model_reported == "llama3.2:3b"
+
+
+@pytest.mark.asyncio
+async def test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt() -> None:
+    entered, wait = asyncio.Event(), asyncio.Event()
+    body = FinalizingBody((), fail_finally=True, wait=wait, entered=entered)
+    adapter = ollama.OllamaAdapter(
+        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+    )
+    # Five seconds are reserved for cleanup, leaving a finite 1ms body budget.
+    result = await adapter.generate(_call(deadline_utc_ns=5_001_000_001))
+    assert entered.is_set()
+    assert isinstance(result, ollama.LocalFailure)
+    assert result.reason is BrainReason.TIMEOUT
+    assert result.cleanup_failed
+    assert body.finalized == 1
+    assert body.closed == 1
+    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+        await adapter.aclose()

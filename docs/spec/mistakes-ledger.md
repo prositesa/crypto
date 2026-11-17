@@ -451,3 +451,14 @@ authored for this exact boundary, pending a separate frozen run.
 The final eight framing controls passed on frozen c2a3e78c6 (0.34s), with source/index,
 four input hashes and module origins held. This adds to retained prior bounded observations;
 it is not a fresh combined run, authoritative Linux acceptance or a real-sync release.
+
+
+### 2026-11-17 — Complete output path exceeded the Windows host limit
+
+Current PR207 input capture stopped at the unstarted editable-cache journal: its parent
+was 209 characters but the final leaf was 263. FileNotFoundError was a path refusal,
+not absent data. A new public inert probe reproduced normal-path failure and extended-path
+success. The original c84d result and 956a completed-tail checkpoint remain retained.
+The unchanged reviewed helper/wrapper/contract succeeded with label r2 after checking
+every leaf (maximum236 UTF-16 units), reusing static61 and revalidating dynamic current
+input fences; result5bdd and inputa82c. Validate every final filename before launch.

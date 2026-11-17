@@ -64,7 +64,7 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
-- P8 QWEN SOURCE 2026-11-17: Codex p8_codex_completion / Root01a1e732 / win-naji, branchcodex/p8-qwen-bundle. Original3548e7e08 pre-gate TERMINAL RED preserved qwen-bundle/PREGATE_SOURCE.json/log: Ruff formatting2files, four unpinned PINS added usages, then explicit helper-identity-change refusal (started1665, changed by active tool owner). Repaired source pins the COMPLETE approved table to independent literal Llama+Qwen rows; no optout/guard relaxation. Formatter and Ruff4 nowPASS; standalone static helper sees no build-test findings, verifier old findings unchanged/not new lines. Exact Qwen schema/projector/config extension stays; original11 Llama bodies and98 mutantanchors held. NEXT commit then new currenttool pre-gate (owner confirmed stable42f09/d01b), rootreview and Linux. No runtime/model execution, no phase acceptance.
+- P8 QWEN SOURCE 2026-11-17: Codex p8_codex_completion / Root01a1e732 / win-naji on codex/p8-qwen-bundle. Current source0b98de831 after original3548e7e08 and independent-table correction: official pregate GREEN static againstb5c765bd16, exactly3 affected paths tests/architecture + test_build_ollama_model_bundle.py + test_verify_ollama_model_bundle.py; stable helperd01b18e0, log at qwen-bundle/PREGATE_REPAIR.log. Ruff/format/mypy4 pass; 55+43 original mutant anchors unique and11 original Llama/custody/tar functionASTs held. Same exact approved Qwen row1e2d21a4/1088, projector/from/runner/format/config177, two streamed GGUF3 facts; no model execute/install/load authority. Original3548 RED formatting/PINS/changed-helper preserved PREGATE_SOURCE.json/log, not upgraded. Independent Qwen tiny controls cover byte-identical two-build, original metadata, wrong origins/count/config, corrupt projector and source mutant; new runtime UNRUN. NEXT Root independent review and Linux affected A/B/native/current integration, then actual Qwen build from six verified canonical blobs. Fullphase/prior5-6-7/merge/release OPEN.
 
 - P8 GROK LITERAL CURRENT 2026-11-17 Codex helper p8_grok_completion for Root01a1e732/win-naji: added exactly two direct independent assertions in existing controls, builder.INSTALL_BIN_DIR == /data/bin/grok_cli/1.0.52/bin and ProviderId.GROK_CLI.value == grok_cli, both verified from actual source before edit. All original assertions preserved by AST multiset check, no product change. Ruff/format/strictmypy2 PASS; no broad pregate or Windows product run. Source based on lane87339b5ca7; Root final integrated affected qualification and candidate guard re-evaluation next. All actual A682 failures, runtime/installation/fullphase debt unchanged.
 
@@ -1653,7 +1653,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 ## Work board (claim before you start; one line per task; open tasks only)
 
-| P8 Qwen bundle | Codex p8_codex_completion / Root01a1e732 / win-naji | Original3548 pre-gate RED saved; complete-table literal pin/format repair ready, Ruff4 PASS. NEXT new static pre-gate on stable current tool; runtime/independent review/fullphase OPEN. |
+| P8 Qwen bundle | Codex p8_codex_completion / Root01a1e732 / win-naji | Source0b98de831 official pregate GREEN static/3 affected paths; Ruff/format/mypy4 PASS. Original3548 RED retained. NEXT Root independent review + Linux/native/actual build; model runtime and phase OPEN. |
 
 | Task | Machine | State |
 |---|---|---|

@@ -16,7 +16,9 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import struct
+import sys
 import tarfile
 import types
 from collections.abc import Callable
@@ -33,6 +35,7 @@ from scripts.deploy.build_cli_bundle import (
     tree_sha256,
 )
 from scripts.qualify_agy_artifact import QualificationError, qualify
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 VERSION = "9.9.9"
 # Measured independently of the builder: the member names and the format names of the common
@@ -225,6 +228,47 @@ def test_bundle_is_reproducible_and_binds_the_qualified_snapshot(
         second_report["tar_sha256"]
         == hashlib.sha256(gzip.decompress(first.read_bytes())).hexdigest()
     )
+
+
+def test_direct_isolated_cli_builds_and_refuses_without_import_path_help(tmp_path: Path) -> None:
+    """Removing the own-directory bootstrap reproduces the native ModuleNotFoundError;
+    both the valid build and the closed refusal must come from a real isolated process."""
+    manifest, artifact = _input(tmp_path)
+    output = tmp_path / "direct.tar.gz"
+    script = Path(builder.__file__).resolve()
+    environment = {**os.environ, "PYTHONUTF8": "1"}
+    command = [
+        sys.executable,
+        "-I",
+        str(script),
+        "--manifest",
+        str(manifest),
+        "--artifact",
+        str(artifact),
+        "--output",
+        str(output),
+    ]
+    completed = run_bounded(command, cwd=tmp_path, env=environment, timeout_s=60)
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stderr == ""
+    report = json.loads(completed.stdout)
+    assert set(report) == REPORT_KEYS
+    assert report["status"] == "BUNDLE_BUILT_RUNTIME_OPEN"
+    assert report["provider"] == "agy_cli"
+    assert report["version"] == VERSION
+    assert report["bundle_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+    metadata, bundled = _read_bundle(output)
+    assert bundled == artifact.read_bytes()
+    assert metadata["tree_inventory"] == TREE_ROWS
+    assert metadata["executed"] is metadata["installed"] is False
+    assert report["executed"] is report["installed"] is False
+    # The same direct entry point still enforces exclusive output creation.
+    before = output.read_bytes()
+    refused = run_bounded(command, cwd=tmp_path, env=environment, timeout_s=60)
+    assert refused.returncode == 1
+    assert refused.stderr == ""
+    assert json.loads(refused.stdout) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+    assert output.read_bytes() == before
 
 
 def test_tree_digest_is_ordered_and_covers_every_file_field() -> None:

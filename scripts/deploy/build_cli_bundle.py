@@ -43,11 +43,16 @@ import json
 import os
 import re
 import stat
+import sys
 import tarfile
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Final
+
+# Direct isolated CLI execution loads only this repository's sibling qualifier.
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts.qualify_agy_artifact import (
     EXECUTABLE_MODE,

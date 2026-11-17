@@ -42,7 +42,7 @@ Every patch is `git diff --full-index` of one file, with 3 lines of context.
 | `scripts__deploy__build_image_context.py.patch` | `scripts/deploy/build_image_context.py` | `11bea3fb8662be1a9430839e9d02aeefdde3cca1` | `04c31361688fb7c4440e1857fe60d829f8e40af2` | `8fd254d0...4a70` | 723 → 724 | +1 -0 | `bb289997...f604` |
 | `scripts__container_checks.py.patch` | `scripts/container_checks.py` | `3ca9de2055db760ad4f23f4e9ebb337f719b3035` | `d036f9ceab9712f21a4667034b3440f0f93620d2` | `0a278a2e...d759` | 2693 → 2695 | +2 -0 | `34613163...d8f0` |
 | `tests__unit__deploy__test_image_context.py.patch` | `tests/unit/deploy/test_image_context.py` | `35f8094eb60a565d0235817c429d160c64dcc29a` | `83a14876257045c3d2bd9c497246febda62aa637` | `9725137d...6f85` | 762 → 782 | +22 -2 | `2a5aeb01...7f15` |
-| `tests__unit__deploy__test_entrypoint_static.py.patch` | `tests/unit/deploy/test_entrypoint_static.py` | `33b6841eece9ba544f766c8030d8ce5c4f0a71f9` | `dbb13acbf80b13f5f4049984572a9fe82779afca` | `e6c01588...d910` | 371 → 400 | +29 -0 | `3d90648a...4068` |
+| `tests__unit__deploy__test_entrypoint_static.py.patch` | `tests/unit/deploy/test_entrypoint_static.py` | `33b6841eece9ba544f766c8030d8ce5c4f0a71f9` | `e29fa079806ecf459af0b0f4540004a10724ce52` | `dcc30d0d...2fe9` | 371 → 412 | +41 -0 | `90fd5e7f...0339` |
 | `tests__unit__deploy__test_container_checks.py.patch` | `tests/unit/deploy/test_container_checks.py` | `6539d290f845c236d29040eeacef15c8f20e7bd6` | `26bca977c29609f90abae08f371a1968ed8eacc3` | `4030569f...8063` | 1421 → 1421 | +1 -1 | `8aab4f87...0711` |
 
 Full sha256 values:
@@ -52,7 +52,7 @@ Full sha256 values:
   - build_image_context.py `8fd254d0caf2164e062fc7efed2c27f859954ec7833782cf431a9fa0730b4a70`
   - container_checks.py `0a278a2e1126755a9c22dfbd0fed43baaaa63053f24f57de9b84b418ac4fd759`
   - test_image_context.py `9725137dd2e4b6abc883cd011f52d8c2fd691ea3dcacf743b06f700b425e6f85`
-  - test_entrypoint_static.py `e6c0158872676cc8dd9b15cd0272fa2ca35b2e85e86c410d57d5227254bed910`
+  - test_entrypoint_static.py `dcc30d0d697ebacf7c84724f1736d3b561bc741f387a007f31faad5f6dfe2fe9`
   - test_container_checks.py `4030569f2f2051a46cdbc969d3106f737ab0e62f2ec03743a280789a61958063`
 - Patches:
   - Dockerfile `90ed1c3593a9777ce3366eddd0a4416c44b7a45a9d3298df07eea52f18a6a5d0`
@@ -60,7 +60,7 @@ Full sha256 values:
   - build_image_context `bb289997acbc08dec1c34b2eb64db3842987bc6d1808ba5ce2fca483dceef604`
   - container_checks `3461316339ac8d37bf8e601673a75f7d907d801ef755340fcbbe92a050e9d8f0`
   - test_image_context `2a5aeb018ab8aea8780a936e76be71e0b96b54b865d9b620fb2f3d885ec97f15`
-  - test_entrypoint_static `3d90648a84224c729fc40975ef36a013c60f89bafa49ca2e9995e2cb168d4068`
+  - test_entrypoint_static `90fd5e7f3e6200bfe88bc2e4315025b19bc20088b21220487f875921f8fd0339`
   - test_container_checks `8aab4f87fb13f0020c16c802a331e0438b7deb73d149c15a7ad4fa9407a0d711`
 
 No whole-file sha256 of any of the seven base files is pinned anywhere in the tree:
@@ -76,20 +76,19 @@ No whole-file sha256 of any of the seven base files is pinned anywhere in the tr
      `/usr/local/lib/trader-vps/` by line 95. It refuses any ancestor that is not a root-owned
      directory without group or other write. It refuses any sibling that is not a root-owned,
      single-link regular file without group or other write.
-   - Mode 0644, for four reasons:
-     - The loader never checks the installer's own mode. The run is as root
-       (`install_tree` refuses `INSTALL_NOT_ROOT` before any effect), through
-       `python3 -I -B <path>`, which needs read, not execute.
-     - The peers that run the same way are 0644: `brain_startup.py` (same `_load_image`
-       structure), `brain_runtime_policy.py` and `brain_startup_coordinator.py` (line 99), and
-       the line-95 siblings.
-     - `supervisor_image._image_module` loads every LIB module through
-       `_regular(path, 0, 0o644)`, which requires exactly 0644, root owner, no group or other
-       write and one link. A later supervisor-side caller could therefore load the installer
-       unchanged.
-     - 0555 belongs only to the two sha-pinned production modules whose exact mode
-       `brain_root_policy` enforces (`_PRODUCTION_MODULE_MODE`, line 99:
-       `brain_account_homes.py`, `brain_clock_probe.py`). Nothing pins the installer to 0555.
+   - Mode 0644 is compatible with either of the two candidate invocation paths. Root's
+     invocation decision remains HELD; this record does not choose or claim an active caller.
+     - If Root chooses a direct `python3 -I -B <path>` invocation, Python needs read permission,
+       not the execute bit on the module. `install_tree` still refuses `INSTALL_NOT_ROOT`
+       before any effect; this does not itself authorize a direct invocation.
+     - If Root chooses `supervisor_image._image_module`, its existing
+       `_regular(path, 0, 0o644)` requires exactly 0644, root owner, no group or other write
+       and one link. That candidate therefore requires this exact mode, unlike direct Python.
+     - Existing 0644 peers are `brain_startup.py`, `brain_runtime_policy.py`,
+       `brain_startup_coordinator.py` and the helper/policy row. The policy's by-path
+       `_load_accounts` also needs `brain_account_homes.py` in this same library directory.
+     - The two production modules pinned to 0555 by `brain_root_policy` remain
+       `brain_account_homes.py` and `brain_clock_probe.py`; no installer 0555 pin exists.
    - No `--chown`. COPY's default owner is 0:0, as on the other 0644 rows.
      `container_checks._context_baked` accepts only `--chmod=0NNN` and `--chown=0:0` flags.
    - A separate row keeps line 95 byte-identical. Merging the installer into line 95 would
@@ -292,7 +291,7 @@ Controls and their named mutants. Each is traced through the source, not run:
 | `test_cli_installer_module_is_a_required_router_context_input` | the same mutant: `output["brain_cli_install.py"]` raises `KeyError`, and the reduced source assembles without `ContextError` |
 | context output count 31 | the same mutant, or one more generated entry |
 | `allowed == {...}` (`test_entrypoint_static`) | `!brain_cli_install.py` dropped from `.dockerignore`, or an extra allow line added |
-| `test_cli_installer_copy_sits_beside_...` | the installer row: `--chmod=0664`, `0755` or `0555`, an added `--chown`, another target directory, or a merge into a multi-source row; a sibling (helper or policy) row: copied to another directory, or given a group/other write bit |
+| `test_cli_installer_copy_sits_beside_...` | the installer row: `--chmod=0664`, `0755` or `0555`, an added `--chown`, another target directory, or a merge into a multi-source row; a sibling (helper, policy or account homes) row: copied to another directory, or given a group/other write bit; changed policy `_load_accounts` path/root-file check; changed or missing exact root-owned 0755 library creation line |
 | `len(files) == 22` (`test_container_checks`) | `"deploy/router/brain_cli_install.py"` dropped from `SOURCE_FILES` |
 | `SOURCE_FILES` == `ROUTER_FILES` (unchanged test) | either table moved alone |
 | `BAKED_FILES` == Dockerfile COPY map (unchanged test) | the COPY row without the `BAKED_FILES` row, or the reverse |
@@ -347,3 +346,37 @@ touched.
   merge and release.
 
 No gate, phase or native GREEN is claimed.
+
+## Round 6 census-control completion (Codex, 2026-11-17)
+
+Continues the released `claude/p07-census-index-r6b` worktree at `0eb40fd6b` under Root's
+Phase7 claim `273df2b858`. Only this record and the entrypoint test hunk change. The seven
+applied target files remain untouched; Root still owns their eventual integration.
+
+The existing new test now includes `brain_account_homes.py` among the by-path siblings, reads
+`brain_root_policy._load_accounts` by AST without importing it, and pins its actual
+`Path(__file__).absolute().with_name("brain_account_homes.py")` and `helper._root_file(path)`.
+It also requires the exact existing Dockerfile ancestor-creation command:
+`install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader; \`.
+Removing the account-home COPY, changing its destination or making it group/other writable,
+changing the selected path or removing its root-file guard, or changing/removing the ancestor
+creation line reaches a failing assertion by source trace. No mutation or test was executed
+on Windows. Other existing functions (13) retain their prior applied-hunk ASTs; the previous
+r5b allow-list addition remains exact. Literal parametrizations contain no reserved `request`.
+
+The table and full hashes above describe the revised hunk. The original patch is retained in
+Git and in `.cache/p7-claude-provider/continuation-20261108/r6b-20261117/original_entrypoint.patch`.
+Current evidence is `result.json` in that same canonical cache folder: `git apply --check` is
+0; Ruff check and format check are 0 with the original logical test filename via stdin.
+The initial cache-path Ruff invocation lacked the `tests/` per-file configuration and reported
+81 S101 findings; that refused preparation is not a source defect or accepted check. Its
+corrected invocation uses `--stdin-filename tests/unit/deploy/test_entrypoint_static.py`, no
+ignore flag. The initial format check returned 1 before formatting the changed function.
+An initial AST comparison used the pre-r5b base and detected the existing r5b allow-list
+addition; the corrected proof compares the previous applied hunk and confirms only this
+new control changed. All are preparation results, not product or phase acceptance.
+
+Next: one integrated source review, then Root's qualified applied-hunk Linux scope and
+native/image checks when ownership and prerequisites permit. The original lane Linux
+A/B1521 and native B1521 receipts apply to the lane files at `0eb40fd6b`; they do not execute
+this unapplied revised hunk. Its new coverage remains **UNRUN-PENDING-LINUX**.

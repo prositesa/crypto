@@ -169,7 +169,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
 ) -> None:
     pins = {
         "brain_account_homes.py": (
-            "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+            "c0ede44bfcaa2e0fd85f273b07b6ddb8c12e6706c51f33bf6ce75d106335fa4b"
         ),
         "brain_account_operations.py": (
             "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"

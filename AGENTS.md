@@ -810,6 +810,32 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result. Include shared settling helpers in that literal inventory; a helper outside the test body is still covered, and Ruff/Mypy success never substitutes for the original loop guard.
 
+- A newly admitted provider canary withdraws only its prior provider/account/model readiness before sending. A successful completion revalidates the SAME original native STATUS receipt identity and the live installation/session/account/model/context/deadline before restoring readiness. Refusing readiness preserves the original budget debit, journaled completion, visible owner errors and pending/future retirement; a retired or replaced receipt never gains a legacy fallback.
+
+- When adding an awaited shutdown component, keep existing owned-task cancellation, await and cleanup in finally so failure of the new component cannot skip original teardown. Check propagation of the original owner error and retirement of genuine owned tasks; Future completion alone proves no process, slot or debit retirement.
+
+- A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
+
+- Deferred original work observes unfinished original queued Futures and actual original queue or pending-entry retirement. Notify only after original removal and final queue shape; a terminal Future alone retires no native debt. A wake rechecks current facts for an unattempted source and changes no debit, refund, retry, admission or readiness rule.
+
+- During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.
+
+- When adding a durable outcome after a native acceptance branch, preserve the original currentness fence/effect order, reuse the actual recorded completion observation, and latch admission plus bare-rethrow any newly added reference/model/append failure; never infer accepted history from missing verdict or restore readiness on replay.
+
+- Canary timer controls must use the actual Admin verb/key contract: ROLES_SET owns model keys, not MIN_GAP. Set budgets through an already-supported CYCLE_SET path or explicit scoped HUMAN fixture input before owner construction; never widen an admin verb or global fixture default to make setup pass.
+
+- A negative activity/timing control must anchor the actual latest provider activity record (including a later AiCall), so it isolates the timing fence rather than also failing because its source is stale. Original native ACCEPTED_CURRENT plus real invocation/source lineage alone resets canary backoff; old OK/NOT_CHECKED or reconstructed echo does not.
+
+- Validate the original budget clock/ledger while a canary timer is still in the future; a due time must not hide regression, drift or source errors. Propagate the original primary, retain original debt and counted debits, and never turn a no-effect budget view into admission.
+
+- Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. This exception covers only absent/UNKNOWN verdicts: an actual joined native HUMAN REJECTED seeds the first15min progression and holds unpaid automatic sign-in work. The implementation must explicitly test the missing native fact before skipping that source; last=None and TEST verb alone also discard a real rejection. A new explicit HUMAN TEST retains its original budgeted authority. Fresh sign-in/account/model/settings never reset or bypass an extant known failure chain; only genuine qualified native ACCEPTED_CURRENT may reset it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
+
+- Runtime sign-in views are per-provider current state and may replace prior sessions. Prove historical sign-in counts with original durable HUMAN SIGNIN_START records and the real SID mint-prefix lineage; never turn a private live-view count into a historical-retention requirement or change product retention to satisfy that oracle.
+
+- Private display constructors, reads and codecs validate original native owners and defining operations before invoking getters, and actual model fields before serialization. Expose fixed refusals for known IO or validation failures, preserve unknown primary failures, and keep missing identity observation UNKNOWN; activation generation is no identity-generation substitute.
+
+- Check retained direct constructor and delegate definitions before resolving native getters. Use one explicit known-source-refusal set at constructor, read and failure postcheck boundaries; a secondary expected IO refusal must preserve the original unexpected primary and add only a fixed note.
+
 (88) A post-FULL source value is authenticated by its defining capture callback and every consumed graph/property/slot operand BEFORE a getter or dispatch, not by exact result type/publication id alone. Retain the original callback and authenticate the existing closed helper alias/census; a mutable cast/selector must not transform its return. Supplier refusal preserves original committed accounting and the exact source error; it never makes the FULL a rollback. Keep genuine donor0/refusal/restoration controls and physical retirement separate from source acceptance.
 
 (89) A truly unchanged expiry is recognized by the SAME original pure transition over the actual owned ledger and corrected time before issuing asynchronous Writer work. It returns no state, receipt, source or grant and retains every counted reservation. Keep the existing changed-transition issuance/FULL/currentness/physical-accounting guards intact; prove no native work, unchanged physical census and continued genuine owner use. A caller no-op flag or unknown outcome never replaces that calculation.
@@ -851,6 +877,59 @@ they stay where Claude Code keeps them and on claude.ai.
 - Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. This exception covers only absent/UNKNOWN verdicts: an actual joined native HUMAN REJECTED seeds the first15min progression and holds unpaid automatic sign-in work. The implementation must explicitly test the missing native fact before skipping that source; last=None and TEST verb alone also discard a real rejection. A new explicit HUMAN TEST retains its original budgeted authority. Fresh sign-in/account/model/settings never reset or bypass an extant known failure chain; only genuine qualified native ACCEPTED_CURRENT may reset it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
 
 - Runtime sign-in views are per-provider current state and may replace prior sessions. Prove historical sign-in counts with original durable HUMAN SIGNIN_START records and the real SID mint-prefix lineage; never turn a private live-view count into a historical-retention requirement or change product retention to satisfy that oracle.
+- A partial HTTP metadata prelude grants nothing. Ordinary writes AND CSRF rotation require the original actual current cookie and old valid stored-hash CSRF, then recheck currentness before private completion. Lost raw CSRF uses genuine one-use operator re-pairing; only the required initial code exchange is bootstrap. Pin the actual authority-bearing method/helper definitions and code, reject instance delegate shadows before foreign calls, and keep one redacted refusal event with no replay after an uncertain committed response.
+
+- A native Unix listener owns separate socket-FD and pathname identities. Own every accepted descriptor before awaiting, check the actual kernel peer before decoding, mutation and private replies, and retire only exact owned endpoints/descriptors. Cleanup preserves the original primary; a committed lost reply never authorizes internal replay.
+
+- Local network grants name each actual static finding and pin its real method ownership, endpoint, address family and kernel identity source. Check the positive AST predicate against current source before native tests, then reject altered authority/transport contexts; preserve all previous tests and original scanner/restricted grants.
+
+- Owned cleanup must continue through every peer, path and parent descriptor after any earlier failure. Cancelled-before-entry Tasks cannot supply coroutine-finally cleanup; sweep the original owner map and guarantee original-primary notification even when secondary cleanup fails.
+
+- External-wire negative fixtures for forbidden scalars use independent input encoding. Build the frame before the expected protocol-error scope so only the actual decoder supplies refusal; keep the original scalar payload and oracle unchanged. A fixture serialization failure is not decoder rejection or a product fault. Preserve its original result and qualify only the previously unreached case.
+
+- Fixture DATA replacements must be checked against their actual declaring-source globals before the first healthy run. ASGI controls that intentionally change known ROLE_DATA use a finite companion derived from the original with every other binding fixed; this supplies no pristine production-closure or native-role credit. Actual UID1001/1002/1003 still require a separate positive cohort. This is the 2026-11-14 workflow follow-up to the 0e5f fixture repair, not a claim that its commit already contained this lesson or a general resealing permission.
+
+2026-11-14 portal import and declaring-property lessons: Keep package ownership plan literals when replacing __init__ documentation. Module import must not run a validation statement or a policy donor; qualify immutable fallback response bytes against the original declaring policy in the real owner constructor before fields/native effects, retain those original operands after drift, and preserve existing refusal/healthy controls. This records the HTTP72c repair after its original commit, not same-fix-commit credit; original NORMAL66 RED and the failed/new/affected8 receipt remain separate. A consumed property needs the original declaring descriptor, fget object and CodeType checked BEFORE getter execution; the same class or returned Clock identity cannot prove its producer. Clock repair source is currently under independent review; no runtime result is claimed by this rule.
+
+2026-11-14 repeated safety-check roles: Bind repeated guards to their owned control-flow role, order and adjacency, including after awaited cleanup. Mutation controls must accept the healthy baseline first and reject moved or neutralized guards without changing raw capability findings.
+
+- A hostile inherited `__new__` fixture may leave CPython's native constructor slot changed after the Python attribute is removed. Isolate that real class mutation in an original bounded child, retain its refusal/effect/FD observations, and keep healthy-before/after controls in the pristine parent. Namespace restoration is not a native-slot-reset proof; never repair C memory, reload product definitions or weaken the source guard to make the fixture pass.
+
+- Negative HUMAN fixtures follow the actual Admin account prerequisites: an inactive account may lawfully refuse provider enable, and that is a joint-prerequisite control rather than an isolated activation proof. Restore an originally absent instance-method key through the original namespace mapping, not a bound-method setattr undo. Read a genuine automatic job from its actual automatic owner, keeping manual HUMAN TEST ownership separate; preserve the original command payloads and accounting assertions.
+
+- Retaining an adapter object does not authenticate its mutable validator/serializer storage or inherited dispatch descriptors. Check those finite defining originals before codec dispatch. After a context manager resumes across an await, authenticate the original owner method before looking it up or calling it; a later caller check cannot undo a foreign callback. Preserve donor0/restoration controls and distinguish source closure from unexecuted runtime acceptance.
+
+- Retain the actual project callback's CodeType, globals and closure contents at its defining producer; its unchanged function object alone is insufficient. Qualify the installed dispatch path before adding a mutable-code control: a native descriptor has no Python code cell. Scope a shared ABC callback fault to the synchronous health guard and restore it before unrelated ASGI work; never claim an all-library guarantee or runtime acceptance from source checks.
+
+- A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.
+
+
+- Authenticate a selected source verifier BEFORE its first dynamic lookup/call. Use a finite
+  independent declaring/importer witness for its class binding, function, CodeType, globals,
+  closure and actual receiver; invoking the verifier to prove itself is already too late.
+  Preserve original generic matchers and qualify the actual consumer again after protected
+  awaits. This finite ASGI proof grants no standalone or all-heap authority.
+
+- Before a negative `__code__` assignment, measure both original and donor closure/freevars,
+  argument kind and native flags. Python 3.14 includes `CO_METHOD` and `CO_HAS_DOCSTRING`;
+  compile a compatible literal at the proper module/class scope with the proper docstring,
+  never fabricate flags. Install only bounded recording DATA in the actual defining globals
+  and restore the original key/value or absence before the genuine healthy control.
+
+- An original ASGI Runtime may handle a typed pre-entry HOLD and return fixed 503 normally.
+  Follow that actual outer control flow; observe the original refusal error argument without
+  replacing the method when an identity witness is needed. Do not demand an escaped error or
+  claim that an unreached body primary ran. Keep actual primary, no-second-start and physical
+  task/FD retirement oracles, and keep source checks separate from runtime acceptance.
+
+- Before an import-time origin capsule captures function globals, every consumed module
+  binding must already have its final declared value. Compile the actual original function
+  CodeType and inspect its complete co_names against the finite module declaration graph;
+  reject forward definitions and later rebindings, including fallback/admission delegates.
+  Topologically reorder the SAME capsule statements, preserving their full expression census
+  and function bodies. Never accept an undefined sentinel, add a matcher exclusion or recapture
+  current values at request time to repair bad initialization. Prove original/normalized
+  positives and same-raw forward-order mutants, then qualify the actual failed healthy path.
 
 ## 5. Before you stop (or when a usage limit is near)
 
@@ -936,3 +1015,50 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 - A deterministic current-status operation ID consumes exact frozen metadata DATA, revalidating every strict native primitive at hash consumption even after construction. The value object and matching ID grant no STATUS, current receipt, Root, execution or trigger authority. Keep each paired codec/version separate and old validators exact. Any changed SafeBox file and newly added SafeBox test move with their exact FILE hash rows in the same ordinary source commit; preserve other row kinds, order, PIN bindings and lock values.
 
 - Git porcelain status is a fixed-column record: preserve its leading spaces and split raw lines before reading the path. Trim scalar hashes only, never the complete status output. A parsing/ownership refusal stops before staging; preserve the raw observation and verify the empty index before correcting the orchestration.
+- A deterministic current-status operation ID consumes exact frozen metadata DATA, revalidating every strict native primitive at hash consumption even after construction. The value object and matching ID grant no STATUS, current receipt, Root, execution or trigger authority. Keep each paired codec/version separate and old validators exact. Any changed SafeBox file and newly added SafeBox test move with their exact FILE hash rows in the same ordinary source commit; preserve other row kinds, order, PIN bindings and lock values.
+
+- Git porcelain status is a fixed-column record: preserve its leading spaces and split raw lines before reading the path. Trim scalar hashes only, never the complete status output. A parsing/ownership refusal stops before staging; preserve the raw observation and verify the empty index before correcting the orchestration.
+
+- When adding an owned asynchronous shutdown stage, preserve the first original failure through every new cleanup stage and retain secondary failures as causes while all original cleanup still executes. A flag-only begin_close must remain nonthrowing; awaited cleanup may fail. Qualify primary plus secondary failure together; extracting a helper or a passing formatter does not prove error precedence.
+
+- When a shared native container gains a new closed family, a boolean validation helper does not narrow its callers statically. Before old-only fields or calls, require the exact original native class explicitly; retain the original pointer/provenance fence and qualify a genuine new producer plus the original old path. Never cast a new family into the old shape or invent a SID to satisfy the consumer.
+
+- When a retained native entrypoint dispatches through replaceable owner/helper methods, include those defining methods in the same identity capsule. An unchanged public entrypoint does not qualify its dynamic selectors; test substituted helpers with zero native calls and restoration with the actual original path.
+
+- A recovery method is not a recovery path until the real production factory/startup invokes it under its original exclusive owner. Qualify retained genuine files through that factory/restart path; direct manual recovery calls alone do not prove startup wiring.
+- An authenticated explicit denial is separate from an unavailable or malformed transport. A deny-only disposition grants no work and proves no cleanup; only the original native terminal/EOF/owned cleanup may justify debt retirement. Never infer revocation from generic EOF or rewrite a native terminal to fabricate cancellation.
+
+- Effective-scope pins must name the authoritative current amendment bytes and the task checkout's actual inherited bytes separately. On mismatch, preserve both and qualify the exact Git/source delta before reconciling the same path; never strip text or repin a hash merely to satisfy a preflight.
+
+2026-11-13 IMAGE identity-pin propagation: a reviewed helper's changed whole-file identity must reach every actual consumer pin, including test pins of the policy that pins that helper, in the same delivery. Trace and compute that finite transitive hash chain before editing; preserve original bytes and prove only the declared identity literals changed. Existing pre-gate stale-pin guards remain authoritative. This never changes a frozen file's kind/binding, policy logic, permissions, limits or assertions, and grants no native/deployment acceptance.
+
+- Before granting exact architecture vocabulary, derive occurrence counts and owning AST contexts from the FINAL corrected frozen source. A historical snapshot's count does not qualify added current-policy calls; retain its refusal, exact row identities, scanner semantics and context-expansion controls.
+
+- A pinned closed declaration includes its complete class header and the actual defining import: decorators, keywords and type parameters stay empty, import level/module/name/alias are exact, and wildcard or duplicate binders refuse. Independent binder controls remain separate when needed to satisfy existing complexity limits; no lint/scanner waiver.
+
+2026-11-13 native fixture basenames: before first healthy integration execution, validate concrete constructor literals against their defining source contract. Synthetic fixture path labels keep required production basenames. Correct fixture-only contract errors without weakening guards, preserve original actual results, and rerun only failed/unexecuted/concretely affected scope.
+
+- A private reader's captured class methods do not rule out instance shadows: validate every actual consumed instance delegate statically before bound lookup, including staticmethod handling. Direct module-owned field helpers use code and selected namespace anchors declared by their producer at module initialization; capturing whatever code is present at binding is not original-source proof. Test pre-constructor/binding and post-binding code changes, preserve actual outcome/currentness/accounting before zero-foreign-call oracles, and restore exact source before the genuine read. This is a finite declared surface, never an all-heap guarantee.
+
+- A finite capability's AST guard must bind actual control flow and consumed values, not merely find the original statements somewhere. Keep the fail-closed predicate complete, prove the private request/frame has one defining assignment and no later rebinding, and require awaited cleanup in the actual failure handler. Exercise direct guard neutralization, frame replacement and dropped-await mutants through the same original scanner and context predicate; static callbacks are not whole-gate or native-UID acceptance.
+
+2026-11-13 pipe-reader fixture cleanup: retire only the original untransferred stdin writer before awaiting its reader peer; the reader closes its own descriptor. Preserve the first subject failure through secondary cleanup and always join retained tasks. Fixture-induced EOF never proves native helper completion or clears production debt; prove this with a real-pipe control and keep original timeouts/assertions.
+
+2026-11-13 failure-only fixture observability: preserve the exact first failure and capture only bounded task state, structural frames and closed labels before cleanup changes the evidence. Keep exception text, locals and raw private requests out of observations. An observer runs after failure and cannot be credited as its cure; retain the original timeouts, assertions and actual failed receipts.
+
+- A negative native-cleanup fixture must reach an actual grant/session before its HOLD oracle. Keep the original preflight frame budget when shortening only a later cleanup fault: one shared frame setting may cover genuine source checks before the target exists. Preserve the cleanup bound and all product limits, add explicit subject-reach witnesses, and retain earlier pre-subject failures as failures rather than relabeling them as successful negative tests.
+
+
+2026-11-14 package-resource ownership: retain original cleanup/native operations and actual field access before IO, and use those retained operations after source refusal. Protect every acquired FD through constructor/receipt allocation failures and seal the consumed internal __new__/__init__ hooks before invocation. Attempt all owned retirement, preserve the first failure and cleanup debt, and qualify these paths with actual open/read interposition plus healthy restoration; never dispatch a changed cleanup alias after detecting it.
+
+
+2026-11-14 static-portal architecture fixtures: A generic plain-function selector remains strict.
+Select the original _Input.of classmethod and PortalSecurity.static contextmanager only through
+their two finite exact decorator contexts. Match raw app findings against the existing APP and
+DISABLE rows, and security findings against its existing HTTP policy row; a similarly named
+grant table is not interchangeable. Check the actual original scanner/table path before claiming
+same-RAW causal proof. Correct the fixture without adding permissions or changing product bodies.
+
+A finite decorated selector keeps the original empty type-parameter guard and complete
+sync-plus-async duplicate-name census. Permit only its exact original decorator, and
+require the selected original synchronous declaration; causal controls cover each guard.

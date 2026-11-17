@@ -243,3 +243,117 @@ def loads_strict(data: bytes) -> object:
         raise
     except (ValueError, RecursionError) as exc:
         raise CanonicalJsonError(f"not JSON: {type(exc).__name__}") from None
+
+
+def health_canonical_check() -> None:
+    """Authenticate only the original callbacks consumed by the closed health path."""
+    if HEALTH_CANONICAL_ORIGINALS is not _HEALTH_CANONICAL_ORIGINALS:
+        raise _HEALTH_CANONICAL_ERROR("invalid message")
+    if type(Mapping) is not _HEALTH_CANONICAL_MAPPING_META:
+        raise _HEALTH_CANONICAL_ERROR("invalid message")
+    error_class, error_mro, error_bindings = _HEALTH_CANONICAL_JSON_ERROR
+    actual_mro = type.__getattribute__(error_class, "__mro__")
+    current = type.__getattribute__(error_class, "__dict__")
+    if (
+        len(actual_mro) != len(error_mro)
+        or any(
+            actual is not original for actual, original in zip(actual_mro, error_mro, strict=True)
+        )
+        or len(current) != len(error_bindings)
+        or any(
+            current.get(key, _HEALTH_CANONICAL_ABSENT) is not value for key, value in error_bindings
+        )
+    ):
+        raise _HEALTH_CANONICAL_ERROR("invalid message")
+    for (
+        owner,
+        name,
+        function,
+        code,
+        namespace,
+        bindings,
+        closure,
+        contents,
+    ) in _HEALTH_CANONICAL_CALLBACKS:
+        original = (
+            namespace.get(name, _HEALTH_CANONICAL_ABSENT)
+            if owner is None
+            else type.__getattribute__(owner, "__dict__").get(name, _HEALTH_CANONICAL_ABSENT)
+        )
+        if (
+            original is not function
+            or function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(
+                namespace.get(key, _HEALTH_CANONICAL_ABSENT) is not value for key, value in bindings
+            )
+        ):
+            raise _HEALTH_CANONICAL_ERROR("invalid message")
+        if closure is not None:
+            try:
+                if len(closure) != len(contents) or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure, contents, strict=True)
+                ):
+                    raise _HEALTH_CANONICAL_ERROR("invalid message")
+            except ValueError:
+                raise _HEALTH_CANONICAL_ERROR("invalid message") from None
+
+
+# The defining producer retains these exact functions before a health consumer
+# imports them. Existing JSON and money algorithms above remain unchanged.
+_HEALTH_CANONICAL_ABSENT: Final = object()
+_HEALTH_CANONICAL_ERROR: Final = ValueError
+_HEALTH_CANONICAL_MAPPING_META: Final = type(Mapping)
+_HEALTH_CANONICAL_JSON_ERROR: Final = (
+    CanonicalJsonError,
+    type.__getattribute__(CanonicalJsonError, "__mro__"),
+    tuple(type.__getattribute__(CanonicalJsonError, "__dict__").items()),
+)
+_HEALTH_CANONICAL_CALLBACKS: Final = tuple(
+    (
+        owner,
+        name,
+        function,
+        function.__code__,
+        function.__globals__,
+        tuple(
+            (key, function.__globals__.get(key, _HEALTH_CANONICAL_ABSENT))
+            for key in function.__code__.co_names
+        ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+    )
+    for owner, name, function in (
+        (None, "_plain", _plain),
+        (None, "_scalar", _scalar),
+        (None, "_text", _text),
+        (None, "_decimal", _decimal),
+        (None, "canonical_bytes", canonical_bytes),
+        (None, "nesting_depth", nesting_depth),
+        (None, "_unique_keys", _unique_keys),
+        (None, "_refuse_float", _refuse_float),
+        (None, "_refuse_constant", _refuse_constant),
+        (None, "loads_strict", loads_strict),
+        (
+            _HEALTH_CANONICAL_MAPPING_META,
+            "__instancecheck__",
+            type.__getattribute__(_HEALTH_CANONICAL_MAPPING_META, "__dict__")["__instancecheck__"],
+        ),
+    )
+)
+_HEALTH_CANONICAL_ORIGINALS: Final = (
+    health_canonical_check,
+    health_canonical_check.__code__,
+    health_canonical_check.__globals__,
+    tuple(
+        (key, health_canonical_check.__globals__.get(key, _HEALTH_CANONICAL_ABSENT))
+        for key in health_canonical_check.__code__.co_names
+        if key not in ("_HEALTH_CANONICAL_ORIGINALS", "HEALTH_CANONICAL_ORIGINALS")
+    ),
+    health_canonical_check.__closure__,
+    tuple(cell.cell_contents for cell in health_canonical_check.__closure__ or ()),
+    _HEALTH_CANONICAL_ABSENT,
+)
+HEALTH_CANONICAL_ORIGINALS: Final = _HEALTH_CANONICAL_ORIGINALS

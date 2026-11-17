@@ -525,6 +525,10 @@ class SyncError(Exception):
     """A step failed (network, git, file system); the command exits with status 1."""
 
 
+class WorktreePrivacyError(SyncError):
+    """Metadata cannot qualify this worktree for any physical Git operation."""
+
+
 class LockBusyError(SyncError):
     """Another sync of this clone holds the lock."""
 
@@ -1113,6 +1117,16 @@ class Walk:
 def _visit(folder: Folder, entry: os.DirEntry[str], relative: str, walk: Walk) -> str | None:
     """Classify one directory entry; returns the relative path of a directory to descend into."""
     state_path = f"{folder.prefix}/{relative}"
+    if windows_name_problem(entry.name):
+        walk.skipped.append(Skip(state_path, 0, "unrepresentable Windows name"))
+        return None
+    reason = name_reason(entry.name, memory=folder.memory)
+    if entry.name.lower() in SECRET_DIRS:
+        walk.skipped.append(Skip(state_path + "/", 0, "secret directory"))
+        return None
+    if reason == "secret name":
+        walk.skipped.append(Skip(state_path, 0, reason))
+        return None
     if entry.is_symlink() or entry.is_junction():
         walk.skipped.append(Skip(state_path, 0, "symlink"))
         return None
@@ -1370,7 +1384,16 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
     if not updates:
         return {}
     specs = [f"{sha}:{destination}" for sha, destination in updates]
-    done = git.run("push", "--porcelain", ORIGIN, *specs, timeout=NETWORK_TIMEOUT_S)
+    done = git.run(
+        "-c",
+        "pack.window=0",
+        "push",
+        "--no-thin",
+        "--porcelain",
+        ORIGIN,
+        *specs,
+        timeout=NETWORK_TIMEOUT_S,
+    )
     results: dict[str, PushResult] = {}
     for line in done.text().splitlines():
         parts = line.split("\t")
@@ -1417,7 +1440,8 @@ class Report:
     branch: str = ""
     head: str = ""
     busy: str = ""
-    dirty: bool = False
+    dirty: bool | None = False
+    wip_complete: bool = True
     integrated: list[str] = field(default_factory=list)
     code_conflict: str = ""
     pushed: list[str] = field(default_factory=list)
@@ -1445,6 +1469,8 @@ class Report:
             f"state: {state}, skipped {len(self.skipped)}",
             self.router_line(),
         ]
+        if not self.wip_complete or any("UNQUALIFIED" in item for item in self.failures):
+            lines.append("sync: PARTIAL; privacy or WIP continuity remains UNQUALIFIED")
         if self.skipped:
             reasons = Counter(skip.reason for skip in self.skipped)
             summary = ", ".join(f"{count} {reason}" for reason, count in reasons.most_common())
@@ -2330,6 +2356,7 @@ def machine_document(ctx: Context, report: Report) -> bytes:
             "wip_refs": sorted(report.wip_refs),
             "backup_refs": sorted(report.backup_refs),
             "worktrees": report.worktrees,
+            "wip_complete": report.wip_complete,
             "skipped": [skip.document() for skip in sorted(report.skipped, key=_skip_key)],
             "conflicts": report.conflicts,
             "router": {"reachable": report.router.reachable, "detail": report.router.detail},
@@ -2452,10 +2479,14 @@ def current_branch(git: Git) -> str:
 
 def busy_reason(git: Git, git_dir: Path) -> str:
     """Why integration must wait: an operation in progress or modified tracked files."""
+    screen_worktree(git)
+    _untracked_public_paths(git)
     for marker, reason in OPERATION_MARKERS:
         if (git_dir / marker).exists():
             return reason
-    if git.must("status", "--porcelain=v1", "-z", "--untracked-files=no"):
+    if git.must(
+        "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-z", "--untracked-files=no"
+    ):
         return "modified tracked files"
     return ""
 
@@ -2533,6 +2564,7 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
         # (a mirrored .cache/ file another machine force-added). Its --no-overwrite-ignore
         # guards only a fast-forward (git 2.43) and refuses identical bytes too, so the script
         # checks every path the merge adds instead.
+        _screen_merge_history(git, target.sha)
         blocking = untracked_in_the_way(ctx, git, target.sha)
         if blocking:
             more = f" and {len(blocking) - 1} more" if len(blocking) > 1 else ""
@@ -2558,10 +2590,22 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
         return
 
 
+def _screen_merge_history(git: Git, target: str) -> None:
+    """Reject known protected ancestry before Git can read a historical merge base."""
+    raw = git.must("rev-list", "--objects", "--no-object-names", "HEAD", target)
+    objects = raw.decode("ascii", "replace").splitlines()
+    if any(not SHA_RE.fullmatch(oid) for oid in objects):
+        raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+    if any(oid in PROTECTED_WORKTREE_OIDS for oid in objects):
+        raise WorktreePrivacyError("UNQUALIFIED: protected merge history requires separate review")
+
+
 def untracked_in_the_way(ctx: Context, git: Git, target: str) -> list[str]:
     """The paths a merge of ``target`` adds where this working tree has something git does not
     track (an ignored or untracked file, or a file where the merge needs a directory), unless
     it holds exactly the bytes the merge would write there."""
+    screen_worktree(git)
+    screen_worktree_tree(git, target)
     added = split_z(
         git.must("diff", "--name-only", "-z", "--no-renames", "--diff-filter=A", "HEAD", target)
     )
@@ -2624,9 +2668,171 @@ def list_worktrees(git: Git) -> list[Worktree]:
     return found
 
 
+# A historical protected object also appeared under a public-looking alias. This is an
+# opaque metadata identifier, never a request to read, size, hash or repair that object.
+PROTECTED_WORKTREE_OIDS: Final = frozenset({"007735c8c2f6a76bc7e5788597dbf8b32228b47f"})
+
+
+def _screen_worktree_records(raw: bytes, *, index: bool) -> set[str]:
+    """Reject protected/unsupported NAME and OID metadata without touching file paths."""
+    if raw and not raw.endswith(b"\0"):
+        raise WorktreePrivacyError("UNQUALIFIED: truncated Git metadata")
+    records = raw[:-1].split(b"\0") if raw else []
+    if any(not record for record in records):
+        raise WorktreePrivacyError("UNQUALIFIED: empty Git metadata record")
+    seen: set[str] = set()
+    for encoded in records:
+        record = encoded.decode("utf-8", "surrogateescape")
+        header, separator, name = record.partition("\t")
+        fields = header.split()
+        if (
+            not separator
+            or len(fields) != len(("mode", "object", "stage_or_name"))
+            or not name
+            or name in seen
+        ):
+            raise WorktreePrivacyError("UNQUALIFIED: malformed Git metadata")
+        seen.add(name)
+        mode, middle, last = fields
+        kind, oid = ("blob", middle) if index else (middle, last)
+        if not SHA_RE.fullmatch(oid) or set(oid) == {"0"}:
+            raise WorktreePrivacyError("UNQUALIFIED: unsupported object identity")
+        if oid in PROTECTED_WORKTREE_OIDS:
+            raise WorktreePrivacyError("UNQUALIFIED: protected object identity")
+        reason = path_reason(name)
+        if (
+            unsafe_path(name)
+            or windows_name_problem(name)
+            or reason in {"secret name", "secret directory"}
+        ):
+            raise WorktreePrivacyError("UNQUALIFIED: protected or unsafe path name")
+        if mode not in REGULAR_MODES or kind != "blob" or (index and last != "0"):
+            raise WorktreePrivacyError("UNQUALIFIED: unsupported Git entry")
+    return seen
+
+
+def screen_worktree_tree(git: Git, head: str) -> None:
+    """Inspect only raw tree metadata; unlike list_tree, do not request blob sizes."""
+    if not SHA_RE.fullmatch(head):
+        raise WorktreePrivacyError("UNQUALIFIED: missing commit identity")
+    raw = git.must("ls-tree", "-r", "-z", "--full-tree", head)
+    _screen_worktree_records(raw, index=False)
+
+
+def screen_worktree(git: Git, expected_head: str | None = None) -> str:
+    """Fence physical status/add/read-tree behind a current HEAD and raw index screen.
+
+    This detects known metadata aliases, not unknown physical copies. It never discovers
+    aliases by hashing files. Unsupported/unmerged entries fail closed, preserving WIP.
+    """
+    head = git.rev("HEAD")
+    if head is None or (expected_head is not None and head != expected_head):
+        raise WorktreePrivacyError("UNQUALIFIED: worktree HEAD changed or is absent")
+    screen_worktree_tree(git, head)
+    _screen_worktree_records(git.must("ls-files", "--stage", "-z"), index=True)
+    if git.rev("HEAD") != head:
+        raise WorktreePrivacyError("UNQUALIFIED: worktree HEAD changed during metadata screen")
+    return head
+
+
+def _public_directory_entries(
+    git: Git, relative: str, tracked: set[str], parents: set[str]
+) -> dict[str, os.DirEntry[str]]:
+    """Read names first, applying the original name policy before any entry query."""
+    directory = git.root if not relative else git.root.joinpath(*relative.split("/"))
+    try:
+        with os.scandir(directory) as entries:
+            listed = sorted(entries, key=lambda entry: entry.name)
+    except OSError as exc:
+        raise WorktreePrivacyError("UNQUALIFIED: public directory enumeration failed") from exc
+    candidates: dict[str, os.DirEntry[str]] = {}
+    for entry in listed:
+        name = state_name(entry.name)
+        path = f"{relative}/{name}" if relative else name
+        if windows_name_problem(path):
+            raise WorktreePrivacyError("UNQUALIFIED: unrepresentable Windows path name")
+        if path_reason(path) is not None or name.lower() in SECRET_DIRS:
+            if path in tracked or path in parents:
+                raise WorktreePrivacyError("UNQUALIFIED: excluded tracked path")
+            continue
+        candidates[path] = entry
+    return candidates
+
+
+def _ignored_public_paths(git: Git, candidates: Mapping[str, os.DirEntry[str]]) -> set[str]:
+    """Ask Git's original ignore policy about already screened NAME strings only."""
+    if not candidates:
+        return set()
+    ignored = git.run(
+        "check-ignore",
+        "--stdin",
+        "-z",
+        stdin=b"\0".join(encode_path(path) for path in candidates) + b"\0",
+    )
+    if ignored.code not in {0, 1}:
+        raise WorktreePrivacyError("UNQUALIFIED: Git ignore query failed")
+    if ignored.code == 1:
+        if ignored.out:
+            raise WorktreePrivacyError("UNQUALIFIED: contradictory Git ignore metadata")
+        return set()
+    if not ignored.out or not ignored.out.endswith(b"\0"):
+        raise WorktreePrivacyError("UNQUALIFIED: truncated Git ignore metadata")
+    records = ignored.out[:-1].split(b"\0")
+    paths = set(split_z(ignored.out))
+    if not all(records) or len(records) != len(paths) or not paths <= candidates.keys():
+        raise WorktreePrivacyError("UNQUALIFIED: malformed Git ignore metadata")
+    return paths
+
+
+def _public_entry_is_directory(entry: os.DirEntry[str]) -> bool:
+    """Refuse unpreserved links and unreadable/nonregular public entries explicitly."""
+    try:
+        linked = entry.is_symlink() or entry.is_junction()
+        directory = False if linked else entry.is_dir(follow_symlinks=False)
+        regular = False if linked or directory else entry.is_file(follow_symlinks=False)
+    except OSError as exc:
+        raise WorktreePrivacyError("UNQUALIFIED: public entry metadata failed") from exc
+    if linked:
+        raise WorktreePrivacyError("UNQUALIFIED: public link requires separate preservation")
+    if not directory and not regular:
+        raise WorktreePrivacyError("UNQUALIFIED: public nonregular entry")
+    return directory
+
+
+def _untracked_public_paths(git: Git) -> list[str]:
+    """Discover public leaves by NAME first; never ask Git to walk untracked files."""
+    tracked = _screen_worktree_records(git.must("ls-files", "--stage", "-z"), index=True)
+    parents = {
+        path[:position] for path in tracked for position, char in enumerate(path) if char == "/"
+    }
+    pending = [""]
+    found: list[str] = []
+    while pending:
+        candidates = _public_directory_entries(git, pending.pop(), tracked, parents)
+        ignored = _ignored_public_paths(git, candidates)
+        for path, entry in candidates.items():
+            if path in ignored and path not in tracked and path not in parents:
+                continue
+            if _public_entry_is_directory(entry):
+                if path in tracked:
+                    raise WorktreePrivacyError("UNQUALIFIED: tracked file became a directory")
+                if dir_reason(entry.name, top_of_cache=False) is None or path in parents:
+                    pending.append(path)
+            elif path not in tracked:
+                found.append(path)
+    return found
+
+
 def changed_paths(git: Git) -> list[str]:
-    """Every path that differs from HEAD (tracked or untracked-not-ignored), renames both ends."""
-    fields = split_z(git.must("status", "--porcelain=v1", "-z", "--untracked-files=all"))
+    """Tracked status plus safely enumerated, Git-eligible public untracked leaves."""
+    head = screen_worktree(git)
+    untracked = _untracked_public_paths(git)
+    screen_worktree(git, head)
+    fields = split_z(
+        git.must(
+            "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-z", "--untracked-files=no"
+        )
+    )
     paths: list[str] = []
     expect_origin = False
     for item in fields:
@@ -2636,7 +2842,7 @@ def changed_paths(git: Git) -> list[str]:
             continue
         paths.append(item[len("XY ") :])
         expect_origin = "R" in item[:2] or "C" in item[:2]
-    return paths
+    return list(dict.fromkeys([*paths, *untracked]))
 
 
 def ref_name(name: str) -> str:
@@ -2730,14 +2936,35 @@ def wip_tree(
     """The tree of a worktree's files in a temporary index; None when it equals HEAD's."""
     git = Git(worktree.path, ctx.runner, ctx.env)
     label = f"wip/{name}"
+    screen_worktree(git, worktree.head)
+    public_paths: list[str] = []
+    for path in paths:
+        reason = path_reason(path)
+        if reason is None:
+            public_paths.append(path)
+        else:
+            report.skipped.append(Skip(f"{label}/{path}", 0, reason))
+    paths = public_paths
     tracked = set(
         split_z(git.must("ls-tree", "-r", "-z", "--name-only", "--full-tree", worktree.head))
     )
-    paths = [
-        path
-        for path in paths
-        if path in tracked or (worktree.path / local_name(path)).exists(follow_symlinks=False)
-    ]
+    checked_paths: list[str] = []
+    for path in paths:
+        local = worktree.path / local_name(path)
+        try:
+            mode = local.lstat().st_mode
+        except FileNotFoundError:
+            if path not in tracked:
+                raise WorktreePrivacyError(
+                    "UNQUALIFIED: untracked public file disappeared"
+                ) from None
+        except OSError as exc:
+            raise WorktreePrivacyError("UNQUALIFIED: public file metadata failed") from exc
+        else:
+            if not stat.S_ISREG(mode):
+                raise WorktreePrivacyError("UNQUALIFIED: public path is no longer a regular file")
+        checked_paths.append(path)
+    paths = checked_paths
     index = ctx.state_dir / f"wip-index-{os.getpid()}.tmp"
     index.unlink(missing_ok=True)
     try:
@@ -2793,7 +3020,24 @@ def snapshot_worktree(
     ctx: Context, worktree: Worktree, name: str, report: Report
 ) -> tuple[str, str] | None:
     """Record one worktree in the report; the WIP snapshot commit and ref when it is dirty."""
-    paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    try:
+        screen_worktree(Git(worktree.path, ctx.runner, ctx.env), worktree.head)
+        paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    except WorktreePrivacyError as exc:
+        report.wip_complete = False
+        report.worktrees.append(
+            {
+                "path": str(worktree.path),
+                "branch": worktree.branch,
+                "commit": worktree.head,
+                "dirty": None,
+                "privacy": "UNQUALIFIED",
+                "reason": str(exc),
+            }
+        )
+        if worktree.path == ctx.repo:
+            report.dirty = None
+        raise
     report.worktrees.append(
         {
             "path": str(worktree.path),
@@ -2884,6 +3128,11 @@ def publish(ctx: Context, report: Report) -> None:
         try:
             update = snapshot_worktree(ctx, worktree, names[worktree.path], report)
         except SyncError as exc:
+            if isinstance(exc, WorktreePrivacyError):
+                report.wip_complete = False
+                for item in report.worktrees:
+                    if item["path"] == str(worktree.path):
+                        item.update(privacy="UNQUALIFIED", reason=str(exc))
             report.failures.append(f"wip of {worktree.path}: {exc}")
             continue
         if update is not None:
@@ -2894,7 +3143,31 @@ def publish(ctx: Context, report: Report) -> None:
     _push_code(ctx, [update for update in updates if update[0]], report)
 
 
+def _screen_code_push(git: Git, sha: str) -> None:
+    """Refuse known protected outgoing identities before starting a code push."""
+    screen_worktree_tree(git, sha)
+    outgoing = (
+        git.must("rev-list", "--objects", "--no-object-names", sha, "--not", "--remotes=origin")
+        .decode("ascii", "replace")
+        .splitlines()
+    )
+    if any(not SHA_RE.fullmatch(oid) for oid in outgoing):
+        raise WorktreePrivacyError("UNQUALIFIED: malformed outgoing object metadata")
+    if any(oid in PROTECTED_WORKTREE_OIDS for oid in outgoing):
+        raise WorktreePrivacyError("UNQUALIFIED: protected outgoing object identity")
+
+
 def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report) -> None:
+    qualified: list[tuple[str, str]] = []
+    for sha, destination in updates:
+        try:
+            _screen_code_push(ctx.git, sha)
+        except WorktreePrivacyError as exc:
+            report.wip_complete = False
+            report.failures.append(f"publish {destination}: {exc}")
+            continue
+        qualified.append((sha, destination))
+    updates = qualified
     results = push_refs(ctx.git, updates)
     retry: list[tuple[str, str]] = []
     for sha, destination in updates:
@@ -3382,7 +3655,13 @@ def run_sync(ctx: Context) -> Report:
     fetch_all(ctx)
     remote = read_remote(ctx)
     report.branch = current_branch(ctx.git)
-    report.busy = busy_reason(ctx.git, ctx.git_dir)
+    try:
+        report.busy = busy_reason(ctx.git, ctx.git_dir)
+    except WorktreePrivacyError as exc:
+        report.busy = "privacy UNQUALIFIED"
+        report.wip_complete = False
+        report.dirty = None
+        report.failures.append(f"integration: {exc}")
     if ctx.budget is not None and ctx.budget.is_set():
         report.notes.append("the hook's time budget is used up: integration skipped")
     elif report.branch and not report.busy:

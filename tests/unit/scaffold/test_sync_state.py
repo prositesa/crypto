@@ -2268,3 +2268,501 @@ def test_install_task_falls_back_to_the_startup_folder(world: World, tmp_path: P
     code, text = laptop.run("uninstall-task", system="Windows")
     assert code == EXIT_OK, text
     assert not entry.exists()
+
+
+# --- pre-status privacy boundary: inert metadata, never real protected input ----------------------
+def _metadata_git(
+    tree: bytes,
+    index: bytes,
+    calls: list[str],
+    *,
+    heads: tuple[str, ...] = ("a" * 40, "a" * 40),
+) -> sync.Git:
+    """A closed runner: only metadata commands are possible, with no filesystem fallback."""
+    remaining = iter(heads)
+
+    def runner(
+        argv: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        env: Mapping[str, str] | None = None,
+        stdin: bytes | None = None,
+        timeout: float = sync.QUICK_TIMEOUT_S,
+    ) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        assert env is not None
+        assert env["GIT_OPTIONAL_LOCKS"] == "0"
+        assert cwd is None
+        assert stdin is None
+        assert timeout == sync.QUICK_TIMEOUT_S
+        if command == "rev-parse":
+            return Done(0, (next(remaining) + "\n").encode())
+        if command == "ls-tree":
+            assert "-l" not in argv
+            assert "--long" not in argv
+            return Done(0, tree)
+        if command == "ls-files":
+            assert list(argv[-3:]) == ["ls-files", "--stage", "-z"]
+            return Done(0, index)
+        raise AssertionError(f"nonmetadata command reached: {command}")
+
+    return sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+
+
+def _metadata_no_physical_access(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Deny every physical/body path that this fence must precede."""
+
+    def denied(*_args: object, **_kwargs: object) -> Any:
+        raise AssertionError("physical or body access reached before metadata refusal")
+
+    for name in ("stat", "lstat", "open", "read_bytes", "read_text", "resolve"):
+        monkeypatch.setattr(Path, name, denied)
+    for name in ("blob_id", "read_blobs", "read_blobs_batched", "write_blobs", "io_path"):
+        monkeypatch.setattr(sync, name, denied)
+
+
+@pytest.mark.parametrize("origin", ["head", "index"])
+@pytest.mark.parametrize("hazard", ["oid", "name", "secret_dir"])
+def test_prestatus_metadata_refuses_before_any_physical_access(
+    monkeypatch: pytest.MonkeyPatch, origin: str, hazard: str
+) -> None:
+    oid, name = "b" * 40, "public.txt"
+    if hazard == "oid":
+        oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+    elif hazard == "name":
+        name = "deploy/router/BootStrap.toml"
+    else:
+        name = "folder/SeCrEt/otherwise-public.txt"
+    unsafe_tree = f"100644 blob {oid}\t{name}\0".encode()
+    unsafe_index = f"100644 {oid} 0\t{name}\0".encode()
+    tree = unsafe_tree if origin == "head" else b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0"
+    index = unsafe_index if origin == "index" else b"100644 " + b"b" * 40 + b" 0\tpublic.txt\0"
+    calls: list[str] = []
+    subject = _metadata_git(tree, index, calls)
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync.screen_worktree(subject)
+    expected = ["rev-parse", "ls-tree"]
+    if origin == "index":
+        expected.append("ls-files")
+    assert calls == expected
+
+
+@pytest.mark.parametrize(
+    ("tree", "index"),
+    [
+        (b"100644 blob " + b"b" * 40 + b"\tpublic.txt", b""),
+        (b"100644 blob bad\tpublic.txt\0", b""),
+        (b"120000 blob " + b"b" * 40 + b"\tlink\0", b""),
+        (b"160000 commit " + b"b" * 40 + b"\tsubmodule\0", b""),
+        (b"", b"100644 " + b"b" * 40 + b" 2\tpublic.txt\0"),
+        (b"", b"040000 " + b"b" * 40 + b" 0\tsparse/\0"),
+    ],
+)
+def test_prestatus_metadata_unsupported_is_unqualified(
+    monkeypatch: pytest.MonkeyPatch, tree: bytes, index: bytes
+) -> None:
+    calls: list[str] = []
+    subject = _metadata_git(tree, index, calls)
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync.screen_worktree(subject)
+    assert set(calls) <= {"rev-parse", "ls-tree", "ls-files"}
+
+
+def test_prestatus_metadata_allows_public_and_refuses_moving_head(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0"
+    index = b"100644 " + b"b" * 40 + b" 0\tpublic.txt\0"
+    calls: list[str] = []
+    subject = _metadata_git(tree, index, calls)
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        assert sync.screen_worktree(subject, "a" * 40) == "a" * 40
+    assert calls == ["rev-parse", "ls-tree", "ls-files", "rev-parse"]
+    calls.clear()
+    subject = _metadata_git(tree, index, calls, heads=("a" * 40, "c" * 40))
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="HEAD changed"):
+            sync.screen_worktree(subject)
+    assert calls == ["rev-parse", "ls-tree", "ls-files", "rev-parse"]
+
+
+@dataclass
+class _PublicDirectoryEntry:
+    """Synthetic names with a log of every physical-type query."""
+
+    name: str
+    operations: list[tuple[str, str]]
+    kind: str = "file"
+
+    def _observe(self, operation: str) -> None:
+        self.operations.append((self.name, operation))
+        assert self.name.lower() != "bootstrap.toml"
+        if self.kind == "unreadable":
+            raise PermissionError("inert public refusal")
+
+    def is_symlink(self) -> bool:
+        self._observe("is_symlink")
+        return self.kind == "symlink"
+
+    def is_junction(self) -> bool:
+        self._observe("is_junction")
+        return self.kind == "junction"
+
+    def is_dir(self, *, follow_symlinks: bool) -> bool:
+        assert follow_symlinks is False
+        self._observe("is_dir")
+        return self.kind == "directory"
+
+    def is_file(self, *, follow_symlinks: bool) -> bool:
+        assert follow_symlinks is False
+        self._observe("is_file")
+        return self.kind == "file"
+
+
+def test_prestatus_untracked_names_precede_stat_and_preserve_public_ignore_rules(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    operations: list[tuple[str, str]] = []
+    queries: list[tuple[str, ...]] = []
+    root = Path("inert-public-tree")
+    entries = {
+        root: [
+            _PublicDirectoryEntry(name, operations, kind)
+            for name, kind in (
+                ("bootstrap.toml", "unreadable"),
+                ("public.txt", "file"),
+                ("ignored.txt", "unreadable"),
+                ("folder", "directory"),
+                (".git", "unreadable"),
+                ("secret", "unreadable"),
+            )
+        ],
+        root / "folder": [_PublicDirectoryEntry("new.txt", operations)],
+    }
+
+    @contextlib.contextmanager
+    def scan(path: Path) -> Iterator[list[_PublicDirectoryEntry]]:
+        yield entries[path]
+
+    def runner(argv: Sequence[str], **kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        if command == "ls-files":
+            return Done(0, b"")
+        assert command == "check-ignore"
+        names = tuple(sync.split_z(kwargs["stdin"]))
+        queries.append(names)
+        assert "bootstrap.toml" not in names
+        assert ".git" not in names
+        assert "secret" not in names
+        if "ignored.txt" in names:
+            return Done(0, b"ignored.txt\0")
+        return Done(1)
+
+    monkeypatch.setattr(os, "scandir", scan)
+    subject = sync.Git(root, runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    assert sync._untracked_public_paths(subject) == ["public.txt", "folder/new.txt"]
+    assert not any(
+        name in {"bootstrap.toml", "ignored.txt", ".git", "secret"} for name, _ in operations
+    )
+    assert queries == [("folder", "ignored.txt", "public.txt"), ("folder/new.txt",)]
+
+
+@pytest.mark.parametrize("kind", ["symlink", "junction", "unreadable", "other"])
+def test_prestatus_public_link_or_read_failure_keeps_wip_unqualified(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    operations: list[tuple[str, str]] = []
+
+    @contextlib.contextmanager
+    def scan(_path: Path) -> Iterator[list[_PublicDirectoryEntry]]:
+        yield [_PublicDirectoryEntry("public.txt", operations, kind)]
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        assert command in {"ls-files", "check-ignore"}
+        return Done(0 if command == "ls-files" else 1)
+
+    monkeypatch.setattr(os, "scandir", scan)
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+        sync._untracked_public_paths(subject)
+    assert operations
+
+
+@pytest.mark.parametrize("failure", ["directory", "ignore"])
+def test_prestatus_enumeration_and_ignore_errors_are_not_empty_success(
+    monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    @contextlib.contextmanager
+    def scan(_path: Path) -> Iterator[list[_PublicDirectoryEntry]]:
+        if failure == "directory":
+            raise PermissionError("inert public directory")
+        yield [_PublicDirectoryEntry("public.txt", [])]
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        return Done(0) if command == "ls-files" else Done(128)
+
+    monkeypatch.setattr(os, "scandir", scan)
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+        sync._untracked_public_paths(subject)
+
+
+@pytest.mark.parametrize("boundary", ["busy", "status", "snapshot", "read_tree", "integration"])
+def test_prestatus_consumers_deny_metadata_before_physical_commands(
+    monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    calls: list[str] = []
+    unsafe_tree = b"100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f\tpublic.txt\0"
+    subject = _metadata_git(unsafe_tree, b"", calls)
+    ctx = Context(
+        subject.root,
+        subject.root / ".git",
+        subject.root / ".git",
+        Path("inert-home"),
+        "inert",
+        subject.runner,
+        subject.env,
+        "Linux",
+        "sha1",
+    )
+    worktree = sync.Worktree(subject.root, "a" * 40, "main")
+    report = sync.Report("inert")
+    actions: dict[str, Callable[[], object]] = {
+        "busy": lambda: sync.busy_reason(subject, ctx.git_dir),
+        "status": lambda: sync.changed_paths(subject),
+        "snapshot": lambda: sync.snapshot_worktree(ctx, worktree, "main", report),
+        "read_tree": lambda: sync.wip_tree(ctx, worktree, ["public.txt"], "main", report),
+        "integration": lambda: sync.untracked_in_the_way(ctx, subject, "c" * 40),
+    }
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            actions[boundary]()
+    assert calls == ["rev-parse", "ls-tree"]
+    if boundary == "snapshot":
+        assert report.wip_complete is False
+        assert report.dirty is None
+        assert report.worktrees[0]["privacy"] == "UNQUALIFIED"
+        assert report.worktrees[0]["dirty"] is None
+        assert "PARTIAL" in "\n".join(report.lines())
+
+
+def test_prestatus_partial_publish_preserves_public_wip_and_existing_unsafe_ref(
+    world: World,
+) -> None:
+    """Only inert public scratch repositories exist; the unsafe OID is injected metadata."""
+    laptop = world.clone("laptop")
+    unsafe = world.root / "opaque-wt"
+    laptop.git("worktree", "add", "-q", "--detach", str(unsafe))
+    public = unsafe / "public.txt"
+    public.write_text("first public work\n", encoding="utf-8")
+    laptop.sync()
+    original = git(world.origin, "rev-parse", "sync-wip/laptop/opaque-wt", env=world.env)
+    public.write_text("second public work\n", encoding="utf-8")
+    laptop.write("a.txt", "new safe work\n")
+    laptop.write(".cache/public-evidence.txt", "public evidence\n")
+    index_path = Path(
+        git(unsafe, "rev-parse", "--path-format=absolute", "--git-path", "index", env=world.env)
+    )
+    index = index_path.read_bytes()
+
+    def inject(argv: Sequence[str]) -> Done | None:
+        if "-C" in argv and Path(argv[argv.index("-C") + 1]) == unsafe:
+            command = sync.git_subcommand(argv)
+            assert command in {"rev-parse", "ls-tree"}
+            if command == "ls-tree":
+                return Done(
+                    0, b"100644 blob 007735c8c2f6a76bc7e5788597dbf8b32228b47f\tpublic.txt\0"
+                )
+        return None
+
+    laptop.runner = FakeRunner(instead=inject)
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED
+    assert "PARTIAL" in text
+    assert "UNQUALIFIED" in text
+    assert git(world.origin, "rev-parse", "sync-wip/laptop/opaque-wt", env=world.env) == original
+    assert git(world.origin, "show", "sync-wip/laptop/main:a.txt", env=world.env) == "new safe work"
+    assert world.state_files()["cache/public-evidence.txt"] == b"public evidence\n"
+    assert public.read_text(encoding="utf-8") == "second public work\n"
+    assert index_path.read_bytes() == index
+    row = next(item for item in laptop.machine_doc()["worktrees"] if item["path"] == str(unsafe))
+    assert row["privacy"] == "UNQUALIFIED"
+    assert row["dirty"] is None
+    assert laptop.machine_doc()["wip_complete"] is False
+
+
+@pytest.mark.parametrize(
+    "outgoing", [b"007735c8c2f6a76bc7e5788597dbf8b32228b47f\n", b"not-an-object\n", b"\xff\n"]
+)
+def test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata(
+    monkeypatch: pytest.MonkeyPatch, outgoing: bytes
+) -> None:
+    calls: list[str] = []
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        if command == "ls-tree":
+            return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+        assert command == "rev-list"
+        assert "--no-object-names" in argv
+        return Done(0, outgoing)
+
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync._screen_code_push(subject, "a" * 40)
+    assert calls == ["ls-tree", "rev-list"]
+
+
+def test_prestatus_push_keeps_nonforced_ref_and_disables_thin_delta_search() -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        calls.append(tuple(argv))
+        assert sync.git_subcommand(argv) == "push"
+        return Done(0, b"*\t" + b"a" * 40 + b":refs/heads/public\t[new branch]\n")
+
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    outcome = sync.push_refs(subject, [("a" * 40, "refs/heads/public")])
+    assert outcome["refs/heads/public"].status is sync.PushStatus.OK
+    assert "pack.window=0" in calls[0]
+    assert "--no-thin" in calls[0]
+    assert "--force" not in calls[0]
+    assert "--force-with-lease" not in calls[0]
+
+
+@pytest.mark.parametrize("protected", [False, True])
+def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
+    monkeypatch: pytest.MonkeyPatch, protected: bool
+) -> None:
+    calls: list[str] = []
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        assert command == "rev-list"
+        assert "--no-object-names" in argv
+        oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f" if protected else "b" * 40
+        return Done(0, (oid + "\n").encode())
+
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        if protected:
+            with pytest.raises(sync.WorktreePrivacyError, match="protected merge history"):
+                sync._screen_merge_history(subject, "a" * 40)
+        else:
+            sync._screen_merge_history(subject, "a" * 40)
+    assert calls == ["rev-list"]
+
+
+@pytest.mark.parametrize("origin", ["head", "index"])
+@pytest.mark.parametrize("name", ["Bootstrap.toml.", "Bootstrap.toml "])
+def test_prestatus_windows_alias_metadata_refuses_without_physical_access(
+    monkeypatch: pytest.MonkeyPatch, origin: str, name: str
+) -> None:
+    unsafe_tree = f"100644 blob {'b' * 40}\tdeploy/router/{name}\0".encode()
+    unsafe_index = f"100644 {'b' * 40} 0\tdeploy/router/{name}\0".encode()
+    calls: list[str] = []
+    subject = _metadata_git(
+        unsafe_tree if origin == "head" else b"", unsafe_index if origin == "index" else b"", calls
+    )
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync.screen_worktree(subject)
+    assert calls == (
+        ["rev-parse", "ls-tree"] if origin == "head" else ["rev-parse", "ls-tree", "ls-files"]
+    )
+
+
+@pytest.mark.parametrize("name", ["Bootstrap.toml.", "Bootstrap.toml "])
+def test_prestatus_windows_alias_scanner_refuses_before_entry_query(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    operations: list[tuple[str, str]] = []
+
+    @contextlib.contextmanager
+    def scan(_path: Path) -> Iterator[list[_PublicDirectoryEntry]]:
+        yield [_PublicDirectoryEntry(name, operations, "unreadable")]
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        assert sync.git_subcommand(argv) == "ls-files"
+        return Done(0)
+
+    monkeypatch.setattr(os, "scandir", scan)
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+        sync._untracked_public_paths(subject)
+    assert operations == []
+
+
+@pytest.mark.parametrize("name", ["Bootstrap.toml.", "Bootstrap.toml "])
+def test_prestatus_windows_alias_cache_filter_needs_no_stat(name: str) -> None:
+    operations: list[tuple[str, str]] = []
+    entry: Any = _PublicDirectoryEntry(name, operations, "unreadable")
+    walk = sync.Walk()
+    folder = sync.Folder("cache", Path("inert-cache"), is_cache=True)
+    assert sync._visit(folder, entry, name, walk) is None
+    assert operations == []
+    assert walk.seen == []
+    assert len(walk.skipped) == 1
+    assert walk.skipped[0].reason == "unrepresentable Windows name"
+    assert walk.skipped[0].size == 0
+
+
+@pytest.mark.parametrize(
+    ("code", "output"), [(0, b"public.txt"), (0, b""), (1, b"public.txt\0"), (0, b"public.txt\0\0")]
+)
+def test_prestatus_malformed_ignore_output_preserves_unknown_public_wip(
+    code: int, output: bytes
+) -> None:
+    operations: list[tuple[str, str]] = []
+    entry: Any = _PublicDirectoryEntry("public.txt", operations)
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        assert sync.git_subcommand(argv) == "check-ignore"
+        return Done(code, output)
+
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+        sync._ignored_public_paths(subject, {"public.txt": entry})
+    assert operations == []
+
+
+@pytest.mark.parametrize("index", [False, True])
+@pytest.mark.parametrize("framing", ["empty", "empty_after", "duplicate"])
+def test_prestatus_tree_index_reject_empty_or_duplicate_records(
+    monkeypatch: pytest.MonkeyPatch, index: bool, framing: str
+) -> None:
+    record = (
+        (b"100644 " + b"b" * 40 + b" 0\tpublic.txt\0")
+        if index
+        else (b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+    )
+    raw = b"\0" if framing == "empty" else record + (b"\0" if framing == "empty_after" else record)
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync._screen_worktree_records(raw, index=index)
+
+
+@pytest.mark.parametrize("index", [False, True])
+def test_prestatus_empty_tree_or_index_metadata_remains_supported(
+    monkeypatch: pytest.MonkeyPatch, index: bool
+) -> None:
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        assert sync._screen_worktree_records(b"", index=index) == set()

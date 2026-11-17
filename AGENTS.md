@@ -186,6 +186,17 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before any worktree status/add/read-tree or integration path access, screen its current raw
+  HEAD/tree/index NAME and OID metadata without blob sizes. A protected alias, unsupported
+  entry or failed inventory is UNQUALIFIED, never an empty/clean tree. Discover untracked
+  files with a name-first walker and the existing Git ignore policy; never let bulk Git
+  status touch a forbidden basename before filtering. Apply windows_name_problem to metadata
+  and names before any physical query so trailing-dot/space aliases cannot bypass that boundary;
+  accept Git tree/index/ignore records only with complete NUL framing and no empty or
+  duplicate records; check-ignore exit status must also agree with its output.
+  Preserve refused WIP/refs, continue
+  only eligible public work, and report PARTIAL/nonzero while any continuity debt remains.
+
 - HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair, terminal
   check result, review disposition or merge, update the existing `docs/HANDOFF.md` current Now,
   corresponding work-board row and current summary in the SAME commit as the work/result it describes;
@@ -891,3 +902,8 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 - Independent test oracles (Phase8, 2026-11-17): never derive a fixture, expected row or boundary from the subject constant/function it guards without an independent literal or recomputation and an executed biting control. The shared pre-gate now checks added direct constant/private-size uses through its source-pinned AST helper; explicit enum identity uses are distinct from serialized values. Only reachable collected pins count. This narrow static check supplements integrated review and runtime tests; it does not prove dynamic purity or phase acceptance.
 
 - A static oracle guard must distinguish an actual invocation input from an expected result. Any finite exception binds the exact producer, independent consuming controls, import reference and AST site; a path/name-only or generic control-flow exemption is insufficient. Preserve the refusal and make a changed producer/consumer lose that proof.
+
+- Before a Windows run, count UTF-16 units of EVERY final output leaf, pending copy,
+  journal, log and archive path, not only its parent directory. Keep ordinary paths
+  below the measured host limit; use a short unique run label before launch. Preserve
+  an actual overlong-path failure and revalidate unfinished dynamic input fences on retry.

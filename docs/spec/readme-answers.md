@@ -2053,3 +2053,9 @@ The user showed Binance's Smart Money / top traders page (7-day PnL and ROI of l
 ## 2026-11-17 - trader-test .3 goes back to Codex after phase 17's router leg
 
 Codex resumed work. Claude asked when to return .3: after phase 17's running leg, after the whole queue, or at once; the user chose «1». Decision ROUTER-RETURN-AFTER-P17-20261117, ending ROUTER-KEEP-UNTIL-USER-20261116: Claude lets the running p17 router leg finish, starts no further leg (p8, p9 and p20 stay unrun on the router), and returns .3 to Root with a HANDOFF line naming the last leg's run-directory removal and lock state.
+
+## 2026-11-17 - trader-test .3 returned to Root/Codex for Phase 5/6 tests
+
+The user clarified in the Phase 6 session: «حاويه الاختبار المفروض تكون عندك», and reaffirmed to the other Root session: «لا خلاص حاويه الاختبارات خذها انت وكمل شغلك». Decision ROUTER-RETURN-TO-ROOT-20261117 supersedes ROUTER-KEEP-UNTIL-USER-20261116: the test container trader-test (.3) is returned to the Root team for the priority Phase 5/6 work. Claude had already recorded its queue stopped after Phase 17 at 00:18 UTC, with the last run directory removed and no stale lock; p8/p9/p20 were not started. Root-P5 confirmed native0 and yielded one governed native execution slot to Root-P6 while its Phase 5 repair continues.
+
+Run one frozen, qualified job at a time through the official router-pytest/router-gate runner, with START and terminal evidence in HANDOFF. Do not interrupt a running job or break its lock. This changes test scheduling; the existing source, runner, target and deployment restrictions remain in force. Root-P5 keeps the priority merge queue and coordinates its next native leg; Root-P6 currently owns the available .3 execution slot.

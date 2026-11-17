@@ -536,3 +536,10 @@ Intake review `85db463d` led to `61bb0b784`, but full follow-up review `8e394fd2
 unhandled outer/file/transaction/root-close and creation-before-try paths. Its owner is
 repairing those before acceptance. Original findings remain preserved. No main merge or
 release of PR204 is authorized by the bounded source results.
+
+
+Verifier leg B also completed84 PASS on the SAME frozen7a6b source, no other outcomes,
+with PROVEN_CLEAN_AND_UNCHANGED receipt and all2,507 physical files rechecked.
+Together A84/B84 cover the changed offline-verifier file only. The repaired installer,
+intake and full phase remain OPEN. P7 owns no running Docker job after this result;
+new runs wait until the current Phase6 full gate releases capacity.

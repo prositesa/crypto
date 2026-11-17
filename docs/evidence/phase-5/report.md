@@ -1,10 +1,32 @@
 # Phase 5: order management and reconciliation — acceptance report
 
-Status: **OPEN**. Owner: Claude 85437152 / win-naji (readme-answers 2026-10-29, "Claude finishes
-Phase 5; Kimi Code takes Phase 6"). This is the report skeleton. It records what is already true
-on `main` and lists every exit item that is still open. No Phase 5 `phase_gate` row, no phase
-pass, no runtime readiness and no router deployment is claimed. An item counts as passed only
-where this report names its actual result; every other item reads **OPEN**.
+Status: **OPEN**. Current owner: Codex session01a1d35d-362d / win-naji, successor to
+Root01a187fc and Claude85437152 on the same source and evidence. HANDOFF is the current
+work board. No Phase5 acceptance, runtime readiness or deployment is claimed by a component
+pass or merge. Every exit item below remains OPEN until its actual required evidence is joined.
+
+Current checkpoint (2026-11-17T01:33:24.882533+00:00): Phase5 OPEN. ProductFactory9W728 C05660/typesc75; qualifiedoffloopfixture35a22 inW75 sourceC0002b/type1dc/159assertsheld. Originalactual23=7P16F/CLEAN4c6d preserved. Latestfailed16 onW75/T4373d=0P16F/CLEAN25de, allpublicsourceheld/116.1s/noskipdeselect/ownlabelabsent; nowService.core_current1262refuses. Provenfault: primitivebindingcaptureusesget(name,absent), validationusesget(name); ordinaryabsentnativeModuleNamescompareNoneagainstfreshsentinel. RootONEsame-default Service1fixclaimedeb0a79820cbe, allnames/None-vsabsence/foreignshadow/limits/oraclespreserved; otherpredicate statusunknownuntilretest. CandleR6c406static3PASS+68UNRUN/PAGE892-1027/803held, HYGactual82+mutable5RED/currentpureproofunqualified; DataBootstrapBe2bc earlyGILregular isonlyconditionalinput, no productflag/purity/ARMacceptance. Source4/defaultCoreOMS-admin/firstPAPER/union19/all17exits/wholegates/ARM/batch/verifiedmerge/releaseOPEN. Userreturned .3 toRootteam, P6singleexecutionqueue whileP5fixesRED, laterClaudemeteredresultsretained/no passedreplay. Service1same-defaultb197/typePASSf207/sourcefreeze774 physicallyintegratedTHIS_COMMIT receiptbe62fa0e6977/2112mapec1be4c8f69f, no name/guard/None-vsabsence/foreignshadow change; final independentbatch remainsOPEN. NextFIRSTexistinghealthycontrol then15failedONLYifhealthy, preserveold7 andallfailures. CNDactualtype3RED7/2files8163->typedR7failed2freeze37da pendingtype; SourceC01c949 only/68UNRUN. Native4bootstrapARM4PASS/CLEAN4f0a/P6slotidle; fullHOST203START0a063 toolsPASS/A-Bpending notready. Mergequeue203->173->188->181 responsibleRootwithoutuserapproval.
+
+Historical checkpoint (superseded; failures/evidence retained): Phase5 and draft PR181 remain OPEN. اجتاز المصدر الحالي cdae8ce6 فحص الأنواع strict9 وجميع الفحوص الثابتة الأصلية (خروج الأداة0). نتيجة المنسق1185fb7e بقيت RED: قائمة الأثر الآلية تضم36مسارا وتشمل العمارة، لكنها لا تضم التحصين الإلزامي؛ جميع2591بياناتGit و2590ملفا عاما متطابقة قبل الفحص وبعده. لا تعديل لهذه النتيجة ولا حذف للشرط ولا إعادة للفحص الناجح. محاولة تشغيل العمارة والتحصين AH_H انتهت بفشل بنيةتحتية قبل أي اختبار (a17c8615، خروج3، إيصالCLEAN وتطابقالمصدر). استخدم المنسق مسار .venv غير المناسب لتشغيلDocker؛ أثبتت مقارنة فعلية807fc26f أن مسار C:/Python314 المعتمد يصل إلى نفس صورة الاختبار الموجودة، بينما .venv يرفضDockerAPI. المساران علىالمضيف3.14.6؛ لا خلط مع نسخةLinux المطلوبة. لا تغيير للكود أو الصورة أو الحزم أو حدودالاختبار أو ملفاتالصلاحيات والإعدادات. التشغيل الفعلي AH_I انتهى بـ2835نجاحا و4إخفاقات خلال2202.9ثانية (126c97d2، سجل0e18939d)، مع تطابق2591بيانGit و2590ملفا عاما وتنظيف سليم. إخفاقان سببهما رابط مرجعي في قيمة تشغيلية، والثالث ثلاثة فروع تفتقد حراسةوتسجيلVEN، والرابع82عبارةتعريف و5جداولمتغيرةHYG. أُسندت إصلاحات محددة ومتباعدة تحت المطالبة 0d8b6441c27f؛ لا استثناء شامل ولا إخفاء لحالة متغيرة أو تغيير لحدود المنتج. تشغيل19حالة يبقى محجوبا حتى التأهيل الفعلي للإصلاحات. دُمج النشر المالي MARKET قبل القبول والحفظ الفعلي المزدوج والاستعادة الصارمة، مع4اختبارات جديدة ومراجعات مصدر مستقلة مغلقة؛ تشغيلها وأول قبولPAPER لم يتحققا بعد. نجاح54اختبار مخاطرة علىEngine866c وحده (8868af، تنظيف سليم) نتيجة جزئية. نتائجPG35/Native14/PG7/PG9الأصلية وR16H9P55F/f27a محفوظة. المراجعة المستقلة الكاملة لوصلة البيانات R4 انتهت OPEN4 (9e639700): حفظ أصل الاستدعاءات حول الانتظار، والتحقق من نوع parts قبل getters، وحفظ ملكية التمويل وسجل التصفية، وإثبات مالك Core السابق قبل إعلان الصحة. R4 غير مؤهلة؛ R5 أصلحت المصدر لكن فحص Mypy الفعلي سجل35خطأ في3ملفات (da8964df، السجل الكاملc804cb00). R6 أبقت المنطق ونجح فحص Ruffوالتنسيق. إعادةMypy الأولى توقفت بخطأ قراءة المسار الطويل (b42d، خروج2، لا نتيجة أنواع). مع نسخ مطابقة بمسار أقصر، سجل التشغيل الفعلي25خطأ في ملفين (b7d0754f)، مع ثبات2112مدخلا والأصل والنسخة والأدوات والإعدادات؛ ملف الاختبار الثالث سليم. فحصR7 الفعلي للملفين سجل41خطأ (df1ed235)؛ السبب المحدد تنقيح الأنواع عند مقارنة الهوية مع lookupقابللـNone. إصلاحR8 يحتفظ بمراجع محلية typed إلى الكائن نفسه قبل المقارنة، دون castأوAnyأوتعطيل فحص. نتائج35/25/41محفوظة؛ فحصR8 التالي نجح فعليا كماهو مبين؛ نتائج الإخفاق لا يعاد تصنيفها، والمراجعة المجمعة والتشغيل الحالي باقية. طُبّق إصلاح الرابط وحراسةDomainوسجلVENعلى فرعPR181 منaefccb2c (ثلاثة ملفات، Ruffناجح، دون تغيير خوارزمية الفحص أو رسائل الرفض). اختبارا الحراسة السببيان يشملان21حالة جديدة عبر النطاقات الثلاثة؛ تشغيلها وحراسةPFS وإصلاحHYG والتأهيل الحالي والمراجعة المجمعة باقية. أُضيف ملف اختباراتHYGالأصلي إلى نطاق الإصلاح المحدد 8a48f6d2a7f5، مع إبقاء الاختبارات القديمة والآثار المجهولة مرفوضة. اجتازR8 فحص الأنواع الفعلي للملفين (a29f3099، ثبات2112مدخلا والأدوات والأصل والنسخ)، دون إعادة الملفين السليمين. طُبّقت الوصلة بأربعة ملفات على فرعPR181 بعد إثباتc42c لحفظ إصلاحServiceالسابق؛ النواة القديمة وثلاثة ملفاتها محفوظة. الدمج في فرع العمل WIP: المراجعة المستقلة أبقتF17مفتوحا للتحقق قبل قراءة مرجعsys ومدخلات الأدوار، وإعادة تحقق استدعاء التمويل بعد الانتظار؛ يصلحها المؤلف قبل وصلة الحالة التالية. مراجعة مصنفHYGالجزئيe03b أبقت ملاحظتين 75fa8813fdfe؛ لم يدمج ولم يُحسب إزالة للإخفاقات87. التأهيل الحالي و16حالة تشغيلية باقية؛ اكتمال الشموع مازالUNKNOWN حتى وصلة وقتالنشر الأصلي، وربطCore/OMS/admin والقبول الكامل باقٍ. أُسند إصلاح ملكية الحالة الأصلي في خمسة ملفات محددة تحت fd8b9112367e؛ لا تمويه لجداول عامة ولا استثناء للفحص أو تغيير للحدود. مصدر هويةCoreالأصلي موجود بالفعل فيSource5، وإعادة استخدامه قيد التحديد؛ لا هوية مصطنعة من أولقراءةصحة. أُسند منتج وقت مشاهدة الشموع الأصلي إلى postcommit_controls في أربعة ملفات مصدر/اختبار، وخامس لأرقام أسطر PAGE المثبتة فقط؛ التأليف في cache بعد تسجيل النطاق، دون دمج أو قبول بعد. ربط Core/OMS/admin والقبول الافتراضي ما زالا غير مكتملين. جميع17شروط الإغلاق والبوابات الشاملة وARM والمراجعة والدمج والإصدار والنشر تبقى OPEN. HANDOFF records exact current owners and evidence. تحقق لاحق مثبت: إصلاحاتRootالثلاثة اجتازتMypyفعليا9c08 على2112مدخلا، والمراجعة المستقلةe9 أغلقت مصدرها فقط. الوصلة بقيتOPENبعائلتيF01/F03؛ نُقل الإصلاح إلى المستدعي والمنتج الأصليين في نطاق9ملفات 4cad995483bc، لأن حراسة الدالة بعدlookupلا تمنع getterقبلها. يبقى الأصل المالي والحدود والساعة وSource5دون توسعةسلطة. مصنفHYGالجزئيR2 اجتاز مراجعةالمصدر0e45بعد إصلاح ملاحظتيRoot، لكن تشغيله وإثبات الاستدعاءات الحقيقية العابرة للملفات وإزالة5جداولمتغيرة باقية. منتج الشموعR1 مجمد69b6 بفحصRuffوالتنسيق، ولم يفحصأنواعا أو تشغيلا؛ أُسند accessorلوقت النشر الأصلي بملفين 1ba58f625053، دون قراءة ساعة جديدة أو StageAإضافي. لا قبولPAPER أو إغلاقمرحلة من هذه النتائج.
+
+Historical checkpoint below (superseded by the current checkpoint; original failures and evidence retained):
+
+Historical source carrier is draft [PR181](https://github.com/prositesa/crypto/pull/181),
+`claude/p5-primary-receiver`. The QUERY nine-source/three-new-test WIP is integrated from
+manifest `4053ccb508b66faab23ca27e211a2c84176733bd1373159dba6bf1d68c7f4801`;
+static/Mypy12 passed and bounded source review closed9/open0 (`2c7d77aa`). Current integrated source23c pre-gate passed0/207, with all2587 metadata/2586 public raw files held; runtime architecture/new controls and final dependency acceptance remain pending.
+V2/E2/protection completion is not delivered and VERIFY debts remain pending. The original
+prewrite diagnostic used source6c8f72aba09a31599db24141aa701f6645e18515. The actual
+ab579 Linux diagnostic ended RED1/PASS1/CLEAN: the genuine no-op expiry control passed;
+the original receiver still failed before Writer/FULL on a metadata-only DECISION Root change.
+The four-file prewrite no-effect Stale repair has independent source review CLOSED1/OPEN0
+and static checks PASS; current frozen pre-gate passed (0,207 affected paths). Actual Linux diagnostic then failed both cases (0 passed, clean source); the new control used an unsupported native-quality producer on candles/session DATA, and the original receiver still returned CALC_FAILURE with cause not yet established. Test-only correction and bounded original-exception diagnosis are next. Result SHA256 `c58abfa8fb00190601882eccb6dab41f3d748967505ea25b660927f331125f96`. Strict stale-write
+refusal, actual-return authority and original bounded recollection remain required. QUERY source review is closed; runtime, V2 completion and full acceptance remain OPEN. These are bounded source/results, not phase acceptance.
+Evidence: `.cache/p6-full-closure/native-execution-prerequisites-20261107/`
+`native-paper-entry-preflight-v1/nonempty-recovery-v1/s0b-replay-index-v1/`
+`work-lifetime-refusal-v1/market-child/expiry-outcome/`; actual result SHA256
+`1f993dd58b8408ab03fa3f5c0433f205e6683bc5f2c46d0b50bd84ceb96b682d`,
+review `c567a9aefe3c8a92c5b5275bc94de0cb64557821539313bce48770ef1d33f5b7`.
 
 Sources: `docs/ARCHITECTURE.md` AR-P-05 (owner of the exit names), AR-DEMO-02 (the SIM cases),
 the Phase 5 plan `.cache/p5-design/PLAN.md` (tasks E0-E19, hardening H1-H5, verifier V,
@@ -88,39 +110,64 @@ What this does **not** prove: no authoritative gate is GREEN on the merged PR #2
 whole gate was RED, the final tree has focused results only); the router run covered leg B of
 six suites, not the arm64 spot list or leg A; nothing above is a Phase 5 exit result.
 
-## 3. In open draft PRs (not merged, not counted)
+## 3. Verified GitHub merge state; acceptance remains separate
 
-| PR | Branch | Content |
+GitHub was queried on 2026-11-13. The former open-draft table was stale. These actual
+merge commits are carriers; they do not fill any OPEN phase-exit cell. Original failures and
+subsequent qualification remain in their existing evidence.
+
+| PR | Scope | Actual merge commit |
 |---|---|---|
-| #41 | `codex/p5-e15-paper-venue` | E15 PaperVenue. Gate `PR41-e15-373b126d9` RED (19 failures per leg) and a router run with 3 failures; fixes pushed, re-runs recorded in HANDOFF. No GREEN result yet |
-| #52 | `claude/p5-e11-engine` | E11-a: one Binance request builder, `ExecEngine`, CLAIMED_NOT_SENT, P-file 2 |
-| #49 | `claude/p5-si5-gate` | SI5: sbox gate server, venue IO, sockets, verbs |
-| #55 | `claude/p5-e16-control` | E16: LiveGate, GO LIVE package, STOP LIVE, emergency mode, 7.7 procedures |
-| #56 | `claude/p5-si6` | SI6: guard view, G2 permissions, backstops B1-B4, canary |
-| #57 | `claude/p5-mv17-trade` | MV17/MV18: Bybit and OKX trade faces behind VenueLicence |
-| #58 | `claude/p5-e12-protection` | E12: protection, Guard jobs, settings writes |
-| #59 | `claude/p5-e9-streams` | E8 recon reads and E9 user stream over the SafeBox relay |
-| #60 | `claude/p5-e14-tools` | E14: GTX TTL, IOC/FOK, capped IOC, TWAP, failover |
+| [#41](https://github.com/prositesa/crypto/pull/41) | E15 PaperVenue | `456167ed3693cd7953ca07e7b49e1a6e062150b8` |
+| [#49](https://github.com/prositesa/crypto/pull/49) | SI5 gate transport/server | `58f5bcec0fd67a0c96463b803474e097c99f2a01` |
+| [#52](https://github.com/prositesa/crypto/pull/52) | E11 execution foundation | `5edc5b805e2e42c1430a9148a3ed856a99452b2d` |
+| [#55](https://github.com/prositesa/crypto/pull/55) | E16 control | `aa7ea411a99a419c410e0008918743d535cb1e36` |
+| [#56](https://github.com/prositesa/crypto/pull/56) | SI6 guard/backstops | `ca4eb710ca047ce437ca17350544d9071624d257` |
+| [#57](https://github.com/prositesa/crypto/pull/57) | MV17/MV18 trade faces | `19127d2bbc6dfb664bcdcd4dc3c9e57c7234bcff` |
+| [#58](https://github.com/prositesa/crypto/pull/58) | E12 protection | `cff7bb7b1ff28c2da94e939f206b846c9941a578` |
+| [#59](https://github.com/prositesa/crypto/pull/59) | E8/E9 reads and user stream | `faade573ecb11056788416ff68167606cb8d840e` |
+| [#60](https://github.com/prositesa/crypto/pull/60) | E14 tools | `3756aeae8638450ec6583934d90d74951228ec86` |
+| [#136](https://github.com/prositesa/crypto/pull/136) | TRAIN7 integration | `9e1b9eaf73d042515e77e7e790831d20edcb0300` |
 
-Status of each: **OPEN** until merged with its gate result recorded here.
+PR83 (bounded admin reads), PR87 (retained native-risk baseline) and PR181 remain OPEN.
+Their unfinished or superseded obligations must be reconciled against the final carrier;
+no PR is closed or merged merely because its replacement is proposed.
+The actual GitHub state receipt is `expiry-outcome/prewrite-stale-repair-v1/CURRENT_REPORT_PR_STATE.json`.
 
-## 4. Not started
+## 4. Remaining implementation and acceptance
 
-E13 (Recon runtime and the start recovery sequence S0-S11), E17 (AdminApi on core.sock, service
-composition, minimal ctl, manual intake), E18 (tool.sock PAPER intake), E19 (campaigns, real
-SIGKILL tests, `tests/sim/test_exit_keys.py`, the RC-FT01 request-log golden), SI7-SI9 (SI9 needs
-RouterOS commands the user runs himself), H1-H5, V. All **OPEN**.
+Pure V2 E2/H1 codec/derive/check DATA is integrated as source WIP (manifest `0351238a`). Source statics pass; integrated review and model runtime are pending. Original V1 bytes remain held around one insertion. Actual same-FULL writer/replay routing/uniqueness and PROTECT checkpoint completion are not delivered; typed unavailable keeps those debts pending. This is not a phase exit result.
+
+Sources and bounded checks now exist for recovery, admin/runtime composition, PAPER intake,
+protection and campaigns. The former "Not started" paragraph is historical, not current.
+The following acceptance obligations remain OPEN: genuine protected PAPER order and durable
+completion/replay; QUERY/V2/debt and nonflat/working recovery; default application wiring and
+lifetime management; native HTTP cleanup/dependency adoption; actual SafeBox/image/role
+prerequisites; full hardening/mutations/container/phase gates and integrated review; final
+verified merges, required release/deployment and user acceptance. Consult current HANDOFF
+for exact source owners, blockers and next steps; do not replay passed evidence without a
+changed input, failed scope or concrete concern.
+
+All Phase5 external-component obligations from the current plan amendments must also be
+closed with their useful comparison/control, upstream/license disposition and required
+review. Retained CCXT comparison evidence is reused; a plan allocation or library name is
+not acceptance. The final report still needs the complete per-Phase5 component checklist.
 
 ## 5. Retained results and known debts
+
+- Current23c diagnostic is RED2/PASS1/CLEAN (`0e0cfa0c`): only the harness error-preservation control passed. Instance donor restoration was a test setup defect, now source-repaired without changing the production guard. The original receiver failed earlier at the funding-pair conjunction; its prior stale-Writer refusal remains unresolved. Captured original funding predicate diagnosis and corrected failed-only controls are next; no freshness limit changed.
 
 - The emulated arm64 results stay RED as recorded (the ARM56 timeout and the 180 s attempt);
   per readme-answers 2026-10-29 the laptop never runs emulated arm64 again, and every arm64 leg
   of this phase runs on the router.
-- `scripts/linux_gate.py` has no `container` command yet (its commands are `gate`, `pytest`,
-  `tool`, `arm64`, `router-pytest`, `router-gate`, `run`); how the container checks of E16-E19
-  run on the router is **OPEN**.
-- trader-test has no root, so the UID peer broker tests (`tests/safebox/gate/test_admission.py`)
-  cannot run there yet; `container_checks_green` depends on a way to run them. **OPEN**.
+- Actual container/role/isolation/lifecycle acceptance remains OPEN. The earlier no-root
+  setup limitation is historical; current native peer/control evidence must be joined by its
+  exact source and actual receipt. It does not prove deployed Root-owned roles.
+- The trader-test maintenance envelope is reserved for the separately governed transport.
+  An original C186 intent has UNKNOWN interrupted outcome. A later read-only observation
+  confirmed the original empty task/data/runner identities (SHA256 `96d525d6a3cb3ca55121dc0e05be3a164ec885823a36e604514bd6a6b371989b`),
+  not the missing deployment result. No normal router runner may truncate its held lock;
+  resume native gates only after coordinated maintenance release.
 - PR #41 review major: full-state persistence grows with history (`paper.py`, `venue.py`);
   tracked debt before long PAPER runs. **OPEN**.
 - Unverified facts carried to the GO LIVE package (plan section 17, AR-DEMO-02): proven only
@@ -140,14 +187,20 @@ None has run. Each is **OPEN**.
 - U13 router measurements, user-run and read-only: clock offset and round trip from inside the
   container, NVMe fsync p99 under `/data/selftest`, time from power restore to RUNNING.
 
-## 7. Commands for the remaining verification
+## 7. Governed remaining verification
+
+Run only after the relevant frozen source, dependencies, literal selectors and maintenance
+reservation are qualified. Use the existing orchestration and receipts; examples below do
+not authorize a concurrent run or bypass a required gate.
 
 ```powershell
 C:/Python314/python.exe -I scripts/linux_gate.py gate --label P5-E<n>
-C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label P5-E<n>-ARM
+C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg A -- <qualified-paths>
+C:/Python314/python.exe -I scripts/linux_gate.py router-pytest --leg B -- <qualified-paths>
 C:/Python314/python.exe -I scripts/linux_gate.py router-gate --label P5-V-ROUTER
 C:/Python314/python.exe -I scripts/linux_gate.py gate --label P5-V
 ```
 
-Hardening tasks use the labels `P5-H<n>`. Results are recorded here as they arrive; none of the
-above has a Phase 5 exit result yet.
+Target-hardware legs run natively in trader-test172.31.0.3; never emulate arm64 on the laptop
+and never test in the product container172.31.0.2. Hardening uses existing P5-H<n> labels.
+No example above is an executed result or a Phase5 exit pass.

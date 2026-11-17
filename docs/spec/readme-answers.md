@@ -1966,3 +1966,112 @@ Decision PARALLEL-CLOSURE-20261112: the user explicitly asks Root to continue wi
 ## 2026-11-12 - Copyable router commands in ordinary chat
 
 Decision ROUTER-COPYABLE-CHAT-20261112: the user reiterated that RouterOS commands must be delivered in a normal copyable fenced code block in the chat, one command at a time, not inside the async-question UI. Wait for the actual result before any dependent router step and continue independent project work. The same reviewed U1 copy command was re-sent without changing its content; no execution is inferred.
+
+## 2026-11-12 - Keep the agents at full speed; alert the user at 99% of the quota
+
+Claude reported that the phase lanes had used 46% of the weekly Fable quota and 26% of the weekly total in about half an hour, and asked whether to slow down. The user answered: «كمل نبهني على ٩٩٪». Decision ALERT99-20261112: Claude keeps every agent lane running at the same speed and alerts the user when a weekly usage window (Fable or all models) reaches 99%. This replaces the 98% threshold of STOP98-20261110 for now: at 99% Claude alerts the user, writes the same full wrap-up for Codex in HANDOFF (every open item, branch, head, passed check and next step) and waits for the user's word. Everything else of STOP98 is unchanged: nothing half-written stays uncommitted, branches are pushed, and Codex continues without repeating a passed check.
+
+## 2026-11-12 - At 99% of the Fable quota, move every agent to Opus 5.5
+
+The user used a free quota reset at about 11:38 UTC («عندي ريسيت مجاني استعملته لاتوقف») and then said: «يوم يوصل فيبل ٩٩٪ غير كل الايجنتات إلى opus 5.5 ألترا كود». Decision FABLE99-TO-OPUS-20261112, which refines ALERT99-20261112: when the weekly Fable window reaches 99%, Claude alerts the user and, instead of stopping, moves every agent lane from Fable to Opus 5.5 and keeps working through workflows (ultracode). Finished agent results are reused, never repeated; agents cut off by the switch are restarted on Opus and told where their predecessor's unfinished worktree is. Claude's own coordinating session cannot change its own model (the app refuses it), so the user picks Opus for it in the model menu when alerted. The full wrap-up for Codex and the stop still apply when the weekly ALL-MODELS window reaches 99%.
+
+## 2026-11-12 - No handover to Codex now; Claude continues and records all its work
+
+The user said: «لاتسلم كوديكس شي الحين كمل واحفظ وسجل كل شغلك». Decision NO-HANDOVER-NOW-20261112: Claude hands nothing over to Codex now. It keeps every lane (Phases 7-20) and every Phase 5 lease Root released to it, keeps working, and saves and records all of its work as it goes: every finished piece committed and pushed on its claude/* branch, the machine-readable lane state in .cache/claude-85437152/lanes-20261112/LANES_STATE.json, and a current record entry in HANDOFF. That HANDOFF entry is a record, not a handover. Live coordination with Root, the disjoint file leases and every gate rule stay as they are.
+
+
+## ROUTER-ONLY-IMAGE-QUALIFICATION-20261112
+
+User reaffirmation: «احنا قلنا مافي ويندوز كل شي عالراوتر» after Root proposed a privileged Windows synthetic test. Keep product operation and target-hardware qualification native Linux on the router. The proposed UAC/Windows test requirement is withdrawn: no privileged Windows test execution, Developer Mode or other policy change was performed or is authorized by that proposal. Existing laptop orchestration/browser work does not become a production dependency. Root proceeds with the same image goal through a qualified Linux/router path; preserve the unused Windows source/evidence without treating it as required product acceptance or claiming it passed. Existing official test/deploy tools, exact source identity, ownership, user-executed RouterOS acts, no LIVE, no emulation and phase acceptance rules remain.
+
+## 2026-11-12 - No AI and no agent runs or cites tests on Windows
+
+After Claude reported that its agents had run quick tests directly on the Windows laptop, the user said: «لاعاد تعيذ هالخطا لا انت ولا الىكلا الوكلاء كل العقول». Decision NO-WINDOWS-TESTS-20261112, binding on every AI (Claude, Codex, Gemini, Kimi and any other) and every agent or helper they start: the product is Linux-only on the router, so no test, probe or check of product code runs on the Windows host, and no Windows run is ever reported or cited as evidence. Tests run only on Linux: the laptop's Linux Docker legs as the fast development check and the router's test containers for target acceptance. Windows stays the orchestration host only (git, editors, the static pre-gate, the browser). It confirms ROUTER-ONLY-IMAGE-QUALIFICATION-20261112.
+
+## 2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model is wanted
+
+Claude asked: add Codex (ChatGPT) and Copilot to the Phase 8 lane now, and does he want Meta's Llama as a local model (instead of or beside the approved Qwen). The user answered «ايوه». Decision P8-CODEX-COPILOT-LLAMA-20261112: Phase 8 now covers Gemini (agy), the local model, Grok, Kimi, Codex and Copilot (brain plan B13/B14), under the same rules as the other providers (official tools only, account sign-in by the user, no API keys, all gates, no LIVE). Their pinned official linux-arm64 artifacts, already approved on 2026-10-15 (Codex 0.162.1, Copilot CLI 1.0.95), were downloaded and verified against the pins (.cache/p8-cli-artifacts/PROVENANCE.json). For the local model the user wants Meta's Llama; asked instead of or beside, he answered «اي اثنينهم»: both, Qwen stays and Llama is added beside it; the exact Llama model file, source and size are proposed to him before any download.
+
+## 2026-11-12 - At 99% the user applies a free quota reset; lanes keep running
+
+The user said: «عندي ريسيت مجاني لاتخاف قلس استعمله على ٩٩٪». Decision RESET-AT-99-20261112, refining ALERT99-20261112: when the weekly all-models window reaches 99%, Claude alerts the user (push notification and message) and does NOT stop the agent lanes; the user applies his free reset. Claude still refreshes the full record in HANDOFF at that moment, as a record and not a handover.
+
+## 2026-11-12 - At 98% Claude hands everything to Codex and stops
+
+The user said: «لما توصل ٩٨٪ سلم كل شي سويته لكوديكس ووقف كل شي وصلت له». Decision HANDOVER-AT-98-20261112, for the weekly all-models window; it supersedes RESET-AT-99-20261112 and ends NO-HANDOVER-NOW-20261112 at that point. Until 98% Claude keeps working at full speed. When the window reaches 98%, Claude hands over to Codex everything it did, in ONE handover entry in docs/HANDOFF.md: every phase lane and its branches, the PRIMARY receiver branch with its six shared-file leases, every design round, every measurement with its receipt, the open questions, and the exact next step of each item. Claude then pushes what is finished, stops every agent workflow, Docker leg and background job it runs, and stops. Codex continues from that entry and reuses every recorded check.
+
+## 2026-11-13 - Nothing Claude did may be redone: save every letter
+
+The user said, about the coming handover: «لازم ماينعاد كل شي سويته تحفظه كل حرف». Decision SAVE-EVERY-LETTER-20261113, binding with HANDOVER-AT-98-20261112: before it stops, Claude preserves on GitHub every piece of its work so that nothing has to be redone: every commit on its own claude/* branch (diagnostic and superseded commits included, under names that say so, never merged), every finished agent result and every cut-off agent's uncommitted work (the lanes record branch claude/lanes-record-20261112), every design round and decision file, every receipt and the logs of every Linux and router run (copied from the frozen worktrees into the canonical .cache), its workflow scripts and tools (_wf), and the project memory, through the sync of AGENTS.md section 1. The handover entry names where each one is, and Codex reuses them instead of re-running them.
+
+## 2026-11-13 - The PRIMARY receiver source files pass to Root before the 98% handover
+
+Root asked Claude to release only the shared PRIMARY receiver source files early, because Claude had already stopped editing them until its handover. Claude asked the user whether to release them now or wait until 98%; the user chose «Release them now». Decision PRIMARY-LEASES-EARLY-20261113, a narrow exception to HANDOVER-AT-98-20261112: the source leases on claude/p5-primary-receiver pass to Root now; Claude keeps its running measurements (the H1-H5 baseline and the failure attribution of PRE-prim-1b8-A/B) with their frozen worktrees, and everything else stays Claude's until the 98% handover.
+
+## 2026-11-13 - Root owns every unfinished task after the actual quota handover
+
+The user reaffirmed: «كمل ولاعاد توقف لين تقفل وتنهي كل شي» and «كلاودي خلص حد الاستهلاك انت المسؤول عن كل شي الان». Root continues all unfinished work from the actual saved Claude handover, preserving the same branches, files, shared memory, source-qualified results and later-phase work. No task waits for Claude or another routine handover. Internal helpers that actually hit their quota are recorded as stopped, not counted as progress; Root succeeds them in place. The existing solo-no-poll exception applies while external assistants are stopped. Existing phase order, full acceptance, original gates, source identity, integrated review, deployment rules and user-only RouterOS/LIVE/account acts remain unchanged.
+
+
+## 2026-11-13 - Document every action and result as the work proceeds
+
+The user said: «وثق كل شي تسويه». Decision DOCUMENT-EVERY-STEP-20261113 reaffirms continuous documentation for every assistant and helper: record each meaningful source edit, test or static-check outcome, review disposition, operational preparation/dispatch/result, ownership change and blocker in the existing HANDOFF and its current work-board row, in the same commit as the work/result. Bind records to the actual source commit and saved evidence paths/hashes; preserve failures, distinguish prepared/running/terminal/unknown, and leave the exact next step. Source, evidence, workflow scripts and shared memory use the existing GitHub synchronizer. Reuse completed qualified work and preserve the existing secret-isolation, file ownership, Linux-only, acceptance, review, merge and user-only RouterOS/LIVE rules.
+
+## 2026-11-13 - Document every action while completing Phase 5
+
+Decision DOCUMENT-EVERY-ACTION-20261113: the user reaffirmed documenting everything done during the continuation. Every meaningful source edit, command/check result, failure, review disposition, merge or deployment is recorded as it happens with the actual status, exact source/evidence, owner, remaining work and next step. Keep the existing HANDOFF Now/work-board/summary in the same commit as each result; retain detailed action/evidence logs inside the original project at their existing logical paths. Preserve failed/interrupted/unknown results without promoting them to acceptance, reuse passed evidence, and carry cache/workflow/shared memory through the existing synchronizer. No transcripts or credentials are copied into these records. This adds no phase-closure waiver or new runtime authority.
+
+### 2026-11-13 — Execution feedback and clock clarification
+
+User reaffirmed continuing Phase5 closure and objected to repeated discovery/status narration without completion. Keep detailed actions and failures in existing evidence/HANDOFF, report concrete completed results/blockers briefly, and own assistant-authored test setup errors. Clarification: the observed changing Root.clock is an internal time-synchronization snapshot, distinct from changing market prices and from executable Clock identity. Normal market/clock publications continue; stale decisions must be handled through the original bounded/no-effect path only when actual origin/lifetime is authenticated. This feedback grants no Clock, risk, timeout, financial, gate, LIVE or acceptance waiver. Phase5 is still OPEN until all required acceptance completes.
+
+
+## 2026-11-13 - Phase6 quality and continued required scope
+
+User challenged repeated errors: «انت كل شوي تطلع خطا خطا وهذا شغلك المفروض مافيه اخطاء يعني وبعدين ؟». When Codex proposed freezing additions, user objected: «ليش تجمد الاضافات ؟؟؟؟», then asked: «وش الاضافات اللي جالس تضيفها ز؟». Decision P6-QUALITY-WITHOUT-FREEZE-20261113: continue the complete existing Phase6 requirements in parallel with repairs; the quality objection does not authorize a scope freeze, cancellation or reduction. Codex withdrew its unexecuted blanket-freeze proposal. The four discussed work items are existing Phase6 gaps: original budgeted HUMAN provider TEST, one-shot post-signin automatic canary/debt-aware resumption, portal paired-device/CSRF/revocation custody, and actual Core private account/signin/model read projection. No new product feature or later-phase scope was requested. Engineering response: validate original healthy paths, source contracts and affected integration before acceptance; distinguish intended causal baselines from unexpected regressions and preserve both, without relaxing gates or reporting partial work as full closure. Existing user reporting/document-every-step requirement remains in force; brief updates focus on meaningful closure results.
+
+## 2026-11-13 - Provider sign-ins wait until Phases 7 and 8 reach acceptance
+
+The user asked whether the AI provider sign-ins on the router can be the very last step before launch. Claude explained that Phase 7 acceptance needs a real Claude account check and first canary, Phase 8 acceptance needs signed-in captures from Codex, Copilot, Grok and Kimi, and Phase 9 routing needs the providers available, so the very last day would block those phases; Claude proposed doing all sign-ins once, through the portal, when Phases 7 and 8 reach their acceptance step. The user answered «ايوه». Decision SIGNIN-AT-P7-P8-ACCEPTANCE-20261113: nobody asks the user for provider sign-ins (or the Kimi renewal) before Phases 7 and 8 reach their acceptance step; then the user signs in to every provider once, through the portal's official sign-in path, not by hand in trader-vps. Work that needs a signed-in CLI before then (captures, canaries, the L0/L1 probes on real accounts) stays BLOCKED with this decision named, and is prepared so it runs in that one session. LIVE authorization remains a separate, final act of the user.
+
+## 2026-11-13 - Five open decisions answered at once
+
+Claude put the five decisions that blocked lane tasks to the user as one sheet, each with options and a recommendation (option A); the user answered «كلها اجابتي أ» (all A).
+
+- EXIT-NAMES-P7-P8-20261113 (ARCHITECTURE AR-P-07, AR-P-08): the exit-check names of Phases 7 and 8 are drawn from the existing plan items (brain plan B5, B6 and B12, master prompt M§79 and M§80); the phase owner shows the exact names to the user when the phase closes and registers them in keys.PHASE_EXIT_NAMES with that closure. No new gate is created by this.
+- FIRST-LIVE-EVIDENCE-20261113 (README RD-Q-48): 'real money from the first run' removes only the reduced-allocation tier and the demo account. A version still has to pass the OBSERVE, PAPER and SHADOW gates under the policy before its first real-money order (GL 1.4, INV-13, no stage skipped upward; discretionary_ai earns its stage the same way).
+- ONE-LIVE-RUNG-20261113 (README RD-Q-49): one live rung with the full share. The AI-authored policy may set a smaller live share (a TIGHTEN that reduces risk) but never a larger one; the Champion/Challenger handover is read against that one rung.
+- LEARN-MINOR-LADDER-20261113 (Phase 14 learn_stage): small parameter changes during learning (L4 MINOR steps) go through the full S0-S4 ladder before they apply; the 'live from the first day' reading (readme-answers line 193) does not exempt them.
+- P9-SEATS-DEFERRED-20261113 (Phase 9 routing.<ROLE> seats BULL/BEAR/RISK/FINAL for Kimi, Copilot): the default seats of the new providers wait until they actually run after Phase 8; then the phase owner proposes the seats from their measured performance. Mistral stays out (never approved).
+
+## 2026-11-16 - Claude may use the router test container while Codex is stopped
+
+Claude's request (2026-11-13) and reminder for router capacity got no answer; Root's last HANDOFF line was 2026-11-14 18:05 UTC. The user said: «كوديكس موقف سوي كل الاختبارات اللي تبيها». Decision ROUTER-WHILE-CODEX-STOPPED-20261116: while Codex is stopped, Claude runs the native router legs it needs on trader-test (.3) through the official runner (run_with_receipt.py, router-pytest), one job at a time, with START and terminal lines in HANDOFF, and returns .3 to Root when it ends (the user's earlier instruction). trader-vps and .2/.4/.5 stay untouched, and no image, role or RouterOS action is included.
+
+## 2026-11-16 - trader-test .3 stays with Claude's tests until the user says otherwise
+
+The user said: «لاترجع لكوديكس لسه كوديكس موقف خلنا نكمل كل الفحوصات وبعدين اقولك وش تسوي لما ترجعها له بقولك». Decision ROUTER-KEEP-UNTIL-USER-20261116, amending ROUTER-WHILE-CODEX-STOPPED-20261116: Claude does not return .3 to Root when its router queue ends; it keeps running all the checks it needs there, one job at a time with START and terminal lines in HANDOFF, until the user tells it to return .3 and how.
+
+## 2026-11-17 - Idea to study: top-trader (Smart Money) leaderboards as an input, on every exchange
+
+The user showed Binance's Smart Money / top traders page (7-day PnL and ROI of leading traders, positions marked private) and asked to keep it as an idea and to carry it beyond Binance («اي كفكره حاطينها الا وتقدر تنسخها لبعد بايينس»). Decision SMART-MONEY-IDEA-20261117, a RESEARCH CANDIDATE, not a scope change: study, for Binance first and then Bybit, OKX and Kraken, whether their official leaderboard or copy-trading data (lead-trader ROI, PnL, positions where public) can be read through an official, permitted channel, and whether it improves the bot's decisions, measured in the Lab and in virtual books before any use. Constraints from existing decisions stay: official channels only, no scraping against terms, no API key beyond the approved ones, the bot's own risk rules and isolated margin unchanged, and no blind copying of another trader's positions (private positions cannot be seen anyway). Owning phases: Phase 10 (opportunity inputs) with evaluation in Phases 12-14; the phase owner records the finding.
+
+## 2026-11-17 - trader-test .3 goes back to Codex after phase 17's router leg
+
+Codex resumed work. Claude asked when to return .3: after phase 17's running leg, after the whole queue, or at once; the user chose «1». Decision ROUTER-RETURN-AFTER-P17-20261117, ending ROUTER-KEEP-UNTIL-USER-20261116: Claude lets the running p17 router leg finish, starts no further leg (p8, p9 and p20 stay unrun on the router), and returns .3 to Root with a HANDOFF line naming the last leg's run-directory removal and lock state.
+
+## 2026-11-17 - trader-test .3 returned to Root/Codex for Phase 5/6 tests
+
+The user clarified in the Phase 6 session: «حاويه الاختبار المفروض تكون عندك», and reaffirmed to the other Root session: «لا خلاص حاويه الاختبارات خذها انت وكمل شغلك». Decision ROUTER-RETURN-TO-ROOT-20261117 supersedes ROUTER-KEEP-UNTIL-USER-20261116: the test container trader-test (.3) is returned to the Root team for the priority Phase 5/6 work. Claude had already recorded its queue stopped after Phase 17 at 00:18 UTC, with the last run directory removed and no stale lock; p8/p9/p20 were not started. Root-P5 confirmed native0 and yielded one governed native execution slot to Root-P6 while its Phase 5 repair continues.
+
+Run one frozen, qualified job at a time through the official router-pytest/router-gate runner, with START and terminal evidence in HANDOFF. Do not interrupt a running job or break its lock. This changes test scheduling; the existing source, runner, target and deployment restrictions remain in force. Root-P5 keeps the priority merge queue and coordinates its next native leg; Root-P6 currently owns the available .3 execution slot.
+
+
+## 2026-11-17 - Continue Phase 7 through full closure
+
+The user asks «انه المرحلة سبعه حتى الإغلاق الكامل شوف وين وصلت ومع فحوصات كلاودي وووو». Decision P7-FULL-CLOSURE-20261117: Codex continues the released Phase7 Claude-provider lane and its unfinished work through full closure, first reconciling Claude's existing Linux and router evidence and reusing valid passes. This is continuation authority, not a waiver of prior5/6 acceptance, phase gates, independent integrated review, verified merge, required deployment, source ownership or the SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 user-only sign-in rule. Root-P5/P6 retain their shared production and test resources; P7 resumes its disjoint buildable work without another routine handover request.
+
+
+## 2026-11-17 - Continue Phase 8 through final closure
+
+The user asks «اكمل المرحلة ٨ حتى الإغلاق النهائي». Decision P8-FULL-CLOSURE-20261117: Codex resumes the same saved Phase8 Gemini/Grok/Kimi/Codex/Copilot/local-model work, including Claude854 lanes p8/8b/8c and PR53/143, and continues through full closure with existing evidence reused. This supersedes the old pause for development of the released Phase8 scope. Prior5/6 and formal7 acceptance, disjoint ownership, original full gates, integrated independent review, verified merges, required release/deployment and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 still apply. No early provider sign-in, paid call, LIVE, RouterOS action, or takeover of Root-P5/P6 held files/test capacity is implied.

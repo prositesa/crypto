@@ -808,7 +808,7 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Coordination event times come from the actual UTC clock or verified Git/receipt metadata, never an estimated future time. A prepared handover is not an executed transfer: keep current ownership until the owner posts the explicit execution marker in the current HANDOFF, and recheck new messages before dispatching a formerly reserved check. Preserve and correct premature claims; do not reset valid source work or duplicate a newly started run.
 
-- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result.
+- Lifecycle tests obey the original nonzero-yield rule even for a fixed small cancellation loop. Before the first expensive pre-gate, inspect new loop waits with its literal/async-loop guards as well as Ruff; keep cancellation counts and assertions unchanged when fixing a refused zero-delay yield. A static refusal is not an observed target-hardware starvation result. Include shared settling helpers in that literal inventory; a helper outside the test body is still covered, and Ruff/Mypy success never substitutes for the original loop guard.
 
 (88) A post-FULL source value is authenticated by its defining capture callback and every consumed graph/property/slot operand BEFORE a getter or dispatch, not by exact result type/publication id alone. Retain the original callback and authenticate the existing closed helper alias/census; a mutable cast/selector must not transform its return. Supplier refusal preserves original committed accounting and the exact source error; it never makes the FULL a rollback. Keep genuine donor0/refusal/restoration controls and physical retirement separate from source acceptance.
 
@@ -841,6 +841,16 @@ they stay where Claude Code keeps them and on claude.ai.
 - During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.
 
 - When adding a durable outcome after a native acceptance branch, preserve the original currentness fence/effect order, reuse the actual recorded completion observation, and latch admission plus bare-rethrow any newly added reference/model/append failure; never infer accepted history from missing verdict or restore readiness on replay.
+
+- Canary timer controls must use the actual Admin verb/key contract: ROLES_SET owns model keys, not MIN_GAP. Set budgets through an already-supported CYCLE_SET path or explicit scoped HUMAN fixture input before owner construction; never widen an admin verb or global fixture default to make setup pass.
+
+- A negative activity/timing control must anchor the actual latest provider activity record (including a later AiCall), so it isolates the timing fence rather than also failing because its source is stale. Original native ACCEPTED_CURRENT plus real invocation/source lineage alone resets canary backoff; old OK/NOT_CHECKED or reconstructed echo does not.
+
+- Validate the original budget clock/ledger while a canary timer is still in the future; a due time must not hide regression, drift or source errors. Propagate the original primary, retain original debt and counted debits, and never turn a no-effect budget view into admission.
+
+- Distinguish unrelated HUMAN UNKNOWN debt from a never-admitted automatic sign-in source. Its first probe may resume only after actual original retirement; UNKNOWN is not an invented automatic failure. This exception covers only absent/UNKNOWN verdicts: an actual joined native HUMAN REJECTED seeds the first15min progression and holds unpaid automatic sign-in work. The implementation must explicitly test the missing native fact before skipping that source; last=None and TEST verb alone also discard a real rejection. A new explicit HUMAN TEST retains its original budgeted authority. Fresh sign-in/account/model/settings never reset or bypass an extant known failure chain; only genuine qualified native ACCEPTED_CURRENT may reset it. Coalesce a later real automatic admission with an unpaid sign-in, without rewriting a HUMAN TEST as that work.
+
+- Runtime sign-in views are per-provider current state and may replace prior sessions. Prove historical sign-in counts with original durable HUMAN SIGNIN_START records and the real SID mint-prefix lineage; never turn a private live-view count into a historical-retention requirement or change product retention to satisfy that oracle.
 
 ## 5. Before you stop (or when a usage limit is near)
 

@@ -337,6 +337,37 @@ class CallBudget:
             self._cadence(provider, limits, entries, now),
         )
 
+    def check_probe_availability(self, provider: ProviderId, account: str) -> None:
+        """Inspect original PROBE limits without admission or a durable effect.
+
+        This projection supplies only an expected refusal and its native retry
+        time. Original reserve remains authoritative after any intervening work.
+        """
+        if type(provider) is not ProviderId or type(account) is not str:
+            raise ValueError("BRAIN_PROBE_AVAILABILITY_REFUSED")
+        now = self._now()
+        limits = self._settings.budget(provider)
+        entries, dispatched, completed = self._ledger(now)
+        if provider not in self._settings.enabled:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        self._parked(entries, provider, account, now)
+        calls = self._calls(provider, dispatched, completed)
+        self._windows(limits, calls, now)
+        pending = [
+            row
+            for key, row in dispatched.items()
+            if key not in completed and row.deadline_utc_ns >= now
+        ]
+        if (
+            len(pending) >= self._settings.max_concurrent_calls
+            or sum(row.provider_id is provider for row in pending) >= limits.max_parallel
+        ):
+            raise BudgetRefusedError(
+                BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
+            )
+        if self._cadence(provider, limits, entries, now) is None:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+
     def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
         if type(record) is not AiDispatchRecord:
             raise ValueError("NATIVE_DISPATCH_REQUIRED")

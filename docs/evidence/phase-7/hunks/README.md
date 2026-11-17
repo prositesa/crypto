@@ -18,7 +18,7 @@ native window, a provider run, a sign-in or phase acceptance.
 | `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row), `test_brain_cli_install.py` (intake fixture). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c |
 | `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c |
 | `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, round 5 r5a |
-| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 33 test functions, 112 items, plus the native root mode `--root-native-cli-install` (47 named controls) | r4b, round 5 r5a |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 36 test functions, 120 items, plus the native root mode `--root-native-cli-install` (48 named controls) | r4b, round 5 r5a |
 
 | `deploy__router__Dockerfile.patch` | `deploy/router/Dockerfile` | `e5db4c059501e2168758daa4c4664ac25f57e7e4` | see RECORD-r5b | held Phase 5/6 image owner | image/entrypoint controls | r5b |
 | `deploy__router__.dockerignore.patch` | `deploy/router/.dockerignore` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | image-context controls | r5b |
@@ -27,6 +27,8 @@ native window, a provider run, a sign-in or phase acceptance.
 | `tests__unit__deploy__test_image_context.py.patch` | `tests/unit/deploy/test_image_context.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself | r5b |
 | `tests__unit__deploy__test_entrypoint_static.py.patch` | `tests/unit/deploy/test_entrypoint_static.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself, including r6b transitive loader/ancestor | r5b/r6b |
 | `tests__unit__deploy__test_container_checks.py.patch` | `tests/unit/deploy/test_container_checks.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself | r5b |
+
+| `tests__unit__deploy__test_brain_cli_bundle_properties.py.patch` | `tests/unit/deploy/test_brain_cli_bundle_properties.py` (new file) | `0eb40fd6b` | absent | none; test-only proposal | five bounded verifier properties; no install or execution | r6c |
 
 The two brain_cli_install rows are delivered (r4b in round 4, extended by r5a in round 5). Their
 record, with every measurement, design note and the code/control/mutant table, is

@@ -1,6 +1,7 @@
 # Phase 7: Claude provider — acceptance report
 
-Status: **OPEN**. Owner: ROOT Codex 01a187fc / win-naji (user, 2026-10-29).
+Status: **OPEN**. Current owner: Codex P7 01a1e726-55ac / win-naji (2026-11-17),
+continuing Claude854's released lane and Root's original provider work.
 This report records bounded deliveries and the requirements still needed for full acceptance.
 No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 
@@ -430,3 +431,52 @@ gives `CONTROLS-CHECK GREEN 0`. The AST census finds 41 codes = REFUSALS = contr
 functions, 112 cases and 47 native controls. Every test is UNRUN-PENDING-LINUX, and the native
 root mode has no runner on main (`--root-control` choices). No phase, gate or native GREEN is
 claimed. Nothing here authorizes a run, deploy, download, sign-in, RouterOS change or LIVE act.
+
+
+## Current continuation, 2026-11-17
+
+The user requested full Phase7 closure (P7-FULL-CLOSURE-20261117). The prior hold is
+superseded for development by PARALLEL-PHASES-7-20-20261112; full Phase5/6 acceptance,
+shared source leases, the native queue and real-account acceptance still apply.
+
+Verified retained receipts on source `0eb40fd6b48ab87676304630aea007ffb550fb2f`:
+
+| Evidence | Result | Scope and limit |
+|---|---|---|
+| `PRE-lane-p7-A` | 1,521 passed, exit0, clean source identity | architecture + builder + offline verifier |
+| `PRE-lane-p7-B` | 1,521 passed, exit0, clean source identity | same three paths |
+| `ROUTER-lane-p7-B` | 1,521 passed, aarch64, clean source identity, run removed | explicitly DIAGNOSTIC_NOT_QUALIFYING; no root-installer or full-phase acceptance |
+
+Canonical receipt hashes and interpretation are in
+`.cache/p7-claude-provider/continuation-20261117/retained-checks.json`. These passes are
+reused only for their original input set. No previous GREEN suite is repeated here.
+
+The three interrupted round6 slices resumed in their existing worktrees and were ordinary
+merged into the original `claude/p07-lane`:
+
+- r6a `0db29421`: eight new installer-control cases, explicit root/run preconditions,
+  record-size cap control and refusal-site checks; product installer bytes unchanged.
+- r6b `5e5fa311`: transitively loaded accounts module and root0755 library ancestor
+  checked in the census control; conditional invocation wording corrected.
+- r6c `df42554d`: five offline verifier property functions and five additional root-verifier
+  properties delivered as a new-file hunk. The 55 pre-existing test/class ASTs and verifier
+  product source are unchanged. The root/offline differential uses the SAME approved tar;
+  arbitrary offline candidate acceptance is not a production approval.
+
+Static checks for each slice passed as recorded in the existing cache. New Linux runtime
+checks, applied root-property typing and the integrated review are still OPEN at this
+checkpoint. Current patch hashes/counts are authoritative in the two RECORD files and
+hunk index. The root-property hunk has its own full-index applied blob.
+
+Dependency source was re-read at main `273df2b858`: no CLI installer native root-control
+exists; the release command grammar has no cli-install/cli-list, the published Claude
+profile tree pin remains empty, and release/image/role inputs remain with Phase5/6.
+B12's additive README section now states the actual one-job native route and preserves its
+original README prefix. These are remaining producers, not gates waived by unit passes.
+
+Next: finish the actual Linux two-build proof using the already approved artifact; run only
+new/changed offline properties with source receipts; close integrated source review and
+publish a bounded Draft PR. Then qualify/apply the held installer/image/activation inputs
+with their current owner, complete runner/S01-S26/hardening, actual root/native checks,
+B12/real-account acceptance at its approved time, full gates, review, verified merges and
+required deployment. Phase7 stays OPEN until all required scope and prior dependencies close.

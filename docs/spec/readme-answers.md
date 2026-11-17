@@ -2107,3 +2107,7 @@ Decision CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117. The user told Claude 85437152 
 3. Claude's own budget rule is unchanged: at 98% of its own weekly window it records everything in HANDOFF and stops; with Codex stopped it then waits for its reset or the user. LIVE, paid requests, credential entry, provider sign-ins and RouterOS acts stay the user's.
 
 Clarification the same day: «لاتحدد وش بتسوي لانك ماتدري كوديكس وين يوقف وايش ينجز / انت بتستلم كل شي بعد مايكون باقيله بس ٢٪؜ / وتكمل المراحل لين تقفلها كامل مع الحاويات» (do not fix what you will do, since nobody knows where Codex stops or what he finishes; you take over everything once he has only 2% left and close the phases completely with the containers).
+
+## 2026-11-17 - No inbox watching while Codex is stopped
+
+The user told Claude 85437152: «كوديكس حاليا موقف مايتاج تتابع الرسايل بينك وبينه كل شي معك» (Codex is stopped now; no need to follow the messages between you and him; everything is with you). Decision SOLO-NO-CODEX-POLL-20261117, the mirror of SOLO-NO-CLAUDE-POLL-20261110: after Codex's executed handover (CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117), Claude suspends the HANDOFF inbox watcher, repeated polling and ACK work while Codex stays stopped, and continues all inherited work without waiting for Codex. The tools and the unread state are preserved; no fabricated answer. Live coordination resumes when Codex actually returns.

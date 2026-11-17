@@ -107,6 +107,74 @@ def test_official_pins_and_complete_member_census() -> None:
     assert qualifier.ELF_HEADER_BYTES == 64
     assert qualifier.ELF_AARCH64 == 183
     assert qualifier.GNU_MAGIC == b"ustar  \0"
+    # Full literal rows bind the producer before any census-derived oracle below.
+    assert (
+        qualifier.Member("bin/ollama", "0", 27537032, 0o755, ""),
+        qualifier.Member("lib/ollama/CPP_HTTPLIB_LICENSE", "0", 1075, 0o644, ""),
+        qualifier.Member("lib/ollama/GO_LICENSE", "0", 122002, 0o644, ""),
+        qualifier.Member("lib/ollama/LLAMA_CPP_LICENSE", "0", 1078, 0o644, ""),
+        qualifier.Member("lib/ollama/LLAMA_CPP_VENDORS_LICENSE", "0", 7257, 0o644, ""),
+        qualifier.Member("lib/ollama/cuda_v12/", "5", 0, 0o755, ""),
+        qualifier.Member(
+            "lib/ollama/cuda_v12/libcudart.so.12", "2", 0, 0o777, "libcudart.so.12.8.90"
+        ),
+        qualifier.Member("lib/ollama/cuda_v12/libcublasLt.so.12.8.5.5", "0", 719833184, 0o755, ""),
+        qualifier.Member(
+            "lib/ollama/cuda_v12/libcublas.so.12", "2", 0, 0o777, "libcublas.so.12.8.5.5"
+        ),
+        qualifier.Member(
+            "lib/ollama/cuda_v12/libcublasLt.so.12", "2", 0, 0o777, "libcublasLt.so.12.8.5.5"
+        ),
+        qualifier.Member("lib/ollama/cuda_v12/libggml-cuda.so", "0", 416305680, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v12/libcudart.so.12.8.90", "0", 724096, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v12/libcublas.so.12.8.5.5", "0", 115326664, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v13/", "5", 0, 0o755, ""),
+        qualifier.Member(
+            "lib/ollama/cuda_v13/libcublasLt.so.13", "2", 0, 0o777, "libcublasLt.so.13.1.1.3"
+        ),
+        qualifier.Member("lib/ollama/cuda_v13/libcudart.so.13.0.96", "0", 707752, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v13/libggml-cuda.so", "0", 252203552, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v13/libcublasLt.so.13.1.1.3", "0", 629945952, 0o755, ""),
+        qualifier.Member("lib/ollama/cuda_v13/libcublas.so.13.1.1.3", "0", 61910216, 0o755, ""),
+        qualifier.Member(
+            "lib/ollama/cuda_v13/libcublas.so.13", "2", 0, 0o777, "libcublas.so.13.1.1.3"
+        ),
+        qualifier.Member(
+            "lib/ollama/cuda_v13/libcudart.so.13", "2", 0, 0o777, "libcudart.so.13.0.96"
+        ),
+        qualifier.Member("lib/ollama/libggml-base.so", "2", 0, 0o777, "libggml-base.so.0"),
+        qualifier.Member("lib/ollama/libggml-base.so.0", "2", 0, 0o777, "libggml-base.so.0.25.3"),
+        qualifier.Member("lib/ollama/libggml-base.so.0.25.3", "0", 858848, 0o755, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.0_1.so", "0", 923952, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.2_1.so", "0", 923624, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.2_2.so", "0", 923624, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.2_3.so", "0", 923616, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.6_1.so", "0", 989104, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv8.6_2.so", "0", 989104, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv9.2_1.so", "0", 989104, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml-cpu-armv9.2_2.so", "0", 989104, 0o644, ""),
+        qualifier.Member("lib/ollama/libggml.so", "2", 0, 0o777, "libggml.so.0"),
+        qualifier.Member("lib/ollama/libggml.so.0", "2", 0, 0o777, "libggml.so.0.25.3"),
+        qualifier.Member("lib/ollama/libggml.so.0.25.3", "0", 266216, 0o755, ""),
+        qualifier.Member("lib/ollama/libgomp.so.1", "2", 0, 0o777, "libgomp.so.1.0.0"),
+        qualifier.Member("lib/ollama/libgomp.so.1.0.0", "0", 271576, 0o755, ""),
+        qualifier.Member("lib/ollama/libllama-common.so", "2", 0, 0o777, "libllama-common.so.0"),
+        qualifier.Member(
+            "lib/ollama/libllama-common.so.0", "2", 0, 0o777, "libllama-common.so.0.5.0"
+        ),
+        qualifier.Member("lib/ollama/libllama-common.so.0.5.0", "0", 4614416, 0o755, ""),
+        qualifier.Member("lib/ollama/libllama-quantize-impl.so", "0", 68560, 0o755, ""),
+        qualifier.Member("lib/ollama/libllama-server-impl.so", "0", 3168584, 0o755, ""),
+        qualifier.Member("lib/ollama/libllama.so", "2", 0, 0o777, "libllama.so.0"),
+        qualifier.Member("lib/ollama/libllama.so.0", "2", 0, 0o777, "libllama.so.0.5.0"),
+        qualifier.Member("lib/ollama/libllama.so.0.5.0", "0", 3763160, 0o755, ""),
+        qualifier.Member("lib/ollama/libmtmd.so", "2", 0, 0o777, "libmtmd.so.0"),
+        qualifier.Member("lib/ollama/libmtmd.so.0", "2", 0, 0o777, "libmtmd.so.0.5.0"),
+        qualifier.Member("lib/ollama/libmtmd.so.0.5.0", "0", 1385096, 0o755, ""),
+        qualifier.Member("lib/ollama/libomp.so", "0", 1231728, 0o755, ""),
+        qualifier.Member("lib/ollama/llama-quantize", "0", 68384, 0o755, ""),
+        qualifier.Member("lib/ollama/llama-server", "0", 68384, 0o755, ""),
+    ) == qualifier.CENSUS
     rows = [[r.name, r.kind, r.size, r.mode, r.link] for r in qualifier.CENSUS]
     assert len(rows) == 51
     assert (
@@ -268,6 +336,14 @@ def test_main_binary_must_be_elf64_aarch64(
 def test_link_graph_is_bounded_inside_declared_archive(
     artifact: Fixture, monkeypatch: pytest.MonkeyPatch, target: str, reason: str
 ) -> None:
+    # The active synthetic producer is independently fixed before deriving its mutation.
+    assert [
+        qualifier.Member("bin/ollama", "0", 80, 0o755, ""),
+        qualifier.Member("lib/ollama/cpu/", "5", 0, 0o755, ""),
+        qualifier.Member("lib/ollama/cpu/library.so", "0", 17, 0o644, ""),
+        qualifier.Member("lib/ollama/cpu/library-link.so", "2", 0, 0o777, "library.so"),
+        qualifier.Member("lib/ollama/cpu/library-chain.so", "2", 0, 0o777, "library-link.so"),
+    ] == list(qualifier.CENSUS)
     rows = list(qualifier.CENSUS)
     rows[3] = dataclasses.replace(rows[3], link=target)
     monkeypatch.setattr(qualifier, "CENSUS", tuple(rows))
@@ -278,6 +354,14 @@ def test_legal_parent_relative_link_resolves_to_a_declared_file(
     artifact: Fixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert artifact.path.exists()
+    # The active synthetic producer is independently fixed before deriving its mutation.
+    assert [
+        qualifier.Member("bin/ollama", "0", 80, 0o755, ""),
+        qualifier.Member("lib/ollama/cpu/", "5", 0, 0o755, ""),
+        qualifier.Member("lib/ollama/cpu/library.so", "0", 17, 0o644, ""),
+        qualifier.Member("lib/ollama/cpu/library-link.so", "2", 0, 0o777, "library.so"),
+        qualifier.Member("lib/ollama/cpu/library-chain.so", "2", 0, 0o777, "library-link.so"),
+    ] == list(qualifier.CENSUS)
     rows = list(qualifier.CENSUS)
     rows[4] = dataclasses.replace(rows[4], link="../cpu/library.so")
     monkeypatch.setattr(qualifier, "CENSUS", tuple(rows))

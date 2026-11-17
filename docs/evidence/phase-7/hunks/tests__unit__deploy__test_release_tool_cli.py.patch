@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5d3bbb28d
+index 0000000000000000000000000000000000000000..0ae8a027815022a0fa86edf2166a010993a2e5a4
 --- /dev/null
 +++ b/tests/unit/deploy/test_release_tool_cli.py
-@@ -0,0 +1,792 @@
+@@ -0,0 +1,1109 @@
 +# Standalone deploy tests retain the accepted namespace convention.
 +# ruff: noqa: INP001
 +"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
@@ -18,6 +18,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +from __future__ import annotations
 +
 +import errno
++import fcntl
 +import gzip
 +import io
 +import json
@@ -486,15 +487,17 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +def test_failed_intake_write_keeps_first_error_and_removes_only_own_stage(
 +    root: release.Directory, monkeypatch: pytest.MonkeyPatch, member: str
 +) -> None:
-+    original = release.Directory.write
++    original = release._CliDirectory.write
 +    failure = OSError(errno.EIO, "synthetic intake write")
 +
-+    def fail(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def fail(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        original(directory, name, data, mode=mode)
 +        if name == member and directory.path.name.startswith("stage-"):
 +            raise failure
 +
-+    monkeypatch.setattr(release.Directory, "write", fail)
++    monkeypatch.setattr(release._CliDirectory, "write", fail)
 +    receiver = release.Receiver(root, NoCommands(), None, None)
 +    with pytest.raises(OSError, match="synthetic") as caught:
 +        receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
@@ -509,9 +512,11 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +) -> None:
 +    primary = OSError(errno.EIO, "synthetic record write")
 +    cleanup = PermissionError(errno.EACCES, "synthetic cleanup")
-+    original = release.Directory.write
++    original = release._CliDirectory.write
 +
-+    def fail(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def fail(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        original(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
 +            raise primary
@@ -521,7 +526,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    ) -> None:
 +        raise cleanup
 +
-+    monkeypatch.setattr(release.Directory, "write", fail)
++    monkeypatch.setattr(release._CliDirectory, "write", fail)
 +    monkeypatch.setattr(release, "_remove", refuse_cleanup)
 +    with pytest.raises(OSError, match="synthetic") as caught:
 +        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
@@ -542,14 +547,16 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    root: release.Directory, monkeypatch: pytest.MonkeyPatch
 +) -> None:
 +    cancelled = IntakeCancelled()
-+    original = release.Directory.write
++    original = release._CliDirectory.write
 +
-+    def cancel(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def cancel(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        original(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
 +            raise cancelled
 +
-+    monkeypatch.setattr(release.Directory, "write", cancel)
++    monkeypatch.setattr(release._CliDirectory, "write", cancel)
 +    with pytest.raises(IntakeCancelled) as caught:
 +        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
 +    assert caught.value is cancelled
@@ -617,10 +624,10 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    root: release.Directory, monkeypatch: pytest.MonkeyPatch
 +) -> None:
 +    failure = OSError(errno.EIO, "synthetic stage replacement")
-+    original = release.Directory.write
++    original = release._CliDirectory.write
 +
 +    def replace_stage(
-+        directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
 +    ) -> None:
 +        original(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
@@ -629,7 +636,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +            (directory.path / "foreign").write_bytes(b"preserve replacement")
 +            raise failure
 +
-+    monkeypatch.setattr(release.Directory, "write", replace_stage)
++    monkeypatch.setattr(release._CliDirectory, "write", replace_stage)
 +    with pytest.raises(OSError, match="synthetic") as caught:
 +        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
 +    assert caught.value is failure
@@ -647,10 +654,12 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    root: release.Directory, monkeypatch: pytest.MonkeyPatch
 +) -> None:
 +    failure = OSError(errno.EIO, "synthetic stage fsync")
-+    original_write, original_sync = release.Directory.write, os.fsync
++    original_write, original_sync = release._CliDirectory.write, os.fsync
 +    stage_descriptor = -1
 +
-+    def write(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def write(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        nonlocal stage_descriptor
 +        original_write(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
@@ -661,7 +670,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +            raise failure
 +        original_sync(descriptor)
 +
-+    monkeypatch.setattr(release.Directory, "write", write)
++    monkeypatch.setattr(release._CliDirectory, "write", write)
 +    monkeypatch.setattr(os, "fsync", sync)
 +    with pytest.raises(OSError, match="synthetic stage fsync") as caught:
 +        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
@@ -732,9 +741,11 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    prior = ValueError("original cause")
 +    primary = OSError(errno.EIO, "synthetic first error")
 +    cleanup = OSError(errno.EACCES, "synthetic cleanup")
-+    original = release.Directory.write
++    original = release._CliDirectory.write
 +
-+    def fail(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def fail(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        original(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
 +            raise primary from prior
@@ -744,7 +755,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    ) -> None:
 +        raise cleanup
 +
-+    monkeypatch.setattr(release.Directory, "write", fail)
++    monkeypatch.setattr(release._CliDirectory, "write", fail)
 +    monkeypatch.setattr(release, "_remove", refuse_cleanup)
 +    with pytest.raises(OSError, match="synthetic first error") as caught:
 +        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
@@ -759,7 +770,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +) -> None:
 +    failure = OSError(errno.EIO, "synthetic close failure")
 +    original_close = os.close
-+    original_write = release.Directory.write
++    original_write = release._CliDirectory.write
 +    stage_descriptor = -1
 +    close_attempts = 0
 +    cleanup_started = False
@@ -770,7 +781,9 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +        cleanup_started = True
 +        original_remove(directory, name, identity)
 +
-+    def write(directory: release.Directory, name: str, data: bytes, *, mode: int = 0o640) -> None:
++    def write(
++        directory: release._CliDirectory, name: str, data: bytes, *, mode: int = 0o640
++    ) -> None:
 +        nonlocal stage_descriptor
 +        original_write(directory, name, data, mode=mode)
 +        if name == release.CLI_RECORD:
@@ -786,7 +799,7 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +            return
 +        original_close(descriptor)
 +
-+    monkeypatch.setattr(release.Directory, "write", write)
++    monkeypatch.setattr(release._CliDirectory, "write", write)
 +    monkeypatch.setattr(os, "close", close)
 +    monkeypatch.setattr(release, "_remove", remove)
 +    with pytest.raises(OSError, match="synthetic close failure") as caught:
@@ -796,3 +809,307 @@ index 0000000000000000000000000000000000000000..ba19dfcd3033f352ed250d86fd0042f5
 +    assert _intake_debt(failure)["descriptor"] == "CLOSE_UNKNOWN"
 +    assert _intake_debt(failure)["intake"] == "REMOVED"
 +    assert list(target(root).parent.iterdir()) == []
++
++
++@pytest.mark.parametrize(
++    "resource", ["file:record.json", "directory:claude_cli", "directory:cli-intake", "transaction"]
++)
++@pytest.mark.parametrize("cancelled", [False, True])
++def test_cli_outer_retirement_preserves_first_failure_and_each_close_once(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, resource: str, cancelled: bool
++) -> None:
++    primary = (
++        IntakeCancelled() if cancelled else OSError(errno.EIO, "synthetic first write failure")
++    )
++    secondary = OSError(errno.EIO, "synthetic close-after-close")
++    original_write, original_close = os.write, os.close
++    original_hold, original_retire = release._CliResources.hold, release._CliResources.close
++    selected: set[int] = set()
++    retiring = False
++    attempts: dict[str, int] = {}
++    fd_labels: dict[int, str] = {}
++    armed = False
++
++    def hold(
++        state: release._CliResources,
++        fd: int,
++        label: str,
++        directory: release.Directory | None = None,
++    ) -> None:
++        nonlocal armed
++        original_hold(state, fd, label, directory)
++        fd_labels[fd] = label
++        if label == resource:
++            selected.add(fd)
++        if label == "file:record.json":
++            armed = True
++
++    def write(fd: int, data: bytes | memoryview) -> int:
++        if armed and fd_labels.get(fd) == "file:record.json":
++            raise primary
++        return original_write(fd, data)
++
++    def retire(state: release._CliResources, fd: int) -> None:
++        nonlocal retiring
++        label = state.held[fd][0]
++        attempts[label] = attempts.get(label, 0) + 1
++        retiring = fd in selected
++        try:
++            original_retire(state, fd)
++        finally:
++            retiring = False
++
++    def close(fd: int) -> None:
++        original_close(fd)
++        if retiring:
++            raise secondary
++
++    monkeypatch.setattr(release._CliResources, "hold", hold)
++    monkeypatch.setattr(release._CliResources, "close", retire)
++    monkeypatch.setattr(os, "write", write)
++    monkeypatch.setattr(os, "close", close)
++    with pytest.raises(type(primary)) as caught:
++        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert caught.value is primary
++    assert attempts[resource] == 1
++    debt = _intake_debt(primary)
++    assert type(debt["resources"]) is list
++    assert resource in debt["resources"]
++    assert (debt["descriptor"], debt["cleanup_failed"]) == ("CLOSE_UNKNOWN", True)
++    cause = primary.__cause__
++    assert isinstance(cause, BaseExceptionGroup)
++    assert secondary in cause.exceptions
++    assert list(target(root).parent.iterdir()) == []
++
++
++def test_cli_stage_first_metadata_failure_keeps_unknown_identity_and_original_error(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    original_stat = os.stat
++    failure = OSError(errno.EIO, "synthetic stage metadata unreadable")
++    stages: list[str] = []
++
++    def stat_call(
++        path: int | str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        *,
++        dir_fd: int | None = None,
++        follow_symlinks: bool = True,
++    ) -> os.stat_result:
++        if isinstance(path, str) and path.startswith("stage-"):
++            stages.append(path)
++            raise failure
++        return original_stat(path, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
++
++    monkeypatch.setattr(os, "stat", stat_call)
++    with pytest.raises(OSError, match="synthetic stage metadata") as caught:
++        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert caught.value is failure
++    debt = _intake_debt(failure)
++    assert debt["identity"] is None
++    assert debt["intake"] == "IDENTITY_UNKNOWN"
++    assert stages
++    assert debt["stage"] == stages[0]
++    retained = target(root).parent / stages[0]
++    assert retained.is_dir()
++    assert list(retained.iterdir()) == []
++    assert not target(root).exists()
++
++
++@pytest.mark.parametrize("failure_point", ["chown", "open"])
++def test_cli_stage_creation_failure_and_cleanup_failure_retain_both(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, failure_point: str
++) -> None:
++    primary = OSError(errno.EIO, "synthetic stage creation")
++    cleanup = OSError(errno.EACCES, "synthetic cleanup denied")
++    original_chown, original_child = os.chown, release._CliDirectory.child
++
++    def chown(
++        path: int | str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        uid: int,
++        gid: int,
++        *,
++        dir_fd: int | None = None,
++        follow_symlinks: bool = True,
++    ) -> None:
++        if failure_point == "chown" and isinstance(path, str) and path.startswith("stage-"):
++            raise primary
++        original_chown(path, uid, gid, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
++
++    def child(
++        directory: release._CliDirectory, name: str, *, group: int | None = None
++    ) -> release._CliDirectory:
++        if failure_point == "open" and name.startswith("stage-"):
++            raise primary
++        return original_child(directory, name, group=group)
++
++    def remove(_directory: release.Directory, _name: str, _identity: tuple[int, int]) -> None:
++        raise cleanup
++
++    monkeypatch.setattr(os, "chown", chown)
++    monkeypatch.setattr(release._CliDirectory, "child", child)
++    monkeypatch.setattr(release, "_remove", remove)
++    with pytest.raises(OSError, match="synthetic stage creation") as caught:
++        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert caught.value is primary
++    cause = primary.__cause__
++    assert isinstance(cause, BaseExceptionGroup)
++    assert cleanup in cause.exceptions
++    debt = _intake_debt(primary)
++    assert debt["intake"] == "CLEANUP_PENDING"
++    assert debt["identity"] is not None
++    retained = target(root).parent / str(debt["stage"])
++    info = retained.lstat()
++    assert [info.st_dev, info.st_ino] == debt["identity"]
++
++
++def test_main_waits_for_root_retirement_before_any_cli_result(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    failure = OSError(errno.EIO, "synthetic root close-after-close")
++    original_close, original_hold = os.close, release._CliResources.hold
++    root_fd = -1
++    attempted = 0
++    observed_stdout: list[str] = []
++
++    def hold(
++        state: release._CliResources,
++        fd: int,
++        label: str,
++        directory: release.Directory | None = None,
++    ) -> None:
++        nonlocal root_fd
++        original_hold(state, fd, label, directory)
++        if label == "root":
++            root_fd = fd
++
++    def close(fd: int) -> None:
++        nonlocal attempted
++        if fd == root_fd:
++            attempted += 1
++            observed_stdout.append(capsys.readouterr().out)
++            original_close(fd)
++            raise failure
++        original_close(fd)
++
++    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", f"cli-install {PROVIDER} {VERSION}")
++    monkeypatch.setattr(release, "native_root", lambda: native(root))
++    monkeypatch.setattr(release._CliResources, "hold", hold)
++    monkeypatch.setattr(os, "close", close)
++    with io.TextIOWrapper(io.BytesIO(PAYLOAD), encoding="utf-8") as stdin:
++        monkeypatch.setattr(sys, "stdin", stdin)
++        assert release.main() == 78
++    output = capsys.readouterr().out
++    assert observed_stdout == [""]
++    assert attempted == 1
++    row = json.loads(output)
++    assert row == _intake_debt(failure)
++    assert row["state"] == "HOLD"
++    assert row["installed"] == "UNKNOWN"
++    assert row["intake"] == "PUBLISHED_RETIREMENT_UNKNOWN"
++    assert row["resources"] == ["root"]
++    assert output.count("\n") == 1
++    assert "synthetic" not in output
++
++
++@pytest.mark.parametrize("kind", ["mode", "hardlink", "fifo", "changed", "oversized", "owner"])
++def test_cli_owned_read_keeps_original_type_owner_link_mode_bound_and_stamp_guards(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch, kind: str
++) -> None:
++    receiver = release.Receiver(root, NoCommands(), None, None)
++    receiver.cli_install(PROVIDER, VERSION, PAYLOAD)
++    path = target(root) / release.CLI_BUNDLE
++    original_fstat = os.fstat
++    selected_fd = -1
++    calls = 0
++    original_hold = release._CliResources.hold
++
++    def hold(
++        state: release._CliResources,
++        fd: int,
++        label: str,
++        directory: release.Directory | None = None,
++    ) -> None:
++        nonlocal selected_fd
++        original_hold(state, fd, label, directory)
++        if label == "file:" + release.CLI_BUNDLE:
++            selected_fd = fd
++
++    def fstat(fd: int) -> os.stat_result:
++        nonlocal calls
++        details = original_fstat(fd)
++        if fd != selected_fd:
++            return details
++        calls += 1
++        values = list(details)
++        if kind == "owner":
++            values[4] = details.st_uid + 1
++        if kind == "changed" and calls == 2:
++            values[6] = details.st_size + 1
++        return (
++            os.stat_result(values)
++            if kind == "owner" or (kind == "changed" and calls == 2)
++            else details
++        )
++
++    if kind == "mode":
++        path.chmod(0o666)
++    elif kind == "hardlink":
++        path.with_name("extra-link").hardlink_to(path)
++    elif kind == "fifo":
++        path.unlink()
++        os.mkfifo(path, 0o640)
++    elif kind == "oversized":
++        path.write_bytes(PAYLOAD + b"x")
++    monkeypatch.setattr(release._CliResources, "hold", hold)
++    monkeypatch.setattr(os, "fstat", fstat)
++
++    # Read the bundle through the actual private subtype without _cli_record prechecking it.
++    def read_owned() -> None:
++        with release._cli_session(root, VERSION) as owned:
++            intake = owned.child(release.CLI_INTAKE)
++            versions = intake.child(PROVIDER)
++            version = versions.child(VERSION)
++            version.read(release.CLI_BUNDLE, len(PAYLOAD))
++
++    with pytest.raises(release.ReleaseError, match=r"FILE_(REFUSED|CHANGED)"):
++        read_owned()
++
++
++@pytest.mark.parametrize("kind", ["mode", "hardlink", "fifo"])
++def test_cli_transaction_keeps_original_lock_file_guards(
++    root: release.Directory, kind: str
++) -> None:
++    lock = root.path / ".transaction"
++    if kind == "fifo":
++        os.mkfifo(lock, 0o600)
++    else:
++        lock.write_bytes(b"")
++        lock.chmod(0o640 if kind == "mode" else 0o600)
++        if kind == "hardlink":
++            lock.with_name("lock-link").hardlink_to(lock)
++    with pytest.raises(release.ReleaseError, match="LOCK_REFUSED"):
++        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert not (root.path / release.CLI_INTAKE).exists()
++
++
++def test_cli_transaction_keeps_original_nonblocking_contention_semantics(
++    root: release.Directory,
++) -> None:
++    with root.lock(), pytest.raises(release.ReleaseError, match="BUSY"):
++        release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert not (root.path / release.CLI_INTAKE).exists()
++
++
++def test_cli_transaction_requests_the_original_flock_flags(
++    root: release.Directory, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    flags: list[int] = []
++    original = fcntl.flock
++
++    def flock(fd: int, operation: int) -> None:
++        flags.append(operation)
++        original(fd, operation)
++
++    monkeypatch.setattr(fcntl, "flock", flock)
++    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
++    assert flags == [fcntl.LOCK_EX | fcntl.LOCK_NB]

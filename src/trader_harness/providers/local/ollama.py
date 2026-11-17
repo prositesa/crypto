@@ -441,6 +441,8 @@ class OllamaAdapter:
         body: bytes | None,
     ) -> bytes | LocalFailure:
         seconds = self._remaining(attempt.start, attempt.deadline)
+        if seconds <= 0:
+            return LocalFailure(BrainReason.TIMEOUT, "local_deadline")
         if seconds <= _CLEANUP_SECONDS:
             return LocalFailure(BrainReason.DEADLINE_TOO_SHORT, "local_cleanup_reserve")
         async with asyncio.timeout(seconds - _CLEANUP_SECONDS) as timer:
@@ -489,6 +491,8 @@ class OllamaAdapter:
     async def _retire(self, attempt: _Attempt) -> BaseException | None:
         # This reserve was removed from the network budget before any send. UTC
         # jumps cannot erase the cleanup opportunity; no detached task is used.
+        if not attempt.closers:
+            return None
         try:
             mono = self._clock.monotonic_ns()
             expiry = attempt.start[1] + attempt.deadline - attempt.start[0]

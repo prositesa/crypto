@@ -738,3 +738,26 @@ async def test_failed_retained_cleanup_can_be_retried_by_explicit_owner() -> Non
     refused = await adapter.generate(_call())
     assert isinstance(refused, ollama.LocalFailure)
     assert refused.reason is BrainReason.DISABLED
+
+
+@pytest.mark.asyncio
+async def test_expired_unsent_call_leaves_no_cleanup_debt_and_next_call_works() -> None:
+    calls = 0
+
+    def handle(_request: httpx2.Request) -> httpx2.Response:
+        nonlocal calls
+        calls += 1
+        return httpx2.Response(
+            200, headers={"Content-Type": "application/json"}, stream=Body((_data(),))
+        )
+
+    adapter = ollama.OllamaAdapter(
+        _limits(), ManualClock(1), transport=httpx2.MockTransport(handle)
+    )
+    async with adapter:
+        result = await adapter.generate(_call(deadline_utc_ns=1))
+        assert result == ollama.LocalFailure(BrainReason.TIMEOUT, "local_deadline")
+        assert not adapter.cleanup_failed
+        assert calls == 0
+        assert type(await adapter.generate(_call())) is ollama.LocalReply
+        assert calls == 1

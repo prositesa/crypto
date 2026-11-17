@@ -1086,7 +1086,7 @@ def test_approved_pin_is_the_measured_download() -> None:
     # RED if any approved value moves: the PROVENANCE.json local-model row of 2026-11-12 and the
     # measured config facts of its config blob.
     assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M")
-    assert {MODEL: builder.PINS[MODEL]} == {
+    assert {
         "llama3.2:3b": builder.ModelPin(
             model="llama3.2:3b",
             provider="ollama",
@@ -1096,8 +1096,18 @@ def test_approved_pin_is_the_measured_download() -> None:
             licence="Meta Llama 3.2 Community License",
             model_family="llama",
             file_type="Q4_K_M",
-        )
-    }
+        ),
+        "qwen3.5:2b-q4_K_M": builder.ModelPin(
+            model="qwen3.5:2b-q4_K_M",
+            provider="ollama",
+            source_url="https://registry.ollama.ai/v2/library/qwen3.5/manifests/2b-q4_K_M",
+            manifest_bytes=1088,
+            manifest_sha256="1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7",
+            licence="Apache-2.0",
+            model_family="qwen35",
+            file_type="Q4_K_M",
+        ),
+    } == builder.PINS
 
 
 def test_provider_is_the_catalog_ollama_id() -> None:

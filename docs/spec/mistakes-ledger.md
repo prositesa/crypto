@@ -428,3 +428,12 @@ not a pass or a reason to weaken its fixture/assertions. Original results stay p
 The exact formerly failing non-ASCII control passed once on fresh frozen66e66c9a70
 (0.25s), with HEAD/index/four input hashes and module origins unchanged. The original
 30 passes were reused; no fresh32/full-gate result or Windows setup-error correction is claimed.
+
+
+Root independent review of 7cc+66e found two additional source defects before C0: Windows
+trailing-dot/space spellings could alias the protected basename, and incomplete or contradictory
+check-ignore output could silently drop public work. Reuse windows_name_problem in raw metadata,
+name-first discovery and the cache filter before any entry query. Ignore output now requires
+NUL-complete, nonempty exit0 records, empty exit1 output, no empty/duplicate records and only
+queried names. Twelve new inert controls cover these exact findings; all earlier outcomes remain
+unchanged and the new controls are UNRUN until their own frozen receipt.

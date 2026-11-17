@@ -1117,6 +1117,9 @@ class Walk:
 def _visit(folder: Folder, entry: os.DirEntry[str], relative: str, walk: Walk) -> str | None:
     """Classify one directory entry; returns the relative path of a directory to descend into."""
     state_path = f"{folder.prefix}/{relative}"
+    if windows_name_problem(entry.name):
+        walk.skipped.append(Skip(state_path, 0, "unrepresentable Windows name"))
+        return None
     reason = name_reason(entry.name, memory=folder.memory)
     if entry.name.lower() in SECRET_DIRS:
         walk.skipped.append(Skip(state_path + "/", 0, "secret directory"))
@@ -2693,7 +2696,11 @@ def _screen_worktree_records(raw: bytes, *, index: bool) -> set[str]:
         if oid in PROTECTED_WORKTREE_OIDS:
             raise WorktreePrivacyError("UNQUALIFIED: protected object identity")
         reason = path_reason(name)
-        if unsafe_path(name) or reason in {"secret name", "secret directory"}:
+        if (
+            unsafe_path(name)
+            or windows_name_problem(name)
+            or reason in {"secret name", "secret directory"}
+        ):
             raise WorktreePrivacyError("UNQUALIFIED: protected or unsafe path name")
         if mode not in REGULAR_MODES or kind != "blob" or (index and last != "0"):
             raise WorktreePrivacyError("UNQUALIFIED: unsupported Git entry")
@@ -2738,6 +2745,8 @@ def _public_directory_entries(
     for entry in listed:
         name = state_name(entry.name)
         path = f"{relative}/{name}" if relative else name
+        if windows_name_problem(path):
+            raise WorktreePrivacyError("UNQUALIFIED: unrepresentable Windows path name")
         if path_reason(path) is not None or name.lower() in SECRET_DIRS:
             if path in tracked or path in parents:
                 raise WorktreePrivacyError("UNQUALIFIED: excluded tracked path")
@@ -2758,8 +2767,15 @@ def _ignored_public_paths(git: Git, candidates: Mapping[str, os.DirEntry[str]]) 
     )
     if ignored.code not in {0, 1}:
         raise WorktreePrivacyError("UNQUALIFIED: Git ignore query failed")
+    if ignored.code == 1:
+        if ignored.out:
+            raise WorktreePrivacyError("UNQUALIFIED: contradictory Git ignore metadata")
+        return set()
+    if not ignored.out or not ignored.out.endswith(b"\0"):
+        raise WorktreePrivacyError("UNQUALIFIED: truncated Git ignore metadata")
+    records = ignored.out[:-1].split(b"\0")
     paths = set(split_z(ignored.out))
-    if not paths <= candidates.keys() or (ignored.code == 1 and paths):
+    if not all(records) or len(records) != len(paths) or not paths <= candidates.keys():
         raise WorktreePrivacyError("UNQUALIFIED: malformed Git ignore metadata")
     return paths
 

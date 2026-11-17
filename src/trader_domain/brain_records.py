@@ -228,6 +228,7 @@ class RecordKind(StrEnum):
     CYCLE_FINISHED = "CYCLE_FINISHED"
     AI_INVOCATION = "AI_INVOCATION"
     ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
+    CANARY_VERDICT = "CANARY_VERDICT"
 
 
 class AbortReason(StrEnum):
@@ -752,6 +753,35 @@ class AiCallRecord(BrainRecord):
 
 
 # --- the pool, the gate and the decision ----------------------------------------------------------
+
+
+class CanaryVerdict(StrEnum):
+    """The original native completion branch, never persistent call permission."""
+
+    ACCEPTED_CURRENT = "ACCEPTED_CURRENT"
+    REJECTED = "REJECTED"
+
+
+class CanaryVerdictRecordV1(JournalRecord):
+    """A native canary disposition joined to its original debit and completed call.
+
+    Missing history is unknown. Replaying this fact restores neither readiness
+    nor STATUS, and generation0 acceptance never grants DECISION permission.
+    """
+
+    kind: Literal[RecordKind.CANARY_VERDICT] = RecordKind.CANARY_VERDICT
+    v: Literal[1] = 1
+    request_id: RequestId
+    dispatch_record_hash: Sha256Hex
+    call_record_hash: Sha256Hex
+    verdict: CanaryVerdict
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v1(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native canary verdict version1 required")
+        return value
 
 
 class PoolMemberView(RecordModel):
@@ -1601,14 +1631,16 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
         RecordKind.AI_INVOCATION: AiInvocationRecord,
         RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
+        RecordKind.CANARY_VERDICT: CanaryVerdictRecordV1,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 6
+RECORD_READER_REVISION: Final = 7
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.
 Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
 Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
 Revision3 also reads CYCLE_STARTED/version2 with original pool policy.

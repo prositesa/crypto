@@ -42,6 +42,8 @@ from trader_domain.brain_records import (
     AiInvocationRecord,
     BrainAdminRecord,
     CalibrationSnapshotRecord,
+    CanaryVerdict,
+    CanaryVerdictRecordV1,
     CandidateRecord,
     CheckpointRecord,
     CheckStatus,
@@ -356,6 +358,15 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
             start_nonce=None,
             request=None,
             result=None,
+        )
+    )
+    records.append(
+        CanaryVerdictRecordV1(
+            at_utc_ns=AT_NS,
+            request_id=FORECAST_REQUEST,
+            dispatch_record_hash=EMPTY_SHA,
+            call_record_hash=OTHER_SHA,
+            verdict=CanaryVerdict.REJECTED,
         )
     )
     return {record.kind: record for record in records}

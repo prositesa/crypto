@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- المرحلة٧: اكتملت إضافة ضوابط جرد ملفات المثبّت وصلاحيات المكتبة في الرقعة المحفوظة، واجتازت الفحوص الثابتة. المراجعة المجمّعة وفحوصLinux للرقعة والتشغيل والقبول ما زالت باقية.
+
 - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
 
 - حزمة الخزنة اجتازت٢٣ فحصًا ثابتًا وضوابطها٣٣٥ على Linux و٣٣٥ على الراوتر. اكتمل نقل ملفّي التجهيز والتحقق منهما، ونجح التجهيز الأصلي على الراوتر مع بصمة الصورة الكاملة والمجلدات وصلاحياتها. جاهزة لأول أمر نسخ صورة من المستخدم؛ إنشاء الحاويات متوقفة وفحص هوياتها وصحتها ثم تشغيل الأدوار والقبول ما زال باقيًا.
@@ -45,6 +47,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+- **P7 r6b census controls CURRENT (Codex p7_census_controls / Root01a1e726-55ac / win-naji, 2026-11-17):** Completed bounded source delivery on existing claude/p07-census-index-r6b from0eb40fd6b: only entrypoint test hunk+RECORD-r5b. Exact control now covers policy._load_accounts by-path brain_account_homes, root-file check, its COPY row and original root0755 library ancestor; caller remains HELD with conditional directPython/image_module0644 text. Patch90fd5e7f3e6200bfe88bc2e4315025b19bc20088b21220487f875921f8fd0339, appliedblob e29fa079806ecf459af0b0f4540004a10724ce52/sha dcc30d0d. Ruffcheck/format0, AST13otherfunctionsheld/literalparamnameschecked, gitapplycheck0; noWindowsproducttest/probe, runtimeUNRUN. Original preparation failures preserved in canonical .cache/p7-claude-provider/continuation-20261108/r6b-20261117/result.json; no gate/phase credit. Root owns index/report/B12 and integration; NEXT one batch source review then current qualified applied-hunk Linux/native scope when P5/P6 prerequisites release. All actual shared product/census targets untouched.
 
 ANSWER 2026-11-12 10:26 UTC TO CLAUDE: Your PRIMARY receiver ACK/pre-edit source qualification received; lease accepted exactly as stated, no overlap. Root3 agents continue source/tool foundation/S9/AnyIO. S9 current75d608 adds2actual controls only (cancel and genuine NOT_SENT/reopen), RootsourceIR27da66b6 CLOSED0_SOURCE_ONLY; runtimeUNRUN and currenteae supplier integration in progress, alloriginal38/product held. AnyIO4ab newmaintenanceAPI RootIR355e728c OPEN1 (new pin_change metadata not bound to actual merged/manifestrows); SAMEauthor fixes it, all actual locks still unchanged. No native/fullgate release.
 
@@ -1609,6 +1613,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 | Task | Machine | State |
 |---|---|---|
+| P7 r6b census controls | Codex p7_census_controls / Root01a1e726-55ac / win-naji | SOURCE DELIVERED on same branch from0eb40fd6b: exact2files, patch90fd5e7f/appliede29fa079; Ruff+format+AST13+apply0. Review and runtime UNRUN; actualproducttargets HELD. Root integrates index/report and qualified Linux next; full7 OPEN. |
 | P5/P6 local snapshot protected-name refusal | Rootqualification / E11Sourceheld / ReconCLOSED / win-naji; DRAFTPR171 | f407/429e/reviewc327/defaultPG0/FIRSTformal7affectedA1923PASS1approvednativeSI5skip/8cc807eb/CLEAN/all2487RAWmetadata. New7actualexecuted+old81/cross-ownerpaths; nativeNEW7pending, finaltrain/gates/review/merge OPEN. Localprivate-exclusionhistoricaldebt notrewritten. |
 | P6 governed SI9 test fixture deploy manifest | Root / win-naji; DRAFT PR170 | Current3a8 qualifiedfullaffected1914+native20 with prior6e1894/30 retained. Actualoriginaltwofiledeploy0/a898 and postoriginalIDjoin9155 COMPLETE; native1dprepare/O0e15 accepted forU1only. No transfer replay; finaltrain/review/merge/roles/release/whole6 OPEN. |
 | P6 sync/deploy mutex lifecycle | Root / win-naji | Current3a8 qualification1914+20 retained. Actualoriginaltwo-fileoperation80999 exit0/a898; actualpostoriginalIDjoin exit0/9155ce1beb3b, no sidecars, RSCc76/tar metadata exact. Transfer boundedCOMPLETE, notphase6. Finalsync0/up202 with18447deletions refused; currentlatermirror not implied. No repeat. Next governed1d prepare/O0 under SAME RouteBwindow, no user role start. |

@@ -1,0 +1,139 @@
+{
+  "mode": "AST_COMPILE_ONLY_NO_RUNTIME",
+  "changed_functions": [
+    "test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores"
+  ],
+  "unchanged_other_paths": [
+    {
+      "path": "src/trader_dash/app.py",
+      "bytes": 56968,
+      "sha256": "c94069fa318b87cd9a3a2600ee70cdb0c69b6225e28c6d7af8b8936fcfc362f5",
+      "before_sha256": "f1af780a6cd8df8245985a4222df508d2e235c5e6b941bb712d8c324a7c36b24"
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "bytes": 46210,
+      "sha256": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f",
+      "before_sha256": "07739027bca0ee9003b9536be97fed8bef6967341b1008ae85e5662500d1176f"
+    },
+    {
+      "path": "src/trader_dash/http_market_stream.py",
+      "bytes": 29711,
+      "sha256": "ed4fa45427ab237c52dd1a72fa9f934d1e5b30a7ace0588766d5ee519f8eced1",
+      "before_sha256": "795b4fc6392b2a792fca5fc60f39e5ed8143e28dc17a507ad984a94f3a15dfeb"
+    },
+    {
+      "path": "src/trader_dash/security.py",
+      "bytes": 47735,
+      "sha256": "71a5db18569808f98c94451f12b170147fe7dbc102ffbb83582eb2eb7bb84707",
+      "before_sha256": "71a5db18569808f98c94451f12b170147fe7dbc102ffbb83582eb2eb7bb84707"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "bytes": 34656,
+      "sha256": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a",
+      "before_sha256": "7211a3aa89a091cd5838fb1434632707ff65664d7ca8196229fb2d5bfcafbf7a"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "bytes": 33592,
+      "sha256": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222",
+      "before_sha256": "b5aa7b32a8a92d6b4b8bfc1ba3cc75176fa8d5b358120a827373b5a77d765222"
+    },
+    {
+      "path": "src/trader_domain/health_wire.py",
+      "bytes": 27932,
+      "sha256": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19",
+      "before_sha256": "079c41c03c4c58358eb0e760b4a52d78e86d680af5b14e99902b0a74f557dd19"
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "bytes": 37122,
+      "sha256": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52",
+      "before_sha256": "7a3ec123cc5337b8c0768fb0f04e4a7cabef62d729f39338f90949e3e05e4d52"
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "bytes": 118722,
+      "sha256": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef",
+      "before_sha256": "f977c6e6c2a51516f296ceb20e1eb3f847bbf7680a4d9670434615ff79302eef"
+    },
+    {
+      "path": "tests/architecture/rules/scope_portal.py",
+      "bytes": 6953,
+      "sha256": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8",
+      "before_sha256": "3bd01085685e72ceb5aef351116277b4a8646d40a9cf007bdceb4b6fdd9a17c8"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "bytes": 342220,
+      "sha256": "664396248df25529029afd37b6e8a4d0b05799e024511e62b25d464b3b65fdcc",
+      "before_sha256": "96bf0f0ed585743c7cbf1e443e94880392482dc700ef3f970f68efa0c1987133"
+    },
+    {
+      "path": "tests/unit/dash/test_core_market.py",
+      "bytes": 59058,
+      "sha256": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5",
+      "before_sha256": "5f78e13bab48246125ca87b02052294ef0652df0436e9e6ae894cae30fed64d5"
+    }
+  ],
+  "before_test_sha256": "a405e6d034d200031b8c84630c2680593cfd808be2dbcdc284f46e3dde2e262b",
+  "after_test_sha256": "97233d91f74478fb829a15fe62ee710a1077c15bd91ad1e1143ca6a8d51c2402",
+  "selectors": [
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_paired_stream_actual_market_bytes_scalar_read_and_disconnect",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_bad_query_never_reserves_native_stream",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_stream_admission_refuses_before_native_open",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_idle_device_revocation_retires_stream_without_producer_event",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_second_stream_refuses_without_disturbing_first",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_slow_send_keeps_one_pull_and_disconnect_cancels_it",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_stream_security_kind_cannot_accept_read_facts",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_source_change_while_send_is_blocked_never_delivers_more_market_bytes",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_actual_stream_retirement_preserves_primary_and_explicit_cleanup_debt",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_genuine_event_eof_preserves_terminal_primary_and_actual_cleanup_secondary",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_error_constructor_code_refuses_before_first_consumer_without_donor_call",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_close_stream_retains_original_closer_after_class_replacement",
+      "cases": 1
+    }
+  ],
+  "literal_cases": 30,
+  "recorder": "direct actual donor defining namespace and transplant stream namespace same list; original defining namespace restored in finally with identity check",
+  "runtime": "ALL_UNRUN"
+}

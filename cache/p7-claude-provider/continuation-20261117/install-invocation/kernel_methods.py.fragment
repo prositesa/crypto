@@ -1,0 +1,101 @@
+    def bind_cli_install(self, owner: CliInstallOwner) -> None:
+        """IMAGE binds the SAME observer owner before listen/start, never a socket-supplied port."""
+        if (
+            self.control is not None
+            or any(row.child is not None for row in self.services.values())
+            or owner is not self._installation_owner
+            or self._cli_install_owner is not None
+            or type(owner.install_timeout_ms) is not int
+            or not 0 < owner.install_timeout_ms <= _HELPER_CLEANUP_MAX_MS
+        ):
+            raise SupervisorError("CLI install owner binding refused")
+        self._cli_install_owner = owner
+
+    def _cli_install_request(self, connection: socket.socket, verb: str, now: int) -> dict[str, object]:
+        """Explicit Root event only. Deploy-written pending DATA never enters this method."""
+        _pid, _birth, descriptor = _source_root_peer(connection)
+        try:
+            owner = self._cli_install_owner
+            if owner is None:
+                return {"accepted": False, "stage": "UNAVAILABLE"}
+            if verb == "cli-install-status":
+                return owner.install_status(accepted=True)
+            if (
+                verb != "cli-install"
+                or self.stopping_at is not None
+                or not self._pid_receipt_confirmed
+                or self._installation_run is not None
+                or self._installation_held
+                or self._helper_cleanup_until is not None
+            ):
+                return owner.install_status(accepted=False)
+            generation = self._generation(now)
+            if generation is None:
+                return owner.install_status(accepted=False)
+            # Must return only AFTER immutable intent fsync and exact readback.
+            intent = owner.admit_install(generation, now)
+            if intent is None:
+                return owner.install_status(accepted=False)
+            self._installation_lease = self._installation_publication = None
+            try:
+                def retain(child: Child) -> None:
+                    # The original fork primitive publishes the child BEFORE its
+                    # own/IMAGE descriptor retirement, so close failures lose no PID.
+                    self._installation_run = _InstallationRun(child, generation, None, now, now + owner.install_timeout_ms * 1_000_000, intent=intent)
+                owner.start_install(generation, intent, now, retain)
+                run = self._installation_run
+                if run is None or run.intent is not intent:
+                    raise SupervisorError("CLI install child publication missing")
+                child = run.child
+                os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                if (
+                    child.pid_fd is None
+                    or child.ready_fd is not None
+                    or os.get_blocking(child.log_fd)
+                    or os.get_inheritable(child.log_fd)
+                    or os.get_inheritable(child.pid_fd)
+                ):
+                    raise SupervisorError("CLI install child custody refused")
+            except BaseException:
+                self._installation_held = True
+                run = self._installation_run
+                try:
+                    owner.unknown_install(intent)
+                finally:
+                    if run is not None and run.intent is intent and run.cancelled_at is None:
+                        self._installation_cancel(run, now)
+                raise
+            return owner.install_status(accepted=True)
+        finally:
+            os.close(descriptor)  # One owned native peer handle; no numeric retry.
+
+    def _cli_install_finish(self, run: _InstallationRun, now: int) -> None:
+        """Called only after actual wait + EOF + descendant retirement in the original poller."""
+        owner, intent = self._cli_install_owner, run.intent
+        if owner is None or intent is None:
+            raise SupervisorError("CLI install finish owner unavailable")
+        failures: list[Exception] = []
+        if run.cancelled_at is not None or run.wait_status != 0 or self._generation(now) != run.generation:
+            self._installation_held = True
+            owner.unknown_install(intent)
+        # Consume each I/O obligation BEFORE its one close attempt. Never retry a reused fd.
+        for name in ("log_fd", "ready_fd", "pid_fd"):
+            descriptor = getattr(run.child, name)
+            setattr(run.child, name, -1 if name == "log_fd" else None)
+            if descriptor is not None and descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except OSError as error:
+                    failures.append(error)
+        self._installation_run = None
+        try:
+            if failures or self._installation_held:
+                raise SupervisorError("CLI install terminal evidence unconfirmed")
+            owner.accept_install(run.generation, intent, bytes(run.pending), now)
+        except (OSError, SupervisorError):
+            self._installation_held = True
+            owner.unknown_install(intent)
+        else:
+            # This schedules only the existing read-only VERSION observer, never installation.
+            self._installation_retry_at = now
+

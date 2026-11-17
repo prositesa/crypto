@@ -1,0 +1,33 @@
+{
+  "status": "PATCH_CACHE_PREPARATION_ONLY",
+  "plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+  "preflight_sha256": "39e88500f9c7cf2bb4b3255bcff30434c0d8a1c16d7053d8a9e154dfe0caf4bf",
+  "paths": [
+    "src/trader_harness/providers/local/ollama.py",
+    "tests/architecture/rules/scope_brain.py.patch"
+  ],
+  "fixed_host": "127.0.0.1",
+  "fixed_port": 11434,
+  "routes": [
+    "POST /api/generate",
+    "GET /api/tags"
+  ],
+  "required_controls": [
+    "host",
+    "port",
+    "path",
+    "verb",
+    "sourcecontext"
+  ],
+  "shared_scanner_changed": false,
+  "runtime_allowed": false,
+  "model_store_proposal": {
+    "same_uid": 1109,
+    "same_gid": 1109,
+    "account": "ai-ollama",
+    "root": "/data/ollama/models",
+    "directory_mode": "0700",
+    "data_mode": "0600"
+  },
+  "resource": "P8Docker0; wait RootP6explicitrelease"
+}

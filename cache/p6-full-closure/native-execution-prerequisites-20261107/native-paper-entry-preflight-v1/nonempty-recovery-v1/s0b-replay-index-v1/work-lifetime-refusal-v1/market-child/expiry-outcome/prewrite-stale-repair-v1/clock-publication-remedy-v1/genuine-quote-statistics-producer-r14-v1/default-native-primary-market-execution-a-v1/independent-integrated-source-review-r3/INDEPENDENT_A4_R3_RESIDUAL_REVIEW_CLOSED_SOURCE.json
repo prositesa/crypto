@@ -1,0 +1,93 @@
+{
+  "status": "CLOSED3_OPEN0_SOURCE_ONLY",
+  "reviewer": "/root/native_quote_integrated_review",
+  "author": "/root/maintenance_recovery",
+  "at_utc": "2026-11-17T04:11:27.593986+00:00",
+  "current_freeze": "b0c1d1e4d38e24ecea615838b53e70f122d463c1a7ef6205dd2340e5b7f5ca54",
+  "reuse": [
+    "Full R1 integrated review f4148357a884393ae919f7068742bc2e09b2735df369950f46a8d4d5d81120d6",
+    "R2 integrated delta review b510cbd5d4caf8149ecedd7370f016398b0a8d592c65f21b23c2acbf524d5720; all previously closed portions unchanged"
+  ],
+  "scope": "Only R2 post-gather mutable primitive residual and exact new control; all4 byte inverses verified,40 literal selectors validated, original39 test source prefix exact.",
+  "disposition": [
+    {
+      "id": "A4-01",
+      "status": "CLOSED_SOURCE",
+      "reason": "R2 explicit absent builtin census/current native_vars retained. R3 post-await use now consumes only primitive identities captured at authenticated entry."
+    },
+    {
+      "id": "A4-02",
+      "status": "CLOSED_SOURCE",
+      "reason": "R2 issued native MethodType parts anchor and class/identity-before-quotes read remain unchanged."
+    },
+    {
+      "id": "A4-03",
+      "status": "CLOSED_SOURCE",
+      "reason": "R2 issued request/subscription identities, detached task outcome retention and post-await cleanup guard retained. R3 fixes final classification gap using original native primitives captured immediately after resume at928 and before any await929-934; outcome classification949 and all error grouping/catches use retained locals."
+    }
+  ],
+  "residual_causal_proof": {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "authenticated_capture": "_close928 calls held resume; its original execution checker rejects changed primitive aliases before capture929-934. No await intervenes before those local captures.",
+    "after_gather": "After real gather946-948, errors classification949 calls native_isinstance and native_base locals, not mutable global names. Cleanup function identity is checked950-962 then original cleanup963 checks all held definitions and original owner. Any injected alias is refused by original metadata checker before Source/actor callbacks.",
+    "first_error": "Original gathered exceptions are appended in original outcome order before metadata refusal. native_group and native_catches travel via original private local tuple; _execution_cleanup_resume1016-1019 uses them to retain prior errors before refusal. Source quiesce exception handling also uses retained native_base/group967-971.",
+    "new_control": "test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor uses original _close LINE event after actual outcomes contains the real detached failure; donates only paper_execution.isinstance. Assertions retain failure as first leaf, exact metadata refusal, donor0, actual ledger debt, restored alias absence and original checker.",
+    "control_limit": "Source reviewed, not executed. No passing runtime result inferred."
+  },
+  "verification": {
+    "all4_R3_to_R2_full_RAW_inverse": true,
+    "Service_and_oldtest_exact": true,
+    "old39_test_prefix_exact": true,
+    "literal_cases": 40,
+    "reserved_request": false,
+    "product_imports": 0,
+    "Mypy": 0,
+    "tests": 0,
+    "scanner": 0,
+    "Git": 0,
+    "physical_edits": 0
+  },
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+      "bytes": 101939,
+      "r2_unchanged": true
+    },
+    {
+      "logical_path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "bytes": 52561,
+      "r2_unchanged": true
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "046193b43fa71c39ce5074c92739673db7623ba516d403daeb1440a2fd15c202",
+      "bytes": 56646,
+      "r2_unchanged": false
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+      "bytes": 48539,
+      "r2_unchanged": false
+    }
+  ],
+  "artifacts": {
+    "SOURCE_FREEZE.json": "b0c1d1e4d38e24ecea615838b53e70f122d463c1a7ef6205dd2340e5b7f5ca54",
+    "R2_BYTE_INVERSE.json": "d7d8da5834bf6415894777fe47238a72378bc50805cb0ac9d4ebe408ac478617",
+    "RESIDUAL_SOURCE_PROOF.json": "5b33a4537787ba0b8958a68ec4e08a711df3b09cb51c4366f42d8b6554582d6d",
+    "REVIEW_RESIDUAL_ONLY.patch": "aa806491c3967d19ebed0dc785e8f5b364e4e9d373ac5427a8a77151e2dee35e",
+    "SELECTORS.json": "b05bc5bf085397c9405098a2d7eec27ecca3d4a77798317160f49a7b8e9122a6",
+    "STATIC_FINAL.json": "46a2d89c30f8ac871ada82668d1dbe2e2a7ee2c7ef92278cab31c90497e8c02c"
+  },
+  "remaining_acceptance": [
+    "Root actual strict typing and current-source gates",
+    "Real Linux40 cases and affected old Service scope",
+    "Genuine two-key control actual execution",
+    "Default Bootstrap B start before PAPER admission",
+    "Admin C real same-owner PAPER reads",
+    "Current whole gates/native/integrated phase acceptance/release/verified merges"
+  ],
+  "limits": "This is bounded integrated SOURCE closure for A4 final R3 only. R1/R2 failures and reviews stay immutable. No first PAPER/default-phase/runtime or general unreviewed RuntimeMETA22 acceptance is granted."
+}

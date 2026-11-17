@@ -1,0 +1,70 @@
+{
+  "status": "PREPARED_SOURCE_COMPLETE_HOLD_NEW_ORACLE_RED_NO_EXECUTION",
+  "at_utc": "2026-11-17T03:36:28.396321+00:00",
+  "admission": "DIAGNOSTIC_ONLY_PREGATE_HISTORY_UNQUALIFIED",
+  "source": {
+    "head": "c5028d2cc45e417cda3f160e72505b688f371681",
+    "tree": "0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159",
+    "files": 2546,
+    "prior_source_only_observation": "89f373b6473f6cf07e8e0df37deeb442b1bad6ca4411e4f5b9c2dc7503bc2485",
+    "formal_current_tool_pregate": "UNRUN/HISTORY5B_HOLD"
+  },
+  "dispatcher": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_native201_unit58_diagnostic_v2_20261117.py",
+    "sha256": "e19855663d4610516a0f5ec6e6687c6eac7d4820753c6f93072bc3f25e52b857",
+    "base": "run_image_failed2_bounded_20261113.py",
+    "base_sha256": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+    "wholebyte_inverse": true,
+    "capture_source_sha256": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+    "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "tool_sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "helper_sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "execution": "NEVER INVOKED; refuses current frozen oracle RED before label/worktree creation"
+  },
+  "source_oracle": {
+    "checker_sha256": "e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48",
+    "result_sha256": "eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53",
+    "status": "RED",
+    "findings": [
+      "tests/unit/scaffold/test_linux_gate_router.py:2878: unpinned subject constant scripts.linux_gate.ROUTER_PACK in fixture/row/oracle",
+      "tests/unit/scaffold/test_linux_gate_router.py:3017: unpinned subject constant scripts.linux_gate.ROUTER_PACK in fixture/row/oracle",
+      "tests/unit/scaffold/test_linux_gate_router.py:3027: unpinned subject constant scripts.linux_gate.RELEASE_NATIVE_CASE in fixture/row/oracle",
+      "tests/unit/scaffold/test_linux_gate_router.py:3095: unpinned subject constant scripts.linux_gate.RELEASE_NATIVE_CASE in fixture/row/oracle"
+    ],
+    "actual_scope": "Only named changed scaffold and actually affected wrapper test source, actual added lines from default merge-base; literal public module callback, no test/product imports.",
+    "formal_pregate_or_5b_ran": false
+  },
+  "exact_future_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_native201_unit58_diagnostic_v2_20261117.py",
+    ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native-release-root-control-source3-current-safe-input-pg-v1/current-pg",
+    "p6-native201-unit58-diagnostic-v2",
+    "DIAG-P6-NATIVE201-UNIT58-V2-A",
+    "pytest",
+    "A",
+    ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v2/SELECTORS27.json"
+  ],
+  "future_argv_status": "NOT AUTHORIZED TO EXECUTE THIS RED SOURCE; Root must review/fix and freeze new source before a new release",
+  "scope": {
+    "functions": 27,
+    "literal_cases": 58,
+    "old155_replayed": false,
+    "mode": "original845 --diagnostic pytest --leg A only; nevergate/--affected/fullacceptance",
+    "no_broader_permission": "No role/Rootcontrol/native/build/SSH/Docker action by preparation agent."
+  },
+  "new_findings_owner_action": "Root claims actual test-source repair before changes; preserve original RED and independent literal expectations/meaningful causal controls. New source invalidates frozen c502 driver literals and requires new exact pins, not edits to archived RED.",
+  "operations": {
+    "source_Git_HF_or_shared_tool_changes": 0,
+    "worktree_clone_materialization": 0,
+    "product_test_imports": 0,
+    "pytest_or_Docker": 0,
+    "old7_blob_content_stat": 0,
+    "new_RootWF_script": 1,
+    "source_AST_checker_execution": 1
+  },
+  "custody": "Returned Root with complete inert dispatcher and frozen source-only RED; not ready for execution."
+}

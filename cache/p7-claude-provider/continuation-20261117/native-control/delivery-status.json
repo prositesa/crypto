@@ -1,0 +1,59 @@
+{
+  "qualification": "UNQUALIFIED_PROPOSAL",
+  "live_files_modified": false,
+  "frozen_files_modified": false,
+  "fixture_baseline": "6fd22da8fc0b7d6e6a4cd0240ea88546e48f7486",
+  "fixture_baseline_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+  "fixture_pin_provisional_pending_root_update": false,
+  "native_controls": 55,
+  "wheel_files_present_in_fixed_payload_directory": {
+    "pytest-9.1.1-py3-none-any.whl": false,
+    "iniconfig-2.3.0-py3-none-any.whl": false,
+    "packaging-26.3-py3-none-any.whl": false,
+    "pluggy-1.6.0-py3-none-any.whl": false,
+    "pygments-2.21.0-py3-none-any.whl": false
+  },
+  "executed": [
+    "Python AST parsing only",
+    "Ruff check via logical repository paths",
+    "Ruff format on cache copies only"
+  ],
+  "not_executed": [
+    "pytest",
+    "native root fixture",
+    "Docker",
+    "router",
+    "download",
+    "installation",
+    "vendor execution",
+    "activation"
+  ],
+  "remaining": [
+    "shared script owner release and integration rebase",
+    "five exact locked wheel payloads in fixed cache directory",
+    "meaningful pure unit tests to execute after source adoption",
+    "native ARM64 root qualification on trader-test including cancellation/cleanup/failure-path evidence",
+    "final adopted-source integrated review and actual new pure/native execution remain required"
+  ],
+  "current_fixture_source": {
+    "source": "10e4d2f89a342df962dc9592c120db443d112292",
+    "tree": "3eaaee21f8809d335fb97ecd2d8f406454349420",
+    "fixture_sha256": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953",
+    "original_fixture_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+    "native55_ast_unchanged": true,
+    "source_pin_closure_matches_frozen": true,
+    "literal_source_proof": "../literal-guard-repair/source-proof.json",
+    "literal_review": "../literal-guard-repair/literal-pin-review.json"
+  },
+  "source_review": {
+    "status": "CLOSED0_SOURCE_ONLY",
+    "evidence": "native-review.json",
+    "sha256": "6a9d73e1631be3ad29acc43f9dfcf3f5eb5dff2b30af8b80bd06b3b47f95f352"
+  },
+  "static_self_oracle": {
+    "status": "PASS",
+    "findings": [],
+    "evidence": "native-review-self-oracle.json"
+  },
+  "new_pure_tests": 7
+}

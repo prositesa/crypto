@@ -1,0 +1,97 @@
+{
+  "format": "p6.paired-http-market.open4-delta-review.v1",
+  "at": "2026-11-17T03:21:30.519081+00:00",
+  "reviewer": "/root/p6_disable_role_review, nonauthor",
+  "disposition": "OPEN1_CAUSAL_TEST_WITNESS_SOURCE_ONLY_ORIGINAL_PRODUCTION_OPEN4_ADDRESSED",
+  "subject": {
+    "checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\repair-v2\\checkpoint-003-repaired-source\\CHECKPOINT.json",
+    "sha256": "0aafa93d42abae76fcb04536da5fed1b1e81f51efbdb2e0203d249b2128665a9",
+    "author_result_sha256": "70264f4ad3a656110bfdade41fd9dd1898cc52db5928a60dddea82e58501c9d5",
+    "proof_sha256": "02d41f5676c1bea54887b6fcb56dd8907088141ce46b8f51ad6e831ce651893f"
+  },
+  "historical_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\paired-http-market-stream-cache-author-v1\\independent-source-review-v1\\RESULT.json",
+    "sha256": "a0d49ba20c9254d06fb7a603be4f35f71952b581a591ad0b2b12046f182a0f38",
+    "state": "PRESERVED_OPEN4_ON_ORIGINAL_CP_NOT_RETROACTIVELY_RELABELED"
+  },
+  "original_findings_delta": [
+    {
+      "id": "HTTPSTREAM-01",
+      "source_status": "ADDRESSED_IN_THIS_FREEZE",
+      "evidence": [
+        "http_market_stream.py:460-491 outertry includes genuineEOFhandler andterminalawait",
+        "http_market_stream.py:509-513 retainsprimary anddoesnotselfchain",
+        "http_market_stream.py:525-568 preservesdistinct tasksecondary afteractualretirement"
+      ],
+      "test": "New healthy/terminalsend/terminalcancel cases close actualEventSubscription withcurrentlistener. NativeCoreEOFalreadyretired; distinctsecondary comesfromactual receive taskcancellation, nofakeEOF/nativecloserfailure claimed. All3UNRUN."
+    },
+    {
+      "id": "HTTPSTREAM-02",
+      "source_status": "ADDRESSED_IN_THIS_FREEZE",
+      "evidence": [
+        "app.py:379-388 holdsactualownerdict beforeawait and reads _retired withoutdynamicretired",
+        "app.py:731-741 authenticatesretainedoriginalclose andreadsretiredmarker"
+      ],
+      "test": "retiredclass/code+shutdownclasscontrols added; one recorder witness defect below prevents closing allcausalcontrols."
+    },
+    {
+      "id": "HTTPSTREAM-03",
+      "source_status": "ADDRESSED_IN_THIS_FREEZE",
+      "evidence": [
+        "http_market_stream.py:31-40 holdsRuntimeError.__new__/BaseException.__init__/originalerrorclass",
+        "http_market_stream.py:74-128 refusalbranches use nativeconstruction, no changedStreamHeldError.__init__dispatch"
+      ],
+      "test": "one-cell donor compatible with StreamHeldError.__init__.__class__ cell; code-transplant executes in streamglobals and recordsactualstream list; preconsumer/restoredsource controls present, UNRUN."
+    },
+    {
+      "id": "HTTPSTREAM-04",
+      "source_status": "ADDRESSED_IN_THIS_FREEZE",
+      "evidence": [
+        "No nested namedfunction underHTTPMarketStream or_scopefactory remains",
+        "run/_relay/_wait/_watch/_deliver retain original _CHECK_ORIGIN data and checkcode/globals/bindings beforeeachdirect check(self), includingpostawait"
+      ],
+      "test": "current-code compatible zero-cell transplant; current-binding functionobject recorder has defect below. No generatedcallbackleft toqualify."
+    }
+  ],
+  "findings": [
+    {
+      "id": "HTTPSTREAM-R2-TEST01",
+      "severity": "MEDIUM",
+      "status": "OPEN_SOURCE_PROVEN",
+      "title": "Two direct donor substitutions record to a different list from the zero-call assertion",
+      "path": "tests/unit/dash/test_http_market_stream.py",
+      "locations": [
+        "35-39 _TEST_DONOR_CALLS/_zero_cell_donor declared in test module",
+        "593-616 changed_operation retired-class and current-binding install original testfunctionobject",
+        "644-651 sets only stream._TEST_DONOR_CALLS",
+        "664 assert calls==[]"
+      ],
+      "cause": "A directly assigned function retains its defining __globals__. retired-class/current-binding install the _zero_cell_donor function itself, whose globals are the test module. Only stream._TEST_DONOR_CALLS is replaced with the local calls list. If the donor runs, the test module global list changes and the asserted local calls list may remain empty. Code-transplant cases use target streamglobals, so that subset is not the same defect.",
+      "minimal_repair": "Bind the original donor defining-module recorder to the same local calls list too, or assert the exact donor.__globals__ list, while keeping stream recorder for code-transplant controls. Preserve oldpayloads, healthy-before/source-restoration/actualretirement and zero-call oracle.",
+      "runtime": "UNRUN; source-language function globals semantics only."
+    }
+  ],
+  "scope_preservation": {
+    "changed4": [
+      "src/trader_dash/app.py",
+      "src/trader_dash/http_market_stream.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/dash/test_http_market_stream.py"
+    ],
+    "security_and_dependency8": "all9unchanged byteexact against originalCP",
+    "old20unitbodies": "raw+AST exact, Browser support deliberately extended for terminal/cleanupcontrol",
+    "ARCH": "one exact_STREAM_CLOSE_ORIGIN capsule addition; three priorpairedspecific declarations adapt run→_relay andoriginal_close→close_function; newboundedrepairpredicate+2tests. No genericmatcher/grant/rules change. New3mutants replace actualretiredread/nativeerrorconstruction/checkcodeguard; predicates notexecuted here.",
+    "aliases": "TYPE_CHECKING app/helper aliases remain unchanged from originalqualifiedscope."
+  },
+  "static": {
+    "result_sha256": "12f5d2397fbac146a8143bd84b30d2fda6c242447c94dc5d1808e8cc321f6692",
+    "mode": "Saved Ruff13/Mypy5PASS/frozen2041 only; no rerun or runtimecredit."
+  },
+  "limits": [
+    "Only originalOPEN4 delta and resultingcausalcontrols reviewed; no newgenericthreatsearch orunchanged13re-review.",
+    "Old20+new10 literalunitcases30 are ALLUNRUN; newARCHpredicates/cases alsoUNRUN.",
+    "LegacyHTTPfixture, Core200ARCHprovenance, fullpayload/UI/currentPG/default/native/gates remainRootdebt; no wholephaseacceptance.",
+    "No source/Git/HF/tool/runtime/Docker/native/network modifications or productimports. Protectedbootstrap/old007735content/stat/hash notaccessed."
+  ],
+  "next": "Rootauthor fixes onlydirectdonor recorderbinding underexistingclaim, preservesCP0aafa andthisOPEN1, then freezes boundedtestdelta forclosure; no production expansion."
+}

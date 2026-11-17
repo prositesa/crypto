@@ -608,18 +608,22 @@ static PyObject *get_modules_dict(PyThreadState *tstate, bool fatal) {
         ("unreached callback", True),
     ],
 )
-def test_cached_import_C_effects_require_ordered_reached_body_proof(
+def test_cached_import_c_effects_require_ordered_reached_body_proof(
     change: str, *, accepted: bool
 ) -> None:
     source = _C_CACHE_GETTER
     if change == "reached callback":
-        source = source.replace("    if (modules == NULL)", "    callback();\n    if (modules == NULL)")
+        source = source.replace(
+            "    if (modules == NULL)", "    callback();\n    if (modules == NULL)"
+        )
     elif change == "guard omitted":
         source = """static PyObject *get_modules_dict(PyThreadState *tstate, bool fatal) {
             PyObject *modules = MODULES(tstate->interp); return modules;
         }"""
     elif change == "early return":
-        source = source.replace("    if (modules == NULL)", "    return modules;\n    if (modules == NULL)")
+        source = source.replace(
+            "    if (modules == NULL)", "    return modules;\n    if (modules == NULL)"
+        )
     elif change == "operation reordered":
         source = source.replace(
             "    PyObject *modules = MODULES(tstate->interp);", "    return modules;"
@@ -629,15 +633,23 @@ def test_cached_import_C_effects_require_ordered_reached_body_proof(
     elif change == "unreached callback":
         source = source.replace("        if (fatal)", "        callback();\n        if (fatal)")
     proof = hygiene_rule._CachedBootstrapImport(
-        hygiene_rule._NativeBootstrapEvidence("cpython", (3, 14, 8), {}, {"Python/import.c": source})
+        hygiene_rule._NativeBootstrapEvidence(
+            "cpython", (3, 14, 8), {}, {"Python/import.c": source}
+        )
     )
     operations = proof.operation_sequence(
         "PyObject *modules = MODULES(tstate->interp);", "return modules;"
     )
-    assert proof.body_path(
-        "Python/import.c", "get_modules_dict", {"modules == NULL": False}, operations,
-        "return modules",
-    ) is accepted
+    assert (
+        proof.body_path(
+            "Python/import.c",
+            "get_modules_dict",
+            {"modules == NULL": False},
+            operations,
+            "return modules",
+        )
+        is accepted
+    )
 
 
 def test_bootstrap_metadata_alone_cannot_authorize_a_native_import_or_delete() -> None:
@@ -649,7 +661,7 @@ def test_bootstrap_metadata_alone_cannot_authorize_a_native_import_or_delete() -
     assert hygiene_rule._CachedBootstrapImport(evidence).cached_path() is False
 
 
-def test_native_import_source_name_without_VM_creation_link_remains_unknown() -> None:
+def test_native_import_source_name_without_vm_creation_link_remains_unknown() -> None:
     counterfeit = """
     static PyObject *_PySys_Create(void) {
         PyObject *sysmod = callback();
@@ -661,3 +673,112 @@ def test_native_import_source_name_without_VM_creation_link_remains_unknown() ->
         "cpython", (3, 14, 8), {}, {"Python/sysmodule.c": counterfeit}
     )
     assert hygiene_rule._CachedBootstrapImport(evidence).bootstrap_name() is None
+
+
+@pytest.mark.parametrize("phase", ["root", "dependency"])
+def test_source_effect_proof_reaches_original_parent_initializer(phase: str) -> None:
+    # MODEL: same child function/body, genuine lexical package import order. A
+    # callback hidden in the parent assignment invalidates the later local guard.
+    label = "src/package/consumer.py" if phase == "root" else "src/consumer.py"
+    consumer = "def original(): pass\ndel original\n"
+    provider = "def inspect(fn):\n    return fn.__code__\n"
+    if phase == "dependency":
+        consumer = (
+            "from package.dependency import inspect\n"
+            "def original(): pass\ninspect(original)\ndel original\n"
+        )
+    for parent, hostile in (("", False), ("_ = probe()\n", True), ("", False)):
+        sources = {
+            "src/package/__init__.py": ast.parse(parent),
+            "src/package/dependency.py": ast.parse(provider),
+            label: ast.parse(consumer),
+        }
+        findings = scan_import_time_state(sources[label], label, sources=sources)
+        target = next(node.lineno for node in sources[label].body if isinstance(node, ast.Delete))
+        assert any(item.rule == "HYG-1" and item.line == target for item in findings) is hostile
+
+
+def test_missing_parent_source_is_not_a_pure_namespace_package_grant() -> None:
+    label = "src/package/consumer.py"
+    tree = ast.parse("def original(): pass\ndel original\n")
+    findings = scan_import_time_state(tree, label, sources={label: tree})
+    assert any(item.rule == "HYG-1" and item.line == 2 for item in findings)
+
+
+@pytest.mark.parametrize(
+    ("change", "accepted"),
+    [
+        ("original field selectors", True),
+        ("module callback", False),
+        ("importer callback", False),
+        ("wrong interpreter field", False),
+        ("duplicate field definition", False),
+    ],
+)
+def test_native_cached_import_closes_macro_field_selectors_before_directive_removal(
+    change: str, *, accepted: bool
+) -> None:
+    # MODEL proof input only: even rehashed C DATA cannot approve an unseen macro call.
+    source = (
+        "#define MODULES(interp) (interp)->imports.modules\n"
+        "#define IMPORT_FUNC(interp) (interp)->imports.import_func\n"
+    )
+    if change == "module callback":
+        source = source.replace("(interp)->imports.modules", "callback(interp)")
+    elif change == "importer callback":
+        source = source.replace("(interp)->imports.import_func", "callback(interp)")
+    elif change == "wrong interpreter field":
+        source = source.replace("imports.modules", "imports.other")
+    elif change == "duplicate field definition":
+        source += "#define MODULES(interp) (interp)->imports.modules\n"
+    proof = hygiene_rule._CachedBootstrapImport(
+        hygiene_rule._NativeBootstrapEvidence(
+            "cpython", (3, 14, 8), {}, {"Python/import.c": source}
+        )
+    )
+    assert proof.cached_native_fields() is accepted
+
+
+@pytest.mark.parametrize(
+    "binding", ["__path__", "__package__", "__name__", "__file__", "__cached__"]
+)
+def test_source_effect_dependency_resolution_is_not_granted_after_package_metadata_rebinding(
+    binding: str,
+) -> None:
+    # MODEL: native assignment alone is not authority to use the old lexical provider.
+    label = "src/consumer.py"
+    consumer = ast.parse(
+        "from package.dependency import inspect\ndef original(): pass\ninspect(original)\n"
+    )
+    dependency = ast.parse("def inspect(fn):\n    return fn.__code__\n")
+    for name, hostile in (("harmless", False), (binding, True), ("harmless", False)):
+        sources = {
+            label: consumer,
+            "src/package/__init__.py": ast.parse(name + " = ('other',)\n"),
+            "src/package/dependency.py": dependency,
+        }
+        findings = scan_import_time_state(consumer, label, sources=sources)
+        assert any(item.rule == "HYG-1" and item.line == 3 for item in findings) is hostile
+
+
+@pytest.mark.parametrize("supplier", ["type", "callback"])
+def test_reached_source_definition_can_use_only_proven_retained_native_type(
+    supplier: str,
+) -> None:
+    # MODEL isolates the real parent role's retained native_type(fn) operand.
+    consumer = "from dependency import inspect\ndef original(): pass\ninspect(original)\n"
+    provider = (
+        "def inspect(fn):\n"
+        f"    native_type = {supplier}\n"
+        "    if native_type(fn) is not type(fn):\n"
+        "        raise RuntimeError('bad')\n"
+        "    return fn.__code__\n"
+    )
+    sources = {
+        "src/consumer.py": ast.parse(consumer),
+        "src/dependency.py": ast.parse(provider),
+    }
+    findings = scan_import_time_state(
+        sources["src/consumer.py"], "src/consumer.py", sources=sources
+    )
+    assert any(item.rule == "HYG-1" and item.line == 3 for item in findings) is (supplier != "type")

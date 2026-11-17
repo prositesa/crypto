@@ -1,0 +1,56 @@
+{
+  "status": "ACTUAL_HEALTHY_PREPARATION_FAILED_CAUSE_UNRESOLVED",
+  "source_only": true,
+  "actual_summary": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-candle-r8-actual68-a\\.cache\\linux-gate\\DIAG-P5-CANDLE-R8-ACTUAL68-A\\run-0001\\summary.json",
+    "sha256": "2be3ecc5be5d8b803b6cc41d1f275491d5cd03eeda60baf599b9621b6494c231"
+  },
+  "actual_log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-candle-r8-actual68-a\\.cache\\linux-gate\\DIAG-P5-CANDLE-R8-ACTUAL68-A\\run-0001\\pytest-A.log",
+    "sha256": "14c49b15252045d652c22f8b1720532a9c8124e06c499e91eede57a3286fc1c8"
+  },
+  "outcomes": {
+    "failed": 54,
+    "passed": 14
+  },
+  "pins": {
+    "src/trader/marketdata/candle_store.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\candle_store.py",
+      "sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd"
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+      "sha256": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9"
+    },
+    "src/trader/marketdata/history.py": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\history.py",
+      "sha256": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e"
+    }
+  },
+  "reached": [
+    "_world native runtime created",
+    "same Source bound to genuine Hub",
+    "universe/fallback reads succeeded",
+    "tracked BTC/ETH original history plan built",
+    "HistoryBootstrap first run returns report",
+    "_world:321 report.complete fails before target assertions"
+  ],
+  "first_report": {
+    "pages_fetched": 0,
+    "pages_skipped": 12,
+    "series_reason": "ValueError",
+    "max_in_flight": 1,
+    "retries": 0
+  },
+  "definite_source_route": [
+    "history.py PagingWorker._store_page:644 calls original CandleStore.add_history",
+    "candle_store.py add_history:1065 calls _complete_source_series",
+    "_complete_source_series:899 retained read -> current -> source_context before _observe_series and original Source completion",
+    "history.py HistoryBootstrap._work:755 catches ValueError/TypeError and preserves only type(error).__name__ in report"
+  ],
+  "limits": "Actual log does not expose native exception args/first throwing code location; no unique guard root cause claimed; plain stream14 passes are separate scope."
+}

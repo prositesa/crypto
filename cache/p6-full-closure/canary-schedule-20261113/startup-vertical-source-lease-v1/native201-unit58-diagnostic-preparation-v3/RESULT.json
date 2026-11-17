@@ -1,0 +1,41 @@
+{
+  "at_utc": "2026-11-17T04:07:17.571114+00:00",
+  "status": "PREPARED_SOURCE_ONLY_DIAGNOSTIC_DISPATCH_V3_ROOT_REVIEW_AND_SLOT_RELEASE_REQUIRED",
+  "admission": "DIAGNOSTIC_SOURCE_ONLY_HISTORICAL_PG_UNQUALIFIED",
+  "head": "c1bea7fe0ca5aa20ea282d10a0fd38cf31c4aeb7",
+  "tree": "382a90d888fb50d5474c8a5e9b88c1495e32c1f2",
+  "count": 2546,
+  "source_before_after_exact": true,
+  "source_observation_sha256": "9c412c78bdde93aa85c22ffcc1514511ecf120c6039f025746e8d9da34329a2f",
+  "source_delta_sha256": "c66afd0335084880fe341bae6992c1740f5e8f72619bf846aa7f1b90ba57f29d",
+  "source_ast_sha256": "c33ffd609c2097544c8369759ea03cfd11fff9bd75022c562eae21fe146771f8",
+  "source_oracle_sha256": "7a26b491b0a3124a4011f05ac3cb903b261bbc096cb205538377b2b959e2c956",
+  "source_oracle_status": "SOURCE_ORACLE_PASS_BOUNDED_NOT_PREGATE",
+  "old_pg_receipt": "89f373b6473f6cf07e8e0df37deeb442b1bad6ca4411e4f5b9c2dc7503bc2485",
+  "old_pg_qualification": "Historical c502/3da9 source observation only. Its exit/head/tool are never retagged to c1b/42+d01; no current projectPG acceptance.",
+  "driver": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_native201_unit58_diagnostic_v3_20261117.py",
+  "driver_sha256": "46650e131f088beed09ff0892c7c47384eca895b376f0cd9ccb4f5f47d4ba690",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+  "exact_future_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_native201_unit58_diagnostic_v3_20261117.py",
+    ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v3",
+    "p6-native201-unit58-diagnostic-v3",
+    "DIAG-P6-NATIVE201-UNIT58-V3-A",
+    "pytest",
+    "A",
+    ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v3/SELECTORS27.json"
+  ],
+  "execution": "NOT STARTED; no clone, label, Docker, pytest, or projectPG invoked",
+  "scope": {
+    "functions": 27,
+    "literal_cases": 58,
+    "old155_replay": false
+  },
+  "preserved_exception": "PREPARATION_EXCEPTION.txt records moving origin/main ref rejection; fixed captured origin commit 7e38 and immutable merge-base e9e5 are now used. Source never changed.",
+  "limits": "Not gate, not runtime acceptance, not formal5b, not wholephase. Root review and P5 slot release required before invocation."
+}

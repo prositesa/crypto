@@ -1,0 +1,33 @@
+{
+  "schema": "TAGGED_COLLECTION_SOURCE_INPUTS_V1",
+  "tag": "v3.14.8",
+  "upstream": "python/cpython",
+  "license": "PSF License Version 2; abc/_collections_abc retain original Google copyright and PSF contributor notices",
+  "license_url": "https://github.com/python/cpython/blob/v3.14.8/LICENSE",
+  "purpose": "Original public source inputs; no name/hash purity grant. Current runtime target identity remains separately required",
+  "rows": {
+    "Lib/collections/__init__.py": {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/collections/__init__.py",
+      "bytes": 53021,
+      "sha256": "cb8367b8edd188662143ea2e3942d360c2deae51c72fd779ec898f5076d2c2b9",
+      "status": "PUBLIC_SOURCE_INPUT_ONLY"
+    },
+    "Lib/collections/abc.py": {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/collections/abc.py",
+      "status": "HTTP404_ABSENT_AT_TAG",
+      "preserved_failure": "Initial urllib download stopped at HTTPError404; independent web open also404; collections/__init__.py publishes alias in sys.modules"
+    },
+    "Lib/_collections_abc.py": {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/_collections_abc.py",
+      "bytes": 32147,
+      "sha256": "50b68b76687edc29824e5d735914b9c9ebb5145b663ba4ab7fce273283356a1c",
+      "status": "PUBLIC_SOURCE_INPUT_ONLY"
+    },
+    "Lib/abc.py": {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Lib/abc.py",
+      "bytes": 6538,
+      "sha256": "e558702a95cdce3febd289da021715d2b92bc43995b8a1bc58dfa1c3d8010287",
+      "status": "PUBLIC_SOURCE_INPUT_ONLY"
+    }
+  }
+}

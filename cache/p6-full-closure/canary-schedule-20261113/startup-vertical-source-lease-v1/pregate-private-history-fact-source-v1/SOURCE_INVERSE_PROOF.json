@@ -1,0 +1,23 @@
+{
+  "status": "PASS_EXACT_UPSTREAM_BYTE_INVERSE",
+  "upstream_sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+  "private_sha256": "ebe04cae1c42e827862f7733ee5501ecf4697f57705118d5e2c9a610061dc931",
+  "algorithm": "Replace current main/_main_with_oracle with exact recorded upstream source; remove added policy block; restore original git name and original CRLF. Exact 25984 upstreambytes recovered.",
+  "inverse_sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+  "held_original_functions": [
+    "imports_any",
+    "_scoped_calls",
+    "async_loop_findings",
+    "literal_pass_findings",
+    "load_oracle_guard"
+  ],
+  "all_held_helpers_AST_exact": true,
+  "original_checks_preserved": "Source main changed only at bounded content readers/digest classification/current physical fences. Actual complete original assertions/stale_of/affected scan remain.",
+  "self_oracle_d01_raw_held": true,
+  "compiler_AST_pass": [
+    "src\\pregate.py",
+    "src\\historical_blob_fact.py",
+    "src\\self_oracle_guard.py",
+    "controls\\check_private_history_policy.py"
+  ]
+}

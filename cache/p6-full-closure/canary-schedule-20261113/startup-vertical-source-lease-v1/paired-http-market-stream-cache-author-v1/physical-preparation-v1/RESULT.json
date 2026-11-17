@@ -1,0 +1,99 @@
+{
+  "format": "p6.paired-stream.physical-preparation.v1",
+  "utc": "2026-11-17T03:38:11.730223+00:00",
+  "status": "READONLY_PREPARATION_READY_ROOT_SOURCE_CLAIM_REQUIRED",
+  "cp_sha256": "7d918943a4b555e78843543c88f0bd639d9027982ee9063f5e0bc308603bc3d0",
+  "source_ir_sha256": "1c7c2bf6d674946e17f752daa6f010090f0901ed791808ba558f846cd06572ef",
+  "intended_branch": "codex/p6-paired-market-http-stream",
+  "stack": "HTTP199 HF6a27; functional7553; Core200bee1 eight exact copies; Root owns branch/claim/integration",
+  "heads": {
+    "HTTP199_local_HEAD": "6a27fd699867ae3c54e4c74d62444cf7f4b69132",
+    "Core200_local_HEAD": "bee1fdcffb66d59313ff56eb0e9c705226a266b7",
+    "required_HTTP199": "6a27fd699867ae3c54e4c74d62444cf7f4b69132",
+    "required_Core200": "bee1fdcffb66d59313ff56eb0e9c705226a266b7"
+  },
+  "targets13_sha256": "a35225f63f1b72261e61c59e2c62e42fc820284579fc0193e8f08067b2826fab",
+  "legacy_fixture_sha256": "61a6dc934d5201751a08686a7a85e0bd4074df4f27f80cfafd5e0ab43195821e",
+  "closure_sha256": "e2c8d1a8162c314c843c7e19c4a5955f29da4b1f97820c112d12ddb1cd6fbd25",
+  "named_metadata_sha256": "7b63361daab223e0cccc3a28ee83745cfbb89c5938223b4a5d590128d29764c0",
+  "server_events_session_H_M_same": [
+    {
+      "path": "src/trader/sys/service/server.py",
+      "HTTP199": "5600c5b9efde9e99c8c9cfc3371b0b805bf76983",
+      "Core200": "5600c5b9efde9e99c8c9cfc3371b0b805bf76983"
+    },
+    {
+      "path": "src/trader/marketdata/events.py",
+      "HTTP199": "3f35264a897bb9cff9d6bdc9ed048ff381efcf05",
+      "Core200": "3f35264a897bb9cff9d6bdc9ed048ff381efcf05"
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "HTTP199": "c8611594ce9b7d9bc1dc095d73980006ef5fcdcd",
+      "Core200": "c8611594ce9b7d9bc1dc095d73980006ef5fcdcd"
+    }
+  ],
+  "closure": {
+    "resolved_source_type_import_paths": 539,
+    "with_conftests": true,
+    "classification": {
+      "H_M_IDENTICAL": 525,
+      "PROPOSAL": 5,
+      "HTTP199": 1,
+      "Core200": 8
+    },
+    "full_frozen_envelope": 2041,
+    "all_envelope_classification": {
+      "H_M_IDENTICAL": 2024,
+      "HTTP199": 4,
+      "PROPOSAL": 5,
+      "Core200": 8
+    },
+    "H_only_paths": [
+      {
+        "path": "pyproject.toml",
+        "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314",
+        "blob_oid": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "HTTP199_oid": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "Core200_oid": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "origin": "HTTP199"
+      },
+      {
+        "path": "src/trader_dash/assets.py",
+        "sha256": "9b3bff643246e91eed1b4b0edb8a13b52e60cef8ff0179686ea4f923d2e5fb5c",
+        "blob_oid": "024898ad7cd1e5fe6e461877058267e435ef9920",
+        "HTTP199_oid": "024898ad7cd1e5fe6e461877058267e435ef9920",
+        "Core200_oid": null,
+        "origin": "HTTP199"
+      },
+      {
+        "path": "tests/unit/dash/test_assets.py",
+        "sha256": "5cc8d2bbea189d5300ca46955251b673316b67bd1fa657449dc4cd91350bccff",
+        "blob_oid": "f9601afc64cd9b627d13319de174de9c7b762a9a",
+        "HTTP199_oid": "f9601afc64cd9b627d13319de174de9c7b762a9a",
+        "Core200_oid": null,
+        "origin": "HTTP199"
+      },
+      {
+        "path": "tests/unit/dash/test_http_static.py",
+        "sha256": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+        "blob_oid": "cd4c533c1835d8051f3ff0beed6e8c8b3af4808d",
+        "HTTP199_oid": "cd4c533c1835d8051f3ff0beed6e8c8b3af4808d",
+        "Core200_oid": null,
+        "origin": "HTTP199"
+      }
+    ],
+    "unknown_source_origins": [],
+    "dynamic_import_calls": [],
+    "external_packages_not_bytecaptured": true,
+    "interpretation": "Resolved conservative AST source/type imports, retained full frozen envelope as superset. No runtime import trace or pytest collection claimed."
+  },
+  "legacy_decision": "Conditional integration debt, not demonstrated existing-test RED. Current stream_case composes http_data before marketrolecompanion and restores companion before http_data cleanup. Do not edit legacyfile merely from old concern. If actual focusedrun finds active-companion nested/sourcecheck collision, claim exact DATA-only finite companion lineage repair described in LEGACY_FIXTURE.",
+  "minimum_next": "Root record sourceclaim+sourceidentity and create intendedbranch fromheld199; copy exact13 fromCP afterbeforepinscheck. Qualify affected static/ARCH with liveH context and onlythen actualruntime underRoot custody; preserve failures and request claim for actuallegacyfixture iftriggered.",
+  "limits": [
+    "No new sourcecode, product/test import, check rerun, runtime/Git write or physical edit by this task",
+    "13 targets beforepins metadata and actualH physical SHA checked; before-write Root recheck still needed",
+    "H/M complete metadata scanned for denied OID only; no protected content/stat/hash read",
+    "sourceC0 is bounded combinedCP; all30unitcases and ARCHcasesUNRUN; fullL12producer/browser/currentPG/default/phase gates stillOPEN"
+  ]
+}

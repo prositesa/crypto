@@ -1,0 +1,8 @@
+{
+  "reason": "actual configured Ruff _world51 statements; no waiver",
+  "new_helper": "async def _observed_original_history(work: Awaitable[HistoryReport]) -> tuple[HistoryReport, tuple[tuple[str, int, tuple[str, ...]], ...]]:\n    with _original_history_raises() as rows:\n        report = await work\n    return report, tuple(rows)\n",
+  "old_await_preserved_as_argument": "report, history_raises = await _observed_original_history(hub._candle_keeper._bootstrap.run(plan, venues))",
+  "effect": "same original coroutine object executes once in currentTask while original RAISE observer active; no task/timeout/retry/new clock; detachedDATA only",
+  "changes_to_original_assert": "predicate report.complete unchanged; append third diagnostics operand only",
+  "no_author_runtime": true
+}

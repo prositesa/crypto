@@ -1,0 +1,310 @@
+{
+  "status": "PASS_INERT_PRIVATE_HISTORY_CONTROLS",
+  "controls": [
+    {
+      "control": "real_fixed_provider_chain",
+      "pass": true
+    },
+    {
+      "control": "unknown_fact",
+      "pass": true
+    },
+    {
+      "control": "tampered_native155-before.json",
+      "pass": true
+    },
+    {
+      "control": "tampered_native155-after.json",
+      "pass": true
+    },
+    {
+      "control": "tampered_native155-root-result.json",
+      "pass": true
+    },
+    {
+      "control": "tampered_published-handoff.md",
+      "pass": true
+    },
+    {
+      "control": "tampered_publication-proof.json",
+      "pass": true
+    },
+    {
+      "control": "missing_fixed_metadata",
+      "pass": true
+    },
+    {
+      "control": "provider_code_tamper",
+      "pass": true
+    },
+    {
+      "control": "current_oid_alias_before_content",
+      "pass": true
+    },
+    {
+      "control": "index_oid_alias_before_content",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_body_old_oid",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_body_oid_alias",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_protected_missing_name",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_diff_old_oid",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_show_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_batch_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_unknown_fact_name",
+      "pass": true
+    },
+    {
+      "control": "mutable_ref_mutable_ref",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_body_old_oid",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_body_oid_alias",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_protected_missing_name",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_diff_old_oid",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_show_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_batch_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites_unknown_fact_name",
+      "pass": true
+    },
+    {
+      "control": "real_stale_literal_bites",
+      "pass": true,
+      "exit": 1,
+      "stdout": "base origin/main merge-base 222222222, HEAD 111111111, 1 changed files (0 .py)\nPREGATE RED:\n - stale pin in tests/test_pin.py: public/data.toml pinned eea4bf545dc8..., committed d3778c5f4960...\n - stale pin tests/test_pin.py:1: holds an earlier sha256 of public/data.toml (eea4bf545dc8...), committed is d3778c5f4960...\n",
+      "protected_reader_calls": 0
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_body_old_oid",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_body_oid_alias",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_protected_missing_name",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_diff_old_oid",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_show_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_batch_is_not_an_api",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history_unknown_fact_name",
+      "pass": true
+    },
+    {
+      "control": "fresh_literal_passes_with_same_history",
+      "pass": true,
+      "exit": 0,
+      "stdout": "base origin/main merge-base 222222222, HEAD 111111111, 2 changed files (1 .py)\nPREGATE-AFFECTED [\"tests/test_pin.py\"]\nPREGATE GREEN (static). Now run the focused leg on the 1 affected paths, GREEN before any full gate:\n  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)\n  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/test_pin.py\n",
+      "protected_reader_calls": 0
+    },
+    {
+      "control": "unrepresentable_metadata_'deploy/router/bootstrap.toml.'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'deploy/router/bootstrap.toml.'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'deploy/router/bootstrap.toml '",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'deploy/router/bootstrap.toml '",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/CON.py'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/CON.py'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/NUL'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/NUL'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/COM1.txt'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/COM1.txt'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/LPT9'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/LPT9'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/a:stream'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/a:stream'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/a\\\\b'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/a\\\\b'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'public/short~1'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'public/short~1'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'tests/test_\u00e9.py'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'tests/test_\u00e9.py'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'tests/test_\"quoted\".py'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'tests/test_\"quoted\".py'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'tests/test_tab\\tname.py'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'tests/test_tab\\tname.py'",
+      "pass": true
+    },
+    {
+      "control": "unrepresentable_metadata_'tests/test_vertical\\x0bname.py'",
+      "pass": true
+    },
+    {
+      "control": "physical_prepath_'tests/test_vertical\\x0bname.py'",
+      "pass": true
+    },
+    {
+      "control": "exact_NUL_raw_metadata",
+      "pass": true
+    },
+    {
+      "control": "raw_truncated",
+      "pass": true
+    },
+    {
+      "control": "raw_unknown",
+      "pass": true
+    },
+    {
+      "control": "raw_rename_unknown",
+      "pass": true
+    },
+    {
+      "control": "raw_quoted_name",
+      "pass": true
+    },
+    {
+      "control": "raw_TAB_name",
+      "pass": true
+    },
+    {
+      "control": "raw_unicode_name",
+      "pass": true
+    },
+    {
+      "control": "omitted_changed_row",
+      "pass": true
+    },
+    {
+      "control": "changed_duplicate",
+      "pass": true
+    },
+    {
+      "control": "changed_unexpected_target",
+      "pass": true
+    },
+    {
+      "control": "bracket_path_literal_no_other_reader",
+      "pass": true
+    },
+    {
+      "control": "real_current_bytes_public_scratch",
+      "pass": true
+    },
+    {
+      "control": "real_current_bytes_wrong_GitBlob",
+      "pass": true
+    }
+  ],
+  "tool_sha256": "95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6",
+  "provider_sha256": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+  "limitations": "No project PG/Ruff/Mypy/product or test imports. Static subprocesses are inert fixtures, not accepted checks. Earlier64/9 helper controls reused separately."
+}

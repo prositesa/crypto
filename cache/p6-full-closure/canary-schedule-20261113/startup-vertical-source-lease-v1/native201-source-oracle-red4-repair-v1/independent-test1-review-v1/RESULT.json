@@ -1,0 +1,251 @@
+{
+  "at_utc": "2026-11-17T03:49:07.970160+00:00",
+  "reviewer": "/root/p6_disable_role_review; independent nonauthor",
+  "disposition": "SOURCE_C0_BOUNDED_EXACT_FOUR_LINE_TEST1_DELTA_ONLY",
+  "checkpoint_sha256": "2d9afc80095066ef7c0806c7df2a4090422cb32d74ed586203fac11dcd023e1d",
+  "findings": [],
+  "input_pins": {
+    "AUTHOR_RESULT.json": {
+      "sha256": "52e71f9df771bd6f6ed2328c899b4cc293f57ea40ee864cc0f5b91f9a160e2dd",
+      "bytes": 3761
+    },
+    "BEFORE_TEST.py": {
+      "sha256": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+      "bytes": 148197
+    },
+    "proposal/tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "a1c0aae8ab49f1a1b102ba4dab6dac0d9754a1e2ec8a8dba0dbc0a0a0f25eae4",
+      "bytes": 148215
+    },
+    "CLAIM.json": {
+      "sha256": "d66da96c129ac31ffdd492a9db598079d350b1bfcc04c71f98d01c66913a118e",
+      "bytes": 1731
+    },
+    "SOURCE.diff": {
+      "sha256": "0bbdb9dc0b499f5fbe2eefee2f4603f2195d7775124f22c3d0ec3c4439749fe1",
+      "bytes": 1805
+    },
+    "SOURCE_INVERSE_PROOF.json": {
+      "sha256": "1e7508ac6da3790df59121d132b715d34e5bd5a286563a159947f904e4afc2b5",
+      "bytes": 742
+    },
+    "EXACT4_CHANGES.json": {
+      "sha256": "dc29c478155b7dbd0031c31867436d929d9901ad3c5c8225d0a77aff47d7b2e3",
+      "bytes": 446
+    },
+    "CAUSAL_AST_CONTROLS.json": {
+      "sha256": "7815fef6dd64e5c010fdd2bb38bddb61c20e44db942f398531f5b1e074341084",
+      "bytes": 1350
+    },
+    "CANDIDATE_ORACLE_QUALIFICATION.json": {
+      "sha256": "6efc92fdb6dd154273927676b7b2f6c2a76bff65aad7e8691c1454c8a83ded73",
+      "bytes": 13600
+    },
+    "FINAL_SCOPE58.json": {
+      "sha256": "f981bb5e4118fc76a73127fd6ad019bac12deacf1add0aca2feb8baeb37da041",
+      "bytes": 5157
+    },
+    "PREPARATION_PROOF_FAILURE.json": {
+      "sha256": "cd731191b49e792d5ea266a00f4dcfa6e8478ab9872bf98ddb4b4c0b7d577a81",
+      "bytes": 314
+    },
+    "STATIC_PATH_CORRECTION.json": {
+      "sha256": "4d164ec6fd1785f70834f9b30af6b5a45279f13f19181e90e93f1976b3f92930",
+      "bytes": 618
+    },
+    "static-001/RESULT.json": {
+      "sha256": "f45e274cb6e3f6b89d6650c423e9d47d2f1b6749ad99665f8303acce92e127a0",
+      "bytes": 1048
+    },
+    "static-002-correct-test-identity/RESULT.json": {
+      "sha256": "1da42f55b81647d89961fc2cc9960570998d275c309e06890028c21452f37254",
+      "bytes": 3162
+    }
+  },
+  "independent_proof": {
+    "whole_byte_inverse": true,
+    "whole_AST_inverse": true,
+    "only_changed_lines": [
+      2878,
+      3017,
+      3027,
+      3095
+    ],
+    "changed_top_functions": [
+      "test_release_public_pack_reuses_original_writer_with_exact_public_members",
+      "test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive",
+      "_native_release_report_data"
+    ],
+    "unchanged_top_functions": 151,
+    "all_top_functions": 154,
+    "assertions_before_after": 499,
+    "only_changed_assertion_line": 3027,
+    "all_decorators_signatures_names_held": true,
+    "selected_router_functions": 26,
+    "selected_router_literal_cases": 57,
+    "other_existing_selector_cases": 1,
+    "total_scope_functions": 27,
+    "total_literal_cases": 58,
+    "new_test_cases": 0,
+    "selected_reserved_request_absent": true,
+    "selector_census": [
+      {
+        "function": "test_public_metadata_excludes_denied_oid_alias_before_any_content",
+        "literal_cases": 2
+      },
+      {
+        "function": "test_public_metadata_known_denied_oid_without_private_leaf_is_excluded",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_public_metadata_malformed_records_refuse_without_blob_or_path_reads",
+        "literal_cases": 10
+      },
+      {
+        "function": "test_public_metadata_host_or_prefix_collisions_refuse",
+        "literal_cases": 2
+      },
+      {
+        "function": "test_old_full_archive_guard_refuses_denied_metadata_before_any_content",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_public_loader_uses_only_admitted_literal_oids_and_checks_final_metadata",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_public_loader_refuses_oid_mismatch_and_metadata_drift",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_release_public_pack_reuses_original_writer_with_exact_public_members",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_actual_public_loader_retains_trusted_denied_oid_without_private_leaf",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_public_loader_identity_drift_refuses_before_first_blob",
+        "literal_cases": 2
+      },
+      {
+        "function": "test_old_entry_uses_immutable_public_snapshot_after_target_window",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_new_native_courier_has_dedicated_public_provenance_and_never_old_archive",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_native_release_job_accepts_only_one_exact_case_and_no_arguments",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_native_release_report_never_promotes_declared_schema_or_unqualified_facts",
+        "literal_cases": 12
+      },
+      {
+        "function": "test_native_release_report_requires_complete_current_source_bindings",
+        "literal_cases": 4
+      },
+      {
+        "function": "test_native_release_declared_ranges_never_become_original_root_observations",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_native_cleanup_large_limits_are_only_exact_source_qualified_leaves",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_native_fixture_anchor_refuses_changed_ancestry_without_foreign_touch",
+        "literal_cases": 2
+      },
+      {
+        "function": "test_root_qualification_rechecks_original_backend_lock_without_trusting_stage",
+        "literal_cases": 3
+      },
+      {
+        "function": "test_native_artifact_copy_enforces_aggregate_budget_before_next_read",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_windows_artifact_reader_refuses_known_oid_alias_before_helper_blob_or_import",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_new_native_case_missing_admitted_public_template_refuses_before_any_blob_or_build",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_host_reader_executes_captured_b10_with_closed_project_dependencies",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_host_reader_rejects_git_head_change_before_return",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_host_reader_preserves_native_metadata_and_link_refusals",
+        "literal_cases": 1
+      },
+      {
+        "function": "test_host_reader_keeps_native_windows_metadata_change_detection",
+        "literal_cases": 3
+      }
+    ]
+  },
+  "semantic_dispositions": [
+    {
+      "lines": [
+        2878,
+        3017
+      ],
+      "status": "CLOSED",
+      "evidence": "Both pack fixture paths now use independent router-pack.tar.gz, equal to the frozen original constant. Original public pack writer/reader, exact member/count/refusal/cleanup/no-archive assertions are unchanged; the subject constant can no longer move these fixture paths along with itself."
+    },
+    {
+      "lines": [
+        3027
+      ],
+      "status": "CLOSED",
+      "evidence": "The original json.loads of actual emitted role-payload.json remains; document[case] is compared with the fixed original release-native-observe-hold. A producer constant/output drifting together no longer changes the expected value. Format/provenance/current producer/no-old-archive assertions are exact."
+    },
+    {
+      "lines": [
+        3095
+      ],
+      "status": "CLOSED",
+      "evidence": "Report fixture case is independently fixed to the same original value. All remaining report payload fields, HOLD/None observations, source bindings, child data and original three consuming test assertions are exact. This is artificial fixture DATA, never an actual native fact."
+    }
+  ],
+  "production_identity": {
+    "original_checkpoint_sha256": "9476fd51b5c23c961c11152fefa52c23bb52628e8c143326c1b106303b7f9feb",
+    "scripts/linux_gate.py": "4550ee374607f29698c8b48ce524f4b6ea022f146d552872c23f4bbc3e1a6a12",
+    "scripts/linux_si9_root_control.py": "8091ce2aa075d01aa7c77f6ba905a52f82f86cd0dee5f703342c2fed8e0a6123",
+    "original_constants": {
+      "ROUTER_PACK": "router-pack.tar.gz",
+      "RELEASE_NATIVE_CASE": "release-native-observe-hold"
+    },
+    "original_test_exact": true,
+    "qualification": "Read only frozen production2 for literal declarations and narrow emitter/validator references; no product delta in this test1 derivative. Physical current source identity is not newly asserted."
+  },
+  "saved_evidence": {
+    "source_oracle_qualification": "6efc92fdb6dd154273927676b7b2f6c2a76bff65aad7e8691c1454c8a83ded73",
+    "oracle42": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "helper": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "qualification": "Saved four inert AST controls and source oracle reviewed as source-only evidence; not rerun, not pytest/native mutation acceptance. Corrected Ruff/format/strict Mypy1 PASS receipt pinned, not rerun. Initial wrong-cache-path 641 Ruff failures and preparation-proof failure preserved."
+  },
+  "limits": [
+    "Only claimed four-line independent-oracle repair qualified; no broad original Root/helper source review.",
+    "All58 tests and collection remain UNRUN on candidate; formal5b/current gates/default/native and full phase6 remain OPEN.",
+    "No product/test imports, predicates, runtime, static reruns, Git/HF/physical source mutation, Docker/native/SSH/network.",
+    "No protected template content/stat/hash/blob access; inert names in the permitted test source only.",
+    "Source reading, SHA and AST structural inverse/census only; complex parameter DATA counted by literal list arity without evaluating payload expressions."
+  ],
+  "next_step": "Root integrates exact reviewed test bytes under original claim, qualifies new physical source/current dispatcher, then runs required changed/failed/affected58. Preserve prior REDs and formal5b debt.",
+  "reviewer_preparation_note": {
+    "first_attempt": "Stopped before writing a verdict: ast.literal_eval rejected an unchanged parameter payload BinOp on source line2758. No subject/predicate executed and no source modified.",
+    "correction": "Counted literal List/Tuple AST elements without evaluating their expressions; independent inverse and scope assertions then completed. No test/static rerun."
+  }
+}

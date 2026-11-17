@@ -1,0 +1,23 @@
+ndle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[alias]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[code]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[symbol-get]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-get]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-set]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[empty]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[coherent]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[layout]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[links]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-completeness]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-read-context]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-stage-a]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-completeness]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-read-context]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-stage-a]
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable
+RED DIAG-P5-CANDLE-R8-ACTUAL68-A: pytest-A: 55 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 633407e1c DIAG-P5-CANDLE-R8-ACTUAL68-A (DIAGNOSTIC, not qualifying)

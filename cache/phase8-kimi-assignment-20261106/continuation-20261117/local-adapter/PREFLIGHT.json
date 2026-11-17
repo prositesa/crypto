@@ -1,0 +1,251 @@
+{
+  "status": "B14_ADAPTER_SOURCE_PREPARATION_FEASIBLE_PENDING_SCOPE_RELEASE",
+  "time_utc": "2026-11-17T04:05:53.288415+00:00",
+  "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "owner": "Root P8; original Root/P6 retains actual scope/runner/IMAGE/service files",
+  "plan": {
+    "path": ".cache/brain-design/PLAN.md",
+    "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+    "sections": [
+      "5.2 HTTP row423",
+      "C21 local roles128",
+      "B14 1257-1271",
+      "5.4 timeout600s/range60..900",
+      "B3/B4 weights"
+    ],
+    "amendments": [
+      "P8-FULL-CLOSURE-20261117",
+      "P8-CODEX-COPILOT-LLAMA-20261112"
+    ],
+    "precedence": "Use effective B14 /api/generate schema-only LOCAL_ROLES; older AI_PROVIDERS /api/chat/FormT does not authorize additional routes/tools."
+  },
+  "source_inputs": {
+    "src/trader_domain/brain_catalog.py": {
+      "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "bytes": 20075
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41",
+      "bytes": 62228
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+      "bytes": 65761
+    },
+    "src/trader_domain/brain_cli.py": {
+      "sha256": "5f493cf2cefb190b9b8fe4a3c388773ae1f92b22b1a0a5589feb682da5442807",
+      "bytes": 67660
+    },
+    "src/trader_domain/brain_ids.py": {
+      "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "bytes": 11176
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "bytes": 10559
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader_harness/providers/local/__init__.py": {
+      "sha256": "0bc97e3249c123a1e3595495cbce5956db69788b97f4e5d3b7eadf91db2c98ed",
+      "bytes": 177
+    },
+    "src/trader_harness/supervisor/attest_result.py": {
+      "sha256": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4",
+      "bytes": 7277
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "e08e0bd95c746f4d45969a367946446fcf126aa741f2dde74675ea6298f687bb",
+      "bytes": 103628
+    },
+    "src/trader/agent/brain/check.py": {
+      "sha256": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+      "bytes": 7401
+    },
+    "src/trader/agent/brain/settings.py": {
+      "sha256": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+      "bytes": 3680
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "bytes": 84633
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "bytes": 6399
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "bytes": 158364
+    },
+    "pyproject.toml": {
+      "sha256": "654c3cf1fcb2590c41435f19b51f3c30ad4ae22433fef231b898aae58b671040",
+      "bytes": 41208
+    },
+    "deps/locks/harness.lock": {
+      "sha256": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+      "bytes": 2681
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "bytes": 20305
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "4d836f9701aeb54df1fed3e3665d12798b607e62fb8a7947571b26960bd78c0b",
+      "bytes": 344004
+    }
+  },
+  "readiness_reused": {
+    "path": "integration/readiness-audit/READINESS_AUDIT.json",
+    "sha256": "42c191dad25d9b23566ff977af23c614ccf75844e101c618a372849789966a2a",
+    "item": "P8-A8 plus installer/capture/joins debts. No repository-wide rescan."
+  },
+  "official_contract": {
+    "tag": "v0.40.3",
+    "commit": "eab97e9f92b9a25c2d52d2cc6c1b1c99bd9fae21",
+    "tag_and_commit_bytes_equal": true,
+    "fetches": {
+      "types.go": {
+        "url": "https://raw.githubusercontent.com/ollama/ollama/v0.40.3/api/types.go",
+        "status": 200,
+        "bytes": 42713,
+        "sha256": "75369e029dcfc815013243b1e728fcff32514a3b38b26f3288eb1ee2b7fa4d1b"
+      },
+      "client.go": {
+        "url": "https://raw.githubusercontent.com/ollama/ollama/v0.40.3/api/client.go",
+        "status": 200,
+        "bytes": 16382,
+        "sha256": "6386430b675bbfb3959869202c9a0b500e649f809e6704568d57d92a7d995aad"
+      },
+      "tag.json": {
+        "url": "https://api.github.com/repos/ollama/ollama/git/ref/tags/v0.40.3",
+        "status": 200,
+        "bytes": 331,
+        "sha256": "d9406e01694311ce82f63eb2faf880c098a916a5699eea8b60121b02debf77ef"
+      }
+    },
+    "current_docs": [
+      "https://docs.ollama.com/api/generate",
+      "https://docs.ollama.com/api/tags"
+    ],
+    "source_basis": [
+      "GenerateRequest model,prompt,system,format,stream,think,keep_alive,options; Duration accepts numeric-1; Runner num_thread/num_ctx and Options num_predict.",
+      "GenerateResponse model,created_at,response,done,done_reason,context,metrics; optional remote_host/remote_model,thinking,tool_calls,_debug_info,logprobs.",
+      "ListResponse models rows include name/model/size/digest/modified_at/details; remote fields optional. Client.Generate uses fixed/api/generate POST; List uses/api/tags GET."
+    ],
+    "grade": "DOC/SOURCE only; no local endpoint or provider execution."
+  },
+  "measured_constraints": [
+    "providers/local holds only initializer and is absent EARLY_BRAIN_PACKAGES; module requires exact package declaration hunk.",
+    "httpx2/httpcore2 2.13.1 already in harness.lock; no new dependency.",
+    "scope.py flags imports httpx2 as SCOPE-NET and literal POST as SCOPE-STREAM. B14 names only import grant; Root/P6 must explicitly accept exact fixed-loopback POST restricted row/PINNED_BRAIN_RESTRICTED amendment. Do not disguise method to bypass scanner.",
+    "No AR-B-11-SPAWN contract found in51bf pyproject despite plan naming it; retain as B6 architecture debt. Do not add broad exemption.",
+    "Current result_from_output and parse_stdout/spec_of assume installed CLI and authenticated CallOutput. Core _prepare indexes _specs[provider] before local role check; no Ollama ProviderSpec. No fabricated CLI exit/pid/attestation to reuse this path.",
+    "Original LOCAL_ROLES, Forecast schema, OutputCheck, B3/B4 roles/weights already exist; reuse, no new voting/cadence authority."
+  ],
+  "proposed_files": [
+    "src/trader_harness/providers/local/ollama.py",
+    "src/trader_harness/providers/local/__init__.py (only B14 ownership docstring)",
+    "tests/unit/brain/test_ollama_adapter.py",
+    "tests/fixtures/brain/ollama/README.md and DOC/SYNTHETIC JSON",
+    "docs/evidence/phase-8/hunks/local-adapter/tests__architecture__rules__scope_brain.py.patch",
+    "docs/evidence/phase-8/hunks/local-adapter/README.md"
+  ],
+  "held_unchanged": [
+    "tests/architecture/rules/scope_brain.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "pyproject.toml",
+    "src/trader_domain/brain_specs.py",
+    "src/trader_domain/brain_cli.py",
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/brain_outputs.py",
+    "src/trader_domain/brain_catalog.py",
+    "src/trader_domain/brain_weights.py",
+    "src/trader_domain/brain_ensemble.py",
+    "src/trader/agent/brain/*",
+    "src/trader_harness/supervisor/*",
+    "src/trader/config/*",
+    "deploy/router/*"
+  ],
+  "implementation_not_started": true,
+  "no_effects": [
+    "No source edits/product imports/tests",
+    "No Docker/router/provider endpoint/model calls",
+    "No account/credential/transcript reads",
+    "Only official public text downloaded to canonical cache"
+  ],
+  "write_attempt_note": "Initial single long command for evidence write was automatically rejected before execution; split into smaller evidence-only writes. No source/runtime action was attempted.",
+  "concrete_interface": {
+    "module": "trader_harness.providers.local.ollama",
+    "data": [
+      "OllamaPolicy frozen dataclass: num_thread,num_ctx,num_predict,timeout_s; required explicit trusted inputs, strict positive native ints (bool refused), finite bounds and timeout60..900. Production O3 choices remain unselected.",
+      "OllamaReply frozen dataclass: model_reported,output_json,body_sha256,CallUsage and optional reported durations. Candidate output only: never Parsed/vote/BrainCallResult/attestation.",
+      "LocalModelRow frozen dataclass: reported name/model/digest/size, optional bounded metadata; no installed/ready flags.",
+      "OllamaFailure: existing BrainReason + short literal detail code, no raw prompt/body or vendor error echoed."
+    ],
+    "functions": [
+      "generate_body(request:BrainCallRequest,policy:OllamaPolicy)->bytes: revalidate native fields; enforce LOCAL_ROLES and brain.forecast.v1 for DECISION; model only qwen3.5:2b-q4_K_M or llama3.2:3b. Keep system_text separate from user_text. Body model/prompt/system/format(original schema_bytes)/stream=false/think=false/keep_alive=-1/options num_thread,num_ctx,num_predict; no context/messages/images/template/raw/tools/runner or arbitrary schema. Use existing canonical_bytes.",
+      "parse_generate(raw:bytes,expected_model:str)->OllamaReply|OllamaFailure: bounded strict single UTF8 JSON object; reject duplicate/nonfinite/trailing/depth and unknown envelope fields. Require exact doneTrue and model; response alone is candidate answer capped at original64KiB. Nonempty tool_calls -> LOCKDOWN_VIOLATION; remote_host/model and thinking/debug/logprob data refuse. Missing counters stayNone; strict nonnegative ints. Drop context and reasoning. No quota text heuristics.",
+      "parse_tags(raw:bytes)->tuple[LocalModelRow,...]|OllamaFailure: bounded list; native model/digest/size types, duplicate selected names and remote selected rows refused. Reported tags never prove installation or readiness.",
+      "OllamaAdapter(policy,clock,*,transport:httpx2.AsyncBaseTransport|None=None): own private AsyncClient; fixed literal http://127.0.0.1:11434, trust_envFalse/follow_redirectsFalse/no auth or cookies, Accept JSON/identity encoding, maxone connection. Injection is transport-only test seam, never caller URL/client.",
+      "OllamaAdapter.generate(request): calls generate_body then actual private client.stream fixed POST/api/generate, iterates aiter_raw with bytecap, validates ContentType JSON/noContentEncoding beyondidentity. One lock serializes all generation on instance. Entire slot wait+headers+body+close bounded by min(policytimeout,requestdeadline-Clocknow); no send whenexpired. No retries; external cancellation propagates after cleanup. TIMEOUT for deadline, NETWORK_UNREACHABLE for connection, OVERLOADED for503, CLI_ERROR for other non200;429 is not subscription quota.",
+      "OllamaAdapter.tags(): actual fixed GET/api/tags through same bounded client path, no pull/create/delete.",
+      "OllamaAdapter.aclose/context manager: every response/client retired on success/refusal/cancel; failed cleanup cannot become success. A local lock is not server-wide/native admission proof."
+    ],
+    "actual_consumption": "OllamaAdapter.generate -> generate_body -> private actual httpx2 fixed endpoint -> bounded reader -> parse_generate -> candidate OllamaReply. Concrete adapter source path exercised with MockTransport; production coordinator remains unwired. No orphan L0 normalizer.",
+    "original_consumer_join": "P6 local worker/Core receives real authenticated local result/times/account/model/install context then maps to BrainCallResult and original OutputCheck/parse_output. Never fabricate CLI metadata or route HTTP through attest_result. B3/B4 weights/roles unchanged."
+  },
+  "exact_scope_patch": {
+    "base_sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+    "package": "one trader_harness.providers.local entry in EARLY_BRAIN_PACKAGES; matching local initializer names PLAN/B14",
+    "network_grant": {
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "rule": "SCOPE-NET",
+      "detail": "imports httpx2",
+      "document": ".cache/brain-design/PLAN.md B14 / HTTP row423",
+      "reason": "Fixed loopback generate/tags only; no dynamic destination, proxy, redirect, socket/process or provider tools."
+    },
+    "restricted_grant": {
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'POST'",
+      "document": ".cache/brain-design/PLAN.md B14 / HTTP row423; explicit Root/P6 narrow amendment required",
+      "reason": "One literal method constant for fixed127.0.0.1:11434/api/generate; not private exchange scope."
+    },
+    "pin": "Append exactly matching tuple to PINNED_BRAIN_RESTRICTED, retain original restricted check; scanner run on finalsource determines exact finding count. Do not edit scanner or hide/split method.",
+    "release": "Root/P6 must explicitly authorize this narrow existing-contract scanner amendment before actual adoption. P8 only prepares additive patch on exactheldbase; apply in separate reviewcopy for staticqualification.",
+    "fallback": "Only if actual future import contract requires B14 fallback: move same HTTP transport to supervisor/local_http.py and its one grant, with fresh exactlease; no dualroute or broad exemption."
+  },
+  "tests": [
+    "Independent literal request bytes or schema digest, required false flags/keepalive/options and absence of tools/context/images; source constants independently pinned.",
+    "All prohibitedroles/wrongschema/models, unsafe native request mutations, expireddeadlines, invalid bool/options refuse before transport.",
+    "Real httpx2.MockTransport records actual fixedmethod/URL/headers/body; response-stream event controls test concurrency and cancellation without wallclock sleeps. No realmodel/network endpoint.",
+    "DOC/SYNTHETIC generate/tags cases: donefalse/missingresponse/foreignmodel, twoobjects, duplicatekeys, invalidUTF8/NaN/depth/oversize, remotefields/tool_calls/thinking, boolcounts/unknownfields refused. No CAPTURED label.",
+    "Read cap at/+1 acrosschunks; badContentType/encodedresponse/redirectnonfollow;503/429 mapping; canceled/failedstreams close; no retries.",
+    "Concurrent calls serialize on original lock; waitingdeadline/cancel preserve cleanup. This proves oneadapterinstance only; native serverwideonecall remainsowed.",
+    "Applied scope copy must pass original scope/findings/unusedgrant/restrictedrow/package/import contract tests; original files and existing definitions unchanged."
+  ],
+  "acceptance_debt": [
+    "O3 exact Qwen/Llama native tokens/sec/RSS/latency/context/thread choice and BR6 memory prior to productionpolicy; capchecked on router.",
+    "Actual Ollama0.40.3 server and modelstore delivery/ai-local1109 ownership0700; OLLAMA_NO_CLOUD1 and network restrictions, brainrole service/deployverb originalP6.",
+    "Own pinned local response/version/tags captures and thinkfalse/toolvisibility/native effects proof; DOC/SYNTHETIC not runtimeacceptance.",
+    "Root/P6 actualscope/grant amendment plus unresolved original B6 provider import contract; one exact grantedmodule only.",
+    "Original local status/eligibility/canary/receipt/Core integration; maxone servercall, threads,cadence3600 and weights/LOCAL_ROLES enforced by existingowners.",
+    "Current LinuxA/B/tools plus nativeO3/fullgates/integratedreview/verifiedmain/release/deploy and prior5/6/7 acceptance."
+  ],
+  "next": "Root claim disjoint P8 adapter/test/fixture/patch paths. Send exactpackage+httpx2+restrictedPOST row proposal to original Root/P6 for scope release; no routine user approval needed. Implement realtransport source and explicit DOC/SYNTHETIC fixtures, review and apply only in isolated qualificationcopy until scope/source accepted. No livecall or sharedscope adoption from preflight.",
+  "exact_api_for_root_review": {
+    "constructor": "OllamaAdapter(limits: LocalLimits, clock: Clock, *, transport: httpx2.AsyncBaseTransport | None = None)",
+    "policy": "LocalLimits(num_thread:int,num_ctx:int,num_predict:int,timeout_s:int,max_response_bytes:int), every value required, strict native int/no bool. timeout60..900, thread1..16 hardware upper envelope, response cap at most4MiB; context/output caps explicitly reviewed engineering limits, production choices remain O3/unmeasured. No kwargs override per call.",
+    "generate": "async generate(request: BrainCallRequest) -> LocalReply | LocalFailure",
+    "success": "LocalReply(model_reported:str,answer_json:str,usage:CallUsage,response_sha256:str); only candidate answer, no CLI exit/signal/pid/version/tree/attestation or ready flag",
+    "failure": "LocalFailure(reason: BrainReason,detail_code:str) where detail_code is closed literal, no raw exception/body",
+    "tags": "async tags() -> LocalTags | LocalFailure; LocalTags(models:tuple[LocalModel,...]), LocalModel(name:str,digest:str,size:int), reported metadata only. Select only approved local models; no cloud availability/installation claim.",
+    "close": "async aclose(), async context manager; bounded original cleanup and cancellation propagation",
+    "deadline": "Total asyncio.timeout encloses original lock wait, HTTP request, raw body read, response close. Compute remaining once from native Clock.now_utc_ns and supplied request deadline, cap by explicit timeout_s. Track Clock.monotonic_ns before/after, refuse regression/late result; no retries or extension from server timestamps. Tests use injected clock and controlled await events.",
+    "response": "Only exact done=True and model match may succeed; documented done_reason stop expected for complete result, missing/other reason remains failure until separately qualified. Strict object/duplicate/nonfinite/depth/type checks; no tool or remote use; thinking discarded by refusal. Response answer <=original64KiB then unchanged OutputCheck downstream."
+  }
+}

@@ -1,0 +1,151 @@
+class BrainCliInstallRequestOwner(BrainInstallationOwner):
+    """Explicit install events and periodic observations share original IMAGE custody.
+
+    Existing state directory + immutable single-row intent/result facts form a one-shot
+    ledger. The initial row is the only Phase7 approval; future rows need an explicit
+    migration, never clearing this intent. No request is inferred from polling DATA.
+    """
+
+    def bind_install_state(self, state: kernel_types.SafeDirectory) -> None:
+        require_root()
+        k = self._kernel
+        if type(state) is not k.SafeDirectory or state.path != k.CLI_INSTALL_STATE or state.uid != 0:
+            raise ImageError("IMAGE CLI install state refused")
+        state.check()
+        for path in (Path("/"), Path("/data"), Path("/data/brain"), state.path):
+            info = path.lstat()
+            if path.resolve(strict=True) != path or not stat.S_ISDIR(info.st_mode) or (info.st_uid, info.st_gid) != (0, 0) or info.st_mode & 0o022 or (path in (Path("/data/brain"), state.path) and stat.S_IMODE(info.st_mode) != 0o700):
+                raise ImageError("IMAGE CLI install state ancestry refused")
+        self._install_state = state
+        self._installer = _image_module(LIB / "brain_cli_install.py", "_brain_owned_cli_installer")
+        self._install_anchor = _installation_anchor(LIB / "brain_cli_install.py", 0o644)
+        self.install_timeout_ms = self.helper_cleanup_timeout_ms
+        self._install_intent = None
+        self._install_latched = False
+        self._install_stage = "UNARMED"
+        self._install_preparing = False
+        try:
+            intent = state.read(k.CLI_INSTALL_INTENT, k.CONTROL_LIMIT, mode=0o400)
+            result = state.read(k.CLI_INSTALL_RESULT, k.CONTROL_LIMIT, mode=0o400)
+            unknown = state.read(k.CLI_INSTALL_UNKNOWN, k.CONTROL_LIMIT, mode=0o400)
+            # Any old fact, partial temp or unreadable state forbids a fresh admission.
+            residue = any(name.startswith(".supervisor-") for name in os.listdir(state.fd))
+            if intent is not None or result is not None or unknown is not None or residue:
+                self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
+                if intent is not None:
+                    self._install_intent = k.CliInstallIntent.from_bytes(intent)
+                # A previous terminal fact remains DATA until explicitly requalified;
+                # reboot never starts this one-shot operation again.
+        except (OSError, k.SupervisorError):
+            self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
+
+    def install_status(self, *, accepted: bool) -> dict[str, object]:
+        return {"format": "brain.cli-install-status.v1", "accepted": accepted, "stage": self._install_stage, "operation_id": None if self._install_intent is None else self._install_intent.operation_id}
+
+    def _install_fact(self, name: str, raw: bytes) -> None:
+        k = self._kernel
+        if name not in {k.CLI_INSTALL_INTENT, k.CLI_INSTALL_RESULT, k.CLI_INSTALL_UNKNOWN} or type(raw) is not bytes or not 0 < len(raw) <= k.CONTROL_LIMIT:
+            raise k.SupervisorError("IMAGE CLI install fact refused")
+        self._install_state.check()
+        old = self._install_state.read(name, k.CONTROL_LIMIT, mode=0o400)
+        if old is not None:
+            if old != raw:
+                raise k.SupervisorError("IMAGE CLI install fact immutable")
+            return
+        self._install_state.write(name, raw, mode=0o400)
+        if self._install_state.read(name, k.CONTROL_LIMIT, mode=0o400) != raw:
+            raise k.SupervisorError("IMAGE CLI install fact unconfirmed")
+
+    def _install_check(self, generation: kernel_types.HelperGeneration, intent: kernel_types.CliInstallIntent) -> None:
+        self._common(generation)
+        k = self._kernel
+        self._install_state.check()
+        if _installation_anchor(self._install_anchor.path, self._install_anchor.mode) != self._install_anchor or self._install_intent != intent or self._install_state.read(k.CLI_INSTALL_INTENT, k.CONTROL_LIMIT, mode=0o400) != intent.to_bytes():
+            raise k.SupervisorError("IMAGE CLI install custody changed")
+
+    def admit_install(self, generation: kernel_types.HelperGeneration, now: int) -> kernel_types.CliInstallIntent | None:
+        k = self._kernel
+        if self._install_latched or self._install_preparing:
+            return None
+        self._install_preparing = True
+        try:
+            self._common(generation)
+            if type(now) is not int or now < generation.ready_mono_ns:
+                raise k.SupervisorError("IMAGE CLI install clock refused")
+            installer = self._installer
+            row = installer._approved(k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION)
+            data = installer._read_intake(k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION, row)
+            boot, pid, birth, _parent, namespace = k.image_role_identity(os.getpid())
+            intent = k.CliInstallIntent(secrets.token_hex(16), hashlib.sha256(data).hexdigest(), len(data), row.tar_sha256, row.installed_tree_sha256, pid, birth, boot, namespace)
+            self._common(generation)
+            self._install_intent = intent
+            # Latch BEFORE publication: failed fsync/readback never permits another attempt.
+            self._install_latched = True
+            self._install_stage = "ADMITTING"
+            self._install_fact(k.CLI_INSTALL_INTENT, intent.to_bytes())
+            self._install_check(generation, intent)
+            self._install_stage = "ADMITTED"
+            return intent
+        except self._installer.CliInstallError as error:
+            if self._install_latched:
+                self._install_stage = "UNKNOWN_HELD"
+            raise k.SupervisorError("IMAGE CLI install intake refused") from error
+        except BaseException:
+            if self._install_latched:
+                self._install_stage = "UNKNOWN_HELD"
+            raise
+        finally:
+            self._install_preparing = False
+
+    def start_install(self, generation: kernel_types.HelperGeneration, intent: kernel_types.CliInstallIntent, now: int, publish: Callable[[kernel_types.Child], None]) -> None:
+        del now
+        self._install_check(generation, intent)
+        if self._install_stage != "ADMITTED":
+            raise self._kernel.SupervisorError("IMAGE CLI install already consumed")
+        self._install_stage = "IN_FLIGHT"  # Never retry a fork/descriptor failure.
+        descriptor = os.memfd_create("brain-cli-install-intent", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+        try:
+            os.fchmod(descriptor, 0o600)
+            _installation_write(descriptor, intent.to_bytes())
+            fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS, fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
+            self._install_check(generation, intent)
+            self._kernel._fork_exec(("/usr/local/bin/python3", "-I", "-B", str(LIB / "brain_cli_install.py"), "install"), Path("/"), dict(_ENV), descriptor, track_pidfd=True, on_child=publish)
+        finally:
+            os.close(descriptor)
+
+    def accept_install(self, generation: kernel_types.HelperGeneration, intent: kernel_types.CliInstallIntent, receipt: bytes, now: int) -> None:
+        del now
+        k = self._kernel
+        self._install_check(generation, intent)
+        expected = {"format": "brain.cli-install-result.v1", "operation_id": intent.operation_id, "provider": k.CLI_INSTALL_PROVIDER, "version": k.CLI_INSTALL_VERSION, "status": "CLI_TREE_INSTALLED", "tree_sha256": intent.tree_sha256, "activated": False, "executed": False}
+        observed = _object(receipt)
+        if observed.get("status") == "CLI_TREE_ALREADY_INSTALLED":
+            expected["status"] = "CLI_TREE_ALREADY_INSTALLED"
+        if observed != expected or receipt != (json.dumps(expected, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii"):
+            raise k.SupervisorError("IMAGE CLI install receipt refused")
+        # Receipt, exit zero and directory existence are not authority: original policy
+        # independently reads and remeasures the fixed installed tree.
+        installer = self._installer
+        provider, version = k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION
+        try:
+            measured = installer._measure(installer._BIN_ROOT / provider / version, installer._approved(provider, version), code="INSTALL_TREE_DIGEST")
+        except installer.CliInstallError as error:
+            raise k.SupervisorError("IMAGE CLI install measurement refused") from error
+        if measured != intent.tree_sha256:
+            raise k.SupervisorError("IMAGE CLI install tree differs")
+        self._install_check(generation, intent)
+        self._install_fact(k.CLI_INSTALL_RESULT, receipt)
+        self._install_stage = "INSTALLED"
+
+    def unknown_install(self, intent: kernel_types.CliInstallIntent) -> None:
+        self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
+        if self._install_intent != intent:
+            raise self._kernel.SupervisorError("IMAGE CLI install unknown identity differs")
+        self._install_fact(self._kernel.CLI_INSTALL_UNKNOWN, (json.dumps({"format": "brain.cli-install-unknown.v1", "operation_id": intent.operation_id, "state": "UNKNOWN_HELD"}, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii"))
+
+    def accept(self, generation: kernel_types.HelperGeneration, retained: kernel_types.InstallationLease | None, started: int, receipt: bytes, now: int) -> kernel_types.InstallationLease:
+        if self._install_stage == "UNKNOWN_HELD":
+            raise self._kernel.SupervisorError("IMAGE CLI install prior debt held")
+        return super().accept(generation, retained, started, receipt, now)
+
+

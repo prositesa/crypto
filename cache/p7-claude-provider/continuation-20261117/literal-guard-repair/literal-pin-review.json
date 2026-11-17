@@ -1,0 +1,224 @@
+{
+  "review": "PASS_SOURCE_ONLY",
+  "native_acceptance": false,
+  "tests_executed": false,
+  "scope": "three literal-pin candidate tests only",
+  "subject_source": "6fd22da8fc0b7d6e6a4cd0240ea88546e48f7486",
+  "subject_source_sha256": {
+    "deploy/router/brain_cli_install.py": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+    "deploy/router/trader_release.py": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_claude_bundle.py": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+    "scripts/deploy/verify_claude_bundle.py": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a"
+  },
+  "files": [
+    {
+      "file": "test_brain_cli_install.py",
+      "original_sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055",
+      "reviewed_sha256": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953",
+      "old_top_level_nodes_preserved": 160,
+      "new_tests": 1,
+      "old_assertion_changes": 1,
+      "literal_assertions": 21,
+      "literal_subjects": [
+        {
+          "subject": "install.TREE_FORMAT",
+          "literal_match": true,
+          "line": 2468
+        },
+        {
+          "subject": "builder.INSTALLED_TREE_FORMAT",
+          "literal_match": true,
+          "line": 2469
+        },
+        {
+          "subject": "install.GZIP_HEADER",
+          "literal_match": true,
+          "line": 2470
+        },
+        {
+          "subject": "verifier.GZIP_HEADER",
+          "literal_match": true,
+          "line": 2471
+        },
+        {
+          "subject": "install.CLI_BUNDLE",
+          "literal_match": true,
+          "line": 2472
+        },
+        {
+          "subject": "release.CLI_BUNDLE",
+          "literal_match": true,
+          "line": 2473
+        },
+        {
+          "subject": "install.CLI_RECORD",
+          "literal_match": true,
+          "line": 2474
+        },
+        {
+          "subject": "release.CLI_RECORD",
+          "literal_match": true,
+          "line": 2475
+        },
+        {
+          "subject": "install.CLI_PENDING",
+          "literal_match": true,
+          "line": 2476
+        },
+        {
+          "subject": "release.CLI_PENDING",
+          "literal_match": true,
+          "line": 2477
+        },
+        {
+          "subject": "install.CLI_GZIP_HEADER",
+          "literal_match": true,
+          "line": 2478
+        },
+        {
+          "subject": "release.CLI_GZIP_HEADER",
+          "literal_match": true,
+          "line": 2479
+        },
+        {
+          "subject": "release.RELEASES",
+          "literal_match": true,
+          "line": 2480
+        },
+        {
+          "subject": "release.DEPLOY_UID",
+          "literal_match": true,
+          "line": 2481
+        },
+        {
+          "subject": "release.RELEASE_GROUP",
+          "literal_match": true,
+          "line": 2482
+        },
+        {
+          "subject": "builder.ARTIFACT_MEMBER",
+          "literal_match": true,
+          "line": 2483
+        },
+        {
+          "subject": "builder.MANIFEST_MEMBER",
+          "literal_match": true,
+          "line": 2484
+        },
+        {
+          "subject": "install.MANIFEST_MEMBER",
+          "literal_match": true,
+          "line": 2485
+        },
+        {
+          "subject": "builder.APPROVED_SHA256",
+          "literal_match": true,
+          "line": 2486
+        },
+        {
+          "subject": "builder.BUNDLE_FORMAT",
+          "literal_match": true,
+          "line": 2490
+        },
+        {
+          "subject": "install.BUNDLE_FORMAT",
+          "literal_match": true,
+          "line": 2491
+        }
+      ],
+      "existing_controls_removed": false,
+      "tautological_new_assertions": false
+    },
+    {
+      "file": "test_brain_cli_bundle_properties.py",
+      "original_sha256": "bdc7c2ee97f4e5f092afe0cdbb95eb246a3b667d359da7c97fa0c0463c349778",
+      "reviewed_sha256": "a547bef3de66c7abda14c0cdab35eefc09d1c6037173f28546087739040099c4",
+      "old_top_level_nodes_preserved": 33,
+      "new_tests": 1,
+      "old_assertion_changes": 0,
+      "literal_assertions": 3,
+      "literal_subjects": [
+        {
+          "subject": "builder.ARTIFACT_MEMBER",
+          "literal_match": true,
+          "line": 249
+        },
+        {
+          "subject": "builder.MANIFEST_MEMBER",
+          "literal_match": true,
+          "line": 250
+        },
+        {
+          "subject": "install.REFUSALS",
+          "literal_match": true,
+          "line": 251
+        }
+      ],
+      "existing_controls_removed": false,
+      "tautological_new_assertions": false
+    },
+    {
+      "file": "test_release_tool_cli.py",
+      "original_sha256": "4e9b0ffab51592e57efa4abe63a6deee0275f4040b16372d384fb9ffa1baa2c7",
+      "reviewed_sha256": "260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168",
+      "old_top_level_nodes_preserved": 70,
+      "new_tests": 1,
+      "old_assertion_changes": 0,
+      "literal_assertions": 5,
+      "literal_subjects": [
+        {
+          "subject": "release.CLI_BUNDLE",
+          "literal_match": true,
+          "line": 1114
+        },
+        {
+          "subject": "release.CLI_RECORD",
+          "literal_match": true,
+          "line": 1115
+        },
+        {
+          "subject": "release.CLI_PROVIDERS",
+          "literal_match": true,
+          "line": 1116
+        },
+        {
+          "subject": "release.CLI_INTAKE",
+          "literal_match": true,
+          "line": 1117
+        },
+        {
+          "subject": "rm.MAX_NAME",
+          "literal_match": true,
+          "line": 1118
+        }
+      ],
+      "existing_controls_removed": false,
+      "tautological_new_assertions": false
+    }
+  ],
+  "findings": [
+    {
+      "severity": "evidence_refresh",
+      "file": "test_brain_cli_install.py",
+      "message": "candidate.json new_sha256 is pre-format/stale; use reviewed actual bytes for freeze evidence",
+      "stale_sha256": "007617b86db92b612da687dc86d32f8176ff42dd717923baa2567069aac22fa3",
+      "actual_sha256": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953"
+    },
+    {
+      "severity": "evidence_refresh",
+      "file": "test_brain_cli_bundle_properties.py",
+      "message": "candidate.json new_sha256 is pre-format/stale; use reviewed actual bytes for freeze evidence",
+      "stale_sha256": "1b3d750aadab3151f3d5e702a0e10809beba0a0ab67055d18a8946959bd7ccfe",
+      "actual_sha256": "a547bef3de66c7abda14c0cdab35eefc09d1c6037173f28546087739040099c4"
+    },
+    {
+      "severity": "evidence_refresh",
+      "file": "test_release_tool_cli.py",
+      "message": "candidate.json new_sha256 is pre-format/stale; use reviewed actual bytes for freeze evidence",
+      "stale_sha256": "e19d6960b49bf866bc7bcc9143bc4edd26f93942bce4229a6329a43eb340b28f",
+      "actual_sha256": "260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168"
+    }
+  ],
+  "summary": "All 29 new independent literal assertions match exact frozen subject constants; old nodes/assertions preserved except requested independent-path strengthening. Native55 function AST unchanged. Refresh candidate metadata hashes before freeze."
+}

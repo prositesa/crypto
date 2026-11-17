@@ -1,0 +1,40 @@
+--- frozen-inputTest-e93
++++ current-inputTest-f1bc
+@@ -134,7 +134,7 @@
+ 
+ @asynccontextmanager
+ async def _factory_case(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ready_quotes: bool = False
+ ) -> AsyncIterator[NativePaperService]:
+     with (
+         loopback_rig() as rig,
+@@ -157,6 +157,19 @@
+             try:
+                 with _note_original_funding_pair_failure(), observe_original_setup_failure():
+                     assert type(await service.start()) is NativePaperRuntime
++                if ready_quotes:
++                    market = service.market_runtime
++                    assert market is not None
++                    await market.hub.start()
++                    deadline = rig.clock.monotonic_ns() + service_cases.FUNCTIONAL_NS
++                    while market.hub.listing(ContractVenue.USD_M) is None:
++                        assert rig.clock.monotonic_ns() < deadline, "original listing unavailable"
++                        await asyncio.sleep(0.02)
++                    watched = market.hub.watch((service_cases.BTC.symbol,))
++                    assert service_cases.BTC.symbol in (*watched.added, *watched.already)
++                    assert not watched.unknown
++                    assert not watched.not_trading
++                    assert not watched.over_limit
+                 yield service
+             finally:
+                 await service.close()
+@@ -953,7 +966,7 @@
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+ ) -> None:
+     async def scenario() -> None:
+-        async with _factory_case(tmp_path, monkeypatch) as service:
++        async with _factory_case(tmp_path, monkeypatch, ready_quotes=True) as service:
+             preview = service.preview_inputs
+             assert preview is not None
+             original = (

@@ -1,0 +1,19 @@
+{
+  "head": "439e11d76593ad8858cce7d10d029f6e95352c32",
+  "source_sha256": "82b743418609518f78a04df7e7cba21f7958b2fb6735ede7e4ebddc83e96a69f",
+  "findings": [
+    {
+      "rule": "SCOPE-NET",
+      "detail": "imports httpx2",
+      "line": 20
+    },
+    {
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'POST'",
+      "line": 34
+    }
+  ],
+  "scope_patch_sha256": "1ae387650a8d32bd0a10824d10897cbed259774497c663ad959180115b161509",
+  "actual_scope_unchanged": true,
+  "source_or_tests_imported": false
+}

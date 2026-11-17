@@ -1,0 +1,36 @@
+{
+  "status": "PATCH_PREPARED_NOT_ADOPTED",
+  "plan_sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216",
+  "base": "5c86add12a3bc9b802e8cff1b64d367f80358005",
+  "claim": "7120ba783d79bdc2afe285576ffc24e2f51ea0a0",
+  "base_sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+  "applied_lf_sha256": "d5909590372f67823e9a7cedff8ca511871e92be4f62cc11c82a647bd2530d72",
+  "patch_sha256": "1ae387650a8d32bd0a10824d10897cbed259774497c663ad959180115b161509",
+  "raw_findings": {
+    "status": "RAW_STATIC_SCOPE_FINDINGS_PRE_ADOPTION",
+    "source_sha256": "8db1256f3beaa5d03138b4d3d1aed22d708e5cbabad2e7754624fa65a39b30f1",
+    "scanner_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "conftest_executed": false,
+    "product_imported": false,
+    "findings": [
+      {
+        "path": "src/trader_harness/providers/local/ollama.py",
+        "line": 19,
+        "rule": "SCOPE-NET",
+        "detail": "imports httpx2"
+      },
+      {
+        "path": "src/trader_harness/providers/local/ollama.py",
+        "line": 33,
+        "rule": "SCOPE-STREAM",
+        "detail": "literal 'POST'"
+      }
+    ]
+  },
+  "root_p6_ack": "Exact package+httpx2+literal POST PATCH/CACHE-only preparation acknowledged via root; no adoption or runtime permission.",
+  "actual_shared_scope_unchanged": true,
+  "generic_scanner_unchanged": true,
+  "causal_evidence": "SCOPE_CAUSAL.json",
+  "applied_evidence": "SCOPE_APPLY_RESULT.json",
+  "constraints": "Actual P6/shared grant unchanged; new package plus exact httpx2/method rows only."
+}

@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p9-candidate-20261117",
+ "label": "PRE-P9-CANDIDATES-20261117-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-P9-CANDIDATES-20261117-B",
+  "--",
+  "tests/unit/brain/test_candidates.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T04:31:46Z",
+  "head": "c5dc2d565366a0a2e420735358c535bb983032a5",
+  "tree": "f342aae57c753d571d7bfd60cdc697fd72cb3461",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "db742bbbde75657e1d7bae1ebea9b220475834f13980e26eaaac30aeadffe30e"
+ },
+ "after": {
+  "utc": "2026-11-17T04:33:07Z",
+  "head": "c5dc2d565366a0a2e420735358c535bb983032a5",
+  "tree": "f342aae57c753d571d7bfd60cdc697fd72cb3461",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "db742bbbde75657e1d7bae1ebea9b220475834f13980e26eaaac30aeadffe30e"
+ },
+ "scope": {
+  "base": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "delta": true,
+  "required": [
+   "tests/unit/brain/test_candidates.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-P9-CANDIDATES-20261117-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

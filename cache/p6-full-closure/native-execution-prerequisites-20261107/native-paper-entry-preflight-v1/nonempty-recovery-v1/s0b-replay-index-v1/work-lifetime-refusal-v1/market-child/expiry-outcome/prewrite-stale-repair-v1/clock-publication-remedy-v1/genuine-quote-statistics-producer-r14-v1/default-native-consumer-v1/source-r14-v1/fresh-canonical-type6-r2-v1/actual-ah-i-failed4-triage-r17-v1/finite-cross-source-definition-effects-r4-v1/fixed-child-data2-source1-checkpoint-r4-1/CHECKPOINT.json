@@ -1,0 +1,159 @@
+{
+  "schema": "HYG-FIXED-CHILD-DATA2-SOURCE1-WIP-CHECKPOINT-1",
+  "at": "2026-11-17T04:28:27.887104+00:00",
+  "status": "IMMUTABLE_IMPLEMENTATION_CHECKPOINT_NOT_COMPONENT_DELIVERY",
+  "rows": {
+    "tests/architecture/rules/hygiene.py": {
+      "before_sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+      "after_sha256": "a7404c8f4897e1de93f441754a7dbdc8e9ab94de4fc3928a60c7c1648b1a234e",
+      "bytes": 102336,
+      "configured_static8_exact": true
+    },
+    "tests/unit/boundary/test_hygiene_rule.py": {
+      "before_sha256": "36f0a57cf7c702e8b1c002b418eff5924ccb678c97c6c643d0b23fb1a9b0d952",
+      "after_sha256": "a2699ec2040eff25d8c3e5211fd8c00ab752932e692cfb1c69e6fe5f63df62bb",
+      "bytes": 32173,
+      "configured_static8_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "5c8341c302a14f8420b15d2fb303bdf5de3ed99458f89837bf01e094e50aeb42",
+      "after_sha256": "b2b249141c550ccd8338db0856def81e545313f0c4202fd888bfa189a2fe2295",
+      "bytes": 162564,
+      "configured_static8_exact": true
+    },
+    "tests/architecture/rules/sources.py": {
+      "before_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "after_sha256": "b614f233eb1e43ed81ed383f61c6748c3cac9d6e24e69a62a67027c99b833a4f",
+      "bytes": 5667,
+      "configured_static8_exact": true
+    },
+    "tests/fixtures/architecture/cpython3148_definition_effect_inputs.json": {
+      "before_sha256": "ABSENT",
+      "after_sha256": "a3453535525e663d99ba3b4555243fa02796fc598234b8ff54691d33c0d473ab",
+      "bytes": 1167847,
+      "configured_static8_exact": null
+    },
+    "tests/fixtures/architecture/CPYTHON-3.14-LICENSE.txt": {
+      "before_sha256": "ABSENT",
+      "after_sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "bytes": 13804,
+      "configured_static8_exact": null
+    }
+  },
+  "full_patch_sha256": "b0d473c62d1d07459fe57777073b0bf27f1afdb8220b3aee5d1027f6d51b74dd",
+  "configured_static8_sha256": "d0269635b843064badbf33278d5f5ff4fbd10b943a44485c3d2f5ff3d2f41617",
+  "all4_static_pins_exact": true,
+  "old_unit_definition_AST_all_exact": true,
+  "new_literal_selectors_AST_only": [
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_explicit_source_body_effects_are_proved_before_imported_call",
+      "param_names": [
+        "_case",
+        "dependency",
+        "source",
+        "violates"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_reached_original_source_mutation_invalidates_proof_then_restores",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_source_graph_cycle_and_stale_root_cannot_supply_original_callee",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_source_effect_proof_does_not_waive_mutable_global_or_global_statement",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_import_write_footprint_does_not_certify_provider_purity",
+      "param_names": [
+        "_case",
+        "prefix",
+        "violates"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_imported_call_inherits_declaration_mode_not_initializer_privileges",
+      "param_names": [
+        "operation"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_two_factory_allocations_keep_distinct_live_closure_origins",
+      "param_names": [
+        "first_is_hostile"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_local_parameter_cannot_nominate_native_primitive_or_error",
+      "param_names": [
+        "shadow"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_later_import_cannot_mutate_previously_exported_function_metadata",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_cached_import_c_effects_require_ordered_reached_body_proof",
+      "param_names": [
+        "change",
+        "accepted"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_bootstrap_metadata_alone_cannot_authorize_a_native_import_or_delete",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_native_import_source_name_without_vm_creation_link_remains_unknown",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_source_effect_proof_reaches_original_parent_initializer",
+      "param_names": [
+        "phase"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_missing_parent_source_is_not_a_pure_namespace_package_grant",
+      "param_names": []
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_native_cached_import_closes_macro_field_selectors_before_directive_removal",
+      "param_names": [
+        "change",
+        "accepted"
+      ]
+    },
+    {
+      "selector": "tests/unit/boundary/test_hygiene_rule.py::test_source_effect_dependency_resolution_is_not_granted_after_package_metadata_rebinding",
+      "param_names": [
+        "binding"
+      ]
+    }
+  ],
+  "reserved_request": [],
+  "native_entry_foundation_disposition_sha256": "2f15566189ebe8cde1a2f3c5193a686dce2fea78e9f59183c4dfcd02ebf2c647",
+  "source1_inverse_sha256": "bc96dc622ba6953cf594eea04c37c9fa1ab428138dc29c39422aa4c452d8e464",
+  "native_C_contract_audit_sha256": "0ddebeac8af48a923394ad18b0acaec87c892437eb720887d8e0ca884faf50a6",
+  "actual_source_gap_closed_at_implementation_level": "Authoritative tripwire no longer leaves native bootstrap=None or reads ignored cache; it invokes fixed fresh stdlib-only source analyzer with live same-child initial references, final actual native joins, actual public/stdlib inputs before-after and same assert-empty. Source1 removes unnecessary tests.conftest/third-party configuration import. UNRUN until Root qualifies.",
+  "actual_parent_source": "bc60ff18b0cad42062e4cf3a5a0688ddfb9cb58643c4d9e80abeb1eb53256d49",
+  "remaining_actual_parent_effects": [
+    "Original collections.abc is a sys.modules alias, not a Python file; original ABC native registration/getframe/audit/empty coroutine lifecycle/registry effects remain unproved",
+    "types successful _types branch then property/global-name list effects remain unproved",
+    "typing full initializer includes decorators, native generics, ABC hooks and copyreg registry mutations; not Any-only prefix",
+    "Native alias type calls/qualified constant module branch/native tuple base/native builtin _types initializer need finite implementation if Root chooses annotation-dependency reduction",
+    "Actual Row82 classification / current-site scanner result has NOT been run or inferred"
+  ],
+  "baseline82_sites_closed": 0,
+  "runtime": "UNRUN",
+  "mypy": "UNRUN",
+  "phase5": "OPEN",
+  "no_product_or_physical_or_Git_edits": true,
+  "no_scanner_or_product_execution_by_author": true,
+  "superseding_preedit_proposal": "../annotation-dependency-reduction-proposal-v1/READONLY_PARENT_ANNOTATION_REDUCTION_PROPOSAL_R2.json",
+  "proposal_sha256": "5f523a2b3fffa786bca1b0c9c720c75f77da61b712a202cbc183b9c2eb9336ba"
+}

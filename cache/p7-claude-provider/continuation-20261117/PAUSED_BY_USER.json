@@ -1,0 +1,436 @@
+{
+  "status": "PAUSED_BY_USER",
+  "instruction": "Root-P5 relay 2026-11-17: stop all Phase7-20 work until Phase5/6 closed and explicit resume; preserve only existing state",
+  "p7_branch": "claude/p07-lane",
+  "source_head": "3326e9cbc5523082222928d702c9168b46693ef4",
+  "frozen_source": "10e4d2f89a342df962dc9592c120db443d112292",
+  "current_check": "pregate42f09/guardd01 GREEN12 static; runtimeA/B unstarted P6priority",
+  "native_proposal": "source-only CLOSED0 review6a9d73e1; no execution; wheel preparation interrupted",
+  "invocation_proposal": "INCOMPLETE cache-only under review; callback/journal cleanup fixes underway; successful restart recovery still open; do not adopt",
+  "files": {
+    "native-control/baseline.json": {
+      "size": 1157,
+      "sha256": "dadaea8bc66157cd2a1d02dccf4cc4898b0d532e39b1fa27585e2ddf609cf76a"
+    },
+    "native-control/bounded-source-review.json": {
+      "size": 6327,
+      "sha256": "1b478ce01d668571d2999b061b0f8ee1c7fb155053c146ef251946c499eed0ce"
+    },
+    "native-control/check_static.py": {
+      "size": 1343,
+      "sha256": "0840f513a346f674104899d94586ff227a959f8245b23d1b0a7958bc07309221"
+    },
+    "native-control/delivery-status.json": {
+      "size": 2320,
+      "sha256": "c8b5fab7751f07647815cfd7bb16d561a81e2ad80fcfb31d8f518ff8335b51c1"
+    },
+    "native-control/expected-controls.json": {
+      "size": 2789,
+      "sha256": "4460acf9512bcb59b5df553806d1147f19ea80817ff544bdd328cf2f494e6c60"
+    },
+    "native-control/locked-wheels.json": {
+      "size": 533,
+      "sha256": "1ae893de393d3e9c468108aaa606697cf77cfcaa8ff464f8cef982fadf8ac1d1"
+    },
+    "native-control/native-review-initial.json": {
+      "size": 3077,
+      "sha256": "323996a22f77271c4dbc3ec852291620239bd925afb9f1a764f9063c452bbd79"
+    },
+    "native-control/native-review-self-oracle.json": {
+      "size": 239,
+      "sha256": "37d81a2923ac9585e56bb317ddde9d8583abc663c923c10b5e86cff48028e0da"
+    },
+    "native-control/native-review.json": {
+      "size": 4262,
+      "sha256": "6a9d73e1631be3ad29acc43f9dfcf3f5eb5dff2b30af8b80bd06b3b47f95f352"
+    },
+    "native-control/origin-recheck.json": {
+      "size": 1076,
+      "sha256": "6fbfec441fcaa4e32a05e03086186d052e20475dd61ab59d875ca1d678ed1c9b"
+    },
+    "native-control/README.md": {
+      "size": 7538,
+      "sha256": "e242b105aa4734395af2dc4655bb6f0891770b6d5ddbb0edcaa547bba2d68e0c"
+    },
+    "native-control/ruff-before.txt": {
+      "size": 40292,
+      "sha256": "589a9e8a2acc0b28200fb631857f3cabbfc47bf893a31fb91f50c3c911df13e1"
+    },
+    "native-control/ruff-final.json": {
+      "size": 768,
+      "sha256": "3502a7b9ac2479ea41b3413223f8818972e36fc61d8a80675abbaf69f2ac0b86"
+    },
+    "native-control/ruff-intermediate.json": {
+      "size": 83912,
+      "sha256": "9f8fd34992a10886af5a9c62cced6b0056e11860aa4f0de432598de2ba1bcea8"
+    },
+    "native-control/ruff-logical-paths.json": {
+      "size": 4,
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    "native-control/source-pins.json": {
+      "size": 1196,
+      "sha256": "08adfd142122ac0427ed3131118c08cf7e2999bee59532380b5635da47c1410e"
+    },
+    "native-control/source-refresh.json": {
+      "size": 529,
+      "sha256": "d5d718791779e91fbf08eff38743bb6f834806f09b08a60fce6e95f857745307"
+    },
+    "native-control/static-evidence.json": {
+      "size": 763,
+      "sha256": "caab9225c63a1a3557f23643196d50640a4c7a46a7652675d87d3aa6f164805b"
+    },
+    "native-control/wheel-lock-evidence.json": {
+      "size": 876,
+      "sha256": "0e3af865baf9e46d1be8d344cbe03d479d2a787f2bd2dd40ff6cb59b6aa3d8bd"
+    },
+    "native-control/original/requirements-dev.lock": {
+      "size": 13986,
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "native-control/patches/scripts__linux_cli_install_control.py.patch": {
+      "size": 35274,
+      "sha256": "e467a3a271f566367961ee07f78df4ac7f01b3f9ec2afaeea9deb6d22ebc016a"
+    },
+    "native-control/patches/scripts__linux_gate.py.patch": {
+      "size": 11020,
+      "sha256": "c93d638a44b16aa1382a3c555435e4f2b76671f0d669095baa489f9fbdb517d1"
+    },
+    "native-control/patches/scripts__linux_si9_root_control.py.patch": {
+      "size": 775,
+      "sha256": "1bd55b62c0370efff094d6758d099bfdd4fd1e1ee62582cca3324a4ec4b1f5ee"
+    },
+    "native-control/patches/tests__unit__scaffold__test_linux_cli_install_control.py.patch": {
+      "size": 15751,
+      "sha256": "e53ced02e8cd611ad25908d1e5617168a6cb5965383b415d5f34c177b13b9ecb"
+    },
+    "native-control/proposed/scripts/linux_cli_install_control.py": {
+      "size": 33515,
+      "sha256": "4a31062e0a1e6e571ca963d12e79f939e38421860f72a458eff9699b7e1df77b"
+    },
+    "native-control/proposed/scripts/linux_gate.py": {
+      "size": 249341,
+      "sha256": "90aaa0a1155bb79fd05264c9b7686d5bb6f2ef05af3efa0470a2faa4d6adc828"
+    },
+    "native-control/proposed/scripts/linux_si9_root_control.py": {
+      "size": 73118,
+      "sha256": "033189903d6e619f912b5923474215ca839e8bf82a0b5e93bfb5064c20176a8f"
+    },
+    "native-control/proposed/tests/unit/scaffold/test_linux_cli_install_control.py": {
+      "size": 14958,
+      "sha256": "51575bf5f51109b4cefec0da1d6c97aa5dce9eb5559aee4e137d876f1e1a2f1e"
+    },
+    "native-control/original/deps/lock-manifest.json": {
+      "size": 68365,
+      "sha256": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9"
+    },
+    "native-control/original/scripts/linux_gate.py": {
+      "size": 246165,
+      "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0"
+    },
+    "native-control/original/scripts/linux_si9_root_control.py": {
+      "size": 72538,
+      "sha256": "03330c913e54508b6897fada38fae327e2c2221946d46db650e7565ca6db9464"
+    },
+    "native-control/original/scripts/__init__.py": {
+      "size": 182,
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "native-control/original/tests/unit/deploy/test_brain_cli_install.py": {
+      "size": 105390,
+      "sha256": "0c14dc3999855fc72008db24aee6c9109ac2e29df49db2b21ad55f43ad1e1055"
+    },
+    "native-control/original/scripts/deploy/build_claude_bundle.py": {
+      "size": 11333,
+      "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef"
+    },
+    "native-control/original/scripts/deploy/verify_claude_bundle.py": {
+      "size": 13870,
+      "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a"
+    },
+    "native-control/original/scripts/deploy/__init__.py": {
+      "size": 82,
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+    },
+    "native-control/original/deploy/router/brain_account_homes.py": {
+      "size": 41692,
+      "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+    },
+    "native-control/original/deploy/router/brain_cli_install.py": {
+      "size": 39826,
+      "sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1"
+    },
+    "native-control/original/deploy/router/brain_root_policy.py": {
+      "size": 78305,
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e"
+    },
+    "native-control/original/deploy/router/brain_spawn_helper.py": {
+      "size": 119127,
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "native-control/original/deploy/router/release_manifest.py": {
+      "size": 30915,
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    },
+    "native-control/original/deploy/router/trader_release.py": {
+      "size": 55506,
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427"
+    },
+    "native-control/current-source/tests/unit/deploy/test_brain_cli_install.py": {
+      "size": 106863,
+      "sha256": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953"
+    },
+    "install-invocation/build_candidate.py": {
+      "size": 7870,
+      "sha256": "41f1449c3919443880cb6a0e0f99afc1b555c789cb2b7c85dd67f3f1b2acd65e"
+    },
+    "install-invocation/CANDIDATE.json": {
+      "size": 1702,
+      "sha256": "13311d406406ffb4359a70c158e9a29805898bb4eed3ce449292cbf9d756572a"
+    },
+    "install-invocation/finalize_candidate.py": {
+      "size": 3702,
+      "sha256": "fccc02c94b0e888e90652b4c2c95031da33886a959c1789547e87a4f7fb00df4"
+    },
+    "install-invocation/image_owner.py.fragment": {
+      "size": 9794,
+      "sha256": "a9503480b2b8d51493e4c53bd7a4aa39725ad9f8af829eed8ebc7e47171da5e8"
+    },
+    "install-invocation/install-invocation.patch": {
+      "size": 45277,
+      "sha256": "5cbb1d18ecc1fcb791956e30c83860761e11d3dc261dade506ee599e38bb5219"
+    },
+    "install-invocation/installer_handoff.py.fragment": {
+      "size": 4705,
+      "sha256": "eeb3c3adeecf3a7f51bc17332b13038f7719ac81c943ab82f8c276371e9d4f4c"
+    },
+    "install-invocation/kernel_methods.py.fragment": {
+      "size": 5303,
+      "sha256": "5cab00c652a759951bdfc305ed7f4b2d1aa0cf6e3b440eaf68188bff639860d5"
+    },
+    "install-invocation/kernel_types.py.fragment": {
+      "size": 3904,
+      "sha256": "9e688799dd94a4d3e443157e4c792eeb27570f28f5b99d4cd07058afc96e2458"
+    },
+    "install-invocation/mypy-initial.json": {
+      "size": 7239,
+      "sha256": "c17ab40c5c7f6f2de97b8e788ebbc2b5f981131db6708588cc046c068651b89c"
+    },
+    "install-invocation/mypy-second.json": {
+      "size": 102,
+      "sha256": "32aff397985ff711fea1f7eff98c4315919f0631a77d6b2715ed5cf704cf1168"
+    },
+    "install-invocation/REVIEW.md": {
+      "size": 6088,
+      "sha256": "db111da3683543470b258f488c5d5d90650455cd621e8094a89bd2d0eba7649d"
+    },
+    "install-invocation/ruff-after-format.json": {
+      "size": 43281,
+      "sha256": "a696cd0619862a85da483b8dc64450c84029ec0c5873a066272764d49039f1e3"
+    },
+    "install-invocation/ruff-final.json": {
+      "size": 73,
+      "sha256": "7701f71e3d2b18cf65de029468dd50be509d426069a4737dc4143570ae224b1e"
+    },
+    "install-invocation/ruff-format-final.json": {
+      "size": 105,
+      "sha256": "135d6e316c3a3ac20282b41d83efcd1d3bb69369554bec286434f5fde0920404"
+    },
+    "install-invocation/ruff-initial.json": {
+      "size": 35820,
+      "sha256": "8cb6c328931342480a7154cad3fe17d3342523f6da60ce77f367ba9f88653b27"
+    },
+    "install-invocation/ruff-second.json": {
+      "size": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "install-invocation/SOURCE_PREFLIGHT.json": {
+      "size": 2438,
+      "sha256": "1d8395bc4055776bb49daa11f1ac31ab78d3d7e4ea74a16ccbcf789a1c12f8ad"
+    },
+    "install-invocation/mypy-cache/.gitignore": {
+      "size": 36,
+      "sha256": "ffbb394643c112f2356bb5f3184e95e33fd732146892f4eeead126975570ff39"
+    },
+    "install-invocation/mypy-cache/CACHEDIR.TAG": {
+      "size": 193,
+      "sha256": "70ebb54facb76f7dab3058261eefb43a2315d28d10fcf90a85538c05a72b8d1e"
+    },
+    "install-invocation/proposed-tests/test_cli_install_invocation.py": {
+      "size": 8121,
+      "sha256": "0b8265958d0402d13bd78115652e56f901ef6e304795f989efb97a01ace05a8c"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_account_homes.py": {
+      "size": 41692,
+      "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_account_operations.py": {
+      "size": 81913,
+      "sha256": "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_cli_install.py": {
+      "size": 46162,
+      "sha256": "db002186909556162ddda8e9529b8219c19635371990e896a6d2f237d236e4a8"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_clock_probe.py": {
+      "size": 34245,
+      "sha256": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_release.py": {
+      "size": 57959,
+      "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_root_policy.py": {
+      "size": 78305,
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_runtime_policy.py": {
+      "size": 13201,
+      "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_spawn_helper.py": {
+      "size": 119127,
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_startup.py": {
+      "size": 25773,
+      "sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68"
+    },
+    "install-invocation/typecheck-source/deploy/router/brain_startup_coordinator.py": {
+      "size": 62018,
+      "sha256": "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+    },
+    "install-invocation/typecheck-source/deploy/router/p0_probe.py": {
+      "size": 25534,
+      "sha256": "c672ea3f4de80accaaeb23fee9ce77fba18aabddbcdd62e0ff2581d59e466143"
+    },
+    "install-invocation/typecheck-source/deploy/router/release_manifest.py": {
+      "size": 30915,
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    },
+    "install-invocation/typecheck-source/deploy/router/safebox_state.py": {
+      "size": 40684,
+      "sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a"
+    },
+    "install-invocation/typecheck-source/deploy/router/supervisor.py": {
+      "size": 183978,
+      "sha256": "2ef65d05cf75bc311b9684023c0d2faa0fbe35329d86477349d4611b60ffb2e8"
+    },
+    "install-invocation/typecheck-source/deploy/router/supervisor_image.py": {
+      "size": 163747,
+      "sha256": "ba0cb1b18f5847b5831f1ecc04199b266ef4a2b9c1bfaaa814c40d169949c7ad"
+    },
+    "install-invocation/typecheck-source/deploy/router/to_docker_archive.py": {
+      "size": 8366,
+      "sha256": "ef79356a1af9d6431f12a508acacc49171ac5a3d18cd0ef5e75f1ac9cb252bc2"
+    },
+    "install-invocation/typecheck-source/deploy/router/trader_release.py": {
+      "size": 55506,
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427"
+    },
+    "install-invocation/mypy-cache/3.13/cache.0.db": {
+      "size": 245760,
+      "sha256": "c7a793d217c0fe5df210acef3b4105045827f5f0b312559766ca31f4284fc3f5"
+    },
+    "install-invocation/mypy-cache/3.13/cache.1.db": {
+      "size": 143360,
+      "sha256": "877ccb885fa380562dd016e959b0d86e37d6ea364a3e445aa7ef592690160792"
+    },
+    "install-invocation/mypy-cache/3.13/cache.10.db": {
+      "size": 626688,
+      "sha256": "4b68b880dbed4cc0e8b835d37f13d6f27ca665064fe3b7f494948d1e9005afa0"
+    },
+    "install-invocation/mypy-cache/3.13/cache.11.db": {
+      "size": 212992,
+      "sha256": "fc1532dc539666a58135c083f83a893403ce0ed2e4c818b3ab5130a8fedf98ab"
+    },
+    "install-invocation/mypy-cache/3.13/cache.12.db": {
+      "size": 135168,
+      "sha256": "00fefe12fb875a7af774e6e6cfed4d36d2670c652831e66874df9d6d45934870"
+    },
+    "install-invocation/mypy-cache/3.13/cache.13.db": {
+      "size": 172032,
+      "sha256": "e8c7ba307cea33987cb573959676f78bddf3c4927876b1b859efc17d05814f02"
+    },
+    "install-invocation/mypy-cache/3.13/cache.14.db": {
+      "size": 208896,
+      "sha256": "25f52eafe1d707d33db31edd7996752214ab06b389f7e7ce51fe764d32e5eda9"
+    },
+    "install-invocation/mypy-cache/3.13/cache.15.db": {
+      "size": 327680,
+      "sha256": "789a84922f1df28c0bef77c8215b35004fad1950538baca12d48441f976a6671"
+    },
+    "install-invocation/mypy-cache/3.13/cache.2.db": {
+      "size": 122880,
+      "sha256": "5c568f31988244fcf8870d0d5ab78ee62eb7a6c91014409e11e080334f44ce40"
+    },
+    "install-invocation/mypy-cache/3.13/cache.3.db": {
+      "size": 49152,
+      "sha256": "cbbd06e5bc6fcabf961299330ea7570f7a00cb2965200aad07cf47ce6884bc63"
+    },
+    "install-invocation/mypy-cache/3.13/cache.4.db": {
+      "size": 348160,
+      "sha256": "510c3376eca1d559813b1825bb2f2f74c714fe75532fd8ef78cfe0c2fda87aa6"
+    },
+    "install-invocation/mypy-cache/3.13/cache.5.db": {
+      "size": 135168,
+      "sha256": "0c11a152d3a46c2cb232dfcdf78cb8dde351be405c38190c32ec75736b41b8fc"
+    },
+    "install-invocation/mypy-cache/3.13/cache.6.db": {
+      "size": 139264,
+      "sha256": "07d5d067d60777899d20c45169d480abfd9b45c3efd389c17755262c48937cab"
+    },
+    "install-invocation/mypy-cache/3.13/cache.7.db": {
+      "size": 98304,
+      "sha256": "8ad2049a1aa981aae5877f4d381c840fd9060196111c99cc44c2cab829bd5cf6"
+    },
+    "install-invocation/mypy-cache/3.13/cache.8.db": {
+      "size": 221184,
+      "sha256": "7fa8e5c93fd975b2a835494749681fe8366f746779b43581b1ac6f5ec4c07ace"
+    },
+    "install-invocation/mypy-cache/3.13/cache.9.db": {
+      "size": 569344,
+      "sha256": "01f5c7ce938a6dacbebd4c1599fad052411b80d67902752f0a631bbe8c46467c"
+    },
+    "install-invocation/candidate/deploy/router/brain_cli_install.py": {
+      "size": 46162,
+      "sha256": "db002186909556162ddda8e9529b8219c19635371990e896a6d2f237d236e4a8"
+    },
+    "install-invocation/candidate/deploy/router/supervisor.py": {
+      "size": 185462,
+      "sha256": "989b1b09e88eaea969f606fcfad89f745594818373a19118fa8181aeae4645e6"
+    },
+    "install-invocation/candidate/deploy/router/supervisor_image.py": {
+      "size": 164634,
+      "sha256": "7fc413a9b3dcdeebbab9c146d3c8d3c656ce3761cf3a631885a042a0c0ba16b7"
+    },
+    "install-invocation/base/deploy/router/brain_cli_install.py": {
+      "size": 39826,
+      "sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1"
+    },
+    "install-invocation/base/deploy/router/brain_startup_coordinator.py": {
+      "size": 62018,
+      "sha256": "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+    },
+    "install-invocation/base/deploy/router/Dockerfile": {
+      "size": 10026,
+      "sha256": "2fd40cd22a5ff925e7bdf66e4fa87e602f38e054adeaacdbb7e3a7f788382bfe"
+    },
+    "install-invocation/base/deploy/router/entrypoint.sh": {
+      "size": 33909,
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+    },
+    "install-invocation/base/deploy/router/supervisor.py": {
+      "size": 171024,
+      "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+    },
+    "install-invocation/base/deploy/router/supervisor_image.py": {
+      "size": 150717,
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf"
+    },
+    "install-invocation/base/deploy/router/trader_release.py": {
+      "size": 55506,
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427"
+    }
+  }
+}

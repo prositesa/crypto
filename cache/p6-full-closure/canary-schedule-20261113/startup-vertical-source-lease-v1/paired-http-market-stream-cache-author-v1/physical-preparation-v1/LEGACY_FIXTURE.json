@@ -1,0 +1,587 @@
+{
+  "path": "tests/unit/dash/test_http_reads.py",
+  "before_sha256": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+  "before_git_blob_oid": "91f1f6a54ff4c071975ea6d00f643e4ac826f10b",
+  "before_bytes": 29973,
+  "functions": [
+    {
+      "function": "_http_role_sources",
+      "line": 53,
+      "end_line": 83,
+      "ast_sha256": "ebbfaed76d1ace5fc700ff1a5280ed94a2b629372a12beb75ae141255d589785",
+      "source_excerpt": "def _http_role_sources() -> tuple[app._Operation, ...]:\n    \"\"\"Adapt only original read/disable/health roles; not native authority proof.\"\"\"\n    assert _HTTP_NATIVE_GETEUID is not None\n    assert os.geteuid is _HTTP_NATIVE_GETEUID\n    role_data = core_module._PORTAL_UID\n    assert type(role_data) is int\n    assert role_data == _HTTP_NATIVE_GETEUID()\n    assert core_module._CORE_UID is role_data\n    operations = [\n        row\n        for row in _HTTP_ORIGINAL_SOURCES\n        if row.owner is PortalCoreClient and row.name in (\"read\", \"disable\", \"health\")\n    ]\n    assert [row.name for row in operations] == [\"read\", \"disable\", \"health\"]\n    adapted: dict[str, app._Operation] = {}\n    for original in operations:\n        role_bindings = [value for key, value in original.bindings if key == \"_PORTAL_UID\"]\n        assert len(role_bindings) == 1\n        assert type(role_bindings[0]) is int\n        assert role_bindings[0] == 1002\n        adapted[original.name] = replace(\n            original,\n            bindings=tuple(\n                (binding[0], role_data) if binding[0] == \"_PORTAL_UID\" else binding\n                for binding in original.bindings\n            ),\n        )\n    return tuple(\n        adapted[row.name] if any(row is owned for owned in operations) else row\n        for row in _HTTP_ORIGINAL_SOURCES\n    )"
+    },
+    {
+      "function": "_http_prior_sources",
+      "line": 86,
+      "end_line": 110,
+      "ast_sha256": "672bf9ee52a4849af5b42783f5b4f0a79d41423cf4bfe794b126998bf039af42",
+      "source_excerpt": "def _http_prior_sources() -> tuple[app._Operation, ...]:\n    app._sources()\n    prior = app._SOURCES\n    if prior is _HTTP_ORIGINAL_SOURCES:\n        return prior\n    expected = _http_role_sources()\n    assert len(prior) == len(expected)\n    for actual, original, adapted in zip(prior, _HTTP_ORIGINAL_SOURCES, expected, strict=True):\n        if adapted is original:\n            assert actual is original\n            continue\n        assert type(actual) is app._Operation\n        assert actual.owner is original.owner\n        assert actual.name is original.name\n        assert actual.raw is original.raw\n        assert actual.function is original.function\n        assert actual.code is original.code\n        assert len(actual.bindings) == len(adapted.bindings)\n        assert all(\n            key == expected_key and value is expected_value\n            for (key, value), (expected_key, expected_value) in zip(\n                actual.bindings, adapted.bindings, strict=True\n            )\n        )\n    return prior"
+    },
+    {
+      "function": "http_data",
+      "line": 251,
+      "end_line": 295,
+      "ast_sha256": "a2e35f7efbf2609bdba194d26bfba0e97e83bf71f2bb301f9f16361847535f13",
+      "source_excerpt": "async def http_data(tmp_path: Path, patch: pytest.MonkeyPatch) -> AsyncIterator[HTTPData]:\n    prior = _http_prior_sources()\n    primary: BaseException | None = None\n    try:\n        async with native_core.portal_case(tmp_path, patch) as core:\n            try:\n                with patch.context() as source_data:\n                    source_data.setattr(app, \"_SOURCES\", _http_role_sources())\n                    with native_security.owners(tmp_path) as (custody, security, clock, entropy):\n                        try:\n                            application = app.compose_http_app(security, core.client)\n                            yield HTTPData(\n                                application,\n                                core,\n                                custody,\n                                security,\n                                clock,\n                                entropy,\n                                tmp_path / \"native-custody-DATA\",\n                            )\n                        except BaseException as error:\n                            primary = error\n                            raise\n            except BaseException as error:\n                if primary is None:\n                    primary = error\n                raise\n            finally:\n                assert app._SOURCES is prior\n    except BaseException as error:\n        if primary is None:\n            primary = error\n            raise\n        if error is primary:\n            raise\n        primary.add_note(\"HTTP_ROLE_DATA_CONTEXT_CLEANUP_FAILED\")\n        raise primary from None\n    finally:\n        try:\n            app._sources()\n        except BaseException:\n            if primary is None:\n                raise\n            primary.add_note(\"HTTP_ROLE_DATA_SOURCE_RESTORATION_FAILED\")\n            raise primary from None"
+    }
+  ],
+  "direct_importers": [
+    {
+      "path": "tests/unit/dash/test_app.py",
+      "sha256": "12e156e7983671f7ab1c1d44490c00af8a19cf28b67e3052c49872683af44db2",
+      "imports": [
+        {
+          "line": 21,
+          "statement": "from tests.unit.dash.test_http_reads import ASGIHooks, HTTPData, exchange, http_data"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_http_disable.py",
+      "sha256": "fb8d331408e06163ba331c8b89f7011be651e352b7d4567b98b4f47d9fc146ec",
+      "imports": [
+        {
+          "line": 19,
+          "statement": "from tests.unit.dash import test_http_reads as reads"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_http_healthz.py",
+      "sha256": "c094c2480c707ea96e7d5717f1f24491f075bd796d1be4b431090ebcfc2ef67f",
+      "imports": [
+        {
+          "line": 25,
+          "statement": "from tests.unit.dash import test_http_reads as reads"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_http_market_stream.py",
+      "sha256": "7fef8ec1651051646739309a2f74face87dd5d61822837d793ac1364fdd3cf6e",
+      "imports": [
+        {
+          "line": 15,
+          "statement": "from tests.unit.dash import test_http_reads as http"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_http_reads.py",
+      "sha256": "98b132672bc36a124716121ebf4792bc4982828db85ea63a2af6f78e32f2944a",
+      "imports": []
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "sha256": "04bbcae905040699426ae415ad714d47de0a14045e28d19eecabb06aeba627c8",
+      "imports": [
+        {
+          "line": 26,
+          "statement": "from tests.unit.dash import test_http_reads as reads"
+        }
+      ]
+    }
+  ],
+  "selectors": [
+    {
+      "selector": "tests/unit/dash/test_app.py::test_production_factory_refuses_actual_wrong_uid_before_path_io",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_owned_shutdown_retires_original_consumers_before_custody",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_only_shutdown_preserves_actual_asgi_send_primary",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_original_pair_worker_error_is_observed_and_holds_resource_http_owner",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_cancelled_shutdown_joins_actual_client_cleanup_before_retiring_custody",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_resource_shutdown_retains_send_primary_and_distinct_real_cleanup_secondary",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_retires_actual_http_before_original_custody_close",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_never_cancels_or_awaits_its_own_http_operation",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_rejects_genuine_foreign_owner_then_restores_original_read",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_cleanup_uses_retained_originals_and_leaves_foreign_owners_untouched",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_uses_original_fixed_headers_without_foreign_delegate",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_runtime_source_hold_never_consumes_replaced_safe_response_operands",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_owner_initialization_refuses_changed_header_donor_before_foreign_call",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_app.py::test_owner_initialization_rejects_operand_drift_during_original_header_return",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_paired_disable_uses_original_device_human_journal_and_current_noop",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_stale_precondition_is_original_refusal409_without_retry_or_effect",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata",
+      "literal_cases": 11,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_disable_body_is_one_strict_precondition_without_caller_authority",
+      "literal_cases": 8,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_actual_connection_return_rechecks_device_before_first_native_write",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_lost_reply_after_actual_human_effect_never_retries_or_refunds",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_send_primary_survives_current_write_refusal_after_real_effect",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_changed_write_source_has_zero_foreign_calls_and_no_native_effect",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_original_write_scope_closure_cell_cannot_adopt_a_foreign_body",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_reply_origin_changed_during_real_cleanup_never_serializes_success",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_disable.py::test_native_reply_family_correlation_and_eof_are_required_before_http_success",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_unpaired_watchdog_health_reaches_real_current_core_without_effects",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_each_probe_rereads_original_lifecycle_without_caching_running",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_public_watchdog_does_not_admit_unpaired_private_reads_or_disable",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_metadata_refusals_precede_any_native_health_operation",
+      "literal_cases": 12,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_original_core_health_wire_corruption_never_becomes_empty_success",
+      "literal_cases": 8,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_real_health_producer_error_is_empty503_and_genuine_producer_restores",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_changed_defining_health_source_refuses_with_zero_foreign_calls_then_restores",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_same_adapter_cannot_execute_replaced_native_validator_before_source_refusal",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_inherited_model_constructor_sources_refuse_before_donor_and_restore_original",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_source_changed_after_original_cleanup_never_calls_foreign_state_decoder",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_drift_at_actual_response_start_stops_without_second_start_or_foreign_body",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_send_primary_survives_current_security_failure_after_cleanup",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_cancellation_after_actual_health_read_joins_owned_cleanup_and_restores",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_closed_health_owner_never_reuses_previous_running_result",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_transport_primary_retains_cleanup_secondary_and_unknown_debt",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_disconnect_before_empty_body_finishes_never_reaches_core",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_role_expectation_refuses_before_native_path_without_uid_credit",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_declaring_source_changed_before_fresh_consumer_import_never_executes_donor",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_foreign_market_family_is_refused_before_unowned_union_validator_dispatch",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_same_project_json_callback_code_refuses_before_dispatch_and_restores_health",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_actual_mapping_instancecheck_code_is_checked_before_project_json_dispatch",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_inherited_python_getter_code_and_closure_refuse_before_dispatch_and_restore",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_post_start_nested_delegate_drift_refuses_without_foreign_dispatch",
+      "literal_cases": 6,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_healthz.py::test_health_primary_send_failure_survives_nested_delegate_drift",
+      "literal_cases": 6,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_paired_stream_actual_market_bytes_scalar_read_and_disconnect",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_bad_query_never_reserves_native_stream",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_stream_admission_refuses_before_native_open",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_idle_device_revocation_retires_stream_without_producer_event",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_second_stream_refuses_without_disturbing_first",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_slow_send_keeps_one_pull_and_disconnect_cancels_it",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_stream_security_kind_cannot_accept_read_facts",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_source_change_while_send_is_blocked_never_delivers_more_market_bytes",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_actual_stream_retirement_preserves_primary_and_explicit_cleanup_debt",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_genuine_event_eof_preserves_terminal_primary_and_actual_cleanup_secondary",
+      "literal_cases": 3,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_post_await_source_refusal_never_dispatches_mutated_callable_and_restores",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_error_constructor_code_refuses_before_first_consumer_without_donor_call",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_market_stream.py::test_close_stream_retains_original_closer_after_class_replacement",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_paired_http_read_reaches_native_core_without_mutation",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_missing_revoked_expired_or_duplicate_cookie_refuses_before_core",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_host_and_method_refusals_precede_private_effects",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_closed_query_refuses_without_empty_success_or_state_change",
+      "literal_cases": 5,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_original_operation_substitution_has_zero_foreign_calls_then_restores_healthy",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_at_response_start_blocks_private_body_send",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_send_primary_survives_actual_revocation_postcheck_and_restores_genuine_pair",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_http_keeps_original_bootstrap_and_one_use_contract",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_revoke_on_original_core_completion_blocks_private_http_reply",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_actual_outstanding_read_keeps_metadata_refusals_before_busy_hold",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_initial_pair_direct_delegates_refuse_before_foreign_call_and_restore_same_code",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_genuine_code_cannot_be_substituted_for_malformed_body_by_instance_parser",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_body_code_refuses_before_call_and_before_native_pair_effect",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_reads.py::test_declared_json_hook_namespace_refuses_before_foreign_call_and_restores_pair",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_real_six_assets_use_exact_static_headers_and_original_package_bytes_without_pairing",
+      "literal_cases": 12,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_metadata_and_zero_body_refuse_before_asset_lookup",
+      "literal_cases": null,
+      "dynamic_parametrization": [
+        "pytest.mark.parametrize(('options', 'status'), [(Probe(method='POST'), 405), (Probe(client='172.31.0.1'), 403), (Probe(client='192.168.0.101'), 403), (Probe(client=None), 400), (Probe(scheme='http'), 400), (Probe(headers=((b'host', b'172.31.0.2:8444'),)), 400), (Probe(headers=(*HOST, *HOST)), 400), (Probe(headers=(*HOST, (b'cookie', b'a'), (b'cookie', b'b'))), 400), (Probe(headers=(*HOST, (b'content-length', b'1')), body=b'x'), 400), (Probe(headers=(*HOST, (b'transfer-encoding', b'chunked'))), 400), (Probe(target='/?page=1'), 400), (Probe(body=b'x'), 400)])"
+      ]
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_unknown_and_traversal_paths_do_not_select_assets_or_escape_existing_route_policy",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_stays_local_after_original_core_client_is_closed",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_resumption_rejects_changed_selected_originals_without_second_start",
+      "literal_cases": 6,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_send_primary_is_preserved_under_static_postcheck_refusal",
+      "literal_cases": 2,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_cancelled_actual_static_send_releases_the_same_owned_http_operation",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_original_runtime_owns_static_body_wait_and_joins_it_before_actual_custody_close",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_static_send_uses_the_original_five_second_deadline_and_retires_its_operation",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_body_wait_header_source_hold_uses_retained_api_operands_without_foreign_callback",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_existing_typed_hold_never_dispatches_a_changed_held_error_constructor",
+      "literal_cases": 6,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_native_held_constructor_is_qualified_before_any_new_security_owner_fields",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_changed_held_constructor_cannot_block_original_runtime_resource_retirement",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_started_static_send_header_drift_keeps_primary_without_retransmitting",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_repeated_concurrent_preentry_holds_retire_actual_request_markers_and_tracebacks",
+      "literal_cases": 1,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_importer_rejects_static_guard_and_body_drift_before_foreign_dispatch",
+      "literal_cases": 4,
+      "dynamic_parametrization": []
+    },
+    {
+      "selector": "tests/unit/dash/test_http_static.py::test_actual_asgi_checks_selected_definition_verifier_before_its_first_dispatch",
+      "literal_cases": 10,
+      "dynamic_parametrization": []
+    }
+  ],
+  "cause": {
+    "current": "_http_role_sources alters only Core read/disable/health UID bindings, no generic source matcher relaxation.",
+    "Core200_close": "PortalCoreClient.close now captures _MARKET_CLOSE_FACTORY. It calls the factory only when _market_channel is non-None; plain scalar HTTP does not prove a failure.",
+    "actual_collision": "Inside existing test_core_market._role_companion, _MARKET_CLOSE_FACTORY is replaced by role-qualified tuple. app._SOURCES captured Core.close original tuple; _sources/app composition/refusal under that companion detects identity mismatch unless an exact derived Core.close row is provided.",
+    "nested_collision": "stream_case wraps http.http_data then _role_companion; old _http_prior_sources accepts only original rows or exact _http_role_sources. Any nested http_data under an active stream companion with derived rows is rejected before body unless role lineage explicitly recognizes them.",
+    "status": "SOURCE_PROVEN_IDENTITY_CONFLICT_TRIGGER; NOT_RUNTIME_MEASURED_RED. Legacy scalar tests may pass without entering market companion."
+  },
+  "minimal_proposal": {
+    "path": "tests/unit/dash/test_http_reads.py",
+    "owned_functions": [
+      "http_data",
+      "_http_role_sources",
+      "_http_prior_sources"
+    ],
+    "hunks": [
+      "Enter existing test_core_market._role_companion only after native_core.portal_case establishes role DATA and before app composition, retaining exact source state for final restoration. Use local import to avoid expanding top-level fixture import cycles if necessary.",
+      "Extend finite role row derivation only for actual Core.close _MARKET_CLOSE_FACTORY binding and Core.subscribe/_MARKET_NATIVE_GUARD when used by paired stream; assert original factory/guard/table lineage before derived substitution, keep raw/function/code identical.",
+      "Preserve _http_prior_sources identity checks; teach exact permitted derived role lineage, no accept-any-tuple fallback. Existing source restoration finally remains and must prove original identities.",
+      "Because app._sources now validates imported stream source rows before app rows, a shared role companion must rebind exact _CORE_GUARD in stream _SOURCE_ROWS/_CHECK_ORIGIN and app _STREAM_ROWS consistently, as bounded newtest already does, and restore all in reverse order. Move/reuse that DATA-only finite derivation rather than duplicate competing contexts."
+    ],
+    "decision": "Not a one-line Core.close row replacement: market guard importer chain must remain exact. Needs root claim before legacy edit; current newtest stream_case order/duplicate companion must be reconciled deliberately.",
+    "constraints": [
+      "Do not change product/core/security/ARCH grants or assertions to admit stale data",
+      "Do not infer runtime failure or successful fix from AST",
+      "Preserve production1001/1002/1003 and real native operations; ordinaryUID is test DATA only"
+    ]
+  }
+}

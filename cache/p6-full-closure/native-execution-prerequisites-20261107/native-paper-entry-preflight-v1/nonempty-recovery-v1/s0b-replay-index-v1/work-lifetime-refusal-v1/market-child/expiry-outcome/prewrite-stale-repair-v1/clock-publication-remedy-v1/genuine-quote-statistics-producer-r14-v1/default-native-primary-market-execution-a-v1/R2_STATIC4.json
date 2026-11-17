@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "7dea8ab78eb52d3b35ce9a4d69fd09a9379a12f36f2bb98c1b7da4a729d247f9",
+    "exit": 1,
+    "out": "blind-except: Do not catch blind exception: `Exception`\n   --> src\\trader\\sys\\service\\paper_execution.py:997:13\n    |\n995 |             resume(held, owner, retiring=True, error=error)\n996 |             return\n997 |     except (Exception, SystemExit, KeyboardInterrupt) as caught:\n    |             ^^^^^^^^^\n998 |         failure = caught\n999 |     if errors:\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "b9f63fedfd8e3efe236fd4180fd119fab328912538cd9c330d23299664200ed5",
+    "exit": 1,
+    "out": "multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n  --> tests\\unit\\service\\test_default_paper_execution.py:75:21\n   |\n73 |                       assert owner.risk is service.preview_inputs.risk\n74 |                       initial = (rig, streams, settings, store)\n75 | /                     with _genuine_market_peer(initial, service) if declared else nullcontext():\n76 | |                         with _extra_key_market(initial, monkeypatch) if two_keys else nullcontext():\n   | |____________________________________________________________________________________________________^\n77 |                               yield service, owner\n78 |                   finally:\n   |\nhelp: Combine `with` statements\n\nFound 1 error.\n"
+  }
+]

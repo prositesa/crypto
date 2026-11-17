@@ -15,7 +15,7 @@ import pytest
 
 from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
 from tests.architecture.rules.encoding import open_call_count, scan_encodings
-from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+from tests.architecture.rules.hygiene import native_definition_analysis, scan_suppressions
 from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
     LINUX_PORT_GRANTS,
@@ -1263,15 +1263,7 @@ def test_packages_that_a_later_phase_owns_are_empty() -> None:
 
 
 def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
-    sources = {
-        label_of(path): ast.parse(path.read_text(encoding="utf-8"), filename=label_of(path))
-        for path in SRC_CODE
-    }
-    findings = [
-        finding
-        for label, tree in sources.items()
-        for finding in scan_import_time_state(tree, label, sources=sources)
-    ]
+    findings = native_definition_analysis(PROJECT_ROOT, SRC_CODE)
     assert _render(findings) == []
 
 

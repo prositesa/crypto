@@ -1,0 +1,20 @@
+yoda-conditions: [*] Yoda condition detected
+    --> tests\unit\deploy\test_brain_cli_install.py:2480:12
+     |
+2478 |     assert install.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+2479 |     assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+2480 |     assert release.RELEASES == Path("/data/releases")
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2481 |     assert release.DEPLOY_UID == 1003
+2482 |     assert release.RELEASE_GROUP == 1004
+     |
+help: Rewrite as `Path("/data/releases") == release.RELEASES`
+     |
+2479 |     assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
+     -     assert release.RELEASES == Path("/data/releases")
+2480 +     assert Path("/data/releases") == release.RELEASES
+2481 |     assert release.DEPLOY_UID == 1003
+     |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

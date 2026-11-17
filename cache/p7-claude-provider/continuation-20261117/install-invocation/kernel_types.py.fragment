@@ -1,0 +1,84 @@
+CLI_INSTALL_PROVIDER: Final = "claude_cli"
+CLI_INSTALL_VERSION: Final = "2.1.292"
+CLI_INSTALL_STATE: Final = Path("/data/brain/state")
+CLI_INSTALL_INTENT: Final = "cli-install-intent.json"
+CLI_INSTALL_RESULT: Final = "cli-install-result.json"
+CLI_INSTALL_UNKNOWN: Final = "cli-install-unknown.json"
+
+
+@dataclass(frozen=True, slots=True)
+class CliInstallIntent:
+    """One durable Root request. Hashes bind DATA; the protected installer pins authorize it."""
+
+    operation_id: str
+    bundle_sha256: str
+    bundle_bytes: int
+    tar_sha256: str
+    tree_sha256: str
+    owner_pid: int
+    owner_start_ticks: int
+    boot_id: str
+    namespace: str
+
+    def __post_init__(self) -> None:
+        hashes = (self.bundle_sha256, self.tar_sha256, self.tree_sha256)
+        if (
+            type(self.operation_id) is not str
+            or re.fullmatch(r"[0-9a-f]{32}", self.operation_id) is None
+            or any(type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None for value in hashes)
+            or type(self.bundle_bytes) is not int
+            or not 0 < self.bundle_bytes < 2**31
+            or type(self.owner_pid) is not int
+            or not 0 < self.owner_pid < 2**31
+            or type(self.owner_start_ticks) is not int
+            or not 0 < self.owner_start_ticks < 2**63
+            or type(self.boot_id) is not str
+            or re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", self.boot_id) is None
+            or type(self.namespace) is not str
+            or re.fullmatch(r"pid:\[[0-9]+\]", self.namespace) is None
+        ):
+            raise SupervisorError("CLI install intent refused")
+
+    def to_bytes(self) -> bytes:
+        return (json.dumps({
+            "format": "brain.cli-install-intent.v1",
+            "provider": CLI_INSTALL_PROVIDER,
+            "version": CLI_INSTALL_VERSION,
+            "operation_id": self.operation_id,
+            "bundle_sha256": self.bundle_sha256,
+            "bundle_bytes": self.bundle_bytes,
+            "tar_sha256": self.tar_sha256,
+            "tree_sha256": self.tree_sha256,
+            "owner_pid": self.owner_pid,
+            "owner_start_ticks": self.owner_start_ticks,
+            "boot_id": self.boot_id,
+            "namespace": self.namespace,
+        }, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+
+    @classmethod
+    def from_bytes(cls, raw: bytes) -> CliInstallIntent:
+        if type(raw) is not bytes or not 0 < len(raw) <= CONTROL_LIMIT:
+            raise SupervisorError("CLI install intent bound refused")
+        values = _object(raw)
+        fixed = {"format": "brain.cli-install-intent.v1", "provider": CLI_INSTALL_PROVIDER, "version": CLI_INSTALL_VERSION}
+        names = {"operation_id", "bundle_sha256", "bundle_bytes", "tar_sha256", "tree_sha256", "owner_pid", "owner_start_ticks", "boot_id", "namespace"}
+        if values.keys() != names | fixed.keys() or any(values[key] != value for key, value in fixed.items()):
+            raise SupervisorError("CLI install intent schema refused")
+        candidate = cls(**{key: values[key] for key in names})
+        if candidate.to_bytes() != raw:
+            raise SupervisorError("CLI install intent encoding refused")
+        return candidate
+
+
+class CliInstallOwner(Protocol):
+    """Same IMAGE owner and Kernel child lifecycle; admission is a separate explicit event."""
+
+    install_timeout_ms: int
+
+    def admit_install(self, generation: HelperGeneration, now: int) -> CliInstallIntent | None: ...
+    def start_install(self, generation: HelperGeneration, intent: CliInstallIntent, now: int, publish: Callable[[Child], None]) -> None: ...
+    def accept_install(self, generation: HelperGeneration, intent: CliInstallIntent, receipt: bytes, now: int) -> None: ...
+    def unknown_install(self, intent: CliInstallIntent) -> None: ...
+    def install_status(self, *, accepted: bool) -> dict[str, object]: ...
+
+

@@ -1,0 +1,72 @@
+{
+  "format": "p6.private-history-fact.independent-source-review.v1",
+  "utc": "2026-11-17T04:16:46.260520+00:00",
+  "reviewer": "/root/p6_paired_http_preflight, nonauthor of privatehistory fork",
+  "disposition": "OPEN1_SCOPE_ENUMERATION_SOURCE_ONLY_NO_ADOPTION",
+  "subject": {
+    "checkpoint_sha256": "a1419ff4780204f4e0d2b6358b0c487fb519158c09d1527d3d3c91c049d063d9",
+    "author_result_sha256": "3e3904efdf767a65b739573651ff272244a7b3953b1ebfaedc74a32c98b83fec",
+    "pregate_sha256": "ebe04cae1c42e827862f7733ee5501ecf4697f57705118d5e2c9a610061dc931",
+    "provider_sha256": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+    "policy_sha256": "11acbdb11932f8b1890fc73cc155911699aa4d0b8bc35edf8f22152f500acafa",
+    "oracle_sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "all22_checkpoint_files_held": true
+  },
+  "findings": [
+    {
+      "id": "HISTORY-01",
+      "severity": "HIGH",
+      "status": "OPEN_SOURCE_PROVEN_ACCEPTED_INPUT_OUTSIDE_QUALIFIED_SET",
+      "title": "Accepted raw path names can silently disappear from changed files/history because line-oriented Git output is not decoded or qualified",
+      "locations": [
+        "src/pregate.py:68-72 _path",
+        "src/pregate.py:221-230 Git metadata dispatcher",
+        "src/pregate.py:488-489 changed/tracked splitlines",
+        "src/pregate.py:557 changed_sha membership",
+        "src/pregate.py:571-581 raw history path membership"
+      ],
+      "cause": "_tree receives NUL-delimited raw UTF-8 names and _path accepts names containing tab, quote, vertical whitespace or nonASCII. The dispatcher then requests --name-only and --raw without -z; Git may quote/escape these names. _main_with_oracle leaves that representation quoted and tests membership against raw tracked names. A changed raw path can be absent from changed_sha and its prior OIDs absent from blobs_by_path/stale_of, without HOLD. No-renames prevents similarity reads but does not fix quoted-path representation or verify equality of actual changed sets.",
+      "concrete_input": "An otherwise valid tracked source path such as tests/test_é.py or a path containing a tab is accepted by _path, but Git core.quotePath/default raw output represents it quoted/escaped. changed retains that representation; p in tracked is false and its digest/history may be excluded. This is a source reasoning case, not a project runtime demonstration.",
+      "scope_relevance": "Claim requires every uncovered source to HOLD and complete original changed/stale_of scope. Frozen controls use only simple ASCII paths and do not qualify this accepted-name boundary.",
+      "minimal_fix": "Use NUL metadata for changed/raw histories and parse/validate exact paths+OID pairs, preserving complete target sets; alternatively refuse every unrepresentable name before any body/status/tool and assert line results equal a raw metadata-derived set. No alternativebase, narrowing or silent omission.",
+      "causal_controls": [
+        "Same exact default HEAD/base, accepted nonASCII/quote/tab path reaches full changed_sha/stale history with real stale digest RED, or deterministically HOLD before content.",
+        "Malformed/omitted/extra metadata target rows HOLD rather than dropped membership.",
+        "Retain healthy ASCII, ordinary oldOID bytes, fixed7 digest and zero7-body counters, no-renames metadata."
+      ],
+      "runtime": "NOT_RUN; no product or toolsubject execution"
+    }
+  ],
+  "accepted_bounded_source_observations": [
+    "Digest fact provider is pinned by literal source hash and five exact public data hashes/sizes; exact old7 OID/rawSHA256/475/mode/head/tree/result/HFchain validated. No caller expected-map or root accepted. This is explicitly trusted historical metadata, not reconstructed bytes or old155 privacy/capturecode upgrade.",
+    "Main entry accepts exactly one worktree argument; --base/--affected-only/--no-mypy/--check-controls cannot pass private_history_main. Internal original checkcontrols branch remains unreachable via supported private entry. d01 imported under non-main name so its standalone reader is not invoked.",
+    "HEAD, origin/main and mergebase bound once and subsequent HEAD/default/index drift fails. Current/index7/path are screened before current_bytes/status. Current physical tracked bytes are checked before/after external tools; sourcebody resolves only boundhead/base rows, rejects protected path/OID before catfile; digest-only7 is supplied from fixedfact.",
+    "Ordinary batch OIDs are validated syntactically and by covered names; known7 removed only from body IO, retained as SHA in full old_sha. Ordinary batch header/blobSHA1/size/trailing bytes verified. Contentdiff rejects bound protected path/OID then disables extdiff/textconv/renames.",
+    "Original imports_any/_scoped_calls/async_loop_findings/literal_pass_findings/load_oracle_guard AST exact; d01 byteexact; original 5b stale_of and affected scans retained with reader replacement. Shared upstream42 verified read-only. SOURCE_DELTA.json carries an earlier95f4 intermediate fork; current pregate.diff +SOURCE_INVERSE_PROOF bind ebe04; older artifact not treated as current standalone inverse."
+  ],
+  "evidence_reuse": {
+    "reported35_controls_sha256": "8ba4c4701ba00300495164966dc513e30c1d90f1c9c027bc5b9fe1a75f74cd7b",
+    "controls_not_rerun": true,
+    "reported_64_9": "Unchanged d01 reused; no broad replay",
+    "control_limit": "run_case replaces policy.current_bytes with _fence, so 35 controls do not execute actual physical read/symlink envelope. They prove modeled fixedfact/ref/reader cases only. No quoted-path/actualset equivalence control.",
+    "physical_limit": "Before-safe-materialization responsibility external Root driver, explicitly retained in sourcepolicy. No adversarial OS concurrency safety inferred from before/after fences."
+  },
+  "metadata_observation": {
+    "read_only_candidate": "7e38c337b82860cebe0e592b34528eeb49ea2ff3",
+    "candidate_entries": 2487,
+    "candidate_denied_path": "deploy/router/bootstrap.example.toml",
+    "candidate_denied_oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "expected_behavior": "This candidate itself correctly HOLDs beforestatus/content; it cannot be an adopted currentpublicsource.",
+    "observed_origin_main": "329b32acdb4cc388907fb9fa3173e6e8290552df",
+    "default_base_for_recorded_candidate": "7e38c337b82860cebe0e592b34528eeb49ea2ff3",
+    "changed_paths_for_that_default": [],
+    "current_main_name_metadata_scan": "No nonASCII/tab/quote/vertical whitespace path found, so HISTORY01 is not claimed observed on this particular current tree. Needs explicit guard or actualset qualification on intendedimmutablecandidate."
+  },
+  "ownership": "Only ignored review RESULT authored here; exact source/data writepaths follow cache-onlyclaim. No new product/source/Git/HF/network/PG/runtime action.",
+  "limits": [
+    "No protected content/stat/hash/copy or aliases accessed; metadata only for old7 existence.",
+    "No subject import, invocation, controls, statictool, Docker/native/gate or clone. Local AST parsing/sha verification only.",
+    "No sourceC0 until HISTORY01 resolved or bounded accepted-input guard qualifies exactactualset; no projectPG/merge/Phase5/6 credit."
+  ],
+  "next": "Root author repairs only the scope enumeration boundary or exact accepted-name/set guard, freezes new code+controls, and returns bounded delta. Existing35 and oldfailure/evidence preserved; final driver must select genuine public candidate with unchangeddefaultbase."
+}

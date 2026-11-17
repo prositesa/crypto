@@ -1,0 +1,45 @@
+{
+  "schema": "HYG-NATIVE-STATIC-TYPE-EXPORT-EFFECT-CONTRACT-PROPOSAL-1",
+  "status": "FINITE_IMPLEMENTATION_SPEC_NOT_ADMISSION",
+  "primary_module_sha256": "62edc112b92c7f84ec8eb761f55ee3d77fe75abb85765b5bedd3491c11f35476",
+  "primary_registration_sha256": "41afc46f83149db80476d6a8c6e7c6dfb693348efa2c37c8a83d60d7cad465e2",
+  "source_identity_separate_from_effects": true,
+  "entry_prerequisites": [
+    "Actual fixed fresh original-native analysis entry (no reference DATA bool)",
+    "Original native importer/builtin-registration table, no foreign audit/importer hook or unknown eager prelude",
+    "Actual requested builtin registered and correct source-image linkage; membership/version alone is not initializer purity",
+    "Default module creation: no custom Py_mod_create, no module __getattr__ or custom class dispatch",
+    "Native fresh-module dictionary, exact constant string keys and static strongly held/immortal native objects"
+  ],
+  "structural_effect_steps": [
+    "Resolve the requested builtin name through tagged Setup.bootstrap entry and module .m_name; preserve actual supported-target availability qualification separately.",
+    "Parse PyInit__types -> PyModuleDef_Init(&typesmodule), exact module definition fields/slots; refuse unseen custom slot/callback.",
+    "Validate EXPORT_STATIC_TYPE macro BEFORE directive removal: do/while0, native immortal-reference assertion, exactly PyModule_AddObjectRef into original fresh receiver, native failure return only; reject unknown calls/writes.",
+    "Parse the ENTIRE exec body: finite literal EXPORT_STATIC_TYPE rows +return0 only. Unknown added/reached callback remains TOP even if the fixture text is rehashed.",
+    "Exported kind identity for required aliases follows exact static core symbols PyCFunction_Type/PyFunction_Type/PyModule_Type and qualified literal native-kind observations; never take a caller expected pair or metadata bool.",
+    "Other static export references are opaque held immortal references unless their type semantics are separately proved; their presence does not authorize calling them.",
+    "Successful native body writes only fresh module namespace. Failure is native allocation/error escape; references cannot reach zero through immortal static type addresses.",
+    "Original import/fromlist path remains separate: native constant name/tuple, default builtin loader/exec, absent __path__/__getattr__, known exact exported keys. Any unclosed loader/audit/cache drift ->TOP."
+  ],
+  "additional_owned_scanner_operators_needed": [
+    "Exact one-argument retained type alias (implemented in current derivative; independent from product change)",
+    "Qualified module-scope native-bool branch only; preserve default conservative old tests and do not ignore function return flow",
+    "Bare original tuple base through a proved alias; no metaclass/subclass hook approval",
+    "Native builtin static-type-export module effect contract above; no cold collections/typing theorem borrowed"
+  ],
+  "causal_controls": [
+    "Actual source parent+package original -> real Delete has no HYG1 only under qualified entry",
+    "Reached original completion-body callback mutation ->same real Delete HYG1; restore positive",
+    "Rehashed native macro/body with hidden callback, wrong receiver, custom create slot or changed export symbol -> unavailable/HYG1",
+    "Primitive alias replaced by unknown Python callable ->unavailable before body delegation",
+    "Cold6 healthy both import orders confirm actual native kinds, other four preserve donor0/refusal and tuple widths"
+  ],
+  "still_open": [
+    "Actual supported _types registration/export observation",
+    "Root Parent1/Cold6 source lease before product writes",
+    "Explicit private introspection/namespace compatibility disposition",
+    "Implementation and actual source/type/causal/gate qualification"
+  ],
+  "actual_HYG82_closed": 0,
+  "no_product_edits_or_author_runtime": true
+}

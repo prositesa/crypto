@@ -1,0 +1,142 @@
+{
+  "accepted_contracts": {
+    "lifetime": [
+      "Instance lock proves one adapterinstance only; no server-wide onecall or crossprocess admission claim.",
+      "tags must also have a finite explicit timeout/close path despite having no BrainCallRequest deadline.",
+      "aclose racing generate must be serialized/refused so it cannot close a transport in flight then silently permit reuse.",
+      "O3 production policy/thread choice, actual 0.40.3 captures and scope patch/native final gates remainOPEN."
+    ],
+    "pinned_ollama_schema": [
+      "v0.40.3 GenerateRequest supports model,prompt,system,format,stream,think,keep_alive,options; fixed false/false/-1 and explicitnum_thread/num_ctx/num_predict are valid source fields.",
+      "GenerateResponse has model,created_at,response,done; optional done_reason/context/metrics and optional remote/thinking/tool/debug/logprobs fields. Requiring done_reason=stop is an explicitly stricter fail-closed candidate policy, not proof every healthy vendor output supplies it.",
+      "Counter keys include prompt_eval_count,prompt_eval_cached_count,eval_count; all optional via omitempty; missing must remainNone rather than zero. Present values are strict nonnegative <=MAX_INT64 to fit existing CallUsage.Count.",
+      "ListModelResponse additionally documents capabilities alongside name,model,size,digest,modified_at,details and optional remote fields. Parser must explicitly handle or deliberately refuse documented optional fields; tags never prove installed/ready."
+    ],
+    "request_identity": [
+      "Revalidate native BrainCallRequest fields; use existing request_sha256/native validation so unsafe mutation cannot bypass shape. Retain one local immutable snapshot for request serialization.",
+      "Use existing schema_bytes(brain.forecast.v1), canonical JSON object as format, not JSON-encoded schema string; require LOCAL_ROLES and closed two-model set.",
+      "Fixed POST/api/generate and GET/api/tags on127.0.0.1:11434; trust_envFalse/no redirect/no dynamic URL/no user auth."
+    ],
+    "result_boundary": [
+      "LocalReply remains candidate text/usage/response hash; no fabricated exitcode,pid,tree/version,account assertion,attestation or BrainCallResult.",
+      "Actual coordinator/OutputCheck remains a separately claimed join with authenticated native context; local role/cadence/weight and eligibility remain original-owner controls.",
+      "A valid UTF8 JSON envelope is insufficient for an accepted forecast: original OutputCheck and grounding remain owed; <=64KiB output byte bound applies to answer, separate from bounded envelope."
+    ]
+  },
+  "communication": "D1-D4 sent to Root and author p8_codex_completion during design review.",
+  "design_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\local-adapter\\PREFLIGHT.json",
+  "design_sha256": "39e88500f9c7cf2bb4b3255bcff30434c0d8a1c16d7053d8a9e154dfe0caf4bf",
+  "findings": [
+    {
+      "action": "Build outgoing fixed requests with no Cookie header regardless of jar, reject response Set-Cookie and clear the jar before any later send; or another explicit no-state implementation. Prove two calls through the actual MockTransport path cannot replay a response cookie.",
+      "evidence": "httpx2/_client.py _send_single_request line1920 and _merge_cookies line395; fixed loopback destination does not disable state replay.",
+      "id": "D1",
+      "issue": "No-cookie promise is not delivered by cookies=None/trust_env=False. Pinned httpx2 always extracts response Set-Cookie into its private client jar; build_request merges that jar into future requests.",
+      "not_a_runtime_claim": true,
+      "severity": "MEDIUM",
+      "status": "REQUIRED_IMPLEMENTATION_CONTROL_SENT"
+    },
+    {
+      "action": "Keep original exception/cancellation, perform bounded best-effort retirement, refuse success on close failure and mark adapter unusable when retirement is unknown. Preserve external CancelledError; no detached cleanup task without awaited termination. Test read-error+close-error, cancellation+close-error and blocked close.",
+      "evidence": "httpx2/_models.py aiter_raw1031-1059/aclose1061-1072; _client.py stream1641-1686/aclose2198-2206.",
+      "id": "D2",
+      "issue": "Response.is_closed/client CLOSED is set before awaiting transport closure. Automatic stream and aiter_raw finally closes can replace an original read failure/cancellation with the close exception. Retrying aclose by flag alone cannot prove retirement.",
+      "not_a_runtime_claim": true,
+      "severity": "MEDIUM",
+      "status": "REQUIRED_IMPLEMENTATION_CONTROL_SENT"
+    },
+    {
+      "action": "Keep the original total asyncio timeout (never renew it), recheck UTC/monotonic immediately after lock acquisition before transport, and recheck after complete body+close. A queued request whose Clock crosses its original deadline must send zero HTTP requests.",
+      "evidence": "Clock now_utc_ns/monotonic_ns are explicit provider inputs; design total slot wait includes the lock.",
+      "id": "D3",
+      "issue": "A total timeout computed before acquiring the instance lock does not by itself stop a send after injected Clock UTC advances during queue wait. Post-response late rejection is too late to satisfy no-send-after-expiry.",
+      "not_a_runtime_claim": true,
+      "severity": "MEDIUM",
+      "status": "REQUIRED_IMPLEMENTATION_CONTROL_SENT"
+    },
+    {
+      "action": "Set explicit per-phase HTTP timeout bounded by remaining original budget or disable those in favor of the enclosing total bound; map TimeoutException to BrainReason.TIMEOUT before generic request errors. No retry.",
+      "evidence": "httpx2/_config.py DEFAULT_TIMEOUT_CONFIG; exception hierarchy in _exceptions.py.",
+      "id": "D4",
+      "issue": "Pinned httpx2 has its own inactivity timeouts; the default five-second timeout may preempt an explicitly allowed 60..900s total budget, and TimeoutException is also a transport error.",
+      "not_a_runtime_claim": true,
+      "severity": "LOW",
+      "status": "REQUIRED_IMPLEMENTATION_CONTROL_SENT"
+    }
+  ],
+  "format": "phase8.ollama-adapter-design-review.v1",
+  "inputs": {
+    "installed-httpx2/_client.py": {
+      "bytes": 75410,
+      "sha256": "fa3948aa66a9efd5edf097c6d13d927612c617328b43ceefc4bdd5e350aaa93b"
+    },
+    "installed-httpx2/_config.py": {
+      "bytes": 7847,
+      "sha256": "0b53f754f1bb708f2ea485bccbb4ab1ffa07259cf8c008a42d8959b9cb1e3db0"
+    },
+    "installed-httpx2/_exceptions.py": {
+      "bytes": 8857,
+      "sha256": "ebd4cf6601ef4e49235753f4cb90d254e983931c0246c2a109f85dfea4d36957"
+    },
+    "installed-httpx2/_models.py": {
+      "bytes": 45738,
+      "sha256": "d139d0c54a1acd65995f693d876441e55fe418ef2799f647ec6361f695b0d4d6"
+    },
+    "installed-httpx2/_transports/base.py": {
+      "bytes": 2584,
+      "sha256": "298e730556dd1ba81edac13e8f464ac89d42d4b5816551d09ce83405d43a89d1"
+    },
+    "official/OFFICIAL_SOURCE.json": {
+      "bytes": 690,
+      "sha256": "73f3a996a268c896ce1155cdb29df7a49435619286f5ea93222a07f6422db715"
+    },
+    "official/client.go": {
+      "bytes": 16382,
+      "sha256": "6386430b675bbfb3959869202c9a0b500e649f809e6704568d57d92a7d995aad"
+    },
+    "official/types.go": {
+      "bytes": 42713,
+      "sha256": "75369e029dcfc815013243b1e728fcff32514a3b38b26f3288eb1ee2b7fa4d1b"
+    },
+    "src/trader/agent/brain/check.py": {
+      "bytes": 7401,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5"
+    },
+    "src/trader_domain/brain_catalog.py": {
+      "bytes": 20075,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+    },
+    "src/trader_domain/brain_outputs.py": {
+      "bytes": 65761,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "bytes": 62228,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41"
+    },
+    "src/trader_domain/canonical_json.py": {
+      "bytes": 10559,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    "src/trader_domain/clock.py": {
+      "bytes": 47659,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "src/trader_harness/supervisor/attest_result.py": {
+      "bytes": 7277,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "8f99e734e9f7655801d23100f47232f584dfe4cc4babf5f0568dc0c3f878bcd4"
+    }
+  },
+  "runtime": "UNRUN",
+  "scope": "Design-only independent read; author partial source was neither read nor modified. No product import, tests, transport or model call.",
+  "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "source_review": "NOT_PERFORMED; await frozen final code",
+  "status": "DESIGN_APPROVED_WITH_CONCRETE_IMPLEMENTATION_CONTROLS_SOURCE_UNREVIEWED"
+}

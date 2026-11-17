@@ -1,0 +1,42 @@
+{
+  "status": "PASS_STATIC",
+  "source": {
+    "src/trader_harness/providers/local/ollama.py": "3e934f7c82749cff49fccb22706ac25c8e41f1f802ee60d8c6400d253b8051bd",
+    "src/trader_harness/providers/local/__init__.py": "023721c45ae1c58dfb9b932646f95c0ae2c0a8e27d6f8bbbbcf7c2db840eb87f",
+    "tests/unit/brain/test_ollama_adapter.py": "95b74727831e8bad352719cb3290257301f47bac55cbbe27281d591b43e9405b"
+  },
+  "test_functions": [
+    "test_original_role_and_purpose_literals_are_pinned",
+    "test_documented_request_is_exact_and_only_a_candidate",
+    "test_local_request_refuses_other_roles",
+    "test_both_approved_models_and_local_roles",
+    "test_limits_are_explicit_and_bounded",
+    "test_request_revalidates_unsafe_models_and_wrong_schema",
+    "test_synthetic_response_exposes_candidate_text_and_known_usage_only",
+    "test_synthetic_envelope_corruption_never_produces_answer",
+    "test_strict_json_refuses_ambiguous_or_invalid_bytes",
+    "test_synthetic_tags_are_reported_inventory_only",
+    "test_actual_httpx_transport_uses_fixed_requests_without_cookies",
+    "test_set_cookie_and_redirect_are_not_replayed_or_followed",
+    "test_http_status_never_borrows_subscription_quota",
+    "test_busy_call_and_close_refuse_until_original_cancel_cleanup",
+    "test_failed_close_preserves_primary_and_forbids_reuse",
+    "test_byte_cap_and_clock_deadline_refuse",
+    "test_http_timeout_is_timeout_not_network_error",
+    "test_successful_read_cannot_hide_response_close_failure",
+    "test_client_close_failure_never_becomes_a_closed_success",
+    "test_cancelled_read_preserves_cancellation_when_close_fails",
+    "test_clock_regression_after_header_prevents_answer_and_records_debt",
+    "test_content_headers_refuse_before_body",
+    "test_early_size_refusal_retires_actual_iterator_before_return",
+    "test_iterator_finalizer_cannot_replace_external_cancellation",
+    "test_parser_work_is_included_in_final_clock_check",
+    "test_cleanup_reserve_refuses_short_deadline_before_http",
+    "test_original_request_mutation_does_not_change_retained_snapshot",
+    "test_own_timeout_with_failing_iterator_finally_keeps_timeout_and_debt",
+    "test_exhausted_monotonic_budget_retains_cleanup_until_explicit_close",
+    "test_cleanup_timeout_uses_remaining_original_monotonic_budget"
+  ],
+  "runtime": "UNRUN",
+  "original_schema": "coupling pin only; no schema correctness claim"
+}

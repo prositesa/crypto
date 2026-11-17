@@ -1,0 +1,38 @@
+{
+  "status": "CAUSAL_STATIC_SCOPE_AND_LITERAL_CONTROLS",
+  "results": [
+    {
+      "mutation": "host",
+      "ungranted": [
+        [
+          "SCOPE-URL",
+          "literal 'http://192.0.2.1:11434'"
+        ]
+      ]
+    },
+    {
+      "mutation": "verb",
+      "ungranted": [
+        [
+          "SCOPE-STREAM",
+          "literal 'DELETE'"
+        ]
+      ]
+    },
+    {
+      "mutation": "context",
+      "ungranted": [
+        [
+          "SCOPE-NET",
+          "imports httpx2"
+        ],
+        [
+          "SCOPE-STREAM",
+          "literal 'POST'"
+        ]
+      ]
+    }
+  ],
+  "port_path_controls": "Independent literal test_documented_request_is_exact_and_only_a_candidate and MockTransport URL assertions. Runtime execution UNRUN.",
+  "scanner_unchanged": true
+}

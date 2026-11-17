@@ -1,0 +1,187 @@
+{
+  "status": "ACTUAL_NEW_SAFETY_RED_NO_REPAIR_AUTHORITY",
+  "source_pins": {
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "mode": "100644",
+      "git_blob": "ee85b7c1cf78aba9b8ea96b6fada2f3032a9826d",
+      "sha256": "7c4a7eca3e998e1f408028cb2c887c35e0f0d6c2e0f90132200e013cacaaf9dd",
+      "bytes": 148197
+    },
+    "scripts/linux_gate.py": {
+      "mode": "100644",
+      "git_blob": "bfcbaecc0482e4b3e4f32744f3bb6a161976488b",
+      "sha256": "4550ee374607f29698c8b48ce524f4b6ea022f146d552872c23f4bbc3e1a6a12",
+      "bytes": 268857
+    },
+    "scripts/__init__.py": {
+      "mode": "100644",
+      "git_blob": "d7b5fb2acf56661c57cf8056bb7566c1b4d2d8d6",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+      "bytes": 182
+    },
+    "scripts/sync_state.py": {
+      "mode": "100644",
+      "git_blob": "a026abe06b2f0a495204e819b78f2133fff09bd3",
+      "sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+      "bytes": 153267
+    },
+    "scripts/linux_uid_peer_fixture.py": {
+      "mode": "100644",
+      "git_blob": "f9a2635086fb1bffb919cedf849babecc8f24db5",
+      "sha256": "44a7202045b0c8c972800c9c0592c81477a38a9a11fdf42a5533fc9402b9c496",
+      "bytes": 23868
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "mode": "100644",
+      "git_blob": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0",
+      "sha256": "957a7c5c4e764cafbbf5890e04f2b1a2367cf901ff5055cb0a89a7d55390b25c",
+      "bytes": 3210
+    }
+  },
+  "findings": [
+    {
+      "line": 2878,
+      "context": [
+        {
+          "line": 2875,
+          "text": "        \"requirements-dev.lock\": b\"dev lock DATA\","
+        },
+        {
+          "line": 2876,
+          "text": "    }"
+        },
+        {
+          "line": 2877,
+          "text": "    seen, _blobs = _public_git_data(monkeypatch, names)"
+        },
+        {
+          "line": 2878,
+          "text": "    pack = tmp_path / gate.ROUTER_PACK"
+        },
+        {
+          "line": 2879,
+          "text": "    counts, sealed, source = gate._release_public_pack("
+        },
+        {
+          "line": 2880,
+          "text": "        tmp_path, pack, LABEL, RouterJob(\"pytest\", \"A\", root_control=\"sbox-installed-role\")"
+        },
+        {
+          "line": 2881,
+          "text": "    )"
+        }
+      ]
+    },
+    {
+      "line": 3017,
+      "context": [
+        {
+          "line": 3014,
+          "text": "        \"deploy/router/bootstrap.example.toml\": b\"public template DATA\","
+        },
+        {
+          "line": 3015,
+          "text": "    }"
+        },
+        {
+          "line": 3016,
+          "text": "    seen, _blobs = _public_git_data(monkeypatch, names)"
+        },
+        {
+          "line": 3017,
+          "text": "    pack = tmp_path / gate.ROUTER_PACK"
+        },
+        {
+          "line": 3018,
+          "text": "    _counts, sealed, source = gate._release_public_pack("
+        },
+        {
+          "line": 3019,
+          "text": "        tmp_path, pack, LABEL, RouterJob(\"pytest\", \"A\", root_control=gate.RELEASE_NATIVE_CASE)"
+        },
+        {
+          "line": 3020,
+          "text": "    )"
+        }
+      ]
+    },
+    {
+      "line": 3027,
+      "context": [
+        {
+          "line": 3024,
+          "text": "    document = json.loads((tmp_path / \"role-payload.json\").read_bytes())"
+        },
+        {
+          "line": 3025,
+          "text": "    binding = json.loads((tmp_path / \"binding.json\").read_bytes())"
+        },
+        {
+          "line": 3026,
+          "text": "    assert document[\"format\"] == \"linux-gate.release-native-payload.v1\""
+        },
+        {
+          "line": 3027,
+          "text": "    assert document[\"case\"] == gate.RELEASE_NATIVE_CASE"
+        },
+        {
+          "line": 3028,
+          "text": "    assert binding[\"format\"] == \"linux-gate.release-native-bootstrap-binding.v1\""
+        },
+        {
+          "line": 3029,
+          "text": "    assert inputs[\"current_producer\"][\"native_bundle\"] == \"UNBUILT_UNOBSERVED\""
+        },
+        {
+          "line": 3030,
+          "text": "    assert inputs[\"root_control_source\"] == {"
+        }
+      ]
+    },
+    {
+      "line": 3095,
+      "context": [
+        {
+          "line": 3092,
+          "text": "    }"
+        },
+        {
+          "line": 3093,
+          "text": "    report = {"
+        },
+        {
+          "line": 3094,
+          "text": "        \"format\": \"linux-gate.root-control.release-native-observe-hold.v1\","
+        },
+        {
+          "line": 3095,
+          "text": "        \"case\": gate.RELEASE_NATIVE_CASE,"
+        },
+        {
+          "line": 3096,
+          "text": "        \"root_uid\": [0, 0, 0],"
+        },
+        {
+          "line": 3097,
+          "text": "        \"root_gid\": [0, 0, 0],"
+        },
+        {
+          "line": 3098,
+          "text": "        \"root_pid\": 10,"
+        }
+      ]
+    }
+  ],
+  "subject_declarations": [
+    {
+      "line": 399,
+      "source": "ROUTER_PACK: Final = \"router-pack.tar.gz\""
+    },
+    {
+      "line": 410,
+      "source": "RELEASE_NATIVE_CASE: Final = \"release-native-observe-hold\""
+    }
+  ],
+  "minimal_owner_action_proposal": "Under exact source-owner claim, provide independently literal/recomputed expectation with meaningful consuming control for fixed public pack name and closed purpose. Preserve all payload/oracles/debt; do not mark helper output ignored or add generic waiver. Then refresh exact source/dependency pins and rerun only affected source check/diagnostic as authorized.",
+  "no_source_edits": true
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "fb27d0f8102bd8879988d984fb7807e113f9f53673ac2c61380ac7c8450fc6c5",
+    "exit": 1,
+    "out": "complex-structure: `_close` is too complex (14 > 12)\n   --> src\\trader\\sys\\service\\paper_execution.py:910:15\n    |\n908 |         await asyncio.shield(self._closing)\n909 |\n910 |     async def _close(\n    |               ^^^^^^\n911 |         self,\n912 |         held: _HeldExecution,\n    |\n\ntoo-many-branches: Too many branches (13 > 12)\n   --> src\\trader\\sys\\service\\paper_execution.py:910:15\n    |\n908 |         await asyncio.shield(self._closing)\n909 |\n910 |     async def _close(\n    |               ^^^^^^\n911 |         self,\n912 |         held: _HeldExecution,\n    |\n\nraise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\sys\\service\\paper_execution.py:950:17\n    |\n948 |                 or resume.__kwdefaults__ is not None\n949 |             ):\n950 |                 raise error(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n951 |             resume(held, self, retiring=True, error=error)\n952 |         except BaseException as failure:\n    |\n\nraise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\sys\\service\\paper_execution.py:975:17\n    |\n973 |                 or resume.__kwdefaults__ is not None\n974 |             ):\n975 |                 raise error(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n976 |             resume(held, self, retiring=True, error=error)\n977 |         except BaseException as failure:\n    |\n\nFound 4 errors.\n"
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "f8be264cc889b1c2fc80da25433d953eb521278d281bb8e2c87f13300ce6fc9c",
+    "exit": 0,
+    "out": "All checks passed!\n"
+  }
+]

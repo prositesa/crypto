@@ -1,0 +1,255 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -1895,9 +1895,12 @@
+             raise UsageError(f"a router pytest job needs a leg of {list(LEGS)}")
+         if self.mode != "pytest" and (self.leg or self.args):
+             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
++        if self.root_control == "cli-installed" and self.leg != "B":
++            raise UsageError("native installer accepts exactly one closed B-labelled job")
+         validate_router_pytest_args(self.args)
+         if self.root_control and (
+-            self.root_control not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata"}
++            self.root_control
++            not in {"si9-fd3", "sbox-installed-role", "sbox-installed-metadata", "cli-installed"}
+             or self.mode != "pytest"
+             or self.args
+         ):
+@@ -1906,7 +1909,7 @@
+     @property
+     def step(self) -> str:
+         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
+-        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
++        if self.root_control in {"sbox-installed-role", "sbox-installed-metadata", "cli-installed"}:
+             return "root-control-" + self.root_control
+         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
+ 
+@@ -2363,7 +2366,7 @@
+         ):
+             raise InfraError("installed-role uncertainty marker changed")
+ 
+-    def retire(self, scope: _RootRoleScope, *, metadata: bool = False) -> None:
++    def retire(self, scope: _RootRoleScope, *, metadata: bool = False, cli: bool = False) -> None:
+         self.verify(scope)
+         try:
+             os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+@@ -2371,13 +2374,21 @@
+             pass
+         else:
+             raise InfraError("installed-role descendants are not proven retired")
++        if cli:
++            if scope.directory is None:
++                raise InfraError("native installer scope retired")
++            _cli_control_module().prove_removed(scope.directory)
+         for raw in (
+-            "/usr/local/lib/trader-vps",
+-            "/opt/wheels",
+-            "/opt/bootstrap",
+-            "/opt/sbox-bootstrap",
+-            "/run/sbox-local",
+-            "/run/trader-image-control",
++            ()
++            if cli
++            else (
++                "/usr/local/lib/trader-vps",
++                "/opt/wheels",
++                "/opt/bootstrap",
++                "/opt/sbox-bootstrap",
++                "/run/sbox-local",
++                "/run/trader-image-control",
++            )
+         ):
+             try:
+                 Path(raw).lstat()
+@@ -3573,15 +3584,21 @@
+ 
+ 
+ def _role_prepare_courier(
+-    staging: Path, pack: Path, cache: Path, *, metadata: bool = False
++    staging: Path, pack: Path, cache: Path, *, metadata: bool = False, cli: bool = False
+ ) -> dict[str, Any]:
+     """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+     source, rows = _role_pack_inputs(pack)
+-    artifacts = (
+-        _role_fresh_artifacts(source, cache, metadata=True)
+-        if metadata
+-        else _role_fresh_artifacts(source, cache)
+-    )
++    if cli:
++        try:
++            artifacts = _cli_control_module().fresh_artifacts(source, cache)
++        except (RuntimeError, ValueError, KeyError, TypeError) as error:
++            raise InfraError("closed native installer source or wheel payload refused") from error
++    else:
++        artifacts = (
++            _role_fresh_artifacts(source, cache, metadata=True)
++            if metadata
++            else _role_fresh_artifacts(source, cache)
++        )
+     payload = staging / "payload.tar.gz"
+     with (
+         payload.open("xb") as raw,
+@@ -3602,7 +3619,9 @@
+     if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+         raise InfraError("installed-role actual Git identity refused")
+     document = {
+-        "format": "linux-gate.sbox-metadata-payload.v1"
++        "format": "linux-gate.cli-installed-payload.v1"
++        if cli
++        else "linux-gate.sbox-metadata-payload.v1"
+         if metadata
+         else "linux-gate.sbox-role-payload.v1",
+         "head": head,
+@@ -3627,6 +3646,16 @@
+     encoded = _role_canonical(binding)
+     (staging / "binding.json").write_bytes(encoded)
+     # This is provenance/count DATA, not tests passed, Root birth or release authority.
++    if cli:
++        return {
++            "binding_sha256": hashlib.sha256(encoded).hexdigest(),
++            "source_pack_sha256": pack_sha,
++            "payload_pack_sha256": binding["payload_sha256"],
++            "source_files": len(source),
++            "sidecar_files": len(artifacts),
++            "head": head,
++            "source_sha256": document["source_sha256"],
++        }
+     return {
+         "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+         "source_pack_sha256": pack_sha,
+@@ -4787,6 +4816,8 @@
+ class _InstalledRoleControl(Protocol):
+     def run_installed_role(self, *, metadata: bool = False) -> dict[str, Any]: ...
+ 
++    def run_cli_install(self) -> dict[str, Any]: ...
++
+ 
+ def _root_role_cache() -> Path:
+     common = Path(
+@@ -4884,7 +4915,9 @@
+         ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
+     )
+     inputs = (
+-        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
++        _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
++        if job.root_control == "cli-installed"
++        else _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+         if job.root_control == "sbox-installed-metadata"
+         else _role_prepare_courier(staging, pack, _root_role_cache())
+     )
+@@ -5123,7 +5156,7 @@
+         scope.close()
+ 
+ 
+-def router_role_inner_main(run: str) -> int:
++def router_role_inner_main(run: str) -> int:  # noqa: PLR0912, PLR0915 - closed native lifetime scope
+     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+     run = validate_root_role_run(run)
+     base = Path(ROOT_ROLE_RUNS) / run
+@@ -5133,7 +5166,7 @@
+         raise InfraError("installed-role target refused: " + "; ".join(problems))
+     job, files, _key = load_job(base / "source" / ROUTER_JOB)
+     if (
+-        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata"}
++        job.root_control not in {"sbox-installed-role", "sbox-installed-metadata", "cli-installed"}
+         or job.mode != "pytest"
+         or job.args
+     ):
+@@ -5156,12 +5189,20 @@
+             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+             for name in ("linux_gate.py", "linux_si9_root_control.py")
+         }
++        if job.root_control == "cli-installed":
++            pins["linux_cli_install_control.py"] = hashlib.sha256(
++                (ROOT / "scripts/linux_cli_install_control.py").read_bytes()
++            ).hexdigest()
+         report = (
+-            module.run_installed_role(metadata=True)
++            module.run_cli_install()
++            if job.root_control == "cli-installed"
++            else module.run_installed_role(metadata=True)
+             if job.root_control == "sbox-installed-metadata"
+             else module.run_installed_role()
+         )
+-        if job.root_control == "sbox-installed-metadata":
++        if job.root_control == "cli-installed":
++            fence.retire(scope, cli=True)
++        elif job.root_control == "sbox-installed-metadata":
+             fence.retire(scope, metadata=True)
+         else:
+             fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+@@ -5437,8 +5478,25 @@
+             },
+         )
+         return EXIT_INFRA
+-    findings = root_role_findings(
+-        result or {}, counts["role_inputs"], metadata=job.root_control == "sbox-installed-metadata"
++    findings = (
++        _cli_control_module().findings(
++            result or {},
++            counts["role_inputs"],
++            {
++                name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
++                for name in (
++                    "linux_gate.py",
++                    "linux_si9_root_control.py",
++                    "linux_cli_install_control.py",
++                )
++            },
++        )
++        if job.root_control == "cli-installed"
++        else root_role_findings(
++            result or {},
++            counts["role_inputs"],
++            metadata=job.root_control == "sbox-installed-metadata",
++        )
+     )
+     if not removed:
+         findings.append("the owned namespace was not proven retired")
+@@ -5451,7 +5509,9 @@
+             "qualification": "UNQUALIFIED"
+             if findings
+             else (
+-                "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
++                "NATIVE_INSTALLER_COMPONENT_ONLY"
++                if job.root_control == "cli-installed"
++                else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                 if job.root_control == "sbox-installed-metadata"
+                 else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY"
+             ),
+@@ -5469,7 +5529,7 @@
+ 
+ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
+     """One router job: run it (``_router_run``) and judge its result strictly."""
+-    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata"}:
++    if job.root_control in {"sbox-installed-role", "sbox-installed-metadata", "cli-installed"}:
+         return router_role_main(label, job, link)
+     link = link or RouterLink.default()
+     run_dir = new_run_directory(label)
+@@ -5553,7 +5613,7 @@
+     router_pytest.add_argument("--label", default="adhoc")
+     router_pytest.add_argument(
+         "--root-control",
+-        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata"),
++        choices=("si9-fd3", "sbox-installed-role", "sbox-installed-metadata", "cli-installed"),
+         default="",
+     )
+     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
+@@ -5660,5 +5720,18 @@
+         return EXIT_INFRA
+ 
+ 
++def _cli_control_module() -> Any:  # noqa: ANN401 - protected dynamically loaded fixed helper
++    """Fixed helper only; source is bound in the same protected courier snapshot."""
++    path = ROOT / "scripts/linux_cli_install_control.py"
++    name = "_closed_cli_install_control"
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None or spec.loader is None:
++        raise InfraError("native installer helper unavailable")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return module
++
++
+ if __name__ == "__main__":
+     raise SystemExit(main())

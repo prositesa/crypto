@@ -1,0 +1,36 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p9-candidate-20261117",
+ "label": "DIAG-P9-CANDIDATE-OWNER-20261117-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P9-CANDIDATE-OWNER-20261117-A",
+  "--",
+  "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+ ],
+ "before": {
+  "utc": "2026-11-17T04:25:23Z",
+  "head": "c5dc2d565366a0a2e420735358c535bb983032a5",
+  "tree": "f342aae57c753d571d7bfd60cdc697fd72cb3461",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "db742bbbde75657e1d7bae1ebea9b220475834f13980e26eaaac30aeadffe30e"
+ },
+ "after": {
+  "utc": "2026-11-17T04:27:23Z",
+  "head": "c5dc2d565366a0a2e420735358c535bb983032a5",
+  "tree": "f342aae57c753d571d7bfd60cdc697fd72cb3461",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "db742bbbde75657e1d7bae1ebea9b220475834f13980e26eaaac30aeadffe30e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P9-CANDIDATE-OWNER-20261117-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

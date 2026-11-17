@@ -1,0 +1,26 @@
+{
+  "scope": "Requested changed funding test only; Root combines prior unrun4 separately",
+  "source_sha256": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194",
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "target": "funding"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+      "target": "core_guard"
+    },
+    {
+      "selector": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+      "target": "store_canonical"
+    }
+  ],
+  "literal_param_names": [
+    "target"
+  ],
+  "literal_cases": 3,
+  "reserved_request": 0,
+  "prior_file_literal_cases": 34,
+  "all_existing_decorators_unchanged": true,
+  "collection": "UNRUN"
+}

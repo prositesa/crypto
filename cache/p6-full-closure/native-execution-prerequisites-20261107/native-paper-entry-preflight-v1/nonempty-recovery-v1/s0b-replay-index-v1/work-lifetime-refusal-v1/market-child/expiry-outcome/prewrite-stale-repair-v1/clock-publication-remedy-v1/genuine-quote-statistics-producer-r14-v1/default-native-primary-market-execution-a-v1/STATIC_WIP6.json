@@ -1,0 +1,30 @@
+[
+  {
+    "name": "src/trader/sys/service/paper_execution.py",
+    "sha256": "025efbb91987e6a876d8090913ffedbd90d8d1e62fa43b665fd0b34c72b2884a",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "name": "src/trader/sys/service/paper_service.py",
+    "sha256": "3bafc71954d44648c6108e7ba170e4ff8d7e2459fc05a93bfa7efa29889130fe",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  },
+  {
+    "name": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "94cfa02f879b8df27d76d7406148e8cdf9bb39814dcf3f470b987bb7a5bd0414",
+    "exit": 1,
+    "out": "useless-expression: Found useless expression. Either assign it to a variable or remove it.\n   --> tests\\unit\\service\\test_default_paper_execution.py:248:21\n    |\n246 |                 vars(owner)[field] = Donor()\n247 |                 with pytest.raises(NativePaperExecutionUnavailable):\n248 |                     owner.started\n    |                     ^^^^^^^^^^^^^\n249 |                 assert calls == []\n250 |             finally:\n    |\n\nuseless-expression: Found useless expression. Either assign it to a variable or remove it.\n   --> tests\\unit\\service\\test_default_paper_execution.py:273:21\n    |\n271 |                 mutation.setattr(original, \"__code__\", donor.__code__)\n272 |                 with pytest.raises(NativePaperExecutionUnavailable):\n273 |                     service.execution\n    |                     ^^^^^^^^^^^^^^^^^\n274 |                 assert calls == []\n275 |             assert original.__code__ is original_code\n    |\n\nFound 2 errors.\n",
+    "err": ""
+  },
+  {
+    "name": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+    "exit": 0,
+    "out": "All checks passed!\n",
+    "err": ""
+  }
+]

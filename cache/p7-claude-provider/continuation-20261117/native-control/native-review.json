@@ -1,0 +1,55 @@
+{
+  "status": "CLOSED0_SOURCE_ONLY",
+  "source_hashes": {
+    "scripts/linux_cli_install_control.py": "4a31062e0a1e6e571ca963d12e79f939e38421860f72a458eff9699b7e1df77b",
+    "scripts/linux_gate.py": "90aaa0a1155bb79fd05264c9b7686d5bb6f2ef05af3efa0470a2faa4d6adc828",
+    "scripts/linux_si9_root_control.py": "033189903d6e619f912b5923474215ca839e8bf82a0b5e93bfb5064c20176a8f",
+    "tests/unit/scaffold/test_linux_cli_install_control.py": "51575bf5f51109b4cefec0da1d6c97aa5dce9eb5559aee4e137d876f1e1a2f1e"
+  },
+  "scope": "Independent source-only review of cache proposal; no code imported or test run",
+  "findings": [
+    {
+      "id": "NATIVE-R1",
+      "severity": "MAJOR",
+      "status": "FIXED_SOURCE_ONLY",
+      "path": "scripts/linux_cli_install_control.py",
+      "function": "run",
+      "problem": "Before author repair, os.close(writer) preceded writer=-1. A successful retirement followed by raised close error left a stale numeric descriptor in cleanup ownership; the new cleanup timer can reuse it and be closed as writer.",
+      "source_fix": "Author moved ownership out before close (closing, writer = writer, -1); reviewed current source.",
+      "resolution": "Writer ownership relinquished before close; all new single-descriptor boundaries use _close_owned with sys.exception(); run/_child preserve initial exception and attach bounded cleanup debt notes; all remaining closes attempted. Runtime fault controls still required."
+    },
+    {
+      "id": "NATIVE-R2",
+      "severity": "MAJOR",
+      "status": "FIXED_SOURCE_ONLY",
+      "path": "scripts/linux_cli_install_control.py",
+      "function": "run / _child",
+      "problem": "run finally raises a new RuntimeError from a group containing only retirement failures, replacing active initial timeout/cancellation/fixture failure. _child finally os.close(directory) can likewise replace primary fixture failure.",
+      "required": "Retain exact primary exception/cancellation identity and record later close/retirement failures without claiming success; no retry of ambiguous closed descriptor.",
+      "resolution": "Writer ownership relinquished before close; all new single-descriptor boundaries use _close_owned with sys.exception(); run/_child preserve initial exception and attach bounded cleanup debt notes; all remaining closes attempted. Runtime fault controls still required."
+    }
+  ],
+  "checked": [
+    "Gate selector is closed to cli-installed, B only, no caller pytest args.",
+    "Protected existing courier, no cached venv path; fixed child interpreter uses -I -S -B.",
+    "Original native55 function and its direct helpers examined; synthetic bundle, no vendor CLI executed.",
+    "Imports of brain_account_operations found only in TYPE_CHECKING or inactive methods for this fixture.",
+    "Exact report grammar uses canonical JSON against fixed expected false acceptance flags; bool/int coercion rejected by JSON comparison.",
+    "Native intent precedes mkdir; created dev/inode recorded; unknown failure retains original root uncertainty fence.",
+    "Parent reaps through existing _RoleChildren and fence independently requires ECHILD and exact temp absence.",
+    "Fixed wheels hashes and package prefix validation; payload currently missing, no runtime claim.",
+    "All11 source pins match exact qualification10e4d2f89; native55 control names closed and unique.",
+    "Latest strict payload parser rejects duplicate/noncanonical keys and unbound source hashes.",
+    "Original protected base/payload root0700 paths and held descriptors remeasured beforeafter.",
+    "No new product file or live ownership change by review.",
+    "Current self-oracle d01b18e0 on exact finaltest51575bf5 returns no findings."
+  ],
+  "open_findings": 0,
+  "limits": [
+    "Source-only independent review does not replace Linux execution.",
+    "All7 new pure tests and native55 remain UNRUN on the proposed runner.",
+    "Before adoption, refresh proposal against owner-released current gate/rootcontrol and run all affected static and Linux/native checks.",
+    "Five pinned wheel artifacts absent at required payload directory; no install, download or vendor execution performed.",
+    "No whole-phase, product install, activation, release or deployment acceptance."
+  ]
+}

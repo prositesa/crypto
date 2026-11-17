@@ -1,0 +1,44 @@
+def git(*args):
+    return subprocess.check_output(['git', '-c', 'core.fsmonitor=false', *args], cwd=F, env=env)
+
+def capture():
+    assert git('rev-parse', 'HEAD').decode().strip() == HEAD
+    assert git('rev-parse', 'HEAD^{tree}').decode().strip() == TREE
+    assert not git('branch', '--show-current').strip()
+    assert git('rev-parse', '--show-object-format').strip() == b'sha1'
+    # Public physical cleanliness only; protected physical content obtains no credit.
+    public_status = git('status', '--porcelain', '--', '.', ':(exclude)' + PROTECTED)
+    assert not public_status
+    entries = {}
+    for value in git('ls-tree', '-r', '-z', HEAD).split(b'\0'):
+        if not value:
+            continue
+        meta, name = value.split(b'\t', 1)
+        mode, kind, oid = meta.decode('ascii').split()
+        assert kind == 'blob' and mode in ('100644', '100755')
+        entries[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}
+    index = {}
+    for value in git('ls-files', '--stage', '-z').split(b'\0'):
+        if not value:
+            continue
+        meta, name = value.split(b'\t', 1)
+        mode, oid, stage = meta.decode('ascii').split()
+        assert stage == '0'
+        index[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}
+    assert entries == index and len(entries) == expected_count
+    assert (PROTECTED in entries) is (expected_count in {2564, 2566})
+    rows = {}
+    for name, item in entries.items():
+        if name == PROTECTED:
+            assert item['git_blob'] == OID
+            rows[name] = {**item, 'physical_status': 'UNREAD_UNQUALIFIED_NO_HASH_CREDIT'}
+            continue
+        path = F / name
+        assert path.resolve().is_relative_to(F.resolve()) and stat.S_ISREG(path.lstat().st_mode) and not path.is_symlink(), name
+        raw = path.read_bytes()
+        assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == item['git_blob'], name
+        rows[name] = {**item, 'bytes': len(raw), 'sha256': sha(raw), 'physical_status': 'RAW_MATCHES_GIT_BLOB'}
+    physical_count = sum(item['physical_status'] == 'RAW_MATCHES_GIT_BLOB' for item in rows.values())
+    assert physical_count == expected_count - int(PROTECTED in entries)
+    assert sha(T.read_bytes()) == TSHA
+    return {'head': HEAD, 'tree': TREE, 'git_metadata_count': len(entries), 'physical_included_count': physical_count, 'protected_NAME': PROTECTED if PROTECTED in entries else None, 'protected_physical': 'UNREAD_UNQUALIFIED_NO_HASH_CREDIT' if PROTECTED in entries else None, 'files': rows, 'pregate_sha256': TSHA, 'public_scope_clean': True, 'detached': True, 'git_optional_locks': '0'}

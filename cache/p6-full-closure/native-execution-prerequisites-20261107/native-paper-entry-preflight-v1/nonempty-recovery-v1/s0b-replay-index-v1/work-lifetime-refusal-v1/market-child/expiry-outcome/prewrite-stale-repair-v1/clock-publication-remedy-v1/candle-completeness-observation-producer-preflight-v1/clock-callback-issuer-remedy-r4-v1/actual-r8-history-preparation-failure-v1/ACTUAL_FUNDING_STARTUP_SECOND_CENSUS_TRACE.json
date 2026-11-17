@@ -1,0 +1,1631 @@
+{
+  "status": "ACTUAL_STARTUP_REFUSAL_SECOND_CENSUS_CAUSE_NOT_YET_IDENTIFIED",
+  "actual_log": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-real-hub-failed7-a\\.cache\\linux-gate\\DIAG-P5-FACTORY-REAL-HUB-FAILED7-A\\run-0001\\pytest-A.log",
+    "sha256": "914602c1f0a814585d87cb0cdc128f6efcf6f9bb6924d95356967b722442f412"
+  },
+  "source": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+    "sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da"
+  },
+  "actual_chain": [
+    "Service._start",
+    "Runtime.bind_native_protection",
+    "NativePaperProtection constructor",
+    "NativePaperContractPrices._context",
+    "retained Source context line4241"
+  ],
+  "actual_before_ready_quotes": true,
+  "outer_census_arms": [
+    {
+      "ordinal": 1,
+      "start_line": 4155,
+      "end_line": 4155,
+      "predicate": "any((namespace.get(name) is not value for name, value in quote_bindings))"
+    },
+    {
+      "ordinal": 2,
+      "start_line": 4156,
+      "end_line": 4156,
+      "predicate": "quote_checker.__code__ is not quote_code"
+    },
+    {
+      "ordinal": 3,
+      "start_line": 4157,
+      "end_line": 4157,
+      "predicate": "quote_checker.__globals__ is not quote_home"
+    },
+    {
+      "ordinal": 4,
+      "start_line": 4158,
+      "end_line": 4158,
+      "predicate": "quote_checker.__closure__ is not quote_closure"
+    },
+    {
+      "ordinal": 5,
+      "start_line": 4159,
+      "end_line": 4159,
+      "predicate": "quote_checker.__defaults__ is not quote_defaults"
+    },
+    {
+      "ordinal": 6,
+      "start_line": 4160,
+      "end_line": 4160,
+      "predicate": "quote_checker.__kwdefaults__ is not quote_keywords"
+    },
+    {
+      "ordinal": 7,
+      "start_line": 4161,
+      "end_line": 4164,
+      "predicate": "any((cell.cell_contents is not value for cell, value in zip(quote_closure or (), quote_cells, strict=True)))"
+    },
+    {
+      "ordinal": 8,
+      "start_line": 4165,
+      "end_line": 4187,
+      "predicate": "any((owner.get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not home or (operation.__closure__ is not closure) or (operation.__defaults__ is not defaults) or (operation.__kwdefaults__ is not keywords) or any((cell.cell_contents is not value for cell, value in zip(closure or (), cells, strict=True))) for owner, name, operation, code, home, closure, cells, defaults, keywords in quote_roles))"
+    },
+    {
+      "ordinal": 9,
+      "start_line": 4188,
+      "end_line": 4198,
+      "predicate": "any((owner.get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not owner or (operation.__closure__ is not closure) or any((cell.cell_contents is not original for cell, original in zip(closure or (), contents, strict=True))) for name, operation, code, owner, closure, contents in _CONTRACT_CLOCK_ROLES))"
+    },
+    {
+      "ordinal": 10,
+      "start_line": 4199,
+      "end_line": 4199,
+      "predicate": "any((namespace.get(name) is not original for name, original in clock_aliases))"
+    },
+    {
+      "ordinal": 11,
+      "start_line": 4200,
+      "end_line": 4204,
+      "predicate": "any((kind.__mro__ != mro or any((vars(base).get(name) is not item for base, name, item in rows)) for kind, mro, rows in layouts))"
+    },
+    {
+      "ordinal": 12,
+      "start_line": 4205,
+      "end_line": 4207,
+      "predicate": "any((vars(BinanceMarketSource).get(name) is not original for name, original in methods))"
+    },
+    {
+      "ordinal": 13,
+      "start_line": 4208,
+      "end_line": 4211,
+      "predicate": "any((operation.__code__ is not code or operation.__globals__ is not owner for operation, code, owner in definitions))"
+    },
+    {
+      "ordinal": 14,
+      "start_line": 4212,
+      "end_line": 4217,
+      "predicate": "any((namespace.get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not namespace for name, operation, code in root_helpers))"
+    },
+    {
+      "ordinal": 15,
+      "start_line": 4218,
+      "end_line": 4223,
+      "predicate": "any((vars(FrameIngest).get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not owner for name, operation, code, owner in _NATIVE_CONTRACT_INGEST_ROLES))"
+    },
+    {
+      "ordinal": 16,
+      "start_line": 4224,
+      "end_line": 4227,
+      "predicate": "any((operation.__code__ is not code or operation.__globals__ is not owner for operation, code, owner in _CONTRACT_CANDLE_ROLES))"
+    },
+    {
+      "ordinal": 17,
+      "start_line": 4228,
+      "end_line": 4233,
+      "predicate": "any((vars(OwnedMarketController).get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not owner for name, operation, code, owner in _CONTRACT_CONTROLLER_ROLES))"
+    },
+    {
+      "ordinal": 18,
+      "start_line": 4234,
+      "end_line": 4239,
+      "predicate": "any((owner.get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not owner for name, operation, code, owner in _CONTRACT_REDUCER_ROLES))"
+    }
+  ],
+  "compiled_context_branches": [
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 26,
+      "destination": 92,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 60,
+      "destination": null,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 68,
+      "destination": 78,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 74,
+      "destination": 56,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 82,
+      "destination": 124,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 90,
+      "destination": 124,
+      "line": 4064,
+      "end_line": 4064
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 124,
+      "destination": null,
+      "line": 4064,
+      "end_line": 4090
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 134,
+      "destination": 732,
+      "line": 4064,
+      "end_line": 4090
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 156,
+      "destination": 222,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 190,
+      "destination": null,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 198,
+      "destination": 208,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 204,
+      "destination": 186,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 212,
+      "destination": 254,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 220,
+      "destination": 254,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 254,
+      "destination": null,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 262,
+      "destination": 732,
+      "line": 4091,
+      "end_line": 4091
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 284,
+      "destination": 344,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 312,
+      "destination": null,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 320,
+      "destination": 330,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 326,
+      "destination": 308,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 334,
+      "destination": 370,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 342,
+      "destination": 370,
+      "line": 4092,
+      "end_line": 4092
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 370,
+      "destination": null,
+      "line": 4092,
+      "end_line": 4095
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 378,
+      "destination": 732,
+      "line": 4092,
+      "end_line": 4095
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 400,
+      "destination": 460,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 428,
+      "destination": null,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 436,
+      "destination": 446,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 442,
+      "destination": 424,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 450,
+      "destination": 486,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 458,
+      "destination": 486,
+      "line": 4096,
+      "end_line": 4096
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 486,
+      "destination": null,
+      "line": 4096,
+      "end_line": 4102
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 494,
+      "destination": 732,
+      "line": 4096,
+      "end_line": 4102
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 516,
+      "destination": 576,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 544,
+      "destination": null,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 552,
+      "destination": 562,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 558,
+      "destination": 540,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 566,
+      "destination": 602,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 574,
+      "destination": 602,
+      "line": 4103,
+      "end_line": 4103
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 602,
+      "destination": null,
+      "line": 4103,
+      "end_line": 4126
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 610,
+      "destination": 732,
+      "line": 4103,
+      "end_line": 4126
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 632,
+      "destination": 692,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 660,
+      "destination": null,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 668,
+      "destination": 678,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 674,
+      "destination": 656,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 682,
+      "destination": 718,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 690,
+      "destination": 718,
+      "line": 4127,
+      "end_line": 4127
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 718,
+      "destination": null,
+      "line": 4127,
+      "end_line": 4151
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 726,
+      "destination": 754,
+      "line": 4127,
+      "end_line": 4151
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 770,
+      "destination": 836,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 804,
+      "destination": null,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 812,
+      "destination": 822,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 818,
+      "destination": 800,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 826,
+      "destination": 868,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 834,
+      "destination": 868,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 868,
+      "destination": null,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 878,
+      "destination": 2654,
+      "line": 4155,
+      "end_line": 4155
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 912,
+      "destination": 2654,
+      "line": 4156,
+      "end_line": 4156
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 946,
+      "destination": 2654,
+      "line": 4157,
+      "end_line": 4157
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 980,
+      "destination": 2654,
+      "line": 4158,
+      "end_line": 4158
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1014,
+      "destination": 2654,
+      "line": 4159,
+      "end_line": 4159
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1048,
+      "destination": 2654,
+      "line": 4160,
+      "end_line": 4160
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1070,
+      "destination": 1174,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1096,
+      "destination": null,
+      "line": 4163,
+      "end_line": 4163
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1104,
+      "destination": 1114,
+      "line": 4163,
+      "end_line": 4163
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1142,
+      "destination": null,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1150,
+      "destination": 1160,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1156,
+      "destination": 1138,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1164,
+      "destination": 1244,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1172,
+      "destination": 1244,
+      "line": 4161,
+      "end_line": 4161
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1194,
+      "destination": null,
+      "line": 4163,
+      "end_line": 4163
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1202,
+      "destination": 1212,
+      "line": 4163,
+      "end_line": 4163
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1244,
+      "destination": null,
+      "line": 4161,
+      "end_line": 4164
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1254,
+      "destination": 2654,
+      "line": 4161,
+      "end_line": 4164
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1276,
+      "destination": 1336,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1304,
+      "destination": null,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1312,
+      "destination": 1322,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1318,
+      "destination": 1300,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1326,
+      "destination": 1362,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1334,
+      "destination": 1362,
+      "line": 4165,
+      "end_line": 4165
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1362,
+      "destination": null,
+      "line": 4165,
+      "end_line": 4187
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1372,
+      "destination": 2654,
+      "line": 4165,
+      "end_line": 4187
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1394,
+      "destination": 1462,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1430,
+      "destination": null,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1438,
+      "destination": 1448,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1444,
+      "destination": 1426,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1452,
+      "destination": 1496,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1460,
+      "destination": 1496,
+      "line": 4188,
+      "end_line": 4188
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1496,
+      "destination": null,
+      "line": 4188,
+      "end_line": 4198
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1506,
+      "destination": 2654,
+      "line": 4188,
+      "end_line": 4198
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1528,
+      "destination": 1594,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1562,
+      "destination": null,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1570,
+      "destination": 1580,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1576,
+      "destination": 1558,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1584,
+      "destination": 1626,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1592,
+      "destination": 1626,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1626,
+      "destination": null,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1636,
+      "destination": 2654,
+      "line": 4199,
+      "end_line": 4199
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1658,
+      "destination": 1718,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1686,
+      "destination": null,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1694,
+      "destination": 1704,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1700,
+      "destination": 1682,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1708,
+      "destination": 1744,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1716,
+      "destination": 1744,
+      "line": 4200,
+      "end_line": 4200
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1744,
+      "destination": null,
+      "line": 4200,
+      "end_line": 4204
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1754,
+      "destination": 2654,
+      "line": 4200,
+      "end_line": 4204
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1776,
+      "destination": 1836,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1804,
+      "destination": null,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1812,
+      "destination": 1822,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1818,
+      "destination": 1800,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1826,
+      "destination": 1862,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1834,
+      "destination": 1862,
+      "line": 4205,
+      "end_line": 4205
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1862,
+      "destination": null,
+      "line": 4205,
+      "end_line": 4207
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1872,
+      "destination": 2654,
+      "line": 4205,
+      "end_line": 4207
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 1894,
+      "destination": 1954,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1922,
+      "destination": null,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1930,
+      "destination": 1940,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 1936,
+      "destination": 1918,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1944,
+      "destination": 1980,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 1952,
+      "destination": 1980,
+      "line": 4208,
+      "end_line": 4208
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 1980,
+      "destination": null,
+      "line": 4208,
+      "end_line": 4211
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 1990,
+      "destination": 2654,
+      "line": 4208,
+      "end_line": 4211
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2012,
+      "destination": 2078,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2046,
+      "destination": null,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2054,
+      "destination": 2064,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2060,
+      "destination": 2042,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2068,
+      "destination": 2110,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2076,
+      "destination": 2110,
+      "line": 4212,
+      "end_line": 4212
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2110,
+      "destination": null,
+      "line": 4212,
+      "end_line": 4217
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2120,
+      "destination": 2654,
+      "line": 4212,
+      "end_line": 4217
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2142,
+      "destination": 2210,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2178,
+      "destination": null,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2186,
+      "destination": 2196,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2192,
+      "destination": 2174,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2200,
+      "destination": 2244,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2208,
+      "destination": 2244,
+      "line": 4218,
+      "end_line": 4218
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2244,
+      "destination": null,
+      "line": 4218,
+      "end_line": 4223
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2252,
+      "destination": 2654,
+      "line": 4218,
+      "end_line": 4223
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2274,
+      "destination": 2342,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2310,
+      "destination": null,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2318,
+      "destination": 2328,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2324,
+      "destination": 2306,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2332,
+      "destination": 2376,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2340,
+      "destination": 2376,
+      "line": 4224,
+      "end_line": 4224
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2376,
+      "destination": null,
+      "line": 4224,
+      "end_line": 4227
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2384,
+      "destination": 2654,
+      "line": 4224,
+      "end_line": 4227
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2406,
+      "destination": 2474,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2442,
+      "destination": null,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2450,
+      "destination": 2460,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2456,
+      "destination": 2438,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2464,
+      "destination": 2508,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2472,
+      "destination": 2508,
+      "line": 4228,
+      "end_line": 4228
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2508,
+      "destination": null,
+      "line": 4228,
+      "end_line": 4233
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2516,
+      "destination": 2654,
+      "line": 4228,
+      "end_line": 4233
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2538,
+      "destination": 2606,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2574,
+      "destination": null,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2582,
+      "destination": 2592,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2588,
+      "destination": 2570,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2596,
+      "destination": 2640,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2604,
+      "destination": 2640,
+      "line": 4234,
+      "end_line": 4234
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2640,
+      "destination": null,
+      "line": 4234,
+      "end_line": 4239
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2648,
+      "destination": 2676,
+      "line": 4234,
+      "end_line": 4239
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2718,
+      "destination": 2784,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2752,
+      "destination": null,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2760,
+      "destination": 2770,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 2766,
+      "destination": 2748,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2774,
+      "destination": 2816,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 2782,
+      "destination": 2816,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2816,
+      "destination": null,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2824,
+      "destination": 2872,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 2866,
+      "destination": 2894,
+      "line": 4243,
+      "end_line": 4243
+    },
+    {
+      "opname": "POP_JUMP_IF_NONE",
+      "offset": 2956,
+      "destination": 3002,
+      "line": 4246,
+      "end_line": 4246
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 2988,
+      "destination": null,
+      "line": 4246,
+      "end_line": 4246
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 2996,
+      "destination": 3024,
+      "line": 4246,
+      "end_line": 4246
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 3256,
+      "destination": null,
+      "line": 4256,
+      "end_line": 4256
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3264,
+      "destination": 3274,
+      "line": 4256,
+      "end_line": 4256
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 3400,
+      "destination": 3428,
+      "line": 4261,
+      "end_line": 4261
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3520,
+      "destination": 3970,
+      "line": 4266,
+      "end_line": 4266
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3592,
+      "destination": 3970,
+      "line": 4267,
+      "end_line": 4267
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3664,
+      "destination": 3970,
+      "line": 4268,
+      "end_line": 4268
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3736,
+      "destination": 3970,
+      "line": 4269,
+      "end_line": 4269
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3808,
+      "destination": 3970,
+      "line": 4270,
+      "end_line": 4270
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 3830,
+      "destination": 3910,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 3878,
+      "destination": null,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3886,
+      "destination": 3896,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 3892,
+      "destination": 3874,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 3900,
+      "destination": 3956,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 3908,
+      "destination": 3956,
+      "line": 4271,
+      "end_line": 4271
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 3956,
+      "destination": null,
+      "line": 4271,
+      "end_line": 4273
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 3964,
+      "destination": 3992,
+      "line": 4271,
+      "end_line": 4273
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4176,
+      "destination": 4710,
+      "line": 4280,
+      "end_line": 4280
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4232,
+      "destination": 4710,
+      "line": 4281,
+      "end_line": 4281
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4304,
+      "destination": 4710,
+      "line": 4282,
+      "end_line": 4282
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 4404,
+      "destination": null,
+      "line": 4283,
+      "end_line": 4283
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 4412,
+      "destination": 4710,
+      "line": 4283,
+      "end_line": 4283
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 4512,
+      "destination": null,
+      "line": 4284,
+      "end_line": 4284
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 4520,
+      "destination": 4710,
+      "line": 4284,
+      "end_line": 4284
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4562,
+      "destination": 4710,
+      "line": 4285,
+      "end_line": 4285
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4600,
+      "destination": 4710,
+      "line": 4286,
+      "end_line": 4286
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4632,
+      "destination": 4710,
+      "line": 4287,
+      "end_line": 4287
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 4704,
+      "destination": 4732,
+      "line": 4288,
+      "end_line": 4288
+    },
+    {
+      "opname": "POP_JUMP_IF_NONE",
+      "offset": 4794,
+      "destination": 4840,
+      "line": 4292,
+      "end_line": 4292
+    },
+    {
+      "opname": "TO_BOOL",
+      "offset": 4826,
+      "destination": null,
+      "line": 4292,
+      "end_line": 4292
+    },
+    {
+      "opname": "POP_JUMP_IF_TRUE",
+      "offset": 4834,
+      "destination": 4862,
+      "line": 4292,
+      "end_line": 4292
+    },
+    {
+      "opname": "POP_JUMP_IF_NOT_NONE",
+      "offset": 4986,
+      "destination": 4996,
+      "line": 4296,
+      "end_line": 4296
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 4994,
+      "destination": 5018,
+      "line": 4296,
+      "end_line": 4296
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 5150,
+      "destination": 5312,
+      "line": 4298,
+      "end_line": 4298
+    },
+    {
+      "opname": "POP_JUMP_IF_NOT_NONE",
+      "offset": 5188,
+      "destination": 5290,
+      "line": 4299,
+      "end_line": 4299
+    },
+    {
+      "opname": "POP_JUMP_IF_NONE",
+      "offset": 5196,
+      "destination": 5290,
+      "line": 4300,
+      "end_line": 4300
+    },
+    {
+      "opname": "POP_JUMP_IF_NONE",
+      "offset": 5204,
+      "destination": 5290,
+      "line": 4301,
+      "end_line": 4301
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 5284,
+      "destination": 5312,
+      "line": 4302,
+      "end_line": 4302
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 5328,
+      "destination": 5378,
+      "line": 4308,
+      "end_line": 4308
+    },
+    {
+      "opname": "JUMP_BACKWARD",
+      "offset": 5366,
+      "destination": 5360,
+      "line": 4308,
+      "end_line": 4308
+    },
+    {
+      "opname": "JUMP_FORWARD",
+      "offset": 5376,
+      "destination": 5410,
+      "line": 4308,
+      "end_line": 4308
+    },
+    {
+      "opname": "POP_JUMP_IF_FALSE",
+      "offset": 5526,
+      "destination": 5566,
+      "line": 4253,
+      "end_line": 4254
+    }
+  ],
+  "static_conclusion": "No unique closed-over cell/global mismatch established by source read alone; do not drop predicate. Context role assembled after new methods installed and Source seal uses append into same held completed list; list contents change does not itself rebind cell. Existing RAISE observer will identify whether healthy history fails same block or another source.",
+  "if_same_block_followup": "Proposal only: local BRANCH_LEFT/BRANCH_RIGHT on exact original context.__code__, record only instruction_offset/destination_offset with this frozen static arm map; no frame/locals/Root/clock reads, no predicate mutation. Observe one genuine call and stop after first matching refusal; source runtime remains Root-owned."
+}

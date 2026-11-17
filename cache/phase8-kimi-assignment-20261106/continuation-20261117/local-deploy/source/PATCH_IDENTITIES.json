@@ -1,0 +1,26 @@
+[
+  {
+    "target": "scripts/deploy/verify_ollama_model_bundle.py",
+    "base_sha256": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375",
+    "after_sha256": "2a763387bd05741fa7df617b1fa5c273a8a90c81fab7a6185cae410ff9142718",
+    "patch_sha256": "b0167099a7fd0f2a4d0632b6f8ed9b9d0dbc39154f9336f03b7ff70ff76c6fef"
+  },
+  {
+    "target": "scripts/deploy/ollama_model_store.py",
+    "base_sha256": null,
+    "after_sha256": "25850c8cc987dd6e9d217f04bffb4f59fbd5f726f7ec7fd3e984ab4752444a07",
+    "patch_sha256": "e88fbaaccb0bb7546dd491ccb7d42ddeb5f31d94a12d5404ea0e888f1aa44f1a"
+  },
+  {
+    "target": "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+    "base_sha256": "e8be4c19c87880b69e92e5c5b7c9f11f62e5a6dc5e25abaf98d6151303158573",
+    "after_sha256": "ea2fbb94928af623c1fd623c027ba904a8e0d4cd39a9c1bfff9ee836c6b2804f",
+    "patch_sha256": "5fb51351c53dbc47680805cfd67b45dfb6fb710c08489986e0f5395a32822d10"
+  },
+  {
+    "target": "tests/unit/deploy/test_ollama_model_store.py",
+    "base_sha256": null,
+    "after_sha256": "df0ed99851f5ed8a96107420d3cc7b702fb1c477e7aa3296cf7a9c0ce722ea85",
+    "patch_sha256": "ac8fa6cdf210bf3aaf36b9022cb0cf6295b24c6a231b19b0df64f76711e31d61"
+  }
+]

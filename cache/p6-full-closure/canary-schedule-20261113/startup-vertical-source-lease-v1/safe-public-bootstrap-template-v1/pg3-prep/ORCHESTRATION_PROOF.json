@@ -1,0 +1,122 @@
+{
+  "status": "ORCHESTRATION_COMPILE_AST_INERT_ONLY_NO_PROJECT_PG",
+  "driver_sha256": "b0ebe46766ba408f66aa48a5ad5b3aa4a61294bfecd061f783253d3f90eb9856",
+  "base_sha256": "ae03e47ea5a333b9f259682120575f1a854772e60028f5881b8534e0476ae87d",
+  "wholebyte_inverse": true,
+  "changes": [
+    {
+      "old_start": 0,
+      "old_end": 1,
+      "new_start": 0,
+      "new_end": 1,
+      "old": "\"\"\"Root orchestration only: exact frozen input and the unchanged canonical pre-gate.\"\"\"\n",
+      "new": "\"\"\"Root default private PG203 preparation; execute only after Root release.\"\"\"\n"
+    },
+    {
+      "old_start": 29,
+      "old_end": 31,
+      "new_start": 29,
+      "new_end": 36,
+      "old": "T = R / '_wf/claude-85437152/pregate.py'\nTSHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'\n",
+      "new": "TOOLROOT = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/pregate-private-history-fact-source-v1/repair-v2'\nT = TOOLROOT / 'src/pregate.py'\nTSHA = '95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6'\nPREP = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/safe-public-bootstrap-template-v1/pg3-prep'\nassert (HEAD, TREE, expected_count) == ('0a063a6629feb3bd5148e29b2c4b449602d4a766','51962f2ecfcac8c1abade3054b4c804fa81cff5d',2487)\nassert work_name == 'p6-bootstrap203-private-pg-v2'\nassert N == extended_io(PREP / 'actual-pg', R / '.cache/p6-full-closure')\n"
+    },
+    {
+      "old_start": 35,
+      "old_end": 36,
+      "new_start": 40,
+      "new_end": 81,
+      "old": "assert sha(T.read_bytes()) == TSHA and not N.exists() and not F.exists()\n",
+      "new": "def tool_identity():\n    raw_pins = (PREP / 'TOOL_PINS.json').read_bytes()\n    assert sha(raw_pins) == 'f2a2e3f04fd0f48fd8ff2b9dc03bc2e4b1271e37278928a4d7200d3b5e7f29f7'\n    pins = json.loads(raw_pins)\n    assert str(TOOLROOT) == pins['root']\n    for name, expected in pins['files'].items():\n        assert sha((TOOLROOT / name).read_bytes()) == expected, name\n    assert sha(T.read_bytes()) == TSHA\n\ndef root_git(*args):\n    return subprocess.check_output(['git','-c','core.fsmonitor=false',*args],cwd=R,env=env)\n\ndef parse_metadata(raw, index=False):\n    assert raw and raw.endswith(b'\\0') and b'\\0\\0' not in raw\n    result, folded = {}, set()\n    reserved = {'CON','PRN','AUX','NUL','CLOCK$','CONIN$','CONOUT$'} | {'COM'+str(i) for i in range(1,10)} | {'LPT'+str(i) for i in range(1,10)}\n    for row in raw[:-1].split(b'\\0'):\n        fields, name_raw = row.split(b'\\t',1)\n        a,b,c = fields.decode('ascii').split()\n        mode,kind,oid = (a,'blob',b) if index else (a,b,c)\n        assert not index or c == '0'\n        name = name_raw.decode('utf-8')\n        assert re.fullmatch(r'[A-Za-z0-9_./\\[\\]-]+',name)\n        assert all(p not in ('','.','..') and not p.endswith(('.', ' ')) and p.split('.',1)[0].upper() not in reserved for p in name.split('/'))\n        assert mode in ('100644','100755') and kind == 'blob' and re.fullmatch('[0-9a-f]{40}',oid)\n        assert oid != OID and name.rsplit('/',1)[-1].casefold() != 'bootstrap.toml'\n        assert name not in result and name.casefold() not in folded\n        result[name] = {'mode':mode,'git_blob':oid}; folded.add(name.casefold())\n    return result\n\ntool_identity()\nassert not N.exists() and not F.exists()\n# Complete target metadata and Win32/old7 fence before creating any checkout.\nassert root_git('rev-parse',HEAD+'^{tree}').decode().strip() == TREE\nmetadata_raw = root_git('ls-tree','-r','-z',HEAD)\nmetadata_rows = parse_metadata(metadata_raw)\nassert len(metadata_rows) == expected_count\n# Actual launch origin is recorded now, not borrowed from preparation or old PG.\ndefault_origin = root_git('rev-parse','origin/main').decode().strip()\ndefault_base = root_git('merge-base',default_origin,HEAD).decode().strip()\nassert all(re.fullmatch('[0-9a-f]{40}',v) for v in (default_origin,default_base))\n"
+    },
+    {
+      "old_start": 47,
+      "old_end": 68,
+      "new_start": 92,
+      "new_end": 99,
+      "old": "    # Public physical cleanliness only; protected physical content obtains no credit.\n    public_status = git('status', '--porcelain', '--', '.', ':(exclude)' + PROTECTED)\n    assert not public_status\n    entries = {}\n    for value in git('ls-tree', '-r', '-z', HEAD).split(b'\\0'):\n        if not value:\n            continue\n        meta, name = value.split(b'\\t', 1)\n        mode, kind, oid = meta.decode('ascii').split()\n        assert kind == 'blob' and mode in ('100644', '100755')\n        entries[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}\n    index = {}\n    for value in git('ls-files', '--stage', '-z').split(b'\\0'):\n        if not value:\n            continue\n        meta, name = value.split(b'\\t', 1)\n        mode, oid, stage = meta.decode('ascii').split()\n        assert stage == '0'\n        index[name.decode('utf-8')] = {'mode': mode, 'git_blob': oid}\n    assert entries == index and len(entries) == expected_count\n    assert (PROTECTED in entries) is (expected_count in {2564, 2566, 2579, 2582, 2583, 2584})\n",
+      "new": "    entries_raw = git('ls-tree','-r','-z',HEAD)\n    index_raw = git('ls-files','--stage','-z')\n    entries = parse_metadata(entries_raw)\n    index = parse_metadata(index_raw, True)\n    assert entries == index == metadata_rows and len(entries) == expected_count\n    # Names/OIDs are fully screened before status or physical path access.\n    assert not git('status','--porcelain')\n"
+    },
+    {
+      "old_start": 74,
+      "old_end": 76,
+      "new_start": 105,
+      "new_end": 111,
+      "old": "        path = F / name\n        assert path.resolve().is_relative_to(F.resolve()) and stat.S_ISREG(path.lstat().st_mode) and not path.is_symlink(), name\n",
+      "new": "        path = F\n        for component in name.split('/'):\n            path = path / component\n            item_stat = path.lstat()\n            assert not stat.S_ISLNK(item_stat.st_mode) and not (getattr(item_stat,'st_file_attributes',0) & 0x400), name\n        assert stat.S_ISREG(item_stat.st_mode), name\n"
+    },
+    {
+      "old_start": 81,
+      "old_end": 83,
+      "new_start": 116,
+      "new_end": 123,
+      "old": "    assert sha(T.read_bytes()) == TSHA\n    return {'head': HEAD, 'tree': TREE, 'git_metadata_count': len(entries), 'physical_included_count': physical_count, 'protected_NAME': PROTECTED if PROTECTED in entries else None, 'protected_physical': 'UNREAD_UNQUALIFIED_NO_HASH_CREDIT' if PROTECTED in entries else None, 'files': rows, 'pregate_sha256': TSHA, 'public_scope_clean': True, 'detached': True, 'git_optional_locks': '0'}\n",
+      "new": "    assert git('ls-tree','-r','-z',HEAD) == entries_raw\n    assert git('ls-files','--stage','-z') == index_raw\n    assert git('rev-parse','HEAD').decode().strip() == HEAD\n    tool_identity()\n    assert root_git('rev-parse','origin/main').decode().strip() == default_origin\n    assert root_git('merge-base',default_origin,HEAD).decode().strip() == default_base\n    return {'head': HEAD, 'tree': TREE, 'git_metadata_count': len(entries), 'physical_included_count': physical_count, 'protected_NAME': PROTECTED if PROTECTED in entries else None, 'protected_physical': 'UNREAD_UNQUALIFIED_NO_HASH_CREDIT' if PROTECTED in entries else None, 'files': rows, 'pregate_sha256': TSHA, 'default_origin_main': default_origin, 'default_merge_base': default_base, 'metadata_sha256': sha(entries_raw), 'index_sha256': sha(index_raw), 'public_scope_clean': True, 'detached': True, 'git_optional_locks': '0'}\n"
+    },
+    {
+      "old_start": 85,
+      "old_end": 85,
+      "new_start": 125,
+      "new_end": 126,
+      "old": "",
+      "new": "(N / 'LAUNCH_CONTEXT.json').write_text(json.dumps({'origin_main':default_origin,'default_merge_base':default_base,'head':HEAD,'tree':TREE,'metadata_sha256':sha(metadata_raw),'toolroot':str(TOOLROOT)},indent=2)+'\\n',encoding='utf-8')\n"
+    },
+    {
+      "old_start": 86,
+      "old_end": 87,
+      "new_start": 127,
+      "new_end": 128,
+      "old": "(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'tool_sha256': TSHA, 'mode': 'CURRENT_CANONICAL_DEFAULT_FULL_AFFECTED_NO_OVERRIDES', 'status': 'RUNNING_STATIC_ONLY_NO_TESTS_NATIVE_BUILD', 'protected_physical': before['protected_physical']}, indent=2) + '\\n', encoding='utf-8')\n",
+      "new": "(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'tool_sha256': TSHA, 'mode': 'CURRENT_PRIVATE_HISTORY_POLICY_DEFAULT_FULL_AFFECTED_NO_OVERRIDES', 'default_origin_main': default_origin, 'default_merge_base': default_base, 'status': 'RUNNING_STATIC_ONLY_NO_TESTS_NATIVE_BUILD', 'protected_physical': before['protected_physical']}, indent=2) + '\\n', encoding='utf-8')\n"
+    },
+    {
+      "old_start": 96,
+      "old_end": 97,
+      "new_start": 137,
+      "new_end": 138,
+      "old": "result = {'head': HEAD, 'tree': TREE, 'worktree': str(F), 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': before == after, 'git_metadata_count': expected_count, 'physical_included_count': before['physical_included_count'], 'protected_physical': before['protected_physical'], 'tool_sha256': TSHA, 'stdout_sha256': sha((N / 'PREGATE.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'PREGATE.stderr.log').read_bytes()), 'before_sha256': sha((N / 'BEFORE.json').read_bytes()), 'after_sha256': sha((N / 'AFTER.json').read_bytes()), 'actual_affected_paths': affected[-1] if affected else [], 'status': 'TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE'}\n",
+      "new": "result = {'head': HEAD, 'tree': TREE, 'worktree': str(F), 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': before == after, 'git_metadata_count': expected_count, 'physical_included_count': before['physical_included_count'], 'protected_physical': before['protected_physical'], 'tool_sha256': TSHA, 'default_origin_main':default_origin, 'default_merge_base':default_base, 'mode':'CURRENT_PRIVATE_HISTORY_POLICY_DEFAULT_FULL_AFFECTED_NO_OVERRIDES', 'stdout_sha256': sha((N / 'PREGATE.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'PREGATE.stderr.log').read_bytes()), 'before_sha256': sha((N / 'BEFORE.json').read_bytes()), 'after_sha256': sha((N / 'AFTER.json').read_bytes()), 'actual_affected_paths': affected[-1] if affected else [], 'status': 'TERMINAL_STATIC_ONLY_NO_RUNTIME_READY_OR_PHASE_ACCEPTANCE'}\n"
+    },
+    {
+      "old_start": 102,
+      "old_end": 102,
+      "new_start": 143,
+      "new_end": 144,
+      "old": "",
+      "new": "tool_identity()\n"
+    }
+  ],
+  "actual_tool_command": "[sys.executable, '-I', '-B', '-X', 'utf8', str(T), str(F)]",
+  "no_base_skip_or_filter_arguments": true,
+  "metadata_inert_controls": {
+    "safe": "ADMIT",
+    "denied_alias": "REFUSE",
+    "protected_name": "REFUSE",
+    "win_device": "REFUSE",
+    "traversal": "REFUSE",
+    "symlink": "REFUSE",
+    "case_alias": "REFUSE",
+    "missing_NUL": "REFUSE"
+  },
+  "all2487_preparation_metadata_admitted": true,
+  "future_source_capture": "Full HEAD/index metadata fence before status/path lstat/read; every RAW GitSHA1; per-component no-reparse; second metadata/index/HEAD equality plus before/after full equality.",
+  "tool_relocation": {
+    "VENV": "C:/Users/NSDAA/CRYPTO/.venv/Scripts literal in original T",
+    "ruff": "original VENV/ruff.exe check and format --check, cwd=F",
+    "mypy": "original VENV/python.exe -m mypy --strict, cwd=F",
+    "pyproject": "resolved by unchanged tools from F; no config override",
+    "helper": "T sibling self_oracle_guard.py pinned d01",
+    "provider": "T sibling historical_blob_fact.py pinned b566",
+    "data": "provider __file__.parent.parent/data exact existing five public evidence files; no copying",
+    "scope": "original private_history_main onlylenargv2, actual default origin/main captured/fenced by tool; no flags supplied"
+  },
+  "not_executed": [
+    "full driver",
+    "private tool",
+    "product imports",
+    "project PG",
+    "clone",
+    "Docker",
+    "native"
+  ],
+  "old3a74": "historical source/tool/privacy qualification unchanged"
+}

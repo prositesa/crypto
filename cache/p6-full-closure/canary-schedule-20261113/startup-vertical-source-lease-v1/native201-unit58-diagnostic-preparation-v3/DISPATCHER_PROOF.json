@@ -1,0 +1,161 @@
+{
+  "status": "COMPILER_AND_ORCHESTRATION_SOURCE_ONLY_NO_DISPATCH",
+  "driver_sha256": "46650e131f088beed09ff0892c7c47384eca895b376f0cd9ccb4f5f47d4ba690",
+  "before_v2_sha256": "e19855663d4610516a0f5ec6e6687c6eac7d4820753c6f93072bc3f25e52b857",
+  "whole_byte_forward_inverse": true,
+  "replacements": [
+    {
+      "old_start": 0,
+      "old_end": 1,
+      "new_start": 0,
+      "new_end": 1,
+      "old": "\"\"\"Native201 exact58 diagnostic preparation; formal pre-gate history remains unqualified. Never execute without separate Root release. Source oracle RED refuses before materialization.\"\"\"\n",
+      "new": "\"\"\"Native201 exact58 diagnostic preparation; formal pre-gate history remains unqualified. Never execute without separate Root release. A fresh source-only observation and passing bounded oracle are required before materialization.\"\"\"\n"
+    },
+    {
+      "old_start": 26,
+      "old_end": 30,
+      "new_start": 26,
+      "new_end": 30,
+      "old": "assert work_name == 'p6-native201-unit58-diagnostic-v2'\nassert label == 'DIAG-P6-NATIVE201-UNIT58-V2-A'\nE = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v2'\nADMISSION = 'DIAGNOSTIC_ONLY_PREGATE_HISTORY_UNQUALIFIED'\n",
+      "new": "assert work_name == 'p6-native201-unit58-diagnostic-v3'\nassert label == 'DIAG-P6-NATIVE201-UNIT58-V3-A'\nE = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v3'\nADMISSION = 'DIAGNOSTIC_SOURCE_ONLY_HISTORICAL_PG_UNQUALIFIED'\n"
+    },
+    {
+      "old_start": 32,
+      "old_end": 33,
+      "new_start": 32,
+      "new_end": 33,
+      "old": "assert P == extended_io(R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native-release-root-control-source3-current-safe-input-pg-v1/current-pg', R / '.cache/p6-full-closure')\n",
+      "new": "assert P == extended_io(E, R / '.cache/p6-full-closure')\n"
+    },
+    {
+      "old_start": 34,
+      "old_end": 42,
+      "new_start": 34,
+      "new_end": 35,
+      "old": "pg_bytes = (P / 'RESULT.json').read_bytes()\nassert hashlib.sha256(pg_bytes).hexdigest() == '89f373b6473f6cf07e8e0df37deeb442b1bad6ca4411e4f5b9c2dc7503bc2485'\npg = json.loads(pg_bytes)\nassert pg['included_RAW_and_all_metadata_before_after_exact']\n# Prior PG is reused only as an exact source-identity observation, never current-tool admission.\nHEAD, TREE = pg['head'], pg['tree']\nexpected_count = pg['git_metadata_count']\nassert (HEAD, TREE, expected_count) == ('c5028d2cc45e417cda3f160e72505b688f371681', '0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159', 2546)\n",
+      "new": "HEAD, TREE, expected_count = 'c1bea7fe0ca5aa20ea282d10a0fd38cf31c4aeb7', '382a90d888fb50d5474c8a5e9b88c1495e32c1f2', 2546\n"
+    },
+    {
+      "old_start": 55,
+      "old_end": 56,
+      "new_start": 48,
+      "new_end": 49,
+      "old": "checker_path = E / 'source_oracle_check.py'\n",
+      "new": "checker_path = E / 'source_observation.py'\n"
+    },
+    {
+      "old_start": 57,
+      "old_end": 59,
+      "new_start": 50,
+      "new_end": 53,
+      "old": "assert sha(checker_bytes) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'\nchecker_namespace = {'__name__': 'native201_source_oracle_preflight', '__file__': str(checker_path)}\n",
+      "new": "CHECKER_SHA = '700c51541ec46712e815b4caf9b51a190d01f7feea2c95f6495742e598031df1'\nassert sha(checker_bytes) == CHECKER_SHA\nchecker_namespace = {'__name__': 'native201_source_observation', '__file__': str(checker_path)}\n"
+    },
+    {
+      "old_start": 60,
+      "old_end": 62,
+      "new_start": 54,
+      "new_end": 64,
+      "old": "# This validates complete current metadata before source reads or any clone/label I/O.\noracle = checker_namespace['check'](R, E)\n",
+      "new": "source_repository = R / '.claude/worktrees/p6-native-release-facts'\nfrozen_manifest = (E / 'SOURCE_ONLY_OBSERVATION.json').read_bytes()\nassert sha(frozen_manifest) == '9c412c78bdde93aa85c22ffcc1514511ecf120c6039f025746e8d9da34329a2f'\nmanifest = json.loads(frozen_manifest)\nassert manifest['status'] == 'SOURCE_ONLY_OBSERVATION'\nassert (manifest['head'], manifest['tree'], manifest['git_metadata_count']) == (HEAD,TREE,expected_count)\n# Complete metadata/OID/index fence precedes all tracked source content reads and clone I/O.\nsource_now = checker_namespace['capture'](source_repository, E)\nassert source_now == manifest\noracle = checker_namespace['check'](source_repository,E)\n"
+    },
+    {
+      "old_start": 63,
+      "old_end": 65,
+      "new_start": 65,
+      "new_end": 68,
+      "old": "assert sha(frozen_oracle) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53' and oracle == json.loads(frozen_oracle)\nassert not oracle['findings'], oracle['findings']\n",
+      "new": "assert sha(frozen_oracle) == '7a26b491b0a3124a4011f05ac3cb903b261bbc096cb205538377b2b959e2c956'\nassert oracle == json.loads(frozen_oracle) and not oracle['findings']\nassert sha((E / 'SOURCE_DELTA.json').read_bytes()) == 'c66afd0335084880fe341bae6992c1740f5e8f72619bf846aa7f1b90ba57f29d'\n"
+    },
+    {
+      "old_start": 66,
+      "old_end": 66,
+      "new_start": 69,
+      "new_end": 71,
+      "old": "",
+      "new": "OBSERVATION_SHA = sha(frozen_manifest)\nORACLE_SHA = sha(frozen_oracle)\n"
+    },
+    {
+      "old_start": 85,
+      "old_end": 107,
+      "new_start": 90,
+      "new_end": 93,
+      "old": "# Reuse the exact already-qualified public RAW/index capture; no protected file access.\ncapture_path = E / 'tools/capture_source.py'\nCAPTURE_SHA = '14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267'\ncapture_source_bytes = capture_path.read_bytes()\nassert sha(capture_source_bytes) == CAPTURE_SHA\nsource = ast.parse(capture_source_bytes.decode('utf-8'))\nfunctions = [node for node in source.body if isinstance(node, ast.FunctionDef) and node.name in {'git', 'capture'}]\nassert len(functions) == 2\nimport stat\nnamespace = dict(globals())\nexec(compile(ast.Module(body=functions, type_ignores=[]), '<same-current-public-source-capture>', 'exec'), namespace)\ncapture = namespace['capture']\nassert sha(capture_path.read_bytes()) == CAPTURE_SHA\nbefore = capture()\nassert sha(capture_path.read_bytes()) == CAPTURE_SHA\nsaved_after_bytes = (P / 'AFTER.json').read_bytes()\nassert sha(saved_after_bytes) == pg['after_sha256']\nsaved_source = json.loads(saved_after_bytes)\nassert saved_source['pregate_sha256'] == '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'\nassert {key: value for key, value in before.items() if key != 'pregate_sha256'} == {key: value for key, value in saved_source.items() if key != 'pregate_sha256'}\nassert before['pregate_sha256'] == TSHA\n# Old-tool and new-tool pins are deliberately separate; no old receipt is retagged.\n",
+      "new": "# The new run compares against the fresh current-source manifest, never old PG source.\nbefore = checker_namespace['capture'](F,E,detached=True)\nassert {k:v for k,v in before.items() if k != 'branch'} == {k:v for k,v in manifest.items() if k != 'branch'}\n"
+    },
+    {
+      "old_start": 124,
+      "old_end": 125,
+      "new_start": 110,
+      "new_end": 111,
+      "old": "        assert len(parts) == 1 and name in pg['actual_affected_paths']\n",
+      "new": "        assert len(parts) == 1 and False\n"
+    },
+    {
+      "old_start": 157,
+      "old_end": 157,
+      "new_start": 143,
+      "new_end": 154,
+      "old": "",
+      "new": "literal_case_count = 0\nfor selector in selectors:\n    filename, function_name = selector.split('::')\n    node = next(n for n in seen[filename].body if isinstance(n, ast.FunctionDef) and n.name == function_name)\n    cases = 1\n    for decorator in node.decorator_list:\n        if isinstance(decorator, ast.Call) and isinstance(decorator.func, ast.Attribute) and decorator.func.attr == 'parametrize':\n            assert len(decorator.args) >= 2 and isinstance(decorator.args[1], (ast.List, ast.Tuple))\n            cases *= len(decorator.args[1].elts)\n    literal_case_count += cases\nassert literal_case_count == 58\n"
+    },
+    {
+      "old_start": 158,
+      "old_end": 159,
+      "new_start": 155,
+      "new_end": 156,
+      "old": "assert command[:6] == ['pytest', '--leg', 'A', '--label', 'DIAG-P6-NATIVE201-UNIT58-V2-A', '--']\n",
+      "new": "assert command[:6] == ['pytest', '--leg', 'A', '--label', 'DIAG-P6-NATIVE201-UNIT58-V3-A', '--']\n"
+    },
+    {
+      "old_start": 162,
+      "old_end": 163,
+      "new_start": 159,
+      "new_end": 160,
+      "old": "(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'source_identity_only_previous_pg': True, 'new_tool_sha256': TSHA, 'helper_sha256': HSHA, 'source_oracle_receipt_sha256': sha(frozen_oracle), 'protected_physical': before['protected_physical']}, indent=2) + '\\n', encoding='utf-8')\n",
+      "new": "(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'source_only_observation_sha256': OBSERVATION_SHA, 'old_pg_is_historical': True, 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'source_identity_current_observation': True, 'new_tool_sha256': TSHA, 'helper_sha256': HSHA, 'source_oracle_receipt_sha256': sha(frozen_oracle), 'protected_physical': before['protected_physical']}, indent=2) + '\\n', encoding='utf-8')\n"
+    },
+    {
+      "old_start": 168,
+      "old_end": 169,
+      "new_start": 165,
+      "new_end": 166,
+      "old": "after = capture()\n",
+      "new": "after = checker_namespace['capture'](F,E,detached=True)\n"
+    },
+    {
+      "old_start": 171,
+      "old_end": 176,
+      "new_start": 168,
+      "new_end": 172,
+      "old": "         and sha(checker_path.read_bytes()) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'\n         and sha((E / 'SOURCE_ORACLE_RESULT.json').read_bytes()) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53'\n         and sha(capture_path.read_bytes()) == CAPTURE_SHA\n         and sha((P / 'AFTER.json').read_bytes()) == pg['after_sha256'])\nresult = {'head': HEAD, 'label': label, 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': exact, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'formal_pregate_history': 'HOLD', 'stdout_sha256': sha((N / 'OUTER.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'OUTER.stderr.log').read_bytes()), 'status': 'TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY'}\n",
+      "new": "         and sha(checker_path.read_bytes()) == CHECKER_SHA\n         and sha((E / 'SOURCE_ORACLE_RESULT.json').read_bytes()) == ORACLE_SHA\n         and sha((E / 'SOURCE_ONLY_OBSERVATION.json').read_bytes()) == OBSERVATION_SHA)\nresult = {'head': HEAD, 'label': label, 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': exact, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'formal_pregate_history': 'HOLD', 'source_only_manifest_sha256': OBSERVATION_SHA, 'stdout_sha256': sha((N / 'OUTER.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'OUTER.stderr.log').read_bytes()), 'status': 'TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY'}\n"
+    },
+    {
+      "old_start": 177,
+      "old_end": 177,
+      "new_start": 173,
+      "new_end": 188,
+      "old": "",
+      "new": "import shutil\nartifact = F / '.cache/linux-gate' / label\narchive = N / 'actual-results'\nassert artifact.is_dir() and not archive.exists()\nassert (artifact / 'receipt.json').is_file()\nassert any(artifact.rglob('summary.json')), 'missing original terminal summary'\nshutil.copytree(artifact, archive)\ndef archive_inventory(root):\n    return {str(p.relative_to(root)).replace('\\\\','/'): sha(p.read_bytes()) for p in root.rglob('*') if p.is_file()}\nassert archive_inventory(artifact) == archive_inventory(archive)\ncanonical_archive = R / '.cache/linux-gate' / label\nassert not canonical_archive.exists()\nshutil.copytree(artifact, canonical_archive)\nassert archive_inventory(artifact) == archive_inventory(canonical_archive)\n(N / 'ARCHIVE_PROOF.json').write_text(json.dumps({'original':str(artifact),'archive':str(archive),'files':archive_inventory(archive),'exact':True},indent=2)+'\\n',encoding='utf-8')\n"
+    }
+  ],
+  "guards": [
+    "exact c1b source-only manifest",
+    "complete metadata/index old7 and protected basename fence before content or clone",
+    "private42+d01 source oracle PASS before clone",
+    "fixed origin-main commit and merge-base",
+    "original845 diagnostic pytest A only",
+    "27 exact selectors /58 literal cases",
+    "RAW/index/HEAD before after",
+    "tool/helper/manifest/checker before after",
+    "original receipt and summary mandatory",
+    "exact archive byte copy",
+    "no historicalPG exit reused"
+  ],
+  "not_executed": true,
+  "manifest_sha256": "9c412c78bdde93aa85c22ffcc1514511ecf120c6039f025746e8d9da34329a2f",
+  "oracle_sha256": "7a26b491b0a3124a4011f05ac3cb903b261bbc096cb205538377b2b959e2c956",
+  "delta_sha256": "c66afd0335084880fe341bae6992c1740f5e8f72619bf846aa7f1b90ba57f29d"
+}

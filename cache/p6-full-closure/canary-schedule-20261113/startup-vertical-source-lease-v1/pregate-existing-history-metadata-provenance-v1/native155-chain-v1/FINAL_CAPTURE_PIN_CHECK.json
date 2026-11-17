@@ -1,0 +1,56 @@
+{
+  "status": "MISSING_HISTORICAL_EXECUTION_PIN_AFTER_FINITE_CHECK",
+  "observed_current_sources": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_current_source_pregate.py",
+      "current_raw_sha256": "64bf271af7a5d05169592e738d9430ad5407606b3bd06fa9d61282610ce78714",
+      "capture_AST_sha256": "131433e0ecc922441b920164c0b5100720685bb3474364345aa1847e583a9032",
+      "bytebinding_assertions": [
+        "assert git('rev-parse', '--show-object-format').strip() == b'sha1'",
+        "assert entries == index and len(entries) == expected_count",
+        "assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\x00' + raw).hexdigest() == item['git_blob'], name"
+      ],
+      "historical_execution_pin": "NOT_IN_ADJACENT_START_PROCESS_QUALIFICATION_RESULT"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_current_source_pregate_2497_20261113.py",
+      "current_raw_sha256": "10ed665e8a4614f13b852005ae9e40c282267859177127ab63fa59ff9d729964",
+      "capture_AST_sha256": "4b622023ae8c4ffa908986aae4060b2f048a20d856e01d40160e5e656f3b13ad",
+      "bytebinding_assertions": [
+        "assert git('rev-parse', '--show-object-format').strip() == b'sha1'",
+        "assert entries == index and len(entries) == expected_count",
+        "assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\x00' + raw).hexdigest() == item['git_blob'], name"
+      ],
+      "historical_execution_pin": "NOT_IN_ADJACENT_START_PROCESS_QUALIFICATION_RESULT"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_current_source_pregate_before_parent2488.py",
+      "current_raw_sha256": "063e58742297a015381da2deaed40272d4cbe0ef4205ff7f2cf72f8b5cc37286",
+      "capture_AST_sha256": "131433e0ecc922441b920164c0b5100720685bb3474364345aa1847e583a9032",
+      "bytebinding_assertions": [
+        "assert git('rev-parse', '--show-object-format').strip() == b'sha1'",
+        "assert entries == index and len(entries) == expected_count",
+        "assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\x00' + raw).hexdigest() == item['git_blob'], name"
+      ],
+      "historical_execution_pin": "NOT_IN_ADJACENT_START_PROCESS_QUALIFICATION_RESULT"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_p6_actual_source_count_native2546_20261114.py",
+      "current_raw_sha256": "ae03e47ea5a333b9f259682120575f1a854772e60028f5881b8534e0476ae87d",
+      "capture_AST_sha256": "4b622023ae8c4ffa908986aae4060b2f048a20d856e01d40160e5e656f3b13ad",
+      "bytebinding_assertions": [
+        "assert git('rev-parse', '--show-object-format').strip() == b'sha1'",
+        "assert entries == index and len(entries) == expected_count",
+        "assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\x00' + raw).hexdigest() == item['git_blob'], name"
+      ],
+      "historical_execution_pin": "NOT_IN_ADJACENT_START_PROCESS_QUALIFICATION_RESULT"
+    }
+  ],
+  "adjacent_metadata_checked": [
+    "Native155 START03680fc4/PROCESS5ccb82be/QUALIFICATIONacb4e865/ROOT_ACTUAL_RESULTb612/BEFOREAFTERa43",
+    "originalNativePG STARTf2eecf55/PROCESS6ac49b13/RESULTf4b99"
+  ],
+  "missing": "No historical raw code hash binding the dispatcher/capture function to Native155 invocation. Current source SHA1(rawGitblob)==recordedOID exists but current code alone cannot attest old code bytes.",
+  "no_protected_content_IO": true,
+  "search_stopped": true
+}

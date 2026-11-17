@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "action": "check",
+      "exit": 1,
+      "stdout": "runtime-import-in-type-checking-block: Move import `collections.abc.Iterator` out of type-checking block. Import is used for more than type hinting.\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:71:33\n    |\n 70 | if TYPE_CHECKING:\n 71 |     from collections.abc import Iterator\n    |                                 ^^^^^^^^\n 72 |     from types import CodeType\n    |\n   ::: tests\\unit\\ctl\\test_stage_a_wiring.py:251:35\n    |\n250 | @contextmanager\n251 | def _original_history_raises() -> Iterator[list[tuple[str, int, tuple[str, ...]]]]:\n    |                                   -------- Used at runtime here\n252 |     \"\"\"Retain the original native ValueError DATA before HistoryBootstrap handles it.\"\"\"\n253 |     filenames = (\n    |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `types.CodeType` out of type-checking block. Import is used for more than type hinting.\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:72:23\n    |\n 70 | if TYPE_CHECKING:\n 71 |     from collections.abc import Iterator\n 72 |     from types import CodeType\n    |                       ^^^^^^^^\n 73 |\n 74 |     from trader.marketdata.history import HistoryReport\n    |\n   ::: tests\\unit\\ctl\\test_stage_a_wiring.py:264:22\n    |\n262 |     events = monitor.get_events(tool)\n263 |\n264 |     def raised(code: CodeType, offset: int, error: BaseException) -> None:\n    |                      -------- Used at runtime here\n265 |         if (\n266 |             len(rows) < 32\n    |\nhelp: Move out of type-checking block\n\ntoo-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:284:5\n    |\n284 | def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:\n    |     ^^^^^^\n285 |     clock = SystemClock()\n286 |     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)\n    |\n\nline-too-long: Line too long (105 > 100)\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:360:101\n    |\n358 |                 with _original_history_raises() as history_raises:\n359 |                     report = await hub._candle_keeper._bootstrap.run(plan, venues)\n360 |                 assert report.complete, (report, _history_failure_context(bundle), tuple(history_raises))\n    |                                                                                                     ^^^^^\n361 |                 assert report.pages_fetched > 0\n362 |                 assert report.bars_rejected == report.beyond_end == 0\n    |\n\nFound 4 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "sha256": "e9e764c9ad1fd8a27ea812e722bdbe4f4995f83aea46d4247d4c54a66ce81248"
+    },
+    {
+      "action": "format",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "sha256": "e9e764c9ad1fd8a27ea812e722bdbe4f4995f83aea46d4247d4c54a66ce81248"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+}

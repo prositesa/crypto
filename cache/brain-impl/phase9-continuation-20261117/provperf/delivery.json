@@ -1,0 +1,26 @@
+{
+  "status": "SOURCE_COMPLETE_RUNTIME_UNRUN",
+  "original_wip_sha256": "b59fb54cb1d1529cdffe12adcf9b4430e7459430692f409f4b0452d7173f1ed7",
+  "completed_wip_sha256": "bf28317778db7f07d14901746422ebcff49a87116603fbccdb6a32b8f5795d76",
+  "files": {
+    "src/trader/agent/brain/provperf.py": "239ffd4999ae683dd389dbbed3b973df9c07f907e140844b04b061ccebc63c76",
+    "tests/unit/brain/test_provperf.py": "5799eaafc6f77a850d083d21dd438056dce978c178cd12539f2e9d769cbc0ab1"
+  },
+  "checks": [
+    "Ruff format and check PASS",
+    "Mypy strict PASS two files",
+    "27 unique mutant replacements compile",
+    "Literal parameter names checked; no reserved request",
+    "No tests executed"
+  ],
+  "remaining": [
+    "SIGN_IN_NEEDED requires current runtime usable-model/canary evidence for finer departure; state row alone cannot prove provider-wide stop",
+    "Roster/calls use strict cycle boundary, not pack decision/receipt exchange time; inherited as-of latency residual remains documented",
+    "Recent-performance strongest ranking policy unchanged"
+  ],
+  "selectors": [
+    "tests/unit/brain/test_provperf.py",
+    "tests/unit/brain/test_scores.py",
+    "tests/architecture"
+  ]
+}

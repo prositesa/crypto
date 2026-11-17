@@ -1,0 +1,41 @@
+{
+  "format": "p7.install-invocation-cache-candidate.v1",
+  "source_head": "6fd22da8fc0b7d6e6a4cd0240ea88546e48f7486",
+  "status": "SOURCE_ONLY_UNQUALIFIED",
+  "files": {
+    "deploy/router/brain_cli_install.py": {
+      "base_sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "candidate_sha256": "692a943839df75f88fab0efcf4e9079a5c5aa1d0608e207e93eb6679f63caa83"
+    },
+    "deploy/router/supervisor.py": {
+      "base_sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "candidate_sha256": "b6da1881a72b3417130668819893b92e22d0dc93384161b291bccc0317c71239"
+    },
+    "deploy/router/supervisor_image.py": {
+      "base_sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "candidate_sha256": "5da9a6a4fa67202e222a5119b072420b69f19a4389026b6998193ff0c25d6dc3"
+    }
+  },
+  "tests": {
+    "tests/unit/deploy/test_cli_install_invocation.py": {
+      "sha256": "2e820d3d00f9b66bf54b59ed707b94822f8821c157c70cc0276c082bad8a605f",
+      "selectors": [
+        "test_intent_rejects_caller_path_or_changed_row",
+        "test_explicit_event_admits_before_fork_and_retains_child",
+        "test_post_fork_close_failure_keeps_child_and_latches_unknown",
+        "test_status_never_admits_or_forks",
+        "test_intent_publication_failure_latches_before_retry",
+        "test_consumer_uses_original_installer_with_bound_bytes"
+      ],
+      "status": "NOT_RUN"
+    }
+  },
+  "runtime": "NOT_RUN",
+  "static_checks": {
+    "ast": "PASS",
+    "reserved_request_literal": "PASS",
+    "ruff": "PASS",
+    "ruff_format": "PASS"
+  },
+  "patch_sha256": "5cbb1d18ecc1fcb791956e30c83860761e11d3dc261dade506ee599e38bb5219"
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ALL12_APPLY_AND_MATCH_FROZEN_TARGETS",
+  "source": "10e4d2f89a342df962dc9592c120db443d112292",
+  "applied_tree": "6101022789e5df17f5a4bfccc661aae484c50945",
+  "patches": {
+    "deploy__router__.dockerignore.patch": "2bdce0c699c19392adf7a6c10363389667fdd0ab951ef50edb8a2249bcbe7b1a",
+    "deploy__router__brain_cli_install.py.patch": "ff75b6f0ece7b76d2e8a7e595722532254a6da6bcb4de3a80240097438c56947",
+    "deploy__router__Dockerfile.patch": "90ed1c3593a9777ce3366eddd0a4416c44b7a45a9d3298df07eea52f18a6a5d0",
+    "deploy__router__trader_release.py.patch": "a2425ae5748a770c5bb12dcb725879478224f49ac0e69517a51753067b699557",
+    "scripts__container_checks.py.patch": "3461316339ac8d37bf8e601673a75f7d907d801ef755340fcbbe92a050e9d8f0",
+    "scripts__deploy__build_image_context.py.patch": "bb289997acbc08dec1c34b2eb64db3842987bc6d1808ba5ce2fca483dceef604",
+    "tests__unit__deploy__test_brain_cli_bundle_properties.py.patch": "b97f1e9fb61d9a9d8fb329d642d8109bcf6a721066432a4fa19a77ecc9aca692",
+    "tests__unit__deploy__test_brain_cli_install.py.patch": "cb19b2e14d00fe1b90473633d921e8c948454cdece4d618287edadc1fb8d05ee",
+    "tests__unit__deploy__test_container_checks.py.patch": "8aab4f87fb13f0020c16c802a331e0438b7deb73d149c15a7ad4fa9407a0d711",
+    "tests__unit__deploy__test_entrypoint_static.py.patch": "90fd5e7f3e6200bfe88bc2e4315025b19bc20088b21220487f875921f8fd0339",
+    "tests__unit__deploy__test_image_context.py.patch": "2a5aeb018ab8aea8780a936e76be71e0b96b54b865d9b620fb2f3d885ec97f15",
+    "tests__unit__deploy__test_release_tool_cli.py.patch": "087613cb553bc2ad753ffb64044cce8b5a6a5cd10a291ac2ade1f24b80d4387c"
+  },
+  "target_sha256": {
+    "deploy/router/.dockerignore": "9dc1ad38447577db08b18e4c344e6e3e518766898bc5487e3478b5cb3b13b79e",
+    "deploy/router/brain_cli_install.py": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+    "deploy/router/Dockerfile": "2fd40cd22a5ff925e7bdf66e4fa87e602f38e054adeaacdbb7e3a7f788382bfe",
+    "deploy/router/trader_release.py": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427",
+    "scripts/container_checks.py": "0a278a2e1126755a9c22dfbd0fed43baaaa63053f24f57de9b84b418ac4fd759",
+    "scripts/deploy/build_image_context.py": "8fd254d0caf2164e062fc7efed2c27f859954ec7833782cf431a9fa0730b4a70",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py": "a547bef3de66c7abda14c0cdab35eefc09d1c6037173f28546087739040099c4",
+    "tests/unit/deploy/test_brain_cli_install.py": "ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953",
+    "tests/unit/deploy/test_container_checks.py": "4030569f2f2051a46cdbc969d3106f737ab0e62f2ec03743a280789a61958063",
+    "tests/unit/deploy/test_entrypoint_static.py": "dcc30d0d697ebacf7c84724f1736d3b561bc741f387a007f31faad5f6dfe2fe9",
+    "tests/unit/deploy/test_image_context.py": "9725137dd2e4b6abc883cd011f52d8c2fd691ea3dcacf743b06f700b425e6f85",
+    "tests/unit/deploy/test_release_tool_cli.py": "260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168"
+  },
+  "branch_source": "47727486519b5f85867343b78e8a061b23873ad9",
+  "prior_proof_error": "all12 had applied; optional diff command used malformed exclusion pathspec and exited128; exact per-target byte proof now completes from same index"
+}

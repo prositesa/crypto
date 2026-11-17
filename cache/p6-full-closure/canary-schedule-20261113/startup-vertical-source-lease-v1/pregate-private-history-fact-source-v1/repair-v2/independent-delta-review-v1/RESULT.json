@@ -1,0 +1,65 @@
+{
+  "format": "p6.private-history.independent-delta-source-review.v1",
+  "utc": "2026-11-17T04:33:39.673505+00:00",
+  "reviewer": "/root/p6_paired_http_preflight, nonauthor",
+  "disposition": "C0_BOUNDED_SOURCE_PH1_PH2_PH3_HISTORY01_CLOSED_NO_PROJECT_PG",
+  "findings": [],
+  "subject": {
+    "checkpoint_sha256": "b7ac167242b806e26143a5070b8dd0e81f3c388ba9aae9c5ced3165aec826d30",
+    "author_result_sha256": "576eb25bad0c5532f61e47600bf3236589e2e903ccae1bd1be71b1526bdbd93e",
+    "pregate_sha256": "95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6",
+    "policy_sha256": "4fac0857a4a290da2bde9eff091d4b87082257870dce5534ee3c0f40525d8a16",
+    "all20_frozen_files_held": true,
+    "old_review_sha256": "67073dcbf4b7443a3de21ed5b6092e79b7cb87e0e39139b51085112af548ee30"
+  },
+  "closed": [
+    {
+      "id": "HISTORY-01/PH2",
+      "evidence": "_path rejects nonASCII/quotes/controlwhitespace before sourceIO. All Git diff/log raw records use -z and a strict paired header/path parser. _changed_paths verifies old/new mode/OIDs against pinned trees, duplicate rows reject, AM target set and seen AM+D set equal independently computed tree difference; missing/extra/unknown raw rows HOLD. No line-output name silently disappears.",
+      "causal_controls": "Quoted/tab/unicode raw records reject; valid rawM accepted; malformed/truncated/unsupportedR100/omitted/duplicate/extra fail. Saved74 source reviewed, no rerun."
+    },
+    {
+      "id": "PH1",
+      "evidence": "Closed ASCII path grammar also rejects colon/backslash/tilde/trailingdotspace/devicebase components. current_bytes validates every name/OID before constructing rootPath, then repeats before each file. Existing current/index and denyOID/name fences unchanged.",
+      "causal_controls": "13 adverse names tested both _path and actual current_bytes with Path trap; actual publicscratch current_bytes passes and actual wrongGitBlob bytes refuse. Scratch uses syntheticpubliconly, no source/protectedIO."
+    },
+    {
+      "id": "PH3",
+      "evidence": "content_diff preserves perpath bound rows/denied checks and now invokes git --literal-pathspecs diff --no-ext-diff --no-textconv --no-renames. Bracket filename cannot expand into another source path.",
+      "causal_controls": "Exact bracket path argv asserted; matching unselected path carries deniedOID as inertmetadata and receives no contentdispatch. No genericglob acceptance."
+    }
+  ],
+  "preservation": {
+    "delta": "Only _PublicSourcePolicy changed: _path/current_bytes/content_diff/git plus new_raw_rows/_changed_paths. main and _main_with_oracle ASTexact v1; alloriginal checks, changed digestclassification, stale_of and affectedscans unchanged.",
+    "whole_inverse": "Independently reversed FINAL_ALL_CHANGES_FROM_42.patch against final95175; restoredoriginalCRLF; SHA256 exactly42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9. Five unchanged helpers independently ASTexact42.",
+    "provider_data": "b566 provider/d01helper/fixeddata5 byteexact; existing externalattestation trustcontract reused without re-review or expansion.",
+    "defaults": "OriginalHEAD/originmain/defaultmergebase/sourceindex binding and noalternateCLI scope remain unchanged. Unsupportedpaths abort, never narrow changedscope.",
+    "failures": "OldOPEN1/PHfindings retained; CONTROL_PREPARATION_FAILURE001 preserved; corrected fakeMrow, no productguard weakened."
+  },
+  "metadata_qualification": {
+    "source_head": "c1bea7fe0ca5aa20ea282d10a0fd38cf31c4aeb7",
+    "tree": "382a90d888fb50d5474c8a5e9b88c1495e32c1f2",
+    "recorded_origin_main": "221ef224f001c9527f66f650ffcee15a54656731",
+    "recorded_default_base": "e9e5c4bc8f19774bf40cbad0cc94c26de50ff0e4",
+    "count2546_and_changed117": "Independently compared complete pinnedtree metadata; current vsbase delta exactly equals117savedpaths.",
+    "history548": "Independently fetched only no-renames raw-z metadata on samepinnedrange; SHA445eea6aed4893b4643ab55f841c106441440ce0496f2bba03b49c7100661569 matches saved548row evidence.",
+    "scope_equal_current_set": "CURRENT_METADATA_FINAL7cd53 supports original plain targetset equality for intendedcandidate; no protectedbodyread.",
+    "canonical7e38": "Remains protected-current HOLD, not intendedsource or zerochangequalification.",
+    "limitation": "This is pinnedmetadata qualification only. Future actualrun must bind current actualoriginmain/head/base and driveridentity again, never substitute recordedbase."
+  },
+  "controls": {
+    "reported_count": 74,
+    "result_sha256": "46cac80ff06144c94ad873f9a37bd382eec347f7d86f5ef8e469b00525dac62d",
+    "reviewed_source_sha256": "5874bf9daefc2aa195c0b37a6937d445c44871e932763fed0254ab5230b87a77",
+    "execution": "NOT_RERUN_BY_REVIEWER; saved inert acceptance only",
+    "reused64_9": "Unchangedd01 preserved without rerun"
+  },
+  "limits": [
+    "Source-onlyC0 for exactCP; no projectPG/staticgate/runtime/native/merge/phase acceptance.",
+    "Physicaldriver/materialization remains separate Root-owned gate; protectedinput filters must hold before any copy/PathIO.",
+    "No genericheap/adversarialOS proof; beforeafterfences only detect observedchanges.",
+    "Historical155/rawcapturecodepin/privacy limitations unchanged; digestfact is externallytrusted fixedmetadata.",
+    "Only this reviewRESULT authored; no actualsource/Git/HF/sharedtoolwrite, clone, subjectimport, controlrerun, Docker or protectedcontent/stat/hash."
+  ],
+  "next": "Root/P5/P8 close remaining independentcoordination and approve exactdriver/sourceidentity before anyprojectPG. Reuse74forunchangedfork; gate evidence must be actualsamequalifiedsource."
+}

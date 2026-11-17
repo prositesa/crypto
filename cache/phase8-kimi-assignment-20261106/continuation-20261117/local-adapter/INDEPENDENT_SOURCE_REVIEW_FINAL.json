@@ -1,0 +1,99 @@
+{
+  "format": "phase8.local-adapter-independent-source-review.v2",
+  "status": "SOURCE_APPROVED_WITH_LOW_LIMITATION_RUNTIME_UNRUN",
+  "head": "46585422de62760c8c5eee87da757e56faf731ab",
+  "inputs": {
+    "src/trader_harness/providers/local/ollama.py": {
+      "sha256": "82b743418609518f78a04df7e7cba21f7958b2fb6735ede7e4ebddc83e96a69f",
+      "bytes": 27683
+    },
+    "tests/unit/brain/test_ollama_adapter.py": {
+      "sha256": "d6fbc67609b6f7354030094ec140d17b8cd004601d9ef804298993c922e3b8ee",
+      "bytes": 27435
+    },
+    "src/trader_harness/providers/local/__init__.py": {
+      "sha256": "023721c45ae1c58dfb9b932646f95c0ae2c0a8e27d6f8bbbbcf7c2db840eb87f",
+      "bytes": 300
+    },
+    "docs/evidence/phase-8/hunks/local-adapter/tests__architecture__rules__scope_brain.py.patch": {
+      "sha256": "1ae387650a8d32bd0a10824d10897cbed259774497c663ad959180115b161509",
+      "bytes": 1841
+    },
+    "docs/evidence/phase-8/hunks/local-adapter/README.md": {
+      "sha256": "adae7a8d67fb81ecdb5081b15c3e9b26b2d4353ea0a8784964d74dd5c74bd2d9",
+      "bytes": 1869
+    },
+    "tests/fixtures/brain/ollama/README.md": {
+      "sha256": "2316f8044de73337cc9f0870e6086c0ff877d0202d5620d7d9de74d63903fdc5",
+      "bytes": 1111
+    },
+    "tests/fixtures/brain/ollama/synthetic-generate.json": {
+      "sha256": "0c566eddcb26af0cac572b923e0772ccda159819606dabf2e3c2abed41cee13a",
+      "bytes": 203
+    },
+    "tests/fixtures/brain/ollama/synthetic-tags.json": {
+      "sha256": "781011f0a91b78d7003008dc19fe0a9b5c2b4b5a620635f21741bfa3a8e6e192",
+      "bytes": 307
+    }
+  },
+  "previous_review_sha256": "496502249c7d89c43798733df02021d75282daa42e79e657199fba07e6cbed96",
+  "previous_review_status": "SUPERSEDED_HOLD_PENDING_L2_EXPIRED_NO_RESOURCE_REPAIR",
+  "scope": "Exact delta after full14fsource read; no productimports/runtime/patchapplication. Earlier nonaffectedfullsource observations reused under identicalhashes.",
+  "findings": [
+    {
+      "id": "LA1",
+      "severity": "LOW",
+      "status": "DEFERRED_EXPLICIT_LIMITATION",
+      "location": "ollama.py:670-702 plus installed httpx2/_client.py:2198-2206",
+      "description": "If AsyncClient.aclose marks its internal client CLOSED then its transport close raises, subsequent explicit adapter.aclose cannot retry that transport because httpx2 aclose is a no-op for CLOSED. Retained response/iterator closures can be retried.",
+      "safety_effect": "No false retirement/reuse: cleanup_failed is permanent; future operations DISABLED; successful later aclose still raises LOCAL_CLEANUP_INCOMPLETE. The native owner must reconcile leaked transport resource.",
+      "optional_future_repair": "Retain exact explicit transport.aclose callable as an owned retryable cleanup obligation; do not simply clear cleanup_failed after retry. Add a two-close causal control.",
+      "author_disposition": "Confirmed by author, reported to Root; no source changed during review."
+    }
+  ],
+  "closed_findings": [
+    {
+      "id": "L2",
+      "severity": "MEDIUM",
+      "status": "CLOSED_BY_SOURCE_AND_CAUSAL_CONTROL_RUNTIME_UNRUN",
+      "source_change": "_attempt returnsTIMEOUT for seconds<=0 before live<=5reservecheck; _retire returnsNone immediately when noownedclosers.",
+      "control": "test_expired_unsent_call_leaves_no_cleanup_debt_and_next_call_works checks exactTIMEOUT,cleanup_failedFalse,HTTPcalls0,then sameinstance validreply andHTTPcalls1.",
+      "assessment": "No-send expiredattempt now owns noresponse/iterator and createsnodebt; validlatercallremainsavailable. Existingpartial-resourcecleanupstillbounded by originalremainingmono budget."
+    }
+  ],
+  "verified_by_source": {
+    "endpoint_and_state": [
+      "Only fixed loopback BASE_URL plus fixed generate/tags paths; no user-supplied client/URL/auth; transport test seam only.",
+      "Explicit transport retries0, trust_envFalse, proxyNone, follow_redirectsFalse, timeoutNone under enclosing original total bound.",
+      "Outgoing standalone Request prevents client cookie merging; client jar cleared before/after; Set-Cookie response rejected. No persistence or filesystem/process I/O in module."
+    ],
+    "request_and_reply": [
+      "Native BrainCallRequest strict copy retained; DECISION only, two exactmodels, LOCAL_ROLES FORECASTER/SCREENER, forecast schema from unchanged original canonical schema_bytes.",
+      "Fixed streamfalse/thinkfalse/keep_alive-1, finite explicitthread/context/output limits and original separate system/user text; no tools/runner/context/images.",
+      "Strict UTF8 JSON bounded envelope, duplicate/nonfinite/nesting and lone-surrogate rejection; typed model/done/stop/response/counters/context; counter<=MAX_INT64 and missingusageNone.",
+      "Remote/thinking/tool contamination refused, response answer<=64KiB strictobject but semanticforecast validation stilloriginalCore debt.",
+      "Tags uses boundedtyped list, rejects duplicates/remote, returns only2selectedmodels and noinstalledready claim.",
+      "No BrainCallResult/CLIexit/pid/version/tree/attestation manufacture."
+    ],
+    "time_and_cleanup": [
+      "Busy flag set before firstawait; overlappinggenerate/tags and aclose refused, noqueue/retry; singleinstance only.",
+      "Deadline=min(requestdeadline,startUTC+policytimeout);remaining=min(UTCdelta,monodelta), invalid/regressedclock refused. Separate5s cleanupreserve taken beforeHTTP; no send when insufficient.",
+      "ActualHTTP awaits bounded by asyncio.timeout; networktimeouts mappedTIMEOUT. Parseincludedfinal Clockcheck.",
+      "Everyresponse actualAsyncGenerator/stream closer registered;closeerror kept asdebt,successwithclosefailure convertedfailure. Same-taskboundedcleanup, no detachedtask.",
+      "Externalcancellation count/context tracked so iterator-finalizererrorcannoterase originalcancel; internalownedtimeout remainsTIMEOUT. Failedcleanupdisablesinstancepermanently."
+    ],
+    "tests_and_scope": [
+      "31DOC/SYNTHETIC testfunctions, fixtures exacthashpinned, independent fixedendpoint/flags/schemahash/limits, hostileJSON/status/cookie/error cases and actualMockTransport controls.",
+      "Controlledevents coverbusy/cancel/failediteratorfinally, realownedtimeoutrescheduling, bytecap, sourcecopy, Clockregression/deadline and remainingcleanupbudget. No actualmodel/network testcase.",
+      "Scopepatch addsone localpackage, exactNEThttpx2 and restrictedliteralPOST row withmatchingPINNED_BRAIN_RESTRICTED. Genericscannerunchanged; adoptionheldRootP6."
+    ]
+  },
+  "not_qualified": [
+    "31 testfunctions runtimeUNRUN; no Linux/nativegate acceptance from source review.",
+    "Singleinstance exclusivecall != serverwideadmission; Root must wire oneowner and enforcecadence/roles/weights.",
+    "Explicitdefensivebounds != O3 measuredproductionpolicy; actualOllama0.40.3captures/RSS/tokens/threadchoice stillowed.",
+    "No modelstore/service/IMAGE/Coreeligibility/status/canary integration; exactscopepatch remainsunapplied."
+  ],
+  "recommendation": "Accept boundedsource delivery; no remainingblockingfinding. Retain explicitLA1 underlyingclienttransportretry limitation andallLinux/native/runtime/scopeintegration debt.",
+  "runtime": "UNRUN"
+}

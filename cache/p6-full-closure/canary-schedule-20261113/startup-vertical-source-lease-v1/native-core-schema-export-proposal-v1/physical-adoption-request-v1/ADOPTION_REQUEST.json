@@ -1,0 +1,80 @@
+{
+  "at": "2026-11-17T03:29:24.941989+00:00",
+  "status": "CONCRETE_SOURCE_ONLY_PHYSICAL_ADOPTION_REVIEW_REQUEST_NOT_AUTHORIZATION",
+  "purpose": "P5 reviews and leases actual contextual adoption of currentMeta/startup/schema export after resolving current tracked drifts. No physical write/Git/import/runtime performed.",
+  "current_owner": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1",
+    "HEAD": "633407e1c412b636d0652fa40f046a71217203aa",
+    "tree": "66aac9d16e089604960bc1198046d01816e3fce5"
+  },
+  "source_components": {
+    "old20_CP": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\CHECKPOINT.json",
+      "sha256": "26514d580bdd1d493754e93a2dd03916a4a9ce17d6baeb0f0e87e3b7567e1834"
+    },
+    "old20_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\MANIFEST.json",
+      "sha256": "85c52c1eb9a1118be3fd559c55b2815b018e81b7d2b694c8d7a0b9b3a9b53996"
+    },
+    "fresh3_CP": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\CHECKPOINT.json",
+      "sha256": "badd7599a9902318635b1e5450aed5458b9e64f497a596ff57627318962c6e68"
+    },
+    "fresh3_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\MANIFEST.json",
+      "sha256": "7ffbd94335d8db24fad2462cf45614913508bb91d3345bc21236e00290753aaf"
+    },
+    "old_IR0151": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\independent-review-v1\\SOURCE_REVIEW.json",
+      "sha256": "0151d1a73fe3189d96b8ac47578a785670a1b876a96200fe21c9a40cafc18f37"
+    },
+    "fresh_IRa880": "Root-declared source C0 receipt a880; exact path/pin to be attached on receipt"
+  },
+  "classification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\physical-adoption-request-v1\\PATH_CLASSIFICATION.json",
+    "sha256": "871facc8287f53a8c9134269f72b049cfbf0214b296b7f3abf99e3a2c747f18a"
+  },
+  "target_count": 22,
+  "effective_write_count": 19,
+  "effective_write_paths": [
+    "AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/spec/mistakes-ledger.md",
+    "src/trader/store/market_schema.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/migrations/0005_market.sql",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader_domain/admin_wire.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_wire.py",
+    "tests/unit/service/test_production_execution_inputs.py",
+    "tests/unit/service/test_server_admin.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_market_schema.py"
+  ],
+  "held3_excluded": [
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/store/test_execution_runtime.py"
+  ],
+  "needs_context_join": [
+    "AGENTS.md"
+  ],
+  "context_join_rules": [
+    "Never whole-copy stale AGENTS/docs/architecture over current owner additions. Use exact original frozen append or dependency islands, preserving current file bytes outside those hunks.",
+    "Runtime incoming3 was composed onto currentfab734 and holds R16 helper body bytes. If current differs, P5 must contextualize only original Meta/schema islands; no oldfullfile overwrite.",
+    "New imports/schema readers retain original current5dependency source and nativeCore/Root boundary. Core/PAPER does not call or depend on Root export.",
+    "Any required new author hunk outside immutable3 needs exact owner lease/review; this packet authors none."
+  ],
+  "selectors": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\physical-adoption-request-v1\\MEANINGFUL_SELECTORS.json",
+    "sha256": "85e0d4929d6faf83cae7755ea195d83189bd4cdd39416214b7872f4dcfb8b00a"
+  },
+  "gates": "Source C0/focused statics only; physical dependency join, native/default full flow, source-qualified architecture/whole5/6 acceptance/merge/release remain OPEN. No automatic ready/merge.",
+  "owners": "P5/Root controls physical release. Active A4/Source5/Candle/current4 owners retained. Cache author hands back; no repair/physical/Git authority."
+}

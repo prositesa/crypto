@@ -1,0 +1,64 @@
+{
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cfe98485-082-37",
+  "base": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "runtime_status": "UNRUN_PENDING_LINUX",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "controls_compiled_not_executed": [
+    "dispatch-without-answer",
+    "duplicate-dispatch",
+    "bound-call",
+    "repair-only-invalid",
+    "preparer-required",
+    "restart-never-resubmits"
+  ],
+  "files": {
+    "src/trader/agent/brain/discussion_engine.py": "859a086a479195cf966eddbf7798b9ddae50cc5d02ea4c874ce127ef5b081473",
+    "tests/unit/brain/test_discussion_engine.py": "901c869b53b9a928b1eea8023a96417c6c078f7ac3ebfe468ee2b0e1e91b2b45"
+  },
+  "review_repairs": [
+    "repair fixture exact deadline",
+    "preparer before transient issue registration",
+    "postsubmit uncertainty HOLD",
+    "finite cleanup and explicit task debt",
+    "FINISH exact forecast membership",
+    "exchange completion LATE overrides UTC parse"
+  ],
+  "blocker": "No durable exchange deadline anchor in original dispatch; unfinished restart is safe refusal, not resumed-hop acceptance. Positive multi-provider actual runtime and original stalled send path remain untested."
+}

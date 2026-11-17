@@ -1,0 +1,119 @@
+--- frozen-v1-ebe04/pregate.py
++++ repair-v2/pregate.py
+@@ -66,9 +66,17 @@
+ 
+     @staticmethod
+     def _path(name):
+-        if (not name or any(p in ("", ".", "..") for p in name.split("/"))
+-                or any(c in name for c in ("\\", ":", "\n", "\r", "\0"))):
++        # Closed host-neutral filename grammar. In particular, no Win32 trim,
++        # device/ADS/short-name spellings or Git-quoted line representation.
++        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_./\[\]-]+", name):
+             raise RuntimeError("HOLD unsafe source path")
++        reserved = {"CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"}
++        reserved.update("COM" + str(i) for i in range(1, 10))
++        reserved.update("LPT" + str(i) for i in range(1, 10))
++        for part in name.split("/"):
++            if (part in ("", ".", "..") or part.endswith((".", " "))
++                    or part.split(".", 1)[0].upper() in reserved):
++                raise RuntimeError("HOLD ambiguous Windows source component")
+         return name
+ 
+     @staticmethod
+@@ -136,8 +144,13 @@
+         # Only after the complete metadata fence may paths be formed/stat/read.
+         # This also checks the exact bytes handed to original external tools.
+         self._fence()
++        for name, (_mode, oid) in self.current.items():
++            self._path(name)
++            if self._denied(name, oid):
++                raise RuntimeError("HOLD protected physical input")
+         root = Path(self.wt).resolve()
+         for name, (_mode, oid) in self.current.items():
++            self._path(name)
+             if self._denied(name, oid):
+                 raise RuntimeError("HOLD protected physical input")
+             path = root.joinpath(*name.split("/"))
+@@ -206,9 +219,57 @@
+             if row is not None and self._denied(name, row[1]):
+                 raise RuntimeError("HOLD protected content diff")
+         self._fence()
+-        value = _raw_git(self.wt, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", self.base, self.head, "--", name)
++        value = _raw_git(self.wt, "--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", self.base, self.head, "--", name)
+         self._fence()
+         return value
++
++    def _raw_rows(self, raw):
++        """Exact -z raw metadata. Unknown or incomplete records never disappear."""
++        if not isinstance(raw, bytes) or (raw and not raw.endswith(b"\0")):
++            raise RuntimeError("HOLD incomplete raw metadata")
++        tokens = raw.split(b"\0")
++        result = []
++        pos = 0
++        while pos < len(tokens) - 1:
++            header = tokens[pos].lstrip(b"\n")
++            pos += 1
++            if not header.startswith(b":") or pos >= len(tokens) - 1:
++                raise RuntimeError("HOLD unknown raw metadata record")
++            parts = header[1:].decode("ascii").split(" ")
++            if (len(parts) != 5 or any(mode not in ("000000", "100644", "100755") for mode in parts[:2])
++                    or any(not re.fullmatch(r"[0-9a-f]{40}", oid) for oid in parts[2:4])
++                    or parts[4] not in ("A", "M", "D")):
++                raise RuntimeError("HOLD unsupported raw metadata record")
++            name = self._path(tokens[pos].decode("utf-8"))
++            pos += 1
++            old_mode, new_mode, old_oid, new_oid, status = parts
++            if ((old_mode == "000000") != (old_oid == "0" * 40)
++                    or (new_mode == "000000") != (new_oid == "0" * 40)
++                    or (status == "A") != (old_mode == "000000")
++                    or (status == "D") != (new_mode == "000000")):
++                raise RuntimeError("HOLD inconsistent raw metadata record")
++            result.append((old_mode, new_mode, old_oid, new_oid, status, name))
++        return result
++
++    def _changed_paths(self):
++        raw = _raw_git(self.wt, "diff", "--no-renames", "--raw", "-z", "--no-abbrev", self.base, self.head, binary=True)
++        rows = self._raw_rows(raw)
++        seen = set()
++        changed = []
++        for old_mode, new_mode, old_oid, new_oid, status, name in rows:
++            if name in seen:
++                raise RuntimeError("HOLD duplicate changed path")
++            seen.add(name)
++            if ((None if old_mode == "000000" else (old_mode, old_oid)) != self.baseline.get(name)
++                    or (None if new_mode == "000000" else (new_mode, new_oid)) != self.current.get(name)):
++                raise RuntimeError("HOLD changed metadata mismatch")
++            if status in ("A", "M"):
++                changed.append(name)
++        expected = {name for name, row in self.current.items() if self.baseline.get(name) != row}
++        removed = set(self.baseline) - set(self.current)
++        if set(changed) != expected or seen != expected | removed:
++            raise RuntimeError("HOLD omitted or extra changed metadata")
++        return changed
+ 
+     def git(self, args, binary=False):
+         self._fence()
+@@ -219,15 +280,19 @@
+         if args == ("merge-base", "origin/main", "HEAD"):
+             return self.base + "\n"
+         if args == ("diff", "--name-only", "--diff-filter=AMR", self.base, "HEAD"):
+-            # Git name-only/raw rename detection can read bodies. A no-rename
+-            # metadata census gives the same complete AMR target path union.
+-            return _raw_git(self.wt, "diff", "--no-renames", "--name-only", "--diff-filter=AMR", self.base, self.head, binary=binary)
++            value = "\n".join(self._changed_paths()) + "\n"
++            self._fence()
++            return value.encode() if binary else value
+         if args == ("ls-files",):
+             return "\n".join(self.current) + "\n"
+         if args == ("rev-parse", "--short=9", "HEAD"):
+             return self.head[:9] + "\n"
+         if args == ("log", "--raw", "--no-abbrev", "--format=", self.base + "..HEAD"):
+-            return _raw_git(self.wt, "log", "--no-renames", "--raw", "--no-abbrev", "--format=", self.base + ".." + self.head, binary=binary)
++            raw = _raw_git(self.wt, "log", "--no-renames", "--raw", "-z", "--no-abbrev", "--format=", self.base + ".." + self.head, binary=True)
++            rows = self._raw_rows(raw)
++            value = "".join(":" + " ".join(row[:5]) + "\t" + row[5] + "\n" for row in rows)
++            self._fence()
++            return value.encode() if binary else value
+         if len(args) == 6 and args[:5] == ("diff", "-U0", self.base, "HEAD", "--"):
+             return self.content_diff(args[5])
+         raise RuntimeError("HOLD unapproved Git reader")

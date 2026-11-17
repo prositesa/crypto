@@ -1,0 +1,324 @@
+--- upstream42/pregate.py
++++ private/pregate.py
+@@ -28,9 +28,227 @@
+ PIN = re.compile(r"""["']([\w./-]+\.(?:py|toml|json|lock|txt|sh|cfg|ini|md|yaml|yml))["']\s*[:,]\s*\(?\s*["']([0-9a-f]{64})["']""")
+ 
+ 
+-def git(wt, *args, binary=False):
++def _raw_git(wt, *args, binary=False):
+     r = subprocess.run(["git", "-C", wt, *args], capture_output=True, check=True)
+     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
++
++
++# Private source policy: metadata is resolved before every possible content reader.
++_ACTIVE_SOURCE = None
++HISTORY_PROVIDER_SHA256 = "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4"
++
++
++def load_history_provider():
++    path = Path(__file__).with_name("historical_blob_fact.py")
++    raw = path.read_bytes()
++    if hashlib.sha256(raw).hexdigest() != HISTORY_PROVIDER_SHA256:
++        raise RuntimeError("HOLD historical provider code identity")
++    namespace = {"__name__": "p6_fixed_history_fact", "__file__": str(path)}
++    exec(compile(raw, str(path), "exec"), namespace)
++    namespace["validate"]()
++    return path, raw, namespace
++
++
++class _PublicSourcePolicy:
++    def __init__(self, wt, provider):
++        self.wt, self.provider = wt, provider
++        self.head = _raw_git(wt, "rev-parse", "HEAD").strip()
++        self.default = _raw_git(wt, "rev-parse", "origin/main").strip()
++        self.base = _raw_git(wt, "merge-base", self.default, self.head).strip()
++        for value in (self.head, self.default, self.base):
++            if not re.fullmatch(r"[0-9a-f]{40}", value):
++                raise RuntimeError("HOLD immutable ref format")
++        self.current = self._tree(self.head)
++        self.baseline = self._tree(self.base)
++        self.index = _raw_git(wt, "ls-files", "--stage", "-z", binary=True)
++        self._check_index(self.index)
++        self._fence()
++
++    @staticmethod
++    def _path(name):
++        if (not name or any(p in ("", ".", "..") for p in name.split("/"))
++                or any(c in name for c in ("\\", ":", "\n", "\r", "\0"))):
++            raise RuntimeError("HOLD unsafe source path")
++        return name
++
++    @staticmethod
++    def _denied(name, oid):
++        return name.rsplit("/", 1)[-1].casefold() == "bootstrap.toml" or oid == "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
++
++    def _tree(self, commit):
++        raw = _raw_git(self.wt, "ls-tree", "-r", "-z", commit, binary=True)
++        rows, folded = {}, set()
++        if not raw or not raw.endswith(b"\0"):
++            raise RuntimeError("HOLD incomplete source metadata")
++        for item in raw[:-1].split(b"\0"):
++            fields, name_raw = item.split(b"\t", 1)
++            mode, kind, oid = fields.decode("ascii").split()
++            name = self._path(name_raw.decode("utf-8"))
++            if (mode not in ("100644", "100755") or kind != "blob"
++                    or not re.fullmatch(r"[0-9a-f]{40}", oid)
++                    or name in rows or name.casefold() in folded):
++                raise RuntimeError("HOLD ambiguous source metadata")
++            rows[name] = (mode, oid)
++            folded.add(name.casefold())
++        return rows
++
++    def _check_index(self, raw):
++        rows = {}
++        if not raw or not raw.endswith(b"\0"):
++            raise RuntimeError("HOLD incomplete index metadata")
++        for item in raw[:-1].split(b"\0"):
++            fields, name_raw = item.split(b"\t", 1)
++            mode, oid, stage = fields.decode("ascii").split()
++            name = self._path(name_raw.decode("utf-8"))
++            if stage != "0" or name in rows or self._denied(name, oid):
++                raise RuntimeError("HOLD protected or conflicted index")
++            rows[name] = (mode, oid)
++        if rows != self.current or any(self._denied(n, row[1]) for n, row in self.current.items()):
++            raise RuntimeError("HOLD protected or changed current source")
++
++    def _fence(self):
++        if (_raw_git(self.wt, "rev-parse", "HEAD").strip() != self.head
++                or _raw_git(self.wt, "rev-parse", "origin/main").strip() != self.default
++                or _raw_git(self.wt, "ls-files", "--stage", "-z", binary=True) != self.index):
++            raise RuntimeError("HOLD current source/ref drift")
++        self.provider["validate"]()
++
++    def _row(self, commit, name):
++        name = self._path(name)
++        if commit == self.head:
++            return self.current.get(name)
++        if commit == self.base:
++            return self.baseline.get(name)
++        raise RuntimeError("HOLD unbound source revision")
++
++    def _body(self, name, oid):
++        self._path(name)
++        if self._denied(name, oid):
++            raise RuntimeError("HOLD protected source body")
++        self._fence()
++        body = _raw_git(self.wt, "cat-file", "blob", oid, binary=True)
++        if hashlib.sha1(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest() != oid:
++            raise RuntimeError("HOLD source blob identity")
++        self._fence()
++        return body
++
++    def current_bytes(self):
++        # Only after the complete metadata fence may paths be formed/stat/read.
++        # This also checks the exact bytes handed to original external tools.
++        self._fence()
++        root = Path(self.wt).resolve()
++        for name, (_mode, oid) in self.current.items():
++            if self._denied(name, oid):
++                raise RuntimeError("HOLD protected physical input")
++            path = root.joinpath(*name.split("/"))
++            if path.is_symlink() or not path.resolve().is_relative_to(root) or not path.is_file():
++                raise RuntimeError("HOLD physical source type")
++            raw = path.read_bytes()
++            if hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() != oid:
++                raise RuntimeError("HOLD physical source changed")
++        self._fence()
++
++    def body(self, commit, name):
++        if name.rsplit("/", 1)[-1].casefold() == "bootstrap.toml":
++            raise RuntimeError("HOLD protected source name")
++        row = self._row(commit, name)
++        return None if row is None else self._body(name, row[1])
++
++    def digest(self, commit, name):
++        row = self._row(commit, name)
++        if row is None:
++            return None
++        self._fence()
++        if row[1] == self.provider["OID"]:
++            return self.provider["fact"](row[1])[0]
++        return hashlib.sha256(self._body(name, row[1])).hexdigest()
++
++    def historical_digests(self, ids, names_by_oid):
++        values = {}
++        ordinary = []
++        self._fence()
++        for oid in ids:
++            if not re.fullmatch(r"[0-9a-f]{40}", oid) or oid not in names_by_oid:
++                raise RuntimeError("HOLD uncovered historical object")
++            for name in names_by_oid[oid]:
++                self._path(name)
++            if oid == self.provider["OID"]:
++                values[oid] = self.provider["fact"](oid)[0]
++            else:
++                if any(self._denied(name, oid) for name in names_by_oid[oid]):
++                    raise RuntimeError("HOLD uncovered protected history")
++                ordinary.append(oid)
++        # Preserve ordinary historical bytes and complete digest relation, with the
++        # one fixed opaque fact removed from byte IO rather than from classification.
++        if ordinary:
++            raw = subprocess.run(["git", "-C", self.wt, "cat-file", "--batch"],
++                                 input=(NL.join(ordinary) + NL).encode(), capture_output=True, check=True).stdout
++            pos = 0
++            for oid in ordinary:
++                end = raw.index(b"\n", pos)
++                header_oid, kind, size_text = raw[pos:end].split()
++                size = int(size_text)
++                body = raw[end + 1:end + 1 + size]
++                if header_oid.decode() != oid or kind != b"blob" or len(body) != size or raw[end + 1 + size:end + 2 + size] != b"\n":
++                    raise RuntimeError("HOLD historical batch identity")
++                if hashlib.sha1(b"blob " + str(size).encode() + b"\0" + body).hexdigest() != oid:
++                    raise RuntimeError("HOLD historical blob mismatch")
++                values[oid] = hashlib.sha256(body).hexdigest()
++                pos = end + size + 2
++            if pos != len(raw):
++                raise RuntimeError("HOLD historical batch trailing content")
++        self._fence()
++        return values
++
++    def content_diff(self, name):
++        before, after = self._row(self.base, name), self._row(self.head, name)
++        for row in (before, after):
++            if row is not None and self._denied(name, row[1]):
++                raise RuntimeError("HOLD protected content diff")
++        self._fence()
++        value = _raw_git(self.wt, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0", self.base, self.head, "--", name)
++        self._fence()
++        return value
++
++    def git(self, args, binary=False):
++        self._fence()
++        if args == ("status", "--porcelain"):
++            value = _raw_git(self.wt, *args, binary=binary)
++            self._fence()
++            return value
++        if args == ("merge-base", "origin/main", "HEAD"):
++            return self.base + "\n"
++        if args == ("diff", "--name-only", "--diff-filter=AMR", self.base, "HEAD"):
++            # Git name-only/raw rename detection can read bodies. A no-rename
++            # metadata census gives the same complete AMR target path union.
++            return _raw_git(self.wt, "diff", "--no-renames", "--name-only", "--diff-filter=AMR", self.base, self.head, binary=binary)
++        if args == ("ls-files",):
++            return "\n".join(self.current) + "\n"
++        if args == ("rev-parse", "--short=9", "HEAD"):
++            return self.head[:9] + "\n"
++        if args == ("log", "--raw", "--no-abbrev", "--format=", self.base + "..HEAD"):
++            return _raw_git(self.wt, "log", "--no-renames", "--raw", "--no-abbrev", "--format=", self.base + ".." + self.head, binary=binary)
++        if len(args) == 6 and args[:5] == ("diff", "-U0", self.base, "HEAD", "--"):
++            return self.content_diff(args[5])
++        raise RuntimeError("HOLD unapproved Git reader")
++
++
++def git(wt, *args, binary=False):
++    if _ACTIVE_SOURCE is None or wt != _ACTIVE_SOURCE.wt:
++        raise RuntimeError("HOLD source policy not installed")
++    return _ACTIVE_SOURCE.git(args, binary)
++
++
++def private_history_main(oracle_guard, provider):
++    global _ACTIVE_SOURCE
++    if len(sys.argv) != 2 or sys.argv[1].startswith("--"):
++        raise RuntimeError("HOLD private default scope only")
++    _ACTIVE_SOURCE = _PublicSourcePolicy(sys.argv[1], provider)
++    _ACTIVE_SOURCE.current_bytes()
++    try:
++        return _main_with_oracle(oracle_guard)
++    finally:
++        _ACTIVE_SOURCE.current_bytes()
+ 
+ 
+ def imports_any(path, body, modules):
+@@ -236,7 +454,13 @@
+     helper, helper_bytes, oracle_guard = load_oracle_guard()
+     print("SELF-ORACLE-HELPER-SHA256 " + ORACLE_HELPER_SHA256)
+     try:
+-        return _main_with_oracle(oracle_guard)
++        provider_path, provider_bytes, provider = load_history_provider()
++        try:
++            return private_history_main(oracle_guard, provider)
++        finally:
++            provider["validate"]()
++            if provider_path.read_bytes() != provider_bytes:
++                raise RuntimeError("HOLD historical provider changed")
+     finally:
+         if helper.read_bytes() != helper_bytes:
+             raise RuntimeError("self-oracle helper identity changed during pre-gate")
+@@ -269,9 +493,11 @@
+ 
+     def blob(path):
+         """Committed bytes: read from the clean tree (identical to HEAD after step 1), else from git."""
+-        if clean:
+-            return (Path(wt) / path).read_bytes()
+-        return git(wt, "show", f"HEAD:{path}", binary=True)
++        # Immutable current OID, already screened against every protected alias.
++        value = _ACTIVE_SOURCE.body(_ACTIVE_SOURCE.head, path)
++        if value is None:
++            raise RuntimeError("HOLD missing current source")
++        return value
+ 
+     def text(path):
+         return blob(path).decode("utf-8", errors="replace")
+@@ -289,11 +515,15 @@
+     # 2/3 ruff + mypy on changed .py
+     if py and "--affected-only" not in sys.argv:
+         for args in (["check"], ["format", "--check"]):
++            _ACTIVE_SOURCE.current_bytes()
+             r = subprocess.run([str(VENV / "ruff.exe"), *args, *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
++            _ACTIVE_SOURCE.current_bytes()
+             if r.returncode != 0:
+                 failures.append(f"ruff {' '.join(args)}:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
+         if "--no-mypy" not in sys.argv:
++            _ACTIVE_SOURCE.current_bytes()
+             r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
++            _ACTIVE_SOURCE.current_bytes()
+             if r.returncode != 0:
+                 failures.append("mypy --strict:\n  " + "\n  ".join(r.stdout.strip().splitlines()[-15:]))
+     # 4 safe-box MANIFEST (TW1) against committed bytes
+@@ -305,14 +535,12 @@
+         if missing or extra or wrong:
+             failures.append(f"safe-box MANIFEST (TW1): missing rows {missing[:5]}, rows without file {extra[:5]}, wrong sha256 {wrong}")
+     def base_bytes(path):
+-        r = subprocess.run(["git", "-C", wt, "show", f"{merge_base}:{path}"], capture_output=True)
+-        return r.stdout if r.returncode == 0 else None
++        return _ACTIVE_SOURCE.body(merge_base, path)
+ 
+     def pin_kind(test_file, ref, path):
+-        base_test, base_file = base_bytes(test_file), base_bytes(path)
+-        if base_test is None or base_file is None:
++        base_test, base_sha = base_bytes(test_file), _ACTIVE_SOURCE.digest(merge_base, path)
++        if base_test is None or base_sha is None:
+             return "new pin, kind unknown"
+-        base_sha = hashlib.sha256(base_file).hexdigest()
+         for m in PIN.finditer(base_test.decode("utf-8", errors="replace")):
+             if m.group(1) == ref:
+                 return "file" if m.group(2) == base_sha else "other digest at the merge-base too"
+@@ -353,20 +581,15 @@
+                     blobs_by_path.setdefault(path.split(TAB)[-1], set()).add(blob_id)
+     for path in changed_sha:
+         if path in tracked:
+-            mb = subprocess.run(["git", "-C", wt, "rev-parse", f"{merge_base}:{path}"], capture_output=True, text=True)
+-            if mb.returncode == 0:
+-                blobs_by_path.setdefault(path, set()).add(mb.stdout.strip())
++            base_row = _ACTIVE_SOURCE._row(merge_base, path)
++            if base_row is not None:
++                blobs_by_path.setdefault(path, set()).add(base_row[1])
+     all_ids = sorted({b for ids in blobs_by_path.values() for b in ids})
+-    old_sha = {}
+-    if all_ids:
+-        cat = subprocess.run(["git", "-C", wt, "cat-file", "--batch"], input=(NL.join(all_ids) + NL).encode(), capture_output=True, check=True).stdout
+-        pos = 0
+-        for blob_id in all_ids:
+-            header_end = cat.index(NL.encode(), pos)
+-            size = int(cat[pos:header_end].split()[2])
+-            body = cat[header_end + 1: header_end + 1 + size]
+-            pos = header_end + 1 + size + 1
+-            old_sha[blob_id] = hashlib.sha256(body).hexdigest()
++    names_by_oid = {}
++    for historical_path, ids in blobs_by_path.items():
++        for historical_oid in ids:
++            names_by_oid.setdefault(historical_oid, set()).add(historical_path)
++    old_sha = _ACTIVE_SOURCE.historical_digests(all_ids, names_by_oid)
+     stale_of = {}
+     for path, ids in blobs_by_path.items():
+         for blob_id in ids:

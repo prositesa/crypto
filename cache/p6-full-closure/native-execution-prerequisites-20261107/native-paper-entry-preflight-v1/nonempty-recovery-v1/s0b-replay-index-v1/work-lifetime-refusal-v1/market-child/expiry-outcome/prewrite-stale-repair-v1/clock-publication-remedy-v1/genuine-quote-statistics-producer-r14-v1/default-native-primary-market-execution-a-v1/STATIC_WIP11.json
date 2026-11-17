@@ -1,0 +1,66 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "09a8b08b624a3bb461e302479d453789ff52afa7fc70f30e0657bee86741e367",
+    "checks": {
+      "check --no-cache": {
+        "exit": 1,
+        "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> src\\trader\\sys\\service\\paper_execution.py:137:9\n    |\n135 |     \"\"\"\n136 |\n137 |     def __init__(\n    |         ^^^^^^^^\n138 |         self,\n139 |         runtime: NativePaperRuntime,\n    |\n\nprivate-member-access: Private member accessed: `_bundle`\n   --> src\\trader\\sys\\service\\paper_execution.py:306:13\n    |\n304 |             raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_ORIGINAL_SOURCE_CHANGED\")\n305 |         if (\n306 |             self._uncertainty._bundle is not self._bundle\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^\n307 |             or self._occupancy._records is not self._records\n308 |         ):\n    |\n\nprivate-member-access: Private member accessed: `_records`\n   --> src\\trader\\sys\\service\\paper_execution.py:307:16\n    |\n305 |         if (\n306 |             self._uncertainty._bundle is not self._bundle\n307 |             or self._occupancy._records is not self._records\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^\n308 |         ):\n309 |             raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_ADAPTER_OWNER_CHANGED\")\n    |\n\nFound 3 errors.\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "3bafc71954d44648c6108e7ba170e4ff8d7e2459fc05a93bfa7efa29889130fe",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "5016d6bc3aeecfe40b83310bbdf02e620914556f3acbddbdbf85c098d72a0f15",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  }
+]

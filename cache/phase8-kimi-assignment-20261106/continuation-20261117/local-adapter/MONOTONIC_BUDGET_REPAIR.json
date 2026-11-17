@@ -1,0 +1,12 @@
+{
+  "baseline_commit": "800a167f971a3a90680a2797fcafa71a9f74d8ce",
+  "status": "STATIC_PASS_REVIEW_OPEN",
+  "delta": "Original monotonic expiry caps cleanup to remaining budget; no fresh5s after expiry. Invalid/exhausted monotonic retains owned closers and disables adapter; explicitowneraclose gets new bounded cleanup budget.",
+  "source_sha256": "3e934f7c82749cff49fccb22706ac25c8e41f1f802ee60d8c6400d253b8051bd",
+  "tests_sha256": "73532b9fffe5308335fe83b215f1a35d9f27fe9c3e8571d993e10ff6e24f0cda",
+  "checks": [
+    "Ruff2PASS",
+    "mypy3.14strict2PASS"
+  ],
+  "tests": "UNRUN"
+}

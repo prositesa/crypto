@@ -1,0 +1,578 @@
+{
+  "at": "2026-11-17T03:43:30.573442+00:00",
+  "cause_known": "All54 fail in _world actual HistoryBootstrap before target/report.complete; original catch emits ValueError class and loses args. Exact predicate NOTKNOWN; sourceC0/types do not qualify runtime. Plainstream14passed.",
+  "complete_source_identity": true,
+  "diagnostic_only": true,
+  "failures": [
+    {
+      "fingerprint": "bd91b33efd61f154f35a11d18fe1bcd1832bf188644fa37a2cc2557b6cb11101",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "46f2f122e7a90d715ee8f87ea401ff11c7d1d37ff89c1ae52e1d60f8d8f70898",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[future]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "881c790c9565e180a71df1dcbe54622168ece1f0752efd4858cc21ce81ab1356",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[reversed]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "f6984dbdffb961f2318a2ff56a0e09ac24078337bcc6da3761a4e03ec2aebd98",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[utc]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "b5740b4bc3eb4221f9e21f37ebff97b8265dbb35865cb4c0d420dc704d64813d",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[clock]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "a7c15b0551d83aae173990303886b8bbfeb8f806475c2b2c5e26c6ecbe10b7e1",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[series]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "815e4867eedd70acd4eca0893ece4ce1bd98d4e1dc7cdce48ec613f063d8ef38",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "ba92f48bf8d63e3eefcb6dae5e4fcc2e8cf7c05a9c205a218ab7254cc544fd60",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "4a7ea57aa7d6e123e09ec1069961b03c62cdb90ddc04ebf07ac88f4e1635fe36",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[alias-observation]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "4a91702b1e81c221c85be43c6dd35d30e5bd640253faddf888a947d545081d97",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[alias-publication]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "8c138cdca01ad085cecd3f408a29842c6aeb735af4386b149a338651dca7e6c2",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[code-observation]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "9807568c56749eea1ac7dbca2285e2357d5dc0d0adba167ebb3c871721c111b1",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[code-publication]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "0f532096f8a95e49a7ebf0c947b35f1263d62477dca35278a5ee52141930d9de",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "ad4821efaef34e47e5aac29c9998f39c7d6509afa216f3db0a0d6d9c69922c51",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "d7c39859c0f207a8272bc77c72c7c4f3bbb732c70a431f8245fc11569f80f1ee",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "c5e2550c9f802d12d7b8586cfa6f996f9368f75c7f0917b7838fa581c2e11cb8",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[missing]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "8133ba89b849e995b1e730c7dcbe8d5417fbc35eec747121823d702920a7e9b0",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[future]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "68cb534e9c7da15e335d99126e32682699e41375e886b29abe9c65cf8373b639",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[reversed]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "a95214eaa4ccf8e7ea85279d1b3c34f5100c8c7d6cf71906b69a0f2718187fcc",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[utc]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "d30b498d8276e0f136c5c1b9ba6c48c704dbc765d5aee9fc1a21ec65975f5c07",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[clock]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "f3bf34f7ce5cca0b1767dcfbe87baf0c90ba917d54a2024ebb953d3d8476fcfc",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[series]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "e29083c7b22b7dfe3015ae8499184c39174e76985cf8ceb65a96de75f0127055",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[body]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "493d55e9d943756ae598f0f0976646bb2ef4177ca70fb2587997d25db8e6ed2d",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[coverage]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "a42460f2d412066e907946c0c6a9bd546c434c073d269555750094e54d5cf1ff",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown",
+      "kind": "failed",
+      "lines": [
+        "E           ValueError: PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ]
+    },
+    {
+      "fingerprint": "bb5a26026bb0cf782002a32d90751e5bc2118a79f39a01326231efd0bfe87925",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[reader-alias]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "3ec25fc01a74046733f1a52abd5818517f53defac9d41731e930cf93401ee9ec",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[reader-code]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "56583b522adf33107e6dd79eca3e5b170b560c912cdab61e85310a1b4484fed2",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[blocked-alias]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "3c30e09bd64c894f10f31f11476ab08048cffb2881fe7f531841bab0c53bcb06",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[blocked-code]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "d9975008c8031232f806fc4fb8e2571bd06c64f0fffd9d284981913fb7712927",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[constructor]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "2d688366390ef82a385e3b869c087c6ecf49eddfa87c8311bb220fddbfb1e76a",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[validator]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "592a7c55748bcf8bb8bc31c543f9e18829023266d341ec28f73382ea4f45f171",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter[source]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "0c19377670a7efefda0b07ee072c6e7116944c23d626237da22bc43ee7894c45",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter[store]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "1dd09252b24e343ec153f4347b4f81bd0b7e298210e092924604218fa00a52c8",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "8e932184431e5e0551ccb7c25c554305387ac5c2386020153d382431001fdd2b",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "3429770a2c922df3e5ddd40da77fb2b7fee2d14c56245d35c5d5a86eb50e0cb3",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "84cdad326d159d4d4e83af2c38331f04005ff8d39c3c2245cacb2f771eb22130",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[alias]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "26d8286293a1c2c4a3523fecdbd533e5527c3464bda7afc009ebb7f86653d21b",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[code]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "da2fa21600efbde17b6b70137bcc039101ed2424d281d77e71ab48b1a3b96056",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[symbol-get]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "dd3a6f84ac39831cd69da52c93d85ec6f8bd925386b07995eefbbab862b97310",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-get]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "ab7f401399cc6206f761e8507e9d99fa0223d27585d7b3c4ab0e8ffdc31ff728",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-set]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "9ae905a9a262c19c60fca445eeff12fd8420d9155f397851cb4850f8243aafd8",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[empty]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "a70f567124fb6cfbd2b17d98b9f06186f6a52e00954d73380297d69865273468",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[coherent]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "949c7e953e9abf8338564e81c0db5529330c6bdba0788e6929c9b0a697b1c312",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "7947414aeba9d6b33dc55d473fdf6e71cf7fb0bb7d807355a10bc5d7a4065fa7",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "defa709a99de257a62e546ec967c3db7f563ffc699bf719be98e96892ca8b5ff",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[layout]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "cbc1182d077dbd679da5b438e5dd9b52353bf543899cb7c650cc7fdd83b66af1",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[links]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "376003770fbc8db21e9dc8715c08656e7e7aead16d25e0a5d7e131f3a78ba332",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-completeness]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "91bbeb091cf08a312a5848533581c8ec83d2f051a9125852617a82e4a562b781",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-read-context]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "9a486d54c9f70ecbfc84f280ce2aca04630cf0d90ab18d6db13b10f6339a6400",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-stage-a]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "c86cb9499eb40b8053d1dc298577c19bb0192e18e9956faa7d0b52dc31bbd628",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-completeness]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "1e6554af489eeed290c6bae5246191a8abc08b8b7655473e3409ab5d6c36d6c9",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-read-context]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "f1d2373c2a99343c0d818857936824783ccba0fbce6403fa75b9a812d8b65b04",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-stage-a]",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "11a2c9495c3cddaf9d59b210c92878f6cde3783bab4bc2773b07bb9902205c93",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor",
+      "kind": "failed",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    },
+    {
+      "fingerprint": "a8d01f01010637027551172ab2e3a052903c253dc7c05fb1e88c228a7ddbad39",
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable",
+      "kind": "failed",
+      "lines": [
+        "E       AssertionError: ('', 'Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             world = _world()",
+        "E           File \"/work/tests/unit/ctl/test_stage_a_wiring.py\", line N, in _world",
+        "E             asyncio.run(load())",
+        "E             ~~~~~~~~~~~^^^^^^^^",
+        "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "E             return runner.run(main)",
+        "E                    ~~~~~~~~~~^^^^^^",
+        "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "E             return self._loop.run_until_complete(task)",
+        "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "E             return future.result()",
+        "E                    ~~~~~~~~~~~~~^^",
+        "E           File \"/work/tests/unit/ctl/test_stage_a_wiring.py\", line N, in load",
+        "E             assert report.complete, (report, _history_failure_context(bundle))",
+        "E                    ^^^^^^^^^^^^^^^",
+        "E         AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol=\\'BTCUSDT\\', timeframe=<Timeframe.H1: \\'1h\\'>, state=<SeriesState.FAILED: \\'FAILED\\'>, pages=0, bars=0, first_open_ms=None, reason=\\'ValueError\\'), SeriesOutcome(symbol=\\'BTCUSDT\\', timeframe=<Timeframe.D1: \\'1d\\'>, s",
+        "E         ')",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', '\\nimport json\\nimport sys\\nfrom types import ModuleType\\nsys.path[:0] = [sys.argv[1], sys.argv[2]]\\nimport trader.marketdata.candle_store as store\\nname = \"trader.admin.ctl.market_source\"\\nassert name not in sys.modules\\nseal = store._SERIES_OBSERVATION_SEAL\\ncalls = []\\ndef foreign(_source):\\n    calls.append(\"donor"
+      ]
+    }
+  ],
+  "next": "one originalhealthy probe with bounded originalRAISE observation, no predicate/clock/TTL relaxation; onlyfailed54 afteractualrepair, no14replay",
+  "original_pytest_log_sha256": "14c49b15252045d652c22f8b1720532a9c8124e06c499e91eede57a3286fc1c8",
+  "original_summary_sha256": "2be3ecc5be5d8b803b6cc41d1f275491d5cd03eeda60baf599b9621b6494c231",
+  "outcomes": {
+    "failed": 54,
+    "passed": 14
+  },
+  "outer_result_sha256": "605867b4bcbce1186a988955ad73e0f1304761782dfbaf06867013ec0db87fc8",
+  "passed": 14,
+  "phase5": "OPEN",
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_head": "633407e1c412b636d0652fa40f046a71217203aa",
+  "tree": "66aac9d16e089604960bc1198046d01816e3fce5"
+}

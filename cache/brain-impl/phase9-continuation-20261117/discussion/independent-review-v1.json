@@ -1,0 +1,15 @@
+{
+  "source_sha256": "f63f542d5c64fb575ab9a0cbaafec7f6b911b9d5e9f2087a1a1cd518d379d1b0",
+  "test_sha256": "6adef268630349fe4f73059504b7ebf48890c82c7846f7e46f5b497af236eec4",
+  "reviewer": "/root/p9_source_audit",
+  "status": "CHANGES_REQUIRED",
+  "findings": [
+    "unbound post-FINISH forecasts can change candidate plan",
+    "pre-submit refusal leaves _issued pending",
+    "runtime.cancel cleanup unbounded",
+    "exchange deadline not checked at actual completion",
+    "repair fixture renews original deadline"
+  ],
+  "runtime": "UNRUN",
+  "next": "same author repairs; rerereview exact final source"
+}

@@ -1,0 +1,30 @@
+{
+  "status": "APPROVED_SOURCE_PREPARATION_ONLY",
+  "reviewer": "Root Codex01a1e732 / win-naji",
+  "head": "439e11d76593ad8858cce7d10d029f6e95352c32",
+  "pins": {
+    "src/trader_harness/providers/local/ollama.py": "82b743418609518f78a04df7e7cba21f7958b2fb6735ede7e4ebddc83e96a69f",
+    "tests/unit/brain/test_ollama_adapter.py": "64d94226c0e35bc4cbd493c0c342adbc98e84dac72b11febfc2b7693ddb2d368",
+    "docs/evidence/phase-8/hunks/local-adapter/tests__architecture__rules__scope_brain.py.patch": "1ae387650a8d32bd0a10824d10897cbed259774497c663ad959180115b161509"
+  },
+  "independent_source_IR": "271f9442dca67d048b123013eb4e262a0219791995a2518709d52ab1e81837dd",
+  "review_scope": "Full adapter source and all test definitions; final three OSError expectation changes directly reviewed. No product imports/execution.",
+  "closed_findings": [
+    "Fixed request cookie handling and rejection of untrusted cookie/redirect/remote/tool/thinking state",
+    "Actual raw stream and iterator same-task cleanup; bounded retained-resource retirement and explicit permanent disabling on debt",
+    "Immutable validated request snapshot used for body/model/deadline",
+    "Parse completion checked against original Clock deadline",
+    "Cleanup interval bounded by original monotonic expiry; no renewed request budget",
+    "L1 explicit owner close retry preserves first failing resource and retains retry",
+    "L2 expired no-send returns TIMEOUT without nonexistent cleanup debt, next valid request still allowed",
+    "Three tests now expect exact original OSError while preserving permanent debt/no-reuse assertions"
+  ],
+  "open_limits": [
+    "Underlying httpx client marks itself closed before transport finalization; after a transport close failure actual transport retry cannot be proven. Permanent cleanup debt is retained and no ready/reuse claim allowed.",
+    "Actual scope patch remains held pending owner adoption: no current shared grant change",
+    "Native O3 values, original Core consumer/receipts/status, service/model installation and actual inference not implemented/qualified by this library"
+  ],
+  "tests": "32 definitions, all UNRUN; static evidence only",
+  "acceptance": "Not whole gate or phase acceptance; ready for integration in unfinished PR205 only",
+  "blocking_source_findings": []
+}

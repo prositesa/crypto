@@ -1,0 +1,96 @@
+{
+  "status": "CLOSED2_OPEN1_SOURCE_ONLY",
+  "at_utc": "2026-11-17T04:04:01.423157+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "author": "/root/maintenance_recovery",
+  "baseline_review": "f4148357a884393ae919f7068742bc2e09b2735df369950f46a8d4d5d81120d6",
+  "baseline_freeze": "7ea00d41dbbc8208b1501574fa98e176cb00c5fdc992ace0e5936b26c66ac219",
+  "current_freeze": "0308d516bf8eb3c2cd0b1d21f1e13106dad2e81c492779633cbc48e834a72248",
+  "scope": "Full actual R2 delta in execution/new tests; reuse exact unchanged Service/old tests and full R1 integrated review. Source/AST/data reads only. No product/import/test/Mypy/scanner/Git/physical source execution or edits.",
+  "findings": [
+    {
+      "id": "A4-01",
+      "disposition": "CLOSED_ORIGINAL_CASES_SOURCE",
+      "details": "Defining primitive_names now includes every actual consumed module builtin (1195-1220); explicit absent sentinel is held and checked at1277 before class census. current uses closed native_vars1288. The same definitions are held across waits. Original vars/type/tuple/all/sum/object donor cases now refuse before their execution through Service API. A post-await ordering hole remains under A4-03 below."
+    },
+    {
+      "id": "A4-02",
+      "disposition": "CLOSED_SOURCE",
+      "details": "Constructor retains MethodType(_selected_parts, parts) at198-201; exact carrier weak identity is included in issued table290 and current318. Current checks native MethodType + retained function + __self__ identity at335-340 before parts.quotes344. Added NativePaperInputParts class/functions and current dependency class binding retain the original data kind/lookup. This is an original-issued data anchor, not a callable self-bootstrap or new authority."
+    },
+    {
+      "id": "A4-03",
+      "disposition": "OPEN_ONE_CONCRETE_POSTAWAIT_CLASSIFICATION",
+      "fixed": [
+        "Exact original request set is included in issued state291/current319 and held locally by _retain682 and _close parameter914. Normal observed completions are removed only once observer receives result/error; cancelled observers retain task including terminal failure until actual close.",
+        "Actual subscription returned by original Hub is bound into same issued state469; current320 rejects replacement before _admit/getters/close. _read_events now checks retained definition before reading subscription.",
+        "Close passes held metadata and original request set into actual cleanup task906. It normally checks unchanged cleanup function and current owner after gather943-956 and after physical Source quiesce966-979 before actor.close calls981-983. Real prior failures are grouped and retained; source failures stop provider disposal.",
+        "Parts replacement/ledger replacement/subscription replacement/detachedfailure/postquiesce-donor controls are added, with restoration and real original operation/physical holds."
+      ],
+      "remaining": {
+        "path": "src/trader/sys/service/paper_execution.py",
+        "lines": [
+          938,
+          939,
+          940,
+          941,
+          942,
+          943,
+          956
+        ],
+        "title": "A mutable primitive is invoked after gather and before the new cleanup reauthentication",
+        "actual_expression": "errors.extend(value for value in outcomes if isinstance(value, BaseException))",
+        "reproduction_by_source": "Use the actual retained request/held-market scenario. Start Service.close while genuine request is pending, so original _close has passed its initial metadata guard and is suspended in await asyncio.gather(...). Add only paper_execution.isinstance = recording wrapper returning native isinstance, keeping all function/code/cells/owners original. Release the real pending operation. On the first returned Task outcome line942 invokes the donor BEFORE cleanup_guard is checked/called at943-956. The new primitive absence census can only reject later. This violates the exact before-callback claim; no broader security or financial effect is inferred.",
+        "minimum_fix": "Do not consume live module primitives or candidate callbacks before post-await authentication. Use a retained native classification primitive while preserving actual outcomes for first-error grouping, or arrange equivalent authenticated order. If the new guard refuses, preserve those real prior task failures as well as the refusal, not just the later metadata error.",
+        "meaningful_control": "During the actual held request drain, donate only module isinstance before gather returns; assert zero donor calls, original retained task physically finished or retained as debt, and original error leaf survives with metadata refusal where present. Restore exact original alias absence, preserving failed first run."
+      }
+    }
+  ],
+  "two_key_control": {
+    "disposition": "SOURCE_CONTROL_ADDED_RUNTIME_OPEN",
+    "fixture": "newtest45-81 selects BTCUSDT and ETHUSDT explicitly; _extra_key_profile85-117 supplies ETH public funding HTTP; _extra_key_market121-260 wraps real fake-exchange routes and socket producer only; no native DTO/Store/state injection.",
+    "assertion": "newtest1043-1063 executes original service.start_execution, observes original MarketHub.watch with both keys, checks actual watched set/verdicts and actual paired MARKET saved value, same preview risk.",
+    "limits": "No runtime executed by reviewer; actual parser/data/timing viability and full multi-key freshness/financial scope remain to be demonstrated. Existing one-key controls unchanged."
+  },
+  "proof": {
+    "all4_R2_to_R1_whole_byte_inverse_verified": true,
+    "Service_and_old_service_test_identical_R1": true,
+    "actual39_literal_selectors_validated_without_import": true,
+    "reserved_request_parametrize_absent": true,
+    "current_inputTest_f1bc_dependency_join": "reuse R1 independent proof; _offloop_actual_core and original retained helper unchanged from e93 consumed by A",
+    "no_old_lower_or_native_abi_change": true,
+    "R1_service_private_owner_and_same_market_composition_review_reused": true
+  },
+  "artifacts": {
+    "SOURCE_FREEZE.json": "0308d516bf8eb3c2cd0b1d21f1e13106dad2e81c492779633cbc48e834a72248",
+    "R1_BYTE_INVERSE.json": "04dc5334e60b4dc9cd79b00e63898f0c372fba15fc5e67fb17ec28e5dab97b08",
+    "REMEDY_SOURCE_PROOF.json": "d4082cc6a559988125a1c5e3784eed4f288419f54e1900e190af0c519707defe",
+    "REVIEW_REMEDY.patch": "098371219ca0a029c99a1b4c823dfd1ce607827d0cdd1b707e88c296df585561",
+    "STATIC_FINAL.json": "9773df2e3f339502e2cbbc42e8ea539dcea5dd8cf1eaa2524eb6a0ccb0287c50",
+    "SELECTORS.json": "e283e581490458762dadc6bb8478f76bfe66884e171365cc740842d7fc867170"
+  },
+  "source_files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r2\\src\\trader\\sys\\service\\paper_service.py"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r2\\tests\\unit\\service\\test_native_paper_service.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "7d1f0e63e3f2f5cae921b3d59931ad82ba435e6a93f3a5adb98174f56b420c25",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r2\\src\\trader\\sys\\service\\paper_execution.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "44ecc48d38ff9e009cab5dab3388ae04c92333e2ff6b4bf8d71cf58b71cd42db",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r2\\tests\\unit\\service\\test_default_paper_execution.py"
+    }
+  ],
+  "preparation_note": "First read-only patch display attempted a missing separator substring and raised ValueError; retried plain bounded source display. No source/check/artifact acceptance depended on that display.",
+  "acceptance": "R2 is not C0. One finite same-family postawait primitive ordering defect remains; author notified. R1/R2 immutable. No typing/runtime/first PAPER/Bootstrap B/Admin C/gates/wholephase qualification is inferred."
+}

@@ -1,0 +1,175 @@
+--- v2/DISPATCHER.py
++++ v3/DISPATCHER.py
+@@ -1,4 +1,4 @@
+-"""Native201 exact58 diagnostic preparation; formal pre-gate history remains unqualified. Never execute without separate Root release. Source oracle RED refuses before materialization."""
++"""Native201 exact58 diagnostic preparation; formal pre-gate history remains unqualified. Never execute without separate Root release. A fresh source-only observation and passing bounded oracle are required before materialization."""
+ from pathlib import Path
+ import ast
+ import hashlib
+@@ -24,22 +24,15 @@
+ assert re.fullmatch('[a-z0-9-]+', work_name)
+ assert re.fullmatch('[A-Z0-9-]+', label)
+ assert mode == 'pytest' and leg == 'A'
+-assert work_name == 'p6-native201-unit58-diagnostic-v2'
+-assert label == 'DIAG-P6-NATIVE201-UNIT58-V2-A'
+-E = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v2'
+-ADMISSION = 'DIAGNOSTIC_ONLY_PREGATE_HISTORY_UNQUALIFIED'
++assert work_name == 'p6-native201-unit58-diagnostic-v3'
++assert label == 'DIAG-P6-NATIVE201-UNIT58-V3-A'
++E = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v3'
++ADMISSION = 'DIAGNOSTIC_SOURCE_ONLY_HISTORICAL_PG_UNQUALIFIED'
+ P = extended_io(R / pg_rel, R / '.cache/p6-full-closure')
+ S = extended_io(R / selector_rel, R / '.cache/p6-full-closure')
+-assert P == extended_io(R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native-release-root-control-source3-current-safe-input-pg-v1/current-pg', R / '.cache/p6-full-closure')
++assert P == extended_io(E, R / '.cache/p6-full-closure')
+ assert S == extended_io(E / 'SELECTORS27.json', R / '.cache/p6-full-closure')
+-pg_bytes = (P / 'RESULT.json').read_bytes()
+-assert hashlib.sha256(pg_bytes).hexdigest() == '89f373b6473f6cf07e8e0df37deeb442b1bad6ca4411e4f5b9c2dc7503bc2485'
+-pg = json.loads(pg_bytes)
+-assert pg['included_RAW_and_all_metadata_before_after_exact']
+-# Prior PG is reused only as an exact source-identity observation, never current-tool admission.
+-HEAD, TREE = pg['head'], pg['tree']
+-expected_count = pg['git_metadata_count']
+-assert (HEAD, TREE, expected_count) == ('c5028d2cc45e417cda3f160e72505b688f371681', '0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159', 2546)
++HEAD, TREE, expected_count = 'c1bea7fe0ca5aa20ea282d10a0fd38cf31c4aeb7', '382a90d888fb50d5474c8a5e9b88c1495e32c1f2', 2546
+ F = R / '.claude/worktrees' / work_name
+ N = S.parent / label
+ T = E / 'tools/pregate.py'
+@@ -53,17 +46,29 @@
+ sha = lambda data: hashlib.sha256(data).hexdigest()
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+ assert sha(T.read_bytes()) == TSHA and sha(H.read_bytes()) == HSHA and sha(W.read_bytes()) == WSHA
+-checker_path = E / 'source_oracle_check.py'
++checker_path = E / 'source_observation.py'
+ checker_bytes = checker_path.read_bytes()
+-assert sha(checker_bytes) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'
+-checker_namespace = {'__name__': 'native201_source_oracle_preflight', '__file__': str(checker_path)}
++CHECKER_SHA = '700c51541ec46712e815b4caf9b51a190d01f7feea2c95f6495742e598031df1'
++assert sha(checker_bytes) == CHECKER_SHA
++checker_namespace = {'__name__': 'native201_source_observation', '__file__': str(checker_path)}
+ exec(compile(checker_bytes, str(checker_path), 'exec'), checker_namespace)
+-# This validates complete current metadata before source reads or any clone/label I/O.
+-oracle = checker_namespace['check'](R, E)
++source_repository = R / '.claude/worktrees/p6-native-release-facts'
++frozen_manifest = (E / 'SOURCE_ONLY_OBSERVATION.json').read_bytes()
++assert sha(frozen_manifest) == '9c412c78bdde93aa85c22ffcc1514511ecf120c6039f025746e8d9da34329a2f'
++manifest = json.loads(frozen_manifest)
++assert manifest['status'] == 'SOURCE_ONLY_OBSERVATION'
++assert (manifest['head'], manifest['tree'], manifest['git_metadata_count']) == (HEAD,TREE,expected_count)
++# Complete metadata/OID/index fence precedes all tracked source content reads and clone I/O.
++source_now = checker_namespace['capture'](source_repository, E)
++assert source_now == manifest
++oracle = checker_namespace['check'](source_repository,E)
+ frozen_oracle = (E / 'SOURCE_ORACLE_RESULT.json').read_bytes()
+-assert sha(frozen_oracle) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53' and oracle == json.loads(frozen_oracle)
+-assert not oracle['findings'], oracle['findings']
++assert sha(frozen_oracle) == '7a26b491b0a3124a4011f05ac3cb903b261bbc096cb205538377b2b959e2c956'
++assert oracle == json.loads(frozen_oracle) and not oracle['findings']
++assert sha((E / 'SOURCE_DELTA.json').read_bytes()) == 'c66afd0335084880fe341bae6992c1740f5e8f72619bf846aa7f1b90ba57f29d'
+ assert oracle['status'] == 'SOURCE_ORACLE_PASS_BOUNDED_NOT_PREGATE'
++OBSERVATION_SHA = sha(frozen_manifest)
++ORACLE_SHA = sha(frozen_oracle)
+ assert not (R / '.cache/integration/receipts' / (label + '.json')).exists()
+ assert not (R / '.cache/linux-gate' / label).exists()
+ assert not F.exists() and not N.exists()
+@@ -83,28 +88,9 @@
+     page_preflight = page_namespace['validate_page_pins'](F)
+     page_preflight['guard_sha256'] = sha(page_guard.read_bytes())
+ 
+-# Reuse the exact already-qualified public RAW/index capture; no protected file access.
+-capture_path = E / 'tools/capture_source.py'
+-CAPTURE_SHA = '14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267'
+-capture_source_bytes = capture_path.read_bytes()
+-assert sha(capture_source_bytes) == CAPTURE_SHA
+-source = ast.parse(capture_source_bytes.decode('utf-8'))
+-functions = [node for node in source.body if isinstance(node, ast.FunctionDef) and node.name in {'git', 'capture'}]
+-assert len(functions) == 2
+-import stat
+-namespace = dict(globals())
+-exec(compile(ast.Module(body=functions, type_ignores=[]), '<same-current-public-source-capture>', 'exec'), namespace)
+-capture = namespace['capture']
+-assert sha(capture_path.read_bytes()) == CAPTURE_SHA
+-before = capture()
+-assert sha(capture_path.read_bytes()) == CAPTURE_SHA
+-saved_after_bytes = (P / 'AFTER.json').read_bytes()
+-assert sha(saved_after_bytes) == pg['after_sha256']
+-saved_source = json.loads(saved_after_bytes)
+-assert saved_source['pregate_sha256'] == '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'
+-assert {key: value for key, value in before.items() if key != 'pregate_sha256'} == {key: value for key, value in saved_source.items() if key != 'pregate_sha256'}
+-assert before['pregate_sha256'] == TSHA
+-# Old-tool and new-tool pins are deliberately separate; no old receipt is retagged.
++# The new run compares against the fresh current-source manifest, never old PG source.
++before = checker_namespace['capture'](F,E,detached=True)
++assert {k:v for k,v in before.items() if k != 'branch'} == {k:v for k,v in manifest.items() if k != 'branch'}
+ seen = {}
+ directory_AST_inputs = {}
+ literal_parameter_inputs = {}
+@@ -122,7 +108,7 @@
+     assert name.startswith('tests/') and '..' not in name.split('/')
+     assert name != PROTECTED
+     if not name.endswith('.py'):
+-        assert len(parts) == 1 and name in pg['actual_affected_paths']
++        assert len(parts) == 1 and False
+         literal_inputs = sorted(path for path in before['files'] if path.startswith(name.rstrip('/') + '/') and path.endswith('.py'))
+         assert literal_inputs
+         directory_AST_inputs[name] = literal_inputs
+@@ -155,26 +141,51 @@
+                 assert all(not (isinstance(item, ast.Constant) and item.value == 'request') for item in arg.elts)
+ 
+ assert not directory_AST_inputs and not literal_parameter_inputs
++literal_case_count = 0
++for selector in selectors:
++    filename, function_name = selector.split('::')
++    node = next(n for n in seen[filename].body if isinstance(n, ast.FunctionDef) and n.name == function_name)
++    cases = 1
++    for decorator in node.decorator_list:
++        if isinstance(decorator, ast.Call) and isinstance(decorator.func, ast.Attribute) and decorator.func.attr == 'parametrize':
++            assert len(decorator.args) >= 2 and isinstance(decorator.args[1], (ast.List, ast.Tuple))
++            cases *= len(decorator.args[1].elts)
++    literal_case_count += cases
++assert literal_case_count == 58
+ command = [mode, '--leg', leg, '--label', label, '--', *selectors]
+-assert command[:6] == ['pytest', '--leg', 'A', '--label', 'DIAG-P6-NATIVE201-UNIT58-V2-A', '--']
++assert command[:6] == ['pytest', '--leg', 'A', '--label', 'DIAG-P6-NATIVE201-UNIT58-V3-A', '--']
+ if literal_parameter_inputs:
+     (N / 'LITERAL_PARAMETERS.json').write_text(json.dumps(literal_parameter_inputs, indent=2) + '\n', encoding='utf-8')
+ (N / 'BEFORE.json').write_text(json.dumps(before, indent=2) + '\n', encoding='utf-8')
+-(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'pregate_result_sha256': sha((P / 'RESULT.json').read_bytes()), 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'source_identity_only_previous_pg': True, 'new_tool_sha256': TSHA, 'helper_sha256': HSHA, 'source_oracle_receipt_sha256': sha(frozen_oracle), 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
++(N / 'START.json').write_text(json.dumps({'head': HEAD, 'tree': TREE, 'worktree': str(F), 'label': label, 'command': command, 'selectors_literal_AST_validated': True, 'directory_AST_inputs': directory_AST_inputs, 'no_reserved_literal_request': True, 'page_source_pin_preflight': page_preflight, 'source_only_observation_sha256': OBSERVATION_SHA, 'old_pg_is_historical': True, 'wrapper_sha256': WSHA, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'source_identity_current_observation': True, 'new_tool_sha256': TSHA, 'helper_sha256': HSHA, 'source_oracle_receipt_sha256': sha(frozen_oracle), 'protected_physical': before['protected_physical']}, indent=2) + '\n', encoding='utf-8')
+ with (N / 'OUTER.stdout.log').open('xb') as out, (N / 'OUTER.stderr.log').open('xb') as err:
+     child = subprocess.Popen([sys.executable, '-I', '-B', '-X', 'utf8', str(W), str(F), label, '--diagnostic', *command], cwd=R, env=env, stdout=out, stderr=err)
+     (N / 'PROCESS.json').write_text(json.dumps({'workflow_pid': os.getpid(), 'wrapper_pid': child.pid}, indent=2) + '\n', encoding='utf-8')
+     print('CURRENT_BOUNDED_DIAGNOSTIC_RUNNING', label, child.pid, flush=True)
+     code = child.wait()
+-after = capture()
++after = checker_namespace['capture'](F,E,detached=True)
+ (N / 'AFTER.json').write_text(json.dumps(after, indent=2) + '\n', encoding='utf-8')
+ exact = (before == after and sha(T.read_bytes()) == TSHA and sha(H.read_bytes()) == HSHA and sha(W.read_bytes()) == WSHA
+-         and sha(checker_path.read_bytes()) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'
+-         and sha((E / 'SOURCE_ORACLE_RESULT.json').read_bytes()) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53'
+-         and sha(capture_path.read_bytes()) == CAPTURE_SHA
+-         and sha((P / 'AFTER.json').read_bytes()) == pg['after_sha256'])
+-result = {'head': HEAD, 'label': label, 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': exact, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'formal_pregate_history': 'HOLD', 'stdout_sha256': sha((N / 'OUTER.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'OUTER.stderr.log').read_bytes()), 'status': 'TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY'}
++         and sha(checker_path.read_bytes()) == CHECKER_SHA
++         and sha((E / 'SOURCE_ORACLE_RESULT.json').read_bytes()) == ORACLE_SHA
++         and sha((E / 'SOURCE_ONLY_OBSERVATION.json').read_bytes()) == OBSERVATION_SHA)
++result = {'head': HEAD, 'label': label, 'exit': code, 'included_RAW_and_all_metadata_before_after_exact': exact, 'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'formal_pregate_history': 'HOLD', 'source_only_manifest_sha256': OBSERVATION_SHA, 'stdout_sha256': sha((N / 'OUTER.stdout.log').read_bytes()), 'stderr_sha256': sha((N / 'OUTER.stderr.log').read_bytes()), 'status': 'TERMINAL_OUTER_CHECK_ACTUAL_RECEIPT_AND_SUMMARY'}
+ (N / 'OUTER_RESULT.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
++import shutil
++artifact = F / '.cache/linux-gate' / label
++archive = N / 'actual-results'
++assert artifact.is_dir() and not archive.exists()
++assert (artifact / 'receipt.json').is_file()
++assert any(artifact.rglob('summary.json')), 'missing original terminal summary'
++shutil.copytree(artifact, archive)
++def archive_inventory(root):
++    return {str(p.relative_to(root)).replace('\\','/'): sha(p.read_bytes()) for p in root.rglob('*') if p.is_file()}
++assert archive_inventory(artifact) == archive_inventory(archive)
++canonical_archive = R / '.cache/linux-gate' / label
++assert not canonical_archive.exists()
++shutil.copytree(artifact, canonical_archive)
++assert archive_inventory(artifact) == archive_inventory(canonical_archive)
++(N / 'ARCHIVE_PROOF.json').write_text(json.dumps({'original':str(artifact),'archive':str(archive),'files':archive_inventory(archive),'exact':True},indent=2)+'\n',encoding='utf-8')
+ print('CURRENT_BOUNDED_DIAGNOSTIC_TERMINAL', json.dumps(result), flush=True)
+ print((N / 'OUTER.stdout.log').read_text(encoding='utf-8')[-2500:])
+ print((N / 'OUTER.stderr.log').read_text(encoding='utf-8')[-1000:])

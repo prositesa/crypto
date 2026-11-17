@@ -1,0 +1,32 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "before": "f72b4ec6838275bbd81644d6b647c14b6f6785c754f89de76c4c097bd10618eb",
+    "ruff": {
+      "exit": 1,
+      "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)\n    --> src\\trader\\sys\\service\\paper_execution.py:1016:39\n     |\n1014 |             resume(held, owner, retiring=True, error=error)\n1015 |             return\n1016 |     except native_catches as caught:  # noqa: BLE001 -- Preserve original task failures alongside any cleanup metadata refusal.\n     |                                       ^^^^^^^^^^^^^^\n1017 |         failure = caught\n1018 |     if errors:\n     |\nhelp: Remove unused `noqa` directive\n     |\n1015 |             return\n     -     except native_catches as caught:  # noqa: BLE001 -- Preserve original task failures alongside any cleanup metadata refusal.\n1016 +     except native_catches as caught:\n1017 |         failure = caught\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": "f72b4ec6838275bbd81644d6b647c14b6f6785c754f89de76c4c097bd10618eb"
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "before": "0186963a64b121eef053bd8137a7b59d51884a57b530c52ea65d87ff5875581c",
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": "0186963a64b121eef053bd8137a7b59d51884a57b530c52ea65d87ff5875581c"
+  }
+]

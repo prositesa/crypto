@@ -1,0 +1,56 @@
+{
+  "status": "SOURCE_ONLY_READ_BOUNDARY_CENSUS",
+  "calls": [
+    {
+      "line": 32,
+      "call": "subprocess.run",
+      "arguments": "['git', '-C', wt, *args]"
+    },
+    {
+      "line": 43,
+      "call": "path.read_bytes",
+      "arguments": ""
+    },
+    {
+      "line": 445,
+      "call": "helper.read_bytes",
+      "arguments": ""
+    },
+    {
+      "line": 146,
+      "call": "path.read_bytes",
+      "arguments": ""
+    },
+    {
+      "line": 465,
+      "call": "helper.read_bytes",
+      "arguments": ""
+    },
+    {
+      "line": 519,
+      "call": "subprocess.run",
+      "arguments": "[str(VENV / 'ruff.exe'), *args, *py]"
+    },
+    {
+      "line": 525,
+      "call": "subprocess.run",
+      "arguments": "[str(VENV / 'python.exe'), '-m', 'mypy', '--strict', *py]"
+    },
+    {
+      "line": 184,
+      "call": "subprocess.run",
+      "arguments": "['git', '-C', self.wt, 'cat-file', '--batch']"
+    },
+    {
+      "line": 462,
+      "call": "provider_path.read_bytes",
+      "arguments": ""
+    }
+  ],
+  "raw_git": "Private helper called only for metadata/bounded contentdiff/checkedoid body. Public dispatcher git wrapper rejects all unknown calls and defaults.",
+  "body": "Resolved current/base metadata -> protected name or OID check -> rawcatfile -> rawGitSHA1 -> fence. No Path source read before completecurrent/indexfence.",
+  "physical": "current_bytes walks only prevalidated currentmetadata then resolves/checks regularbytes and rawGitSHA1; it runs before/after original external static commands and before/after main.",
+  "batch": "Allids syntactic/type+namescovered checks; protected7 uses fixedfact; any other protectedbasename refuses. Only ordinaryOIDlist reaches real batch; everyheader/size/rawGitSHA1 checked.",
+  "literal_control_branch": "Original --check-controls code is preserved but unreachable through private entry (exact twoargv/defaultsource only). This private tool cannot accept caller selected paths/mappings/bases.",
+  "external_limit": "Original external tools only on complete current source after fence; caller must provide an already safely materialized immutable worktree. Concurrency mutations during external execution remain detectable at afterfence and nonzero, not proof against an adversarial OS."
+}

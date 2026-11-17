@@ -1,0 +1,143 @@
+{
+  "format": "p6.coremeta.retained-startup-join3.independent-source-review.v1",
+  "at_utc": "2026-11-17T03:13:51.518477+00:00",
+  "reviewer": "/root/p6_disable_role_review; nonauthor of this source3",
+  "disposition": "C0_BOUNDED_CURRENT_STARTUP_JOIN3_SOURCE_ONLY",
+  "blocking_new_source_findings": [],
+  "subject": {
+    "checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\CHECKPOINT.json",
+    "checkpoint_sha256": "badd7599a9902318635b1e5450aed5458b9e64f497a596ff57627318962c6e68",
+    "manifest_sha256": "7ffbd94335d8db24fad2462cf45614913508bb91d3345bc21236e00290753aaf",
+    "source3_before": {
+      "src/trader/store/runtime.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\base\\src\\trader\\store\\runtime.py",
+        "sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640"
+      },
+      "src/trader/sys/service/execution_bootstrap.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\base\\src\\trader\\sys\\service\\execution_bootstrap.py",
+        "sha256": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb"
+      },
+      "tests/unit/service/test_production_execution_inputs.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\base\\tests\\unit\\service\\test_production_execution_inputs.py",
+        "sha256": "7e371b8f377e162556ccce2d5d1c86be8dd2e35ad0f70586ded9d9c3eebcc993"
+      }
+    },
+    "source3_after": {
+      "src/trader/store/runtime.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\target\\src\\trader\\store\\runtime.py",
+        "sha256": "3e219a5b8cc92ebe9c3b02619bbca3f8dff3182afa19a653fbb3a51c935caa09"
+      },
+      "src/trader/sys/service/execution_bootstrap.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\target\\src\\trader\\sys\\service\\execution_bootstrap.py",
+        "sha256": "357d6dc65b3591a14f55e5e41365aba5a6f064dda8101da082307370a699d000"
+      },
+      "tests/unit/service/test_production_execution_inputs.py": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\target\\tests\\unit\\service\\test_production_execution_inputs.py",
+        "sha256": "6da04bbf468b00a6928629b81b6fdb8578aa21e6c781099b2a3617178188613c"
+      }
+    },
+    "lease_sha256": "4108908eccf795767644aa916e75bef3aedf805520eb5cfae68c0ce9ae60c518",
+    "preflight_sha256": "2b62b9fbdce3c326aa6611c17f26c1a833aa3cf21f2438a48bb59f0de0c58873"
+  },
+  "independent_scope_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\independent-current-join3-review-v1\\INDEPENDENT_SCOPE_PROOF.json",
+    "sha256": "8b6d4638591f210d16d32541d78fc693204f912f4eb584df34e78ac9fa64d552",
+    "result": "Whole byte forward/back inverse3 independently reconstructed; Runtime27 oldmethods/Bootstrap33oldmethods and existing test4 raw+AST held. No static execution."
+  },
+  "retained_prior_review": {
+    "checkpoint": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\proposal\\freeze-v1\\CHECKPOINT.json",
+    "checkpoint_sha256": "26514d580bdd1d493754e93a2dd03916a4a9ce17d6baeb0f0e87e3b7567e1834",
+    "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\independent-review-v1\\SOURCE_REVIEW.json",
+    "review_sha256": "0151d1a73fe3189d96b8ac47578a785670a1b876a96200fe21c9a40cafc18f37",
+    "reuse": "Original Meta20 review reused by identity, not repeated. Exact six Runtime schema_read_context/read_core_schema/open_market_schema/market_schema_fact/close/_release_reader_current raw+AST match old reviewed proposal; current R16 originalothermethods remain byteheld."
+  },
+  "assessment": [
+    {
+      "contract": "Genuine current retained startup order",
+      "source": [
+        "target/src/trader/sys/service/execution_bootstrap.py:527",
+        "target/src/trader/sys/service/execution_bootstrap.py:540",
+        "target/src/trader/sys/service/execution_bootstrap.py:543",
+        "target/src/trader/sys/service/execution_bootstrap.py:556"
+      ],
+      "result": "Same original RetainedJob invokes genuine Core open, then original grade. Only a non-BLOCKER and not-revoked owner opens the same Runtime market metadata with original settings and wait_for_dead_holder=True. Vault state and original NativePreflight follow; no new startup job, detached worker, retry, fabricated facts, Schema0 or Root observer dependency."
+    },
+    {
+      "contract": "Actual default service relation",
+      "source": [
+        "old20/target/src/trader/sys/service/app.py:657",
+        "old20/target/src/trader/sys/service/app.py:689",
+        "old20/target/src/trader/sys/service/admin_composition.py:196"
+      ],
+      "result": "Held original start_owned awaits bootstrap.prepare before invoking server_factory. Thus this source addition orders genuine Market startup before AdminLifetime/SchemaReads captures its Runtime context. App and factory original bytes are unchanged; this is causal source composition, not observed default startup or native acceptance."
+    },
+    {
+      "contract": "Revocation and cancellation retain original physical work",
+      "source": [
+        "target/src/trader/sys/service/execution_bootstrap.py:543",
+        "target/src/trader/sys/service/execution_bootstrap.py:556",
+        "target/src/trader/sys/service/execution_bootstrap.py:563",
+        "target/src/trader/sys/service/execution_bootstrap.py:568",
+        "target/src/trader/sys/service/execution_bootstrap.py:886"
+      ],
+      "result": "Revocation after Core/grade skips Market and fresh vault consumption. During actual Market work, logical cancellation/revocation does not pretend physical cancellation; same original preflight job remains retained and reap joins it. Result after revocation is refused at existing post-quiesce boundary. Existing private _preflight_result assignment before final revocation check is unchanged and cannot be returned to a subsequent prepare because its first check rejects _closed."
+    },
+    {
+      "contract": "Same current Runtime with Meta lifetime, original R16 authority held",
+      "source": [
+        "target/src/trader/store/runtime.py:442",
+        "target/src/trader/store/runtime.py:565",
+        "target/src/trader/store/runtime.py:647"
+      ],
+      "result": "Contextual patch starts from currentfab734 Runtime. Original27 methods, startup_call/financial/PAPER helpers and defining parent publication are byteheld. Meta island is identical to prior source-reviewed implementation. Getter observes same current Core/Market/generation/Clock and does not provision. Explicit startup alone creates the Market owner. Independent close attempts preserve first error and retained market debt; old reviewed behavior reused without wholeheap expansion."
+    },
+    {
+      "contract": "Current input dependencies",
+      "source": [
+        "dependency-current/src/trader/sys/service/paper_inputs.py",
+        "dependency-current/src/trader/sys/service/paper_runtime.py",
+        "dependency-current/src/trader/sys/service/paper_service.py"
+      ],
+      "result": "Five exact current R16 inputs match manifest and saved static current context. They are unchanged dependencies, not reauthored/re-reviewed authority. No PAPER dependence on availability of Root schema export was introduced."
+    }
+  ],
+  "tests": {
+    "new_functions": 5,
+    "runtime": "ALL_UNRUN",
+    "original4": "raw+AST exact; no oracle changes",
+    "reviewed_value": [
+      "Healthy prepare twice uses same preflight and genuine Store metadata before constructing SchemaReads; checks native SchemaFact pair and real FULL Core, FULL Market bootstrap then NORMAL Market reopen on worker threads.",
+      "Revoke at actual grade return proves no Market constructor/work or vault.state consumption; nativeCore still retired.",
+      "Barrier in original Market worker proves canceled observer retains actual preflight job; reap remains pending until release, no second job/lifetime.",
+      "Cancel while vault.state is blocked reuses same completed Market open and originalpreflightresult after release, without a secondCoreopen.",
+      "Actual invalid Market path proves native PATH_INVALID primary, no cachedpreflight/nativepublication, no vault call and retained cleanup."
+    ],
+    "limits": [
+      "New healthy test constructs SchemaReads directly; it does not execute AdminServerFactory/default app fullflow. Held default test_app scope remains concretely affected and UNRUN.",
+      "New badpath test checks primary/physical retirement but does not inject combined primary+secondary cleanup; prior reviewed Meta controls remain distinct evidence, no new observed proof.",
+      "New two cancellation tests retain one asyncio.sleep(0) scheduling observation as in existing tests; source shows actual barriers and worker retention, but runtime schedule/coverage must be verified natively.",
+      "Direct ordinary-UID/source fixtures do not qualify production Root/Core roles or deployment."
+    ]
+  },
+  "static": {
+    "proof_sha256": "25f00860e25edf81dfa6ba55991a98bd6d71cfe2883a0b2035b79dbdc13daae3",
+    "causal_AST": "Author saved healthy/normalized positives and six source-order/refusal mutations; artifactread only, predicates/tests not executed by reviewer.",
+    "current_mypy_result_sha256": "dd9581cc4535706f7e6c62e81219c9dfd31854c1cb43f9cf8d9d4a1e8b003df7",
+    "status": "Saved exact3 Ruff/AST/format and strict Mypy3 pass on current5 overlay, no repeat and no runtime credit."
+  },
+  "remaining": [
+    "P5/Root physical ownership and exact contextual application still required; cache freeze is not physicalsource.",
+    "Current effectiveplans/default app/test/dependency imports/source capsules must be requalified at physicalfreeze; wholecurrenttree not covered by partial historical staticclosure.",
+    "Run new5 plus actual changed/affected startup/defaultservice/native scopes after proper currentPG/sourceidentity qualification; no blanketoldpass replay.",
+    "Root schema observer/export/nativeconsumer/deploy/fullL10/defaultPAPER/Phase5and6 requiredgates and actualrelease remain open.",
+    "No source/runtime/native C0 for unexecuted scenarios; originalold20 review scope and allhistorical failures remain explicit."
+  ],
+  "review_actions": {
+    "physical_source_Git_HF_changes": 0,
+    "product_test_imports": 0,
+    "statics_pytest_Docker_native_SSH_network": 0,
+    "protected_bootstrap_alias_IO": 0,
+    "written_only": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\native-core-schema-export-proposal-v1\\retained-startup-join-v1\\author-v1\\freeze-v3\\independent-current-join3-review-v1"
+  },
+  "next": "Return frozen source3 review toRoot/P5 for exact physicalclaim/integration and currentaffectedgate qualification; this C0 closes only independent delta source review."
+}

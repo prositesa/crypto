@@ -1,0 +1,195 @@
+{
+  "authorization": "Root/P6 released PATCH/CACHE-only design: UID/GID1109 ai-ollama; directories0700/data0600. No held IMAGE/invoker/transport edits or production approvals.",
+  "base": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "failure_semantics": {
+    "before_manifest": "raise original fixed failure, no visible new model manifest. Quarantineonly cleanup removes newlycreated unchangedinodes. Alreadypublished fullyverified content-addressed blobs may remain harmlessorphans; report exactnames as residualfacts, never success and never delete possiblysharedstoreblobs.",
+    "cleanup": "attempt all owneddescriptor closes/unlinks without masking firstexception; unknown/deferredcleanup =>failure. Cancellation propagates after cleanup with notes/structuredresidue; never return successfulreceipt after cancellation.",
+    "during_manifest_publication": "If link succeeded or mayhave succeeded but fsync/close failed, mark MANIFEST_VISIBLE_DURABILITY_UNKNOWN; never rollback/delete live manifest automatically. Preserve primaryerror+identityresidue, require originalinvoker reconciliation.",
+    "no_success_from_flags": "Neither close flags nor directorypresence proves retirement. Verify descriptor/nameidentities and expose inability as debt. Existingfiles always read-only/idempotent; no contentchanges.",
+    "writer_race": "UID1109 owns live0700dirs and mayrename entries despiteheldFD. Therefore native server quiescence/exclusivewriter precondition remains explicit and acceptance is point-in-time. Consumer does not claim filesystem immutability or permissionsecurity against sameUIDowner."
+  },
+  "fixed_layout": {
+    "data_mode": "0600",
+    "destinations": [
+      "blobs/sha256-<64 lower hex>",
+      "manifests/registry.ollama.ai/library/llama3.2/3b",
+      "manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M"
+    ],
+    "directory_mode": "0700",
+    "in_quarantine": "one random exclusive0700 session; flat numbered regular0600 files m000..mNN from parser-member sequence. Archive names remain mapping DATA; never used as filesystem paths. Bundle manifest is retained only as receipt evidence, never installed.",
+    "provisioning": "existing root IMAGE/invoker must create/own fixed roots; consumer refuses missing or misowned root, never mkdir/chown an arbitrary supplied root",
+    "quarantine": "/data/brain/model-staging",
+    "quarantine_gid": 0,
+    "quarantine_mode": "0700",
+    "quarantine_parent": "Existing /data/brain is root:root0700. Do not place private staging under deploy-owned /data/releases, whose owner can rename its child even if child is root-owned.",
+    "quarantine_uid": 0,
+    "store": "/data/ollama/models",
+    "store_account": "ai-ollama",
+    "store_gid": 1109,
+    "store_uid": 1109
+  },
+  "format": "phase8.local-model-store-design.v1",
+  "held_owner_integration": [
+    "Provision fixed /data/brain/model-staging root-owned0700 and /data/ollama/models1109:1109:0700; accepted username ai-ollama, no new account.",
+    "Agree descriptor intake and exclusive writer/server-quiescence lifetime using existing deployment authorization. Do not extend CLI512MiB or usewholebytes API.",
+    "Package exact builder+verifier+consumer protected moduleclosure through existing IMAGE mechanism. The new scripts library is not an installableprotectedrootentry by itself; no sys.path workaround or untrustedimport in rootwrapper.",
+    "Supply reviewed actual native outerbundle/tar hashes+sizes to closed IMAGE approvaltable; productiontable remains empty until then.",
+    "Original rootinvoker calls after existing approval gates; server service/activation/rollback/secondmodelmemory and nativefinalacceptance remainseparate."
+  ],
+  "next": "Root reviews design before branch/patch source authorization; no files outside this DESIGN.json written by this task.",
+  "original_verifier_ast": {
+    "_Gunzip": "1a67b9daf9856f134db4c4e2f2f98346d2bb9706086ad3525fb29d9879a523e6",
+    "_Record": "a24455b82845fd0416d5014c962b03a001530d0178563c0491b877c719aa787c",
+    "_Streamed": "221775c7ea8df5ef8e160cd19ef108becd3b2d337f19292df1d461aea214e8bd",
+    "_TarStream": "65f534488212f15db00791f159613543f8e408a45d7899156adfdcc7843acc5c",
+    "_Verified": "a496eda466df4ee5c607e9de409f049db8124ef859f3d06b684293352f2bc79e",
+    "_blob_member": "708c4b37d02890e8fff2d1d233198572363574a7822c957475c25c71ab825be9",
+    "_canonical_header": "e07b8a2ac06afa42139357f540f2fe696de05ae716d5edb092a678476b3dee68",
+    "_check": "e0a0e1b7fa125146f1a75a98c1d6daf2487db2e6d15e1f811817d91ddd0b9361",
+    "_chunks": "394041bb0151f493a2c1dc25bb79096ea2b39cdb0f81bd06106093aa01066bd2",
+    "_header": "e139463def64f508aac076daa4a9f958ae3effbbb84a2754d6b887a10a7f7994",
+    "_identity": "a8d5b560c75016b37c8c299b53ac391a062c329fb67a167adf3e56c02169fcf6",
+    "_json_blob": "214a2bdd4d47249197fa5f3bc6b9297bf222caccc686d1ef91b27b429d1231ef",
+    "_kind": "e4e72c7401c4d1a55c335bc5e7b22fe3c75faac7ecfaab9649a04ffba833d96c",
+    "_member_bytes": "530a08edd3214cb75d43351849403ef7b863c8ce2b0d31b00b28c4decf8ceebf",
+    "_model": "97f2b48ce4cd9f0395cbfa0fb612d30d0f4d35b0f236d8d715689c9b7ea4c1cb",
+    "_observe": "0adb8aeec37842add5a261296aac53f1283b16e1ebeade60a172f879f22f8861",
+    "_qualified": "782e7480a59b751cbb48bf35d2a108a089bc2207b50693355a2de00ec350deb3",
+    "_store_plan": "08135458dc120894be552c4c8724772ffad71749ab288c0fdf906f1a21aea259",
+    "_stream": "1cdbaa09642934f793eae66bd2cd38d59e13e32c6f7962eea34da26527d0d4c2",
+    "main": "43c1f5917129ac6a1f1e3434066476f91dfdcd8b524437f4270ed93ff9c9f3d7",
+    "verify_bundle": "34e067641bf5485e75168b3ad4604057cb7099baa24ff32d9083164445542cbb"
+  },
+  "preflight_sha256": "fef81a156e2b15ee22b3d82fc064bf0b7afb6734b53e827a391a297e78b1d7e4",
+  "proposed_patch_files": [
+    {
+      "artifact": "docs/evidence/phase-8/hunks/local-model-store/scripts__deploy__verify_ollama_model_bundle.py.patch",
+      "kind": "additive optional private record-tee and held-FD bounded streaming entry, keeping public verify_bundle(path)/CLI output and no-write behavior",
+      "target": "scripts/deploy/verify_ollama_model_bundle.py"
+    },
+    {
+      "artifact": "docs/evidence/phase-8/hunks/local-model-store/scripts__deploy__ollama_model_store.py.patch",
+      "kind": "NEW closed model-store consumer library; no CLI/main/invoker and no direct user-supplied path",
+      "target": "scripts/deploy/ollama_model_store.py"
+    },
+    {
+      "artifact": "docs/evidence/phase-8/hunks/local-model-store/tests__unit__deploy__test_verify_ollama_model_bundle.py.patch",
+      "kind": "append tee/bounds controls; preserve every original test/assertion",
+      "target": "tests/unit/deploy/test_verify_ollama_model_bundle.py"
+    },
+    {
+      "artifact": "docs/evidence/phase-8/hunks/local-model-store/tests__unit__deploy__test_ollama_model_store.py.patch",
+      "kind": "NEW meaningful store/durability/cancellation controls",
+      "target": "tests/unit/deploy/test_ollama_model_store.py"
+    },
+    {
+      "artifact": "docs/evidence/phase-8/hunks/local-model-store/README.md",
+      "kind": "identities, interfaces, no-production-pin/HELD/runtime status",
+      "target": "documentation"
+    }
+  ],
+  "public_api": {
+    "authority": "No caller storepath, sink, destination map or writer callback. source_fd is untrusted DATA only. Consumer opens the fixed store/quarantine from / with no-follow held ancestors. expected must match the row in immutable protected _APPROVED_MODEL_BUNDLES[model]; a user-created dataclass does not create approval. Empty real table refuses before reading/writing. Root supplies the same exact row externally to bind invocation, and consumer rechecks equality.",
+    "clock": "deadline_monotonic_ns is original absolute bounded root-invoker deadline. Native monotonic reads between chunks and publication steps; no extension/retry on phase change. Clock factory seam only private for tests; production root entry uses native clock.",
+    "custody": "duplicate source descriptor with CLOEXEC; require regular,nlink1,read-only,offset-independent pread iteration,exact pin size before any output; compare dev/ino/mode/uid/gid/size/mtime/ctime before+after; caller retains its descriptor ownership and offset. No source path argument and no arbitrary file open.",
+    "function": "install_model_bundle(source_fd: int, *, model: str, expected: ModelBundlePin, deadline_monotonic_ns: int, cancelled: threading.Event | None = None) -> ModelStoreReceipt",
+    "synchronous": "Avoid async filesystem worker/lifetime ambiguity. BaseException cleanup covers injected cancellation/KeyboardInterrupt; cooperative Event checked every read/write chunk and before publish. Consumer creates no background task/thread/subprocess.",
+    "types": {
+      "ModelBundlePin": "frozen slots dataclass(model: str,bundle_bytes: int,bundle_sha256: str,tar_bytes: int,tar_sha256: str,vendor_bytes:int,vendor_sha256:str). Strict native shapes; positive exact size bounds; closed two models; vendor pin must equal existing builder row. All outer values mandatory, never derived from input bundle or result.",
+      "ModelStoreError": "closed code plus frozen bounded residue ledger, primary error preserved. No raw file paths, bytes, model text, exception messages or user payload in diagnostics.",
+      "ModelStoreReceipt": "frozen slots dataclass(model,bundle_sha256,tar_sha256,vendor_sha256,stored_rows tuple[StoredModelFile,...],new_blob_names,existing_blob_names,manifest_state,stage_retired,all_fds_closed). StoredModelFile path/bytes/hash/uid/gid/mode. installed_layout_measured describes point-in-time only; loaded/executed false; runtime remainsOPEN.",
+      "StoreCancellation": "cooperative cancellation Event owned by root caller; cancellation is not authority. Regular-file syscall may finish before check; original invoker remains responsible for external process deadline."
+    }
+  },
+  "review_questions_for_root": [
+    "Accept fixed root-owned quarantine path under existing root-owned /data/brain and closed API with no publicstorefd/path?",
+    "Accept no-replace linkat publication with explicit transientownnlink2, or require reuse of protected existing renameat2 helper after a separate held-owner APIlease?",
+    "Confirm originalinvoker owns serverquiescence and anytagreplacement/rollback; this slice only new/idempotent exactmanifest."
+  ],
+  "scope": {
+    "current_operational_approval_rows": 0,
+    "no_cli_limit_change": true,
+    "no_generic_installer": true,
+    "no_new_library": true,
+    "no_new_parser": true,
+    "no_server_install_or_execution": true,
+    "pin_status": "UNMEASURED_OUTER_BUNDLE_PINS; default approval table empty and all production calls refuse until exact native build identities are reviewed and supplied by Root",
+    "target": "closed synchronous model payload preparation/publication library used only by existing root deployment authority after future integration"
+  },
+  "source_inputs": {
+    "deploy/router/Dockerfile": {
+      "bytes": 9866,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261"
+    },
+    "deploy/router/brain_root_policy.py": {
+      "bytes": 78305,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e"
+    },
+    "deploy/router/entrypoint.sh": {
+      "bytes": 33909,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+    },
+    "deploy/router/release_manifest.py": {
+      "bytes": 30915,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    },
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "bytes": 34729,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "9380ff3ac895ce3796859bfbff6426080dfaf0451ae561864f8750965dba9f0c"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "bytes": 24589,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375"
+    },
+    "tests/unit/deploy/test_verify_ollama_model_bundle.py": {
+      "bytes": 54616,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "sha256": "e8be4c19c87880b69e92e5c5b7c9f11f62e5a6dc5e25abaf98d6151303158573"
+    }
+  },
+  "status": "DESIGN_ONLY_AWAITING_ROOT_REVIEW_NO_IMPLEMENTATION",
+  "tests": {
+    "new_store": [
+      "independent smallsyntheticfixtures, literaluid/modes/paths; realrootnative temp hierarchy ownerfixture afterLinuxrelease",
+      "emptyapprovaltable/mismatchedpin/wrongroot/UID/mode/symlink/FIFO/nlink refuse beforelivewrite",
+      "manifestneverpublished until everyblobhash+fsyncverified; injectedcallback/shortwrite/ENOSPC/hashmismatch/cancel beforecommit preserve zero manifest",
+      "samehashblob/manifest idempotent vs differenthashcollision refusing nooverwrite",
+      "faults at link-success-before-unlink, blobdirfsync, manifestlink, manifestdirfsync, stagecleanup andclose preserveprimary/residue; no false PASS",
+      "deadline acrossparse/rehash/publish neverrenewed; cancellation whileblockedstagewrites fromcontrolledfake syscalls; pendingnative stop remainsintegrationtest",
+      "no subprocess/network/download/serverload anywhere; public API cannot choose directory,sinkor memberpath; fixedclosedtwo-modelrowlookup"
+    ],
+    "new_verifier": [
+      "sink sees exact sequenced memberbytes once, neverpadding/trailer; digestrecords match independentfixture hashes",
+      "callbackerror aborts parse and no acceptedresult; wrongrequestedmodel/tarhash/bundlehash/size/malformedvendor all reject afterboundedstage",
+      "declaredmember/counter bounds failbeforepayloadwrite; sourceFD replacement/truncate/growth/finalmetadata change reject",
+      "two models and mandatoryQwenprojector; originalpath/no-sink behavior unaffected"
+    ],
+    "preserve": "All original verifier testdefinitions/assertions and no-write success/refusal tests; compare original report dicts byte-for-byte under sinkNone."
+  },
+  "transaction": [
+    "Validate model/expected shape and immutable approval-table equality before source IO or filesystem mutation. Refuse all real production calls while table empty.",
+    "Validate effective root privilege and fixed ancestor trees, duplicate sourceFD, acquire nonblocking exclusive per-model store lock through fixed private inode before stage. Original invoker must ensure Ollama stopped/quiesced and prevent other1109writers for transaction lifetime; lockalone is not server fencing.",
+    "Create exclusive root-owned0700 stage under root-owned quarantine, record inode before any subsequent operation. Files are exclusive no-follow0600 flat names; track every createdfile/openfd immediately. No write to live store yet.",
+    "Stream exact pinned compressed source through existing verifier. Apply compressed/inflated/member/elapsed bounds before writing each chunk. Existing full canonical/vendor/blob/GGUF/JSON verification must complete. Partial verification never authorizes publish.",
+    "Remeasure every staged installable file against verifier record/pin, fstat stable inode/nlink/mode/size/hash; fsync while still root-ownedprivate. Prepare final0600/UID1109metadata while root-ownedstageparent0700 excludes ai access.",
+    "Traverse only fixed blobs/ and exact selected manifests path through held no-follow directoryFDs. Existing dirs must beUID/GID1109:0700. Create only missing closed descendants with those metadata; preserve ledger. Refuse symlink,special,wrongowner/mode,unexpectednlink; do not repair arbitrary existing entries.",
+    "For each blob: existing regular0600UID1109,nlink1 exact size/hash is idempotent; mismatch refuses. Publish absent blob with atomic no-replace primitive. Proposed stdlib linkat via os.link(src_dir_fd,dst_dir_fd,follow_symlinks=False), then unlink ownstage link; ledger recognizes its transientnlink2 and verifies finalnlink1; fsync destinationdir. No overwrite or generic rename. Recheck existing and newlypublishedblobs under quiescence.",
+    "Only after every referenced blob is verified and durable, publish exact vendor manifest to closed name LAST with same no-replace primitive and fsync every changed directory. An existing exact manifest plusallblobs is idempotent; a differentexistingmanifest refuses. Mutable tag replacement/rollback is out of this slice and needs explicit original deployment-owner transaction.",
+    "Measure final exact rows plus metadata; do not enumerate unrelated store models or clean unreferenced blobs. Retire own quarantinefiles/dir and allfds. Return receipt only after every requiredfsync and retirement succeeds. Runtime/execution/model-loaded remain false."
+  ],
+  "verifier_change": {
+    "bounds": "before any sink.begin: observed source size==expected.bundle_bytes; every compressed counter<=expected.bundle_bytes; every inflated counter/member declared end<=expected.tar_bytes. On EOF require exact bundle_bytes/hash and tar_bytes/hash plus existing canonical/manifest checks. A forged/oversized pin cannot bypass closed table equality.",
+    "call_points": "_TarStream.__init__(*, sink:_RecordSink|None=None, bounds:_StreamBounds|None=None); _open checks existing canonical header/order/kind/count/retain limits FIRST, then start event; _payload sends at mostCHUNK_BYTES after its existing accounting; _close_member sends end after existing hash record. Reject immediately if callback fails.",
+    "none_default": "verify_bundle(path) and CLI call default sinkNone. No file creation/new callback behavior. Existing return fields, builder pin checks, size/hash facts and default tests remain exact.",
+    "postcheck": "after full EOF/custody/trailer/canonical _check, require verified.row.model==requestedmodel, pin vendoridentity exact; derive closed install rows from verified.blobs and vendor, never caller model_store_plan. Source sink is not returned as Verified authority; consumer remeasures stage before publication.",
+    "preservation": "_check/_qualified/_store_plan and existing verify public report stay semantically unchanged; ideally their AST unchanged. Existing no-extract/default outputs preserved. Complete original testfile must still pass on Linux, not only new sink controls.",
+    "private_protocol": "_RecordSink.begin(name:str,size:int)->None; write(data:memoryview)->None; end(record:_Record)->None. Optional internal sink is a DATA tee, never authorizes installation.",
+    "root_only_entry": "_verify_held_bundle(source_fd, expected, sink) private function called only by consumer with its own exact _QuarantineSink instance. It reuses _Gunzip/_TarStream/_check directly; no second tar/JSON/GGUF parser. Descriptor streaming is factored once and shared with existing path wrapper."
+  }
+}

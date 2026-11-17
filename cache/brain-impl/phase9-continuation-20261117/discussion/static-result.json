@@ -1,0 +1,56 @@
+{
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cfe98485-082-37",
+  "base": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
+  "runtime_status": "UNRUN_PENDING_LINUX",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_discussion_engine.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "controls_compiled_not_executed": [
+    "dispatch-without-answer",
+    "duplicate-dispatch",
+    "bound-call",
+    "repair-only-invalid",
+    "preparer-required",
+    "restart-never-resubmits"
+  ],
+  "files": {
+    "src/trader/agent/brain/discussion_engine.py": "f63f542d5c64fb575ab9a0cbaafec7f6b911b9d5e9f2087a1a1cd518d379d1b0",
+    "tests/unit/brain/test_discussion_engine.py": "6adef268630349fe4f73059504b7ebf48890c82c7846f7e46f5b497af236eec4"
+  },
+  "blocker": "No durable exchange deadline anchor in original dispatch; unfinished restart is safe refusal, not resumed-hop acceptance. Positive multi-provider actual runtime path untested."
+}

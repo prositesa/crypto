@@ -1,0 +1,48 @@
+{
+  "status": "SOURCE_REPAIR_V2_PH1_PH2_PH3_COMPLETE_INERT74_PASS_REVIEW_REQUIRED",
+  "at_utc": "2026-11-17T04:26:04.314136+00:00",
+  "source_pins": {
+    "src/pregate.py": "95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6",
+    "src/self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "src/historical_blob_fact.py": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+    "SOURCE_POLICY.json": "4fac0857a4a290da2bde9eff091d4b87082257870dce5534ee3c0f40525d8a16"
+  },
+  "review_inputs": {
+    "P8_SOURCE_REVIEW": "4a08953b0943fc394dc9019bd16d5af31d5b529669dab7358e458e7fc1eb4e71",
+    "Root_independent": "67073dcbf4b7443a3de21ed5b6092e79b7cb87e0e39139b51085112af548ee30",
+    "old_frozen_CP": "a1419ff4780204f4e0d2b6358b0c487fb519158c09d1527d3d3c91c049d063d9"
+  },
+  "closed_source_findings": {
+    "PH1": "Pathgrammar rejects Win32trim/device/ADS/backslash/controlquote/nonASCII/tilde beforeAnyPathIO; current_bytes revalidates allmetadata before rootPath.",
+    "PH2": "Diff/log raw-z exactparser; pathgrammar representable set; changedrows proved completebycurrentvsbasetrees and deletionrelation; unsupportedstatus/malformed/omissionextra holds.",
+    "PH3": "Exactcontentrows plus global--literal-pathspecs; bracketliteral control onlythatpath/zerootherreader."
+  },
+  "controls": {
+    "count": 74,
+    "result_sha256": "46cac80ff06144c94ad873f9a37bd382eec347f7d86f5ef8e469b00525dac62d",
+    "actual_current_bytes": true,
+    "actual_scratch_only": true,
+    "wrong_bytes": "rejected",
+    "project_source_imports": false,
+    "project_PG": false,
+    "original_selforacle64_9": "reusedheldd01"
+  },
+  "proofs": {
+    "inverse": "a8bf3d7cf71d63e0dc808fc28c978614b68096764bd98bff1a0cf48891ec65e4",
+    "all_from42": "06a0ddf6f09a985715081c965053e760c77e6092cc2ab97844d56e98f3deae19",
+    "deltafromebe04": "900f793cae86c18db1f52c1ac710a87f05573fcd5469b67d6112d8669444f471",
+    "currentmetadata": "7cd53c2c179c21e1f741e938aef7c4bff742e5b442f4ce0b9482fa00a0820fcf"
+  },
+  "preserved_failure": "CONTROL_PREPARATION_FAILURE_001.json originalinertfakeMrow contradiction rejected; correctedfakeoutputs onlychangedrow, no production guard weakened.",
+  "unchanged": "providerb566/d01/fixeddata5 exact; earlierE/source/CP/35 evidenceunmodified",
+  "remaining": "IndependentRoot/P5/P8 review and approveddriver beforeprojectPG. No sharedadoption/physicalsource/merge/readiness/native/phase claim.",
+  "actions": {
+    "projectPG": 0,
+    "Docker_native": 0,
+    "sharedtools_RootWF_products_Git_HF": 0,
+    "old7_content_stat_hash": 0,
+    "sourcecontrols": 74,
+    "writes": "newrepair-v2only"
+  },
+  "custody": "ReturnedRoot"
+}

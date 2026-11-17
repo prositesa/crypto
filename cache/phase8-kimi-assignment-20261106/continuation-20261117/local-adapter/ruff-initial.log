@@ -1,0 +1,690 @@
+[
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 440
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\src\\trader_harness\\providers\\local\\ollama.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 440
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 440,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 497
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\src\\trader_harness\\providers\\local\\ollama.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 497
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 497,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "PYI034",
+    "end_location": {
+      "column": 25,
+      "row": 570
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\src\\trader_harness\\providers\\local\\ollama.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import TYPE_CHECKING, Final, Self",
+          "end_location": {
+            "column": 40,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        },
+        {
+          "content": "Self",
+          "end_location": {
+            "column": 50,
+            "row": 570
+          },
+          "location": {
+            "column": 35,
+            "row": 570
+          }
+        }
+      ],
+      "message": "Use `Self` as return type"
+    },
+    "location": {
+      "column": 15,
+      "row": 570
+    },
+    "message": "`__aenter__` methods in classes like `OllamaAdapter` usually return `self` at runtime",
+    "name": "non-self-return-type",
+    "noqa_row": 570,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/non-self-return-type"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 19,
+      "row": 4
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        }
+      ],
+      "message": "Remove unused import: `dataclasses`"
+    },
+    "location": {
+      "column": 8,
+      "row": 4
+    },
+    "message": "`dataclasses` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 4,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 38,
+      "row": 174
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 174
+    },
+    "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 174,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 77,
+      "row": 184
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert reply.usage.input_tokens == 11\n    assert reply.usage.output_tokens == 7\n",
+          "end_location": {
+            "column": 1,
+            "row": 185
+          },
+          "location": {
+            "column": 1,
+            "row": 184
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 184
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 184,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 90,
+      "row": 186
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert reply.usage.reasoning_tokens is None\n    assert reply.usage.cost_usd_estimate is None\n",
+          "end_location": {
+            "column": 1,
+            "row": 187
+          },
+          "location": {
+            "column": 1,
+            "row": 186
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 186
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 186,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 10,
+      "row": 281
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert (\n            isinstance(first, ollama.LocalFailure)\n        )\n        assert (\n            first.reason is BrainReason.LOCKDOWN_VIOLATION\n        )\n",
+          "end_location": {
+            "column": 1,
+            "row": 282
+          },
+          "location": {
+            "column": 1,
+            "row": 278
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 278
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 278,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 89,
+      "row": 283
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert len(calls) == 2\n    assert all(\"cookie\" not in request.headers for request in calls)\n",
+          "end_location": {
+            "column": 1,
+            "row": 284
+          },
+          "location": {
+            "column": 1,
+            "row": 283
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 283
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 283,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "ARG001",
+    "end_location": {
+      "column": 23,
+      "row": 296
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 296
+    },
+    "message": "Unused function argument: `request`",
+    "name": "unused-function-argument",
+    "noqa_row": 296,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-function-argument"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 79,
+      "row": 308
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert isinstance(result, ollama.LocalFailure)\n    assert result.reason is reason\n",
+          "end_location": {
+            "column": 1,
+            "row": 309
+          },
+          "location": {
+            "column": 1,
+            "row": 308
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 308
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 308,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "ARG005",
+    "end_location": {
+      "column": 27,
+      "row": 320
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 320
+    },
+    "message": "Unused lambda argument: `request`",
+    "name": "unused-lambda-argument",
+    "noqa_row": 320,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-lambda-argument"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 94,
+      "row": 328
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert isinstance(result, ollama.LocalFailure)\n    assert result.reason is BrainReason.SLOT_BUSY\n",
+          "end_location": {
+            "column": 1,
+            "row": 329
+          },
+          "location": {
+            "column": 1,
+            "row": 328
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 328
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 328,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 61,
+      "row": 334
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert stream.closed == 1\n    assert not adapter.cleanup_failed\n",
+          "end_location": {
+            "column": 1,
+            "row": 335
+          },
+          "location": {
+            "column": 1,
+            "row": 334
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 334
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 334,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "ARG005",
+    "end_location": {
+      "column": 27,
+      "row": 345
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 345
+    },
+    "message": "Unused lambda argument: `request`",
+    "name": "unused-lambda-argument",
+    "noqa_row": 345,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-lambda-argument"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 86,
+      "row": 352
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert result.reason is BrainReason.NETWORK_UNREACHABLE\n    assert result.cleanup_failed\n",
+          "end_location": {
+            "column": 1,
+            "row": 353
+          },
+          "location": {
+            "column": 1,
+            "row": 352
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 352
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 352,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 57,
+      "row": 353
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert adapter.cleanup_failed\n    assert stream.closed == 1\n",
+          "end_location": {
+            "column": 1,
+            "row": 354
+          },
+          "location": {
+            "column": 1,
+            "row": 353
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 353
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 353,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 95,
+      "row": 355
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert isinstance(refused, ollama.LocalFailure)\n    assert refused.reason is BrainReason.DISABLED\n",
+          "end_location": {
+            "column": 1,
+            "row": 356
+          },
+          "location": {
+            "column": 1,
+            "row": 355
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 355
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 355,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "ARG005",
+    "end_location": {
+      "column": 27,
+      "row": 368
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 368
+    },
+    "message": "Unused lambda argument: `request`",
+    "name": "unused-lambda-argument",
+    "noqa_row": 368,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-lambda-argument"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 10,
+      "row": 378
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert (\n            isinstance(result, ollama.LocalFailure)\n        )\n        assert (\n            result.reason is BrainReason.OUTPUT_TOO_LARGE\n        )\n",
+          "end_location": {
+            "column": 1,
+            "row": 379
+          },
+          "location": {
+            "column": 1,
+            "row": 375
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 375
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 375,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 92,
+      "row": 380
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert isinstance(late, ollama.LocalFailure)\n        assert late.reason is BrainReason.TIMEOUT\n",
+          "end_location": {
+            "column": 1,
+            "row": 381
+          },
+          "location": {
+            "column": 1,
+            "row": 380
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 380
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 380,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "ARG001",
+    "end_location": {
+      "column": 23,
+      "row": 386
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 386
+    },
+    "message": "Unused function argument: `request`",
+    "name": "unused-function-argument",
+    "noqa_row": 386,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-function-argument"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 92,
+      "row": 394
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p8-local-adapter\\tests\\unit\\brain\\test_ollama_adapter.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert isinstance(result, ollama.LocalFailure)\n    assert result.reason is BrainReason.TIMEOUT\n",
+          "end_location": {
+            "column": 1,
+            "row": 395
+          },
+          "location": {
+            "column": 1,
+            "row": 394
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 394
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 394,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  }
+]

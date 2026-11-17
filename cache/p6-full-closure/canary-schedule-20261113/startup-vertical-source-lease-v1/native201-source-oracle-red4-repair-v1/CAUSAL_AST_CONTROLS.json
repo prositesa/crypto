@@ -1,0 +1,37 @@
+{
+  "status": "PASS_4_INERT_SOURCE_AST_CONTROLS_NO_PRODUCT_RUNTIME",
+  "controls": [
+    {
+      "line": 2878,
+      "kind": "pack expression uses literal under mutated subjectconstant",
+      "actual_new": "inert-case\\router-pack.tar.gz",
+      "old_selfderived": "inert-case\\wrong-pack.tar.gz",
+      "pass": true
+    },
+    {
+      "line": 3017,
+      "kind": "pack expression uses literal under mutated subjectconstant",
+      "actual_new": "inert-case\\router-pack.tar.gz",
+      "old_selfderived": "inert-case\\wrong-pack.tar.gz",
+      "pass": true
+    },
+    {
+      "line": 3027,
+      "kind": "existing assertion rejects mutated emittedcase even when subjectconstant also drifted",
+      "healthy_actual": true,
+      "mutated_actual": false,
+      "old_selfderived_mutant_survives": true,
+      "pass": true
+    },
+    {
+      "line": 3095,
+      "kind": "fixturecase remains independent when subjectconstant changes",
+      "actual_new": "release-native-observe-hold",
+      "old_selfderived": "wrong",
+      "pass": true
+    }
+  ],
+  "actual_subject_execution": false,
+  "new_pytest_tests": 0,
+  "limitation": "These directly exercise the changed literal expressions and existing assertion with finite artificial donors. Actual pytest58 remains required; no product mutation acceptance claimed."
+}

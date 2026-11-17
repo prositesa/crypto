@@ -1,0 +1,44 @@
+{
+  "format": "p7.install-invocation-source-preflight.v1",
+  "head": "6fd22da8fc0b7d6e6a4cd0240ea88546e48f7486",
+  "status": "UNWIRED_PROPOSAL_ONLY",
+  "paths": {
+    "deploy/router/brain_cli_install.py": {
+      "sha256": "9d430f8feb1e95d6d113b0796e032a969d771259b77ed4e052e24cb42b35d2d1",
+      "lines": 1032
+    },
+    "deploy/router/supervisor.py": {
+      "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0",
+      "lines": 4211
+    },
+    "deploy/router/supervisor_image.py": {
+      "sha256": "f224193749b55c770311d372c5e612fdbb997a7a8c4af4b6e9f20e5574a1b9bf",
+      "lines": 3714
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "sha256": "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5",
+      "lines": 1631
+    },
+    "deploy/router/trader_release.py": {
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427",
+      "lines": 1452
+    },
+    "deploy/router/Dockerfile": {
+      "sha256": "2fd40cd22a5ff925e7bdf66e4fa87e602f38e054adeaacdbb7e3a7f788382bfe",
+      "lines": 154
+    },
+    "deploy/router/entrypoint.sh": {
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd",
+      "lines": 766
+    }
+  },
+  "conclusions": {
+    "existing_owner": "BrainInstallationOwner.start/accept use original Kernel _InstallationRun and process ownership for periodic VERSION observations only",
+    "periodic_retry": "Supervisor._installation_finish schedules retry; _installation_due true on absent/missing provider lease",
+    "current_install": "install_from_intake root reader installs under fixed IMAGE _APPROVED; install_from_handoff and main install HELD",
+    "control": "_control_request supports status/restart plus _SOURCE_VERBS; no CLI install intent or durable per-intake consumption exists",
+    "unsafe_shortcut": "Do not call install_from_intake from coordinate_installed or automatic _installation_due polling",
+    "missing_owner": "A distinct one-shot CLI install request owner must bind explicit deployment request and root-admitted IMAGE row; durably record in-flight BEFORE any filesystem write, preserve UNKNOWN/debt on failed/missing result, and never replay consumed request automatically"
+  },
+  "next": "Write sealed-FD3 request consumer proposal and strict controls; keep live main/periodic path unchanged until original Kernel one-shot owner exists"
+}

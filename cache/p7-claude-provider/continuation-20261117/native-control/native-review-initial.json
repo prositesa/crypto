@@ -1,0 +1,45 @@
+{
+  "scope": "Independent source-only review of cache proposal; no code imported or test run",
+  "status": "NEEDS_CHANGES_PENDING_AUTHOR_FIX",
+  "files": {
+    "scripts/linux_cli_install_control.py": "eba58a537736584caf28b2484f992cf5380af50d4166930f12cc8c76e0f33497",
+    "scripts/linux_gate.py": "90aaa0a1155bb79fd05264c9b7686d5bb6f2ef05af3efa0470a2faa4d6adc828",
+    "scripts/linux_si9_root_control.py": "033189903d6e619f912b5923474215ca839e8bf82a0b5e93bfb5064c20176a8f",
+    "tests/unit/scaffold/test_linux_cli_install_control.py": "20030e16827c99f5f50723bc390e2231c64fdd16fccfd1b0261b86d949124773"
+  },
+  "findings": [
+    {
+      "id": "NATIVE-R1",
+      "severity": "MAJOR",
+      "status": "FIXED_SOURCE_ONLY",
+      "path": "scripts/linux_cli_install_control.py",
+      "function": "run",
+      "problem": "Before author repair, os.close(writer) preceded writer=-1. A successful retirement followed by raised close error left a stale numeric descriptor in cleanup ownership; the new cleanup timer can reuse it and be closed as writer.",
+      "source_fix": "Author moved ownership out before close (closing, writer = writer, -1); reviewed current source."
+    },
+    {
+      "id": "NATIVE-R2",
+      "severity": "MAJOR",
+      "status": "OPEN",
+      "path": "scripts/linux_cli_install_control.py",
+      "function": "run / _child",
+      "problem": "run finally raises a new RuntimeError from a group containing only retirement failures, replacing active initial timeout/cancellation/fixture failure. _child finally os.close(directory) can likewise replace primary fixture failure.",
+      "required": "Retain exact primary exception/cancellation identity and record later close/retirement failures without claiming success; no retry of ambiguous closed descriptor."
+    }
+  ],
+  "checked": [
+    "Gate selector is closed to cli-installed, B only, no caller pytest args.",
+    "Protected existing courier, no cached venv path; fixed child interpreter uses -I -S -B.",
+    "Original native55 function and its direct helpers examined; synthetic bundle, no vendor CLI executed.",
+    "Imports of brain_account_operations found only in TYPE_CHECKING or inactive methods for this fixture.",
+    "Exact report grammar uses canonical JSON against fixed expected false acceptance flags; bool/int coercion rejected by JSON comparison.",
+    "Native intent precedes mkdir; created dev/inode recorded; unknown failure retains original root uncertainty fence.",
+    "Parent reaps through existing _RoleChildren and fence independently requires ECHILD and exact temp absence.",
+    "Fixed wheels hashes and package prefix validation; payload currently missing, no runtime claim."
+  ],
+  "limits": [
+    "Static review only; Linux pure tests, pytest wheel import compatibility, cancellation injections and real native55 remain UNRUN.",
+    "Author concurrently fixing proposal findings; this report hashes the captured files and must be superseded by final re-read.",
+    "New pure tests may require independent literal pins under current self-oracle guard; author notified."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "scope": "R5 native_type alias derivative only; WIP checkpoint6848 unchanged",
+  "checks": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "sha256": "ec6ad62a1df1b5d0439f419a9827c7cbf69a930e6656bbda42c0bb31d580c258",
+      "exit_code": 1,
+      "findings": [
+        {
+          "cell": null,
+          "code": "PLR0911",
+          "end_location": {
+            "column": 19,
+            "row": 943
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\architecture\\rules\\hygiene.py",
+          "fix": null,
+          "location": {
+            "column": 9,
+            "row": 943
+          },
+          "message": "Too many return statements (7 > 6)",
+          "name": "too-many-return-statements",
+          "noqa_row": 943,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "sha256": "4892d04d017d365ac8a8ede48667cf2103725ccfe34cdfde6a0eb245c18be644",
+      "exit_code": 0,
+      "findings": []
+    }
+  ],
+  "actual82_closed": 0,
+  "no_scanner_or_product_runtime": true
+}

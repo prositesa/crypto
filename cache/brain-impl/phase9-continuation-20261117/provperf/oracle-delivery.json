@@ -1,0 +1,16 @@
+{
+  "test_sha256": "2656453d1846c3e028b01d335eaf09ef319069264c9d417b22f048d9a0ce7ab9",
+  "product_sha256_unchanged": "239ffd4999ae683dd389dbbed3b973df9c07f907e140844b04b061ccebc63c76",
+  "incremental_patch_sha256": "116a72a0d03c40861bf953c91173d497812827cb9163a55b2cd55b6136b55f96",
+  "guard": "all file lines, original self_oracle_guard + module reader: 0 findings",
+  "checks": [
+    "Ruff format/check PASS",
+    "Mypy strict PASS two files",
+    "AST compile/reserved request check PASS"
+  ],
+  "tests_executed": false,
+  "new_collected_tests": [
+    "test_fixture_vocabulary_is_bound_to_independent_literal_values",
+    "test_active_account_switch_is_read_at_the_original_cut"
+  ]
+}

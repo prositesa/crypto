@@ -1,0 +1,21 @@
+{
+  "status": "RAW_STATIC_SCOPE_FINDINGS_PRE_ADOPTION",
+  "source_sha256": "8db1256f3beaa5d03138b4d3d1aed22d708e5cbabad2e7754624fa65a39b30f1",
+  "scanner_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+  "conftest_executed": false,
+  "product_imported": false,
+  "findings": [
+    {
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "line": 19,
+      "rule": "SCOPE-NET",
+      "detail": "imports httpx2"
+    },
+    {
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "line": 33,
+      "rule": "SCOPE-STREAM",
+      "detail": "literal 'POST'"
+    }
+  ]
+}

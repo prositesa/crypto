@@ -1,0 +1,96 @@
+def _handoff_kernel() -> object:
+    if "supervisor" not in sys.modules:
+        _load_image("supervisor")
+    return sys.modules["supervisor"]
+
+
+def _handoff_intent(raw: bytes) -> object:
+    """Shared closed schema is code, not new authority; compare all IMAGE approval pins."""
+    kernel = _handoff_kernel()
+    try:
+        intent = kernel.CliInstallIntent.from_bytes(raw)
+        row = _approved(kernel.CLI_INSTALL_PROVIDER, kernel.CLI_INSTALL_VERSION)
+        if intent.tar_sha256 != row.tar_sha256 or intent.tree_sha256 != row.installed_tree_sha256:
+            raise CliInstallError("HANDOFF_CONTEXT")
+        return intent
+    except (kernel.SupervisorError, ValueError):
+        raise CliInstallError("HANDOFF_CONTEXT") from None
+
+
+def _handoff_record(expected: bytes) -> None:
+    """Read the existing Root-owned intent; never create, replace or repair journal files."""
+    kernel = _handoff_kernel()
+    parent = None
+    held: list[int] = []
+    primary: BaseException | None = None
+    try:
+        for name, modes in (("/", _ANCESTOR_MODES), ("data", _ANCESTOR_MODES), ("brain", frozenset({0o700})), ("state", frozenset({0o700}))):
+            parent = os.open(name, _DIRECTORY_FLAGS, dir_fd=parent)
+            held.append(parent)
+            _check_directory(parent, modes, code="HANDOFF_CONTEXT")
+        if parent is None:
+            raise CliInstallError("HANDOFF_CONTEXT")
+        descriptor = os.open(kernel.CLI_INSTALL_INTENT, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
+        held.append(descriptor)
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid, before.st_nlink, stat.S_IMODE(before.st_mode)) != (0, 0, 1, 0o400):
+            raise CliInstallError("HANDOFF_CONTEXT")
+        raw = _read_held(descriptor, kernel.CONTROL_LIMIT)
+        if raw != expected or _stamp(os.fstat(descriptor)) != _stamp(before) or _stamp(os.stat(kernel.CLI_INSTALL_INTENT, dir_fd=parent, follow_symlinks=False)) != _stamp(before):
+            raise CliInstallError("HANDOFF_CONTEXT")
+        # A result/unknown marker denies even a byte-identical re-execution.
+        if any(_exists(parent, name) for name in (kernel.CLI_INSTALL_RESULT, kernel.CLI_INSTALL_UNKNOWN)):
+            raise CliInstallError("HANDOFF_CONTEXT")
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _close_all(tuple(reversed(held)), original=primary, code="HANDOFF_CONTEXT")
+
+
+def _handoff_context() -> tuple[object, bytes]:
+    """Only original Root's sealed FD3, bound to its live native birth and durable intent."""
+    _root()
+    primary: BaseException | None = None
+    try:
+        before = os.fstat(3)
+        seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+        if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid, before.st_nlink, stat.S_IMODE(before.st_mode)) != (0, 0, 0, 0o600) or fcntl.fcntl(3, fcntl.F_GET_SEALS) != seals:
+            raise CliInstallError("HANDOFF_CONTEXT")
+        raw = os.pread(3, 1025, 0)
+        if len(raw) != before.st_size or _stamp(os.fstat(3)) != _stamp(before):
+            raise CliInstallError("HANDOFF_CONTEXT")
+        intent = _handoff_intent(raw)
+        kernel = _handoff_kernel()
+        boot, pid, birth, _parent, namespace = kernel.image_role_identity(os.getppid())
+        if (boot, pid, birth, namespace) != (intent.boot_id, intent.owner_pid, intent.owner_start_ticks, intent.namespace):
+            raise CliInstallError("HANDOFF_CONTEXT")
+        _handoff_record(raw)
+        return intent, raw
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _close_all((3,), original=primary, code="HANDOFF_CONTEXT")
+
+
+def install_from_handoff() -> dict[str, object]:
+    """One original Root-owned request, exact approved row, original installer only."""
+    intent, raw = _handoff_context()
+    kernel = _handoff_kernel()
+    # Re-open the deploy DATA via the existing checked reader, pin bytes to the intent,
+    # and use the existing verification and stat/inode/debt-safe publication mechanism.
+    report = install_from_intake(kernel.CLI_INSTALL_PROVIDER, kernel.CLI_INSTALL_VERSION, expected_bundle=(intent.bundle_sha256, intent.bundle_bytes))
+    _handoff_record(raw)
+    return {
+        "format": "brain.cli-install-result.v1",
+        "operation_id": intent.operation_id,
+        "provider": kernel.CLI_INSTALL_PROVIDER,
+        "version": kernel.CLI_INSTALL_VERSION,
+        "status": report["status"],
+        "tree_sha256": report["installed_tree_sha256"],
+        "activated": False,
+        "executed": False,
+    }
+
+

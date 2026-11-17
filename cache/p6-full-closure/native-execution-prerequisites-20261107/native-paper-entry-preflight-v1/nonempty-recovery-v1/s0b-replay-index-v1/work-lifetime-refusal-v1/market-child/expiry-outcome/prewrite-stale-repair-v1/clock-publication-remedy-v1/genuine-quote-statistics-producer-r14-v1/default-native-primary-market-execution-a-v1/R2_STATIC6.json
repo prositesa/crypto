@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "0e0b2695da62d242bda1c9f1cbfca806a2693ee8b7bb14ff7c351365c7a61db1",
+    "exit": 0,
+    "out": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "d9ca21c64d8cd450174cfc082803ed13a4e2d817aff6b4c94e71ff753d970c5c",
+    "exit": 1,
+    "out": "complex-structure: `_extra_key_market` is too complex (14 > 12)\n   --> tests\\unit\\service\\test_default_paper_execution.py:121:5\n    |\n120 | @contextmanager\n121 | def _extra_key_market(\n    |     ^^^^^^^^^^^^^^^^^\n122 |     initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch\n123 | ) -> Iterator[None]:\n    |\n\nredefined-loop-name: `for` loop variable `wire` overwritten by assignment target\n   --> tests\\unit\\service\\test_default_paper_execution.py:254:17\n    |\n252 |             if document[\"stream\"] == \"!bookTicker\" and document[\"data\"][\"s\"] == \"ETHUSDT\":\n253 |                 document[\"data\"][\"u\"] = revision[0]\n254 |                 wire = json.dumps(document)\n    |                 ^^^^\n255 |             output.append(wire)\n256 |         return output\n    |\n\nFound 2 errors.\n"
+  }
+]

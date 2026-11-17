@@ -1,0 +1,91 @@
+{
+  "format": "private-history-source-review.v1",
+  "status": "CHANGES_REQUIRED_NOT_ADOPTED",
+  "source_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\pregate-private-history-fact-source-v1",
+  "inputs": {
+    "src/pregate.py": {
+      "sha256": "ebe04cae1c42e827862f7733ee5501ecf4697f57705118d5e2c9a610061dc931",
+      "bytes": 35873
+    },
+    "src/historical_blob_fact.py": {
+      "sha256": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+      "bytes": 4370
+    },
+    "SOURCE_POLICY.json": {
+      "sha256": "11acbdb11932f8b1890fc73cc155911699aa4d0b8bc35edf8f22152f500acafa",
+      "bytes": 2103
+    },
+    "AUTHOR_RESULT.json": {
+      "sha256": "3e3904efdf767a65b739573651ff272244a7b3953b1ebfaedc74a32c98b83fec",
+      "bytes": 3139
+    },
+    "controls/check_private_history_policy.py": {
+      "sha256": "0e5846f4acad1bd36bf9d07d0ee6c46e0e49595d09dadc30ea60487a55f3ac73",
+      "bytes": 9478
+    }
+  },
+  "review_scope": "Only the five explicitly authorized files. No data/ files, protected blobs, git show/cat-file, tool execution, project pregate, controls or self-oracle64 were run. Only source bytes, JSON parsing and AST parsing for these authorized files.",
+  "source_pins_consistent": true,
+  "findings": [
+    {
+      "id": "PH1",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "lines": [
+        68,
+        76,
+        139,
+        144,
+        146
+      ],
+      "summary": "Windows-normalized path aliases are not refused before physical input IO.",
+      "cause": "_path permits components ending in dot or space; _denied tests only the literal basename. current_bytes then calls is_symlink/resolve/is_file/read_bytes on the Windows path. An allowed tracked name deploy/router/bootstrap.toml. may resolve to protected bootstrap.toml under Windows normalization. Post-read Git SHA1 detects mismatch only after the forbidden read.",
+      "repair": "Reject OS-ambiguous metadata components before any Path formation/stat/read, including trailing dots/spaces and reserved Windows path aliases. Keep complete trusted fresh-materialization prerequisite to exclude physical short-name/hardlink aliasing. Add inert Path-trap controls for alias names so no filesystem method is reached.",
+      "reported_to_root": true
+    },
+    {
+      "id": "PH2",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "lines": [
+        68,
+        79,
+        224,
+        230,
+        487,
+        573,
+        576,
+        578
+      ],
+      "summary": "Accepted names can be Git-quoted and silently disappear from the changed/history scope.",
+      "cause": "Tree parsing accepts TAB/non-ASCII/quotes while later diff --name-only and log --raw return non-NUL quoted path text by default. changed entries then do not match tracked names, so py and changed_sha omit the actual changed target; raw history string/TAB parsing likewise misses its relation. This violates complete default scope.",
+      "repair": "Use NUL-separated metadata and explicit parsing, or conservatively refuse every unsupported/quoted filename before tool work. At minimum never silently accept changed path not present in the tracked/current metadata set. Add inert cases for TAB, quote/backslash-escaped and non-ASCII names, asserting either complete path scope or early HOLD.",
+      "reported_to_root": true
+    },
+    {
+      "id": "PH3",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "lines": [
+        203,
+        209,
+        231
+      ],
+      "summary": "content_diff checks an exact path but passes it to Git as a pattern.",
+      "cause": "The argument after -- remains a Git pathspec. _path permits bracket/wildcard characters; only _row(base,name)/_row(head,name) are screened. A current literal bracket-name can match a different baseline path that holds the protected OID, causing git diff to read it without screening that selected row.",
+      "repair": "Force Git literal pathspec semantics (--literal-pathspecs or :(literal) with a validated exact name) before invoking any content diff, and validate the full selected metadata relation. Add an inert bracket-name control asserting the exact literal-only argv and zero protected-body calls.",
+      "reported_to_root": true
+    }
+  ],
+  "preserved_by_source_inspection": [
+    "_main_with_oracle stale_of construction still iterates complete historical digests and compares current changed_sha; protected fixed fact feeds both pin_kind and complete5b without returning a body.",
+    "Private main accepts exactly one positional worktree and rejects --base/--no-mypy/--affected-only/--check-controls through argv shape before project content. Internal legacy modes remain unreachable from guarded main.",
+    "HEAD/default origin-main/merge-base resolved to immutable40hex and current index compared to exacthead; unsupported tree modes/symlink/submodule and conflicts refuse.",
+    "_body and historical_digests explicitly exclude protectedOID prior cat-file; named bootstrap.toml denied for directbody even if absent.",
+    "No-renames flags avoid similarity-driven historical body reads in name/raw metadata.",
+    "Published digest is explicitly an externally trusted assertion with historical155diagnostic/capture-code/server-time limits retained, not a claimed reconstructedbody or runtime proof."
+  ],
+  "control_coverage_limit": "Author controls are inert and target baseline OID aliases/default stale classification; they do not exercise Windows-normalized filenames, Git quote/NUL scope fidelity, or literal pathspec semantics. No rerun done.",
+  "remaining_external_precondition": "Trusted fresh-source materialization and its physical alias fence remain Root-owned; this source guard cannot itself turn an adversarial live Windows tree into immutable materialization.",
+  "next": "Repair PH1-3 in private source owner lane, preserve existing stale/default controls, then independent bounded delta review. No shared tool adoption or project PG from this review."
+}

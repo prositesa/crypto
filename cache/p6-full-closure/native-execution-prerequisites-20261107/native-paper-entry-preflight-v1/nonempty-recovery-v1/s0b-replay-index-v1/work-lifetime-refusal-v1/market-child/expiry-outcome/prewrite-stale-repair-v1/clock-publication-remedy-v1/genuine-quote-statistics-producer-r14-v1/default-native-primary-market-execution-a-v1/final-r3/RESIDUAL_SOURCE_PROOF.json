@@ -1,0 +1,36 @@
+{
+  "scope": "ONLY b510 F01/F03 post-gather residual",
+  "whole_module_AST_inverse": true,
+  "whole_RAW_inverse": true,
+  "service_and_old_test_byte_equal": true,
+  "old_39_literal_cases_and_test_bodies_exact": true,
+  "new_definitions": [
+    "_donate_on_original_gather_outcome",
+    "test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor"
+  ],
+  "retained_at_authenticated_entry_before_await": [
+    "isinstance",
+    "BaseException",
+    "BaseExceptionGroup",
+    "Exception",
+    "SystemExit",
+    "KeyboardInterrupt"
+  ],
+  "original_outcome_order_preserved": true,
+  "result_classification_before_guard_uses_only_retained_native_primitives": true,
+  "cleanup_guard_error_group_uses_retained_native_exception_types": true,
+  "new_control": {
+    "trigger": "original _close LINE immediately after actual gather returns retained original failure",
+    "single_mutation": "absent module-global isinstance -> donor",
+    "assertions": [
+      "original failure is first exception leaf",
+      "original metadata refusal retained",
+      "donor calls zero",
+      "actual request retained through refusal",
+      "tool/local mask exact restoration",
+      "alias absent restored; original metadata checker succeeds"
+    ]
+  },
+  "runtime": "UNRUN",
+  "typing": "UNRUN"
+}

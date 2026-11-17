@@ -1,0 +1,218 @@
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -32,7 +32,13 @@
+     _NATIVE_FLAT_PORTS_CANONICAL,
+ )
+ from trader.store.runtime import ExecutionStoreRuntime
+-from trader.sys.service import paper_clock, paper_financial_source, paper_inputs, paper_runtime
++from trader.sys.service import (
++    paper_clock,
++    paper_execution,
++    paper_financial_source,
++    paper_inputs,
++    paper_runtime,
++)
+ from trader.sys.service.paper_financial_source import (
+     NativePaperFinancialSource,
+     NativePaperFinancialUnavailableError,
+@@ -61,6 +67,7 @@
+     from trader.risk.clock_source import OwnedClockConfig
+     from trader.risk.native_paper import NativeQuoteInputs
+     from trader.sys.service.paper_clock import NativePaperClockBundle
++    from trader.sys.service.paper_execution import NativePaperExecution
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+     from trader_domain.clock_service import OwnedClockService
+ 
+@@ -516,6 +523,7 @@
+         self._market: MarketRuntime | None = None
+         self._quote_inputs: NativeQuoteInputs | None = None
+         self._preview_inputs: NativePaperInputs | None = None
++        self._execution: NativePaperExecution | None = None
+         self._contexts = AsyncExitStack()
+         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
+         self._retirement: asyncio.Task[None] | None = None
+@@ -727,6 +735,23 @@
+             require_native_paper_inputs(preview, self._runtime, self._quote_inputs)
+         return preview
+ 
++    @property
++    def execution(self) -> NativePaperExecution | None:
++        """The original internal owner; construction alone grants no readiness."""
++        _service_inputs(self)
++        self._current()
++        owner = self._execution
++        if owner is not None:
++            _service_execution_operation("require")(
++                owner,
++                self._runtime,
++                self._preview_inputs,
++                self._clock,
++                self._financial,
++                None if self._market is None else self._market.hub,
++            )
++        return owner
++
+     async def _close_runtime(self, errors: list[BaseException]) -> None:
+         runtime = self._runtime
+         if runtime is None:
+@@ -760,6 +785,7 @@
+         except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.
+             errors.append(failure)
+         await self._preparation.reap()
++        await _close_service_execution(self, errors)
+         await _quiesce_service_preview_inputs(self)
+         if self._financial is not None:
+             # The Source owns retained work before Runtime._job exists too.
+@@ -865,6 +891,13 @@
+     _service_inputs(owner)
+     require_native_paper_inputs(preview, runtime, quotes)
+     _raw_storage(owner)["_preview_inputs"] = preview
++    market = _raw_storage(owner).get("_market")
++    if market is None or _raw_storage(owner).get("_clock") is None:
++        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
++    execution = _service_execution_operation("construct")(
++        runtime, preview, _raw_storage(owner)["_clock"], financial, market.hub
++    )
++    _raw_storage(owner)["_execution"] = execution
+     return runtime
+ 
+ 
+@@ -881,6 +914,93 @@
+     tuple[object, ...] | None,
+     dict[str, Any] | None,
+ ]
++
++
++async def _close_service_execution(owner: NativePaperService, errors: list[BaseException]) -> None:
++    _service_inputs(owner)
++    execution = _raw_storage(owner).get("_execution")
++    if execution is not None:
++        try:
++            await _service_execution_operation("close")(execution)
++        except BaseException as failure:
++            errors.append(failure)
++            raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
++
++
++def _complete_service_execution_operations() -> Callable[[str], FunctionType]:
++    module = paper_execution
++    namespace = vars(module)
++    actual = vars(module)["_EXECUTION_API"]
++    functions = tuple((name, fn) for name, fn in actual)
++    roles = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(c.cell_contents for c in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++            tuple((fn.__kwdefaults__ or {}).items()),
++        )
++        for _name, fn in functions
++    )
++    checker = vars(module)["_execution_metadata"]
++    checker_role = (
++        checker,
++        checker.__code__,
++        checker.__globals__,
++        checker.__closure__,
++        tuple(c.cell_contents for c in checker.__closure__ or ()),
++        checker.__defaults__,
++        checker.__kwdefaults__,
++    )
++    error = NativePaperServiceUnavailableError
++
++    def operation(selected: str) -> FunctionType:
++        if paper_execution is not module or vars(module) is not namespace:
++            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
++        fn, code, home, cells, values, defaults, keywords = checker_role
++        if (
++            namespace.get("_execution_metadata") is not fn
++            or fn.__code__ is not code
++            or fn.__globals__ is not home
++            or fn.__closure__ is not cells
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or len(fn.__closure__ or ()) != len(values)
++            or any(
++                c.cell_contents is not v for c, v in zip(fn.__closure__ or (), values, strict=True)
++            )
++            or namespace.get("_EXECUTION_API") is not actual
++        ):
++            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
++        checker()
++        for fn, code, home, cells, values, defaults, keywords, items in roles:
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not cells
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                or len(fn.__closure__ or ()) != len(values)
++                or any(
++                    c.cell_contents is not v
++                    for c, v in zip(fn.__closure__ or (), values, strict=True)
++                )
++                or len(fn.__kwdefaults__ or {}) != len(items)
++                or any((fn.__kwdefaults__ or {}).get(k) is not v for k, v in items)
++            ):
++                raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
++        for name, fn in functions:
++            if name == selected:
++                return fn
++        raise error("PAPER_SERVICE_EXECUTION_OPERATION_REQUIRED")
++
++    return operation
++
++
++_service_execution_operation = _complete_service_execution_operations()
+ 
+ 
+ def _native_input_roles(
+@@ -1353,6 +1473,7 @@
+         "_market",
+         "_quote_inputs",
+         "_preview_inputs",
++        "_execution",
+         "_contexts",
+         "_startup",
+         "_retirement",
+@@ -1415,6 +1536,8 @@
+     )
+     quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
+         ("_service_quote_inputs", _service_quote_inputs),
++        ("_service_execution_operation", _service_execution_operation),
++        ("_close_service_execution", _close_service_execution),
+         ("construct_native_paper_inputs", construct_native_paper_inputs),
+         ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
+         ("require_native_paper_inputs", require_native_paper_inputs),
+@@ -1570,6 +1693,7 @@
+     hub_reads: Callable[[MarketHub], NativePaperHubReads]
+     quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]
+     preview_inputs: Callable[[NativePaperService], NativePaperInputs | None]
++    execution: Callable[[NativePaperService], NativePaperExecution | None]
+ 
+ 
+ class _NativePaperServiceCompletion(tuple[object, ...]):
+@@ -1983,6 +2107,8 @@
+         ("_service_bridge_operation", _service_bridge_operation),
+         ("_service_hub_reads", _service_hub_reads),
+         ("_service_quote_inputs", _service_quote_inputs),
++        ("_service_execution_operation", _service_execution_operation),
++        ("_close_service_execution", _close_service_execution),
+         ("construct_native_paper_inputs", construct_native_paper_inputs),
+         ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
+         ("require_native_paper_inputs", require_native_paper_inputs),
+@@ -2064,6 +2190,10 @@
+         cast(
+             "Callable[[NativePaperService], NativePaperInputs | None]",
+             vars(kind)["preview_inputs"].fget,
++        ),
++        cast(
++            "Callable[[NativePaperService], NativePaperExecution | None]",
++            vars(kind)["execution"].fget,
+         ),
+     )
+     values = tuple(

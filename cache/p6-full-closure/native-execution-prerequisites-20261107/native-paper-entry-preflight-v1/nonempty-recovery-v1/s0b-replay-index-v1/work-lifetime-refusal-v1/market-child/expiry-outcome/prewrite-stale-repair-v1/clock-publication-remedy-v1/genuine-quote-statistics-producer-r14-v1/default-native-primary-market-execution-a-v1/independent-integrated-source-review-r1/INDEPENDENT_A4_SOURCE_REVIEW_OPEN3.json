@@ -1,0 +1,261 @@
+{
+  "status": "SOURCE_OPEN_3_FAMILIES_NOT_C0",
+  "at_utc": "2026-11-17T03:52:18.461400+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "author": "/root/maintenance_recovery",
+  "source_freeze": "7ea00d41dbbc8208b1501574fa98e176cb00c5fdc992ace0e5936b26c66ac219",
+  "scope": "ONE integrated independent source review of full actual4 (Service delta and full old context; whole new execution; whole tests), original dependencies read only. No source changes, execution, Mypy, tests, scanner, Git or protected content IO.",
+  "findings": [
+    {
+      "id": "A4-01",
+      "severity": "high",
+      "title": "New execution module omits absent builtin bindings before consuming them in its authentication path",
+      "path": "src/trader/sys/service/paper_execution.py",
+      "lines": [
+        1073,
+        1076,
+        1131,
+        1138
+      ],
+      "reproduction_by_source": "After genuine Service construction, add only paper_execution.vars = recording wrapper returning builtins.vars. Access service.execution. Service helper -> retained _service_execution_operation(require) -> checker() -> checked() -> current() reaches vars(kind) at1138. Defining bindings include only names present during module completion, so absent builtin vars was not captured; Service primitive census covers Service namespace only. Original function/code/closure and all owner objects stay unchanged, but wrapper executes before class census and may return original values.",
+      "cause": "Capturing namespace.items() does not capture resolution of implicit builtins, nor protect later-added module aliases. The same consumed family includes type/tuple/all/sum/object/dict in new execution paths, which must be retained or censused where actually used.",
+      "minimum_remedy": "Keep original defining Service authority and use retained native operands or explicit absent/native binding checks before first consumed call. Preserve original operations and post-await same checks; no generic new authority or unrelated stdlib freezing.",
+      "control": "Real Service ingress with only module vars/type alias donor; donor calls0 and genuine restored service works. Include created-task/post-await path using same retained metadata, not just direct private helper."
+    },
+    {
+      "id": "A4-02",
+      "severity": "high",
+      "title": "Candidate parts field is read before its identity is joined to original issued preview parts",
+      "path": "src/trader/sys/service/paper_execution.py",
+      "lines": [
+        266,
+        286,
+        320,
+        324,
+        326
+      ],
+      "reproduction_by_source": "After genuine construction set only owner._parts to object with a recording quotes property. service.execution -> Service.require -> owner._current passes issued identities because _parts is absent from the tuple. It assigns candidate parts320 and reads parts.quotes324 before comparing original preview.parts is parts326. Getter executes before refusal.",
+      "cause": "Original issued identities hold runtime,preview,financial,hub and actors, but omit parts. The candidate parts object is consumed as if already authenticated.",
+      "minimum_remedy": "Join exact original parts identity and native kind/descriptor before reading any candidate field, using the existing issued preview/original state; preserve sameRuntime/Source/keys checks.",
+      "control": "Genuine retained owner with hostile parts quotes getter must refuse with calls0, restore exact old parts then healthy state/real observation."
+    },
+    {
+      "id": "A4-03",
+      "severity": "high",
+      "title": "Request/retirement lifetime does not retain all issued resource identities and detached failures across waits",
+      "path": "src/trader/sys/service/paper_execution.py",
+      "lines": [
+        154,
+        156,
+        204,
+        209,
+        266,
+        286,
+        443,
+        645,
+        651,
+        660,
+        848,
+        903
+      ],
+      "cases": [
+        {
+          "name": "request ledger replacement",
+          "source": "_requests created209 is not in issued identities266-286/current292-309. _retain653 registers task and captures old set.discard655. While genuine request waits, replacing only _requests with fresh empty native set passes _current and makes close877-887 omit it. Source.quiesce only joins Source tasks, not whole request continuation; no proof of request drain before borrowers close.",
+          "minimum": "Hold exact original request ledger in original owner lifetime and use it for registration/drain; replacement refuses without abandoning real tasks."
+        },
+        {
+          "name": "post-await cleanup callback",
+          "source": "close authenticates before creating _close, but _close awaits gather885-887 and Source quiesce891, then calls live self._admission.close899, settings900,prices901 without retained post-await owner recheck. During a genuine held request drain, replace only _admission with recording close donor; donor executes after release even though issued tuple contains original admission.",
+          "minimum": "Authenticate retained original definition/issued resource identities after each relevant await before cleanup callback. Retain first error and physical cleanup debt if refusal prevents safe release."
+        },
+        {
+          "name": "detached terminal error forgotten",
+          "source": "Observer can cancel while _retain keeps actual task alive. When that task later raises, _task_finished154-156 fetches exception and bound discard655 removes task. No terminal outcome/error store is retained; later close cannot observe that original failure. _last_error stores only background MARKET errors, not request failures.",
+          "minimum": "Retain detached actual request terminal failure/outcome in same owner lifecycle until observed/retired; do not turn exception retrieval into successful close."
+        },
+        {
+          "name": "subscription identity",
+          "source": "Actual subscription is returned443 but not in issued state. Replace only owner._subscription after genuine start with object whose closed property or close method records. _admit645 or _close876 consumes donor before original identity/kind refusal.",
+          "minimum": "Hold returned actual subscription in original owner lifetime before subsequent property/method use; preserve normal subscription cleanup."
+        }
+      ],
+      "control": "Actual held request + observer cancellation/repeated cancellation; real ledger replacement/callback donor refuse0; physical work remains pending until release; close joins once and preserves terminal failure/debt. Actual subscription replacement + restoration. No synthetic callback standing in for real original work."
+    }
+  ],
+  "confirmed_positive_source": [
+    "Actual Service completion retains new API functions/checker; Service.execution returns only detached(bool,int), never executable owner. Existing Service start AST unchanged; new owner constructs after same preview/Runtime/clock/financial/Hub are linked. Private internal methods are reviewed under Service API authority, no demand for infinite self-bootstrap.",
+    "Same preview.risk -> IntentIntake -> NativePaperPlans -> Publication/Admission/OrderRecords -> ExecEngine and NativePaperSettings. Original Source.bind_entry checks and closes same actor; original Native9/10/4/8, Engine/Runtime/Store widths and original lower collector files unchanged.",
+    "Service.start_execution starts same real Hub, watches every selected symbol, validates exact added/already union and refuses unknown/nontrading/overlimit. First and later MARKET call original observe_flat_market/refresh_market outside collect and under same owner lock as evaluate/submit/settings.",
+    "Market events are coalesced via original bounded subscription; dirty counter snapshot occurs before original financial await so arrivals are not silently marked observed. No market-price-only financial timestamp fabrication.",
+    "Tasks created for startup and operations are normally shielded; original Source retains actual physical MARKET work. Normal close stops notification admission before joining tasks and provider disposal. Specific retention defects remain in A4-03.",
+    "Original27 literal new cases/selectors validated against full AST; no reserved request parameter. Whole old serviceTest byte prefix preserved; all4 byte inverses independently verified against exact physical before bytes or empty newfiles."
+  ],
+  "coverage_debt": [
+    "All-selected positive uses only one key (newtest fixture line55 keys=(BTC,)); subset and empty mutations collapse to same empty tuple for len1. Source loops are present, but genuine >=2-key original Source/Hub/financial positive remains OPEN.",
+    "New test named original_market_call_is_outside_read_scope_and_before_intake180 only reads initial associations, snapshot and empty pending; actual positive tests247/541/566 exercise real writer path but exact temporal order is established by source, not that named test alone.",
+    "Existing negative controls cover _owner_current replacement, constructor code, foreign actors, and owner hub/preview/financial fields. They do not cover above parts getter, absent builtin alias, request/subscription identity, detached error or cleanup postawait donors.",
+    "Old service tests unchanged are valid source preservation; runtime impact of newly constructed actors still requires original affected tests on current composition."
+  ],
+  "dependency_qualification": {
+    "original19_of20_match_current": true,
+    "changed_dependency": "tests/unit/service/test_native_paper_inputs.py",
+    "frozen": "e93bc2b5ae7d7d305e3ccefba747afbd5267663a7f0862775d567d0c7fc2655a",
+    "current": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194",
+    "delta": "Only _factory_case keyword ready_quotes=False plus optional original start/list/watch, and existing funding donation test invokesTrue. No imports/top-level behavior change. Actual A fixture calls _offloop_actual_core, not _factory_case.",
+    "consumed_helpers": "_offloop_actual_core and _join_actual_core_worker AST/RAW unchanged; source-only join qualifies current helper input without test replay, but no runtime result inferred.",
+    "join_patch_sha256": "8b4350131389ed017037a84ce715fc9b0269f891a01eafa38a93e1e9381940cc",
+    "current_full_dependency_manifest": [
+      {
+        "path": "src/trader/sys/service/paper_inputs.py",
+        "sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+        "expected": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+        "expected": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_plans.py",
+        "sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+        "expected": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_entry.py",
+        "sha256": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+        "expected": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_entry_publication.py",
+        "sha256": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+        "expected": "8b9340095adf175e3208e21e4c73a75576f7c6d4e2d9db6a2c2ebad599d37d92",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_order_records.py",
+        "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+        "expected": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_settings.py",
+        "sha256": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+        "expected": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_contract_prices.py",
+        "sha256": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+        "expected": "c5410a8aea63c29193409eb56b2d7bee9dc95813b2c4e35c5a1942877fcad5a3",
+        "matches": true
+      },
+      {
+        "path": "src/trader/execution/intake.py",
+        "sha256": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+        "expected": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+        "matches": true
+      },
+      {
+        "path": "src/trader/execution/engine.py",
+        "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+        "expected": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+        "matches": true
+      },
+      {
+        "path": "src/trader/marketdata/session.py",
+        "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+        "expected": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+        "matches": true
+      },
+      {
+        "path": "src/trader/marketdata/events.py",
+        "sha256": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+        "expected": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+        "matches": true
+      },
+      {
+        "path": "src/trader/marketdata/feeds.py",
+        "sha256": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+        "expected": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+        "matches": true
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+        "expected": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb",
+        "matches": true
+      },
+      {
+        "path": "src/trader/store/runtime.py",
+        "sha256": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+        "expected": "fab734ef369fb7e3bbbc17032cf4db0c8ce2cbe6806b177139a66d321a0f2640",
+        "matches": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+        "expected": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_inputs.py",
+        "sha256": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194",
+        "expected": "e93bc2b5ae7d7d305e3ccefba747afbd5267663a7f0862775d567d0c7fc2655a",
+        "matches": false
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_initial_state.py",
+        "sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+        "expected": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_order_records.py",
+        "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+        "expected": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+        "matches": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_read_data.py",
+        "sha256": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+        "expected": "842cd665b1c0a5b522577b0ee9d787f7941e23b9308739cd8e7a40e2a6fb0692",
+        "matches": true
+      }
+    ]
+  },
+  "source_files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r1\\src\\trader\\sys\\service\\paper_service.py",
+      "sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r1\\tests\\unit\\service\\test_native_paper_service.py",
+      "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r1\\src\\trader\\sys\\service\\paper_execution.py",
+      "sha256": "a2570717debff6192f42812b124358242b56b25311f8930720b4936bc3d5d958"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r1\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "950f0cc99de74b331ba95b922bfe7947218a7d08a0307cb5c2a8da8b7f6eba63"
+    }
+  ],
+  "preserved_artifacts": {
+    "fullpatch": "69abca0fd518b757adea3a223bb4f6bab91012add45e963739149eb17f771480",
+    "sourceproof": "5abbcaab9e089f48a6846fbe10529cccf0c6ac6e3c3988f12c2c8bb8a9e8518c",
+    "static": "681ea4315ca4d855f74e0a00d742551c012fe09192c6480228439a67cce31815",
+    "selectors": "f315425f9db7ca0d78424d4a5cc67cb27a2cb81bc2fc4bbb6c2973a37632d938",
+    "inverse": "0e49b53da54983f5d07c833f0da36ca64091a21b841f7eb26e73c63621f7486e"
+  },
+  "acceptance": "Source remains OPEN3 families; author R1 immutable. R2 may reuse unchanged reviewed subscopes. Type/runtime/gate/Bootstrap B/Admin C/all-key positive/full-phase remain OPEN. This review ran no product/tests/scanner or type jobs and made no source edits."
+}

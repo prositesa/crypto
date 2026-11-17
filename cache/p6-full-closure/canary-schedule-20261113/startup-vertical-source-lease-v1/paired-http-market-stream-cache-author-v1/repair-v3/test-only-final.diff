@@ -1,0 +1,27 @@
+--- CP0aafa/tests/unit/dash/test_http_market_stream.py
++++ repair-v3/tests/unit/dash/test_http_market_stream.py
+@@ -651,8 +651,13 @@
+             descriptors = market._descriptors(channel)
+             calls: list[object] = []
+ 
++            donor_namespace = _zero_cell_donor.__globals__
++            original_recorder = donor_namespace["_TEST_DONOR_CALLS"]
+             monkeypatch.setattr(stream, "_TEST_DONOR_CALLS", calls, raising=False)
+             try:
++                donor_namespace["_TEST_DONOR_CALLS"] = calls
++                assert donor_namespace["_TEST_DONOR_CALLS"] is calls
++                assert vars(stream)["_TEST_DONOR_CALLS"] is calls
+                 with (
+                     market._channel_trace(channel) as trace,
+                     changed_operation(held, fault, monkeypatch),
+@@ -662,8 +667,10 @@
+                             await task
+                     trace.assert_retired(descriptors)
+             finally:
++                donor_namespace["_TEST_DONOR_CALLS"] = original_recorder
+                 await browser.close()
+                 await asyncio.gather(task, return_exceptions=True)
++            assert donor_namespace["_TEST_DONOR_CALLS"] is original_recorder
+             assert calls == []
+             assert owner._stream_owner is None
+             assert data.native.client._market_channel is None

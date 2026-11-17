@@ -1,0 +1,19 @@
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -1770,3 +1770,16 @@
+ 
+ if __name__ == "__main__":
+     raise SystemExit(main())
++
++
++def run_cli_install() -> dict[str, Any]:
++    """Fixed source-bound test-only installer case; no Root pytest entry point."""
++    path = Path(__file__).absolute().with_name("linux_cli_install_control.py")
++    require(path.parent.parent == Path.cwd() / "work")
++    _role_source_data(path)
++    spec = importlib.util.spec_from_file_location("_closed_cli_install_control", path)
++    require(spec is not None and spec.loader is not None)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = module
++    spec.loader.exec_module(module)
++    return module.run()

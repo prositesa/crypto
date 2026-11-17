@@ -1,0 +1,307 @@
+{
+  "blockers": [
+    "No current local HTTP adapter/OLLAMA ProviderSpec; local package contains only placeholder __init__.py.",
+    "Server archive cannot pass current512MiB CLI intake; original single-ELF installer does not carry its51-member library tree.",
+    "Model store owner account-name and provisioning contract unresolved in heldIMAGE.",
+    "No installed ownership/durability/current-model consumer receipt.",
+    "No agreed numeric thread cap or native O3/BR6 model memory/speed acceptance.",
+    "Runtime/integration/gates/fullPhase8 remainOPEN."
+  ],
+  "contracts": {
+    "calls": {
+      "cadence_seconds": 3600,
+      "count": "one call at a time",
+      "not_roles": [
+        "BULL",
+        "BEAR",
+        "RISK",
+        "FINAL"
+      ],
+      "resource_acceptance": "O3 native speed + BR6 memory required before activation; no inferred numeric thread cap",
+      "roles": [
+        "FORECASTER",
+        "SCREENER"
+      ],
+      "server": "brain-role supervisor as UID1109, enabled only by existing deploy authority",
+      "threads": "capped; numeric value not specified by current effective B14 plan",
+      "transport": "httpx2 HTTP to 127.0.0.1:11434",
+      "weight_max": 0.15
+    },
+    "cli_intake": {
+      "api": "Receiver.cli_install(provider,version,data:bytes)",
+      "constraint": "retain unchanged; not a suitable unbounded/large-model or server transport",
+      "max_bytes": 536870912,
+      "model_compressed_size": "not yet measured here; payload totals exceed512MiB but compressed file size must come from actualbuildreceipt",
+      "readback": "existing same-version digest reads bounded bundle into bytes"
+    },
+    "manifest_layout": "original registry manifest stored verbatim at manifests/registry.ollama.ai/library/<closed-model>/<closed-tag>; config and all layers at blobs/sha256-<64 lowercase hex>; Qwen projector is mandatory and preserved",
+    "server": {
+      "archive_bytes": 1558419074,
+      "archive_sha256": "5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+      "install_status": "OPEN; qualifier is read-only and provides no installed-tree/ownership/loader proof",
+      "member_count": 51,
+      "qualifier_status": "STATIC_OLLAMA_SERVER_QUALIFIED_RUNTIME_OPEN",
+      "shape": "GNU tar directories/regular files/safe relative symlinks; binary plus required library tree, not a single ELF CLI layout",
+      "tar_bytes": 2248079360,
+      "version": "0.40.3"
+    },
+    "store": {
+      "account_name_agreement": "OPEN; do not claim ai-local currently exists or silently create a second UID",
+      "current_image_account": "ai-ollama:1109",
+      "owner_in_plan": "ai-local",
+      "plan_lines": [
+        130,
+        173,
+        1267
+      ],
+      "provisioning": "OPEN; current entrypoint prepares neither /data/ollama nor models",
+      "root": "/data/ollama/models",
+      "root_mode": "0700",
+      "runner": "brn-ollama:1139",
+      "uid": 1109,
+      "variable": "OLLAMA_MODELS"
+    }
+  },
+  "existing_verifier": {
+    "behavior": "streaming custody, canonical gzip/USTAR/member/hash/manifest checks, no extraction; returns DATA-only model_store_plan",
+    "flags": {
+      "effects_performed": false,
+      "executed": false,
+      "installed": false,
+      "installed_layout_measured": false,
+      "loaded": false
+    },
+    "hardening_for_install": "exact expected model identity + measured bundle size/hash or approved manifest pin selected before parsing; fixed per-model total-byte bound, member counts and deadline before receiving untrusted bytes; never treat the returned dict as a capability; revalidate held source descriptor and staged members before publication",
+    "reuse": "extend existing stream with a bounded staging sink under a later lease; do not fork the parser or trust a caller-supplied plan"
+  },
+  "format": "phase8.local-model-deployment-preflight.v1",
+  "next": "Root chooses narrow model-store protocol and held-owner agreement before creating branch or source lease.",
+  "proposed_task": {
+    "algorithm": [
+      "Root-owned existing deployment authority admits exact model/bundle pin and holds fixed intake descriptors; stream into a private staging directory with exclusive no-follow regular files and bounded counters. No active-store effect before whole verification completes.",
+      "Reuse the existing Ollama verifier parser to copy only closed model manifest/blob names and rehash while streaming. Pin total compressed/inflated counts before transfer; Qwen projector is retained.",
+      "Hold all /data/ollama/models ancestry descriptors. Verify mode0700 UID/GID1109 and all destination names without following links; reject wrong-owner/symlink/special/multilink inputs.",
+      "Publish each content-addressed blob idempotently: existing same size/hash accepted; different or nonregular target refused. Use atomic no-replace rename, fsync owned files/directories.",
+      "Publish the exact vendor manifest last only after every referenced blob is revalidated, so incomplete work is never discoverable as a new model. Preserve existing manifest/receipt for explicitly authorized update/rollback; no automatic overwrite.",
+      "Measure the installed manifest/blob census including identity/owner/mode and write a completed receipt via existing deploy authority. Failure keeps primary error plus exact newly-created staging/residue identities; cleanup only owned unchanged inodes. No loaded/served/runtime success claim."
+    ],
+    "control_scope": [
+      "healthy two-model synthetic store; Qwen projector retained",
+      "symlink/ancestor replacement and wrong owner/mode",
+      "size/hash/truncation/secondgzip/extra member failures before manifest publication",
+      "same hash idempotence vs conflicting manifest/blob refusal",
+      "writer/fsync/rename failure + cleanup residue preserves first error",
+      "no registry access, subprocess or load; fixed staging memory independent of blob size"
+    ],
+    "delivery": "prepare only after Root claims NEW deploy/router/brain_model_store.py and NEW tests/unit/deploy/test_brain_model_store.py plus a narrow later verifier-sink lease; if held import/invoker required, deliver additive P8 hunks for owner review",
+    "explicit_non_goal": "No second generic installer, no arbitrary destination/member map, no CLI limit increase, no new root invocation or server service activation in B14-owned source",
+    "inputs": "one explicit approved model id from llama3.2:3b or qwen3.5:2b-q4_K_M, one retained descriptor containing the measured offline bundle; no user path inside archive",
+    "minimal_held_owner_requests": [
+      "B10/P6 resolve ai-local name against existing UID1109 ai-ollama and provision exact model root",
+      "B10/P6 add closed streamed model intake route to existing deployment authority with independent per-model bounds, leaving CLI512MiB unchanged",
+      "B10/P6 wire model-store consumer and server installation only after exact source/native qualification",
+      "B10/P6 separately add Ollama server ServiceSpec to allowed brain topology; current graph allows only ssh/helper/attestd/runners"
+    ],
+    "name": "B14 closed streaming model-store payload consumer",
+    "suggested_store_modes": "0700 private directories and0600 data files, as a proposed closed storage contract requiring Root acceptance; original tar0644 is archive metadata only"
+  },
+  "public_model_inputs": [
+    {
+      "blob_bytes": 2019393189,
+      "blob_count": 6,
+      "compression_size": "UNMEASURED; native two-build reports required; no host compression/probe executed",
+      "model": "llama3.2:3b",
+      "rows": [
+        {
+          "bytes": 561,
+          "media_type": "application/vnd.docker.container.image.v1+json",
+          "path": "blobs/sha256-34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b",
+          "sha256": "34bb5ab01051a11372a91f95f3fbbc51173eed8e7f13ec395b9ae9b8bd0e242b"
+        },
+        {
+          "bytes": 2019377376,
+          "media_type": "application/vnd.ollama.image.model",
+          "path": "blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+          "sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff"
+        },
+        {
+          "bytes": 1429,
+          "media_type": "application/vnd.ollama.image.template",
+          "path": "blobs/sha256-966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396",
+          "sha256": "966de95ca8a62200913e3f8bfbf84c8494536f1b94b49166851e76644e966396"
+        },
+        {
+          "bytes": 7711,
+          "media_type": "application/vnd.ollama.image.license",
+          "path": "blobs/sha256-fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d",
+          "sha256": "fcc5a6bec9daf9b561a68827b67ab6088e1dba9d1fa2a50d7bbcc8384e0a265d"
+        },
+        {
+          "bytes": 6016,
+          "media_type": "application/vnd.ollama.image.license",
+          "path": "blobs/sha256-a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd",
+          "sha256": "a70ff7e570d97baaf4e62ac6e6ad9975e04caa6d900d3742d37698494479e0cd"
+        },
+        {
+          "bytes": 96,
+          "media_type": "application/vnd.ollama.image.params",
+          "path": "blobs/sha256-56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb",
+          "sha256": "56bb8bd477a519ffa694fc449c2413c6f0e1d3b1c88fa7e3c9d88d3ae49d4dcb"
+        }
+      ],
+      "vendor_manifest_bytes": 1005,
+      "vendor_manifest_path": "manifests/registry.ollama.ai/library/llama3.2/3b",
+      "vendor_manifest_sha256": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+    },
+    {
+      "blob_bytes": 1945781358,
+      "blob_count": 6,
+      "compression_size": "UNMEASURED; native two-build reports required; no host compression/probe executed",
+      "model": "qwen3.5:2b-q4_K_M",
+      "rows": [
+        {
+          "bytes": 177,
+          "media_type": "application/vnd.docker.container.image.v1+json",
+          "path": "blobs/sha256-37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220",
+          "sha256": "37f57288e2ab61515e0db050eb9eee2d4b25881e49d95e7d20b2809b245d6220"
+        },
+        {
+          "bytes": 671372768,
+          "media_type": "application/vnd.ollama.image.projector",
+          "path": "blobs/sha256-5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b",
+          "sha256": "5ddf560e34046fd958b2576324f2a9b57d70f297afe6526958d60a23f3bfc20b"
+        },
+        {
+          "bytes": 1274396992,
+          "media_type": "application/vnd.ollama.image.model",
+          "path": "blobs/sha256-20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c",
+          "sha256": "20cb277f0967ace47b0b5d5658e5e494a88937f7378b74b5a266496400938f4c"
+        },
+        {
+          "bytes": 13,
+          "media_type": "application/vnd.ollama.image.template",
+          "path": "blobs/sha256-b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315"
+        },
+        {
+          "bytes": 11343,
+          "media_type": "application/vnd.ollama.image.license",
+          "path": "blobs/sha256-50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+          "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+        },
+        {
+          "bytes": 65,
+          "media_type": "application/vnd.ollama.image.params",
+          "path": "blobs/sha256-9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+          "sha256": "9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff"
+        }
+      ],
+      "vendor_manifest_bytes": 1088,
+      "vendor_manifest_path": "manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M",
+      "vendor_manifest_sha256": "1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7"
+    }
+  ],
+  "scope": {
+    "credentials_or_transcripts_read": false,
+    "no_network": true,
+    "no_runtime_tests": true,
+    "no_source_edits": true,
+    "operations": [
+      "read static tracked source at exact51bf",
+      "read public model registry manifests and PLAN",
+      "no product imports or execution"
+    ],
+    "owner": "B14 local model storage consumer; B10/P6 remain sole owners of IMAGE, supervisor, deploy verbs and privileged invocation"
+  },
+  "source_commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+  "sources": {
+    ".cache/brain-design/PLAN.md": {
+      "bytes": 190158,
+      "sha256": "0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216"
+    },
+    "P7 af404bed applied trader_release.py": {
+      "bytes": 55506,
+      "provenance": "af404bed source + its exact held intake patch (temporary read-only inspection copy)",
+      "sha256": "4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427"
+    },
+    "deploy/router/Dockerfile": {
+      "bytes": 9866,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261"
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "bytes": 119127,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    "deploy/router/entrypoint.sh": {
+      "bytes": 33909,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "fc9348652912db981cf0030b2db22bc10ad64d85589a7886f54990f529c97abd"
+    },
+    "deploy/router/release_manifest.py": {
+      "bytes": 30915,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+    },
+    "deploy/router/supervisor.py": {
+      "bytes": 171024,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "bytes": 20305,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727"
+    },
+    "docs/spec/readme-answers.md": {
+      "bytes": 344004,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "4d836f9701aeb54df1fed3e3665d12798b607e62fb8a7947571b26960bd78c0b"
+    },
+    "scripts/deploy/build_ollama_model_bundle.py": {
+      "bytes": 34729,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "9380ff3ac895ce3796859bfbff6426080dfaf0451ae561864f8750965dba9f0c"
+    },
+    "scripts/deploy/qualify_ollama_server_artifact.py": {
+      "bytes": 17281,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "478a1777253240fd882b56bfb9073927ba85a68645119253fbdb33c06d0c8049"
+    },
+    "scripts/deploy/verify_ollama_model_bundle.py": {
+      "bytes": 24589,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "4ad5f6db2c30f59a73f06ecdc751678a51d0ff3d5b05d46f4f42c97abefcc375"
+    },
+    "src/trader_domain/brain_catalog.py": {
+      "bytes": 20075,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+    },
+    "src/trader_domain/brain_specs.py": {
+      "bytes": 37715,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a"
+    },
+    "src/trader_harness/providers/local/__init__.py": {
+      "bytes": 177,
+      "commit": "51bf648831ef15eedf353887a9c1b49bca06bca8",
+      "matches_current_worktree": true,
+      "sha256": "0bc97e3249c123a1e3595495cbce5956db69788b97f4e5d3b7eadf91db2c98ed"
+    }
+  },
+  "status": "READ_ONLY_PREFLIGHT_COMPLETE_IMPLEMENTATION_UNRELEASED"
+}

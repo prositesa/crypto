@@ -1,0 +1,15 @@
+{
+  "status": "PRE_INTEGRATION_STAT_CACHE_REFUSAL_BEFORE_SOURCE_WRITE",
+  "reported_names": [
+    "AGENTS.md",
+    "deploy/router/bootstrap.example.toml",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "all_seven_RAW_equal_HEAD": true,
+  "cause": "Earlier cacheinfo commits left invalid stat entries; raw bytes all exact",
+  "repair": "Require exactRAW first then checked Git stat-cache refresh, keep zero-diff guard"
+}

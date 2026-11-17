@@ -1,0 +1,11 @@
+--- frozen-before/AGENTS.md
++++ current/AGENTS.md
+@@ -815,6 +815,8 @@
+ - Consumed callback completeness (2026-11-14): new callers authenticate every actually consumed nested callback by Code/globals/closure/cell contents/defaults/kwdefaults BEFORE invocation, including after awaits. Seal expected metadata after legitimate defining completion, hold its original immutable values across suspension, and never compare a mutable cell with itself as expected. Typed narrowing must not silently skip a callable kind. Preserve slots/property Clock DI and one getter lookup; a native MethodType may wrap a callable object whose original class/lookup/__call__ must also be witnessed.
+ - Selected Hub supplier identity (2026-11-14): a same-Hub measured DATA result cannot authenticate a temporarily substituted tracker/record callback by later restoration. Check actual constructor-owned collaborator identity and defining callback metadata before lookup/admission, then call the retained original. Unsupported symbols/segments remain refusal with zero request; this grants no financial authority.
+ 
++2026-11-17 Core fixture and retained-absence lessons: An async fixture opens and closes a real synchronous Core/Store context through retained off-loop work. Observer cancellation must drain the same worker and close the same manager once before propagation; keep the original Store off-loop guard, assertions, DATA and functional budgets. This fixture lesson follows the already-recorded fix75c8f6b4b6; it is not retroactive same-fix-commit credit. A binding census and its validation use the SAME missing-value sentinel: absence is distinct from an explicit None or donated global. Fix a mismatched default, never remove the protected name, learn a new expected value or treat absence as permission. When many cases fail at one shared startup boundary, run one existing healthy control after the concrete repair before dispatching the other failed cases; preserve every earlier failure and passing receipt.
++
+ ## 5. Before you stop (or when a usage limit is near)
+ 
+ Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

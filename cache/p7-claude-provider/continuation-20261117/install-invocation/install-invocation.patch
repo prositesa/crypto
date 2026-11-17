@@ -1,0 +1,1037 @@
+--- a/deploy/router/brain_cli_install.py
++++ b/deploy/router/brain_cli_install.py
+@@ -38,10 +38,10 @@
+ advisory: only verify_bundle against the IMAGE pin admits the bytes, and install_tree
+ installs them. The intake is opened read-only and never written, renamed or removed here.
+ 
+-The root invocation point is HELD, a Root decision: install_from_handoff() and the
+-``install`` command refuse with CLI_INSTALL_HANDOFF_HELD, and nothing here calls
+-install_from_intake. Activation, the current link, any ai-uid ownership and execution of
+-the CLI are out of scope and never performed here.
++The install command consumes only the original Root's sealed FD3 and immutable
++explicit intent. It selects the one protected IMAGE row and binds the intake to that
++intent before reusing install_from_intake. Activation, the current link, any ai-uid
++ownership and execution of the CLI are out of scope and never performed here.
+ """
+ 
+ from __future__ import annotations
+@@ -63,7 +63,7 @@
+ from dataclasses import dataclass, field, replace
+ from pathlib import Path
+ from types import MappingProxyType
+-from typing import TYPE_CHECKING, Final, NoReturn
++from typing import TYPE_CHECKING, Final
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping, Sequence
+@@ -136,6 +136,7 @@
+         "ELF_TARGET",
+         "MANIFEST_INVALID",
+         "MANIFEST_BINDING",
++        "HANDOFF_CONTEXT",
+         "INSTALL_INPUT",
+         "INSTALL_NOT_ROOT",
+         "INSTALL_PARENT",
+@@ -993,20 +994,152 @@
+         _close_all(tuple(reversed(held)), original=primary, code="INTAKE_IO")
+ 
+ 
+-def install_from_intake(provider: str, version: str) -> dict[str, object]:
++def install_from_intake(
++    provider: str, version: str, *, expected_bundle: tuple[str, int] | None = None
++) -> dict[str, object]:
+     """Root install of one deploy intake: euid 0 first, then the untrusted intake read,
+     then verify_bundle against the IMAGE pin (the only authority) and install_tree."""
+     _root()
+     row = _approved(provider, version)
+     data = _read_intake(provider, version, row)
++    if (
++        expected_bundle is not None
++        and (hashlib.sha256(data).hexdigest(), len(data)) != expected_bundle
++    ):
++        raise CliInstallError("HANDOFF_CONTEXT")
+     return install_tree(verify_bundle(data, provider, version))
+ 
+ 
+-def install_from_handoff() -> NoReturn:
+-    """HELD seam: how root receives a deployed bundle and who invokes install_tree are a
+-    Root decision (Root ANSWER 2026-11-12 18:51 UTC, release (c)). No path, mount, socket
+-    or caller is chosen here; the refusal is fixed and performs no effect."""
+-    raise CliInstallHeldError(HELD_CODE)
++def _handoff_kernel() -> object:
++    if "supervisor" not in sys.modules:
++        _load_image("supervisor")
++    return sys.modules["supervisor"]
++
++
++def _handoff_intent(raw: bytes) -> object:
++    """Shared closed schema is code, not new authority; compare all IMAGE approval pins."""
++    kernel = _handoff_kernel()
++    try:
++        intent = kernel.CliInstallIntent.from_bytes(raw)
++        row = _approved(kernel.CLI_INSTALL_PROVIDER, kernel.CLI_INSTALL_VERSION)
++        if intent.tar_sha256 != row.tar_sha256 or intent.tree_sha256 != row.installed_tree_sha256:
++            raise CliInstallError("HANDOFF_CONTEXT")
++        return intent  # noqa: TRY300 -- Retain native first-error and independent cleanup ordering.
++    except (kernel.SupervisorError, ValueError):
++        raise CliInstallError("HANDOFF_CONTEXT") from None
++
++
++def _handoff_record(expected: bytes) -> None:
++    """Read the existing Root-owned intent; never create, replace or repair journal files."""
++    kernel = _handoff_kernel()
++    parent = None
++    held: list[int] = []
++    primary: BaseException | None = None
++    try:
++        for name, modes in (
++            ("/", _ANCESTOR_MODES),
++            ("data", _ANCESTOR_MODES),
++            ("brain", frozenset({0o700})),
++            ("state", frozenset({0o700})),
++        ):
++            parent = os.open(name, _DIRECTORY_FLAGS, dir_fd=parent)
++            held.append(parent)
++            _check_directory(parent, modes, code="HANDOFF_CONTEXT")
++        if parent is None:
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        descriptor = os.open(
++            kernel.CLI_INSTALL_INTENT,
++            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
++            dir_fd=parent,
++        )
++        held.append(descriptor)
++        before = os.fstat(descriptor)
++        if not stat.S_ISREG(before.st_mode) or (
++            before.st_uid,
++            before.st_gid,
++            before.st_nlink,
++            stat.S_IMODE(before.st_mode),
++        ) != (0, 0, 1, 0o400):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        raw = _read_held(descriptor, kernel.CONTROL_LIMIT)
++        if (
++            raw != expected
++            or _stamp(os.fstat(descriptor)) != _stamp(before)
++            or _stamp(os.stat(kernel.CLI_INSTALL_INTENT, dir_fd=parent, follow_symlinks=False))
++            != _stamp(before)
++        ):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        # A result/unknown marker denies even a byte-identical re-execution.
++        if any(
++            _exists(parent, name)
++            for name in (kernel.CLI_INSTALL_RESULT, kernel.CLI_INSTALL_UNKNOWN)
++        ):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        _close_all(tuple(reversed(held)), original=primary, code="HANDOFF_CONTEXT")
++
++
++def _handoff_context() -> tuple[object, bytes]:
++    """Only original Root's sealed FD3, bound to its live native birth and durable intent."""
++    _root()
++    primary: BaseException | None = None
++    try:
++        before = os.fstat(3)
++        seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
++        if (
++            not stat.S_ISREG(before.st_mode)
++            or (before.st_uid, before.st_gid, before.st_nlink, stat.S_IMODE(before.st_mode))
++            != (0, 0, 0, 0o600)
++            or fcntl.fcntl(3, fcntl.F_GET_SEALS) != seals
++        ):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        raw = os.pread(3, 1025, 0)
++        if len(raw) != before.st_size or _stamp(os.fstat(3)) != _stamp(before):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        intent = _handoff_intent(raw)
++        kernel = _handoff_kernel()
++        boot, pid, birth, _parent, namespace = kernel.image_role_identity(os.getppid())
++        if (boot, pid, birth, namespace) != (
++            intent.boot_id,
++            intent.owner_pid,
++            intent.owner_start_ticks,
++            intent.namespace,
++        ):
++            raise CliInstallError("HANDOFF_CONTEXT")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++        _handoff_record(raw)
++        return intent, raw  # noqa: TRY300 -- Retain native first-error and independent cleanup ordering.
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        _close_all((3,), original=primary, code="HANDOFF_CONTEXT")
++
++
++def install_from_handoff() -> dict[str, object]:
++    """One original Root-owned request, exact approved row, original installer only."""
++    intent, raw = _handoff_context()
++    kernel = _handoff_kernel()
++    # Re-open the deploy DATA via the existing checked reader, pin bytes to the intent,
++    # and use the existing verification and stat/inode/debt-safe publication mechanism.
++    report = install_from_intake(
++        kernel.CLI_INSTALL_PROVIDER,
++        kernel.CLI_INSTALL_VERSION,
++        expected_bundle=(intent.bundle_sha256, intent.bundle_bytes),
++    )
++    _handoff_record(raw)
++    return {
++        "format": "brain.cli-install-result.v1",
++        "operation_id": intent.operation_id,
++        "provider": kernel.CLI_INSTALL_PROVIDER,
++        "version": kernel.CLI_INSTALL_VERSION,
++        "status": report["status"],
++        "tree_sha256": report["installed_tree_sha256"],
++        "activated": False,
++        "executed": False,
++    }
+ 
+ 
+ def _emit(value: dict[str, object]) -> None:
+@@ -1016,7 +1149,9 @@
+ 
+ 
+ def main(argv: Sequence[str] | None = None) -> int:
+-    parser = argparse.ArgumentParser(description="IMAGE CLI bundle tree (B10); install is HELD.")
++    parser = argparse.ArgumentParser(
++        description="IMAGE CLI bundle tree (B10); install requires original Root sealed handoff."
++    )
+     parser.add_argument("action", choices=("install", "list"))
+     action = parser.parse_args(argv).action
+     try:
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -859,6 +859,124 @@
+             raise SupervisorError("installation lease refused")
+ 
+ 
++CLI_INSTALL_PROVIDER: Final = "claude_cli"
++CLI_INSTALL_VERSION: Final = "2.1.292"
++CLI_INSTALL_STATE: Final = Path("/data/brain/state")
++CLI_INSTALL_INTENT: Final = "cli-install-intent.json"
++CLI_INSTALL_RESULT: Final = "cli-install-result.json"
++CLI_INSTALL_UNKNOWN: Final = "cli-install-unknown.json"
++
++
++@dataclass(frozen=True, slots=True)
++class CliInstallIntent:
++    """One durable Root request. Hashes bind DATA; the protected installer pins authorize it."""
++
++    operation_id: str
++    bundle_sha256: str
++    bundle_bytes: int
++    tar_sha256: str
++    tree_sha256: str
++    owner_pid: int
++    owner_start_ticks: int
++    boot_id: str
++    namespace: str
++
++    def __post_init__(self) -> None:
++        hashes = (self.bundle_sha256, self.tar_sha256, self.tree_sha256)
++        if (
++            type(self.operation_id) is not str
++            or re.fullmatch(r"[0-9a-f]{32}", self.operation_id) is None
++            or any(
++                type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None
++                for value in hashes
++            )
++            or type(self.bundle_bytes) is not int
++            or not 0 < self.bundle_bytes < 2**31
++            or type(self.owner_pid) is not int
++            or not 0 < self.owner_pid < 2**31
++            or type(self.owner_start_ticks) is not int
++            or not 0 < self.owner_start_ticks < 2**63
++            or type(self.boot_id) is not str
++            or re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", self.boot_id) is None
++            or type(self.namespace) is not str
++            or re.fullmatch(r"pid:\[[0-9]+\]", self.namespace) is None
++        ):
++            raise SupervisorError("CLI install intent refused")
++
++    def to_bytes(self) -> bytes:
++        return (
++            json.dumps(
++                {
++                    "format": "brain.cli-install-intent.v1",
++                    "provider": CLI_INSTALL_PROVIDER,
++                    "version": CLI_INSTALL_VERSION,
++                    "operation_id": self.operation_id,
++                    "bundle_sha256": self.bundle_sha256,
++                    "bundle_bytes": self.bundle_bytes,
++                    "tar_sha256": self.tar_sha256,
++                    "tree_sha256": self.tree_sha256,
++                    "owner_pid": self.owner_pid,
++                    "owner_start_ticks": self.owner_start_ticks,
++                    "boot_id": self.boot_id,
++                    "namespace": self.namespace,
++                },
++                sort_keys=True,
++                separators=(",", ":"),
++            )
++            + "\n"
++        ).encode("ascii")
++
++    @classmethod
++    def from_bytes(cls, raw: bytes) -> CliInstallIntent:
++        if type(raw) is not bytes or not 0 < len(raw) <= CONTROL_LIMIT:
++            raise SupervisorError("CLI install intent bound refused")
++        values = _object(raw)
++        fixed = {
++            "format": "brain.cli-install-intent.v1",
++            "provider": CLI_INSTALL_PROVIDER,
++            "version": CLI_INSTALL_VERSION,
++        }
++        names = {
++            "operation_id",
++            "bundle_sha256",
++            "bundle_bytes",
++            "tar_sha256",
++            "tree_sha256",
++            "owner_pid",
++            "owner_start_ticks",
++            "boot_id",
++            "namespace",
++        }
++        if values.keys() != names | fixed.keys() or any(
++            values[key] != value for key, value in fixed.items()
++        ):
++            raise SupervisorError("CLI install intent schema refused")
++        candidate = cls(**{key: values[key] for key in names})
++        if candidate.to_bytes() != raw:
++            raise SupervisorError("CLI install intent encoding refused")
++        return candidate
++
++
++class CliInstallOwner(Protocol):
++    """Same IMAGE owner and Kernel child lifecycle; admission is a separate explicit event."""
++
++    install_timeout_ms: int
++
++    def admit_install(self, generation: HelperGeneration, now: int) -> CliInstallIntent | None: ...
++    def start_install(
++        self,
++        generation: HelperGeneration,
++        intent: CliInstallIntent,
++        now: int,
++        publish: Callable[[Child], None],
++    ) -> None: ...
++    def accept_install(
++        self, generation: HelperGeneration, intent: CliInstallIntent, receipt: bytes, now: int
++    ) -> None: ...
++    def unknown_install(self, intent: CliInstallIntent) -> None: ...
++    def install_status(self, *, accepted: bool) -> dict[str, object]: ...
++
++
+ class InstallationOwner(Protocol):
+     observation_max_age_ms: int
+     version_timeout_ms: int
+@@ -1709,7 +1827,7 @@
+     os.waitpid(pid, 0)
+ 
+ 
+-def _fork_exec(
++def _fork_exec(  # noqa: PLR0913 -- Optional same-owner child publication before FD retirement.
+     argv: tuple[str, ...],
+     cwd: Path,
+     env: Mapping[str, str],
+@@ -1718,6 +1836,7 @@
+     ready_fd: int | None = None,
+     track_pidfd: bool = False,
+     helper_group: _HelperGroup | None = None,
++    on_child: Callable[[Child], None] | None = None,
+ ) -> Child:
+     """Mechanics only; Supervisor.start selects the privileged production command."""
+     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
+@@ -1757,7 +1876,10 @@
+             opened.remove(ready_reader)
+         if pid_fd is not None:
+             opened.remove(pid_fd)
+-        return Child(pid, reader, ready_reader, pid_fd)
++        child = Child(pid, reader, ready_reader, pid_fd)
++        if on_child is not None:
++            on_child(child)
++        return child  # noqa: TRY300 -- Retain native first-error and independent cleanup ordering.
+     except BaseException:
+         _rollback_spawn(pid, helper_group)
+         raise
+@@ -2124,6 +2246,7 @@
+     cancelled_at: int | None = None
+     cleanup_deadline: int | None = None
+     descendants: dict[int, int] = field(default_factory=dict)
++    intent: CliInstallIntent | None = None
+ 
+ 
+ SBOX_SOURCE_CONTROL: Final = Path("/data/root-control/si9-source-preparation")
+@@ -2694,7 +2817,127 @@
+         self._installation_generation: HelperGeneration | None = None
+         self._installation_retry_at = now
+         self._installation_held = False
++        self._cli_install_owner: CliInstallOwner | None = None
+         self._source_migration: _SourceMigration | None = None
++
++    def bind_cli_install(self, owner: CliInstallOwner) -> None:
++        """IMAGE binds the SAME observer owner before listen/start, never a socket-supplied port."""
++        if (
++            self.control is not None
++            or any(row.child is not None for row in self.services.values())
++            or owner is not self._installation_owner
++            or self._cli_install_owner is not None
++            or type(owner.install_timeout_ms) is not int
++            or not 0 < owner.install_timeout_ms <= _HELPER_CLEANUP_MAX_MS
++        ):
++            raise SupervisorError("CLI install owner binding refused")
++        self._cli_install_owner = owner
++        if owner.install_status(accepted=False).get("stage") == "UNKNOWN_HELD":
++            # Old intent/debt forbids even periodic VERSION execution after reboot.
++            self._installation_held = True
++
++    def _cli_install_request(
++        self, connection: socket.socket, verb: str, now: int
++    ) -> dict[str, object]:
++        """Explicit Root event only. Deploy-written pending DATA never enters this method."""
++        _pid, _birth, descriptor = _source_root_peer(connection)
++        try:
++            owner = self._cli_install_owner
++            if owner is None:
++                return {"accepted": False, "stage": "UNAVAILABLE"}
++            if verb == "cli-install-status":
++                return owner.install_status(accepted=True)
++            if (
++                verb != "cli-install"
++                or self.stopping_at is not None
++                or not self._pid_receipt_confirmed
++                or self._installation_run is not None
++                or self._installation_held
++                or self._helper_cleanup_until is not None
++            ):
++                return owner.install_status(accepted=False)
++            generation = self._generation(now)
++            if generation is None:
++                return owner.install_status(accepted=False)
++            # Must return only AFTER immutable intent fsync and exact readback.
++            intent = owner.admit_install(generation, now)
++            if intent is None:
++                return owner.install_status(accepted=False)
++            self._installation_lease = self._installation_publication = None
++            try:
++
++                def retain(child: Child) -> None:
++                    # The original fork primitive publishes the child BEFORE its
++                    # own/IMAGE descriptor retirement, so close failures lose no PID.
++                    self._installation_run = _InstallationRun(
++                        child,
++                        generation,
++                        None,
++                        now,
++                        now + owner.install_timeout_ms * 1_000_000,
++                        intent=intent,
++                    )
++
++                owner.start_install(generation, intent, now, retain)
++                run = self._installation_run
++                if run is None or run.intent is not intent:
++                    raise SupervisorError("CLI install child publication missing")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++                child = run.child
++                os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++                if (
++                    child.pid_fd is None
++                    or child.ready_fd is not None
++                    or os.get_blocking(child.log_fd)
++                    or os.get_inheritable(child.log_fd)
++                    or os.get_inheritable(child.pid_fd)
++                ):
++                    raise SupervisorError("CLI install child custody refused")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++            except BaseException:
++                self._installation_held = True
++                run = self._installation_run
++                try:
++                    owner.unknown_install(intent)
++                finally:
++                    if run is not None and run.intent is intent and run.cancelled_at is None:
++                        self._installation_cancel(run, now)
++                raise
++            return owner.install_status(accepted=True)
++        finally:
++            os.close(descriptor)  # One owned native peer handle; no numeric retry.
++
++    def _cli_install_finish(self, run: _InstallationRun, now: int) -> None:
++        """Called only after actual wait + EOF + descendant retirement in the original poller."""
++        owner, intent = self._cli_install_owner, run.intent
++        if owner is None or intent is None:
++            raise SupervisorError("CLI install finish owner unavailable")
++        failures: list[Exception] = []
++        if (
++            run.cancelled_at is not None
++            or run.wait_status != 0
++            or self._generation(now) != run.generation
++        ):
++            self._installation_held = True
++            owner.unknown_install(intent)
++        # Consume each I/O obligation BEFORE its one close attempt. Never retry a reused fd.
++        for name in ("log_fd", "ready_fd", "pid_fd"):
++            descriptor = getattr(run.child, name)
++            setattr(run.child, name, -1 if name == "log_fd" else None)
++            if descriptor is not None and descriptor >= 0:
++                try:
++                    os.close(descriptor)
++                except OSError as error:
++                    failures.append(error)
++        self._installation_run = None
++        try:
++            if failures or self._installation_held:
++                raise SupervisorError("CLI install terminal evidence unconfirmed")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++            owner.accept_install(run.generation, intent, bytes(run.pending), now)
++        except (OSError, SupervisorError):
++            self._installation_held = True
++            owner.unknown_install(intent)
++        else:
++            # This schedules only the existing read-only VERSION observer, never installation.
++            self._installation_retry_at = now
+ 
+     def bind_sbox_source(self, directory: SafeDirectory, preparation: ServiceSpec | None) -> None:
+         """Actual IMAGE binds private custody before any service is started/listened.
+@@ -2892,14 +3135,20 @@
+         self._installation_lease = None
+         self._installation_retry_at = self._installation_retry(now)
+         try:
+-            self._installation_capture(run)
+-        except OSError:
+-            self._installation_held = True
+-        if run.wait_status is None:
+-            _signal_group(run.child.pid, signal.SIGTERM)
+-        for descriptor in run.descendants.values():
+-            with suppress(ProcessLookupError):
+-                signal.pidfd_send_signal(descriptor, signal.SIGTERM)
++            if run.intent is not None and self._cli_install_owner is not None:
++                self._installation_held = True
++                self._cli_install_owner.unknown_install(run.intent)
++        finally:
++            # Journal uncertainty must not skip retirement of this owned child.
++            try:
++                self._installation_capture(run)
++            except OSError:
++                self._installation_held = True
++            if run.wait_status is None:
++                _signal_group(run.child.pid, signal.SIGTERM)
++            for descriptor in run.descendants.values():
++                with suppress(ProcessLookupError):
++                    signal.pidfd_send_signal(descriptor, signal.SIGTERM)
+ 
+     @staticmethod
+     def _installation_capture(run: _InstallationRun) -> None:
+@@ -2973,6 +3222,9 @@
+             raise
+ 
+     def _installation_finish(self, run: _InstallationRun, now: int) -> None:
++        if run.intent is not None:
++            self._cli_install_finish(run, now)
++            return
+         owner = self._installation_owner
+         if owner is None:
+             raise SupervisorError("installation owner lost")
+@@ -3670,6 +3922,8 @@
+                     and fields["verb"] in _SOURCE_VERBS
+                 ):
+                     response = self._source_request(connection, fields["verb"], now)
++                elif fields in ({"verb": "cli-install"}, {"verb": "cli-install-status"}):
++                    response = self._cli_install_request(connection, fields["verb"], now)
+                 elif fields == {"verb": "status"}:
+                     response = self.status(now)
+                 elif fields.keys() == {"verb", "service"} and fields["verb"] == "restart":
+@@ -3870,6 +4124,8 @@
+             row.state = State.STOPPED
+         operation = self._installation_run
+         if operation is not None:
++            if operation.intent is not None and self._cli_install_owner is not None:
++                self._cli_install_owner.unknown_install(operation.intent)
+             if operation.wait_status is None or operation.descendants:
+                 raise SupervisorError("installation cleanup unconfirmed")
+             os.close(operation.child.log_fd)
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -42,7 +42,7 @@
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
++KERNEL_SHA: Final = "b6da1881a72b3417130668819893b92e22d0dc93384161b291bccc0317c71239"
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+@@ -164,6 +164,7 @@
+         incoming: int | None,
+         *,
+         track_pidfd: bool = False,
++        on_child: Callable[[kernel_types.Child], None] | None = None,
+     ) -> kernel_types.Child: ...
+ 
+ 
+@@ -1880,6 +1881,272 @@
+         return specs, listener, identity, budget
+ 
+ 
++_CLI_INSTALL_PRIVATE_MODE: Final = 0o700
++
++
++class BrainCliInstallRequestOwner(BrainInstallationOwner):
++    """Explicit install events and periodic observations share original IMAGE custody.
++
++    Existing state directory + immutable single-row intent/result facts form a one-shot
++    ledger. The initial row is the only Phase7 approval; future rows need an explicit
++    migration, never clearing this intent. No request is inferred from polling DATA.
++    """
++
++    def bind_install_state(self, state: kernel_types.SafeDirectory) -> None:
++        require_root()
++        k = self._kernel
++        if (
++            type(state) is not k.SafeDirectory
++            or state.path != k.CLI_INSTALL_STATE
++            or state.uid != 0
++        ):
++            raise ImageError("IMAGE CLI install state refused")
++        state.check()
++        for path in (Path("/"), Path("/data"), Path("/data/brain"), state.path):
++            info = path.lstat()
++            if (
++                path.resolve(strict=True) != path
++                or not stat.S_ISDIR(info.st_mode)
++                or (info.st_uid, info.st_gid) != (0, 0)
++                or info.st_mode & 0o022
++                or (
++                    path in (Path("/data/brain"), state.path)
++                    and stat.S_IMODE(info.st_mode) != _CLI_INSTALL_PRIVATE_MODE
++                )
++            ):
++                raise ImageError("IMAGE CLI install state ancestry refused")
++        self._install_state = state
++        self._installer = _image_module(LIB / "brain_cli_install.py", "_brain_owned_cli_installer")
++        self._install_anchor = _installation_anchor(LIB / "brain_cli_install.py", 0o644)
++        self.install_timeout_ms = self.helper_cleanup_timeout_ms
++        self._install_intent = None
++        self._install_latched = False
++        self._install_stage = "UNARMED"
++        self._install_preparing = False
++        try:
++            intent = state.read(k.CLI_INSTALL_INTENT, k.CONTROL_LIMIT, mode=0o400)
++            result = state.read(k.CLI_INSTALL_RESULT, k.CONTROL_LIMIT, mode=0o400)
++            unknown = state.read(k.CLI_INSTALL_UNKNOWN, k.CONTROL_LIMIT, mode=0o400)
++            # Any old fact, partial temp or unreadable state forbids a fresh admission.
++            with os.scandir(state.fd) as entries:
++                residue = any(entry.name.startswith(".supervisor-") for entry in entries)
++            if intent is not None or result is not None or unknown is not None or residue:
++                self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
++                if intent is not None:
++                    self._install_intent = k.CliInstallIntent.from_bytes(intent)
++                # A previous terminal fact remains DATA until explicitly requalified;
++                # reboot never starts this one-shot operation again.
++        except (OSError, k.SupervisorError):
++            self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
++
++    def install_status(self, *, accepted: bool) -> dict[str, object]:
++        return {
++            "format": "brain.cli-install-status.v1",
++            "accepted": accepted,
++            "stage": self._install_stage,
++            "operation_id": None
++            if self._install_intent is None
++            else self._install_intent.operation_id,
++        }
++
++    def _install_fact(self, name: str, raw: bytes) -> None:
++        k = self._kernel
++        if (
++            name not in {k.CLI_INSTALL_INTENT, k.CLI_INSTALL_RESULT, k.CLI_INSTALL_UNKNOWN}
++            or type(raw) is not bytes
++            or not 0 < len(raw) <= k.CONTROL_LIMIT
++        ):
++            raise k.SupervisorError("IMAGE CLI install fact refused")
++        self._install_state.check()
++        old = self._install_state.read(name, k.CONTROL_LIMIT, mode=0o400)
++        if old is not None:
++            if old != raw:
++                raise k.SupervisorError("IMAGE CLI install fact immutable")
++            return
++        self._install_state.write(name, raw, mode=0o400)
++        if self._install_state.read(name, k.CONTROL_LIMIT, mode=0o400) != raw:
++            raise k.SupervisorError("IMAGE CLI install fact unconfirmed")
++
++    def _install_check(
++        self, generation: kernel_types.HelperGeneration, intent: kernel_types.CliInstallIntent
++    ) -> None:
++        self._common(generation)
++        k = self._kernel
++        self._install_state.check()
++        if (
++            _installation_anchor(self._install_anchor.path, self._install_anchor.mode)
++            != self._install_anchor
++            or self._install_intent != intent
++            or self._install_state.read(k.CLI_INSTALL_INTENT, k.CONTROL_LIMIT, mode=0o400)
++            != intent.to_bytes()
++        ):
++            raise k.SupervisorError("IMAGE CLI install custody changed")
++
++    def admit_install(
++        self, generation: kernel_types.HelperGeneration, now: int
++    ) -> kernel_types.CliInstallIntent | None:
++        k = self._kernel
++        if self._install_latched or self._install_preparing:
++            return None
++        self._install_preparing = True
++        try:
++            self._common(generation)
++            if type(now) is not int or now < generation.ready_mono_ns:
++                raise k.SupervisorError("IMAGE CLI install clock refused")  # noqa: TRY301 -- Retain native first-error and independent cleanup ordering.
++            installer = self._installer
++            row = installer._approved(k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION)  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++            data = installer._read_intake(k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION, row)  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++            boot, pid, birth, _parent, namespace = k.image_role_identity(os.getpid())
++            intent = k.CliInstallIntent(
++                secrets.token_hex(16),
++                hashlib.sha256(data).hexdigest(),
++                len(data),
++                row.tar_sha256,
++                row.installed_tree_sha256,
++                pid,
++                birth,
++                boot,
++                namespace,
++            )
++            self._common(generation)
++            self._install_intent = intent
++            # Latch BEFORE publication: failed fsync/readback never permits another attempt.
++            self._install_latched = True
++            self._install_stage = "ADMITTING"
++            self._install_fact(k.CLI_INSTALL_INTENT, intent.to_bytes())
++            self._install_check(generation, intent)
++            self._install_stage = "ADMITTED"
++            return intent  # noqa: TRY300 -- Retain native first-error and independent cleanup ordering.
++        except self._installer.CliInstallError as error:
++            if self._install_latched:
++                self._install_stage = "UNKNOWN_HELD"
++            raise k.SupervisorError("IMAGE CLI install intake refused") from error
++        except BaseException:
++            if self._install_latched:
++                self._install_stage = "UNKNOWN_HELD"
++            raise
++        finally:
++            self._install_preparing = False
++
++    def start_install(
++        self,
++        generation: kernel_types.HelperGeneration,
++        intent: kernel_types.CliInstallIntent,
++        now: int,
++        publish: Callable[[kernel_types.Child], None],
++    ) -> None:
++        del now
++        self._install_check(generation, intent)
++        if self._install_stage != "ADMITTED":
++            raise self._kernel.SupervisorError("IMAGE CLI install already consumed")
++        self._install_stage = "IN_FLIGHT"  # Never retry a fork/descriptor failure.
++        descriptor = os.memfd_create(
++            "brain-cli-install-intent", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING
++        )
++        try:
++            os.fchmod(descriptor, 0o600)
++            _installation_write(descriptor, intent.to_bytes())
++            fcntl.fcntl(
++                descriptor,
++                fcntl.F_ADD_SEALS,
++                fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL,
++            )
++            self._install_check(generation, intent)
++            self._kernel._fork_exec(  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++                (
++                    "/usr/local/bin/python3",
++                    "-I",
++                    "-B",
++                    str(LIB / "brain_cli_install.py"),
++                    "install",
++                ),
++                Path("/"),
++                dict(_ENV),
++                descriptor,
++                track_pidfd=True,
++                on_child=publish,
++            )
++        finally:
++            os.close(descriptor)
++
++    def accept_install(
++        self,
++        generation: kernel_types.HelperGeneration,
++        intent: kernel_types.CliInstallIntent,
++        receipt: bytes,
++        now: int,
++    ) -> None:
++        del now
++        k = self._kernel
++        self._install_check(generation, intent)
++        expected = {
++            "format": "brain.cli-install-result.v1",
++            "operation_id": intent.operation_id,
++            "provider": k.CLI_INSTALL_PROVIDER,
++            "version": k.CLI_INSTALL_VERSION,
++            "status": "CLI_TREE_INSTALLED",
++            "tree_sha256": intent.tree_sha256,
++            "activated": False,
++            "executed": False,
++        }
++        observed = _object(receipt)
++        if observed.get("status") == "CLI_TREE_ALREADY_INSTALLED":
++            expected["status"] = "CLI_TREE_ALREADY_INSTALLED"
++        if observed != expected or receipt != (
++            json.dumps(expected, sort_keys=True, separators=(",", ":")) + "\n"
++        ).encode("ascii"):
++            raise k.SupervisorError("IMAGE CLI install receipt refused")
++        # Receipt, exit zero and directory existence are not authority: original policy
++        # independently reads and remeasures the fixed installed tree.
++        installer = self._installer
++        provider, version = k.CLI_INSTALL_PROVIDER, k.CLI_INSTALL_VERSION
++        try:
++            measured = installer._measure(  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++                installer._BIN_ROOT / provider / version,  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++                installer._approved(provider, version),  # noqa: SLF001 -- Reuse original protected IMAGE installer/custody primitive.
++                code="INSTALL_TREE_DIGEST",
++            )
++        except installer.CliInstallError as error:
++            raise k.SupervisorError("IMAGE CLI install measurement refused") from error
++        if measured != intent.tree_sha256:
++            raise k.SupervisorError("IMAGE CLI install tree differs")
++        self._install_check(generation, intent)
++        self._install_fact(k.CLI_INSTALL_RESULT, receipt)
++        self._install_stage = "INSTALLED"
++
++    def unknown_install(self, intent: kernel_types.CliInstallIntent) -> None:
++        self._install_latched, self._install_stage = True, "UNKNOWN_HELD"
++        if self._install_intent != intent:
++            raise self._kernel.SupervisorError("IMAGE CLI install unknown identity differs")
++        self._install_fact(
++            self._kernel.CLI_INSTALL_UNKNOWN,
++            (
++                json.dumps(
++                    {
++                        "format": "brain.cli-install-unknown.v1",
++                        "operation_id": intent.operation_id,
++                        "state": "UNKNOWN_HELD",
++                    },
++                    sort_keys=True,
++                    separators=(",", ":"),
++                )
++                + "\n"
++            ).encode("ascii"),
++        )
++
++    def accept(
++        self,
++        generation: kernel_types.HelperGeneration,
++        retained: kernel_types.InstallationLease | None,
++        started: int,
++        receipt: bytes,
++        now: int,
++    ) -> kernel_types.InstallationLease:
++        if self._install_stage == "UNKNOWN_HELD":
++            raise self._kernel.SupervisorError("IMAGE CLI install prior debt held")
++        return super().accept(generation, retained, started, receipt, now)
++
++
+ @dataclass(frozen=True)
+ class _BrainConfiguration:
+     specs: tuple[kernel_types.ServiceSpec, ...]
+@@ -1917,7 +2184,7 @@
+         identity: tuple[int, int] | None = None
+         try:
+             specs, listener, identity, cleanup = _brain_transport(specs)
+-            owner = BrainInstallationOwner(k, specs)
++            owner = BrainCliInstallRequestOwner(k, specs)
+         except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
+             if listener is not None:
+                 _brain_listener_close(listener, identity)
+@@ -1964,6 +2231,9 @@
+             helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
+             installation_owner=configuration.installation_owner,
+         )
++        if isinstance(configuration.installation_owner, BrainCliInstallRequestOwner):
++            configuration.installation_owner.bind_install_state(state)
++            instance.bind_cli_install(configuration.installation_owner)
+         instance.listen(SUPCTL_GID)
+         instance.serve()
+     finally:
+--- /dev/null
++++ b/tests/unit/deploy/test_cli_install_invocation.py
+@@ -0,0 +1,170 @@
++# ruff: noqa: INP001, S101, SLF001, PLR2004
++"""Source proposal; execute only after P6 owner integrates on native Linux.
++
++These tests isolate call ordering and refusal transitions. They do not replace
++native no-follow/FS/reap tests, authoritative gates, or the existing installer tests.
++"""
++
++from types import SimpleNamespace
++
++import pytest
++from deploy.router import brain_cli_install as installer
++from deploy.router import supervisor as k
++from deploy.router import supervisor_image as image
++
++
++def intent() -> k.CliInstallIntent:
++    return k.CliInstallIntent(
++        "1" * 32,
++        "2" * 64,
++        64,
++        "3" * 64,
++        "4" * 64,
++        42,
++        77,
++        "11111111-1111-1111-1111-111111111111",
++        "pid:[1]",
++    )
++
++
++def test_intent_rejects_caller_path_or_changed_row() -> None:
++    raw = intent().to_bytes()
++    assert k.CliInstallIntent.from_bytes(raw) == intent()
++    for mutated in (
++        raw.replace(b'"claude_cli"', b'"codex_cli"'),
++        raw.replace(b'"2.1.292"', b'"2.1.293"'),
++        raw.replace(b'"format":', b'"path":"/tmp/bundle","format":'),
++        raw[:-1],
++    ):
++        with pytest.raises(k.SupervisorError):
++            k.CliInstallIntent.from_bytes(mutated)
++
++
++def kernel_owner(
++    monkeypatch: pytest.MonkeyPatch, *, fail: bool = False
++) -> tuple[k.Supervisor, list[str]]:
++    order: list[str] = []
++    ticket = intent()
++    child = k.Child(55, 56, None, 57)
++    generation = SimpleNamespace()
++
++    class Owner:
++        install_timeout_ms = 500
++
++        def admit_install(self, _generation: object, _now: int) -> k.CliInstallIntent:
++            order.append("durable-admit")
++            return ticket
++
++        def start_install(
++            self, _generation: object, _intent: object, _now: int, publish: object
++        ) -> None:
++            order.append("fork")
++            publish(child)
++            order.append("close-incoming")
++            if fail:
++                raise OSError("incoming close unconfirmed")
++
++        def unknown_install(self, _intent: object) -> None:
++            order.append("unknown")
++
++        def install_status(self, *, accepted: bool) -> dict[str, object]:
++            return {"accepted": accepted}
++
++    root = object.__new__(k.Supervisor)
++    root._cli_install_owner = Owner()
++    root._installation_run = None
++    root._installation_held = False
++    root._installation_lease = None
++    root._installation_publication = None
++    root._pid_receipt_confirmed = True
++    root._helper_cleanup_until = None
++    root.stopping_at = None
++    root._generation = lambda _now: generation
++    root._installation_cancel = lambda _run, _now: order.append("cancel-owned-child")
++    monkeypatch.setattr(k, "_source_root_peer", lambda _connection: (1, (), 99))
++    monkeypatch.setattr(k.os, "close", lambda _fd: None)
++    monkeypatch.setattr(k.os, "waitid", lambda *_args: None)
++    monkeypatch.setattr(k.os, "get_blocking", lambda _fd: False)
++    monkeypatch.setattr(k.os, "get_inheritable", lambda _fd: False)
++    return root, order
++
++
++def test_explicit_event_admits_before_fork_and_retains_child(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    root, order = kernel_owner(monkeypatch)
++    assert root._cli_install_request(object(), "cli-install", 100) == {"accepted": True}
++    assert order == ["durable-admit", "fork", "close-incoming"]
++    assert root._installation_run.intent == intent()
++
++
++def test_post_fork_close_failure_keeps_child_and_latches_unknown(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    root, order = kernel_owner(monkeypatch, fail=True)
++    with pytest.raises(OSError, match="incoming close unconfirmed"):
++        root._cli_install_request(object(), "cli-install", 100)
++    assert order == ["durable-admit", "fork", "close-incoming", "unknown", "cancel-owned-child"]
++    assert root._installation_run.child.pid == 55
++    assert root._installation_held
++
++
++def test_status_never_admits_or_forks(monkeypatch: pytest.MonkeyPatch) -> None:
++    root, order = kernel_owner(monkeypatch)
++    root._cli_install_request(object(), "cli-install-status", 100)
++    assert order == []
++    assert root._installation_run is None
++
++
++def test_intent_publication_failure_latches_before_retry(monkeypatch: pytest.MonkeyPatch) -> None:
++    owner = object.__new__(image.BrainCliInstallRequestOwner)
++    owner._kernel = k
++    owner._install_latched = owner._install_preparing = False
++    owner._install_stage = "UNARMED"
++    owner._common = lambda _generation: None
++    row = SimpleNamespace(tar_sha256="3" * 64, installed_tree_sha256="4" * 64)
++    owner._installer = SimpleNamespace(
++        _approved=lambda *_args: row,
++        _read_intake=lambda *_args: b"a" * 64,
++        CliInstallError=installer.CliInstallError,
++    )
++    owner._install_fact = lambda *_args: (_ for _ in ()).throw(OSError("fsync"))
++    monkeypatch.setattr(
++        k,
++        "image_role_identity",
++        lambda _pid: (
++            "11111111-1111-1111-1111-111111111111",
++            42,
++            77,
++            1,
++            "pid:[1]",
++        ),
++    )
++    with pytest.raises(OSError, match="fsync"):
++        owner.admit_install(SimpleNamespace(ready_mono_ns=10), 20)
++    assert owner._install_latched
++    assert owner._install_stage == "UNKNOWN_HELD"
++    assert owner.admit_install(SimpleNamespace(ready_mono_ns=10), 20) is None
++
++
++def test_consumer_uses_original_installer_with_bound_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
++    ticket = intent()
++    calls: list[object] = []
++    monkeypatch.setattr(installer, "_handoff_context", lambda: (ticket, b"intent"))
++    monkeypatch.setattr(installer, "_handoff_kernel", lambda: k)
++    monkeypatch.setattr(installer, "_handoff_record", calls.append)
++
++    def original(
++        provider: str, version: str, *, expected_bundle: tuple[str, int]
++    ) -> dict[str, str]:
++        calls.append((provider, version, expected_bundle))
++        return {"status": "CLI_TREE_INSTALLED", "installed_tree_sha256": ticket.tree_sha256}
++
++    monkeypatch.setattr(installer, "install_from_intake", original)
++    result = installer.install_from_handoff()
++    assert calls == [
++        ("claude_cli", "2.1.292", (ticket.bundle_sha256, ticket.bundle_bytes)),
++        b"intent",
++    ]
++    assert result["operation_id"] == ticket.operation_id
++    assert result["activated"] is result["executed"] is False

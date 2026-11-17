@@ -1,0 +1,528 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "inverse": true,
+    "edits": []
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "inverse": true,
+    "edits": []
+  },
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "inverse": true,
+    "edits": [
+      {
+        "tag": "replace",
+        "r1_lines": [
+          10,
+          11
+        ],
+        "r2_lines": [
+          10,
+          11
+        ],
+        "r1_bytes": "ZnJvbSB0eXBlcyBpbXBvcnQgRnVuY3Rpb25UeXBlCg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          73,
+          74
+        ],
+        "r2_lines": [
+          73,
+          74
+        ],
+        "r1_bytes": "ICAgIE5hdGl2ZVBhcGVyRXhlY3V0aW9uLCB0dXBsZVt3ZWFrcmVmLlJlZmVyZW5jZVR5cGVbb2JqZWN0XSwgLi4uXQo="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          196,
+          197
+        ],
+        "r2_lines": [
+          196,
+          201
+        ],
+        "r1_bytes": "ICAgICAgICBzZWxmLl9wYXJ0cywgc2VsZi5fb3JpZ2luID0gcGFydHMsIG9yaWdpbgo="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          265,
+          285
+        ],
+        "r2_lines": [
+          269,
+          294
+        ],
+        "r1_bytes": "ICAgICAgICBfSVNTVUVEW3NlbGZdID0gdHVwbGUoCiAgICAgICAgICAgIHdlYWtyZWYucmVmKHZhbHVlKQogICAgICAgICAgICBmb3IgdmFsdWUgaW4gKAogICAgICAgICAgICAgICAgcnVudGltZSwKICAgICAgICAgICAgICAgIHByZXZpZXcsCiAgICAgICAgICAgICAgICBidW5kbGUsCiAgICAgICAgICAgICAgICBmaW5hbmNpYWwsCiAgICAgICAgICAgICAgICBodWIsCiAgICAgICAgICAgICAgICBzZWxmLl9wbGFucywKICAgICAgICAgICAgICAgIHNlbGYuX3JlY29yZHMsCiAgICAgICAgICAgICAgICBzZWxmLl9lbmdpbmUsCiAgICAgICAgICAgICAgICBzZWxmLl9zZXR0aW5ncywKICAgICAgICAgICAgICAgIHNlbGYuX3ByaWNlcywKICAgICAgICAgICAgICAgIHNlbGYuX2ludGFrZSwKICAgICAgICAgICAgICAgIHNlbGYuX2FkbWlzc2lvbiwKICAgICAgICAgICAgICAgIHNlbGYuX29jY3VwYW5jeSwKICAgICAgICAgICAgICAgIHNlbGYuX3VuY2VydGFpbnR5LAogICAgICAgICAgICAgICAgc2VsZi5fbG9jaywKICAgICAgICAgICAgICAgIHNlbGYuX3dha2UsCiAgICAgICAgICAgICkK"
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          308,
+          308
+        ],
+        "r2_lines": [
+          317,
+          320
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          313,
+          314
+        ],
+        "r2_lines": [
+          325,
+          327
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgICAgIHJlZmVyZW5jZSgpIGlzIG5vdCB2YWx1ZSBmb3IgcmVmZXJlbmNlLCB2YWx1ZSBpbiB6aXAoZXhwZWN0ZWQsIHZhbHVlcywgc3RyaWN0PVRydWUpCg=="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          320,
+          320
+        ],
+        "r2_lines": [
+          333,
+          340
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          448,
+          448
+        ],
+        "r2_lines": [
+          468,
+          469
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          515,
+          515
+        ],
+        "r2_lines": [
+          536,
+          545
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          651,
+          651
+        ],
+        "r2_lines": [
+          681,
+          682
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          652,
+          653
+        ],
+        "r2_lines": [
+          683,
+          686
+        ],
+        "r1_bytes": "ICAgICAgICBzZWxmLl9yZXF1ZXN0cy5hZGQodGFzaykK"
+      },
+      {
+        "tag": "delete",
+        "r1_lines": [
+          654,
+          655
+        ],
+        "r2_lines": [
+          687,
+          687
+        ],
+        "r1_bytes": "ICAgICAgICB0YXNrLmFkZF9kb25lX2NhbGxiYWNrKHNlbGYuX3JlcXVlc3RzLmRpc2NhcmQpCg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          656,
+          658
+        ],
+        "r2_lines": [
+          688,
+          692
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgcmV0dXJuIGF3YWl0IGFzeW5jaW8uc2hpZWxkKHRhc2spCiAgICAgICAgZmluYWxseToK"
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          659,
+          660
+        ],
+        "r2_lines": [
+          693,
+          698
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgICAgIHNlbGYuX3JlcXVlc3RzLmRpc2NhcmQodGFzaykK"
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          867,
+          868
+        ],
+        "r2_lines": [
+          905,
+          906
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgc2VsZi5fY2xvc2luZyA9IHNlbGYuX2xvb3AuY3JlYXRlX3Rhc2soc2VsZi5fY2xvc2UoKSkK"
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          871,
+          872
+        ],
+        "r2_lines": [
+          909,
+          916
+        ],
+        "r1_bytes": "ICAgIGFzeW5jIGRlZiBfY2xvc2Uoc2VsZikgLT4gTm9uZToK"
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          873,
+          873
+        ],
+        "r2_lines": [
+          917,
+          927
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          879,
+          880
+        ],
+        "r2_lines": [
+          933,
+          934
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgICAgIGZvciB0YXNrIGluIChzZWxmLl9zdGFydHVwLCBzZWxmLl9ldmVudHMsIHNlbGYuX21hcmtldCwgKnNlbGYuX3JlcXVlc3RzKQo="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          888,
+          889
+        ],
+        "r2_lines": [
+          942,
+          957
+        ],
+        "r1_bytes": "ICAgICAgICBpZiBzZWxmLl9zdGFydHVwIGlzIG5vdCBOb25lIG9yIHNlbGYuX3JlcXVlc3RzOgo="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          891,
+          892
+        ],
+        "r2_lines": [
+          959,
+          960
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgZXhjZXB0IEJhc2VFeGNlcHRpb24gYXMgZXJyb3I6Cg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          894,
+          895
+        ],
+        "r2_lines": [
+          962,
+          963
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgICAgICAgICAgICAgIlBBUEVSIGV4ZWN1dGlvbiBwaHlzaWNhbCByZXRpcmVtZW50IGhlbGQiLCBbKmVycm9ycywgZXJyb3JdCg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          897,
+          898
+        ],
+        "r2_lines": [
+          965,
+          980
+        ],
+        "r1_bytes": "ICAgICAgICBzZWxmLl9yZXF1ZXN0cy5jbGVhcigpCg=="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          903,
+          903
+        ],
+        "r2_lines": [
+          985,
+          1013
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          951,
+          951
+        ],
+        "r2_lines": [
+          1061,
+          1062
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          1038,
+          1038
+        ],
+        "r2_lines": [
+          1149,
+          1151
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          1075,
+          1078
+        ],
+        "r2_lines": [
+          1188,
+          1192
+        ],
+        "r1_bytes": "ICAgIGJpbmRpbmdzID0gdHVwbGUoCiAgICAgICAgKG5hbWUsIHZhbHVlKQogICAgICAgIGZvciBuYW1lLCB2YWx1ZSBpbiBuYW1lc3BhY2UuaXRlbXMoKQo="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          1080,
+          1080
+        ],
+        "r2_lines": [
+          1194,
+          1221
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          1096,
+          1096
+        ],
+        "r2_lines": [
+          1237,
+          1239
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "delete",
+        "r1_lines": [
+          1097,
+          1098
+        ],
+        "r2_lines": [
+          1240,
+          1240
+        ],
+        "r1_bytes": "ICAgIGFic2VudCA9IG9iamVjdCgpCg=="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          1119,
+          1119
+        ],
+        "r2_lines": [
+          1261,
+          1264
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          1127,
+          1128
+        ],
+        "r2_lines": [
+          1272,
+          1273
+        ],
+        "r1_bytes": "ICAgIG5hdGl2ZV9hbnksIG5hdGl2ZV9sZW4sIG5hdGl2ZV96aXAgPSBhbnksIGxlbiwgemlwCg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          1131,
+          1132
+        ],
+        "r2_lines": [
+          1276,
+          1277
+        ],
+        "r1_bytes": "ICAgICAgICBpZiBuYXRpdmVfYW55KG5hbWVzcGFjZS5nZXQobmFtZSkgaXMgbm90IHZhbHVlIGZvciBuYW1lLCB2YWx1ZSBpbiBiaW5kaW5ncyk6Cg=="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          1133,
+          1133
+        ],
+        "r2_lines": [
+          1278,
+          1282
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          1137,
+          1138
+        ],
+        "r2_lines": [
+          1286,
+          1289
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgb3IgbmF0aXZlX2FueSh2YXJzKGtpbmQpLmdldChuYW1lLCBhYnNlbnQpIGlzIG5vdCBvcmlnaW5hbCBmb3IgbmFtZSwgb3JpZ2luYWwgaW4gc2xvdHMpCg=="
+      }
+    ]
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "inverse": true,
+    "edits": [
+      {
+        "tag": "insert",
+        "r1_lines": [
+          5,
+          5
+        ],
+        "r2_lines": [
+          5,
+          6
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          13,
+          13
+        ],
+        "r2_lines": [
+          14,
+          15
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          30,
+          30
+        ],
+        "r2_lines": [
+          32,
+          33
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          32,
+          32
+        ],
+        "r2_lines": [
+          35,
+          36
+        ],
+        "r1_bytes": ""
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          41,
+          42
+        ],
+        "r2_lines": [
+          45,
+          50
+        ],
+        "r1_bytes": "ICAgIHRtcF9wYXRoOiBQYXRoLCBtb25rZXlwYXRjaDogcHl0ZXN0Lk1vbmtleVBhdGNoLCAqLCBkZWNsYXJlZDogYm9vbCA9IEZhbHNlCg=="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          48,
+          55
+        ],
+        "r2_lines": [
+          56,
+          147
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgc2VydmljZSA9IE5hdGl2ZVBhcGVyU2VydmljZSgKICAgICAgICAgICAgICAgIHNldHRpbmdzLAogICAgICAgICAgICAgICAgc3RvcmUsCiAgICAgICAgICAgICAgICBwdWJsaWNfc291cmNlPXNvdXJjZSwKICAgICAgICAgICAgICAgIHB1YmxpY19wYXJ0cz1wYXJ0cywKICAgICAgICAgICAgICAgIHdpcmluZz13aXJpbmcsCiAgICAgICAgICAgICAgICBrZXlzPShzZXJ2aWNlX2Nhc2VzLkJUQywpLAo="
+      },
+      {
+        "tag": "replace",
+        "r1_lines": [
+          56,
+          67
+        ],
+        "r2_lines": [
+          148,
+          272
+        ],
+        "r1_bytes": "ICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgYXNzZXJ0IGF3YWl0IHNlcnZpY2Uuc3RhcnQoKSBpcyBzZXJ2aWNlLnJ1bnRpbWUKICAgICAgICAgICAgICAgIG93bmVyID0gc2VydmljZS5fZXhlY3V0aW9uCiAgICAgICAgICAgICAgICBhc3NlcnQgdHlwZShvd25lcikgaXMgTmF0aXZlUGFwZXJFeGVjdXRpb24KICAgICAgICAgICAgICAgIGFzc2VydCBzZXJ2aWNlLnByZXZpZXdfaW5wdXRzIGlzIG5vdCBOb25lCiAgICAgICAgICAgICAgICBhc3NlcnQgb3duZXIucmlzayBpcyBzZXJ2aWNlLnByZXZpZXdfaW5wdXRzLnJpc2sKICAgICAgICAgICAgICAgIGluaXRpYWwgPSAocmlnLCBzdHJlYW1zLCBzZXR0aW5ncywgc3RvcmUpCiAgICAgICAgICAgICAgICB3aXRoIF9nZW51aW5lX21hcmtldF9wZWVyKGluaXRpYWwsIHNlcnZpY2UpIGlmIGRlY2xhcmVkIGVsc2UgbnVsbGNvbnRleHQoKToKICAgICAgICAgICAgICAgICAgICB5aWVsZCBzZXJ2aWNlLCBvd25lcgogICAgICAgICAgICBmaW5hbGx5OgogICAgICAgICAgICAgICAgYXdhaXQgc2VydmljZS5jbG9zZSgpCg=="
+      },
+      {
+        "tag": "insert",
+        "r1_lines": [
+          644,
+          644
+        ],
+        "r2_lines": [
+          849,
+          1127
+        ],
+        "r1_bytes": ""
+      }
+    ]
+  }
+]

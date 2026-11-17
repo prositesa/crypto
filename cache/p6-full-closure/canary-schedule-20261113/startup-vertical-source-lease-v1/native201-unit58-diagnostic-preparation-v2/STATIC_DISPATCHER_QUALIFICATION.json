@@ -1,0 +1,19 @@
+{
+  "status": "PASS_DISPATCHER_SOURCE_AST_ONLY_ACTUAL_ORACLE_RED_REMAINS",
+  "dispatcher_sha256": "e19855663d4610516a0f5ec6e6687c6eac7d4820753c6f93072bc3f25e52b857",
+  "closed_wrapper_argv": "[sys.executable, '-I', '-B', '-X', 'utf8', str(W), str(F), label, '--diagnostic', *command]",
+  "only_27_literal_function_selectors": true,
+  "expected_cases_from_original_pin": 58,
+  "selector_source_pin": "689a164bcdd2e3d5764a81ecfb22ff62667a9e6791d3b7cfcfef06eda4e80d75",
+  "complete_current_metadata_before_materialization": true,
+  "new_oracle_result_before_worktree_creation": true,
+  "prior_tool_metadata_3da_separate_from_new42_d01": true,
+  "original_capture_source_sha256": "14b8d67fc1b57d744266f258c794220c1ab0f0ab66c54a0be27f80c38eea0267",
+  "source_oracle_findings": [
+    "tests/unit/scaffold/test_linux_gate_router.py:2878: unpinned subject constant scripts.linux_gate.ROUTER_PACK in fixture/row/oracle",
+    "tests/unit/scaffold/test_linux_gate_router.py:3017: unpinned subject constant scripts.linux_gate.ROUTER_PACK in fixture/row/oracle",
+    "tests/unit/scaffold/test_linux_gate_router.py:3027: unpinned subject constant scripts.linux_gate.RELEASE_NATIVE_CASE in fixture/row/oracle",
+    "tests/unit/scaffold/test_linux_gate_router.py:3095: unpinned subject constant scripts.linux_gate.RELEASE_NATIVE_CASE in fixture/row/oracle"
+  ],
+  "actual_tests_or_dispatcher_run": false
+}

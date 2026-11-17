@@ -1,0 +1,245 @@
+{
+  "complete_raw_inverse": true,
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "r2_sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+      "r3_sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+      "inverse_byte_exact": true,
+      "operations": []
+    },
+    {
+      "logical_path": "tests/unit/service/test_native_paper_service.py",
+      "r2_sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "r3_sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "inverse_byte_exact": true,
+      "operations": []
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "r2_sha256": "7d1f0e63e3f2f5cae921b3d59931ad82ba435e6a93f3a5adb98174f56b420c25",
+      "r3_sha256": "046193b43fa71c39ce5074c92739673db7623ba516d403daeb1440a2fd15c202",
+      "inverse_byte_exact": true,
+      "operations": [
+        {
+          "new_start": 70,
+          "new_end": 71,
+          "new": [
+            "    _CleanupErrors = tuple[type[BaseExceptionGroup[BaseException]], tuple[type[BaseException], ...]]\n"
+          ],
+          "original": []
+        },
+        {
+          "new_start": 928,
+          "new_end": 934,
+          "new": [
+            "        native_isinstance, native_base = isinstance, BaseException\n",
+            "        failure_types: _CleanupErrors = (\n",
+            "            BaseExceptionGroup,\n",
+            "            (Exception, SystemExit, KeyboardInterrupt),\n",
+            "        )\n",
+            "        native_group = failure_types[0]\n"
+          ],
+          "original": []
+        },
+        {
+          "new_start": 948,
+          "new_end": 949,
+          "new": [
+            "            errors.extend(value for value in outcomes if native_isinstance(value, native_base))\n"
+          ],
+          "original": [
+            "            errors.extend(value for value in outcomes if isinstance(value, BaseException))\n"
+          ]
+        },
+        {
+          "new_start": 957,
+          "new_end": 958,
+          "new": [
+            "                raise native_group(\n"
+          ],
+          "original": [
+            "                raise BaseExceptionGroup(\n"
+          ]
+        },
+        {
+          "new_start": 962,
+          "new_end": 963,
+          "new": [
+            "        cleanup_guard(held, self, guard, errors, failure_types)\n"
+          ],
+          "original": [
+            "        cleanup_guard(held, self, guard, errors)\n"
+          ]
+        },
+        {
+          "new_start": 966,
+          "new_end": 967,
+          "new": [
+            "            except native_base as failure:\n"
+          ],
+          "original": [
+            "            except BaseException as failure:\n"
+          ]
+        },
+        {
+          "new_start": 968,
+          "new_end": 969,
+          "new": [
+            "                    raise native_group(\n"
+          ],
+          "original": [
+            "                    raise BaseExceptionGroup(\n"
+          ]
+        },
+        {
+          "new_start": 980,
+          "new_end": 981,
+          "new": [
+            "                raise native_group(\n"
+          ],
+          "original": [
+            "                raise BaseExceptionGroup(\n"
+          ]
+        },
+        {
+          "new_start": 985,
+          "new_end": 986,
+          "new": [
+            "        cleanup_guard(held, self, guard, errors, failure_types)\n"
+          ],
+          "original": [
+            "        cleanup_guard(held, self, guard, errors)\n"
+          ]
+        },
+        {
+          "new_start": 991,
+          "new_end": 992,
+          "new": [
+            "            raise native_group(\"PAPER execution retained operation failures\", errors)\n"
+          ],
+          "original": [
+            "            raise BaseExceptionGroup(\"PAPER execution retained operation failures\", errors)\n"
+          ]
+        },
+        {
+          "new_start": 999,
+          "new_end": 1000,
+          "new": [
+            "    failure_types: _CleanupErrors,\n"
+          ],
+          "original": []
+        },
+        {
+          "new_start": 1002,
+          "new_end": 1003,
+          "new": [
+            "    native_group, native_catches = failure_types\n"
+          ],
+          "original": []
+        },
+        {
+          "new_start": 1015,
+          "new_end": 1016,
+          "new": [
+            "    except native_catches as caught:\n"
+          ],
+          "original": [
+            "    except (Exception, SystemExit, KeyboardInterrupt) as caught:  # noqa: BLE001 -- Preserve original task failures alongside any cleanup metadata refusal.\n"
+          ]
+        },
+        {
+          "new_start": 1018,
+          "new_end": 1019,
+          "new": [
+            "        raise native_group(\"PAPER execution metadata and retained failures\", [*errors, failure])\n"
+          ],
+          "original": [
+            "        raise BaseExceptionGroup(\n",
+            "            \"PAPER execution metadata and retained failures\", [*errors, failure]\n",
+            "        )\n"
+          ]
+        }
+      ]
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "r2_sha256": "44ecc48d38ff9e009cab5dab3388ae04c92333e2ff6b4bf8d71cf58b71cd42db",
+      "r3_sha256": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+      "inverse_byte_exact": true,
+      "operations": [
+        {
+          "new_start": 1127,
+          "new_end": 1191,
+          "new": [
+            "\n",
+            "\n",
+            "@contextmanager\n",
+            "def _donate_on_original_gather_outcome(\n",
+            "    failure: BaseException, mutation: pytest.MonkeyPatch, donor: object\n",
+            ") -> Iterator[list[bool]]:\n",
+            "    code = paper_execution.NativePaperExecution._close.__code__\n",
+            "    monitor = sys.monitoring\n",
+            "    tools = tuple(monitor.get_tool(index) for index in range(6))\n",
+            "    tool = next(index for index, name in enumerate(tools) if name is None)\n",
+            "    seen: list[bool] = []\n",
+            "\n",
+            "    def resumed(actual: object, _line: int) -> None:\n",
+            "        if actual is code and not seen:\n",
+            "            outcomes = sys._getframe(1).f_locals.get(\"outcomes\")\n",
+            "            if type(outcomes) is list and any(value is failure for value in outcomes):\n",
+            "                mutation.setitem(vars(paper_execution), \"isinstance\", donor)\n",
+            "                seen.append(True)\n",
+            "\n",
+            "    monitor.use_tool_id(tool, \"original-gather-result-builtin-donation\")\n",
+            "    previous = monitor.register_callback(tool, monitor.events.LINE, resumed)\n",
+            "    local = monitor.get_local_events(tool, code)\n",
+            "    try:\n",
+            "        monitor.set_local_events(tool, code, monitor.events.LINE)\n",
+            "        yield seen\n",
+            "    finally:\n",
+            "        monitor.set_local_events(tool, code, local)\n",
+            "        monitor.register_callback(tool, monitor.events.LINE, previous)\n",
+            "        monitor.free_tool_id(tool)\n",
+            "        assert tuple(monitor.get_tool(index) for index in range(6)) == tools\n",
+            "\n",
+            "\n",
+            "def test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor(\n",
+            "    tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n",
+            ") -> None:\n",
+            "    async def scenario() -> None:\n",
+            "        failure = RuntimeError(\"actual retained MARKET failure before builtin donation\")\n",
+            "        ledgers: list[set[asyncio.Task[object]]] = []\n",
+            "        calls: list[bool] = []\n",
+            "\n",
+            "        def donor(*_args: object, **_kwargs: object) -> bool:\n",
+            "            calls.append(True)\n",
+            "            return True\n",
+            "\n",
+            "        assert \"isinstance\" not in vars(paper_execution)\n",
+            "        with (\n",
+            "            monkeypatch.context() as mutation,\n",
+            "            _donate_on_original_gather_outcome(failure, mutation, donor) as seen,\n",
+            "        ):\n",
+            "            with pytest.raises(BaseExceptionGroup) as closed:\n",
+            "                await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)\n",
+            "            leaves = tuple(_exception_leaves(closed.value))\n",
+            "            assert leaves[0] is failure\n",
+            "            assert any(type(value) is NativePaperExecutionUnavailable for value in leaves)\n",
+            "            assert seen == [True]\n",
+            "            assert calls == []\n",
+            "            assert len(ledgers) == 1\n",
+            "            assert len(ledgers[0]) == 1\n",
+            "            assert next(iter(ledgers[0])).exception() is failure\n",
+            "        assert \"isinstance\" not in vars(paper_execution)\n",
+            "        paper_execution._execution_metadata()\n",
+            "        assert calls == []\n",
+            "\n",
+            "    run_async(scenario())\n"
+          ],
+          "original": []
+        }
+      ]
+    }
+  ]
+}

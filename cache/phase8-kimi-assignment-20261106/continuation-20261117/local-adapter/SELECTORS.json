@@ -1,0 +1,27 @@
+{
+  "tests": [
+    "test_documented_request_is_exact_and_only_a_candidate",
+    "test_local_request_refuses_other_roles",
+    "test_both_approved_models_and_local_roles",
+    "test_limits_are_explicit_and_bounded",
+    "test_request_revalidates_unsafe_models_and_wrong_schema",
+    "test_synthetic_response_exposes_candidate_text_and_known_usage_only",
+    "test_synthetic_envelope_corruption_never_produces_answer",
+    "test_strict_json_refuses_ambiguous_or_invalid_bytes",
+    "test_synthetic_tags_are_reported_inventory_only",
+    "test_actual_httpx_transport_uses_fixed_requests_without_cookies",
+    "test_set_cookie_and_redirect_are_not_replayed_or_followed",
+    "test_http_status_never_borrows_subscription_quota",
+    "test_busy_call_and_close_refuse_until_original_cancel_cleanup",
+    "test_failed_close_preserves_primary_and_forbids_reuse",
+    "test_byte_cap_and_clock_deadline_refuse",
+    "test_http_timeout_is_timeout_not_network_error",
+    "test_successful_read_cannot_hide_response_close_failure",
+    "test_client_close_failure_never_becomes_a_closed_success",
+    "test_cancelled_read_preserves_cancellation_when_close_fails",
+    "test_clock_regression_after_header_prevents_answer_and_records_debt",
+    "test_content_headers_refuse_before_body"
+  ],
+  "literal_reserved_request": false,
+  "execution": "UNRUN"
+}

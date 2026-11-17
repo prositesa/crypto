@@ -1,0 +1,35 @@
+[
+  {
+    "argv": [
+      "ruff.exe",
+      "format",
+      "src/trader/agent/brain/provperf.py",
+      "tests/unit/brain/test_provperf.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted, 1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "ruff.exe",
+      "check",
+      "src/trader/agent/brain/provperf.py",
+      "tests/unit/brain/test_provperf.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "mypy.exe",
+      "--strict",
+      "src/trader/agent/brain/provperf.py",
+      "tests/unit/brain/test_provperf.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

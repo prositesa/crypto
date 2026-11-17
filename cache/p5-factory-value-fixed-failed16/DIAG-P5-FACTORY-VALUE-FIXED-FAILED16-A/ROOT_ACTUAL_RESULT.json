@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-17T03:23:33.853145+00:00",
+  "cause": "Funding test calls realService previewquote without starting that Service own nativeHub; public helper has a separate started Hub. Actual Hub stats refuses absent listedTRADING before monitored quote returns; guard/oracle not weakened.",
+  "complete_source_identity": true,
+  "diagnostic_only": true,
+  "failure": [
+    {
+      "fingerprint": "25998767737a040faa6f8dc846cb62219c90d4ad22173f6bf8777d2dec895d16",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "lines": [
+        "E           trader_domain.market_ports.MarketRestError: 24h statistics require a listed TRADING USD-M symbol"
+      ]
+    }
+  ],
+  "maxfail": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 9
+  },
+  "outer_result_sha256": "cacaa8f7c20ee6d259a444962b885a8bfe15185b55b3cb7c22cc08db0accd9e5",
+  "passed": 9,
+  "phase5": "OPEN",
+  "pytest_seconds": 106.5,
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "scope": "previousfailed16 healthyfirst/no originalpassed7 replay; healthy1+issued7+unissued1 passed in given source order; no 16GREEN",
+  "source_head": "878034bf6824dd666333eb283c92d1c145c139f0",
+  "tree": "932e2161aadb76ff6069f0191abd0ac2a51e3377",
+  "unrun_after_first_failure": 6
+}

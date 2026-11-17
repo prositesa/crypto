@@ -1,0 +1,148 @@
+{
+  "scope": "Configured format/check only; no rule/subject execution",
+  "checks": [
+    {
+      "path": "tests/architecture/rules/hygiene.py",
+      "sha256": "797749ce5a83d96b9896f83e22d24a552269270232947e48027ee7042ba37b81",
+      "exit_code": 1,
+      "findings": [
+        {
+          "cell": null,
+          "code": "I001",
+          "end_location": {
+            "column": 65,
+            "row": 37
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\architecture\\rules\\hygiene.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "import ast\nimport hashlib\nimport io\nimport json\nimport re\nimport subprocess\nimport sys\nimport tokenize\nfrom collections import Counter\nfrom collections.abc import Mapping\nfrom dataclasses import dataclass\nfrom pathlib import Path\nfrom types import CodeType\n\nfrom tests.architecture.rules.sources import Resolver, Violation\n\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 39
+                },
+                "location": {
+                  "column": 1,
+                  "row": 23
+                }
+              }
+            ],
+            "message": "Organize imports"
+          },
+          "location": {
+            "column": 1,
+            "row": 23
+          },
+          "message": "Import block is un-sorted or un-formatted",
+          "name": "unsorted-imports",
+          "noqa_row": 23,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+        },
+        {
+          "cell": null,
+          "code": "RET504",
+          "end_location": {
+            "column": 23,
+            "row": 698
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\architecture\\rules\\hygiene.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "return",
+                "end_location": {
+                  "column": 18,
+                  "row": 689
+                },
+                "location": {
+                  "column": 9,
+                  "row": 689
+                }
+              },
+              {
+                "content": "",
+                "end_location": {
+                  "column": 1,
+                  "row": 699
+                },
+                "location": {
+                  "column": 1,
+                  "row": 698
+                }
+              }
+            ],
+            "message": "Remove unnecessary assignment"
+          },
+          "location": {
+            "column": 16,
+            "row": 698
+          },
+          "message": "Unnecessary assignment to `ordered` before `return` statement",
+          "name": "unnecessary-assign",
+          "noqa_row": 698,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unnecessary-assign"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/boundary/test_hygiene_rule.py",
+      "sha256": "32561dafd357fba4b17901ee3864d8ee1839c7e616d5f76503a598e7dec10859",
+      "exit_code": 1,
+      "findings": [
+        {
+          "cell": null,
+          "code": "PT006",
+          "end_location": {
+            "column": 23,
+            "row": 709
+          },
+          "filename": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\boundary\\test_hygiene_rule.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "(\"change\", \"accepted\")",
+                "end_location": {
+                  "column": 23,
+                  "row": 709
+                },
+                "location": {
+                  "column": 5,
+                  "row": 709
+                }
+              }
+            ],
+            "message": "Use a `tuple` for the first argument"
+          },
+          "location": {
+            "column": 5,
+            "row": 709
+          },
+          "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+          "name": "pytest-parametrize-names-wrong-type",
+          "noqa_row": 709,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+        }
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "b2b249141c550ccd8338db0856def81e545313f0c4202fd888bfa189a2fe2295",
+      "exit_code": 0,
+      "findings": []
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "sha256": "b614f233eb1e43ed81ed383f61c6748c3cac9d6e24e69a62a67027c99b833a4f",
+      "exit_code": 0,
+      "findings": []
+    }
+  ],
+  "actual82_closed": 0
+}

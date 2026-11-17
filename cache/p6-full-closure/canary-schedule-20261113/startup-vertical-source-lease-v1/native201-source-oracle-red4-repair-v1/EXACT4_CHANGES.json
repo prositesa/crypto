@@ -1,0 +1,17 @@
+[
+  {
+    "old": "pack = tmp_path / gate.ROUTER_PACK",
+    "new": "pack = tmp_path / \"router-pack.tar.gz\"",
+    "count": 2
+  },
+  {
+    "old": "assert document[\"case\"] == gate.RELEASE_NATIVE_CASE",
+    "new": "assert document[\"case\"] == \"release-native-observe-hold\"",
+    "count": 1
+  },
+  {
+    "old": "\"case\": gate.RELEASE_NATIVE_CASE,",
+    "new": "\"case\": \"release-native-observe-hold\",",
+    "count": 1
+  }
+]

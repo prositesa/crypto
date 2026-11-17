@@ -1,0 +1,30 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "check": "too-many-statements: Too many statements (52 > 50)\n   --> src\\trader\\sys\\service\\paper_execution.py:147:9\n    |\n145 |     \"\"\"\n146 |\n147 |     def __init__(\n    |         ^^^^^^^^\n148 |         self,\n149 |         runtime: NativePaperRuntime,\n    |\n\nFound 1 error.\n",
+    "sha256": "72ca22becc97011eaa9c5dd2833b4fed9e94203eb80ff6a4e03db95e667febb9"
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "check": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\sys\\service\\paper_service.py:61:5\n   |\n60 |   if TYPE_CHECKING:\n61 | /     from collections.abc import Awaitable, Callable, Mapping\n62 | |     from contextlib import AbstractAsyncContextManager\n63 | |     from types import CellType, CodeType, MemberDescriptorType\n64 | |\n65 | |     from trader.admin.ctl.market_wiring import MarketRuntime\n66 | |     from trader.config.settings import Settings\n67 | |     from trader.risk.clock_source import OwnedClockConfig\n68 | |     from trader.risk.native_paper import NativeQuoteInputs\n69 | |     from trader.sys.service.paper_clock import NativePaperClockBundle\n70 | |     from trader.execution.engine import ExecutionReport\n71 | |     from trader.execution.intake import IntakeResult\n72 | |     from trader.execution.settings_writes import SettingsOutcome\n73 | |     from trader.sys.service.paper_execution import NativePaperExecution\n74 | |     from trader_domain.risk_intent import TradeIntent\n75 | |     from trader.sys.service.paper_runtime import NativePaperRuntime\n76 | |     from trader_domain.clock_service import OwnedClockService\n   | |_____________________________________________________________^\nhelp: Organize imports\n   |\n66 |     from trader.config.settings import Settings\n67 +     from trader.execution.engine import ExecutionReport\n68 +     from trader.execution.intake import IntakeResult\n69 +     from trader.execution.settings_writes import SettingsOutcome\n70 |     from trader.risk.clock_source import OwnedClockConfig\n71 |     from trader.risk.native_paper import NativeQuoteInputs\n72 |     from trader.sys.service.paper_clock import NativePaperClockBundle\n   -     from trader.execution.engine import ExecutionReport\n   -     from trader.execution.intake import IntakeResult\n   -     from trader.execution.settings_writes import SettingsOutcome\n73 |     from trader.sys.service.paper_execution import NativePaperExecution\n   -     from trader_domain.risk_intent import TradeIntent\n74 |     from trader.sys.service.paper_runtime import NativePaperRuntime\n75 |     from trader_domain.clock_service import OwnedClockService\n76 +     from trader_domain.risk_intent import TradeIntent\n77 |\n   |\n\nprivate-member-access: Private member accessed: `_current`\n   --> src\\trader\\sys\\service\\paper_service.py:947:5\n    |\n945 | ) -> NativePaperExecution | None:\n946 |     _service_inputs(owner)\n947 |     owner._current()\n    |     ^^^^^^^^^^^^^^\n948 |     raw = _raw_storage(owner)\n949 |     execution = raw.get(\"_execution\")\n    |\n\nprivate-member-access: Private member accessed: `_market`\n   --> src\\trader\\sys\\service\\paper_service.py:960:49\n    |\n958 |         raw.get(\"_clock\"),\n959 |         raw.get(\"_financial\"),\n960 |         None if raw.get(\"_market\") is None else owner._market.hub,\n    |                                                 ^^^^^^^^^^^^^\n961 |     )\n962 |     if not isinstance(execution, paper_execution.NativePaperExecution):\n    |\n\nFound 3 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "sha256": "318429b97e318766f898b69b4ab77df035fe0ee26a46b5b8fdf27053f3acea8c"
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "format_exit": 0,
+    "check_exit": 1,
+    "check": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n   --> tests\\unit\\service\\test_default_paper_execution.py:429:17\n    |\n427 |               with monkeypatch.context() as mutation:\n428 |                   mutation.setattr(paper_execution, \"_owner_current\", donor)\n429 | /                 with pytest.raises(NativePaperExecutionUnavailable):\n430 | |                     if operation == \"state\":\n431 | |                         _ = service.execution\n432 | |                     elif operation == \"start\":\n433 | |                         await service.start_execution()\n434 | |                     elif operation == \"submit\":\n435 | |                         await service.submit(intent, deadline_ns=deadline)\n436 | |                     elif operation == \"evaluate\":\n437 | |                         await service.evaluate(intent, deadline_ns=deadline)\n438 | |                     else:\n439 | |                         await service.prepare_settings(intent, deadline_ns=deadline)\n    | |____________________________________________________________________________________^\n440 |                   assert calls == []\n441 |               assert service.execution == (False, 0)\n    |\n\nFound 1 error.\n",
+    "sha256": "ec4990ee48b0e3be342d1816f7b9bdb265263e54a6f58dca52e1bd661cbb6ac2"
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "format_exit": 0,
+    "check_exit": 0,
+    "check": "All checks passed!\n",
+    "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164"
+  }
+]

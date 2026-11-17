@@ -1,0 +1,962 @@
+--- r1/src/trader/sys/service/paper_execution.py
++++ r2/src/trader/sys/service/paper_execution.py
+@@ -8,7 +8,7 @@
+ 
+ import asyncio
+ import weakref
+-from types import FunctionType
++from types import FunctionType, MethodType
+ from typing import TYPE_CHECKING, Never
+ 
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+@@ -71,7 +71,7 @@
+ 
+ 
+ _ISSUED: weakref.WeakKeyDictionary[
+-    NativePaperExecution, tuple[weakref.ReferenceType[object], ...]
++    NativePaperExecution, tuple[weakref.ReferenceType[object] | None, ...]
+ ] = weakref.WeakKeyDictionary()
+ 
+ 
+@@ -194,7 +194,11 @@
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_SAME_MARKET_REQUIRED")
+         self._runtime, self._preview = runtime, preview
+         self._bundle, self._financial, self._hub = bundle, financial, hub
+-        self._parts, self._origin = parts, origin
++        self._parts, self._origin, self._parts_anchor = (
++            parts,
++            origin,
++            MethodType(_selected_parts, parts),
++        )
+         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
+         self._loop = asyncio.get_running_loop()
+         self._clock, self._keys = parts.clock, parts.keys
+@@ -263,26 +267,31 @@
+         )
+         NativePaperFinancialSource.bind_entry(financial, self._records, self._plans, self._prices)
+         self._bound = True
+-        _ISSUED[self] = tuple(
+-            weakref.ref(value)
+-            for value in (
+-                runtime,
+-                preview,
+-                bundle,
+-                financial,
+-                hub,
+-                self._plans,
+-                self._records,
+-                self._engine,
+-                self._settings,
+-                self._prices,
+-                self._intake,
+-                self._admission,
+-                self._occupancy,
+-                self._uncertainty,
+-                self._lock,
+-                self._wake,
+-            )
++        _ISSUED[self] = (
++            *tuple(
++                weakref.ref(value)
++                for value in (
++                    runtime,
++                    preview,
++                    bundle,
++                    financial,
++                    hub,
++                    self._plans,
++                    self._records,
++                    self._engine,
++                    self._settings,
++                    self._prices,
++                    self._intake,
++                    self._admission,
++                    self._occupancy,
++                    self._uncertainty,
++                    self._lock,
++                    self._wake,
++                    self._parts_anchor,
++                    self._requests,
++                )
++            ),
++            None,
+         )
+ 
+     def _current(self, *, retiring: bool = False) -> None:
+@@ -306,18 +315,29 @@
+             self._uncertainty,
+             self._lock,
+             self._wake,
++            self._parts_anchor,
++            self._requests,
++            self._subscription,
+         )
+         if (
+             expected is None
+             or len(expected) != len(values)
+             or any(
+-                reference() is not value for reference, value in zip(expected, values, strict=True)
++                (None if reference is None else reference()) is not value
++                for reference, value in zip(expected, values, strict=True)
+             )
+         ):
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_UNISSUED_OWNER")
+         if self._closed and not retiring:
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_CLOSED")
+         parts = self._parts
++        anchor = self._parts_anchor
++        if (
++            type(anchor) is not MethodType
++            or anchor.__func__ is not _selected_parts
++            or anchor.__self__ is not parts
++        ):
++            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_PARTS_REQUIRED")
+         _require_object(self._financial, NativePaperFinancialSource)
+         _require_object(self._hub, MarketHub)
+         _require_object(self._preview, NativePaperInputs)
+@@ -446,6 +466,7 @@
+             len(self._keys) * 4 + 3,
+             FeedPolicy.CONFLATE_BY_KEY,
+         )
++        _ISSUED[self] = (*_ISSUED[self][:-1], weakref.ref(self._subscription))
+         self._events = self._loop.create_task(self._read_events(held, guard))
+         self._events.add_done_callback(_task_finished)
+         await self._wait_public_keys(deadline, held, guard)
+@@ -513,6 +534,15 @@
+ 
+     async def _read_events(self, held: _HeldExecution, guard: _ResumeExecution) -> None:
+         resume, resume_code, resume_home, error = guard
++        if (
++            resume.__code__ is not resume_code
++            or resume.__globals__ is not resume_home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        resume(held, self, retiring=True, error=error)
+         subscription = self._subscription
+         if subscription is None:
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_EVENT_SUBSCRIPTION_REQUIRED")
+@@ -649,15 +679,23 @@
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE")
+ 
+     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
++        requests = self._requests
+         task = self._loop.create_task(operation)
+-        self._requests.add(task)
++        requests.add(task)
++        # Observe logging only. The SAME ledger retains the actual Task/result
++        # until the waiting caller receives it or physical retirement drains it.
+         task.add_done_callback(_task_finished)
+-        task.add_done_callback(self._requests.discard)
+         try:
+-            return await asyncio.shield(task)
+-        finally:
++            result = await asyncio.shield(task)
++        except asyncio.CancelledError:
++            raise
++        except BaseException:
+             if task.done():
+-                self._requests.discard(task)
++                requests.discard(task)
++            raise
++        else:
++            requests.discard(task)
++            return result
+ 
+     async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+         held = _hold_execution_definition()
+@@ -865,19 +903,35 @@
+         resume(held, self, retiring=True, error=error)
+         if self._closing is None:
+             self._closed = True
+-            self._closing = self._loop.create_task(self._close())
++            self._closing = self._loop.create_task(self._close(held, guard, self._requests))
+             self._closing.add_done_callback(_task_finished)
+         await asyncio.shield(self._closing)
+ 
+-    async def _close(self) -> None:
++    async def _close(
++        self,
++        held: _HeldExecution,
++        guard: _ResumeExecution,
++        requests: set[asyncio.Task[object]],
++    ) -> None:
++        resume, resume_code, resume_home, error = guard
+         errors: list[BaseException] = []
++        cleanup_guard, cleanup_code, cleanup_home = held[2][:3]
++        if (
++            resume.__code__ is not resume_code
++            or resume.__globals__ is not resume_home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        resume(held, self, retiring=True, error=error)
+         self._wake.set()
+         if self._subscription is not None:
+             self._subscription.close()
+         tasks = tuple(
+             dict.fromkeys(
+                 task
+-                for task in (self._startup, self._events, self._market, *self._requests)
++                for task in (self._startup, self._events, self._market, *requests)
+                 if task is not None
+             )
+         )
+@@ -886,21 +940,77 @@
+                 *(asyncio.shield(task) for task in tasks), return_exceptions=True
+             )
+             errors.extend(value for value in outcomes if isinstance(value, BaseException))
+-        if self._startup is not None or self._requests:
++        if (
++            cleanup_guard.__code__ is not cleanup_code
++            or cleanup_guard.__globals__ is not cleanup_home
++            or cleanup_guard.__closure__ is not None
++            or cleanup_guard.__defaults__ is not None
++            or cleanup_guard.__kwdefaults__ is not None
++        ):
++            if errors:
++                raise BaseExceptionGroup(
++                    "PAPER execution metadata and retained failures",
++                    [*errors, error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")],
++                )
++            raise error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")
++        cleanup_guard(held, self, guard, errors)
++        if self._startup is not None or requests:
+             try:
+                 await NativePaperFinancialSource.quiesce_economic(self._financial)
+-            except BaseException as error:
++            except BaseException as failure:
+                 if errors:
+                     raise BaseExceptionGroup(
+-                        "PAPER execution physical retirement held", [*errors, error]
++                        "PAPER execution physical retirement held", [*errors, failure]
+                     ) from None
+                 raise
+-        self._requests.clear()
++        if (
++            cleanup_guard.__code__ is not cleanup_code
++            or cleanup_guard.__globals__ is not cleanup_home
++            or cleanup_guard.__closure__ is not None
++            or cleanup_guard.__defaults__ is not None
++            or cleanup_guard.__kwdefaults__ is not None
++        ):
++            if errors:
++                raise BaseExceptionGroup(
++                    "PAPER execution metadata and retained failures",
++                    [*errors, error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")],
++                )
++            raise error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")
++        cleanup_guard(held, self, guard, errors)
++        requests.clear()
+         self._admission.close()
+         self._settings.close()
+         self._prices.close()
+         if errors:
+             raise BaseExceptionGroup("PAPER execution retained operation failures", errors)
++
++
++def _execution_cleanup_resume(
++    held: _HeldExecution,
++    owner: NativePaperExecution,
++    guard: _ResumeExecution,
++    errors: list[BaseException],
++) -> None:
++    resume, code, home, error = guard
++    try:
++        if (
++            resume.__code__ is not code
++            or resume.__globals__ is not home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            failure = error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        else:
++            resume(held, owner, retiring=True, error=error)
++            return
++    except (Exception, SystemExit, KeyboardInterrupt) as caught:  # noqa: BLE001 -- Preserve original task failures alongside any cleanup metadata refusal.
++        failure = caught
++    if errors:
++        raise BaseExceptionGroup(
++            "PAPER execution metadata and retained failures", [*errors, failure]
++        )
++    raise failure
+ 
+ 
+ def _execution_resume(
+@@ -949,6 +1059,7 @@
+         for name, fn in (
+             ("_owner_current", _owner_current),
+             ("_execution_metadata", _execution_metadata),
++            ("_execution_cleanup_resume", _execution_cleanup_resume),
+         )
+     )
+ 
+@@ -1036,6 +1147,8 @@
+         MarketHub,
+         NativePaperFinancialSource,
+         NativePaperInputs,
++        paper_inputs.NativePaperInputParts,
++        EventSubscription,
+     )
+     functions = tuple(
+         fn
+@@ -1073,11 +1186,39 @@
+ def _make_execution_metadata() -> Callable[[], None]:
+     namespace = globals()
+     roles = _execution_definition()
+-    bindings = tuple(
+-        (name, value)
+-        for name, value in namespace.items()
++    absent = object()
++    names = tuple(
++        name
++        for name in namespace
+         if not name.startswith("__") and name not in {"_execution_metadata", "_EXECUTION_API"}
+     )
++    primitive_names = (
++        "BaseException",
++        "BaseExceptionGroup",
++        "Exception",
++        "SystemExit",
++        "KeyboardInterrupt",
++        "TimeoutError",
++        "all",
++        "any",
++        "classmethod",
++        "dict",
++        "globals",
++        "int",
++        "isinstance",
++        "len",
++        "object",
++        "property",
++        "set",
++        "staticmethod",
++        "str",
++        "sum",
++        "tuple",
++        "type",
++        "vars",
++        "zip",
++    )
++    bindings = tuple((name, namespace.get(name, absent)) for name in (*names, *primitive_names))
+     classes = (
+         NativePaperExecution,
+         _UnavailableLegacySettlement,
+@@ -1094,8 +1235,9 @@
+         MarketHub,
+         NativePaperFinancialSource,
+         NativePaperInputs,
++        paper_inputs.NativePaperInputParts,
++        EventSubscription,
+     )
+-    absent = object()
+     layouts = tuple(
+         (
+             kind,
+@@ -1117,6 +1259,9 @@
+         )
+         for kind in classes
+     )
++    dependency_classes = (
++        (vars(paper_inputs), "NativePaperInputParts", paper_inputs.NativePaperInputParts),
++    )
+     dependency_functions = (
+         (vars(paper_inputs), "_financial_owner", paper_inputs._financial_owner),  # noqa: SLF001 -- Original defining input owner.
+         (
+@@ -1125,17 +1270,23 @@
+             paper_inputs.require_native_paper_inputs,
+         ),
+     )
+-    native_any, native_len, native_zip = any, len, zip
++    native_any, native_len, native_zip, native_vars = any, len, zip, vars
+     error = NativePaperExecutionUnavailable
+ 
+     def current() -> None:
+-        if native_any(namespace.get(name) is not value for name, value in bindings):
++        if native_any(namespace.get(name, absent) is not value for name, value in bindings):
+             raise error("PAPER_EXECUTION_ORIGINAL_DEFINITION_REQUIRED")
++        if native_any(
++            scope.get(name) is not original for scope, name, original in dependency_classes
++        ):
++            raise error("PAPER_EXECUTION_ORIGINAL_CLASS_REQUIRED")
+         if native_any(home.get(name) is not fn for home, name, fn in dependency_functions):
+             raise error("PAPER_EXECUTION_ORIGINAL_INPUT_HELPER_REQUIRED")
+         if native_any(
+             kind.__mro__ != mro
+-            or native_any(vars(kind).get(name, absent) is not original for name, original in slots)
++            or native_any(
++                native_vars(kind).get(name, absent) is not original for name, original in slots
++            )
+             for kind, mro, slots in layouts
+         ):
+             raise error("PAPER_EXECUTION_ORIGINAL_CLASS_REQUIRED")
+--- r1/tests/unit/service/test_default_paper_execution.py
++++ r2/tests/unit/service/test_default_paper_execution.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import json
+ import sys
+ from contextlib import asynccontextmanager, contextmanager, nullcontext
+ from types import FunctionType
+@@ -11,6 +12,7 @@
+ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
+ from tests.unit.binance_read.rig import loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as peer
+ from tests.unit.marketdata.support import run_async
+@@ -28,8 +30,10 @@
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+ from trader.sys.service.paper_service import NativePaperService
+ from trader_domain.canonical_json import canonical_bytes
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import plain_object
++from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Iterator
+@@ -39,32 +43,233 @@
+ 
+ @asynccontextmanager
+ async def _owner_case(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, declared: bool = False
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    declared: bool = False,
++    two_keys: bool = False,
+ ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
+     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+         async with (
+             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
+             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+         ):
+-            service = NativePaperService(
+-                settings,
+-                store,
+-                public_source=source,
+-                public_parts=parts,
+-                wiring=wiring,
+-                keys=(service_cases.BTC,),
++            with _extra_key_profile(rig) if two_keys else nullcontext():
++                service = NativePaperService(
++                    settings,
++                    store,
++                    public_source=source,
++                    public_parts=parts,
++                    wiring=wiring,
++                    keys=(service_cases.BTC, InstrumentKey(ContractVenue.USD_M, "ETHUSDT"))
++                    if two_keys
++                    else (service_cases.BTC,),
++                )
++                try:
++                    assert await service.start() is service.runtime
++                    owner = service._execution
++                    assert type(owner) is NativePaperExecution
++                    assert service.preview_inputs is not None
++                    assert owner.risk is service.preview_inputs.risk
++                    initial = (rig, streams, settings, store)
++                    with (
++                        _genuine_market_peer(initial, service) if declared else nullcontext(),
++                        _extra_key_market(initial, monkeypatch) if two_keys else nullcontext(),
++                    ):
++                        yield service, owner
++                finally:
++                    await service.close()
++
++
++@contextmanager
++def _extra_key_profile(rig: object) -> Iterator[None]:
++    from tests.unit.binance_read.rig import LoopbackRig  # noqa: PLC0415
++
++    assert type(rig) is LoopbackRig
++    path = "/fapi/v1/fundingRate"
++    previous = rig.futures.routes[path]
++    anchor = rig.futures.server_time_ms() - 60_000
++
++    def funding(message: Recorded) -> Reply:
++        if message.query.get("symbol") != "ETHUSDT":
++            return previous(message)
++        return json_reply(
++            [
++                {
++                    "symbol": "ETHUSDT",
++                    "fundingTime": anchor - peer.HOUR_MS,
++                    "fundingRate": "0.0001",
++                    "rateType": "Regular",
++                },
++                {
++                    "symbol": "ETHUSDT",
++                    "fundingTime": anchor,
++                    "fundingRate": "0.0001",
++                    "rateType": "Regular",
++                },
++            ]
++        )
++
++    rig.futures.route(path, funding)
++    try:
++        yield
++    finally:
++        rig.futures.route(path, previous)
++
++
++@contextmanager
++def _extra_key_market(
++    initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> Iterator[None]:
++    rig = initial[0]
++    previous = {
++        path: rig.futures.routes[path]
++        for path in ("/fapi/v1/depth", "/fapi/v1/klines", "/fapi/v1/ticker/24hr")
++    }
++    top, mark = actor_cases._declared_universe_payloads(rig.futures.server_time_ms())["ETHUSDT", 1]
++    revision = [int(top["u"]) + 1_000_000]
++    sockets: dict[int, tuple[dict[str, int], int]] = {}
++    original_frame, original_frames = peer.synthetic_frame, peer.synthetic_frames
++    bid, ask = str(top["b"]), str(top["a"])
++
++    def route(message: Recorded) -> Reply:
++        if message.query.get("symbol") != "ETHUSDT":
++            return previous[message.path](message)
++        now = rig.futures.server_time_ms()
++        if message.path.endswith("depth"):
++            return json_reply(
++                {
++                    "lastUpdateId": revision[0],
++                    "E": now,
++                    "T": now,
++                    "bids": [[bid, "100"]],
++                    "asks": [[ask, "100"]],
++                }
+             )
+-            try:
+-                assert await service.start() is service.runtime
+-                owner = service._execution
+-                assert type(owner) is NativePaperExecution
+-                assert service.preview_inputs is not None
+-                assert owner.risk is service.preview_inputs.risk
+-                initial = (rig, streams, settings, store)
+-                with _genuine_market_peer(initial, service) if declared else nullcontext():
+-                    yield service, owner
+-            finally:
+-                await service.close()
++        if message.path.endswith("24hr"):
++            return json_reply(
++                {
++                    "symbol": "ETHUSDT",
++                    "quoteVolume": "1000000000",
++                    "lastPrice": str(mark["p"]),
++                    "openTime": now - 86400000,
++                    "closeTime": now,
++                }
++            )
++        frame = actor_cases.parse_timeframe(message.query["interval"])
++        assert frame is not None
++        width, count = frame.milliseconds, int(message.query["limit"])
++        end = int(message.query.get("endTime", str(now)))
++        last = (end // width - (0 if "endTime" in message.query else 1)) * width
++        return json_reply(
++            [
++                [
++                    tick,
++                    bid,
++                    ask,
++                    bid,
++                    bid,
++                    "100",
++                    tick + width - 1,
++                    "100000",
++                    10,
++                    "50",
++                    "50000",
++                    "0",
++                ]
++                for tick in range(last - (count - 1) * width, last + width, width)
++            ]
++        )
++
++    def frame(name: str, now: int, counter: int) -> str | None:
++        if name == "ethusdt@bookTicker":
++            return json.dumps(
++                {"stream": name, "data": {**top, "u": revision[0], "E": now, "T": now}}
++            )
++        if name == "ethusdt@depth@100ms":
++            prior = sockets[-1][1]
++            return json.dumps(
++                {
++                    "stream": name,
++                    "data": {
++                        "e": "depthUpdate",
++                        "s": "ETHUSDT",
++                        "ps": "ETHUSDT",
++                        "st": 1,
++                        "U": prior + 1,
++                        "u": revision[0],
++                        "pu": prior,
++                        "E": now,
++                        "T": now,
++                        "b": [],
++                        "a": [],
++                    },
++                }
++            )
++        if name == "ethusdt@kline_1m":
++            opened = (now // 60000 - 1) * 60000
++            return json.dumps(
++                {
++                    "stream": name,
++                    "data": {
++                        "e": "kline",
++                        "E": now,
++                        "s": "ETHUSDT",
++                        "st": 1,
++                        "k": {
++                            "t": opened,
++                            "T": opened + 59999,
++                            "s": "ETHUSDT",
++                            "i": "1m",
++                            "f": 1,
++                            "L": 10,
++                            "o": bid,
++                            "c": bid,
++                            "h": ask,
++                            "l": bid,
++                            "v": "100",
++                            "n": 10,
++                            "x": True,
++                            "q": "100000",
++                            "V": "50",
++                            "Q": "50000",
++                            "B": "0",
++                        },
++                    },
++                }
++            )
++        return original_frame(name, now, counter)
++
++    def frames(names: list[str], now: int, counters: dict[str, int]) -> list[str]:
++        old = sockets.get(id(counters), (counters, revision[0]))[1]
++        sockets[-1] = (counters, old)
++        revision[0] += 1
++        result = original_frames(names, now, counters)
++        sockets[id(counters)] = (counters, revision[0])
++        return _same_eth_aggregate(result, revision[0])
++
++    with monkeypatch.context() as mutation:
++        for path in previous:
++            rig.futures.route(path, route)
++        mutation.setattr(peer, "synthetic_frame", frame)
++        mutation.setattr(peer, "synthetic_frames", frames)
++        try:
++            yield
++        finally:
++            for path, handler in previous.items():
++                rig.futures.route(path, handler)
++
++
++def _same_eth_aggregate(wires: list[str], revision: int) -> list[str]:
++    output: list[str] = []
++    for wire in wires:
++        document = json.loads(wire)
++        if document["stream"] == "!bookTicker" and document["data"]["s"] == "ETHUSDT":
++            document["data"]["u"] = revision
++            output.append(json.dumps(document))
++        else:
++            output.append(wire)
++    return output
+ 
+ 
+ def test_service_constructs_same_preview_primary_without_starting_or_writing(
+@@ -642,3 +847,281 @@
+             assert service.preview_inputs._pending == {}
+ 
+     run_async(scenario())
++
++
++@pytest.mark.parametrize("name", ["vars", "type", "tuple", "all", "sum", "object"])
++def test_absent_builtin_alias_refuses_before_original_service_callback(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch) as (service, _owner):
++            calls: list[bool] = []
++
++            def donor(*_args: object, **_kwargs: object) -> object:
++                calls.append(True)
++                raise AssertionError("donated builtin executed")
++
++            assert name not in vars(paper_execution)
++            with monkeypatch.context() as mutation:
++                mutation.setitem(vars(paper_execution), name, donor)
++                with pytest.raises(NativePaperExecutionUnavailable):
++                    _ = service.execution
++                assert calls == []
++            assert name not in vars(paper_execution)
++            assert service.execution == (False, 0)
++
++    run_async(scenario())
++
++
++def test_issued_parts_replacement_refuses_before_its_quotes_property(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch) as (service, owner):
++            calls: list[bool] = []
++
++            class Donor:
++                @property
++                def quotes(self) -> object:
++                    calls.append(True)
++                    raise AssertionError("foreign parts quotes read")
++
++            original = owner._parts
++            try:
++                owner._parts = Donor()
++                with pytest.raises(NativePaperExecutionUnavailable):
++                    _ = service.execution
++                assert calls == []
++            finally:
++                owner._parts = original
++            assert service.execution == (False, 0)
++
++    run_async(scenario())
++
++
++def test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            with _pause_request_market(owner) as (entered, release):
++                intent = _actual_new_intent(owner)
++                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                ledger = owner._requests
++                try:
++                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    assert len(ledger) == 1
++                    owner._requests = set()
++                    with pytest.raises(NativePaperExecutionUnavailable):
++                        _ = service.execution
++                    assert len(ledger) == 1
++                finally:
++                    owner._requests = ledger
++                    release.set()
++                    await observer
++                assert not ledger
++                assert service.execution == (True, 0)
++
++    run_async(scenario())
++
++
++def test_actual_subscription_swap_refuses_before_donated_closed_property(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            original = owner._subscription
++            calls: list[bool] = []
++
++            class Donor:
++                @property
++                def closed(self) -> bool:
++                    calls.append(True)
++                    raise AssertionError("foreign subscription used")
++
++            try:
++                owner._subscription = Donor()
++                with pytest.raises(NativePaperExecutionUnavailable):
++                    _ = service.execution
++                assert calls == []
++            finally:
++                owner._subscription = original
++            assert service.execution == (True, 0)
++
++    run_async(scenario())
++
++
++@contextmanager
++def _fail_detached_request(
++    owner: NativePaperExecution, error: BaseException
++) -> Iterator[list[bool]]:
++    original = paper_financial_source.NativePaperFinancialSource.observe_flat_market
++    code = original.__code__
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(tools) if name is None)
++    seen: list[bool] = []
++
++    def returned(actual: object, _offset: int, _value: object) -> None:
++        if actual is code and not seen and asyncio.current_task() in owner._requests:
++            seen.append(True)
++            raise error
++
++    monitor.use_tool_id(tool, "original-detached-request-failure")
++    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
++    local = monitor.get_local_events(tool, code)
++    try:
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield seen
++    finally:
++        monitor.set_local_events(tool, code, local)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++async def _detached_failure_scenario(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    failure: RuntimeError,
++    seen_ledger: list[set[asyncio.Task[object]]],
++) -> None:
++    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++        await service.start_execution()
++        with (
++            _pause_request_market(owner) as (entered, release),
++            _fail_detached_request(owner, failure) as seen,
++        ):
++            intent = _actual_new_intent(owner)
++            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++            observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++            try:
++                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                observer.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await observer
++                ledger = owner._requests
++                seen_ledger.append(ledger)
++                assert len(ledger) == 1
++                retained = next(iter(ledger))
++            finally:
++                release.set()
++            with pytest.raises(RuntimeError) as actual:
++                await asyncio.shield(retained)
++            assert actual.value is failure
++            assert seen == [True]
++            assert retained in ledger
++            assert retained.exception() is failure
++
++
++def test_detached_request_failure_remains_until_original_close_consumes_it(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        failure = RuntimeError("actual detached original MARKET failure")
++        ledgers: list[set[asyncio.Task[object]]] = []
++        with pytest.raises(BaseExceptionGroup) as closed:
++            await _detached_failure_scenario(tmp_path, monkeypatch, failure, ledgers)
++        assert failure in tuple(_exception_leaves(closed.value))
++        assert len(ledgers) == 1
++        assert not ledgers[0]
++
++    run_async(scenario())
++
++
++def _exception_leaves(error: BaseException) -> Iterator[BaseException]:
++    if isinstance(error, BaseExceptionGroup):
++        for value in error.exceptions:
++            yield from _exception_leaves(value)
++    else:
++        yield error
++
++
++def test_two_actual_selected_keys_start_and_publish_without_subset(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True, two_keys=True) as (
++            service,
++            owner,
++        ):
++            with _original_watch_calls() as calls:
++                await service.start_execution()
++            expected = ("BTCUSDT", "ETHUSDT")
++            assert calls == [expected]
++            assert tuple(key.symbol for key in owner._keys) == expected
++            assert set(expected) <= set(owner._hub.watched)
++            assert all(owner._hub.view.verdict(symbol).gate_open for symbol in expected)
++            assert owner._last_market is not None
++            assert owner._last_market.transition.operation == "MARKET"
++            assert service.execution == (True, 0)
++            assert owner._intake._risk_gate is service.preview_inputs.risk
++
++    run_async(scenario())
++
++
++@contextmanager
++def _donate_after_original_quiesce(
++    owner: NativePaperExecution, mutation: pytest.MonkeyPatch, donor: object
++) -> Iterator[list[bool]]:
++    original = paper_financial_source.NativePaperFinancialSource.quiesce_economic
++    code = original.__code__
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(tools) if name is None)
++    seen: list[bool] = []
++
++    def returned(actual: object, _offset: int, _value: object) -> None:
++        if (
++            actual is code
++            and not seen
++            and sys._getframe(1).f_locals.get("self") is owner._financial
++        ):
++            mutation.setattr(paper_execution.NativePaperEntryAdmission, "close", donor)
++            seen.append(True)
++
++    monitor.use_tool_id(tool, "original-quiesce-cleanup-donation")
++    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
++    local = monitor.get_local_events(tool, code)
++    try:
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield seen
++    finally:
++        monitor.set_local_events(tool, code, local)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++async def _cleanup_donation_scenario(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, calls: list[bool]
++) -> None:
++    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++        await service.start_execution()
++
++        def donor(_self: object) -> None:
++            calls.append(True)
++
++        with (
++            monkeypatch.context() as mutation,
++            _donate_after_original_quiesce(owner, mutation, donor) as seen,
++        ):
++            with pytest.raises(BaseExceptionGroup):
++                await service.close()
++            assert seen == [True]
++            assert calls == []
++
++
++def test_post_quiesce_cleanup_donation_refuses_before_original_actor_release(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        calls: list[bool] = []
++        with pytest.raises(BaseExceptionGroup):
++            await _cleanup_donation_scenario(tmp_path, monkeypatch, calls)
++        assert calls == []
++
++    run_async(scenario())

@@ -1,0 +1,85 @@
+{
+  "scope": "bounded source-only review, not native or phase acceptance",
+  "qualification": "UNQUALIFIED_PENDING_EXECUTION",
+  "source": "10e4d2f89a342df962dc9592c120db443d112292",
+  "tree": "3eaaee21f8809d335fb97ecd2d8f406454349420",
+  "changed_proposal_files": {
+    "scripts/linux_cli_install_control.py": "4a31062e0a1e6e571ca963d12e79f939e38421860f72a458eff9699b7e1df77b",
+    "scripts/linux_gate.py": "90aaa0a1155bb79fd05264c9b7686d5bb6f2ef05af3efa0470a2faa4d6adc828",
+    "scripts/linux_si9_root_control.py": "033189903d6e619f912b5923474215ca839e8bf82a0b5e93bfb5064c20176a8f",
+    "tests/unit/scaffold/test_linux_cli_install_control.py": "51575bf5f51109b4cefec0da1d6c97aa5dce9eb5559aee4e137d876f1e1a2f1e"
+  },
+  "findings": [
+    {
+      "id": "N1",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Raw json manifest lacked closed/canonical duplicate/hash grammar",
+      "resolution": "payload_document validates exact fields/types/source digest/payload hashes and canonical bytes; sixth pure refusal test authored."
+    },
+    {
+      "id": "N2",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Base/payload protected directory identity checks not explicit in new handler",
+      "resolution": "root0700 FD/path identities checked before and after; fixed native role base namespace path checked."
+    },
+    {
+      "id": "N3",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Host helper RuntimeError could bypass normal INFRA summary catch",
+      "resolution": "closed source/wheel rejection converted to InfraError only at CLI preparation boundary."
+    },
+    {
+      "id": "N4",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Writer close could retire then raise, leaving stale number reused by cleanup timer",
+      "resolution": "closing, writer = writer, -1 before os.close. Independent reviewer discovered; execution failure injection remains due."
+    },
+    {
+      "id": "N5",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Full fixture pin referenced superseded0c14 source",
+      "resolution": "Updated only actual full fixture pin to ce257680 and source-pin evidence; native55 AST equality independently proven; old bytes retained."
+    },
+    {
+      "id": "N6",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "Cleanup exception could replace original validation/cancellation error in new helper boundaries",
+      "resolution": "Capture sys.exception and retain primary identity; independent retirements add fixed failure notes; raise cleanup group only when there is no primary. _close_owned used in all new fd finally boundaries, _child read_intent under lifetime."
+    },
+    {
+      "id": "N7",
+      "status": "RESOLVED_SOURCE_ONLY",
+      "finding": "New tests initially derived expected contract values from subject",
+      "resolution": "Independent literal contract pins now cover CASE/FORMAT/PAYLOAD_FORMAT/FIXTURE/all source pins/five wheel pins/55controls; _result expected status values and controls independent. Current guard d01b18e0 PASS [] on exact test51575bf5."
+    }
+  ],
+  "reviewed": {
+    "closed_case": "RouterJob permits cli-installed only with mode pytest, B leg and no args; router_main enters protected courier before cached-venv path; other case defaults preserved.",
+    "courier": "Existing protected snapshot/payload bootstrap, native target gate, run root owner namespace, lock/fence, unchanged transport/cleanup functions reused. No subprocess test runs made on Windows.",
+    "wheel_trust": "Five exact sha256 and filenames from preserved lock-manifest; any missing/modified/unexpected payload refuses. Root-owned 0444 single-link bounded files checked before/after. Real pytest ZIP import only, no pip/install/site/.pth/pytest.main.",
+    "project_imports": "No project root sys.path; fixed custom finder admits only pinned eleven-file fixture import closure; unlisted deploy/scripts/tests imports refuse; fixture source hash current ce257680.",
+    "original_fixture": "Entire original current fixture loaded, unchanged native55 function; synthetic ELF, real builder/verifier/root installer/intake under recorded /run only; no actual vendor CLI execute/activate.",
+    "cleanup": "Pre-journal exact8hex name before child; original tempfile mkdir constrained to one candidate, actual inode recorded before return; success requires original rmtree plus both native absence checks and ECHILD. Unknown identity/deadline/failure leaves fence/lock unresolved, no guessed delete.",
+    "stale_guard": "Existing _root_role_uncertain and _root_role_release unchanged: malformed/present uncertainty stays BUSY, unsuccessful host cleanup is nonacceptance, no stale record silently upgraded.",
+    "outcome": "Canonical strict exact55 output, false release/activation/execution/phase flags; source and payload equality beforeafter, root uid/gid, Python3.14.8/aarch64, fixed source pin map; component only.",
+    "entry_lifetime": "System Python -I -S -B child owned by existing root subreaper/timer, pipe report bounded; cleanup independent of operational exception; no caller command/path/import/env arguments."
+  },
+  "remaining": [
+    "Live script ownership release/reconcile; do not apply entire old baseline blindly",
+    "Five exact wheel artifacts are absent at fixed payload location",
+    "New pure tests and full native child import/fixture have never run",
+    "Native cancellation, descriptor-close, malformed-source and cleanup/fence failure injection remains",
+    "Final integrated independent review of exact adopted source; no whole-phase claim"
+  ],
+  "literal_source_proof": "MATCH_CURRENT_FROZEN",
+  "literal_prior_stale_hash_finding": "RESOLVED: candidate-preformat-historical.json preserves original stale metadata",
+  "currentreview_artifact": "native-review-self-oracle.json: current d01b18e0 static self-oracle guard, PASS [] on proposed new test; literal qualification source proof and existing reviews matched.",
+  "static_guard": {
+    "tool_sha_prefix": "d01b18e0",
+    "result": [],
+    "test_sha256": "51575bf5f51109b4cefec0da1d6c97aa5dce9eb5559aee4e137d876f1e1a2f1e",
+    "evidence": "native-review-self-oracle.json",
+    "executed_by": "/root/p7_native_review",
+    "test_imported": false
+  }
+}

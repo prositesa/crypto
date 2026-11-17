@@ -1,0 +1,67 @@
+{
+  "status": "SOURCE_COMPLETE_BLOCKED_BY_NEW_ORACLE_RED_NOT_EXECUTED",
+  "original": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_image_failed2_bounded_20261113.py",
+  "original_sha256": "4ce1e3f0cf929456486fb5bff15c664ef193184faede25755cdb9308655b63c2",
+  "dispatcher": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_native201_unit58_diagnostic_v2_20261117.py",
+  "dispatcher_sha256": "e19855663d4610516a0f5ec6e6687c6eac7d4820753c6f93072bc3f25e52b857",
+  "wholebyte_inverse": true,
+  "changes": [
+    {
+      "old": "\"\"\"Root bounded measurement through the unchanged shared receipt tool.\"\"\"",
+      "new": "\"\"\"Native201 exact58 diagnostic preparation; formal pre-gate history remains unqualified. Never execute without separate Root release. Source oracle RED refuses before materialization.\"\"\""
+    },
+    {
+      "old": "assert mode in {'pytest', 'router-pytest'} and leg in {'A', 'B'}",
+      "new": "assert mode == 'pytest' and leg == 'A'\nassert work_name == 'p6-native201-unit58-diagnostic-v2'\nassert label == 'DIAG-P6-NATIVE201-UNIT58-V2-A'\nE = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native201-unit58-diagnostic-preparation-v2'\nADMISSION = 'DIAGNOSTIC_ONLY_PREGATE_HISTORY_UNQUALIFIED'"
+    },
+    {
+      "old": "pg = json.loads((P / 'RESULT.json').read_bytes())\nassert pg['exit'] == 0 and pg['included_RAW_and_all_metadata_before_after_exact']",
+      "new": "assert P == extended_io(R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/native-release-root-control-source3-current-safe-input-pg-v1/current-pg', R / '.cache/p6-full-closure')\nassert S == extended_io(E / 'SELECTORS27.json', R / '.cache/p6-full-closure')\npg_bytes = (P / 'RESULT.json').read_bytes()\nassert hashlib.sha256(pg_bytes).hexdigest() == '89f373b6473f6cf07e8e0df37deeb442b1bad6ca4411e4f5b9c2dc7503bc2485'\npg = json.loads(pg_bytes)\nassert pg['included_RAW_and_all_metadata_before_after_exact']\n# Prior PG is reused only as an exact source-identity observation, never current-tool admission."
+    },
+    {
+      "old": "expected_count = pg['git_metadata_count']",
+      "new": "expected_count = pg['git_metadata_count']\nassert (HEAD, TREE, expected_count) == ('c5028d2cc45e417cda3f160e72505b688f371681', '0ba4f7ef7c76b58504d30d04e0dcc36dfddb6159', 2546)"
+    },
+    {
+      "old": "T = R / '_wf/claude-85437152/pregate.py'\nTSHA = '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'",
+      "new": "T = E / 'tools/pregate.py'\nTSHA = '42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9'\nH = T.with_name('self_oracle_guard.py')\nHSHA = 'd01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58'"
+    },
+    {
+      "old": "assert sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA",
+      "new": "assert sha(T.read_bytes()) == TSHA and sha(H.read_bytes()) == HSHA and sha(W.read_bytes()) == WSHA\nchecker_path = E / 'source_oracle_check.py'\nchecker_bytes = checker_path.read_bytes()\nassert sha(checker_bytes) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'\nchecker_namespace = {'__name__': 'native201_source_oracle_preflight', '__file__': str(checker_path)}\nexec(compile(checker_bytes, str(checker_path), 'exec'), checker_namespace)\n# This validates complete current metadata before source reads or any clone/label I/O.\noracle = checker_namespace['check'](R, E)\nfrozen_oracle = (E / 'SOURCE_ORACLE_RESULT.json').read_bytes()\nassert sha(frozen_oracle) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53' and oracle == json.loads(frozen_oracle)\nassert not oracle['findings'], oracle['findings']\nassert oracle['status'] == 'SOURCE_ORACLE_PASS_BOUNDED_NOT_PREGATE'\nassert not (R / '.cache/integration/receipts' / (label + '.json')).exists()\nassert not (R / '.cache/linux-gate' / label).exists()"
+    },
+    {
+      "old": "assert isinstance(selectors, list) and selectors and len(set(selectors)) == len(selectors)",
+      "new": "assert sha(S.read_bytes()) == '14d9088241691490127aacc2cd7a2a49e3bce0c935454113224c348e6da90905'\nassert isinstance(selectors, list) and len(selectors) == 27 and len(set(selectors)) == 27\nassert {item.split('::')[0] for item in selectors} == set(checker_namespace['NAMED'])"
+    },
+    {
+      "old": "capture_path = R / '_wf/codex-01a187fc/run_nohc_source_pregate_20261112.py'",
+      "new": "capture_path = E / 'tools/capture_source.py'"
+    },
+    {
+      "old": "assert before == json.loads(saved_after_bytes)",
+      "new": "saved_source = json.loads(saved_after_bytes)\nassert saved_source['pregate_sha256'] == '3da9edf5b6d2d97064aad9a93ee663cfe420ef5da864555a432aeb31927206d7'\nassert {key: value for key, value in before.items() if key != 'pregate_sha256'} == {key: value for key, value in saved_source.items() if key != 'pregate_sha256'}\nassert before['pregate_sha256'] == TSHA\n# Old-tool and new-tool pins are deliberately separate; no old receipt is retagged."
+    },
+    {
+      "old": "command = [mode, '--leg', leg, '--label', label, '--', *selectors]",
+      "new": "assert not directory_AST_inputs and not literal_parameter_inputs\ncommand = [mode, '--leg', leg, '--label', label, '--', *selectors]\nassert command[:6] == ['pytest', '--leg', 'A', '--label', 'DIAG-P6-NATIVE201-UNIT58-V2-A', '--']"
+    },
+    {
+      "old": "'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'protected_physical': before['protected_physical']",
+      "new": "'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'source_identity_only_previous_pg': True, 'new_tool_sha256': TSHA, 'helper_sha256': HSHA, 'source_oracle_receipt_sha256': sha(frozen_oracle), 'protected_physical': before['protected_physical']"
+    },
+    {
+      "old": "exact = (before == after and sha(T.read_bytes()) == TSHA and sha(W.read_bytes()) == WSHA",
+      "new": "exact = (before == after and sha(T.read_bytes()) == TSHA and sha(H.read_bytes()) == HSHA and sha(W.read_bytes()) == WSHA\n         and sha(checker_path.read_bytes()) == 'e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48'\n         and sha((E / 'SOURCE_ORACLE_RESULT.json').read_bytes()) == 'eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53'"
+    },
+    {
+      "old": "'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'stdout_sha256'",
+      "new": "'scope': 'DIAGNOSTIC_NOT_QUALIFYING', 'admission': ADMISSION, 'formal_pregate_history': 'HOLD', 'stdout_sha256'"
+    }
+  ],
+  "selectors_sha256": "14d9088241691490127aacc2cd7a2a49e3bce0c935454113224c348e6da90905",
+  "checker_sha256": "e304f85070299254994af0caa6b3a8213da773cde0d2ea77065f45562fba0f48",
+  "oracle_receipt_sha256": "eeb901f840ca8cd444893db65c82b6eabfe2d934e5d43d023e6c6128d211af53",
+  "original845_argv": "python -I -B -X utf8 run_with_receipt.py <fixedworktree> DIAG-P6-NATIVE201-UNIT58-V2-A --diagnostic pytest --leg A --label DIAG-P6-NATIVE201-UNIT58-V2-A -- <exact27functions/58cases>",
+  "no_execution": true
+}

@@ -1,0 +1,3088 @@
+[
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 6,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 29,
+      "row": 25
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 25
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING\n",
+          "end_location": {
+            "column": 1,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from types import ModuleType\n",
+          "end_location": {
+            "column": 1,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 19,
+      "row": 25
+    },
+    "message": "Move standard library import `types.ModuleType` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 25,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 119,
+      "row": 34
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 34
+    },
+    "message": "Line too long (118 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 34,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 35
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 35
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 36
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 36
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 36,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 37
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 37
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 37,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 38
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 38
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 112,
+      "row": 39
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 39
+    },
+    "message": "Line too long (111 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 109,
+      "row": 40
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 40
+    },
+    "message": "Line too long (108 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 40,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 113,
+      "row": 41
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 41
+    },
+    "message": "Line too long (112 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 41,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 42
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 42
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 42,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 44
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 44
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 44,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 47
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 47
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 48
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 48
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 49
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 49
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 49,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 50
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 50
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 50,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 51
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 51
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 41,
+      "row": 160
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 160
+    },
+    "message": "Magic value used in comparison, consider replacing `5000` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 160,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 54,
+      "row": 188
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 188
+    },
+    "message": "Magic value used in comparison, consider replacing `0o444` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 188,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 85,
+      "row": 188
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 81,
+      "row": 188
+    },
+    "message": "Magic value used in comparison, consider replacing `4096` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 188,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 34,
+      "row": 251
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 251
+    },
+    "message": "Unused method argument: `path`",
+    "name": "unused-method-argument",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "ARG002",
+    "end_location": {
+      "column": 57,
+      "row": 251
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 51,
+      "row": 251
+    },
+    "message": "Unused method argument: `target`",
+    "name": "unused-method-argument",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-method-argument"
+  },
+  {
+    "cell": null,
+    "code": "PLC0207",
+    "end_location": {
+      "column": 34,
+      "row": 263
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": ", maxsplit=1",
+          "end_location": {
+            "column": 30,
+            "row": 263
+          },
+          "location": {
+            "column": 30,
+            "row": 263
+          }
+        }
+      ],
+      "message": "Pass `maxsplit=1` into `str.split()`"
+    },
+    "location": {
+      "column": 12,
+      "row": 263
+    },
+    "message": "String is split more times than necessary",
+    "name": "missing-maxsplit-arg",
+    "noqa_row": 263,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-maxsplit-arg"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 11,
+      "row": 268
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 268
+    },
+    "message": "Too many statements (55 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 268,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 52,
+      "row": 299
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 47,
+      "row": 299
+    },
+    "message": "Magic value used in comparison, consider replacing `0o700` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 299,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 332
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 332
+    },
+    "message": "Private member accessed: `_native_cli_install_main`",
+    "name": "private-member-access",
+    "noqa_row": 332,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 8,
+      "row": 358
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 358
+    },
+    "message": "`run` is too complex (14 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 358,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 8,
+      "row": 358
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 358
+    },
+    "message": "Too many branches (15 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 358,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 8,
+      "row": 358
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 358
+    },
+    "message": "Too many statements (86 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 358,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 55,
+      "row": 360
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 360
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 360,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+  },
+  {
+    "cell": null,
+    "code": "PTH115",
+    "end_location": {
+      "column": 24,
+      "row": 365
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from pathlib import Path, PurePosixPath",
+          "end_location": {
+            "column": 40,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 24
+          }
+        },
+        {
+          "content": "Path(\"/proc/self/fd/3\").readlink()",
+          "end_location": {
+            "column": 43,
+            "row": 365
+          },
+          "location": {
+            "column": 13,
+            "row": 365
+          }
+        }
+      ],
+      "message": "Replace with `Path(...).readlink()`"
+    },
+    "location": {
+      "column": 13,
+      "row": 365
+    },
+    "message": "`os.readlink()` should be replaced by `Path.readlink()`",
+    "name": "os-readlink",
+    "noqa_row": 365,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-readlink"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 366
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 366
+    },
+    "message": "Private member accessed: `_role_active`",
+    "name": "private-member-access",
+    "noqa_row": 366,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 35,
+      "row": 376
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 376
+    },
+    "message": "Private member accessed: `_RoleSignals`",
+    "name": "private-member-access",
+    "noqa_row": 376,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 379
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 379
+    },
+    "message": "Private member accessed: `_role_file_bytes`",
+    "name": "private-member-access",
+    "noqa_row": 379,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 45,
+      "row": 382
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 18,
+      "row": 382
+    },
+    "message": "Private member accessed: `_role_source_census`",
+    "name": "private-member-access",
+    "noqa_row": 382,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "PTH208",
+    "end_location": {
+      "column": 31,
+      "row": 384
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": {
+      "applicability": "displayonly",
+      "edits": [
+        {
+          "content": "from pathlib import Path, PurePosixPath",
+          "end_location": {
+            "column": 40,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 24
+          }
+        },
+        {
+          "content": "Path(payload).iterdir()",
+          "end_location": {
+            "column": 40,
+            "row": 384
+          },
+          "location": {
+            "column": 21,
+            "row": 384
+          }
+        }
+      ],
+      "message": "Replace with `Path(...).iterdir()`"
+    },
+    "location": {
+      "column": 21,
+      "row": 384
+    },
+    "message": "Use `pathlib.Path.iterdir()` instead.",
+    "name": "os-listdir",
+    "noqa_row": 384,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-listdir"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 387
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 387
+    },
+    "message": "Private member accessed: `_role_file_bytes`",
+    "name": "private-member-access",
+    "noqa_row": 387,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 38,
+      "row": 391
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 391
+    },
+    "message": "Private member accessed: `_RoleChildren`",
+    "name": "private-member-access",
+    "noqa_row": 391,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 30,
+      "row": 402
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 29,
+      "row": 402
+    },
+    "message": "Magic value used in comparison, consider replacing `4` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 402,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "S606",
+    "end_location": {
+      "column": 26,
+      "row": 406
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 406
+    },
+    "message": "Starting a process without a shell",
+    "name": "start-process-with-no-shell",
+    "noqa_row": 406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-no-shell"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 27,
+      "row": 431
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 431
+    },
+    "message": "Private member accessed: `_ready`",
+    "name": "private-member-access",
+    "noqa_row": 431,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 438
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 438
+    },
+    "message": "Private member accessed: `_wait`",
+    "name": "private-member-access",
+    "noqa_row": 438,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 44,
+      "row": 450
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 450
+    },
+    "message": "Private member accessed: `_role_source_census`",
+    "name": "private-member-access",
+    "noqa_row": 450,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 41,
+      "row": 453
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 453
+    },
+    "message": "Private member accessed: `_role_file_bytes`",
+    "name": "private-member-access",
+    "noqa_row": 453,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 458
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 458
+    },
+    "message": "Private member accessed: `_role_file_bytes`",
+    "name": "private-member-access",
+    "noqa_row": 458,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 37,
+      "row": 465
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 465
+    },
+    "message": "Private member accessed: `_timer`",
+    "name": "private-member-access",
+    "noqa_row": 465,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 29,
+      "row": 466
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 466
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 466,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 33,
+      "row": 471
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 471
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 471,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "BLE001",
+    "end_location": {
+      "column": 37,
+      "row": 477
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 477
+    },
+    "message": "Do not catch blind exception: `BaseException`",
+    "name": "blind-except",
+    "noqa_row": 477,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/blind-except"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 25,
+      "row": 485
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 485
+    },
+    "message": "Private member accessed: `_role_active`",
+    "name": "private-member-access",
+    "noqa_row": 485,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "PLR0911",
+    "end_location": {
+      "column": 13,
+      "row": 533
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 533
+    },
+    "message": "Too many return statements (9 > 6)",
+    "name": "too-many-return-statements",
+    "noqa_row": 533,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 30,
+      "row": 552
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_cli_install_control.py",
+    "fix": null,
+    "location": {
+      "column": 29,
+      "row": 552
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 552,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 116,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 26,
+      "row": 1303
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 1303
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1303,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1314
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1315
+          },
+          "location": {
+            "column": 1,
+            "row": 1314
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1314
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1314,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1332
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1333
+          },
+          "location": {
+            "column": 1,
+            "row": 1332
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1332
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1332,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 1348
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1349
+          },
+          "location": {
+            "column": 1,
+            "row": 1348
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 1348
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1348,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1376
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1377
+          },
+          "location": {
+            "column": 1,
+            "row": 1376
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1376
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1376,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 30,
+      "row": 1378
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1378
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1378,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1402
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1403
+          },
+          "location": {
+            "column": 1,
+            "row": 1402
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1402
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1402,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 30,
+      "row": 1437
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1437
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1437,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 30,
+      "row": 1454
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 1454
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1454,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1492
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1493
+          },
+          "location": {
+            "column": 1,
+            "row": 1492
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1492
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1492,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 38,
+      "row": 1500
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 1500
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1500,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1512
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1513
+          },
+          "location": {
+            "column": 1,
+            "row": 1512
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1512
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1512,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 1554
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1555
+          },
+          "location": {
+            "column": 1,
+            "row": 1554
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 1554
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1554,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 39,
+      "row": 1600
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 1600
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 1600,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 54,
+      "row": 1601
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1601
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 1601,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1726
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1727
+          },
+          "location": {
+            "column": 1,
+            "row": 1726
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1726
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1726,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1778
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1779
+          },
+          "location": {
+            "column": 1,
+            "row": 1778
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1778
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1778,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 1808
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 36,
+            "row": 1808
+          },
+          "location": {
+            "column": 13,
+            "row": 1808
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 1808
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1808,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1809
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1811
+          },
+          "location": {
+            "column": 1,
+            "row": 1809
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1809
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1809,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1821
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 33,
+            "row": 1821
+          },
+          "location": {
+            "column": 9,
+            "row": 1821
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1821
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1821,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1823
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 32,
+            "row": 1823
+          },
+          "location": {
+            "column": 9,
+            "row": 1823
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1823
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1823,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1827
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1828
+          },
+          "location": {
+            "column": 1,
+            "row": 1827
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1827
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1827,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1829
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1830
+          },
+          "location": {
+            "column": 1,
+            "row": 1829
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1829
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1829,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1859
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1860
+          },
+          "location": {
+            "column": 1,
+            "row": 1859
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1859
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1859,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1867
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 32,
+            "row": 1867
+          },
+          "location": {
+            "column": 9,
+            "row": 1867
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1867
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1867,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 1869
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1870
+          },
+          "location": {
+            "column": 1,
+            "row": 1869
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 1869
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1869,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1871
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1872
+          },
+          "location": {
+            "column": 1,
+            "row": 1871
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1871
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1871,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2070
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2071
+          },
+          "location": {
+            "column": 1,
+            "row": 2070
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2070
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2070,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 34,
+      "row": 2072
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 2072
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 2072,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2677
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 75,
+            "row": 2677
+          },
+          "location": {
+            "column": 9,
+            "row": 2677
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2677
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2677,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 31,
+      "row": 2769
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 2769
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 2769,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2905
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2907
+          },
+          "location": {
+            "column": 1,
+            "row": 2905
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2905
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2905,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2911
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2912
+          },
+          "location": {
+            "column": 1,
+            "row": 2911
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2911
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2911,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2918
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2919
+          },
+          "location": {
+            "column": 1,
+            "row": 2918
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2918
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2918,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 2922
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 98,
+            "row": 2922
+          },
+          "location": {
+            "column": 13,
+            "row": 2922
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 2922
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2922,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 2925
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 96,
+            "row": 2925
+          },
+          "location": {
+            "column": 13,
+            "row": 2925
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 2925
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2925,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 2927
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 30,
+            "row": 2928
+          },
+          "location": {
+            "column": 13,
+            "row": 2927
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 2927
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2927,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 2940
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2941
+          },
+          "location": {
+            "column": 1,
+            "row": 2940
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 2940
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2940,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2961
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 65,
+            "row": 2961
+          },
+          "location": {
+            "column": 9,
+            "row": 2961
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2961
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2961,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2965
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 75,
+            "row": 2965
+          },
+          "location": {
+            "column": 9,
+            "row": 2965
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2965
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2965,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 2967
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 2968
+          },
+          "location": {
+            "column": 1,
+            "row": 2967
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 2967
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 2967,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 30,
+      "row": 3101
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 3101
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 3101,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 49,
+      "row": 3102
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 3102
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 3102,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 34,
+      "row": 4533
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 4533
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 4533,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 39,
+      "row": 4547
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 4547
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 4547,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 34,
+      "row": 4609
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 4609
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 4609,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 69,
+      "row": 4610
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 4610
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 4610,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 4753
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 94,
+            "row": 4753
+          },
+          "location": {
+            "column": 9,
+            "row": 4753
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 4753
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 4753,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 4773
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 4775
+          },
+          "location": {
+            "column": 1,
+            "row": 4773
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 4773
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 4773,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 4797
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 52,
+            "row": 4798
+          },
+          "location": {
+            "column": 17,
+            "row": 4797
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 4797
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 4797,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 27,
+      "row": 5145
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 5145
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 5145,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 27,
+      "row": 5145
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 5145
+    },
+    "message": "Too many statements (54 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 5145,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 5227
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5228
+          },
+          "location": {
+            "column": 1,
+            "row": 5227
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 5227
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5227,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 5512
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5513
+          },
+          "location": {
+            "column": 1,
+            "row": 5512
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 5512
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5512,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 5551
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 36,
+            "row": 5551
+          },
+          "location": {
+            "column": 13,
+            "row": 5551
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 5551
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5551,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5552
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5553
+          },
+          "location": {
+            "column": 1,
+            "row": 5552
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5552
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5552,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5563
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 32,
+            "row": 5563
+          },
+          "location": {
+            "column": 9,
+            "row": 5563
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5563
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5563,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5567
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5570
+          },
+          "location": {
+            "column": 1,
+            "row": 5567
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5567
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5567,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 5571
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5572
+          },
+          "location": {
+            "column": 1,
+            "row": 5571
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 5571
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5571,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5646
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5647
+          },
+          "location": {
+            "column": 1,
+            "row": 5646
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5646
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5646,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5702
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5703
+          },
+          "location": {
+            "column": 1,
+            "row": 5702
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5702
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5702,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 5705
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 5706
+          },
+          "location": {
+            "column": 1,
+            "row": 5705
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 5705
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 5705,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "ANN401",
+    "end_location": {
+      "column": 33,
+      "row": 5709
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_gate.py",
+    "fix": null,
+    "location": {
+      "column": 30,
+      "row": 5709
+    },
+    "message": "Dynamically typed expressions (typing.Any) are disallowed in `_cli_control_module`",
+    "name": "any-type",
+    "noqa_row": 5709,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/any-type"
+  },
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_si9_root_control.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_si9_root_control.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 1767
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p7-claude-provider\\continuation-20261117\\native-control\\proposed\\scripts\\linux_si9_root_control.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 1768
+          },
+          "location": {
+            "column": 1,
+            "row": 1767
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 1767
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 1767,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  }
+]

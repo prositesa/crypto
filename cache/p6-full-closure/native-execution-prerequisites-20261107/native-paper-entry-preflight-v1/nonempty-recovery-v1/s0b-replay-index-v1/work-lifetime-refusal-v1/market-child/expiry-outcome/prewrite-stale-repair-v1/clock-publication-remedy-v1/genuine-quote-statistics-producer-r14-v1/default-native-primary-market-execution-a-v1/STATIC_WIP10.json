@@ -1,0 +1,66 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "73f789b8050a58a7af96e328c3d11be622b7ebd0008362dc0eb26315d8bd0f7d",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "3bafc71954d44648c6108e7ba170e4ff8d7e2459fc05a93bfa7efa29889130fe",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "b65f925ae56dd4b5ad45412d5adac86f7cbae2cd6b2fc99f757adb343a76bb17",
+    "checks": {
+      "check --no-cache": {
+        "exit": 1,
+        "stdout": "async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop\n   --> tests\\unit\\service\\test_default_paper_execution.py:329:25\n    |\n327 |                   try:\n328 |                       async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):\n329 | /                         while not entered.is_set():\n330 | |                             await asyncio.sleep(0.002)\n    | |______________________________________________________^\n331 |                       observer.cancel()\n332 |                       with pytest.raises(asyncio.CancelledError):\n    |\n\nFound 1 error.\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+    "checks": {
+      "check --no-cache": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format --check": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  }
+]

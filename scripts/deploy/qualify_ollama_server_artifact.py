@@ -198,14 +198,21 @@ def _validate_census() -> None:
             _link_resolves(name, row, by_name)
 
 
+def _new_decoder() -> zstd.ZstdDecompressor:
+    try:
+        return zstd.ZstdDecompressor(
+            options={zstd.DecompressionParameter.window_log_max: WINDOW_LOG_MAX}
+        )
+    except zstd.ZstdError as exc:
+        raise QualificationError("ZSTD_FORMAT") from exc
+
+
 class _Reader:
     """Bounded zstd frames; exact archive hash binds all compressed frames and bytes."""
 
     def __init__(self, stream: BinaryIO) -> None:
         self.stream = stream
-        self.decoder = zstd.ZstdDecompressor(
-            options={zstd.DecompressionParameter.window_log_max: WINDOW_LOG_MAX}
-        )
+        self.decoder = _new_decoder()
         self.compressed_hash = hashlib.sha256()
         self.compressed_bytes = 0
         self.tar_bytes = 0
@@ -234,9 +241,7 @@ class _Reader:
                 if not self.pending:
                     self.ended = True
                     return b""
-                self.decoder = zstd.ZstdDecompressor(
-                    options={zstd.DecompressionParameter.window_log_max: WINDOW_LOG_MAX}
-                )
+                self.decoder = _new_decoder()
             if self.decoder.needs_input:
                 raw = self.pending or self._compressed()
                 self.pending = b""

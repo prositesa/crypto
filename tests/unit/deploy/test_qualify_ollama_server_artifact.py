@@ -9,6 +9,7 @@ import os
 import struct
 import sys
 import tarfile
+from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
@@ -372,6 +373,33 @@ def test_real_source_mutants_turn_the_original_control_red(
         assert (
             module.qualify(artifact.path)["status"] == "STATIC_OLLAMA_SERVER_QUALIFIED_RUNTIME_OPEN"
         )
+
+
+@pytest.mark.parametrize("failure_call", [1, 2])
+def test_decoder_initialization_failure_is_a_closed_cli_refusal(
+    artifact: Fixture,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    failure_call: int,
+) -> None:
+    """The same constructor error is closed on the first and the next zstd frame."""
+    compressed = zstd.compress(artifact.raw[:4096]) + zstd.compress(artifact.raw[4096:])
+    _pin(monkeypatch, compressed, artifact.raw)
+    artifact.path.write_bytes(compressed)
+    original = zstd.ZstdDecompressor
+    calls = 0
+
+    def controlled(*, options: Mapping[int, int]) -> zstd.ZstdDecompressor:
+        nonlocal calls
+        calls += 1
+        if calls == failure_call:
+            raise zstd.ZstdError("private constructor details")
+        return original(options=options)
+
+    monkeypatch.setattr(zstd, "ZstdDecompressor", controlled)
+    assert qualifier.main(["--artifact", str(artifact.path)]) == 1
+    assert calls == failure_call
+    assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "ZSTD_FORMAT"}
 
 
 def test_cli_refusal_does_not_echo_private_path(

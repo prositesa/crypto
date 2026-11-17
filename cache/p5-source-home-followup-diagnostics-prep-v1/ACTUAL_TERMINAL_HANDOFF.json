@@ -1,0 +1,89 @@
+{
+  "source_head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "results": {
+    "A": {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-candle-failed53-home\\DIAG-P5-CANDLE-FAILED53-HOME-A\\ROOT_ACTUAL_RESULT.json",
+      "result_sha256": "d54ead3d2f725ef5a6e4d96b4c7a22ac7172a29e79338cc356675ff4f527425b",
+      "outcomes": {
+        "failed": 1,
+        "passed": 52
+      },
+      "expected_cases": 53,
+      "unreported_selected_case_count": 0,
+      "seconds": 229.5,
+      "wrapper_exit": 1,
+      "pytest_step_exit": 1,
+      "pytest_report_exit_status": 1,
+      "source_identity": true,
+      "cleanup_absent": true,
+      "failures": [
+        {
+          "id": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable",
+          "kind": "failed",
+          "fingerprint": "e152bc10b17004a4b63bb4138a24a6310db6a6d84fd2698509b1a02ca92c9080",
+          "lines": [
+            "E           json.decoder.JSONDecodeError: Expecting value: line N column 1 (char 0)"
+          ]
+        }
+      ],
+      "pins": {
+        "receipt.json": {
+          "sha256": "393fc3526bbb4c435cba29455ae85b5dc03c9d801e8b52204278c8deb029223f",
+          "bytes": 4170
+        },
+        "summary.json": {
+          "sha256": "5fa9057c1cf21701e2919483c07ad962bcd47cb063bd0abed426140918a86bd9",
+          "bytes": 1347
+        },
+        "pytest-A.log": {
+          "sha256": "15d4ed8665bde6c7be3d058004f24a980a775b3ba9d92b77ac3a5752f9d63590",
+          "bytes": 6863
+        }
+      }
+    },
+    "B": {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-factory-failed7-home\\DIAG-P5-FACTORY-FAILED7-HOME-A\\ROOT_ACTUAL_RESULT.json",
+      "result_sha256": "1aca346968d5ccf55aae7b72e88c0eb3c3aac90c0f3145cc84ebfd3a67a3c774",
+      "outcomes": {
+        "failed": 1
+      },
+      "expected_cases": 7,
+      "unreported_selected_case_count": 6,
+      "seconds": 21.5,
+      "wrapper_exit": 1,
+      "pytest_step_exit": 1,
+      "pytest_report_exit_status": 1,
+      "source_identity": true,
+      "cleanup_absent": true,
+      "failures": [
+        {
+          "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+          "kind": "failed",
+          "fingerprint": "8b9a7f0a2d037795fa75afcf40e889fc43a2f74261287d8dac88fd6ad25db49a",
+          "lines": [
+            "E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)"
+          ]
+        }
+      ],
+      "pins": {
+        "receipt.json": {
+          "sha256": "c74ec0dc28e79c53ed0404be869f6337496181ee6f3e06a2a9262363abb88a5d",
+          "bytes": 2028
+        },
+        "summary.json": {
+          "sha256": "0a59d9e5e8eab1f68d87064d50ab05107300e5d694525e21924368952761664b",
+          "bytes": 1465
+        },
+        "pytest-A.log": {
+          "sha256": "7ab63dcae98b71c2305d17efb3860c37975f0b33d22c8471c9f0116782fb1af0",
+          "bytes": 9903
+        }
+      }
+    }
+  },
+  "A_child_stdout_cause_sha256": "01de98055f246a61faed5a71fb5943e0159d6a049de4d05e4325c92da58295a2",
+  "runtime_processes": "BOTH_TERMINAL",
+  "repeat_or_source_changes": false,
+  "phase5": "OPEN"
+}

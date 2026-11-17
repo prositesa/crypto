@@ -1,0 +1,191 @@
+{
+  "status": "PASS_INERT_PUBLIC_METADATA_ONLY",
+  "helper_sha256": "0c79d0e16325104cde656bcbe574ee21eb9ac1ee160a01e31cb32cd17dc996fe",
+  "controls": [
+    {
+      "control": "healthy_public_metadata",
+      "pass": true,
+      "status": "METADATA_ELIGIBLE_ONLY_NOT_C0_OR_PG",
+      "calls": 20,
+      "primary_error": null,
+      "finalization_errors": []
+    },
+    {
+      "control": "protected_current_tree_before_diff",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 12,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "protected object"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "protected_parent_tree_before_diff",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 14,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "protected object"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "protected_base_tree_before_diff",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 13,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "protected object"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "protected_stage_zero_before_diff",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 5,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "protected object"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "original_default_diff_cannot_drop_row",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 16,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "default diff changes rename/read scope"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "original_name_parser_cannot_drop_row",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 20,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "original name parser differs"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "context_drift_is_terminal_hold",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 20,
+      "primary_error": null,
+      "finalization_errors": [
+        {
+          "type": "Refusal",
+          "message": "HEAD/origin/base/tree/index changed during metadata qualification"
+        }
+      ]
+    },
+    {
+      "control": "truncated_revision_list",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 11,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "truncated revision metadata"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "boolean_count_rejected_before_git",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 0,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "invalid count"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "invalid_head_rejected_before_git",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 0,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "invalid immutable OID"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "arbitrary_document_rejected_before_git",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 0,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "unqualified document nomination"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "unowned_source_rejected_before_git",
+      "pass": true,
+      "status": "HOLD",
+      "calls": 0,
+      "primary_error": {
+        "type": "Refusal",
+        "message": "changed path outside claimed scope"
+      },
+      "finalization_errors": []
+    },
+    {
+      "control": "protected_raw_object",
+      "pass": true
+    },
+    {
+      "control": "raw_rename_refused",
+      "pass": true
+    },
+    {
+      "control": "raw_truncated_refused",
+      "pass": true
+    },
+    {
+      "control": "name_refusal_deploy/router/bootstrap.toml",
+      "pass": true
+    },
+    {
+      "control": "name_refusal_public/CON.txt",
+      "pass": true
+    },
+    {
+      "control": "name_refusal_public/a[1].py",
+      "pass": true
+    },
+    {
+      "control": "name_refusal_a/../b.py",
+      "pass": true
+    },
+    {
+      "control": "contract_traversal_before_read",
+      "pass": true
+    },
+    {
+      "control": "contract_reparse_before_read",
+      "pass": true
+    },
+    {
+      "control": "exact_public_contract_reader",
+      "pass": true
+    }
+  ],
+  "actual_project_git_invoked": false,
+  "protected_body_reads": false,
+  "standalone_C0": false
+}

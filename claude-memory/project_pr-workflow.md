@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-09T09:47:46Z
+  modified: 2026-11-17T08:38:03Z
 ---
 
 This note holds NO status. Current claims, owners, PR heads, gate results, blockers and exact next steps are only on the `docs/HANDOFF.md` work board. The dated checkpoints that grew this note to 138 KB (2026-10-21 to 2026-11-06, by Claude, Codex and Kimi Code) were removed by the 2026-11-07 memory cleanup; their full text stays in git: `git show 11ce0b8fba:claude-memory/project_pr-workflow.md` (sync-state commit of 2026-11-06 23:50). A full copy of every memory file as it was before the cleanup is in `.cache/memory-archive/2026-11-07/` (mirrored through sync-state). They are historical. Do not append dated status here again: write it in HANDOFF in the same commit as the work.
@@ -31,3 +31,9 @@ Related: [[feedback_lean-agent-use]], [[feedback_fix-dont-just-record]], [[feedb
 Phase8 offline bundle qualification: invoke the real isolated CLI path on Linux in addition to imported main(). A successful in-process test does not prove `python -I scripts/deploy/<builder>.py` can import sibling project scripts. Retain the original failed direct invocation and qualify its bounded own-session process control; no Windows product tests. Current status and source identity remain in HANDOFF.
 
 Phase8 compressed-artifact preparation: a bounded host DATA-only decode may establish a provisional digest and ELF header without executing or installing the vendor payload. Keep the decoder/runtime provenance and exact consumed-byte proof. It does not qualify Linux product behavior, an installed tree, provider readiness or a phase gate; the native bundle reader and eventual original installer still need their actual-source evidence. Keep original candidate-only bundle behavior intact while a measured optional payload is added.
+
+Protected-source merge/adoption: preserve the exact expected PR head, actual GitHub merge parents and tree before recording MERGED. If an old tracked example is an opaque protected alias, preserve unknown local bytes by an atomic leaf rename into a scoped Git-internal recovery area without opening, statting or hashing that leaf; keep it outside mirrored cache. Install only independently qualified public bytes, adopt verified refs/index with compare-and-swap, and preserve all other WIP. An opaque recovery is not a hash-qualified archive.
+
+A canonical checkout becoming safe does not qualify every linked worktree for synchronization. Inspect the synchronizer's actual readers and metadata of legacy worktree HEADs before an unlocked all-worktree status/WIP scan; an unsafe scan is refused explicitly, never reported as a successful sync or a LOCK_HELD CLI result that was not executed. Ordinary verified code/doc publication and complete cache/memory mirroring are separate facts.
+
+For a replacement check, retain the original incomplete result and its identity/archives without upgrading it to GREEN. Distinguish the frozen project files and private tool/data pins from external delegated toolchain/config/cache/import paths. A Windows pre-gate record is not evidence of an uncaptured canonical-src fence; reuse a valid sealed Linux tool gate only within its actual source/input scope.

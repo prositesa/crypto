@@ -1,0 +1,60 @@
+{
+  "Mypy": "UNRUN",
+  "base_metadata_updated_only_to_qualified_Source_home_integration": true,
+  "canonical_src_count": 704,
+  "changes": [
+    [
+      "candle-observer-r4-test1-integration-20261117-v1",
+      "source-imported-helper-home1-integration-20261117-v1"
+    ],
+    [
+      "1ae9801fef989bd59d360fd2cdd3752583ed3eb20c1b7835907cb8c90e4d4105",
+      "7f451e69231e573fbb2f6b81bbc97fd5c62b7ecce5b717227dcfcf2076dd2405"
+    ],
+    [
+      "3e8cf62d77ddfffdc79bf7c7cb821c42c60952391c4838e6c8eedd02232a3cd1",
+      "006c76dc5b5f21208b2a64667890f4e056d5603406a19893aa65b322544f45c7"
+    ],
+    [
+      "5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9",
+      "38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c"
+    ],
+    [
+      "e6607c25759e36c5898c03fd61bd642f01fae01a3971b2bc4012152df035489e",
+      "8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431"
+    ],
+    [
+      "a6504899f41e141197b90b086154e73751a941205bab4e74bdc8b1185e4f622a",
+      "4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1"
+    ],
+    [
+      "Candle observer R4 physical integration",
+      "Source imported-helper home physical integration"
+    ],
+    [
+      "import os\n",
+      "import os\nimport stat\n"
+    ],
+    [
+      "tools = json.loads(tool_raw)\n",
+      "tools = json.loads(tool_raw)\ndelegate_base_raw = Path(job[\"root_delegate_base_path\"]).read_bytes()\nassert digest(delegate_base_raw) == job[\"root_delegate_base_sha256\"]\ndelegate_base = json.loads(delegate_base_raw)\n"
+    ],
+    [
+      "def capture():\n",
+      "def _delegate_safe_component(name):\r\n    return bool(name) and name not in ('.', '..') and not any(c in name for c in ('/', '\\\\', ':', '\\x00'))\r\n\r\ndef _delegate_source_name(name):\r\n    return name.endswith(('.py', '.pyi')) or name == 'py.typed'\r\n\r\ndef _delegate_native_entry(path):\r\n    info = path.lstat()\r\n    assert not stat.S_ISLNK(info.st_mode), 'delegate symlink refused'\r\n    assert not getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT, 'delegate reparse point refused'\r\n    return info\r\n\r\ndef capture_root_delegate():\r\n    source_root = R / 'src'\r\n    assert stat.S_ISDIR(_delegate_native_entry(R).st_mode)\r\n    assert stat.S_ISDIR(_delegate_native_entry(source_root).st_mode)\r\n    files = {}\r\n    pending = [(source_root, ())]\r\n    while pending:\r\n        directory, parts = pending.pop()\r\n        with os.scandir(directory) as entries:\r\n            names = sorted(entry.name for entry in entries)\r\n        for name in names:\r\n            assert _delegate_safe_component(name), 'unsupported delegate component'\r\n            path = directory / name\r\n            info = _delegate_native_entry(path)\r\n            if stat.S_ISDIR(info.st_mode):\r\n                if name != '__pycache__':\r\n                    pending.append((path, (*parts, name)))\r\n                continue\r\n            if not _delegate_source_name(name):\r\n                continue\r\n            assert stat.S_ISREG(info.st_mode), 'nonregular delegate source refused'\r\n            relative = '/'.join((*parts, name))\r\n            raw = path.read_bytes()\r\n            files[relative] = {'sha256': digest(raw), 'bytes': len(raw)}\r\n    assert files, 'empty canonical src delegate refused'\r\n    site = R / '.venv' / 'Lib' / 'site-packages'\r\n    assert stat.S_ISDIR(_delegate_native_entry(site).st_mode)\r\n    with os.scandir(site) as entries:\r\n        pth_names = sorted(entry.name for entry in entries if entry.name.endswith('.pth'))\r\n    editable_names = [name for name in pth_names if name.startswith('__editable__.')]\r\n    assert editable_names == ['__editable__.trader_desktop-0.0.0.dev0.pth'], 'editable delegation changed'\r\n    pointers = {}\r\n    for name in editable_names:\r\n        assert _delegate_safe_component(name)\r\n        path = site / name\r\n        assert stat.S_ISREG(_delegate_native_entry(path).st_mode)\r\n        raw = path.read_bytes()\r\n        lines = [line.strip() for line in raw.decode('utf-8').splitlines() if line.strip() and not line.lstrip().startswith('#')]\r\n        assert len(lines) == 1, 'multiple/empty editable pointers refused'\r\n        pointer = lines[0]\r\n        assert not pointer.startswith(('import ', 'import\\t')), 'executable editable pointer refused'\r\n        assert pointer.replace('\\\\', '/').casefold() == str(source_root).replace('\\\\', '/').casefold(), 'foreign editable pointer refused'\r\n        pointers[name] = {'sha256': digest(raw), 'bytes': len(raw), 'pointer': pointer, 'qualified_source_root': str(source_root)}\r\n    return {'root': str(source_root), 'files': dict(sorted(files.items())), 'site_pth_names': pth_names, 'editable_pointers': pointers, 'scope': 'canonical R/src .py/.pyi/py.typed plus project editable .pth; no symlink/reparse following, no other configuration bodies'}\r\n\n\ndef capture():\n"
+    ],
+    [
+      "    return {\"physical2112\": physical,",
+      "    author_artifacts = {}\n    for artifact_path, expected in job[\"author_artifacts\"].items():\n        actual = digest(xp(Path(artifact_path)).read_bytes())\n        assert actual == expected, \"author freeze drift\"\n        author_artifacts[artifact_path] = actual\n    assert digest(Path(job[\"root_delegate_base_path\"]).read_bytes()) == job[\"root_delegate_base_sha256\"]\n    canonical_src_delegate = capture_root_delegate()\n    assert canonical_src_delegate == delegate_base, \"canonical R/src or editable pointer drift\"\n    return {\"canonical_src_delegate\": canonical_src_delegate, \"author_artifacts\": author_artifacts, \"root_delegate_base_sha256\": job[\"root_delegate_base_sha256\"], \"physical2112\": physical,"
+    ]
+  ],
+  "editable_pth_sha256": "d459e8ea4d6ee997a3964fc1e50d206c4fe3f81e7bc7ca180bf1d79d10a2f02a",
+  "existing_Mypy_argv_config_plugin_and_shadow_protocol_unchanged": true,
+  "new_readonly_manifest_separate_from_W2112": true,
+  "new_runner_sha256": "b22a80f757e9c4a644a5b7adb0f6e19d823ccdba869634205cebeec1939ccd9b",
+  "no_R_src_writes_or_symlink_following": true,
+  "old_runner_sha256": "1847e36e9ca5f08a0f01e0b78f02c572f7d749822c8ff67419b1c81d9937ae76",
+  "runtime": "UNRUN",
+  "unknown_alias_hardlink_security_guarantee": "not claimed",
+  "whole_raw_inverse": true
+}

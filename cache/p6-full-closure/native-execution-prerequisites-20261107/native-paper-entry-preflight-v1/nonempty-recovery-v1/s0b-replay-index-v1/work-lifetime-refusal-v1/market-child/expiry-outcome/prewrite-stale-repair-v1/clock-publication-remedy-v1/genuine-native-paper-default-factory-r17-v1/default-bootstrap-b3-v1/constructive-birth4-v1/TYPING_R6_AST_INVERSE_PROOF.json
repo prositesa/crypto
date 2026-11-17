@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-17T07:52:25.841733+00:00",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "entire_AST_exact_after_finite_explicit_inverse": true,
+      "before_sha256": "f55ec4c613dc5e3f7ce5ff45874adaf0be932548dabe4bdc3ee421cd0059750d",
+      "after_sha256": "a667f2df7dc7edf9fc14f40c97f333e6ed702a54b8fcd4d90b3e73d525376ee2"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "entire_AST_exact_after_finite_explicit_inverse": true,
+      "before_sha256": "bacc21502ff0db2974a3a6d134e62cc90a12bf492e24718bc2037267cf4e2cb4",
+      "after_sha256": "c4e29419a3272be747e259a87ebe6ba4e1eb55d4d8724ba6b39b4fe4e5faa7ec"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "entire_AST_exact_after_finite_explicit_inverse": true,
+      "before_sha256": "6fd761b63968be9227b2790408ef4ccbed114b241678fdffe9ac1a3a928a6335",
+      "after_sha256": "a083bb38b221a1ad48ed6bce034c53b3d8df851af08058029aabadab8d470359"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "entire_AST_exact_after_finite_explicit_inverse": true,
+      "before_sha256": "b51f488d967119e9b69a3c8cde72a43a6722f79dd11553c455608801e4867622",
+      "after_sha256": "3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b"
+    }
+  ],
+  "same_FAST_local_boundary": true,
+  "construct_cellvars": [],
+  "no_new_generator_freevars": true,
+  "typing_only_projection": "data Protocol exists only under TYPE_CHECKING; cast is the same original origins object; all original weak class/own table/callback custody fences retained. Original exact FunctionType guard remains before added isinstance; no malformed operand attributes are accessed first.",
+  "same_ref_objects": "ReferenceType[object] contextual annotations preserve exactly native_ref(inputs/service). Held initializer equals original FunctionType before nullable identity comparison, no callable cast.",
+  "test_oracles": "All old assertions and payloads retained; one explicit healthy service-is-not-None assertion added, context annotation and actual defining import only.",
+  "mechanical_proof_correction": "Prior custom AST normalizer retained a renamed self-assignment, one annotation, and nested assertion; debug artifacts retained. No source change or test result caused by that normalizer failure.",
+  "checks": "AST/compile only; no product runtime or Mypy by author"
+}

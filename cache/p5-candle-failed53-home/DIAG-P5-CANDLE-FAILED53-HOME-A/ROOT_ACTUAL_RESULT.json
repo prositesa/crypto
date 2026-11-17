@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-17T07:38:55.832058+00:00",
+  "label": "DIAG-P5-CANDLE-FAILED53-HOME-A",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1,
+    "passed": 52
+  },
+  "expected_cases": 53,
+  "maxfail": 1,
+  "unreported_selected_case_count": 0,
+  "wrapper_exit": 1,
+  "pytest_step_exit": 1,
+  "pytest_report_exit_status": 1,
+  "exit_values_preserved_separately": true,
+  "seconds": 229.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "393fc3526bbb4c435cba29455ae85b5dc03c9d801e8b52204278c8deb029223f",
+      "bytes": 4170
+    },
+    "summary.json": {
+      "sha256": "5fa9057c1cf21701e2919483c07ad962bcd47cb063bd0abed426140918a86bd9",
+      "bytes": 1347
+    },
+    "pytest-A.log": {
+      "sha256": "15d4ed8665bde6c7be3d058004f24a980a775b3ba9d92b77ac3a5752f9d63590",
+      "bytes": 6863
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-CANDLE-FAILED53-HOME-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [],
+  "bounded_parse_errors": [],
+  "explicit_marker_lines": 0,
+  "rows_overflow": false,
+  "original_failures": [
+    {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable",
+      "kind": "failed",
+      "fingerprint": "e152bc10b17004a4b63bb4138a24a6310db6a6d84fd2698509b1a02ca92c9080",
+      "lines": [
+        "E           json.decoder.JSONDecodeError: Expecting value: line N column 1 (char 0)"
+      ]
+    }
+  ],
+  "interpretation_limit": "Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

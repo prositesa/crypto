@@ -1,0 +1,565 @@
+{
+  "status": "METHOD_ONLY_CURRENT_HOLD",
+  "created_utc": "2026-11-17T07:23:20.437044+00:00",
+  "scope": "Additional read-only code-by-code content-reader closure for prospective unmodified42 DEFAULTFULL plus subsequent original845 autoscope. No current sourcecut eligibility; original prep and claims preserved.",
+  "source_pins": {
+    "_wf/claude-85437152/pregate.py": {
+      "sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+      "bytes": 25984,
+      "lines": 488,
+      "ast_sha256": "026b1d09ca3ef7370d73a0bfd4b4ad4977d4d6f692066c3f825acc14f26ad978",
+      "imports": [
+        "import ast, hashlib, json, re, subprocess, sys, tomllib",
+        "from pathlib import Path"
+      ],
+      "digest_literals": [
+        {
+          "line": 222,
+          "literal": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+        }
+      ],
+      "io_and_callbacks": [
+        {
+          "line": 32,
+          "call": "subprocess.run(['git', '-C', wt, *args], capture_output=True, check=True)"
+        },
+        {
+          "line": 227,
+          "call": "helper.read_bytes()"
+        },
+        {
+          "line": 231,
+          "call": "exec(compile(data, str(helper), 'exec'), namespace)"
+        },
+        {
+          "line": 259,
+          "call": "git(wt, 'status', '--porcelain')"
+        },
+        {
+          "line": 343,
+          "call": "git(wt, 'log', '--raw', '--no-abbrev', '--format=', f'{merge_base}..HEAD')"
+        },
+        {
+          "line": 231,
+          "call": "compile(data, str(helper), 'exec')"
+        },
+        {
+          "line": 274,
+          "call": "git(wt, 'show', f'HEAD:{path}', binary=True)"
+        },
+        {
+          "line": 308,
+          "call": "subprocess.run(['git', '-C', wt, 'show', f'{merge_base}:{path}'], capture_output=True)"
+        },
+        {
+          "line": 322,
+          "call": "sha(p)"
+        },
+        {
+          "line": 324,
+          "call": "text(f)"
+        },
+        {
+          "line": 428,
+          "call": "text(f)"
+        },
+        {
+          "line": 241,
+          "call": "helper.read_bytes()"
+        },
+        {
+          "line": 262,
+          "call": "git(wt, 'merge-base', base, 'HEAD')"
+        },
+        {
+          "line": 273,
+          "call": "(Path(wt) / path).read_bytes()"
+        },
+        {
+          "line": 292,
+          "call": "subprocess.run([str(VENV / 'ruff.exe'), *args, *py], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+        },
+        {
+          "line": 296,
+          "call": "subprocess.run([str(VENV / 'python.exe'), '-m', 'mypy', '--strict', *py], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+        },
+        {
+          "line": 304,
+          "call": "sha(p)"
+        },
+        {
+          "line": 312,
+          "call": "base_bytes(test_file)"
+        },
+        {
+          "line": 312,
+          "call": "base_bytes(path)"
+        },
+        {
+          "line": 356,
+          "call": "subprocess.run(['git', '-C', wt, 'rev-parse', f'{merge_base}:{path}'], capture_output=True, text=True)"
+        },
+        {
+          "line": 362,
+          "call": "subprocess.run(['git', '-C', wt, 'cat-file', '--batch'], input=(NL.join(all_ids) + NL).encode(), capture_output=True, check=True)"
+        },
+        {
+          "line": 264,
+          "call": "git(wt, 'ls-files')"
+        },
+        {
+          "line": 277,
+          "call": "blob(path)"
+        },
+        {
+          "line": 286,
+          "call": "text(candidate)"
+        },
+        {
+          "line": 399,
+          "call": "text(f)"
+        },
+        {
+          "line": 405,
+          "call": "text(f)"
+        },
+        {
+          "line": 421,
+          "call": "git(wt, 'diff', '-U0', merge_base, 'HEAD', '--', f)"
+        },
+        {
+          "line": 80,
+          "call": "text(path)"
+        },
+        {
+          "line": 249,
+          "call": "open(name, encoding='utf-8')"
+        },
+        {
+          "line": 263,
+          "call": "git(wt, 'diff', '--name-only', '--diff-filter=AMR', merge_base, 'HEAD')"
+        },
+        {
+          "line": 280,
+          "call": "blob(path)"
+        },
+        {
+          "line": 381,
+          "call": "text(f)"
+        },
+        {
+          "line": 266,
+          "call": "git(wt, 'rev-parse', '--short=9', 'HEAD')"
+        },
+        {
+          "line": 301,
+          "call": "text(MANIFEST)"
+        },
+        {
+          "line": 304,
+          "call": "sha(p)"
+        }
+      ]
+    },
+    "_wf/claude-85437152/self_oracle_guard.py": {
+      "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+      "bytes": 41328,
+      "lines": 666,
+      "ast_sha256": "cb97221eec9f5a8ca2149cf4b4191caa31878aeca2dda01672430a63374cce5f",
+      "imports": [
+        "import ast",
+        "import hashlib",
+        "import re",
+        "from pathlib import Path"
+      ],
+      "digest_literals": [
+        {
+          "line": 29,
+          "literal": "f67ac5238557993d57d956e328399c4beaadb03ada330909d4095708ed0357c9"
+        },
+        {
+          "line": 25,
+          "literal": "6146841e97539910247278ea80c787625676927a9f6d9202ad817cfbf17c0f2b"
+        },
+        {
+          "line": 26,
+          "literal": "6434256d4ff92924cc23662c32e95bc0b4018078b5a9c8bd74319f29210b6518"
+        },
+        {
+          "line": 27,
+          "literal": "4e6f6b0d866bc779849973fe620ea7f58cb466c9bef8715d7b34e3070e5e6ef4"
+        }
+      ],
+      "io_and_callbacks": [
+        {
+          "line": 120,
+          "call": "read_module(module)"
+        },
+        {
+          "line": 664,
+          "call": "Path(name).read_text(encoding='utf-8')"
+        }
+      ]
+    },
+    "_wf/claude-85437152/run_with_receipt.py": {
+      "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+      "bytes": 5039,
+      "lines": 87,
+      "ast_sha256": "217a0bf084c5a78985ddca88588f3cfa9926b019d1ad106b80efe18ea9ccd7ca",
+      "imports": [
+        "import hashlib, json, os, subprocess, sys, time",
+        "from pathlib import Path"
+      ],
+      "digest_literals": [],
+      "io_and_callbacks": [
+        {
+          "line": 74,
+          "call": "subprocess.run([sys.executable, '-I', 'scripts/linux_gate.py', *args], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+        },
+        {
+          "line": 23,
+          "call": "subprocess.run(['git', '-C', wt, *a], capture_output=True, text=True, encoding='utf-8', check=check, env=ENV)"
+        },
+        {
+          "line": 61,
+          "call": "subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('pregate.py')), wt, '--base', against, '--affected-only'], capture_output=True, text=True, encoding='utf-8', errors='replace', env=ENV)"
+        },
+        {
+          "line": 26,
+          "call": "git(wt, 'ls-files', '-s')"
+        },
+        {
+          "line": 53,
+          "call": "git(wt, 'symbolic-ref', '-q', 'HEAD', check=False)"
+        },
+        {
+          "line": 55,
+          "call": "git(wt, 'status', '--porcelain')"
+        },
+        {
+          "line": 29,
+          "call": "git(wt, 'rev-parse', 'HEAD')"
+        },
+        {
+          "line": 30,
+          "call": "git(wt, 'rev-parse', 'HEAD^{tree}')"
+        },
+        {
+          "line": 31,
+          "call": "git(wt, 'status', '--porcelain')"
+        },
+        {
+          "line": 60,
+          "call": "git(wt, 'merge-base', 'origin/main', 'HEAD')"
+        }
+      ]
+    }
+  },
+  "original_preparation": {
+    "result_sha256": "7274163e2ce834b39922943895631c34659791b533e610f35ee235ce99877c33",
+    "metadata_prover_sha256": "e5a24516baa48d5e15f7ba9ae020652cce7d1995adc1c5f48b47b01d4aa053c6",
+    "unchanged": true
+  },
+  "current_hold": {
+    "reported_actual_defaultbase": "534302c05573c085b86f78b4ba46bd2aa327ba3b",
+    "known_metadata_denied_blob": "007735c8c2f6a76bc7e5788597dbf8b32228b47f",
+    "known_alias": "deploy/router/bootstrap.example.toml",
+    "basis": "Existing exact metadata evidence and Root current disposition; no protected content or alias touched and no fresh invocation."
+  },
+  "reader_inventory": [
+    {
+      "id": "42-01",
+      "lines": [
+        225,
+        227,
+        231,
+        241
+      ],
+      "reader": "Path(__file__).with_name('self_oracle_guard.py').read_bytes; compile/exec exact bytes; final reread",
+      "inputs": "Exactly sibling d01 file; no subject-tree lookup.",
+      "guard": "Before invocation metadata-classified immutable sibling copy with exact d01 SHA, exact42 SHA, no reparse/symlink aliases; original verifies hash before exec and bytes at end.",
+      "coverage": "PINNED_TOOL_REQUIRED_AT_ADOPTION"
+    },
+    {
+      "id": "42-02",
+      "lines": [
+        249
+      ],
+      "reader": "open(name).read in --check-controls branch",
+      "inputs": "Arbitrary argv names only if argv[1] == --check-controls.",
+      "guard": "Not reachable in either exact [tool,worktree] DEFAULTFULL or845's [tool,worktree,--base,actualbase,--affected-only]. Reject alternate argv; no controls mode permitted.",
+      "coverage": "INACTIVE_BY_EXACT_ARGV"
+    },
+    {
+      "id": "42-03",
+      "lines": [
+        259,
+        262,
+        263,
+        264,
+        266
+      ],
+      "reader": "Git status, merge-base, diff --name-only --diff-filter=AMR, ls-files, short HEAD",
+      "inputs": "Actual worktree/index/default origin/main; diff current/base trees; Git can inspect physical index/worktree and attributes before42's own clean decision.",
+      "guard": "Pre-invocation sealed full physical+index/current/base identity, no protected aliases or untracked/ignored/reparse input capable of being read; exact actual default merge-base. No rely on status being metadata-only or on42 failing later.",
+      "coverage": "DRAFT_METADATA_ONLY_INSUFFICIENT"
+    },
+    {
+      "id": "42-04",
+      "lines": [
+        269,
+        273,
+        274,
+        277,
+        280
+      ],
+      "reader": "blob/text/sha: clean worktree Path.read_bytes; otherwise git show HEAD:path",
+      "inputs": "Only paths called by current map readers below; dirty fallback still reads before final RED.",
+      "guard": "All current tree names/OIDs safe AND full physical bytes independently bound to safeHEAD before42 starts; index equality alone does not prove physical bytes. No symlink/reparse escape; source immutable during whole invocation.",
+      "coverage": "FUTURE_PHYSICAL_PROOF_REQUIRED"
+    },
+    {
+      "id": "42-05",
+      "lines": [
+        282,
+        286,
+        301,
+        304
+      ],
+      "reader": "read_guard_module plus manifest text and row SHA",
+      "inputs": "MANIFEST is read only if tracked; manifest rows only passed to sha when row path in tracked; module candidates only read when in tracked.",
+      "guard": "Safe entire current tree; no manifest row escape because exact membership precedes sha; no whole-package import by42/d01.",
+      "coverage": "CURRENT_TREE_BOUND"
+    },
+    {
+      "id": "42-06",
+      "lines": [
+        307,
+        308,
+        311,
+        312,
+        317
+      ],
+      "reader": "base_bytes(test_file),base_bytes(changed matched path) via git show merge_base:path",
+      "inputs": "Tracked current test/script path and changed tracked path; absent base path returnsNone; no caller-supplied arbitrary path.",
+      "guard": "Complete actual merge-base tree safe including unchanged test/script bodies, simple literal path grammar; defaultbase must match invocation.",
+      "coverage": "BASE_TREE_BOUND"
+    },
+    {
+      "id": "42-07",
+      "lines": [
+        322,
+        323,
+        324
+      ],
+      "reader": "changed_sha then all tracked tests/scripts .py text for literal PIN regex",
+      "inputs": "All changed tracked files regardless extension and all tracked tests/scripts Python; ref string only matches against changed_sha names, not independent open.",
+      "guard": "Entire current tree+physical binding; simple names avoid Git path quoting/diff parser ambiguity.",
+      "coverage": "CURRENT_TREE_BOUND"
+    },
+    {
+      "id": "42-08",
+      "lines": [
+        343,
+        349,
+        352,
+        356,
+        360,
+        362,
+        369
+      ],
+      "reader": "git log raw; merge-base:path rev-parse; cat-file --batch all collected old/new/base OIDs",
+      "inputs": "Raw log range base..HEAD and merge-baseOIDs of changed tracked paths. No fixed historical OID table in42. Bodies are later SHAed into old_sha.",
+      "guard": "Before ANYbody I/O enumerate exact raw log default behavior and no-renames counterpart, all range commit+all immediate parent trees, all old/new/base OIDs and kinds; all aliases safe. Reject unknown header, quoting, renames, unsupported modes/types or incomplete raw records; never remove a denied OID from batch.",
+      "coverage": "ALL_HISTORY_AND_PARENT_TREES_PLUS_EXACT_RAW_QUALIFICATION_REQUIRED"
+    },
+    {
+      "id": "42-09",
+      "lines": [
+        370,
+        375,
+        377,
+        378,
+        381
+      ],
+      "reader": "stale_of from old_sha; all tracked .py/.toml/.json outside .cache prefix",
+      "inputs": "Computed historical body digests and current physical/blob text. stale_of is runtime-derived, not a cached external knownhash map.",
+      "guard": "Same exact history/allcurrent qualification. '.cache' exclusion in this one loop does not qualify caches used by delegated tools.",
+      "coverage": "NO_LITERAL_HISTORY_LOOKUP_OUTSIDE_TREES"
+    },
+    {
+      "id": "42-10",
+      "lines": [
+        387,
+        399,
+        405,
+        413,
+        414,
+        80
+      ],
+      "reader": "affected imports, hardening text, async_loop_findings callback recursion",
+      "inputs": "All tracked tests Python; hardening .py/.json; AST callback follows only four candidate names whose exact name is in tracked. Depth-cap8 is algorithm unchanged.",
+      "guard": "Complete current tracked map+physical binding. Dynamic import AST is parsed, never product imported.",
+      "coverage": "CURRENT_TREE_BOUND"
+    },
+    {
+      "id": "42-11",
+      "lines": [
+        419,
+        421,
+        428,
+        449
+      ],
+      "reader": "git diff -U0 base HEAD -- exact changedtest path; text and d01 findings",
+      "inputs": "Changed tracked tests only; both endpoint blobs plus Git diff/attributes/rename machinery.",
+      "guard": "Simple ASCII literal names no wildcards/brackets/quoting; exact M-only scope; full endpoint/range/parent safety; actual effective diff behavior must have no unqualified external/textconv input reader. Do not alter original flags/config to make proof pass.",
+      "coverage": "DIFF_DELEGATION_CONTEXT_REQUIRED"
+    },
+    {
+      "id": "D01-01",
+      "lines": [
+        118,
+        120,
+        121
+      ],
+      "reader": "read_module(module) callback into42.read_guard_module",
+      "inputs": "Lexical module names resolved against tracked candidates only; current source AST parsed for enum/dataclass/constructor witnesses.",
+      "guard": "d01 exact SHA and callback is original42 closure; all current tracked source qualified.",
+      "coverage": "CURRENT_TREE_BOUND"
+    },
+    {
+      "id": "D01-02",
+      "lines": [
+        23,
+        24,
+        29,
+        497,
+        664
+      ],
+      "reader": "CONTROLFLOW fixed SHA AST witnesses; standalone CLI Path(name).read_text",
+      "inputs": "Four fixed64hex constants verify AST fragments of current passed testsource; do not read cached facts. Standalone Path argv code is under __name__=='__main__'.",
+      "guard": "Original loader fixes __name__='p8_self_oracle_pinned', so helper standaloneCLI/selfcheck not reachable. Exact helperhash pins this condition.",
+      "coverage": "NO_EXTERNAL_FACT_FILE_READER"
+    },
+    {
+      "id": "TOOLS-01",
+      "lines": [
+        292
+      ],
+      "reader": "Canonical .venv/Scripts/ruff.exe check and format --check *changedpy, cwd=worktree",
+      "inputs": "Changed source files, effective Ruff config/discovery and configured .cache/ruff; executable and external runtime context.",
+      "guard": "DEFAULTFULL requires actual tool/config/cache input qualification before delegation. Existing safe currenttree alone insufficient for local/ancestor/nested configs, untracked cache or tool context. Exact original command retained; no --no-cache or config override introduced here.",
+      "coverage": "OUTSIDE_TREE_NOT_YET_QUALIFIED"
+    },
+    {
+      "id": "TOOLS-02",
+      "lines": [
+        296
+      ],
+      "reader": "Canonical .venv/Scripts/python.exe -m mypy --strict *changedpy, cwd=worktree",
+      "inputs": "Changed source and followed project imports, mypy config, .cache/mypy, installed mypy/typeshed/dependencies, pydantic.mypy plugin, Python startup/import context and environment-selected paths.",
+      "guard": "At adoption freeze metadata-classified exact installed context and applicable config/cache input closure; no protected aliases/body or unproven indirect file reader. Current-tree pins and interpreter launcher hash do not attest packages/plugins/cache. No --no-mypy, skipadapter or semantic override.",
+      "coverage": "OUTSIDE_TREE_NOT_YET_QUALIFIED"
+    },
+    {
+      "id": "845-01",
+      "lines": [
+        26,
+        30,
+        37,
+        61,
+        63,
+        64,
+        81,
+        86,
+        91,
+        92
+      ],
+      "reader": "Original845 later autoscope42 plus ident/status; then scripts/linux_gate.py",
+      "inputs": "Same actual default mergebase, exact immutable sibling42/d01; original845 outputreceipt caches are WRITES. Gate implementation is separate actual authoritative-gate scope.",
+      "guard": "After actual fullPG on same source, exact845 hash and requiredpaths; no delta-base override/diagnostic/altered scope. This JSON does not qualify linux_gate runtime/test/deploy, nor authorize running845 now.",
+      "coverage": "SEPARATE_GATE_RELEASE_REQUIRED"
+    }
+  ],
+  "literal_oid_and_knownhash_audit": {
+    "original42_literal_40hex_oids": [],
+    "original42_literal_64hex": [
+      "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+    ],
+    "d01_literal_40hex_oids": [],
+    "d01_literal_64hex_meaning": "Four current-source AST controlflow witness hashes, recorded in source_pins; no Git blob/cache lookup.",
+    "direct_external_cache_history_or_fact_reads_in42_d01": [],
+    "cache_string_in42": {
+      ".cache": "Current literal-pin text loop exclusion only, line378; no Path read or fact provider."
+    },
+    "outside_tree_reachable": {
+      "helper": "Exact adjacent d01 before/final raw read",
+      "delegated_ruff": "Configured cache .cache/ruff and tool/config context",
+      "delegated_mypy": "Configured cache .cache/mypy and tool/plugin/import context"
+    },
+    "no_conclusion_from_unknown_plugins": "Delegated readers are not proved safe merely because original42/d01 have no literal protected OID."
+  },
+  "observed_safe_0a_config_only_not_future_cut": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "path": "pyproject.toml",
+    "blob": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+    "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+    "ruff_cache_dir": ".cache/ruff",
+    "mypy_cache_dir": ".cache/mypy",
+    "mypy_plugin": [
+      "pydantic.mypy"
+    ],
+    "mypy_path": "src",
+    "mypy_explicit_python_executable": null,
+    "mypy_custom_typeshed": null,
+    "qualification": "Known prior safe config read, not asserted actualfuture206 config or complete delegated file closure."
+  },
+  "observed_executors_only": [
+    {
+      "path": ".venv/Scripts/ruff.exe",
+      "sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+      "bytes": 26332672,
+      "meaning": "Observed canonical launcher/executable only; not full installed closure and not future adoption proof."
+    },
+    {
+      "path": ".venv/Scripts/python.exe",
+      "sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+      "bytes": 255200,
+      "meaning": "Observed canonical launcher/executable only; not full installed closure and not future adoption proof."
+    }
+  ],
+  "prover_review": {
+    "accepted_bounded_pieces": [
+      "Rejects forbidden OID/basename and unsupported paths on every inspected tree row",
+      "Full current+base maps exact; M-only fourpath delta; all range+parent tree metadata; exact current stage0 index map",
+      "Uses no body Git command; preserves exact defaultbase condition; no altered predicates or source edits"
+    ],
+    "limitations_not_c0": [
+      "No final HEAD/origin/base/index equality capture around allmetadata commands: a concurrent source/ref/index change is not detected by this standalone draft. Require external sealedsource+beforeafter fences at adoption.",
+      "No complete physical tree-byte binding or untracked/ignored/reparse inventory. Safe HEAD/index cannot prove physical Path.read_bytes inputs or Git status reader closure.",
+      "Current draft checks no-renames raw M-only output and safe trees but does not retain/compare actual original default raw/name-only transcript with exact expected records. Future actual qualification must establish parser-safe defaultscope equality, including Git attributes/diff/rename behavior.",
+      "No outside-tree tool/config/cache/plugin/type-context qualification and no actualFULLPG receipt validation. The draft may only be a metadata subcheck, never a standalone safety admission or fullPG proof.",
+      "Contract-file Path.read_text is itself an outside-tree reader in draft CLI. Only an independently metadata-classified fixed public contract path may be used; arbitrary caller path is not admitted.",
+      "No actual currentcut exists in this packet. Placeholder contract/expected path nominations are not facts."
+    ],
+    "disposition": "Original e5a245 remains unchanged PREPARED_ONLY; insufficient by itself to authorize42. No replacement SAFECLI authored."
+  },
+  "future_adoption_predicates": [
+    "Actual PR203 verified merge; new206 dependencyjoined currentcut; immutable actualHEAD/tree/count/index and original origin/main actualdefaultbase. No callerconvenientbase.",
+    "Before any bodyreader all current/base/range+parents/rawOID and complete physical + delegated external input metadata safe, including aliases; missing/ambiguous/unproven input -> HOLD/e642.",
+    "Exact42+d01/tool context pinned, immutable before/during/after; literal readerinventory unchanged. Full actualraw transcript and parser-safe names/changedset facts, not expected-map nomination.",
+    "Original DEFAULTFULL argv only worktree: no --base, no --affected-only, no --no-mypy, no diagnostic, no semantic adapter. Ruff/Mypy original delegates run when py nonempty.",
+    "Independent actual codebycode C0 + actual source/input receipt and Root sourceclaim before executing. Root may release after these facts without new routine userpermission.",
+    "After same-source actual FULLPG only, original845 NONDIAG autoscope gets actualsame defaultmergebase; its --affected-only is original ABI, not FULLPG waiver.",
+    "Preserve old155/earlier privacy-unqualified runs as unqualified; do not retag or alter stale_of/algorithm to get acceptance."
+  ],
+  "actions": {
+    "code_changes": false,
+    "git_mutations": false,
+    "tool_or_product_execution": false,
+    "project_gate_or_tests": false,
+    "protected_body_io": false,
+    "only_new_artifact": "READER_CLOSURE.json",
+    "checks": "AST/hash/read-only source and named safe prior config/executable observations; no subject imports."
+  }
+}

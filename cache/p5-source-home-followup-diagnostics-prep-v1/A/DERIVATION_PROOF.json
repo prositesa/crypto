@@ -1,0 +1,67 @@
+{
+  "Mypy": "UNRUN",
+  "all_original_helper_function_AST_exact": true,
+  "archive_edits": [
+    [
+      "p5-source-home-fix-healthy1-a",
+      "p5-candle-failed53-home-a"
+    ],
+    [
+      "p5-source-home-fix-healthy1/",
+      "p5-candle-failed53-home/"
+    ],
+    [
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+      "DIAG-P5-CANDLE-FAILED53-HOME-A"
+    ],
+    [
+      "assert start['expected_cases']==outer['expected_cases']==1",
+      "assert start['expected_cases']==outer['expected_cases']==53"
+    ],
+    [
+      "'outcomes':report['outcomes'],",
+      "'outcomes':report['outcomes'],'expected_cases':start['expected_cases'],'maxfail':start['maxfail'],'unreported_selected_case_count':max(0,start['expected_cases']-sum(report['outcomes'].values())),"
+    ]
+  ],
+  "maxfail1_only_pytest_option_added": true,
+  "no_deadline_or_oracle_change": true,
+  "no_expected_failure_or_trace_marker_requirement": true,
+  "protected_NAME_OID_first_public2592_meta2593_845_f108_guards_unchanged": true,
+  "runner_edits": [
+    [
+      "p5-source-home-fix-healthy1-a",
+      "p5-candle-failed53-home-a"
+    ],
+    [
+      "p5-source-home-fix-healthy1/",
+      "p5-candle-failed53-home/"
+    ],
+    [
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+      "DIAG-P5-CANDLE-FAILED53-HOME-A"
+    ],
+    [
+      "SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication',)",
+      "SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original', 'tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time', 'tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation', 'tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter', 'tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas', 'tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication', 'tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter', 'tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration', 'tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch', 'tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor', 'tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable')"
+    ],
+    [
+      "assert len(literal_inputs)==1 and total_cases==1",
+      "assert len(literal_inputs)==23 and total_cases==53"
+    ],
+    [
+      "'expected_cases':1",
+      "'expected_cases':53,'maxfail':1"
+    ],
+    [
+      "'--label',LABEL,'--',*SELECTORS",
+      "'--label',LABEL,'--','--maxfail=1',*SELECTORS"
+    ],
+    [
+      "DIAGNOSTIC_ONE_ORIGINAL_HEALTHY_CANDLE_OBSERVER_NOT_ACCEPTANCE",
+      "CANDLE_FAILED54_MINUS_CURRENT_HEALTHY1_NO_OLD14_REPLAY"
+    ]
+  ],
+  "runtime": "UNRUN",
+  "whole_archive_raw_inverse": true,
+  "whole_runner_raw_inverse": true
+}

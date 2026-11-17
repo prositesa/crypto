@@ -1,0 +1,42 @@
+{
+  "status": "PASS_PUBLIC_INERT_ONLY",
+  "helper_sha256": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff",
+  "checks": [
+    {
+      "control": "contract_requires_static_body_lease_not_global_execution_or_cache_immutability",
+      "pass": true
+    },
+    {
+      "control": "exact_current_cache_bytes_reuse_prior_compile_proof_after_sha_check",
+      "pass": true
+    },
+    {
+      "control": "unchanged_cache_reuse_does_not_rehash_static_bodies",
+      "pass": true
+    },
+    {
+      "control": "changed_valid_cache_reauthenticates_only_that_cache",
+      "pass": true
+    },
+    {
+      "control": "refreshed_cache_is_reported_newly_authenticated_not_reused",
+      "pass": true
+    },
+    {
+      "control": "changed_cache_with_forged_source_header_and_different_code_is_refused",
+      "pass": true
+    },
+    {
+      "control": "changed_cache_failure_preserves_exact_path_and_primary_error",
+      "pass": true
+    },
+    {
+      "control": "prior_journal_and_saved_proof_preserved_after_changed_cache_failure",
+      "pass": true
+    }
+  ],
+  "count": 8,
+  "actual_capture": false,
+  "actual_package_or_project_import": false,
+  "actual_git": false
+}

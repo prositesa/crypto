@@ -1,0 +1,73 @@
+{
+  "source_head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "result_sha256": "1aca346968d5ccf55aae7b72e88c0eb3c3aac90c0f3145cc84ebfd3a67a3c774",
+  "full_log_sha256": "7ab63dcae98b71c2305d17efb3860c37975f0b33d22c8471c9f0116782fb1af0",
+  "test_source_sha256": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194",
+  "reached_by_original_control_flow": [
+    "Service.start returned (fixture159)",
+    "same Service market.hub.start and listing wait returned (163-167)",
+    "watch classified assertions passed (168-172)",
+    "fixture yielded actual service (173)",
+    "first target preview.ports.refresh called inside expected-refusal context (1021)"
+  ],
+  "actual_first_reported_exception": {
+    "class": "trader_domain.market_ports.MarketRestError",
+    "message": "usdm_quote_statistics_24h: UNREADABLE (code:unknown)",
+    "source": "src/trader/adapters/binance/market_client.py",
+    "line": 770
+  },
+  "actual_stack": [
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "line": 1021
+    },
+    {
+      "path": "src/trader/sys/service/paper_inputs.py",
+      "line": 354
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6534
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "line": 6191
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "line": 7315
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "line": 607
+    },
+    {
+      "path": "src/trader/marketdata/session.py",
+      "line": 2310
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "line": 517
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "line": 770
+    }
+  ],
+  "not_reached": [
+    "expected NativePaperServiceUnavailableError assertion success",
+    "len(returned)==1 (1022)",
+    "donated_code not in calls (1023)",
+    "quote cache assertion (1024)",
+    "healthy restoration refresh (1035)"
+  ],
+  "not_inferred": [
+    "underlying ExchangeReadError cause: existing translation suppresses original exception via from None",
+    "donor execution count",
+    "quote-return monitor reached",
+    "payload/clock/network/provider cause"
+  ],
+  "source4241": "not the reported current failure; genuine startup and real quote request path reached",
+  "unreported_selected_cases": 6,
+  "repair": "NONE; no additional runtime"
+}

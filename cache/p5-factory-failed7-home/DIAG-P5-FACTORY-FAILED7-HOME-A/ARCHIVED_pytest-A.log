@@ -1,0 +1,149 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --maxfail=1 tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap
+F
+=================================== FAILURES ===================================
+_ test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_funding_code_donation_at_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x746bb17bb5c0>
+target = 'funding'
+
+    @pytest.mark.parametrize("target", ["funding", "core_guard", "store_canonical"])
+    def test_funding_code_donation_at_original_quote_return_refuses_before_funding_call(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+    ) -> None:
+        async def scenario() -> None:
+            async with _factory_case(tmp_path, monkeypatch, ready_quotes=True) as service:
+                preview = service.preview_inputs
+                assert preview is not None
+                original = (
+                    NativePaperFunding.refresh
+                    if target == "funding"
+                    else paper_service._native_inputs_core_current
+                    if target == "core_guard"
+                    else store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL
+                )
+                assert isinstance(original, FunctionType)
+                original_code = original.__code__
+                quote_code = NativeMarketQuotes.refresh.__code__
+                returned: list[object] = []
+    
+                async def donor(*_args: object, **_kwargs: object) -> None:
+                    raise AssertionError("post-quote donated Funding callback ran")
+    
+                assert donor.__closure__ is None
+                donated_code = (
+                    donor.__code__
+                    if target == "store_canonical"
+                    else donor.__code__.replace(co_freevars=original_code.co_freevars)
+                )
+                monitor = sys.monitoring
+                before = tuple(monitor.get_tool(index) for index in range(6))
+                tool = next(index for index, name in enumerate(before) if name is None)
+                monitor.use_tool_id(tool, "native-paper-funding-post-quote")
+    
+                def completed(_code: CodeType, _offset: int, result: object) -> None:
+                    returned.append(result)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", donor)
+                    else:
+                        monkeypatch.setattr(original, "__code__", donated_code)
+    
+                previous = monitor.register_callback(tool, monitor.events.PY_RETURN, completed)
+                try:
+                    monitor.set_local_events(tool, quote_code, monitor.events.PY_RETURN)
+                    with (
+                        _count_original_reads((donated_code,)) as calls,
+                        pytest.raises(
+                            NativePaperServiceUnavailableError,
+                            match=(
+                                "PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED"
+                                if target == "funding"
+                                else "PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED"
+                                if target == "core_guard"
+                                else "PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED"
+                            ),
+                        ),
+                    ):
+                        await preview.ports.refresh((service_cases.BTC,))
+                    assert len(returned) == 1
+                    assert donated_code not in calls
+                    assert service_cases.BTC.symbol in preview.parts.quotes._cache
+                finally:
+                    monitor.set_local_events(tool, quote_code, 0)
+                    monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+                    monitor.free_tool_id(tool)
+                    monkeypatch.setattr(original, "__code__", original_code)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(
+                            store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", original
+                        )
+                    assert tuple(monitor.get_tool(index) for index in range(6)) == before
+                await preview.ports.refresh((service_cases.BTC,))
+                assert preview.ports.funding(service_cases.BTC) is not None
+    
+>       run_async(scenario())
+
+tests/unit/service/test_native_paper_inputs.py:1038: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:1021: in scenario
+    await preview.ports.refresh((service_cases.BTC,))
+src/trader/sys/service/paper_inputs.py:354: in refresh
+    await _quote_operation(parts, "refresh")(parts.quotes, key)
+src/trader/risk/native_paper.py:6534: in refresh
+    await refresh(self, key)
+src/trader/risk/native_paper.py:6191: in refresh
+    reading = await selected(repository, self, key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:7315: in refresh
+    reading: HubQuoteStatistics24hRead = await read(source, key.symbol)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/market_source.py:607: in quote_statistics_24h_snapshot
+    result = await _QUOTE_STATISTICS_HUB_READ(hub, symbol)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/session.py:2310: in quote_statistics_24h_snapshot
+    observation: QuoteStatistics24hObservation = await origin.operation(
+src/trader/adapters/binance/market_client.py:517: in fetch_usdm_quote_statistics_24h_observed
+    observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x746baae20190>
+endpoint = ReadEndpoint(name='usdm_quote_statistics_24h', path='/fapi/v1/ticker/24hr', host=<HostKind.FUTURES: 'FUTURES'>, signed...ols40 (official reference in module documentation)', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True)
+params = (('symbol', 'BTCUSDT'),)
+
+    async def _get_observed(
+        self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...]
+    ) -> _ObservedJson:
+        """Map original pipeline failures without another request or interpretation."""
+        if not any(endpoint is row for row in MARKET_ENDPOINTS.values()):
+            raise self._fail(
+                MarketRestFault.REJECTED, "unlisted_endpoint", RULE_NOT_IN_TABLE
+            ) from None
+        symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
+        try:
+            return await self._client.get_observed(endpoint, params)
+        except ExchangeReadError as error:
+>           raise self._translate(endpoint, error, symbol_given=symbol_given) from None
+E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)
+
+src/trader/adapters/binance/market_client.py:770: MarketRestError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 17.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T07:33:19.291182+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 300756, "steps": {"snapshot": {"exit": 0, "seconds": 40.5, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 21.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]", "kind": "failed", "fingerprint": "8b9a7f0a2d037795fa75afcf40e889fc43a2f74261287d8dac88fd6ad25db49a", "lines": ["E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)"]}], "skips": {}, "skip_ids": {}}}}}

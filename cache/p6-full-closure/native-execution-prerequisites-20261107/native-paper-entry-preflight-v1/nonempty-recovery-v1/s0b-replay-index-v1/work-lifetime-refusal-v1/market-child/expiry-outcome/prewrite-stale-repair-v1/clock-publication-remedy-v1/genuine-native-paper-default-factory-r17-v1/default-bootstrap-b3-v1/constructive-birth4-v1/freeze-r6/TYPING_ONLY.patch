@@ -1,0 +1,183 @@
+--- r5/src/trader/sys/service/paper_service.py
++++ r6/src/trader/sys/service/paper_service.py
+@@ -79,6 +79,10 @@
+ 
+     class _ExecutionMarket(Protocol):
+         hub: object
++
++    class _NativeInputOriginStorage(Protocol):
++        @property
++        def data(self) -> dict[weakref.ReferenceType[object], _NativeInputOriginRow]: ...
+ 
+ 
+ class NativePaperServiceUnavailableError(ValueError):
+@@ -1532,20 +1536,20 @@
+     completed_birth: object,
+ ) -> Callable[[object, NativePaperService, object], NativePaperService]:
+     native_ref, native_partial, native_pop = weakref.ref, partial, dict.pop
+-    native_type, table = type, origins.data
++    native_type, table = type, cast("_NativeInputOriginStorage", origins).data
+ 
+     def finish_child(
+         parent: object, service: NativePaperService, returned: object
+     ) -> NativePaperService:
+         _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+-        if origins.data is not table:
++        if cast("_NativeInputOriginStorage", origins).data is not table:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         if returned is not None:
+             raise TypeError("NativePaperService.__init__() must return None")
+         inputs = owned(service)
+         if not isinstance(inputs, _Inputs) or native_type(inputs) is not inputs_kind:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+-        final_key = native_ref(inputs)
++        final_key: weakref.ReferenceType[object] = native_ref(inputs)
+         parent_ref = native_ref(parent, native_partial(native_pop, table, final_key))
+         origins[inputs] = (final_key, parent_ref, service, completed_birth)
+         origins[service] = (native_ref(inputs), None, None, None)
+@@ -1567,12 +1571,12 @@
+     kind, inputs_kind = kinds
+     pending_birth, completed_birth = birth_tags
+     native_type, native_ref, native_tuple = type, weakref.ref, tuple
+-    table = origins.data
++    table = cast("_NativeInputOriginStorage", origins).data
+ 
+     def child_row(parent: object) -> tuple[object, _NativeInputOriginRow] | None:
+         _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+         holders_current()
+-        if origins.data is not table:
++        if cast("_NativeInputOriginStorage", origins).data is not table:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         for key, row in native_tuple(origins.items()):
+             if native_type(row) is not native_tuple or len(row) != len(
+@@ -1627,10 +1631,9 @@
+ ]:
+     pending_birth, completed_birth = birth_tags
+     native_type, native_object, native_ref = type, object, weakref.ref
+-    native_partial = partial
+-    native_pop = dict.pop
+-    table = origins.data
+-    original_init = vars(kind)["__init__"]
++    native_partial, native_pop = partial, dict.pop
++    table = cast("_NativeInputOriginStorage", origins).data
++    original_init: FunctionType = vars(kind)["__init__"]
+     original_new = object.__new__
+ 
+     finish_child = _complete_service_birth_finish(origins, owned, inputs_kind, completed_birth)
+@@ -1651,6 +1654,7 @@
+         wiring: BinanceMarketWiring,
+         keys: tuple[InstrumentKey, ...],
+     ) -> NativePaperService:
++        initializer = original_init
+         if child_row(parent) is not None:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_ONCE")
+         if (
+@@ -1659,7 +1663,7 @@
+             or vars(kind).get("__new__", original_new) is not original_new
+             or native_object.__new__ is not original_new
+             or vars(kind).get("__init__") is not original_init
+-            or origins.data is not table
++            or cast("_NativeInputOriginStorage", origins).data is not table
+         ):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_ALLOCATION_REQUIRED")
+         # Native weakref construction does not hash, compare or inspect parent attributes.
+@@ -1690,12 +1694,12 @@
+             finish_child,
+         )
+         post_roles = (_native_input_roles((construct_child,))[0], *return_roles, gateway_role)
+-        pending_key = native_ref(service)
++        pending_key: weakref.ReferenceType[object] = native_ref(service)
+         parent_ref = native_ref(parent, native_partial(native_pop, table, pending_key))
+         origins[service] = (pending_key, parent_ref, None, pending_birth)
+         try:
+             child_row(parent)  # Recheck the completed original initializer before dispatch.
+-            returned = original_init(
++            returned = initializer(
+                 service,
+                 settings,
+                 store,
+--- r5/tests/unit/service/test_native_paper_service.py
++++ r6/tests/unit/service/test_native_paper_service.py
+@@ -1616,6 +1616,7 @@
+                 wiring=wiring,
+                 keys=(BTC,),
+             )
++            assert service is not None
+             try:
+                 assert operations.child(parent) is service
+                 assert calls == []
+--- r5/src/trader/sys/service/execution_bootstrap.py
++++ r6/src/trader/sys/service/execution_bootstrap.py
+@@ -362,12 +362,16 @@
+         if self._closed or self._hub is None or self._paper_public_source is None:
+             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
+         if self._paper_startup is None:
+-            deadline = self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
++            startup_deadline = (
++                self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
++            )
+             operations = _paper_service_operations()
+             construct, select = operations.construct_child, operations.child
+             roles = _capture_paper_child_roles((construct, select))
+-            self._paper_deadline = deadline
+-            task = asyncio.create_task(self._start_paper(construct, select, roles, deadline))
++            self._paper_deadline = startup_deadline
++            task = asyncio.create_task(
++                self._start_paper(construct, select, roles, startup_deadline)
++            )
+             self._paper_startup = task
+             task.add_done_callback(_observe_paper_start)
+         task = self._paper_startup
+@@ -1092,9 +1096,11 @@
+             ("fn", "code", "home", "cells", "values", "defaults", "keywords")
+         ):
+             raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
+-        fn, code, home, cells, values, defaults, keywords = role
++        fields: tuple[object, ...] = role
++        fn, code, home, cells, values, defaults, keywords = fields
+         if (
+             type(fn) is not FunctionType
++            or not isinstance(fn, FunctionType)
+             or type(values) is not tuple
+             or fn.__code__ is not code
+             or fn.__globals__ is not home
+--- r5/tests/unit/service/test_default_paper_full_path.py
++++ r6/tests/unit/service/test_default_paper_full_path.py
+@@ -27,7 +27,10 @@
+ from trader.store import core_database_settings
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service import paper_financial_source, paper_service
+-from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader.sys.service.execution_bootstrap import (
++    ProductionExecutionBootstrap,
++    _paper_service_operations,
++)
+ from trader.sys.service.paper_service import NativePaperService
+ from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
+ from trader_domain.canonical_json import canonical_bytes
+@@ -41,6 +44,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Iterator
++    from contextlib import AbstractContextManager
+     from pathlib import Path
+ 
+     from tests.unit.binance_read.rig import LoopbackRig
+@@ -171,7 +175,7 @@
+     monitor = sys.monitoring
+     before = tuple(monitor.get_tool(index) for index in range(6))
+     tool = next(index for index, name in enumerate(before) if name is None)
+-    contexts = []
++    contexts: list[AbstractContextManager[None]] = []
+ 
+     def entered(actual: object, _offset: int) -> None:
+         if actual is code and not contexts:
+@@ -327,7 +331,7 @@
+                 selector = owner.paper_service_selector()
+                 assert selector(owner) is None
+                 async with actual_unstarted_public_source(rig.clock) as source:
+-                    operations = bootstrap_cases._paper_service_operations()
++                    operations = _paper_service_operations()
+                     parts = operations.construct_parts(
+                         settings=source._bundle._settings,
+                         transport=source._bundle._transport,

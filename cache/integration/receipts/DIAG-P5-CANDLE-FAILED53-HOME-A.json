@@ -1,0 +1,61 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-candle-failed53-home-a",
+ "label": "DIAG-P5-CANDLE-FAILED53-HOME-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-CANDLE-FAILED53-HOME-A",
+  "--",
+  "--maxfail=1",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable"
+ ],
+ "before": {
+  "utc": "2026-11-17T07:32:49Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "after": {
+  "utc": "2026-11-17T07:37:53Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable",
+  "RED DIAG-P5-CANDLE-FAILED53-HOME-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

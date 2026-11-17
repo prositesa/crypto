@@ -1,0 +1,7 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+FAST-SOURCE-FENCE COMBINED_GIT_REFS
+base origin/main merge-base e93e40025, HEAD 0a063a662, 3 changed files (1 .py)
+PREGATE-AFFECTED ["tests/unit/deploy/test_wrappers_static.py"]
+PREGATE GREEN (static). Now run the focused leg on the 1 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/unit/deploy/test_wrappers_static.py

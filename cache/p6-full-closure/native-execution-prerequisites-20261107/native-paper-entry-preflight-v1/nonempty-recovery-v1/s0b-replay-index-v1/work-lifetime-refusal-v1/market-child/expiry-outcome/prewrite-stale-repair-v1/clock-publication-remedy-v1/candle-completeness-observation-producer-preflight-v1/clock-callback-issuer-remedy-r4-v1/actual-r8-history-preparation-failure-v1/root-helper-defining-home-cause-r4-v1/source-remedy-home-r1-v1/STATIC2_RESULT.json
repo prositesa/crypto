@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "action": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "source_sha256": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b"
+    },
+    {
+      "action": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "source_sha256": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "tool_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+  "input": "exact_bytes_pipe",
+  "Mypy_runtime": "UNRUN",
+  "prior_refusal": "STATIC1_RESULT.json"
+}

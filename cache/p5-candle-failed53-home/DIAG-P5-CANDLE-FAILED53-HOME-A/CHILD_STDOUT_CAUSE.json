@@ -1,0 +1,20 @@
+{
+  "source_head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "root_result_sha256": "d54ead3d2f725ef5a6e4d96b4c7a22ac7172a29e79338cc356675ff4f527425b",
+  "full_log_sha256": "15d4ed8665bde6c7be3d058004f24a980a775b3ba9d92b77ac3a5752f9d63590",
+  "failed_selector": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable",
+  "actual_failure": "JSONDecodeError at json.loads(result.stdout), test2096",
+  "actual_logged_child_stdout": "CANDLE_HISTORY_RAISE_ROWS []\n{\"absent\": \"REFUSED\", \"incomplete\": \"REFUSED\", \"second\": \"REFUSED\", \"donor_calls\": 0, \"actual_history\": \"PUBLISHED\"}\n",
+  "offline_literal_decode_of_existing_output": {
+    "absent": "REFUSED",
+    "incomplete": "REFUSED",
+    "second": "REFUSED",
+    "donor_calls": 0,
+    "actual_history": "PUBLISHED"
+  },
+  "before_failure_reached": "child process exit0 assertion; cold child original assertions and genuine history final JSON emitted",
+  "limits": "Offline interpretation of original terminal log only; no additional child process, product import, gate or test run. Test remains FAILED.",
+  "cause": "R4 diagnostic emitted one empty rows line into child stdout before its existing JSON document",
+  "source_repair": "NONE",
+  "rerun": "NONE"
+}

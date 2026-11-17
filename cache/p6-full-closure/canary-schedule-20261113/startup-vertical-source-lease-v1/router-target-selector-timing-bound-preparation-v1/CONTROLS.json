@@ -1,0 +1,348 @@
+{
+  "kind": "PURE_INERT_ONLY",
+  "pass": 25,
+  "fail": 0,
+  "controls": [
+    {
+      "id": "synthetic_positive_three_intervals",
+      "result": {
+        "status": "INERT_CONDITIONAL_OVERLAP",
+        "evidence_kind": "INERT_SYNTHETIC",
+        "terms": [
+          {
+            "label": "a",
+            "command_start_upper_ns": 1000,
+            "command_end_lower_ns": 9000
+          },
+          {
+            "label": "b",
+            "command_start_upper_ns": 2000,
+            "command_end_lower_ns": 10000
+          },
+          {
+            "label": "c",
+            "command_start_upper_ns": 3000,
+            "command_end_lower_ns": 11000
+          }
+        ],
+        "common_start_upper_ns": 3000,
+        "common_end_lower_ns": 9000,
+        "common_duration_lower_ns": 6000,
+        "meaning": "Positive only under independently verified qualifications; not runtime acceptance."
+      }
+    },
+    {
+      "id": "zero_touch_not_positive",
+      "result": {
+        "status": "UNPROVEN",
+        "evidence_kind": "INERT_SYNTHETIC",
+        "terms": [
+          {
+            "label": "a",
+            "command_start_upper_ns": 5,
+            "command_end_lower_ns": 5
+          },
+          {
+            "label": "b",
+            "command_start_upper_ns": 5,
+            "command_end_lower_ns": 5
+          },
+          {
+            "label": "c",
+            "command_start_upper_ns": 5,
+            "command_end_lower_ns": 5
+          }
+        ],
+        "common_start_upper_ns": 5,
+        "common_end_lower_ns": 5,
+        "common_duration_lower_ns": 0,
+        "meaning": "No sufficient positive bound; actual overlap or absence remains undecided."
+      }
+    },
+    {
+      "id": "disjoint_intervals_unproven",
+      "result": {
+        "status": "UNPROVEN",
+        "evidence_kind": "INERT_SYNTHETIC",
+        "terms": [
+          {
+            "label": "a",
+            "command_start_upper_ns": 0,
+            "command_end_lower_ns": 1
+          },
+          {
+            "label": "b",
+            "command_start_upper_ns": 2,
+            "command_end_lower_ns": 3
+          },
+          {
+            "label": "c",
+            "command_start_upper_ns": 4,
+            "command_end_lower_ns": 5
+          }
+        ],
+        "common_start_upper_ns": 4,
+        "common_end_lower_ns": 1,
+        "common_duration_lower_ns": -3,
+        "meaning": "No sufficient positive bound; actual overlap or absence remains undecided."
+      }
+    },
+    {
+      "id": "error_margin_consumes_positive",
+      "result": {
+        "status": "UNPROVEN",
+        "evidence_kind": "INERT_SYNTHETIC",
+        "terms": [
+          {
+            "label": "a",
+            "command_start_upper_ns": 5000,
+            "command_end_lower_ns": 5000
+          },
+          {
+            "label": "b",
+            "command_start_upper_ns": 6000,
+            "command_end_lower_ns": 6000
+          },
+          {
+            "label": "c",
+            "command_start_upper_ns": 7000,
+            "command_end_lower_ns": 7000
+          }
+        ],
+        "common_start_upper_ns": 7000,
+        "common_end_lower_ns": 5000,
+        "common_duration_lower_ns": -2000,
+        "meaning": "No sufficient positive bound; actual overlap or absence remains undecided."
+      }
+    },
+    {
+      "id": "missing_qualification_native_before_precedes_command",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "native_before_precedes_command"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "missing_qualification_native_after_follows_command_and_retirement",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "native_after_follows_command_and_retirement"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "missing_qualification_same_comparable_timeline_with_bounded_error",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "same_comparable_timeline_with_bounded_error"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "missing_qualification_command_duration_lower_bound_certified",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "command_duration_lower_bound_certified"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "missing_qualification_source_tool_and_run_identity_verified",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "source_tool_and_run_identity_verified"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "unknown_before_utc_ns",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "a:before_utc_ns"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "unknown_after_utc_ns",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "a:after_utc_ns"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "unknown_before_error_ns",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "a:before_error_ns"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "unknown_after_error_ns",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "a:after_error_ns"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "unknown_command_lower_ns",
+      "result": {
+        "status": "UNPROVEN",
+        "missing": [
+          "a:command_lower_ns"
+        ],
+        "evidence_kind": "INERT_SYNTHETIC"
+      }
+    },
+    {
+      "id": "bool_not_integer",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "negative_error",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "reversed_causal_anchors",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "duration_exceeds_envelope",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "duplicate_identity",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "unknown_overhead_is_not_zero_and_explicit_rounding_loss",
+      "result": "PASS"
+    },
+    {
+      "id": "invalid_duration_True",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "invalid_duration_NaN",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "invalid_duration_Infinity",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "invalid_duration_-1",
+      "result": "INPUT_REFUSED"
+    },
+    {
+      "id": "reject_surrounding_step_as_command_duration",
+      "result": {
+        "kind": "INERT_SYNTHETIC_COUNTEREXAMPLE_NOT_RUNTIME",
+        "actual_commands_ns": [
+          [
+            0,
+            1000000000
+          ],
+          [
+            2000000000,
+            3000000000
+          ],
+          [
+            4000000000,
+            5000000000
+          ]
+        ],
+        "containing_step_intervals_ns": [
+          [
+            0,
+            10000000000
+          ],
+          [
+            2000000000,
+            12000000000
+          ],
+          [
+            4000000000,
+            14000000000
+          ]
+        ],
+        "non_command_overhead_ns": [
+          9000000000,
+          9000000000,
+          9000000000
+        ],
+        "INVALID_assumption_step_equals_command": {
+          "status": "INERT_CONDITIONAL_OVERLAP",
+          "evidence_kind": "INERT_SYNTHETIC",
+          "terms": [
+            {
+              "label": "a",
+              "command_start_upper_ns": 100000000,
+              "command_end_lower_ns": 9900000000
+            },
+            {
+              "label": "b",
+              "command_start_upper_ns": 2100000000,
+              "command_end_lower_ns": 11900000000
+            },
+            {
+              "label": "c",
+              "command_start_upper_ns": 4100000000,
+              "command_end_lower_ns": 13900000000
+            }
+          ],
+          "common_start_upper_ns": 4100000000,
+          "common_end_lower_ns": 9900000000,
+          "common_duration_lower_ns": 5800000000,
+          "meaning": "Positive only under independently verified qualifications; not runtime acceptance."
+        },
+        "certified_command_duration_result": {
+          "status": "UNPROVEN",
+          "evidence_kind": "INERT_SYNTHETIC",
+          "terms": [
+            {
+              "label": "a",
+              "command_start_upper_ns": 9100000000,
+              "command_end_lower_ns": 900000000
+            },
+            {
+              "label": "b",
+              "command_start_upper_ns": 11100000000,
+              "command_end_lower_ns": 2900000000
+            },
+            {
+              "label": "c",
+              "command_start_upper_ns": 13100000000,
+              "command_end_lower_ns": 4900000000
+            }
+          ],
+          "common_start_upper_ns": 13100000000,
+          "common_end_lower_ns": 900000000,
+          "common_duration_lower_ns": -12200000000,
+          "meaning": "No sufficient positive bound; actual overlap or absence remains undecided."
+        }
+      }
+    }
+  ]
+}

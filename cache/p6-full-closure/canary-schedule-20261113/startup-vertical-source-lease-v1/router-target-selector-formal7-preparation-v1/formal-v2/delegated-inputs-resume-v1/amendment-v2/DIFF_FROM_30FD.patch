@@ -1,0 +1,29 @@
+--- PROPOSED.30fd.py
++++ PROPOSED.cache-revalidation.py
+@@ -364,9 +364,8 @@
+         "static_packages": 61,
+         "executed_bytecode": 1160,
+         "outside_bytecode": 2852,
+-        "venv_and_rsrc_unchanged_since_prior_capture": True,
+-        "no_intervening_package_install_or_mutation": True,
+-        "no_intervening_delegate_or_project_execution": True,
++        "rsrc_and_venv_nonbytecode_unchanged_since_prior_capture": True,
++        "no_intervening_package_install_or_record_mutation": True,
+         "actual_mypy_argv": [str(V / "Scripts/python.exe"), "-m", "mypy", "--strict", *CHANGED3],
+         "actual_mypy_cwd": str(work),
+         "scripts_not_on_python_import_path": True,
+@@ -557,7 +556,13 @@
+                 require(proof.get("source_sha256") == verified.get(source)
+                         and re.fullmatch(r"[0-9a-f]{64}", proof.get("sha256", ""))
+                         and proof.get("mode") in ("hash", "timestamp") and proof.get("optimize") in (0, 1, 2), "resume bytecode proof/source identity")
+-                reused = True
++                # Python may have created/refreshed caches since the first capture.
++                # Reuse only the exact old bytes; authenticate each changed cache anew.
++                if digest(safe_file(path, V)) == proof["sha256"]:
++                    reused = True
++                else:
++                    proof = authenticate_pyc(path, V, verified)
++                    reused = False
+             else:
+                 require(resume is None or active not in resume["outside"], "previously outside bytecode now enters execution namespace")
+                 proof = authenticate_pyc(path, V, verified)

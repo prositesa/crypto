@@ -1,0 +1,181 @@
+--- r4/src/trader/sys/service/paper_service.py
++++ r5/src/trader/sys/service/paper_service.py
+@@ -1673,6 +1673,23 @@
+         gateway_role = _native_input_roles((gateway,))[0]
+         gateway_home = gateway.__globals__
+         original_completion = _NATIVE_PAPER_SERVICE_COMPLETION
++        # Keep this frame's original operands across every constructor callback.
++        check_any, check_len, check_zip, post_pop, post_table, post_error = (
++            native_any,
++            native_len,
++            native_zip,
++            native_pop,
++            table,
++            return_error,
++        )
++        post_get, post_exception, post_tag, post_child, post_finish = (
++            dict.get,
++            BaseException,
++            pending_birth,
++            child_row,
++            finish_child,
++        )
++        post_roles = (_native_input_roles((construct_child,))[0], *return_roles, gateway_role)
+         pending_key = native_ref(service)
+         parent_ref = native_ref(parent, native_partial(native_pop, table, pending_key))
+         origins[service] = (pending_key, parent_ref, None, pending_birth)
+@@ -1687,39 +1704,40 @@
+                 wiring=wiring,
+                 keys=keys,
+             )
+-        except BaseException:
+-            row = origins.get(service)
+-            if row is not None and row[3] is pending_birth:
+-                native_pop(table, pending_key, None)
++        except post_exception:
++            row = post_get(post_table, pending_key)
++            if row is not None and row[3] is post_tag:
++                post_pop(post_table, pending_key, None)
+             raise
+         else:
+-            # No Python callee may run before its captured metadata is checked here.
+-            if (
+-                child_row is not return_roles[0][0]
+-                or finish_child is not return_roles[1][0]
+-                or gateway_home.get("_require_native_paper_service") is not gateway
+-                or gateway_home.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not original_completion
+-                or native_any(
++            # Check our own cells first, using only entry-held frame locals.
++            changed = False
++            for fn, code, home, cells, values, defaults, keywords in post_roles:
++                if (
+                     fn.__code__ is not code
+                     or fn.__globals__ is not home
+                     or fn.__closure__ is not cells
+                     or fn.__defaults__ is not defaults
+                     or fn.__kwdefaults__ is not keywords
+-                    or native_len(fn.__closure__ or ()) != native_len(values)
+-                    or native_any(
++                    or check_len(fn.__closure__ or ()) != check_len(values)
++                    or check_any(
+                         cell.cell_contents is not value
+-                        for cell, value in native_zip(fn.__closure__ or (), values, strict=True)
++                        for cell, value in check_zip(fn.__closure__ or (), values, strict=True)
+                     )
+-                    for fn, code, home, cells, values, defaults, keywords in (
+-                        *return_roles,
+-                        gateway_role,
+-                    )
+-                )
++                ):
++                    changed = True
++                    break
++            if (
++                changed
++                or child_row is not post_child
++                or finish_child is not post_finish
++                or gateway_home.get("_require_native_paper_service") is not gateway
++                or gateway_home.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not original_completion
+             ):
+-                native_pop(table, pending_key, None)
+-                raise return_error("PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED")
+-            child_row(parent)
+-            return finish_child(parent, service, returned)
++                post_pop(post_table, pending_key, None)
++                raise post_error("PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED")
++            post_child(parent)
++            return post_finish(parent, service, returned)
+ 
+     return construct_child, child, child_row
+ 
+@@ -2626,6 +2644,7 @@
+             "paper_execution",
+             "paper_financial_source",
+             "NativePaperServiceUnavailableError",
++            "BaseException",
+         )
+     )
+     original_error = NativePaperServiceUnavailableError
+--- r4/tests/unit/service/test_native_paper_service.py
++++ r5/tests/unit/service/test_native_paper_service.py
+@@ -1546,3 +1546,80 @@
+                 await operations.close(service)
+ 
+     run_async(scenario())
++
++
++@pytest.mark.parametrize("primitive", ["native_any", "native_len", "native_zip"])
++def test_original_service_birth_holds_return_primitive_cells(
++    tmp_path: Path, primitive: str
++) -> None:
++    async def scenario() -> None:
++        clock = SystemClock()
++        async with (
++            input_cases._offloop_actual_core(tmp_path, clock) as (settings, store, _core),
++            actual_unstarted_public_source(clock) as source,
++        ):
++            operations = _birth_operations()
++            operation = operations.construct_child
++            assert isinstance(operation, FunctionType)
++            cell = dict(
++                zip(operation.__code__.co_freevars, operation.__closure__ or (), strict=True)
++            )[primitive]
++            original, init_code = cell.cell_contents, NativePaperService.__init__.__code__
++            calls: list[bool] = []
++            hits: list[object] = []
++            parent = _BirthParent()
++            parts, wiring = _parts(source), BinanceMarketWiring.production()
++
++            def donor(*_args: object, **_kwargs: object) -> None:
++                calls.append(True)
++                raise AssertionError("Donated return primitive executed")
++
++            def completed(actual: object, _offset: int, result: object) -> None:
++                if actual is init_code:
++                    hits.append(result)
++                    cell.cell_contents = donor
++
++            monitoring = sys.monitoring
++            tool = next(index for index in range(6) if monitoring.get_tool(index) is None)
++            monitoring.use_tool_id(tool, "paper-child-return-primitive")
++            previous = monitoring.register_callback(tool, monitoring.events.PY_RETURN, completed)
++            local = monitoring.get_local_events(tool, init_code)
++            try:
++                monitoring.set_local_events(tool, init_code, monitoring.events.PY_RETURN)
++                with pytest.raises(
++                    NativePaperServiceUnavailableError,
++                    match="PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED",
++                ):
++                    operation(
++                        parent,
++                        settings,
++                        store,
++                        public_source=source,
++                        public_parts=parts,
++                        wiring=wiring,
++                        keys=(BTC,),
++                    )
++                assert hits == [None]
++                assert calls == []
++            finally:
++                cell.cell_contents = original
++                monitoring.set_local_events(tool, init_code, local)
++                monitoring.register_callback(tool, monitoring.events.PY_RETURN, previous)
++                monitoring.free_tool_id(tool)
++            assert operations.child(parent) is None
++            service = operation(
++                parent,
++                settings,
++                store,
++                public_source=source,
++                public_parts=parts,
++                wiring=wiring,
++                keys=(BTC,),
++            )
++            try:
++                assert operations.child(parent) is service
++                assert calls == []
++            finally:
++                await operations.close(service)
++
++    run_async(scenario())

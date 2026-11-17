@@ -362,12 +362,16 @@ class ProductionExecutionBootstrap:
         if self._closed or self._hub is None or self._paper_public_source is None:
             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
         if self._paper_startup is None:
-            deadline = self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
+            startup_deadline = (
+                self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
+            )
             operations = _paper_service_operations()
             construct, select = operations.construct_child, operations.child
             roles = _capture_paper_child_roles((construct, select))
-            self._paper_deadline = deadline
-            task = asyncio.create_task(self._start_paper(construct, select, roles, deadline))
+            self._paper_deadline = startup_deadline
+            task = asyncio.create_task(
+                self._start_paper(construct, select, roles, startup_deadline)
+            )
             self._paper_startup = task
             task.add_done_callback(_observe_paper_start)
         task = self._paper_startup
@@ -1092,9 +1096,11 @@ def _paper_child_roles_current(roles: tuple[_PaperChildRole, ...]) -> tuple[Func
             ("fn", "code", "home", "cells", "values", "defaults", "keywords")
         ):
             raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
-        fn, code, home, cells, values, defaults, keywords = role
+        fields: tuple[object, ...] = role
+        fn, code, home, cells, values, defaults, keywords = fields
         if (
             type(fn) is not FunctionType
+            or not isinstance(fn, FunctionType)
             or type(values) is not tuple
             or fn.__code__ is not code
             or fn.__globals__ is not home

@@ -1,0 +1,34 @@
+--- original_healthy1_archive.py
++++ archive_factory_failed7_home.py
+@@ -13,9 +13,9 @@
+ import tokenize
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-F=R/'.claude/worktrees/p5-source-home-fix-healthy1-a'
+-N=R/'.cache/p5-source-home-fix-healthy1/DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
+-LABEL='DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-factory-failed7-home-a'
++N=R/'.cache/p5-factory-failed7-home/DIAG-P5-FACTORY-FAILED7-HOME-A'
++LABEL='DIAG-P5-FACTORY-FAILED7-HOME-A'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ assert len(sys.argv)==2 and sys.argv[1]=='--root-archive-terminal'
+ start=json.loads((N/'START.json').read_bytes())
+@@ -26,7 +26,7 @@
+ assert before['metadata_count']==2593 and before['public_RAW_count']==2592
+ assert before['files']['deploy/router/bootstrap.toml']['physical']=='UNREAD_UNQUALIFIED_NO_HASH_CREDIT'
+ assert start['label']==outer['label']==LABEL
+-assert start['expected_cases']==outer['expected_cases']==1
++assert start['expected_cases']==outer['expected_cases']==7
+ assert start['head']==outer['head']==before['head']
+ assert start['tree']==outer['tree']==before['tree']
+ base=F/'.cache/linux-gate'/LABEL
+@@ -114,7 +114,7 @@
+  for label,offset in [('raise',row['raise_offset']),*([] if row['last_branch'] is None else [('branch',row['last_branch'][0]),('destination',row['last_branch'][1])])]:
+   ins=instructions.get(offset)
+   row['offsets'][label]=None if ins is None else {'offset':offset,'opname':ins.opname,'line':None if ins.positions is None else ins.positions.lineno,'end_line':None if ins.positions is None else ins.positions.end_lineno}
+-result={'at':datetime.now(timezone.utc).isoformat(),'label':LABEL,'head':start['head'],'tree':start['tree'],'status':'TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD','scope':'DIAGNOSTIC_NOT_QUALIFYING','outcomes':report['outcomes'],'wrapper_exit':receipt['exit'],'pytest_step_exit':step['exit'],'pytest_report_exit_status':report.get('exit_status'),'exit_values_preserved_separately':True,'seconds':step['seconds'],'pins':pins,'source2593meta2592RAWexact':True,'cleanup_probe':{'command':command,'stdout':clean.stdout,'exit':clean.returncode,'label_function_AST_sha256':sha(ast.dump(labels,include_attributes=False).encode('utf-8'))},'bounded_original_raise_rows':rows,'bounded_parse_errors':errors,'explicit_marker_lines':markers,'rows_overflow':overflow,'original_failures':report['failures'],'interpretation_limit':'Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.','phase5':'OPEN'}
++result={'at':datetime.now(timezone.utc).isoformat(),'label':LABEL,'head':start['head'],'tree':start['tree'],'status':'TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD','scope':'DIAGNOSTIC_NOT_QUALIFYING','outcomes':report['outcomes'],'expected_cases':start['expected_cases'],'maxfail':start['maxfail'],'unreported_selected_case_count':max(0,start['expected_cases']-sum(report['outcomes'].values())),'wrapper_exit':receipt['exit'],'pytest_step_exit':step['exit'],'pytest_report_exit_status':report.get('exit_status'),'exit_values_preserved_separately':True,'seconds':step['seconds'],'pins':pins,'source2593meta2592RAWexact':True,'cleanup_probe':{'command':command,'stdout':clean.stdout,'exit':clean.returncode,'label_function_AST_sha256':sha(ast.dump(labels,include_attributes=False).encode('utf-8'))},'bounded_original_raise_rows':rows,'bounded_parse_errors':errors,'explicit_marker_lines':markers,'rows_overflow':overflow,'original_failures':report['failures'],'interpretation_limit':'Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.','phase5':'OPEN'}
+ p=N/'ROOT_ACTUAL_RESULT.json'
+ with p.open('x',encoding='utf-8') as f:json.dump(result,f,ensure_ascii=False,indent=2);f.write('\n')
+-print(json.dumps({'path':str(p),'sha256':sha(p.read_bytes()),'outcomes':report['outcomes'],'rows':len(rows),'cleanup_absent':True}))
++print(json.dumps({'path':str(p),'sha256':sha(p.read_bytes()),'outcomes':report['outcomes'],'expected_cases':start['expected_cases'],'maxfail':start['maxfail'],'unreported_selected_case_count':max(0,start['expected_cases']-sum(report['outcomes'].values())),'rows':len(rows),'cleanup_absent':True}))

@@ -1,0 +1,88 @@
+--- r6/src/trader/sys/service/paper_service.py
++++ r7/src/trader/sys/service/paper_service.py
+@@ -79,10 +79,6 @@
+ 
+     class _ExecutionMarket(Protocol):
+         hub: object
+-
+-    class _NativeInputOriginStorage(Protocol):
+-        @property
+-        def data(self) -> dict[weakref.ReferenceType[object], _NativeInputOriginRow]: ...
+ 
+ 
+ class NativePaperServiceUnavailableError(ValueError):
+@@ -941,7 +937,12 @@
+ 
+ 
+ type _NativeInputOriginRow = tuple[weakref.ReferenceType[object], Any, Any, Any]
+-type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
++if TYPE_CHECKING:
++
++    class _NativeInputOriginTable(weakref.WeakKeyDictionary[object, _NativeInputOriginRow]):
++        data: dict[weakref.ReferenceType[object], _NativeInputOriginRow]
++else:
++    type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
+ 
+ 
+ type _NativeInputFunctionRole = tuple[
+@@ -1536,13 +1537,13 @@
+     completed_birth: object,
+ ) -> Callable[[object, NativePaperService, object], NativePaperService]:
+     native_ref, native_partial, native_pop = weakref.ref, partial, dict.pop
+-    native_type, table = type, cast("_NativeInputOriginStorage", origins).data
++    native_type, table = type, origins.data
+ 
+     def finish_child(
+         parent: object, service: NativePaperService, returned: object
+     ) -> NativePaperService:
+         _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+-        if cast("_NativeInputOriginStorage", origins).data is not table:
++        if origins.data is not table:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         if returned is not None:
+             raise TypeError("NativePaperService.__init__() must return None")
+@@ -1571,12 +1572,12 @@
+     kind, inputs_kind = kinds
+     pending_birth, completed_birth = birth_tags
+     native_type, native_ref, native_tuple = type, weakref.ref, tuple
+-    table = cast("_NativeInputOriginStorage", origins).data
++    table = origins.data
+ 
+     def child_row(parent: object) -> tuple[object, _NativeInputOriginRow] | None:
+         _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+         holders_current()
+-        if cast("_NativeInputOriginStorage", origins).data is not table:
++        if origins.data is not table:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         for key, row in native_tuple(origins.items()):
+             if native_type(row) is not native_tuple or len(row) != len(
+@@ -1632,7 +1633,7 @@
+     pending_birth, completed_birth = birth_tags
+     native_type, native_object, native_ref = type, object, weakref.ref
+     native_partial, native_pop = partial, dict.pop
+-    table = cast("_NativeInputOriginStorage", origins).data
++    table = origins.data
+     original_init: FunctionType = vars(kind)["__init__"]
+     original_new = object.__new__
+ 
+@@ -1663,7 +1664,7 @@
+             or vars(kind).get("__new__", original_new) is not original_new
+             or native_object.__new__ is not original_new
+             or vars(kind).get("__init__") is not original_init
+-            or cast("_NativeInputOriginStorage", origins).data is not table
++            or origins.data is not table
+         ):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_ALLOCATION_REQUIRED")
+         # Native weakref construction does not hash, compare or inspect parent attributes.
+@@ -1855,7 +1856,10 @@
+         )
+         for _name, fn in quote_bindings
+     )
+-    origins: _NativeInputOriginTable = weakref.WeakKeyDictionary()
++    # The nonempty tuple keeps the real, initially empty map on the runtime branch.
++    (origins,) = (not TYPE_CHECKING and (weakref.WeakKeyDictionary(),)) or (
++        _NativeInputOriginTable(),
++    )
+     attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
+     pending_birth, completed_birth = object(), object()
+ 

@@ -1,0 +1,14 @@
+diff --git a/tests/unit/deploy/test_wrappers_static.py b/tests/unit/deploy/test_wrappers_static.py
+index 4ce1fc61d6..8eed6654d3 100644
+--- a/tests/unit/deploy/test_wrappers_static.py
++++ b/tests/unit/deploy/test_wrappers_static.py
+@@ -7,0 +8,2 @@ from pathlib import Path
++from trader.config import parse_bootstrap
++
+@@ -43 +45,5 @@ def test_bootstrap_matches_native_disjoint_paths_and_human_portal_host() -> None
+-    value = tomllib.loads((DEPLOY / "bootstrap.example.toml").read_text(encoding="utf-8"))
++    text = (DEPLOY / "bootstrap.example.toml").read_text(encoding="utf-8")
++    value = tomllib.loads(text)
++    config = parse_bootstrap(text)
++    assert config.model_dump(mode="json", exclude_none=True) == value
++    assert config.ipc_socket_path() == Path("/run/trader-core/core.sock")

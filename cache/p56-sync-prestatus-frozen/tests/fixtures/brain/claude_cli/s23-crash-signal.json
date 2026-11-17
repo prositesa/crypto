@@ -1,0 +1,25 @@
+{
+ "scenario": "S23",
+ "provider": "claude_cli",
+ "title": "the CLI dies by SIGILL",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan section 12 (Claude 2.1.292 Bun binary may SIGILL on ARMv8.0, issue #79425)",
+ "derivation": "no output, killed by signal 4",
+ "redactions": "none",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": 4,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "signal:4",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-17T08:55:12.056281+00:00",
+  "source_sha256": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+  "runtime_projection_exact_to_R6_after_removing_only_six_new_casts": true,
+  "runtime_condition": "Original imported typing.TYPE_CHECKING is False at the trusted defining module initialization. Only native WeakKeyDictionary() is executed once, inside a one-element native tuple; nonempty tuple is truthy independently of empty map; immediately unpack same map into same original origins cell. Typed subclass and constructor never execute.",
+  "static_condition": "Mypy treats TYPE_CHECKING as MYPY_TRUE; short-circuit and/or source handling marks runtime branch unreachable and uses typed subclass tuple only. No platform/config change.",
+  "direct_data_accesses": 6,
+  "new_runtime_data_helpers": 0,
+  "original_data_getter_order_preserved": true,
+  "original_other3_bytes_held": true,
+  "construct_cellvars": [],
+  "construct_generator_freevars_empty": true,
+  "new_tests": 0,
+  "original22_controls_unchanged": true,
+  "independent_base_review": "ee1d25709d8095b4a1378c39df2b328063ca1842439adcff9d7dea0c4978e856",
+  "mypy_source_semantics": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\semanal.py",
+      "sha256": "5c259d6d4a5f0a3adb5f9ee6dc6c6d026434a8217d3521b906427ff4eb684a38",
+      "lines": [
+        6284,
+        6299
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\checkexpr.py",
+      "sha256": "eb377ca471d2eeefe876c88572f6aa9dec46c84f7ff20f275eeab537d609a9a4",
+      "lines": [
+        4406,
+        4447
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\reachability.py",
+      "sha256": "61fd4613732c9022b6702f2514c1d8b993d23b605723ec998b787980d272acd1",
+      "lines": [
+        145,
+        165
+      ]
+    }
+  ],
+  "qualification": "SOURCE proof only; no Mypy/runtime execution"
+}

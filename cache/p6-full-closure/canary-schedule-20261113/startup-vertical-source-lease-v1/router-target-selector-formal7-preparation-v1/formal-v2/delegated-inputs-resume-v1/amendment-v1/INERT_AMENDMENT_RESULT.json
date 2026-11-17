@@ -1,0 +1,34 @@
+{
+  "status": "PASS_PUBLIC_INERT_ONLY",
+  "helper_sha256": "30fd25d1224991c64519412b1c35378efd9708c7f00e9d342a46ae79949e97d8",
+  "count": 6,
+  "checks": [
+    {
+      "control": "no_resume_options_explicitly_run_full_capture",
+      "pass": true
+    },
+    {
+      "control": "paired_resume_options_call_only_reviewed_resume",
+      "pass": true
+    },
+    {
+      "control": "resume_path_without_sha_refused",
+      "pass": true
+    },
+    {
+      "control": "resume_sha_without_path_refused",
+      "pass": true
+    },
+    {
+      "control": "unrecorded_selected_pyc_in_both_metadata_fences",
+      "pass": true
+    },
+    {
+      "control": "unrecorded_selected_pyc_metadata_drift_refused",
+      "pass": true
+    }
+  ],
+  "actual_capture": false,
+  "actual_git": false,
+  "actual_package_imports": false
+}

@@ -1,0 +1,35 @@
+--- run_current_candle_observer_base_shadow_type_job_v10_20261117.py
++++ run_current_source_imported_helper_home_shadow_type_job_v11_20261117.py
+@@ -20,17 +20,17 @@
+ job = json.loads(job_raw)
+ D = Path(job["output_directory"])
+ assert str(D).startswith(str(R / ".cache"))
+-base_dir = R / ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/candle-observer-r3-test1-integration-20261117-v1"
++base_dir = R / ".cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/candle-observer-r4-test1-integration-20261117-v1"
+ base_result_raw = (base_dir / "SOURCE_INTEGRATION.json").read_bytes()
+-assert digest(base_result_raw) == "51aab910b832632dfa6f1eb6c34ba21c59539a752312905b4abb67b2aa6a3de8"
++assert digest(base_result_raw) == "1ae9801fef989bd59d360fd2cdd3752583ed3eb20c1b7835907cb8c90e4d4105"
+ base_result = json.loads(base_result_raw)
+ base_raw = (base_dir / "STATIC_PHYSICAL2112_AFTER.json").read_bytes()
+-assert digest(base_raw) == base_result["static2112_map_sha256"] == "6f2d5fcab93d3b61c90835b456ad7f7454738149e87b058032678558b508a95c"
++assert digest(base_raw) == base_result["static2112_map_sha256"] == "3e8cf62d77ddfffdc79bf7c7cb821c42c60952391c4838e6c8eedd02232a3cd1"
+ base_map = json.loads(base_raw)
+ assert base_map["physical_integration_source_only_not_a_whole_type_or_runtime_gate"] is True
+-assert base_result["source_freeze"] == "3ed00c2cc254c7a4823e3f813a8fc806873429e621b5a4c280985dab32af07e0"
+-assert base_result["actual_type1"] == "b6abbf59803eca3e44edf77b1638c85152c6fd7a01b71d1746c4e13e7c1b54e2"
+-assert base_result["independent_review"] == "ab3b993b150f8f42ab9f127855d8a100a432858028b123582cad266d6630ddaa"
++assert base_result["source_freeze"] == "5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9"
++assert base_result["actual_type1"] == "e6607c25759e36c5898c03fd61bd642f01fae01a3971b2bc4012152df035489e"
++assert base_result["independent_review"] == "a6504899f41e141197b90b086154e73751a941205bab4e74bdc8b1185e4f622a"
+ base = {"effective2112": base_map["physical2112"]}
+ tool_path = R / ".cache/p5-factory-r5-type4/TOOL_IDENTITY.json"
+ tool_raw = tool_path.read_bytes()
+@@ -69,7 +69,7 @@
+         assert name != PROTECTED and all(part not in ("", ".", "..") for part in name.split("/"))
+         raw = (W / name).read_bytes()
+         physical[name] = {"sha256": digest(raw), "bytes": len(raw)}
+-    assert physical == base["effective2112"], "actual current physical static context changed since Candle observer R3 physical integration"
++    assert physical == base["effective2112"], "actual current physical static context changed since Candle observer R4 physical integration"
+     effective = dict(physical)
+     shadows = {}
+     for name, row in sorted(job["shadows"].items()):

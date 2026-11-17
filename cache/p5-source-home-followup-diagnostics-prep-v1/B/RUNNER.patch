@@ -1,0 +1,48 @@
+--- original_source_healthy1.py
++++ run_factory_failed7_home.py
+@@ -25,9 +25,9 @@
+ assert INTEGRATION['actual_type1']=='8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431'
+ assert INTEGRATION['independent_review']=='4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1'
+ assert INTEGRATION['physical_integration_source_only'] is True
+-F=R/'.claude/worktrees/p5-source-home-fix-healthy1-a'
+-N=R/'.cache/p5-source-home-fix-healthy1/DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
+-LABEL='DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-factory-failed7-home-a'
++N=R/'.cache/p5-factory-failed7-home/DIAG-P5-FACTORY-FAILED7-HOME-A'
++LABEL='DIAG-P5-FACTORY-FAILED7-HOME-A'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+@@ -117,8 +117,10 @@
+ assert before['files']['src/trader/marketdata/candle_store.py']['sha256']=='83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd'
+ assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'
+ assert before['files']['tests/unit/ctl/test_stage_a_wiring.py']['sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'
++assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194'
++assert before['files']['src/trader/sys/service/paper_service.py']['sha256']=='b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9'
+ bsha=dump('BEFORE.json',before)
+-SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication',)
++SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call', 'tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap')
+ literal_inputs={};total_cases=0
+ for selector in SELECTORS:
+     name,function=selector.split('::');raw=(F/name).read_bytes();module=ast.parse(raw.decode('utf-8'))
+@@ -132,16 +134,16 @@
+         if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='parametrize' and n.args:
+             names=ast.literal_eval(n.args[0]);assert 'request' not in ({x.strip() for x in names.split(',')} if isinstance(names,str) else set(names))
+     literal_inputs[selector]={'line':nodes[0].lineno,'sha256':sha(raw),'cases':count};total_cases+=count
+-assert len(literal_inputs)==1 and total_cases==1
+-dump('START.json',{'head':HEAD,'tree':TREE,'worktree':str(F),'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'DIAGNOSTIC_ONE_ORIGINAL_HEALTHY_CANDLE_OBSERVER_NOT_ACCEPTANCE','integration_receipt_path':str(INTEGRATION_PATH),'integration_receipt_sha256':sha(INTEGRATION_RAW),'source_freeze':INTEGRATION['source_freeze'],'actual_type1':INTEGRATION['actual_type1'],'independent_review':INTEGRATION['independent_review'],'prior_actual_candle68':'779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6','prior_scope':'14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design'})
++assert len(literal_inputs)==5 and total_cases==7
++dump('START.json',{'head':HEAD,'tree':TREE,'worktree':str(F),'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':7,'maxfail':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'FACTORY_ORIGINAL_FAILED1_UNRUN6_NO_OLD9_REPLAY','integration_receipt_path':str(INTEGRATION_PATH),'integration_receipt_sha256':sha(INTEGRATION_RAW),'source_freeze':INTEGRATION['source_freeze'],'actual_type1':INTEGRATION['actual_type1'],'independent_review':INTEGRATION['independent_review'],'prior_actual_candle68':'779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6','prior_scope':'14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design'})
+ with (N/'OUTER.stdout.log').open('xb') as out,(N/'OUTER.stderr.log').open('xb') as err:
+-    child=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(WRAPPER),str(F),LABEL,'--diagnostic','pytest','--leg','A','--label',LABEL,'--',*SELECTORS],cwd=R,env=env,stdout=out,stderr=err)
++    child=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(WRAPPER),str(F),LABEL,'--diagnostic','pytest','--leg','A','--label',LABEL,'--','--maxfail=1',*SELECTORS],cwd=R,env=env,stdout=out,stderr=err)
+     dump('PROCESS.json',{'workflow_pid':os.getpid(),'receipt_pid':child.pid})
+     print('RUNNING',LABEL,child.pid,flush=True)
+     code=child.wait()
+ after=capture();asha=dump('AFTER.json',after)
+ exact=before==after and sha(WRAPPER.read_bytes())==WSHA and sha(INTEGRATION_PATH.read_bytes())==sha(INTEGRATION_RAW)
+-dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2593metadata2592public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','expected_cases':1,'protected_aliases_before_content_io':[PROTECTED],'protected_index_metadata_omission':'skip-worktree; absent; no physical or source byte credit; original wrapper clean guard unchanged','original_governed_runner_unchanged':True})
++dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2593metadata2592public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','expected_cases':7,'maxfail':1,'protected_aliases_before_content_io':[PROTECTED],'protected_index_metadata_omission':'skip-worktree; absent; no physical or source byte credit; original wrapper clean guard unchanged','original_governed_runner_unchanged':True})
+ print('TERMINAL',code,'ALL_PUBLIC_IDENTITY',exact,flush=True)
+ print('FULL_ARTIFACTS',str(F/'.cache/linux-gate'/LABEL/'run-0001/summary.json'),str(F/'.cache/linux-gate'/LABEL/'run-0001/pytest-A.log'),flush=True)
+ assert exact

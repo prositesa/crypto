@@ -1,0 +1,28 @@
+{
+  "status": "ATTESTED_NONBYTECODE_INPUT_LEASE",
+  "source": {
+    "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "count": 2487
+  },
+  "prior_capture_interval_start_utc": "2026-11-17T08:57:00Z",
+  "project_owner_facts": [
+    {
+      "owner": "Root-P5",
+      "reported": "No virtual-environment package or RECORD installation/edit and no intentional cache deletion or edit since 08:57. Mypy was used for two tests; Python may have created bytecode automatically."
+    },
+    {
+      "owner": "Root-P6",
+      "reported": "Canonical main/src and virtual-environment package bodies/RECORDs remain unmodified by this owner."
+    },
+    {
+      "owner": "PR207 repair owner through Root",
+      "reported": "No virtual-environment modification since the interval began; its Python commands use -I -B."
+    }
+  ],
+  "ongoing_lease": "Owners keep canonical src, installed non-bytecode package bodies and RECORD files fixed for PR206 input qualification and default PG; new work must coordinate before changing those inputs.",
+  "bytecode_immutable": false,
+  "no_intervening_execution_claim": false,
+  "reuse_boundary": "Reuse only authenticated static package facts under this recorded lease and exact current RECORD manifests. Read each current bytecode body and compare its digest before reusing its earlier compilation proof; individually authenticate any changed body.",
+  "authority": "Existing human-directed Phase5/6 coordination and immediate PR206 integration priority; this records owner facts and imposes no new product permission."
+}

@@ -1,0 +1,35 @@
+--- PROPOSED.5857.py
++++ PROPOSED.amendment.py
+@@ -536,6 +536,9 @@
+         require(all(path in known_top for path, _ in candidates), "unrecorded top-level installed input")
+         compiled, outside = {}, {}
+         stage = "BYTECODE_EXECUTION_CLASSIFICATION"
++        selected_cache_paths = {path for path in deferred
++                                if classify_bytecode(path, owners, selected_infos, namespace_dirs, module_names)[0] == "EXECUTED_NAMESPACE"}
++        selected_cache_metadata_before = input_metadata_stamp(selected_cache_paths)
+         if resume is not None:
+             require(set(resume["compiled"]) | set(resume["outside"]) <= {path.relative_to(V).as_posix() for path in deferred}, "resume bytecode missing from current census")
+         for path in sorted(deferred):
+@@ -569,6 +572,8 @@
+             if progress is not None:
+                 progress.emit("EXECUTED_BYTECODE_REUSED" if reused else "EXECUTED_BYTECODE_COMPLETE", {"path": active, **proof})
+         require(input_metadata_stamp(owners) == before_metadata, "installed metadata drift during resume/capture")
++        require(input_metadata_stamp(selected_cache_paths) == selected_cache_metadata_before,
++                "selected cached bytecode metadata drift during resume/capture")
+         namespace = {"selected_distributions": sorted(selected_infos), "outside_executed_namespace": outside,
+                      "all_static_distributions": sorted(records)}
+         if progress is not None:
+@@ -671,7 +676,11 @@
+     parser.add_argument("--resume-contract", type=Path)
+     parser.add_argument("--resume-contract-sha256")
+     args = parser.parse_args()
+-    if not args.execute or args.worktree is None or args.output is None or args.resume_contract is None or args.resume_contract_sha256 is None:
++    if not args.execute or args.worktree is None or args.output is None:
+         raise SystemExit("PREPARATION ONLY: explicit frozen worktree and evidence output required")
+-    resume = load_resume(args.resume_contract, args.resume_contract_sha256, args.worktree)
++    if (args.resume_contract is None) != (args.resume_contract_sha256 is None):
++        raise SystemExit("resume contract and SHA256 must be supplied together")
++    resume = None
++    if args.resume_contract is not None:
++        resume = load_resume(args.resume_contract, args.resume_contract_sha256, args.worktree)
+     capture(args.worktree, args.output, resume=resume)

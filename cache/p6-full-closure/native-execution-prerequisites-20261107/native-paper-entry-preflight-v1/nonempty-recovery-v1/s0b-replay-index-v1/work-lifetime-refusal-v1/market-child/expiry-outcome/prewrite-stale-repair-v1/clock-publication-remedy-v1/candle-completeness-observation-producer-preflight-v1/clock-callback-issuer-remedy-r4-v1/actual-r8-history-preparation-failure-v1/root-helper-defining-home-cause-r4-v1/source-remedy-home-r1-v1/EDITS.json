@@ -1,0 +1,22 @@
+{
+  "edits": [
+    {
+      "old": "            cast(\"FunctionType\", globals()[name]).__code__,\n        )\n        for name in (\n            \"_nq_root_context\",",
+      "new": "            cast(\"FunctionType\", globals()[name]).__code__,\n            cast(\"FunctionType\", globals()[name]).__globals__,\n        )\n        for name in (\n            \"_nq_root_context\","
+    },
+    {
+      "old": "operation for name, operation, _code in root_helpers if name == \"_native_bundle_values\"",
+      "new": "operation for name, operation, _code, _owner in root_helpers if name == \"_native_bundle_values\""
+    },
+    {
+      "old": "                or operation.__globals__ is not namespace\n                for name, operation, code in root_helpers",
+      "new": "                or operation.__globals__ is not owner\n                for name, operation, code, owner in root_helpers"
+    }
+  ],
+  "source": "src/trader/admin/ctl/market_source.py",
+  "before": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+  "after": "65a822d2a74ed438f7501c2cb012bdd74ce79316930da129f18425ad6a51a23d",
+  "test_held": {
+    "tests/unit/ctl/test_stage_a_wiring.py": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+  }
+}

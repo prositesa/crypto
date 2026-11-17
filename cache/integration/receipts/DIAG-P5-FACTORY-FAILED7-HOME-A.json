@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-failed7-home-a",
+ "label": "DIAG-P5-FACTORY-FAILED7-HOME-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-FACTORY-FAILED7-HOME-A",
+  "--",
+  "--maxfail=1",
+  "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+  "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+ ],
+ "before": {
+  "utc": "2026-11-17T07:32:49Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "after": {
+  "utc": "2026-11-17T07:34:25Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+  "RED DIAG-P5-FACTORY-FAILED7-HOME-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

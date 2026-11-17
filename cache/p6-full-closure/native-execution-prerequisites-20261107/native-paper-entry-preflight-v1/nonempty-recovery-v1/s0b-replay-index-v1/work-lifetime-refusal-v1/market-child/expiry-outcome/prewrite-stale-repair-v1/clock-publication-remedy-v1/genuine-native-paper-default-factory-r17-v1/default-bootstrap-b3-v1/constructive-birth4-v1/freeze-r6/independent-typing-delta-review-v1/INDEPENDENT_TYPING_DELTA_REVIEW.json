@@ -1,0 +1,97 @@
+{
+  "at": "2026-11-17T08:05:09.937516+00:00",
+  "reviewer": "/root/recovery_source, independent of all five authored files",
+  "status": "OPEN1_SOURCE_REVIEW_ONLY",
+  "finding_count": 1,
+  "scope": "Only actual16errors typing delta: BirthR5 65436 to R6 bec1 four files and SYSTEM R8 beb5 test to 574861. Prior whole source reviews reused; no general graph reopening.",
+  "inputs": {
+    "birth_freeze": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\SOURCE_FREEZE.json",
+      "sha256": "bec1aec9abcb091cda7756d125c3b9789fa03f56f3f10665146efc4ec4e13271"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\CURRENT_PACKET.json",
+      "sha256": "40b46e8db4e47160cf499276b91ee9ad793168d104bcfcc5789f5c2d433f2341"
+    },
+    "test_freeze": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\joint7-test-typing-r9-v1\\SOURCE_FREEZE.json",
+      "sha256": "29e760d75110fa5f2e593b05cc3bee679515734a925bf41d0d51a1f5751935f4"
+    },
+    "projection": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\independent-typing-delta-review-v1\\INDEPENDENT_PROJECTION_AND_JOIN.json",
+      "sha256": "ab32baf15cc85d5fed6c913d6d56dd0c98806d12d1ce950c7aed2623b2bc5542"
+    },
+    "fifth_test_independent": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\joint7-test-typing-r9-v1\\independent-test-delta-review-v1\\REVIEW.json",
+      "sha256": "6d80f2c8d9bf5aa291ceec020da76c6e1f42e21e76d6614e8c3c2fa9d836bae2"
+    },
+    "actual_prior_RED16": "be29e2500803771a0cd1005d24d200d173ea3f1f2535e69e9cc1594a94ff9f3d"
+  },
+  "findings": [
+    {
+      "id": "TYPE-R6-CAST-01",
+      "file": "src/trader/sys/service/paper_service.py",
+      "source_sha256": "a667f2df7dc7edf9fc14f40c97f333e6ed702a54b8fcd4d90b3e73d525376ee2",
+      "severity": "source callback-custody gap",
+      "introduced_calls": [
+        1539,
+        1545,
+        1574,
+        1579,
+        1635,
+        1666
+      ],
+      "cause": "New cast(\"_NativeInputOriginStorage\", origins).data adds a runtime Python function call to formerly direct data reads. The defining Service completion retains cast only as a primitive alias (line2646; check line2676); no cast FunctionType/code/defaults/closure metadata appears in the actual roles census. Same-function __code__ mutation therefore passes that alias identity check.",
+      "actual_boundary": "child_row(parent) first performs original Service require and holders_current, then newly calls cast at1579 before row lookup. Original operations.child(parent) with no matching child returned None after metadata/table checks without invoking cast; original pending-child path raised PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING before owned(). New code can enter a donated cast.__code__ first even though Service/Native/Source and all retained aliases remain the same.",
+      "bounded_causal_control": "On a genuine issued operations.child plus genuine parent, retain original typing.cast function and restore its code in finally; replace only that same function Code at the actual pre-child boundary (or genuine pending-construction reentry boundary), call the original selector, demand donor0 and original None/pending refusal. No replacement Source, table, owner, records or financial grant. This control is proposed, NOT executed.",
+      "not_claimed": "R5 already has other cast calls in owned/original; no blanket claim R5 is immune on every healthy post-init path. This finding concerns the new earlier callback on previously data-only/no-child or pending-refusal paths. Donor entry is not a financial admission claim.",
+      "minimum_fix_requirement": "Avoid the newly executable cast on these data reads, or root and authenticate its original function metadata before each added call using the existing defining completion. Preserve exact original WeakKeyDictionary/table objects, row ABI, callback ordering, first-error and FAST return checks; no new authority/registry."
+    }
+  ],
+  "closed_delta_dispositions": [
+    "Protocol is under existing TYPE_CHECKING only and does not introduce runtime class construction. ReferenceType annotations retain the identical native_ref result.",
+    "initializer local holds the same captured original_init before nullable narrowing. Original child_row/full completion checks precede invocation; original post-return FAST locals and own-cell checks remain unchanged. No new captured cell or caller-supplied callback.",
+    "startup_deadline rename preserves original Clock call, arithmetic, original task creation and stored first deadline with no renewal. fields alias is the same role tuple; exact type(fn) guard still precedes added isinstance, preventing malformed operand __class__ lookup at this new branch.",
+    "Full-path test imports _paper_service_operations from its actual original defining execution_bootstrap module; prior helper module only re-exported that same function. TYPE_CHECKING AbstractContextManager and contexts annotation do not alter runtime operations.",
+    "All original Birth22 selector cases and all original assertions retained; only healthy service-is-not-None assert added (169 to170 in nativeService tests). Full-path62 assertions retained. Fifth test C0:43 own literal cases plus held external1 equals44; original250 assertions plus2 same-object/call-once asserts."
+  ],
+  "all7_join": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "a667f2df7dc7edf9fc14f40c97f333e6ed702a54b8fcd4d90b3e73d525376ee2",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\delivery\\src\\trader\\sys\\service\\paper_service.py"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "c4e29419a3272be747e259a87ebe6ba4e1eb55d4d8724ba6b39b4fe4e5faa7ec",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\delivery\\tests\\unit\\service\\test_native_paper_service.py"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "a083bb38b221a1ad48ed6bce034c53b3d8df851af08058029aabadab8d470359",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\delivery\\src\\trader\\sys\\service\\execution_bootstrap.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "sha256": "3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r6\\delivery\\tests\\unit\\service\\test_default_paper_full_path.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-system-r8\\src\\trader\\sys\\service\\paper_execution.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "source": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\joint7-test-typing-r9-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "sha256": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\checkpoint-r6\\delivery\\tests\\unit\\service\\test_default_paper_bootstrap.py"
+    }
+  ],
+  "verification": "Hash/RAW/AST inspection only. All five final bytes held; systemmodule01b706 and bootstrapteste4be held. Independent finite AST projection and raw inverse checked on four files, fifth separately. No product/test import, scanner run, compile, Mypy, pytest, runtime, Git or source edits.",
+  "acceptance": "OPEN1. Actual prior Mypy16 RED preserved; no new type/runtime result, no whole-phase closure."
+}

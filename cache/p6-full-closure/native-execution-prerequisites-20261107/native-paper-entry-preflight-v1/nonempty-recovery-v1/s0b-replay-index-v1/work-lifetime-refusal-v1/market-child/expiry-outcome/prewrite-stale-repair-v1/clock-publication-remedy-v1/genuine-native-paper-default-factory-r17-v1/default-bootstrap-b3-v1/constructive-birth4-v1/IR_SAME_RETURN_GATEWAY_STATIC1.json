@@ -1,0 +1,16 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "20cf118f8445db8ae4194a0b9665fddc7c0d32725910a35becfa2e7a520e0acc",
+    "returncode": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n    --> src\\trader\\sys\\service\\paper_service.py:1677:17\n     |\n1675 |             gateway = _require_native_paper_service\n1676 |             if not isinstance(gateway, FunctionType):\n1677 |                 raise return_error(\"PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1678 |             gateway_role = _native_input_roles((gateway,))[0]\n1679 |             gateway_home = gateway.__globals__\n     |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "7b0fb0230a87f57fb3b1f4ddad345e2fc03c85546d599abd830531d9595c5278",
+    "returncode": 1,
+    "stdout": "too-many-statements: Too many statements (54 > 50)\n    --> tests\\unit\\service\\test_native_paper_service.py:1457:5\n     |\n1456 | @pytest.mark.parametrize(\"target\", [\"child_row\", \"finish_child\", \"require_alias\", \"require_code\"])\n1457 | def test_original_service_birth_checks_return_callees_before_donated_code(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1458 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n1459 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (52 > 50)\n    --> tests\\unit\\service\\test_native_paper_service.py:1460:15\n     |\n1458 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n1459 | ) -> None:\n1460 |     async def scenario() -> None:\n     |               ^^^^^^^^\n1461 |         clock = SystemClock()\n1462 |         async with (\n     |\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

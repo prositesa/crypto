@@ -1,0 +1,21 @@
+C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\win32comext/axscript/test/leakTest.py:126: SyntaxWarning: 'return' in a 'finally' block
+  return
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 536, in <module>
+    capture(args.worktree, args.output)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 491, in capture
+    result["packages"], result["compiled_caches"], result["bytecode_namespaces"] = distribution_capture(candidates, output.with_suffix(".package-progress.jsonl"))
+                                                                                   ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 430, in distribution_capture
+    proof = authenticate_pyc(path, V, verified)
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 164, in authenticate_pyc
+    require(Path(item.co_filename).is_absolute()
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and os.path.normcase(item.co_filename.removeprefix("\\\\?\\")) == expected_filename,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "pyc source filename escapes authenticated source")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 48, in require
+    raise RuntimeError(message)
+RuntimeError: pyc source filename escapes authenticated source

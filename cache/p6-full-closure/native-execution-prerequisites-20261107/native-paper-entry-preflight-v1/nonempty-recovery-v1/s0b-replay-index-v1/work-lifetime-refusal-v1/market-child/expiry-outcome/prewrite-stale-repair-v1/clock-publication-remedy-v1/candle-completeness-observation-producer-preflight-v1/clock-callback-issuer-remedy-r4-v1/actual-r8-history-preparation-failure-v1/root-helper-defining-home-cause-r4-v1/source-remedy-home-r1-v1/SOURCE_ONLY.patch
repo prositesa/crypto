@@ -1,0 +1,30 @@
+--- a/src/trader/admin/ctl/market_source.py
++++ b/src/trader/admin/ctl/market_source.py
+@@ -3970,6 +3970,7 @@
+             name,
+             cast("FunctionType", globals()[name]),
+             cast("FunctionType", globals()[name]).__code__,
++            cast("FunctionType", globals()[name]).__globals__,
+         )
+         for name in (
+             "_nq_root_context",
+@@ -4022,7 +4023,7 @@
+     quote_cells = tuple(cell.cell_contents for cell in quote_closure or ())
+ 
+     native_values = next(
+-        operation for name, operation, _code in root_helpers if name == "_native_bundle_values"
++        operation for name, operation, _code, _owner in root_helpers if name == "_native_bundle_values"
+     )
+     native_predicate = next(
+         row[1]
+@@ -4212,8 +4213,8 @@
+             or any(
+                 namespace.get(name) is not operation
+                 or operation.__code__ is not code
+-                or operation.__globals__ is not namespace
+-                for name, operation, code in root_helpers
++                or operation.__globals__ is not owner
++                for name, operation, code, owner in root_helpers
+             )
+             or any(
+                 vars(FrameIngest).get(name) is not operation

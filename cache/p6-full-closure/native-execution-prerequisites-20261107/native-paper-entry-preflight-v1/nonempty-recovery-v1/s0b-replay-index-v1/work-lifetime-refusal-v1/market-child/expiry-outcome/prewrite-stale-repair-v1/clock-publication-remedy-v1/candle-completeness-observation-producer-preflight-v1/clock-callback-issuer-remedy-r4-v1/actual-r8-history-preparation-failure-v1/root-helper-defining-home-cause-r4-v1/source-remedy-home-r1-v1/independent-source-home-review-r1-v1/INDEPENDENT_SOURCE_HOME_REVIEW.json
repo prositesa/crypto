@@ -1,0 +1,52 @@
+{
+  "scope": "Independent exact Source imported-helper defining-home repair; only delta from f2ff to a07c, existing Source trust chain reused.",
+  "verdict": "CLOSED",
+  "open_findings": 0,
+  "freeze_sha256": "38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c",
+  "source_before": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+  "source_after": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b",
+  "proof": {
+    "all_manifest_artifact_hashes_verified": true,
+    "candidate_delivery_identical": true,
+    "whole_RAW_inverse_3_exact_replacements": true,
+    "whole_AST_inverse": true,
+    "only_changed_top_definition": [
+      "_make_contract_source_context"
+    ],
+    "root_helper_names_count": 20,
+    "same_names_order": true,
+    "first3_row_fields_AST_exact": true,
+    "private_row_width": [
+      3,
+      4
+    ],
+    "single_original_EOF_context_completion": true,
+    "all_other_module_nodes_AST_exact": true,
+    "held_test_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+    "held47_test_functions": 47,
+    "held101_cases": 101,
+    "risk_home_source_sha256": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d"
+  },
+  "findings_closed": [
+    {
+      "id": "SOURCE-HOME-01",
+      "evidence": "_market_blocked is imported from actual trader.risk.market_source. Its FunctionType __globals__ belongs to that defining Risk module, not the Source namespace. Capturing operation.__globals__ in the same original EOF closure records actual defining-home identity; the old condition requiring Source namespace was incorrect for this original imported function."
+    },
+    {
+      "id": "SOURCE-HOME-02",
+      "evidence": "The runtime guard retains Source alias IS original function and original Code IS held code, then checks __globals__ IS independently held defining home. It does not sample a new home at first runtime use, accept caller-provided home/metadata, invoke the helper to derive identity, or replace original alias/code refusal. The private root_helpers tuple is created once by existing defining completion before the canonical context/role publication."
+    },
+    {
+      "id": "SOURCE-HOME-03",
+      "evidence": "Both row destructurings match width4; all existing direct index consumers and other guard arms/callback order are unchanged. Original sibling full8 metadata checks and public APIs remain exact. Existing blocked-alias/blocked-code controls still target actual Source alias and actual imported original Code, with genuine restoration/Root invariants."
+    }
+  ],
+  "limits": [
+    "No new claim of arbitrary pre-first-import hostile-code immunity; existing defining Source/import trust boundary is reused.",
+    "Held home identity is not a promise to freeze all globals dictionary contents; all existing separate operand/cell guards remain unchanged.",
+    "No test, Mypy, product/scanner import, runtime, W or Git action was performed."
+  ],
+  "runtime": "UNRUN",
+  "type": "pending Root changed-one qualification",
+  "phase5": "OPEN"
+}

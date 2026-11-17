@@ -1,0 +1,47 @@
+{
+  "status": "PREPARED_ONLY_PENDING_INDEPENDENT_REVIEW_NO_ACTUAL_CAPTURE",
+  "source": {
+    "path": "../DELEGATED_INPUTS.py",
+    "sha256": "1fda0726d934bb19f5a6e1e120dc2685acfc00317dffe038089b0fbb6c0bb28d",
+    "bytes": 19061
+  },
+  "original_preserved": {
+    "path": "DELEGATED_INPUTS.before.py",
+    "sha256": "69b2ec742ce94d122895f41ff3d482ace397e30fb2616a71786aa05d4d005079"
+  },
+  "inert_controls": {
+    "path": "INERT_CONTROLS.py",
+    "sha256": "c05efd922648dd4e1aaf0a1ce877aaec340f694429134a761cd4b9bf8d2daf2b",
+    "result": "INERT_RESULT.json",
+    "result_sha256": "e02f6716eebb25fa188bae75c5e44c2e5e5210f6bb5395fdb48289c6beeda127",
+    "passed": 33,
+    "actual_project_git": false,
+    "package_imports_or_execution": false,
+    "actual_capture": false,
+    "protected_body_reads": false
+  },
+  "source_changes": [
+    "Add pathspec to the exact thirteen captured distributions; optional orjson remains explicitly absent or HOLD",
+    "Normalize RECORD paths lexically within the venv, allowing ../../Scripts, before any path resolution or body read; reject protected names, traversal and Windows aliases",
+    "Reject every reparse directory entry before descent and every reparse file before reading",
+    "Verify hashed RECORD bytes and census each finite distribution root for unrecorded inputs and competing import candidates",
+    "Authenticate every pyc, hashed or unhashed, against an authenticated source, header, metadata/hash, source filename and compiled code; unsupported pyc remains HOLD",
+    "Parse actual Mypy/Ruff configuration, bind the known plugin/cache/search paths, reject extend and closer configs on the three exact changed-source ancestor chains",
+    "Check source, bytecode, tagged extension and package startup forms on the fixed known roots, including win32, win32/lib, pythonwin and base DLLs",
+    "Bind canonical editable source metadata and bytes, reject untracked import candidates and authenticate its compiled caches",
+    "Create a new evidence output exclusively; no overwrite of a prior capture"
+  ],
+  "preserved_failure": {
+    "path": "INERT_FAILURE.initial-path.json",
+    "sha256": "53b617ab4ce180efd4496c7dc537c65826a42d4c88ab34a1c0389c4c5f034269",
+    "cause": "Windows MAX_PATH during creation of a public inert __pycache__ fixture after 27 passing controls",
+    "repair": "Use the verified same owned scratch root through Windows extended paths; preserve the original partial result"
+  },
+  "limits": [
+    "This is an unexecuted finite capture helper, not a historical or new Windows delegation acceptance result",
+    "The captured wheel RECORD remains a provenance input to the caller's independent toolchain qualification; this helper does not replace that review",
+    "No claim of a Python 3.13 executable or fallback is made; the source config's target version is separate from the actual interpreter",
+    "Canonical/frozen source and package inputs must remain held by the caller for the actual before/after captures",
+    "All actual project PG, x86/native tests, phase acceptance and deployment remain outside this preparation"
+  ]
+}

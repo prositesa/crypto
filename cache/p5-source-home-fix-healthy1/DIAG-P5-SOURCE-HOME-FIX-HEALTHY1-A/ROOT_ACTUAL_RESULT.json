@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-17T07:03:40.464527+00:00",
+  "label": "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 1
+  },
+  "wrapper_exit": 0,
+  "pytest_step_exit": 0,
+  "pytest_report_exit_status": 0,
+  "exit_values_preserved_separately": true,
+  "seconds": 9.2,
+  "pins": {
+    "receipt.json": {
+      "sha256": "ba30f3a3a0ff274054ee4783eeb687b0695a955acafac5d1b015f3c433e9534e",
+      "bytes": 1215
+    },
+    "summary.json": {
+      "sha256": "62d202fd01a5a3ef4c448e73e6b3da95fd20b2a31ce44c16f8075bc76710f9da",
+      "bytes": 762
+    },
+    "pytest-A.log": {
+      "sha256": "43664a5c25edd7c98a6148cf46bd3a6a9e6e7f5aa8b67696e97826afbb6877d5",
+      "bytes": 1122
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [],
+  "bounded_parse_errors": [],
+  "explicit_marker_lines": 0,
+  "rows_overflow": false,
+  "original_failures": [],
+  "interpretation_limit": "Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

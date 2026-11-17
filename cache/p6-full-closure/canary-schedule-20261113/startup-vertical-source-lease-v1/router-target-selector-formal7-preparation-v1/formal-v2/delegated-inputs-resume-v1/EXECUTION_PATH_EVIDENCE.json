@@ -1,0 +1,125 @@
+{
+  "status": "BOUNDED_SOURCE_PROOF_PREPARATION_NOT_RUNTIME_CAPTURE",
+  "base_path_probe": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-S",
+      "-X",
+      "utf8",
+      "-c",
+      "import sys,json; print(json.dumps({\"executable\":sys.executable,\"prefix\":sys.prefix,\"base_prefix\":sys.base_prefix,\"path\":sys.path,\"flags\":repr(sys.flags)},sort_keys=True))"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-target206-default-ba89f2ecc",
+    "result": {
+      "base_prefix": "C:\\Python314",
+      "executable": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "flags": "sys.flags(debug=0, inspect=0, interactive=0, optimize=0, dont_write_bytecode=1, no_user_site=1, no_site=1, ignore_environment=1, verbose=0, bytes_warning=0, quiet=0, hash_randomization=1, isolated=1, dev_mode=False, utf8_mode=1, warn_default_encoding=0, safe_path=True, int_max_str_digits=4300)",
+      "path": [
+        "C:\\Python314\\python314.zip",
+        "C:\\Python314\\DLLs",
+        "C:\\Python314\\Lib",
+        "C:\\Python314"
+      ],
+      "prefix": "C:\\Users\\NSDAA\\CRYPTO\\.venv"
+    },
+    "purpose": "base path only; actual -m mypy adds F and normal site plus four already fixed pth effects"
+  },
+  "actual_mypy_invocation": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "mypy",
+    "--strict",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "actual_cwd": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-target206-default-ba89f2ecc",
+  "actual_ruff_invocations": [
+    "ruff.exe check <three paths>",
+    "ruff.exe format --check <three paths>"
+  ],
+  "fixed_pth_effects": {
+    "editable": "adds R/src, executes no project import",
+    "coverage": "conditional imports disabled by required absent coverage env",
+    "distutils": "imports _distutils_hack.add_shim",
+    "pywin32": [
+      "SITE/win32",
+      "SITE/win32/lib",
+      "SITE/pythonwin",
+      "imports pywin32_bootstrap; bootstrap only adds known pywin32 DLL path"
+    ]
+  },
+  "scripts_classification": "Scripts is neither the actual cwd nor a base/SITE/pth-added import root. RECORD ownership does not make its auxiliary utilities imported modules.",
+  "rsrc": "355 cached bytecode entries observed by metadata-only census. No blanket exclusion proposed: strict original authenticate_pyc remains.",
+  "source_excerpts": [
+    {
+      "path": "Lib/site-packages/mypy/build.py",
+      "prior_record_owners": [
+        "mypy-2.4.0.dist-info"
+      ],
+      "prior_verified_sha256": "3c84562db48c479b92bb2c6d1eb54c2b49c0a435f570c24053c3234c44f59fbd",
+      "excerpts": [
+        {
+          "first_line": 638,
+          "last_line": 727,
+          "text": "def load_plugins_from_config(\n    options: Options, errors: Errors, stdout: TextIO\n) -> tuple[list[Plugin], dict[str, str]]:\n    \"\"\"Load all configured plugins.\n\n    Return a list of all the loaded plugins from the config file.\n    The second return value is a snapshot of versions/hashes of loaded user\n    plugins (for cache validation).\n    \"\"\"\n    import importlib\n\n    snapshot: dict[str, str] = {}\n\n    if not options.config_file:\n        return [], snapshot\n\n    line = find_config_file_line_number(options.config_file, \"mypy\", \"plugins\")\n    if line == -1:\n        line = 1  # We need to pick some line number that doesn't look too confusing\n\n    def plugin_error(message: str) -> NoReturn:\n        errors.report(line, 0, message)\n        errors.raise_error(use_stdout=False)\n\n    custom_plugins: list[Plugin] = []\n    errors.set_file(options.config_file, None, options)\n    for plugin_path in options.plugins:\n        func_name = \"plugin\"\n        plugin_dir: str | None = None\n        if \":\" in os.path.basename(plugin_path):\n            plugin_path, func_name = plugin_path.rsplit(\":\", 1)\n        if plugin_path.endswith(\".py\"):\n            # Plugin paths can be relative to the config file location.\n            plugin_path = os_path_join(os.path.dirname(options.config_file), plugin_path)\n            if not os.path.isfile(plugin_path):\n                plugin_error(f'Can\\'t find plugin \"{plugin_path}\"')\n            # Use an absolute path to avoid populating the cache entry\n            # for 'tmp' during tests, since it will be different in\n            # different tests.\n            plugin_dir = os.path.abspath(os.path.dirname(plugin_path))\n            fnam = os.path.basename(plugin_path)\n            module_name = fnam[:-3]\n            sys.path.insert(0, plugin_dir)\n        elif re.search(r\"[\\\\/]\", plugin_path):\n            fnam = os.path.basename(plugin_path)\n            plugin_error(f'Plugin \"{fnam}\" does not have a .py extension')\n        else:\n            module_name = plugin_path\n\n        try:\n            module = importlib.import_module(module_name)\n        except Exception as exc:\n            plugin_error(f'Error importing plugin \"{plugin_path}\": {exc}')\n        finally:\n            if plugin_dir is not None:\n                assert sys.path[0] == plugin_dir\n                del sys.path[0]\n\n        if not hasattr(module, func_name):\n            plugin_error(\n                'Plugin \"{}\" does not define entry point function \"{}\"'.format(\n                    plugin_path, func_name\n                )\n            )\n\n        try:\n            plugin_type = getattr(module, func_name)(__version__)\n        except Exception:\n            print(f\"Error calling the plugin(version) entry point of {plugin_path}\\n\", file=stdout)\n            raise  # Propagate to display traceback\n\n        if not isinstance(plugin_type, type):\n            plugin_error(\n                'Type object expected as the return value of \"plugin\"; got {!r} (in {})'.format(\n                    plugin_type, plugin_path\n                )\n            )\n        if not issubclass(plugin_type, Plugin):\n            plugin_error(\n                'Return value of \"plugin\" must be a subclass of \"mypy.plugin.Plugin\" '\n                \"(in {})\".format(plugin_path)\n            )\n        try:\n            custom_plugins.append(plugin_type(options))\n            snapshot[module_name] = take_module_snapshot(module)\n        except Exception:\n            print(f\"Error constructing plugin instance of {plugin_type.__name__}\\n\", file=stdout)\n            raise  # Propagate to display traceback\n\n    return custom_plugins, snapshot"
+        }
+      ]
+    },
+    {
+      "path": "Lib/site-packages/mypy/modulefinder.py",
+      "prior_record_owners": [
+        "mypy-2.4.0.dist-info"
+      ],
+      "prior_verified_sha256": "33a4516c268d1069c55e2cb3a7fc94a506deb6a37a0f8954c29ce5a191557c63",
+      "excerpts": [
+        {
+          "first_line": 844,
+          "last_line": 884,
+          "text": "\n@functools.cache\ndef get_search_dirs(python_executable: str | None) -> tuple[list[str], list[str]]:\n    \"\"\"Find package directories for given python. Guaranteed to return absolute paths.\n\n    This runs a subprocess call, which generates a list of the directories in sys.path.\n    To avoid repeatedly calling a subprocess (which can be slow!) we\n    lru_cache the results.\n    \"\"\"\n\n    if python_executable is None:\n        return ([], [])\n    elif python_executable == sys.executable:\n        # Use running Python's package dirs\n        sys_path, site_packages = pyinfo.getsearchdirs()\n    else:\n        # Use subprocess to get the package directory of given Python\n        # executable\n        env = {**dict(os.environ), \"PYTHONSAFEPATH\": \"1\"}\n        try:\n            sys_path, site_packages = ast.literal_eval(\n                subprocess.check_output(\n                    [python_executable, pyinfo.__file__, \"getsearchdirs\"],\n                    env=env,\n                    stderr=subprocess.PIPE,\n                ).decode()\n            )\n        except subprocess.CalledProcessError as err:\n            print(err.stderr)\n            print(err.stdout)\n            raise\n        except OSError as err:\n            assert err.errno is not None\n            reason = os.strerror(err.errno)\n            raise CompileError(\n                [f\"mypy: Invalid python executable '{python_executable}': {reason}\"]\n            ) from err\n    return sys_path, site_packages\n\n\ndef compute_search_paths("
+        }
+      ]
+    },
+    {
+      "path": "Lib/site-packages/pydantic/mypy.py",
+      "prior_record_owners": [
+        "pydantic-2.13.5.dist-info"
+      ],
+      "prior_verified_sha256": "ca99e187b867f8bfa693ab16e0272b755d82e65c8ccdc33a153063db51ae7ec1",
+      "excerpts": [
+        {
+          "first_line": 1,
+          "last_line": 65,
+          "text": "\"\"\"This module includes classes and functions designed specifically for use with the mypy plugin.\"\"\"\n\nfrom __future__ import annotations\n\nimport sys\nfrom collections.abc import Iterator\nfrom configparser import ConfigParser\nfrom typing import Any, Callable\n\n# To avoid import error (https://github.com/python/mypy/issues/17726):\nimport mypy.types  # noqa: F401\nfrom mypy.errorcodes import ErrorCode\nfrom mypy.expandtype import expand_type, expand_type_by_instance\nfrom mypy.nodes import (\n    ARG_NAMED,\n    ARG_NAMED_OPT,\n    ARG_OPT,\n    ARG_POS,\n    ARG_STAR2,\n    INVARIANT,\n    MDEF,\n    Argument,\n    AssignmentStmt,\n    Block,\n    CallExpr,\n    ClassDef,\n    Context,\n    Decorator,\n    DictExpr,\n    EllipsisExpr,\n    Expression,\n    FuncDef,\n    IfStmt,\n    JsonDict,\n    MemberExpr,\n    NameExpr,\n    PassStmt,\n    PlaceholderNode,\n    RefExpr,\n    Statement,\n    StrExpr,\n    SymbolTableNode,\n    TempNode,\n    TypeAlias,\n    TypeInfo,\n    Var,\n)\nfrom mypy.options import Options\nfrom mypy.plugin import (\n    CheckerPluginInterface,\n    ClassDefContext,\n    DynamicClassDefContext,\n    MethodContext,\n    Plugin,\n    ReportConfigContext,\n    SemanticAnalyzerPluginInterface,\n)\nfrom mypy.plugins.common import (\n    deserialize_and_fixup_type,\n)\nfrom mypy.semanal import set_callable_name\nfrom mypy.server.trigger import make_wildcard_trigger\nfrom mypy.state import state\nfrom mypy.type_visitor import TypeTranslator\nfrom mypy.typeops import map_type_from_supertype"
+        }
+      ]
+    },
+    {
+      "path": "Lib/site-packages/win32/lib/pywin32_bootstrap.py",
+      "prior_record_owners": [
+        "pywin32-312.dist-info"
+      ],
+      "prior_verified_sha256": "fd31f27bc85a6b9c974670838b6eefafb32991be4a9f840f96a4f5524df3b3c3",
+      "excerpts": [
+        {
+          "first_line": 1,
+          "last_line": 21,
+          "text": "# Imported by pywin32.pth to bootstrap the pywin32 environment in \"portable\"\n# environments or any other case where the post-install script isn't run.\n#\n# In short, there's a directory installed by pywin32 named 'pywin32_system32'\n# with some important DLLs which need to be found by Python when some pywin32\n# modules are imported.\n\n\ntry:\n    import pywin32_system32\nexcept ImportError:  # Python \u22653.6: replace ImportError with ModuleNotFoundError\n    pass\nelse:\n    import os\n\n    # We're guaranteed only that __path__: Iterable[str]\n    # https://docs.python.org/3/reference/import.html#path-attributes-on-modules\n    for path in pywin32_system32.__path__:\n        if os.path.isdir(path):\n            os.add_dll_directory(path)\n            break"
+        }
+      ]
+    },
+    {
+      "path": "formal-v2/pregate.py",
+      "sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+      "excerpts": [
+        {
+          "first_line": 280,
+          "last_line": 300,
+          "text": "        return hashlib.sha256(blob(path)).hexdigest()\n\n    def read_guard_module(module):\n        relative = module.replace(\".\", \"/\")\n        for candidate in (relative + \".py\", relative + \"/__init__.py\", \"src/\" + relative + \".py\", \"src/\" + relative + \"/__init__.py\"):\n            if candidate in tracked:\n                return text(candidate)\n        return None\n\n    # 2/3 ruff + mypy on changed .py\n    if py and \"--affected-only\" not in sys.argv:\n        for args in ([\"check\"], [\"format\", \"--check\"]):\n            r = subprocess.run([str(VENV / \"ruff.exe\"), *args, *py], cwd=wt, capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\")\n            if r.returncode != 0:\n                failures.append(f\"ruff {' '.join(args)}:\\n  \" + \"\\n  \".join((r.stdout + r.stderr).strip().splitlines()[-15:]))\n        if \"--no-mypy\" not in sys.argv:\n            r = subprocess.run([str(VENV / \"python.exe\"), \"-m\", \"mypy\", \"--strict\", *py], cwd=wt, capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\")\n            if r.returncode != 0:\n                failures.append(\"mypy --strict:\\n  \" + \"\\n  \".join(r.stdout.strip().splitlines()[-15:]))\n    # 4 safe-box MANIFEST (TW1) against committed bytes\n    if MANIFEST in tracked:"
+        }
+      ]
+    }
+  ]
+}

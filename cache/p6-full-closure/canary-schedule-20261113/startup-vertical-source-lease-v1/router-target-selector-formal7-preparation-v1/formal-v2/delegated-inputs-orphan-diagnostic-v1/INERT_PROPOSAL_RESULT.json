@@ -1,0 +1,50 @@
+{
+  "status": "PASS_NEW_PUBLIC_INERT_CONTROLS_ONLY",
+  "source_sha256": "db9c85b3ef8fb0729a5ba19119afabe0e89552caec200a12709b3eb7cae766f6",
+  "controls": [
+    {
+      "control": "all_static_inputs_with_fixed_execution_namespace",
+      "pass": true
+    },
+    {
+      "control": "unselected_normal_and_pytest_cache_bodies_not_read",
+      "pass": true
+    },
+    {
+      "control": "completed_package_facts_recoverable_not_auto_acceptance",
+      "pass": true
+    },
+    {
+      "control": "partial_last_frame_preserves_prior_package_facts",
+      "pass": true
+    },
+    {
+      "control": "unselected_static_source_integrity_still_required",
+      "pass": true
+    },
+    {
+      "control": "later_package_failure_preserves_completed_package",
+      "pass": true
+    },
+    {
+      "control": "legacy_selected_bytecode_still_authenticates",
+      "pass": true
+    },
+    {
+      "control": "unregistered_selected_source_still_refused",
+      "pass": true
+    },
+    {
+      "control": "unowned_tagged_cache_not_blindly_waived",
+      "pass": true
+    },
+    {
+      "control": "unregistered_native_candidate_still_refused",
+      "pass": true
+    }
+  ],
+  "actual_package_hashes": 0,
+  "actual_capture": false,
+  "actual_project_git": false,
+  "package_imports": false
+}

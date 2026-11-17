@@ -1,0 +1,306 @@
+{
+  "reviewer": "Codex delegated independent read-only review /root/recovery_source/typing_test5_review",
+  "scope": "ONE test typing delta only; source inspection without product imports, execution, Git, Mypy or runtime tests",
+  "verdict": "C0 — no source-level blocking finding in this bounded delta",
+  "findings": [],
+  "acceptance_limits": {
+    "source_only": true,
+    "type_acceptance": "UNRUN / NOT CLAIMED",
+    "test_acceptance": "UNRUN / NOT CLAIMED",
+    "whole_phase_acceptance": "NOT CLAIMED",
+    "product_sources_modified": false
+  },
+  "inputs": {
+    "freeze": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\joint7-test-typing-r9-v1\\SOURCE_FREEZE.json",
+      "sha256": "29e760d75110fa5f2e593b05cc3bee679515734a925bf41d0d51a1f5751935f4",
+      "bytes": 1382
+    },
+    "before": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-system-r8\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "beb5a643d79734e77d5db20698c420341fe4ccfcd1710afaef6c6038d107ee3f",
+      "bytes": 60524
+    },
+    "candidate": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\joint7-test-typing-r9-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "bytes": 60747
+    },
+    "original44_selectors": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\final-system-r8\\SELECTORS.json",
+      "sha256": "061cc0fb1abe0ddbf647ece7c81bcdf87d700179d0384c56ae48be29ed0473b4",
+      "bytes": 5305
+    },
+    "original_execution": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-system-r8\\src\\trader\\sys\\service\\paper_execution.py",
+      "sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "bytes": 63568
+    },
+    "defining_boot_helper": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\sys\\power\\boot.py",
+      "sha256": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+      "bytes": 1254
+    },
+    "external_44th_case_file": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-system-r8\\tests\\unit\\service\\test_native_paper_service.py",
+      "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "bytes": 52561
+    }
+  },
+  "freeze_identity_before_and_after": "EXACT",
+  "whole_raw_diff": "--- delivery-system-r8/tests/unit/service/test_default_paper_execution.py\n+++ joint7-test-typing-r9-v1/candidate/tests/unit/service/test_default_paper_execution.py\n@@ -32,6 +32,7 @@\n from trader.store.repos.events import read_events\n from trader.store.repos.paper import PaperRepository\n from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent\n+from trader.sys.power.boot import read_boot_id\n from trader.sys.service import paper_execution, paper_financial_source, paper_service\n from trader.sys.service.paper_entry import NativePaperEntryAdmission\n from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable\n@@ -1334,6 +1335,7 @@\n ) -> tuple[tuple[str, PaperRiskEvent], ...]:\n     paper = owner._runtime._paper\n     assert paper is not None\n+    recorded: list[tuple[tuple[str, PaperRiskEvent], ...]] = []\n \n     def read(writer: WriterConnection) -> tuple[tuple[str, PaperRiskEvent], ...]:\n         assert writer is paper.owner._writer\n@@ -1345,9 +1347,13 @@\n             if event.kind == PAPER_RISK_EVENT_KIND\n         )\n         assert events\n+        recorded.append(events)\n         return events\n \n-    return await paper.owner.run(read)\n+    result: object = await paper.owner.run(read)\n+    assert len(recorded) == 1\n+    assert result is recorded[0]\n+    return recorded[0]\n \n \n def _system_ledger_donor(_records: object) -> None:\n@@ -1358,7 +1364,7 @@\n def _donate_after_original_boot(\n     mutation: pytest.MonkeyPatch, original: FunctionType, donor: FunctionType, damage: str\n ) -> Iterator[list[bool]]:\n-    code = paper_execution.read_boot_id.__code__\n+    code = read_boot_id.__code__\n     constructor = paper_execution.NativePaperExecution.__init__.__code__\n     monitor = sys.monitoring\n     tools = tuple(monitor.get_tool(index) for index in range(6))\n",
+  "raw_proof": {
+    "only_five_replacements": true,
+    "forward_to_candidate": "EXACT",
+    "inverse_to_before": "EXACT",
+    "inverse_sha256": "beb5a643d79734e77d5db20698c420341fe4ccfcd1710afaef6c6038d107ee3f",
+    "line_endings": "Both LF only; no unrelated byte delta"
+  },
+  "ast_proof": {
+    "whole_module_inverse": "EXACT",
+    "changed_top_level_functions": [
+      "_actual_system_events",
+      "_donate_after_original_boot"
+    ],
+    "all_27_test_functions_including_bodies": "EXACT",
+    "all_decorators_arguments_return_annotations": "EXACT",
+    "all_other_function_ast": "EXACT",
+    "old_assertions": 250,
+    "new_assertions": 252,
+    "original_assertions_and_order": "EXACT after removal of only the two new assertions",
+    "original_literals_oracles_deadlines_guard_order": "EXACT by whole raw/AST inverse and unchanged test bodies"
+  },
+  "same_tuple_proof": {
+    "callback_call": "The original await paper.owner.run(read) expression and sole original read callback are retained.",
+    "producer": "events is constructed once as the original tuple; recorded.append(events) appends that same object immediately before return events.",
+    "checks": [
+      "assert len(recorded) == 1",
+      "assert result is recorded[0]"
+    ],
+    "returned": "recorded[0] is the identical original callback tuple, not a reconstructed or filtered tuple.",
+    "original_callback_guards": "writer identity, transaction inactivity, AuditLog.verify(), nonempty events retained in original order."
+  },
+  "boot_helper_proof": {
+    "test_import": "from trader.sys.power.boot import read_boot_id",
+    "execution_import": "from trader.sys.power.boot import read_boot_id",
+    "definition": "read_boot_id in src/trader/sys/power/boot.py",
+    "original_execution_call_count": 1,
+    "runtime_rebinding_added": false,
+    "monitoring_and_guard_order": "The code-object source is the only changed expression in _donate_after_original_boot; constructor comparison, original callback, donation branch, monitor lifecycle and restoration assertions are otherwise exact."
+  },
+  "original44_cases": {
+    "selector_sha256": "061cc0fb1abe0ddbf647ece7c81bcdf87d700179d0384c56ae48be29ed0473b4",
+    "total": 44,
+    "candidate_file_tests": 27,
+    "candidate_file_literal_cases": 43,
+    "other_file_cases": 1,
+    "external_selector": "tests/unit/service/test_native_paper_service.py::test_service_execution_factory_metadata_is_held_before_first_owner",
+    "all_selectors_resolve_in_inspected_sources": true,
+    "all_candidate_test_bodies_and_literal_payloads": "EXACT",
+    "reserved_request_parametrize_names": 0,
+    "details": {
+      "test_service_constructs_same_preview_primary_without_starting_or_writing": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_owner_start_uses_actual_native_hub_and_all_selected_keys": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_cancelled_start_observer_retains_actual_hub_task_until_released": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_foreign_execution_inputs_refuse_before_donated_getter_and_restore": {
+        "cases": 3,
+        "literal_parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "values": [
+              "owner",
+              "hub",
+              "preview"
+            ]
+          }
+        ]
+      },
+      "test_original_market_call_is_outside_read_scope_and_before_intake": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_same_issued_owner_replacement_refuses_before_donor_and_restores": {
+        "cases": 3,
+        "literal_parameters": [
+          {
+            "names": [
+              "field"
+            ],
+            "values": [
+              "_hub",
+              "_preview",
+              "_financial"
+            ]
+          }
+        ]
+      },
+      "test_original_constructor_code_donation_refuses_before_body_and_restores": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_real_market_observer_cancel_keeps_worker_and_close_until_original_release": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_all_selected_keys_reach_original_watch_without_reference_pair_selection": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_real_events_remain_dirty_while_original_market_lock_is_held": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_service_ingress_refuses_owner_helper_donation_before_any_callback": {
+        "cases": 5,
+        "literal_parameters": [
+          {
+            "names": [
+              "operation"
+            ],
+            "values": [
+              "state",
+              "start",
+              "submit",
+              "evaluate",
+              "settings"
+            ]
+          }
+        ]
+      },
+      "test_empty_original_selection_refuses_before_hub_start_and_restores": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_all_selected_membership_changes_refuse_and_restore": {
+        "cases": 2,
+        "literal_parameters": [
+          {
+            "names": [
+              "replacement"
+            ],
+            "values": [
+              "subset",
+              "empty"
+            ]
+          }
+        ]
+      },
+      "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_original_settings_preparation_uses_same_retained_intake_parent": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_actual_market_return_refuses_changed_owner_helper_before_donor": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_absent_builtin_alias_refuses_before_original_service_callback": {
+        "cases": 6,
+        "literal_parameters": [
+          {
+            "names": [
+              "name"
+            ],
+            "values": [
+              "vars",
+              "type",
+              "tuple",
+              "all",
+              "sum",
+              "object"
+            ]
+          }
+        ]
+      },
+      "test_issued_parts_replacement_refuses_before_its_quotes_property": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_actual_subscription_swap_refuses_before_donated_closed_property": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_detached_request_failure_remains_until_original_close_consumes_it": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_two_actual_selected_keys_start_and_publish_without_subset": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_post_quiesce_cleanup_donation_refuses_before_original_actor_release": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor": {
+        "cases": 1,
+        "literal_parameters": []
+      },
+      "test_original_market_projection_refuses_donation_before_service_start": {
+        "cases": 2,
+        "literal_parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "values": [
+              "alias",
+              "code"
+            ]
+          }
+        ]
+      },
+      "test_original_boot_return_refuses_system_helper_donation_and_restores": {
+        "cases": 2,
+        "literal_parameters": [
+          {
+            "names": [
+              "damage"
+            ],
+            "values": [
+              "alias",
+              "code"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "checks_run": [
+    "stdlib SHA-256 of explicit files before and after",
+    "stdlib raw exact inverse and whole unified diff inspection",
+    "stdlib AST-only inverse and invariant proof",
+    "stdlib literal selector and parameter inspection",
+    "source-only import/definition inspection"
+  ],
+  "checks_not_run": [
+    "Git",
+    "product imports",
+    "product execution",
+    "Mypy",
+    "pytest",
+    "Linux/router/native runtime gates"
+  ]
+}

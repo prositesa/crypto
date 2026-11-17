@@ -1,0 +1,31 @@
+{
+ "scenario": "S01",
+ "provider": "codex_cli",
+ "title": "schema-valid-answer",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/codex/case2-exec-success.txt (sha256 98cc700dd01a721a..., captured 2026-10-24)",
+ "derivation": "the captured stream as it is (thread id normalized)",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long token runs); thread ids normalized to <redacted:uuid> here (the corpus forbids uuid shapes)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": 0,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"thread.started\",\"thread_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"Code Mode is unavailable because failed to spawn code-mode host /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.\"}}",
+   "{\"type\":\"turn.started\"}",
+   "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"agent_message\",\"text\":\"{\\\"ok\\\":true,\\\"n\\\":5840}\"}}",
+   "{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":10148,\"cached_input_tokens\":0,\"cache_write_input_tokens\":0,\"output_tokens\":20,\"reasoning_output_tokens\":0}}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": null,
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": "{\"ok\":true,\"n\":5840}"
+ }
+}

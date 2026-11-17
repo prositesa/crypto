@@ -1,0 +1,82 @@
+{
+  "at": "2026-11-17T07:03:20.437808+00:00",
+  "scope": "Configured Ruff only; no imports/runtime/Mypy",
+  "rows": [
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "before": "4228a35f958073cbc71ef616c91a0bb97b96621251164b89bc527b5c94dc5ef9",
+      "after": "f55ec4c613dc5e3f7ce5ff45874adaf0be932548dabe4bdc3ee421cd0059750d",
+      "format_stderr": "",
+      "ast_same": true
+    },
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "before": "bacc21502ff0db2974a3a6d134e62cc90a12bf492e24718bc2037267cf4e2cb4",
+      "after": "bacc21502ff0db2974a3a6d134e62cc90a12bf492e24718bc2037267cf4e2cb4",
+      "format_stderr": "",
+      "ast_same": true
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+--- original/run_source_home_fix_healthy1.py
++++ prepared/run_source_home_fix_healthy1.py
+@@ -18,16 +18,16 @@
+ HEAD=INTEGRATION['source_head']
+ TREE=INTEGRATION['source_tree']
+ assert all(type(value) is str and len(value)==40 and all(c in '0123456789abcdef' for c in value) for value in (HEAD,TREE))
+-assert INTEGRATION['path']=='tests/unit/ctl/test_stage_a_wiring.py'
+-assert INTEGRATION['before_sha256']=='24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d'
+-assert INTEGRATION['after_sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'
+-assert INTEGRATION['source_freeze']=='5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9'
+-assert INTEGRATION['actual_type1']=='e6607c25759e36c5898c03fd61bd642f01fae01a3971b2bc4012152df035489e'
+-assert INTEGRATION['independent_review']=='a6504899f41e141197b90b086154e73751a941205bab4e74bdc8b1185e4f622a'
++assert INTEGRATION['path']=='src/trader/admin/ctl/market_source.py'
++assert INTEGRATION['before_sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'
++assert INTEGRATION['after_sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'
++assert INTEGRATION['source_freeze']=='38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c'
++assert INTEGRATION['actual_type1']=='8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431'
++assert INTEGRATION['independent_review']=='4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1'
+ assert INTEGRATION['physical_integration_source_only'] is True
+-F=R/'.claude/worktrees/p5-candle-observer-r4-healthy1-a'
+-N=R/'.cache/p5-candle-observer-r4-healthy1/DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
+-LABEL='DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-source-home-fix-healthy1-a'
++N=R/'.cache/p5-source-home-fix-healthy1/DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
++LABEL='DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+@@ -115,7 +115,8 @@
+ before=capture()
+ assert before['files'][INTEGRATION['path']]['sha256']==INTEGRATION['after_sha256']
+ assert before['files']['src/trader/marketdata/candle_store.py']['sha256']=='83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd'
+-assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'
++assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'
++assert before['files']['tests/unit/ctl/test_stage_a_wiring.py']['sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'
+ bsha=dump('BEFORE.json',before)
+ SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication',)
+ literal_inputs={};total_cases=0

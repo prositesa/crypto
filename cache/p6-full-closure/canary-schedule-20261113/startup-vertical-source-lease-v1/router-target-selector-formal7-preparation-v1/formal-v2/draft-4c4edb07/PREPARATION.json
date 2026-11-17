@@ -1,0 +1,25 @@
+{
+  "status": "PREPARED_ONLY_NO_DISPATCH",
+  "files": {
+    "DISPATCHER.py": {
+      "sha256": "4c4edb07f7a90107df1616b37f19616e359dfb16fb9dca2ee021e1b0b9a895ed",
+      "bytes": 23415
+    },
+    "REMOTE_METRICS.py": {
+      "sha256": "6cb78a9603d8106b547665a6ce9df2deaae293f038ae95bad3351df94b757008",
+      "bytes": 6973
+    },
+    "PREPARE.py": {
+      "sha256": "d8086196be0a7db802e40bd9afb6672ddce72252e93e5e175ecbc03060dd227c",
+      "bytes": 1959
+    }
+  },
+  "metrics_original_sha256": "19e3e85d975e13c3619d584ac2a04146160ba4548d5af71f86066f490fc47d37",
+  "metrics_delta": "Only fixed formal labels and A/B work path; no cmdline/environ reader.",
+  "original_e385_preserved": true,
+  "original_fixed_tools_unchanged": true,
+  "preparation_failures": [
+    "Read-only guessed old summary path absent; no source or old artifact changed.",
+    "Inline PowerShell/Python quoting SyntaxError before execution; replaced with this literal script."
+  ]
+}

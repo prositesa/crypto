@@ -1,0 +1,17 @@
+{
+  "failures": [
+    {
+      "action": "read approved claim to terminal",
+      "error": "UnicodeEncodeError cp1256 while printing decoded UTF-8 arrow",
+      "effect": "read-only; corrected stdout UTF-8; claim SHA verified before error"
+    },
+    {
+      "action": "bounded existing test range read",
+      "error": "IndexError after printing final line2102 because requested ending2107",
+      "effect": "read-only; all requested relevant test bodies already printed; no source mutation"
+    }
+  ],
+  "product_imports": false,
+  "runtime": false,
+  "Mypy": false
+}

@@ -1,0 +1,239 @@
+{
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW_NOT_ADOPTED_NOT_EXECUTED",
+  "old_helper_sha256": "db9c85b3ef8fb0729a5ba19119afabe0e89552caec200a12709b3eb7cae766f6",
+  "proposed_helper_sha256": "5857b29714057a35957eba5b70a12e122d80e6e859e217d0e30ca2c2dbfe7d64",
+  "changed_existing_definitions": [
+    "authenticate_pyc",
+    "capture",
+    "classify_bytecode",
+    "distribution_capture"
+  ],
+  "new_definitions": [
+    "input_metadata_stamp",
+    "load_resume",
+    "require_source_filename",
+    "reuse_static"
+  ],
+  "failure2": {
+    "journal_sha256": "5ed155fd89c0c23bbb037d9fc2808bfd9fe9fa7333b9fb9f0bda85adb415a149",
+    "counts": {
+      "BEGIN": 1,
+      "STATIC_PACKAGE_COMPLETE": 61,
+      "OUTSIDE_EXECUTED_NAMESPACE": 2852,
+      "EXECUTED_BYTECODE_COMPLETE": 1160,
+      "ERROR": 1
+    },
+    "frames": 4075,
+    "error": {
+      "data": {
+        "message": "pyc source filename escapes authenticated source",
+        "path": "Scripts/__pycache__/pywin32_postinstall.cpython-314.pyc",
+        "stage": "BYTECODE_EXECUTION_CLASSIFICATION",
+        "type": "RuntimeError"
+      },
+      "kind": "ERROR",
+      "sequence": 4075
+    },
+    "exact_code_filename": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\../../Scripts/pywin32_postinstall.py",
+    "pyc_sha256": "678b2fefe61843dd06d6cdf77795e904828e610fa09c3ecd2a4a610154c373a6"
+  },
+  "resume_admission": [
+    "pinned prior complete journal including exact failure",
+    "pinned reviewed helper and frozen ba89 source/tree",
+    "explicit reviewed unchanged venv/Rsrc lease from prior capture",
+    "all current RECORD hashes/names match saved BEGIN",
+    "all saved static digests match RECORD declarations and current sizes",
+    "metadata/reparse-safe complete current census and before/after fence",
+    "only missing selected bytecode proof authenticated; prior facts retain provenance",
+    "tail configuration/startup/Rsrc remains required"
+  ],
+  "controls": {
+    "resume": {
+      "status": "PASS_PUBLIC_INERT_CONTROLS_ONLY",
+      "source_sha256": "5857b29714057a35957eba5b70a12e122d80e6e859e217d0e30ca2c2dbfe7d64",
+      "checks": [
+        {
+          "control": "legitimate_dotdot_compiler_filename_exact_compiled_body",
+          "pass": true
+        },
+        {
+          "control": "different_source_filename_refused",
+          "pass": true
+        },
+        {
+          "control": "lexical_escape_before_same_filename_refused",
+          "pass": true
+        },
+        {
+          "control": "protected_component_even_cancelled_refused",
+          "pass": true
+        },
+        {
+          "control": "relative_compiler_filename_refused",
+          "pass": true
+        },
+        {
+          "control": "recorded_scripts_utility_outside_fixed_import_roots",
+          "pass": true
+        },
+        {
+          "control": "unknown_non_site_root_refused",
+          "pass": true
+        },
+        {
+          "control": "scripts_inserted_as_execution_namespace_refused",
+          "pass": true
+        },
+        {
+          "control": "resume_reuses_all_static_and_prior_execution_facts_without_body_replay",
+          "pass": true
+        },
+        {
+          "control": "prior_scripts_execution_fact_reclassified_without_executing_or_reading_body",
+          "pass": true
+        },
+        {
+          "control": "new_progress_explicitly_identifies_reused_facts",
+          "pass": true
+        },
+        {
+          "control": "changed_record_context_refused_before_resume",
+          "pass": true
+        },
+        {
+          "control": "saved_static_pin_must_match_record_declaration",
+          "pass": true
+        },
+        {
+          "control": "new_unrecorded_namespace_input_refused",
+          "pass": true
+        },
+        {
+          "control": "only_missing_execution_fact_is_authenticated",
+          "pass": true
+        },
+        {
+          "control": "current_before_after_metadata_drift_refused",
+          "pass": true
+        },
+        {
+          "control": "normalized_name_does_not_bypass_source_hash_or_code_authentication",
+          "pass": true
+        }
+      ],
+      "count": 17,
+      "actual_capture": false,
+      "actual_package_body_hashes": 0,
+      "actual_git": false,
+      "actual_package_or_project_execution": false
+    },
+    "regression": {
+      "status": "PASS_NEW_PUBLIC_INERT_CONTROLS_ONLY",
+      "source_sha256": "5857b29714057a35957eba5b70a12e122d80e6e859e217d0e30ca2c2dbfe7d64",
+      "controls": [
+        {
+          "control": "all_static_inputs_with_fixed_execution_namespace",
+          "pass": true
+        },
+        {
+          "control": "unselected_normal_and_pytest_cache_bodies_not_read",
+          "pass": true
+        },
+        {
+          "control": "completed_package_facts_recoverable_not_auto_acceptance",
+          "pass": true
+        },
+        {
+          "control": "partial_last_frame_preserves_prior_package_facts",
+          "pass": true
+        },
+        {
+          "control": "unselected_static_source_integrity_still_required",
+          "pass": true
+        },
+        {
+          "control": "later_package_failure_preserves_completed_package",
+          "pass": true
+        },
+        {
+          "control": "legacy_selected_bytecode_still_authenticates",
+          "pass": true
+        },
+        {
+          "control": "unregistered_selected_source_still_refused",
+          "pass": true
+        },
+        {
+          "control": "unowned_tagged_cache_not_blindly_waived",
+          "pass": true
+        },
+        {
+          "control": "unregistered_native_candidate_still_refused",
+          "pass": true
+        }
+      ],
+      "actual_package_hashes": 0,
+      "actual_capture": false,
+      "actual_project_git": false,
+      "package_imports": false
+    }
+  },
+  "rsrc_status": "STRICT_AUTHENTICATION_RETAINED",
+  "actual_capture": false,
+  "actual_gate": false,
+  "original_helper_unchanged": true,
+  "files": {
+    "BUILD_RESUME.py": {
+      "sha256": "f7a8bf3bb966eb6c5996e7669b5d23ffbd0d6a8db932546ab1390aab38d9832a",
+      "bytes": 13087
+    },
+    "DIFF_FROM_DB9.patch": {
+      "sha256": "2455bf6193f14f6d9de72549b1bbce556ccee5db0fa7733ee52d5cf174b22f00",
+      "bytes": 16392
+    },
+    "EXECUTION_PATH_EVIDENCE.json": {
+      "sha256": "9fd92a9dce8af8f8bd2a5f04865184cdbac903c4be3c86756de77a905c6411a4",
+      "bytes": 13289
+    },
+    "FIXED_STARTUP_PATHS.json": {
+      "sha256": "d6d2a65e0e70c3d546b0459dbeaa7c2d9ce472b354ef0d529d84acfdf7e82586",
+      "bytes": 2188
+    },
+    "INERT_BASE_CONTROLS.py": {
+      "sha256": "5c0b44fbe19c184639476d1b66ea5d3faf3983b52961c3ceb6d01f86f1d61a51",
+      "bytes": 7268
+    },
+    "INERT_PROPOSAL_RESULT.json": {
+      "sha256": "46dcc18072e76dd1a6587a1b4f45531ac52464b483a5028dd35e9b98b2a7cb03",
+      "bytes": 1274
+    },
+    "INERT_RESUME_CONTROLS.py": {
+      "sha256": "cc47be1a8986b79eb7ebb8d3634ba4f7a8e4cb40904354aa4944f97442c6df8e",
+      "bytes": 10526
+    },
+    "INERT_RESUME_RESULT.json": {
+      "sha256": "c91e4f46fa65134ed5f0b524ec973c459a504d163bc13b608011ae200cfd172d",
+      "bytes": 2090
+    },
+    "ISOLATED_BASE_PATH.json": {
+      "sha256": "4885cf0aaff69439ffb3f591bd508c2d353cf82796e2d01d100d55b12e65d803",
+      "bytes": 1179
+    },
+    "ISOLATED_BASE_PATH.stdout": {
+      "sha256": "9ab2a7d2be30c10af8231182f4bb6d99253935796a080fa5a87b8d3f37c30fd9",
+      "bytes": 560
+    },
+    "PROPOSED_DELEGATED_INPUTS.py": {
+      "sha256": "5857b29714057a35957eba5b70a12e122d80e6e859e217d0e30ca2c2dbfe7d64",
+      "bytes": 36983
+    },
+    "RSRC_PYC_METADATA.json": {
+      "sha256": "c5e047034bece28ae600475e92081b77de65fc54e35b5dbd615f4b3f5a5de235",
+      "bytes": 25950
+    },
+    "SEAL_RESUME.py": {
+      "sha256": "f96011161c003246734b594f311ad5c910c440972b98ae48dd807482c6089f1a",
+      "bytes": 6113
+    }
+  }
+}

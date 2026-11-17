@@ -1,0 +1,81 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+    --> scripts\sync_state.py:2644:44
+     |
+2642 |         header, separator, name = record.partition("\t")
+2643 |         fields = header.split()
+2644 |         if not separator or len(fields) != 3 or not name or name in seen:
+     |                                            ^
+2645 |             raise WorktreePrivacyError("UNQUALIFIED: malformed Git metadata")
+2646 |         seen.add(name)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\scaffold\test_sync_state.py:2294:9
+     |
+2292 |         command = sync.git_subcommand(argv)
+2293 |         calls.append(command)
+2294 |         assert env is not None and env["GIT_OPTIONAL_LOCKS"] == "0"
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2295 |         assert cwd is None and stdin is None and timeout == sync.QUICK_TIMEOUT_S
+2296 |         if command == "rev-parse":
+     |
+help: Break down assertion into multiple parts
+     |
+2293 |         calls.append(command)
+     -         assert env is not None and env["GIT_OPTIONAL_LOCKS"] == "0"
+2294 +         assert env is not None
+2295 +         assert env["GIT_OPTIONAL_LOCKS"] == "0"
+2296 |         assert cwd is None and stdin is None and timeout == sync.QUICK_TIMEOUT_S
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\scaffold\test_sync_state.py:2295:9
+     |
+2293 |         calls.append(command)
+2294 |         assert env is not None and env["GIT_OPTIONAL_LOCKS"] == "0"
+2295 |         assert cwd is None and stdin is None and timeout == sync.QUICK_TIMEOUT_S
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2296 |         if command == "rev-parse":
+2297 |             return Done(0, (next(remaining) + "\n").encode())
+     |
+help: Break down assertion into multiple parts
+     |
+2294 |         assert env is not None and env["GIT_OPTIONAL_LOCKS"] == "0"
+     -         assert cwd is None and stdin is None and timeout == sync.QUICK_TIMEOUT_S
+2295 +         assert cwd is None and stdin is None
+2296 +         assert timeout == sync.QUICK_TIMEOUT_S
+2297 |         if command == "rev-parse":
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\unit\scaffold\test_sync_state.py:2299:13
+     |
+2297 |             return Done(0, (next(remaining) + "\n").encode())
+2298 |         if command == "ls-tree":
+2299 |             assert "-l" not in argv and "--long" not in argv
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2300 |             return Done(0, tree)
+2301 |         if command == "ls-files":
+     |
+help: Break down assertion into multiple parts
+     |
+2298 |         if command == "ls-tree":
+     -             assert "-l" not in argv and "--long" not in argv
+2299 +             assert "-l" not in argv
+2300 +             assert "--long" not in argv
+2301 |             return Done(0, tree)
+     |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+    --> tests\unit\scaffold\test_sync_state.py:2350:5
+     |
+2349 | @pytest.mark.parametrize(
+2350 |     "tree,index",
+     |     ^^^^^^^^^^^^
+2351 |     [
+2352 |         (b"100644 blob " + b"b" * 40 + b"\tpublic.txt", b""),
+     |
+help: Use a `tuple` for the first argument
+
+Found 5 errors.
+[*] 3 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

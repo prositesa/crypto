@@ -1,0 +1,79 @@
+{
+  "status": "PASS_PUBLIC_INERT_CONTROLS_ONLY",
+  "source_sha256": "5857b29714057a35957eba5b70a12e122d80e6e859e217d0e30ca2c2dbfe7d64",
+  "checks": [
+    {
+      "control": "legitimate_dotdot_compiler_filename_exact_compiled_body",
+      "pass": true
+    },
+    {
+      "control": "different_source_filename_refused",
+      "pass": true
+    },
+    {
+      "control": "lexical_escape_before_same_filename_refused",
+      "pass": true
+    },
+    {
+      "control": "protected_component_even_cancelled_refused",
+      "pass": true
+    },
+    {
+      "control": "relative_compiler_filename_refused",
+      "pass": true
+    },
+    {
+      "control": "recorded_scripts_utility_outside_fixed_import_roots",
+      "pass": true
+    },
+    {
+      "control": "unknown_non_site_root_refused",
+      "pass": true
+    },
+    {
+      "control": "scripts_inserted_as_execution_namespace_refused",
+      "pass": true
+    },
+    {
+      "control": "resume_reuses_all_static_and_prior_execution_facts_without_body_replay",
+      "pass": true
+    },
+    {
+      "control": "prior_scripts_execution_fact_reclassified_without_executing_or_reading_body",
+      "pass": true
+    },
+    {
+      "control": "new_progress_explicitly_identifies_reused_facts",
+      "pass": true
+    },
+    {
+      "control": "changed_record_context_refused_before_resume",
+      "pass": true
+    },
+    {
+      "control": "saved_static_pin_must_match_record_declaration",
+      "pass": true
+    },
+    {
+      "control": "new_unrecorded_namespace_input_refused",
+      "pass": true
+    },
+    {
+      "control": "only_missing_execution_fact_is_authenticated",
+      "pass": true
+    },
+    {
+      "control": "current_before_after_metadata_drift_refused",
+      "pass": true
+    },
+    {
+      "control": "normalized_name_does_not_bypass_source_hash_or_code_authentication",
+      "pass": true
+    }
+  ],
+  "count": 17,
+  "actual_capture": false,
+  "actual_package_body_hashes": 0,
+  "actual_git": false,
+  "actual_package_or_project_execution": false
+}

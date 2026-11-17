@@ -1,0 +1,36 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-source-home-fix-healthy1-a",
+ "label": "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+  "--",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication"
+ ],
+ "before": {
+  "utc": "2026-11-17T07:02:03Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "after": {
+  "utc": "2026-11-17T07:03:07Z",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "2b5194c696a79fd8ff2f1cac2242dab60c1660fec3af5625792064b6583d2edf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

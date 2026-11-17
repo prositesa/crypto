@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-17T07:34:56.369137+00:00",
+  "label": "DIAG-P5-FACTORY-FAILED7-HOME-A",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "expected_cases": 7,
+  "maxfail": 1,
+  "unreported_selected_case_count": 6,
+  "wrapper_exit": 1,
+  "pytest_step_exit": 1,
+  "pytest_report_exit_status": 1,
+  "exit_values_preserved_separately": true,
+  "seconds": 21.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "c74ec0dc28e79c53ed0404be869f6337496181ee6f3e06a2a9262363abb88a5d",
+      "bytes": 2028
+    },
+    "summary.json": {
+      "sha256": "0a59d9e5e8eab1f68d87064d50ab05107300e5d694525e21924368952761664b",
+      "bytes": 1465
+    },
+    "pytest-A.log": {
+      "sha256": "7ab63dcae98b71c2305d17efb3860c37975f0b33d22c8471c9f0116782fb1af0",
+      "bytes": 9903
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-FACTORY-FAILED7-HOME-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [],
+  "bounded_parse_errors": [],
+  "explicit_marker_lines": 0,
+  "rows_overflow": false,
+  "original_failures": [
+    {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "fingerprint": "8b9a7f0a2d037795fa75afcf40e889fc43a2f74261287d8dac88fd6ad25db49a",
+      "lines": [
+        "E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)"
+      ]
+    }
+  ],
+  "interpretation_limit": "Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

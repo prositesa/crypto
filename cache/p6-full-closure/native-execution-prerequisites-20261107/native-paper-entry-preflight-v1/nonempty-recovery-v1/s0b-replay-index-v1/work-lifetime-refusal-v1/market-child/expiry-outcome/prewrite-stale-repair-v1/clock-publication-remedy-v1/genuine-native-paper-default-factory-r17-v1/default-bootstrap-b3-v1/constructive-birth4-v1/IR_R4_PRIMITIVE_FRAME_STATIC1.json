@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-17T07:02:55.034719+00:00",
+  "scope": "AST/compile and configured Ruff only; no product imports/runtime/Mypy",
+  "rows": [
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "sha256": "b2ae97217780d20de0ea1f155f2b8c827f017fc18c90a413871f2ae1845d0d80",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 1,
+      "stdout": "complex-structure: `_complete_service_birth` is too complex (14 > 12)\n    --> src\\trader\\sys\\service\\paper_service.py:1615:5\n     |\n1615 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1616 |     origins: _NativeInputOriginTable,\n1617 |     owned: Callable[..., _Inputs | None],\n     |\n\ntoo-many-statements: Too many statements (57 > 50)\n    --> src\\trader\\sys\\service\\paper_service.py:1615:5\n     |\n1615 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1616 |     origins: _NativeInputOriginTable,\n1617 |     owned: Callable[..., _Inputs | None],\n     |\n\ncomplex-structure: `construct_child` is too complex (13 > 12)\n    --> src\\trader\\sys\\service\\paper_service.py:1644:9\n     |\n1642 |     return_error = NativePaperServiceUnavailableError\n1643 |\n1644 |     def construct_child(\n     |         ^^^^^^^^^^^^^^^\n1645 |         parent: object,\n1646 |         settings: Settings,\n     |\n\nFound 3 errors.\n",
+      "stderr": ""
+    },
+    {
+      "file": "src/trader/sys/service/paper_service.py",
+      "sha256": "b2ae97217780d20de0ea1f155f2b8c827f017fc18c90a413871f2ae1845d0d80",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "src/trader/sys/service/paper_service.py",
+        "-"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "6e16a1d3f2d2bf230536fc733ecbefe3afe7c20738a7a965b385bb7d9e2ffbdb",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_service.py",
+        "-"
+      ],
+      "returncode": 1,
+      "stdout": "line-too-long: Line too long (101 > 100)\n    --> tests\\unit\\service\\test_native_paper_service.py:1552:101\n     |\n1551 | @pytest.mark.parametrize(\"primitive\", [\"native_any\", \"native_len\", \"native_zip\"])\n1552 | def test_original_service_birth_holds_return_primitive_cells(tmp_path: Path, primitive: str) -> None:\n     |                                                                                                     ^\n1553 |     async def scenario() -> None:\n1554 |         clock = SystemClock()\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "6e16a1d3f2d2bf230536fc733ecbefe3afe7c20738a7a965b385bb7d9e2ffbdb",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_service.py",
+        "-"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

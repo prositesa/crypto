@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P5-FACTORY-FAILED7-HOME-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]"
+ ],
+ "started_utc": "2026-11-17T07:33:19.291182+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 300756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.5,
+   "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}",
+   "files": 2593,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 21.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "fingerprint": "8b9a7f0a2d037795fa75afcf40e889fc43a2f74261287d8dac88fd6ad25db49a",
+      "lines": [
+       "E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "action": "check",
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (103 > 100)\n    --> \\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py:4026:101\n     |\n4025 |     native_values = next(\n4026 |         operation for name, operation, _code, _owner in root_helpers if name == \"_native_bundle_values\"\n     |                                                                                                     ^^^\n4027 |     )\n4028 |     native_predicate = next(\n     |\n\nFound 1 error.\n",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "source_sha256": "65a822d2a74ed438f7501c2cb012bdd74ce79316930da129f18425ad6a51a23d"
+    },
+    {
+      "action": "format",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+        "-"
+      ],
+      "source_sha256": "65a822d2a74ed438f7501c2cb012bdd74ce79316930da129f18425ad6a51a23d"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "tool_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+  "input": "exact_bytes_pipe",
+  "Mypy_runtime": "UNRUN"
+}

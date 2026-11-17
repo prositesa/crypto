@@ -1,0 +1,507 @@
+{
+  "R6_selector_manifest": "7860a7a71c37bbf3aa23873b3fb653f3ef4b17f567ffcc45a92a9f483630456b",
+  "all_selected_original_test_function_AST_preserved": true,
+  "excluded_current_healthy1": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+  "excluded_old14_stream_cases": 14,
+  "expected_cases": 53,
+  "functions": [
+    {
+      "case_count": 5,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[future]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[reversed]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[utc]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[clock]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original[series]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1286,
+      "literal_parameters": [
+        {
+          "ids": [
+            "future",
+            "reversed",
+            "utc",
+            "clock",
+            "series"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "future",
+            "reversed",
+            "utc",
+            "clock",
+            "series"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1324,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1352,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time"
+    },
+    {
+      "case_count": 4,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[alias-observation]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[alias-publication]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[code-observation]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation[code-publication]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1378,
+      "literal_parameters": [
+        {
+          "ids": [
+            "observation",
+            "publication"
+          ],
+          "names": [
+            "reader"
+          ],
+          "values": [
+            "observation",
+            "publication"
+          ]
+        },
+        {
+          "ids": [
+            "alias",
+            "code"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "alias",
+            "code"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 421,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1408,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1441,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications"
+    },
+    {
+      "case_count": 8,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[missing]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[future]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[reversed]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[utc]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[clock]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[series]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[body]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores[coverage]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1468,
+      "literal_parameters": [
+        {
+          "ids": [
+            "missing",
+            "future",
+            "reversed",
+            "utc",
+            "clock",
+            "series",
+            "body",
+            "coverage"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "missing",
+            "future",
+            "reversed",
+            "utc",
+            "clock",
+            "series",
+            "body",
+            "coverage"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1515,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown"
+    },
+    {
+      "case_count": 6,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[reader-alias]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[reader-code]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[blocked-alias]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[blocked-code]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[constructor]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch[validator]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1531,
+      "literal_parameters": [
+        {
+          "ids": [
+            "reader-alias",
+            "reader-code",
+            "blocked-alias",
+            "blocked-code",
+            "constructor",
+            "validator"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "reader-alias",
+            "reader-code",
+            "blocked-alias",
+            "blocked-code",
+            "constructor",
+            "validator"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch"
+    },
+    {
+      "case_count": 2,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter[source]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter[store]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1567,
+      "literal_parameters": [
+        {
+          "ids": [
+            "source",
+            "store"
+          ],
+          "names": [
+            "owner"
+          ],
+          "values": [
+            "source",
+            "store"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1592,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1642,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1676,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication"
+    },
+    {
+      "case_count": 2,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[alias]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter[code]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1707,
+      "literal_parameters": [
+        {
+          "ids": [
+            "alias",
+            "code"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "alias",
+            "code"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter"
+    },
+    {
+      "case_count": 3,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[symbol-get]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-get]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter[frame-set]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1741,
+      "literal_parameters": [
+        {
+          "ids": [
+            "symbol-get",
+            "frame-get",
+            "frame-set"
+          ],
+          "names": [
+            "target"
+          ],
+          "values": [
+            "symbol-get",
+            "frame-get",
+            "frame-set"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter"
+    },
+    {
+      "case_count": 2,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[empty]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple[coherent]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1777,
+      "literal_parameters": [
+        {
+          "ids": [
+            "empty",
+            "coherent"
+          ],
+          "names": [
+            "shape"
+          ],
+          "values": [
+            "empty",
+            "coherent"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1816,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1862,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup"
+    },
+    {
+      "case_count": 2,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[layout]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration[links]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1904,
+      "literal_parameters": [
+        {
+          "ids": [
+            "layout",
+            "links"
+          ],
+          "names": [
+            "field"
+          ],
+          "values": [
+            "layout",
+            "links"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration"
+    },
+    {
+      "case_count": 6,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-completeness]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-read-context]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[carrier-stage-a]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-completeness]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-read-context]",
+        "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch[coherent-pair-stage-a]"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1938,
+      "literal_parameters": [
+        {
+          "ids": [
+            "completeness",
+            "read-context",
+            "stage-a"
+          ],
+          "names": [
+            "entry"
+          ],
+          "values": [
+            "completeness",
+            "read-context",
+            "stage-a"
+          ]
+        },
+        {
+          "ids": [
+            "carrier",
+            "coherent-pair"
+          ],
+          "names": [
+            "damage"
+          ],
+          "values": [
+            "carrier",
+            "coherent-pair"
+          ]
+        }
+      ],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 1986,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor"
+    },
+    {
+      "case_count": 1,
+      "case_ids": [
+        "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable"
+      ],
+      "file_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+      "line": 2079,
+      "literal_parameters": [],
+      "request": 0,
+      "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable"
+    }
+  ],
+  "maxfail": 1,
+  "original_A_failed54_summary": "2be3ecc5be5d8b803b6cc41d1f275491d5cd03eeda60baf599b9621b6494c231",
+  "original_A_full_log": "14c49b15252045d652c22f8b1720532a9c8124e06c499e91eede57a3286fc1c8",
+  "original_B_actual_failed": null,
+  "original_B_full_log": "914602c1f0a814585d87cb0cdc128f6efcf6f9bb6924d95356967b722442f412",
+  "original_B_start": "2e0ab425231713871abc23c0f5b8f4bf4174f470fb8e875ef0694e9b4d2c0233",
+  "original_B_summary": "549cc75ceda797a6505a11266d4faf0ee31c9a2f843e1fcf7ea67486294b2016",
+  "original_B_unrun": null,
+  "original_gate_budgets_seconds": {
+    "BUILD_TIMEOUT_S": 5400,
+    "PYTEST_TIMEOUT_S": 21600,
+    "QUICK_TIMEOUT_S": 120,
+    "SLOT_WAIT_S": 21600
+  },
+  "request": 0,
+  "scope": "CANDLE_FAILED54_MINUS_CURRENT_HEALTHY1_NO_OLD14_REPLAY",
+  "source_head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "source_tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "status": "AST_ONLY_PREPARED_NOT_EXECUTED"
+}

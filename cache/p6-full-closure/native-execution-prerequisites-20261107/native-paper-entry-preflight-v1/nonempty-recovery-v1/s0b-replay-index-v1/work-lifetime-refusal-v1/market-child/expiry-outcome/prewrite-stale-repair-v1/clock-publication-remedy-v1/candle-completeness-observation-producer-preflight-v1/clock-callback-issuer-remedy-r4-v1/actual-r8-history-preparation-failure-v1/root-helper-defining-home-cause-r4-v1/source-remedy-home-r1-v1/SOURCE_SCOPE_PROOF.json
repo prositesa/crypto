@@ -1,0 +1,48 @@
+{
+  "before": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+  "after": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b",
+  "whole_raw_inverse": true,
+  "whole_ast_inverse": true,
+  "inverse_exact_strings": [
+    {
+      "new": "            cast(\"FunctionType\", globals()[name]).__code__,\n            cast(\"FunctionType\", globals()[name]).__globals__,\n        )\n        for name in (\n            \"_nq_root_context\",",
+      "original": "            cast(\"FunctionType\", globals()[name]).__code__,\n        )\n        for name in (\n            \"_nq_root_context\","
+    },
+    {
+      "new": "        operation\n        for name, operation, _code, _owner in root_helpers\n        if name == \"_native_bundle_values\"",
+      "original": "        operation for name, operation, _code in root_helpers if name == \"_native_bundle_values\""
+    },
+    {
+      "new": "                or operation.__globals__ is not owner\n                for name, operation, code, owner in root_helpers",
+      "original": "                or operation.__globals__ is not namespace\n                for name, operation, code in root_helpers"
+    }
+  ],
+  "ast_inverse_edits": {
+    "row": 1,
+    "native_values": 1,
+    "guard": 1
+  },
+  "only_changed_top_definition": [
+    "_make_contract_source_context"
+  ],
+  "top_definitions_count": 77,
+  "root_helper_count": 20,
+  "root_helper_names_unchanged": true,
+  "private_row_arity": {
+    "before": 3,
+    "after": 4
+  },
+  "private_destructuring_sites": 2,
+  "all_indexed_direct_consumers_unchanged": true,
+  "sibling_full8_candle_observation_helpers_ast_unchanged": true,
+  "public_class_bodies_signatures_callbacks_terminal_and_owned_series_unchanged": true,
+  "all_other_guard_arms_and_order_restored_by_exact_inverse": true,
+  "test_raw_held": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+  "all47_test_function_AST_and_assertions_unchanged": true,
+  "compile_only": true,
+  "product_imports": false,
+  "runtime": "UNRUN",
+  "Mypy": "UNRUN",
+  "physical_source_and_test_before_after_unchanged": true,
+  "limits": "Bounded source correction only; no runtime or whole-phase qualification."
+}

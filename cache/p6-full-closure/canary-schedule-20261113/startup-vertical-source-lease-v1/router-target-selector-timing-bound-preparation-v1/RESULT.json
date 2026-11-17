@@ -1,0 +1,166 @@
+{
+  "schema": "conditional-command-overlap-bound-preparation-v1",
+  "status": "PREPARATION_ONLY_ROOT_REVIEW_PENDING",
+  "original_formula_disposition": "CONDITIONAL_MATH_VALID_BUT_ORIGINAL_STEP_DURATION_IS_NOT_A_CERTIFIED_COMMAND_LOWER_BOUND",
+  "model": [
+    "For each command, true interval [A_i,B_i] lies after before-event S_i and before after-event F_i.",
+    "All true events are expressed on one qualified common timeline. B_i-A_i >= L_i >= 0.",
+    "Recorded s_i has error eS_i: S_i >= s_i-eS_i. Recorded f_i has error eF_i: F_i <= f_i+eF_i.",
+    "A_i <= B_i-L_i <= F_i-L_i <= f_i+eF_i-L_i (upper bound on start).",
+    "B_i >= A_i+L_i >= S_i+L_i >= s_i-eS_i+L_i (lower bound on end).",
+    "U=max_i(f_i+eF_i-L_i); V=min_i(s_i-eS_i+L_i). If V-U>0, every command contains [U,V].",
+    "V-U<=0 is inconclusive, not proof of no overlap. A point touching at V=U does not prove positive-duration overlap."
+  ],
+  "duration_correction": {
+    "formula": "L=max(0,floor(step_seconds*1e9)-100000000-Omax-duration_conversion_loss_ns)",
+    "Omax": "Certified upper bound on ALL time in the timed step outside the selected command interval, including subprocess setup/wait overhead and post-return report stat/read/parse.",
+    "unknown_Omax": "L remains UNKNOWN; never assume Omax=0.",
+    "original_runner_finding": "Timer begins before subprocess.run and is read after report.is_file/read_text/json.loads. Thus reported step duration is not a lower bound on subprocess command duration.",
+    "source": {
+      "_Stopwatch.__init__": {
+        "first_line": 1290,
+        "last_line": 1295,
+        "source": "def __init__(self, source: Path) -> None:\n        sys.path.insert(0, str(source / \"src\"))\n        from trader_domain.clock import SystemClock  # noqa: PLC0415 - container only\n\n        self._clock = SystemClock()\n        self.started_utc = self._clock.now_utc().isoformat()"
+      },
+      "_Stopwatch.seconds_since": {
+        "first_line": 1301,
+        "last_line": 1303,
+        "source": "def seconds_since(self, start_ns: int) -> float:\n        \"\"\"Seconds since ``start_ns``, rounded to 0.1 s.\"\"\"\n        return round((self._clock.monotonic_ns() - start_ns) / NS_PER_S, 1)"
+      },
+      "_InnerRun.pytest": {
+        "first_line": 1407,
+        "last_line": 1422,
+        "source": "def pytest(self, leg: str, extra: Sequence[str], step: str = \"\") -> None:\n        \"\"\"One pytest leg; the plugin's report goes into the result.\"\"\"\n        name = step or f\"pytest-{leg}\"\n        report = Path(self.paths.scratch) / f\"report-{name}.json\"\n        command = leg_command(\n            str(report), extra, python=self.paths.python, scratch=self.paths.scratch\n        )\n        print(f\"===== {name}: {' '.join(command)}\", flush=True)\n        start = self.watch.now_ns()\n        done = subprocess.run(\n            command, cwd=self.paths.work, env=self.environment(LEG_ENVIRONMENTS[leg]), check=False\n        )\n        loaded = json.loads(report.read_text(encoding=\"utf-8\")) if report.is_file() else None\n        self.steps[name] = {\"exit\": done.returncode, \"seconds\": self.watch.seconds_since(start),\n                            \"tail\": \"\" if loaded else \"no report was written\",\n                            \"report\": loaded}"
+      }
+    },
+    "future_original_step_only": "Using the duration for the enclosing timed STEP could prove only overlap of those STEP intervals, including report processing. It cannot prove command overlap."
+  },
+  "clock_qualification": [
+    "Native UTC observations only; host launch/archive timestamps never enter this bound.",
+    "Qualify each selected clock producer and common timeline identity, timestamp precision/read skew and a bound on UTC mapping error throughout the relevant interval.",
+    "If elapsed time is from monotonic, certify its conversion to that common timeline; subtract worst-case conversion loss from L.",
+    "Paired UTC/monotonic samples bracketed before and after can reveal an inconsistent clock but matching endpoints cannot rule out intermediate jumps and reversals.",
+    "A same-router-kernel statement alone is not such evidence. Unbounded drift/discontinuity, missing pair or unknown timeline leaves result UNPROVEN.",
+    "No inference of clock stability is made from these old endpoint samples."
+  ],
+  "future_data_contract": {
+    "roles": [
+      "formal206 native A on test2",
+      "formal206 native B on test3",
+      "genuinely required P5 job on reserved test"
+    ],
+    "per_command": [
+      "exact source/tool/run/target/command identity and pinned original summary",
+      "native S causally before command, UTC timestamp plus qualified uncertainty",
+      "native F after original wrapper terminal and cleanup, UTC timestamp plus qualified uncertainty",
+      "certified L on common timeline and its duration producer evidence; unknown overhead is not zero",
+      "native paired monotonic/UTC records and independent common-clock/error qualification"
+    ],
+    "collection": "Only the next genuinely required jobs under Root release. Immediate per-target F reduces overhead but does not create missing duration/clock proof. No replay or new probe authorized by this preparation.",
+    "result_limits": "A positive conditional bound proves selected COMMAND interval overlap only. It does not prove simultaneous test bodies, CPU execution, independent hardware, heavy capacity, or Phase5/6 acceptance.",
+    "review": "Calculator arithmetic cannot authenticate evidence. Root must review the producer, chronology, source identity, duration bound and clock qualification before any native conclusion."
+  },
+  "synthetic_controls_count": 25,
+  "old9": {
+    "source": "8581406cd165e62e4089b0da31320182c0485a20",
+    "preserved_original_9pass": true,
+    "observations": [
+      {
+        "target": "test",
+        "native_S_utc_ns": 1794893787198642000,
+        "native_F_utc_ns": 1794893809212474872,
+        "surrounding_pytest_step_seconds": "6.3",
+        "command_duration_lower_ns": null,
+        "non_command_overhead_upper_ns": null,
+        "native_baseline_utc_ns": 1794893764664713817,
+        "native_baseline_monotonic_ns": 2114225399113813,
+        "native_after_monotonic_ns": 2114269946874255,
+        "endpoint_utc_delta_minus_monotonic_delta_ns": 613,
+        "endpoint_consistency_is_clock_stability_proof": false,
+        "native_before_has_paired_monotonic": false,
+        "after_has_empty_owned_processes": true,
+        "after_has_empty_lock": true
+      },
+      {
+        "target": "test2",
+        "native_S_utc_ns": 1794893788067719000,
+        "native_F_utc_ns": 1794893816769970147,
+        "surrounding_pytest_step_seconds": "6.6",
+        "command_duration_lower_ns": null,
+        "non_command_overhead_upper_ns": null,
+        "native_baseline_utc_ns": 1794893767009636361,
+        "native_baseline_monotonic_ns": 2114227744036317,
+        "native_after_monotonic_ns": 2114277504370037,
+        "endpoint_utc_delta_minus_monotonic_delta_ns": 66,
+        "endpoint_consistency_is_clock_stability_proof": false,
+        "native_before_has_paired_monotonic": false,
+        "after_has_empty_owned_processes": true,
+        "after_has_empty_lock": true
+      },
+      {
+        "target": "test3",
+        "native_S_utc_ns": 1794893785423350000,
+        "native_F_utc_ns": 1794893824335515651,
+        "surrounding_pytest_step_seconds": "6.6",
+        "command_duration_lower_ns": null,
+        "non_command_overhead_upper_ns": null,
+        "native_baseline_utc_ns": 1794893767324452522,
+        "native_baseline_monotonic_ns": 2114228058852211,
+        "native_after_monotonic_ns": 2114285069915700,
+        "endpoint_utc_delta_minus_monotonic_delta_ns": -360,
+        "endpoint_consistency_is_clock_stability_proof": false,
+        "native_before_has_paired_monotonic": false,
+        "after_has_empty_owned_processes": true,
+        "after_has_empty_lock": true
+      }
+    ],
+    "evaluation": {
+      "status": "UNPROVEN",
+      "missing": [
+        "native_before_precedes_command",
+        "native_after_follows_command_and_retirement",
+        "same_comparable_timeline_with_bounded_error",
+        "command_duration_lower_bound_certified",
+        "source_tool_and_run_identity_verified",
+        "test:before_error_ns",
+        "test:after_error_ns",
+        "test:command_lower_ns",
+        "test2:before_error_ns",
+        "test2:after_error_ns",
+        "test2:command_lower_ns",
+        "test3:before_error_ns",
+        "test3:after_error_ns",
+        "test3:command_lower_ns"
+      ],
+      "evidence_kind": "NATIVE_OBSERVATIONS"
+    },
+    "optimistic_arithmetic_ONLY_invalid_zero_overhead_and_zero_clock_error_assumptions": {
+      "status": "UNPROVEN",
+      "evidence_kind": "INERT_SYNTHETIC",
+      "terms": [
+        {
+          "label": "test",
+          "command_start_upper_ns": 1794893803012474872,
+          "command_end_lower_ns": 1794893793398642000
+        },
+        {
+          "label": "test2",
+          "command_start_upper_ns": 1794893810269970147,
+          "command_end_lower_ns": 1794893794567719000
+        },
+        {
+          "label": "test3",
+          "command_start_upper_ns": 1794893817835515651,
+          "command_end_lower_ns": 1794893791923350000
+        }
+      ],
+      "common_start_upper_ns": 1794893817835515651,
+      "common_end_lower_ns": 1794893791923350000,
+      "common_duration_lower_ns": -25912165651,
+      "meaning": "No sufficient positive bound; actual overlap or absence remains undecided."
+    },
+    "optimistic_arithmetic_is_evidence": false,
+    "conclusion": "UNPROVEN unchanged. Neither duration/clock qualification exists; even invalid optimistic arithmetic has no positive bound. No 2.98-second estimate is reinstated."
+  },
+  "scope": "Read-only pinned public source and saved native artifact interpretation; pure inert arithmetic only. No product/test imports, SSH, test/gate/replay, argv/PID reads, source edits, Git/HF edits or old artifact edits."
+}

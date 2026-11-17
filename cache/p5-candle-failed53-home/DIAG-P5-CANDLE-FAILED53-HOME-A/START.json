@@ -1,0 +1,136 @@
+{
+  "actual_type1": "8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431",
+  "expected_cases": 53,
+  "gate_sha256": "f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+  "head": "534be19bf5afc230cce3a7fd542447867efa020f",
+  "independent_review": "4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1",
+  "integration_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\source-imported-helper-home1-integration-20261117-v1\\SOURCE_INTEGRATION.json",
+  "integration_receipt_sha256": "7f451e69231e573fbb2f6b81bbc97fd5c62b7ecce5b717227dcfcf2076dd2405",
+  "label": "DIAG-P5-CANDLE-FAILED53-HOME-A",
+  "literal_request_absent": true,
+  "maxfail": 1,
+  "prior_actual_candle68": "779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6",
+  "prior_scope": "14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design",
+  "scope": "CANDLE_FAILED54_MINUS_CURRENT_HEALTHY1_NO_OLD14_REPLAY",
+  "selectors": {
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_cached_metadata_kind_is_checked_before_nested_iteration": {
+      "cases": 2,
+      "line": 1904,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_clock_receiver_is_the_original_controller_clock_before_lookup": {
+      "cases": 1,
+      "line": 1862,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_predecessor_identity_precedes_a_model_clone_snapshot_getter": {
+      "cases": 1,
+      "line": 1816,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_candle_publisher_never_dispatches_callbacks_nominated_by_cached_tuple": {
+      "cases": 2,
+      "line": 1777,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_history_publisher_refuses_a_coherent_live_context_pair_before_donor": {
+      "cases": 1,
+      "line": 1986,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time": {
+      "cases": 1,
+      "line": 1352,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_checks_frame_lookup_and_write_after_the_actual_observation_getter": {
+      "cases": 3,
+      "line": 1741,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_rechecks_original_projector_after_the_actual_observation_getter": {
+      "cases": 2,
+      "line": 1707,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas": {
+      "cases": 1,
+      "line": 1642,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication": {
+      "cases": 1,
+      "line": 1676,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable": {
+      "cases": 1,
+      "line": 2079,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data": {
+      "cases": 1,
+      "line": 1324,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_native_candle_original_readers_refuse_alias_and_same_function_code_donation": {
+      "cases": 4,
+      "line": 1378,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original": {
+      "cases": 5,
+      "line": 1286,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation": {
+      "cases": 1,
+      "line": 421,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_candle_context_is_retained_before_any_live_global_carrier_dispatch": {
+      "cases": 6,
+      "line": 1938,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_checks_own_shadow_before_any_getter": {
+      "cases": 2,
+      "line": 1567,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_keeps_unknown_history_unknown": {
+      "cases": 1,
+      "line": 1515,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work": {
+      "cases": 1,
+      "line": 1408,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_donated_callbacks_before_dispatch": {
+      "cases": 6,
+      "line": 1531,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_accessor_refuses_model_observation_damage_and_restores": {
+      "cases": 8,
+      "line": 1468,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_preserves_time_across_real_clock_and_mark_publications": {
+      "cases": 1,
+      "line": 1441,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/ctl/test_stage_a_wiring.py::test_original_completeness_rechecks_constructor_after_the_actual_observation_getter": {
+      "cases": 1,
+      "line": 1592,
+      "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    }
+  },
+  "source_freeze": "38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c",
+  "tree": "ed449c2b341b31f727bf4b7432680fbd3dd2f6c6",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-candle-failed53-home-a",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+}

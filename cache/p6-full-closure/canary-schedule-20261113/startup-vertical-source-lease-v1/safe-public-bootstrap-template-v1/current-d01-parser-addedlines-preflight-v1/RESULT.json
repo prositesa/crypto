@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "scope": "Only current d01 self-oracle findings on added lines of one parser test; not whole PG/runtime acceptance.",
+  "source": {
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-bootstrap203-fast-pg-v1",
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+    "tracked_count": 2487,
+    "test": "tests/unit/deploy/test_wrappers_static.py",
+    "test_pin": {
+      "path": "tests/unit/deploy/test_wrappers_static.py",
+      "oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632",
+      "sha256": "ca4e3837a735c0214ad92043cac205509993d61d9928b48182530c4c59acb6a7"
+    },
+    "base": "e93e400259b576c550602a719322aec511b5dd54",
+    "base_test_mode_oid": [
+      "100644",
+      "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+    ],
+    "physical_before_after_equal": true
+  },
+  "tools": {
+    "src/pregate.py": "e64257c0d6a1b8384973b2d5a08c3a18c8e523e223331210d308a805ffbf12d5",
+    "src/self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "resolver": {
+    "original_ast_sha256": "b506c7be0a36829741409d7d90f6cbef4369e5e542a0a06774ffce08d068c056",
+    "order": [
+      "module.py",
+      "module/__init__.py",
+      "src/module.py",
+      "src/module/__init__.py"
+    ],
+    "unknown_returns_None": true,
+    "product_imported": false
+  },
+  "added_line_count": 7,
+  "added_lines": [
+    8,
+    9,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "findings": [],
+  "reserved_request_literal_lines": [],
+  "body_reads": [
+    {
+      "path": "tests/unit/deploy/test_wrappers_static.py",
+      "oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632",
+      "sha256": "ca4e3837a735c0214ad92043cac205509993d61d9928b48182530c4c59acb6a7"
+    },
+    {
+      "path": "src/trader/config/__init__.py",
+      "oid": "a25161e8837b3e173a274269963bb8ba79dd5faa",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    {
+      "path": "tests/unit/deploy/test_wrappers_static.py",
+      "oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632",
+      "sha256": "ca4e3837a735c0214ad92043cac205509993d61d9928b48182530c4c59acb6a7"
+    }
+  ],
+  "fences": [
+    {
+      "label": "BEFORE_ANY_SOURCE_IO",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "BEFORE_BODY:tests/unit/deploy/test_wrappers_static.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "AFTER_BODY:tests/unit/deploy/test_wrappers_static.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "BEFORE_BODY:src/trader/config/__init__.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "AFTER_BODY:src/trader/config/__init__.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "BEFORE_BODY:tests/unit/deploy/test_wrappers_static.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "AFTER_BODY:tests/unit/deploy/test_wrappers_static.py",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    },
+    {
+      "label": "AFTER_ALL_INPUTS",
+      "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+      "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+      "count": 2487,
+      "tree_metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556",
+      "index_metadata_sha256": "cc7e26629cbca121e5a3390e53588e35ee9ccee701b2d9982a5b04db75aacbe1",
+      "protected_alias_absent": true
+    }
+  ],
+  "reused": "Frozen source0a/2487 and pinned d01/e642; no old64/74 control rerun, no running PG modification.",
+  "runtime_or_project_gate_invoked": false
+}

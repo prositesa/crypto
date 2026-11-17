@@ -1,0 +1,27 @@
+[
+  {
+    "path": "__editable__.trader_desktop-0.0.0.dev0.pth",
+    "sha256": "d459e8ea4d6ee997a3964fc1e50d206c4fe3f81e7bc7ca180bf1d79d10a2f02a",
+    "text": "C:\\Users\\NSDAA\\CRYPTO\\src\r\n"
+  },
+  {
+    "path": "a1_coverage.pth",
+    "sha256": "f1498191b7f52180654ccdb6195233612805e26344100c093058343ea04afd36",
+    "text": "import sys; exec('import os\\n\\nif os.getenv(\"COVERAGE_PROCESS_START\") or os.getenv(\"COVERAGE_PROCESS_CONFIG\"):\\n try:\\n  import coverage\\n except:\\n  pass\\n else:\\n  coverage.process_startup(slug=\"pth\")')\r\n"
+  },
+  {
+    "path": "distutils-precedence.pth",
+    "sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+    "text": "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(var, 'local') == 'local'; enabled and __import__('_distutils_hack').add_shim(); \n"
+  },
+  {
+    "path": "pywin32.pth",
+    "sha256": "e7cd73df98b91c407dfd96d1f4dd18b7f9a60f29902b92cf5ece79b6eb637b81",
+    "text": "# .pth file for the PyWin32 extensions\r\nwin32\r\nwin32\\lib\r\npythonwin\r\n# And some hackery to deal with environments where the post_install script\r\n# isn't run.\r\nimport pywin32_bootstrap\r\n"
+  },
+  {
+    "path": "win32/lib/pywin32_bootstrap.py",
+    "sha256": "fd31f27bc85a6b9c974670838b6eefafb32991be4a9f840f96a4f5524df3b3c3",
+    "text": "# Imported by pywin32.pth to bootstrap the pywin32 environment in \"portable\"\r\n# environments or any other case where the post-install script isn't run.\r\n#\r\n# In short, there's a directory installed by pywin32 named 'pywin32_system32'\r\n# with some important DLLs which need to be found by Python when some pywin32\r\n# modules are imported.\r\n\r\n\r\ntry:\r\n    import pywin32_system32\r\nexcept ImportError:  # Python \u22653.6: replace ImportError with ModuleNotFoundError\r\n    pass\r\nelse:\r\n    import os\r\n\r\n    # We're guaranteed only that __path__: Iterable[str]\r\n    # https://docs.python.org/3/reference/import.html#path-attributes-on-modules\r\n    for path in pywin32_system32.__path__:\r\n        if os.path.isdir(path):\r\n            os.add_dll_directory(path)\r\n            break\r\n"
+  }
+]

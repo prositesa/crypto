@@ -1,0 +1,71 @@
+{
+  "all_runner_and_archive_function_AST_unchanged": true,
+  "archive_changes": [
+    [
+      "p5-candle-observer-r4-healthy1-a",
+      "p5-source-home-fix-healthy1-a"
+    ],
+    [
+      "p5-candle-observer-r4-healthy1/",
+      "p5-source-home-fix-healthy1/"
+    ],
+    [
+      "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A"
+    ]
+  ],
+  "archive_sha256": "536a21f1d7f3fea3ef61731a9b6aa6288699ba92f810776a282917b38faaa311",
+  "archive_whole_raw_inverse": true,
+  "failure_trace_only_when_explicit_marker_present": true,
+  "no_actual_runner_or_archiver_executed_in_preparation": true,
+  "no_product_imports": true,
+  "only_new_schema_guard": "StageA97493 remains exact although integration now targets Source",
+  "original_archive_sha256": "b3f6ca205da652b55b654323487384ffccb1b0d2467787e2670b95ccf1f975b5",
+  "original_runner_sha256": "71ff01a272e24304a4d9aeee2e5d2f7f6114982900e6df12aff4bbc3614a2c74",
+  "pure_parser_0_and_32_valid_33_expression_ellipsis_refused": true,
+  "runner_sha256": "0982fcddd79743a3b4388b46c9448b501adcf1be54b3477c492a5cf7acf1fa12",
+  "runner_whole_raw_inverse": true,
+  "runtime_changes": [
+    [
+      "p5-candle-observer-r4-healthy1-a",
+      "p5-source-home-fix-healthy1-a"
+    ],
+    [
+      "p5-candle-observer-r4-healthy1/",
+      "p5-source-home-fix-healthy1/"
+    ],
+    [
+      "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A"
+    ],
+    [
+      "assert INTEGRATION['path']=='tests/unit/ctl/test_stage_a_wiring.py'",
+      "assert INTEGRATION['path']=='src/trader/admin/ctl/market_source.py'"
+    ],
+    [
+      "assert INTEGRATION['before_sha256']=='24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d'",
+      "assert INTEGRATION['before_sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'"
+    ],
+    [
+      "assert INTEGRATION['after_sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'",
+      "assert INTEGRATION['after_sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'"
+    ],
+    [
+      "5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9",
+      "38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c"
+    ],
+    [
+      "e6607c25759e36c5898c03fd61bd642f01fae01a3971b2bc4012152df035489e",
+      "8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431"
+    ],
+    [
+      "a6504899f41e141197b90b086154e73751a941205bab4e74bdc8b1185e4f622a",
+      "4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1"
+    ],
+    [
+      "assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'",
+      "assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'\nassert before['files']['tests/unit/ctl/test_stage_a_wiring.py']['sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'"
+    ]
+  ],
+  "successful_pytest_zero_markers_supported": true
+}

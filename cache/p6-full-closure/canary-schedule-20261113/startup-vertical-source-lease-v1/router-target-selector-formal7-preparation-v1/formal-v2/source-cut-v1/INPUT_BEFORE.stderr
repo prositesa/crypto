@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 378, in <module>
+    capture(args.worktree, args.output)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 333, in capture
+    result["packages"], result["compiled_caches"] = distribution_capture(candidates)
+                                                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 297, in distribution_capture
+    compiled[path.relative_to(V).as_posix()] = authenticate_pyc(path, V, verified)
+                                               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 142, in authenticate_pyc
+    require(source in verified_sources, "pyc has no authenticated source")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 48, in require
+    raise RuntimeError(message)
+RuntimeError: pyc has no authenticated source

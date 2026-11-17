@@ -1,0 +1,59 @@
+{
+  "status": "PREPARED_FOR_ROOT_REVIEW_NOT_ADOPTED_NOT_EXECUTED",
+  "base_sha256": "30fd25d1224991c64519412b1c35378efd9708c7f00e9d342a46ae79949e97d8",
+  "helper_sha256": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff",
+  "changed_definitions": [
+    "load_resume",
+    "distribution_capture"
+  ],
+  "files": {
+    "DIFF_FROM_30FD.patch": "676767a4d38bae5f6717728b0214b7e0629f5e4fc46117ae2963a49da31828d6",
+    "INERT_CACHE_RESULT.json": "fee8fcbe7f8f02806fe2cc9711bd307307944b007dfd25616c66329ff4bb2767",
+    "INERT_CACHE_REVALIDATION.py": "aaf63d2451887273d2acb8b0f2918bdffb1c6f295bd14fe8f459628375993517",
+    "PROPOSED_DELEGATED_INPUTS.py": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff"
+  },
+  "static_reuse_basis": "reviewed unchanged nonbytecode package/source lease plus pinned prior journal/current RECORD context",
+  "bytecode_reuse_basis": "current exact SHA match to prior proof; changed file individually reauthenticated",
+  "controls": {
+    "status": "PASS_PUBLIC_INERT_ONLY",
+    "helper_sha256": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff",
+    "checks": [
+      {
+        "control": "contract_requires_static_body_lease_not_global_execution_or_cache_immutability",
+        "pass": true
+      },
+      {
+        "control": "exact_current_cache_bytes_reuse_prior_compile_proof_after_sha_check",
+        "pass": true
+      },
+      {
+        "control": "unchanged_cache_reuse_does_not_rehash_static_bodies",
+        "pass": true
+      },
+      {
+        "control": "changed_valid_cache_reauthenticates_only_that_cache",
+        "pass": true
+      },
+      {
+        "control": "refreshed_cache_is_reported_newly_authenticated_not_reused",
+        "pass": true
+      },
+      {
+        "control": "changed_cache_with_forged_source_header_and_different_code_is_refused",
+        "pass": true
+      },
+      {
+        "control": "changed_cache_failure_preserves_exact_path_and_primary_error",
+        "pass": true
+      },
+      {
+        "control": "prior_journal_and_saved_proof_preserved_after_changed_cache_failure",
+        "pass": true
+      }
+    ],
+    "count": 8,
+    "actual_capture": false,
+    "actual_package_or_project_import": false,
+    "actual_git": false
+  }
+}

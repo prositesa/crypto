@@ -1,0 +1,35 @@
+dpoint, ((SYMBOL_PARAM, name),))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.binance.market_client.BinanceMarketClient object at 0x746baae20190>
+endpoint = ReadEndpoint(name='usdm_quote_statistics_24h', path='/fapi/v1/ticker/24hr', host=<HostKind.FUTURES: 'FUTURES'>, signed...ols40 (official reference in module documentation)', evidence=<EvidenceTag.VERIFIED: 'V'>, weight_header_reliable=True)
+params = (('symbol', 'BTCUSDT'),)
+
+    async def _get_observed(
+        self, endpoint: ReadEndpoint, params: tuple[tuple[str, str], ...]
+    ) -> _ObservedJson:
+        """Map original pipeline failures without another request or interpretation."""
+        if not any(endpoint is row for row in MARKET_ENDPOINTS.values()):
+            raise self._fail(
+                MarketRestFault.REJECTED, "unlisted_endpoint", RULE_NOT_IN_TABLE
+            ) from None
+        symbol_given = any(name == SYMBOL_PARAM for name, _ in params)
+        try:
+            return await self._client.get_observed(endpoint, params)
+        except ExchangeReadError as error:
+>           raise self._translate(endpoint, error, symbol_given=symbol_given) from None
+E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)
+
+src/trader/adapters/binance/market_client.py:770: MarketRestError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 17.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T07:33:19.291182+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 300756, "steps": {"snapshot": {"exit": 0, "seconds": 40.5, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 21.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]", "kind": "failed", "fingerprint": "8b9a7f0a2d037795fa75afcf40e889fc43a2f74261287d8dac88fd6ad25db49a", "lines": ["E           trader_domain.market_ports.MarketRestError: usdm_quote_statistics_24h: UNREADABLE (code:unknown)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+RED DIAG-P5-FACTORY-FAILED7-HOME-A: pytest-A: 3 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 534be19bf DIAG-P5-FACTORY-FAILED7-HOME-A (DIAGNOSTIC, not qualifying)

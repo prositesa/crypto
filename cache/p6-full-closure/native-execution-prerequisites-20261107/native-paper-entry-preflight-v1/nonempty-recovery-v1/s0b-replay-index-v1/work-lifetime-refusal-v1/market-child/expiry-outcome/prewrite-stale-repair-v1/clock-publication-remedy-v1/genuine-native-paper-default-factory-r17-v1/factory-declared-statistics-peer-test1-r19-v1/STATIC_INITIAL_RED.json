@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "tests/unit/service/test_native_paper_inputs.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_native_paper_inputs.py:172:101\n    |\n170 |                         deadline = rig.clock.monotonic_ns() + service_cases.FUNCTIONAL_NS\n171 |                         while market.hub.listing(ContractVenue.USD_M) is None:\n172 |                             assert rig.clock.monotonic_ns() < deadline, \"original listing unavailable\"\n    |                                                                                                     ^^\n173 |                             await asyncio.sleep(0.02)\n174 |                         watched = market.hub.watch((service_cases.BTC.symbol,))\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    }
+  ],
+  "runtime": "UNRUN",
+  "mypy": "UNRUN"
+}

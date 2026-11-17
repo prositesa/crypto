@@ -1,0 +1,42 @@
+{
+  "Mypy": "UNRUN",
+  "after": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9",
+  "all47_original_test_AST_and_assertions_unchanged": true,
+  "all_other_top_definitions_AST_unchanged": true,
+  "before": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+  "changed_original_function_only": "_world restored byte-for-byte to preobserver definition",
+  "cold_JSON_assertion_unchanged": true,
+  "compile_only": true,
+  "exact_reverse_raw_edits": [
+    [
+      "import subprocess\nimport sys\nfrom dataclasses",
+      "import subprocess\nimport sys\nfrom contextlib import contextmanager, suppress\nfrom dataclasses"
+    ],
+    [
+      "if TYPE_CHECKING:\n",
+      "if TYPE_CHECKING:\n    from collections.abc import Awaitable, Callable, Iterator\n    from types import CodeType\n\n"
+    ],
+    [
+      "def _world(*,",
+      "@contextmanager\ndef _original_history_raises() -> (\n    \"Iterator[list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]]]\"\n):\n    \"\"\"Retain native ValueError DATA and the last later branch in that exact code.\"\"\"\n    filenames = (\n        CandleStore.add_history.__code__.co_filename,\n        BinanceMarketSource._source_complete.__code__.co_filename,\n    )\n    rows: list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]] = []\n    local_events: dict[CodeType, int] = {}\n    last_branch: dict[CodeType, tuple[int, int]] = {}\n    monitor = sys.monitoring\n    emit = print\n    represent = repr\n    output_failure = suppress(BaseException)\n    branch_names = (\"BRANCH_LEFT\", \"BRANCH_RIGHT\")\n    branch_left: object = getattr(monitor.events, branch_names[0])\n    branch_right: object = getattr(monitor.events, branch_names[1])\n    integer = int\n    assert type(branch_left) is integer\n    assert type(branch_right) is integer\n    branches = branch_left | branch_right\n    before = tuple(monitor.get_tool(index) for index in range(6))\n    tool = next(index for index, name in enumerate(before) if name is None)\n    monitor.use_tool_id(tool, \"original-candle-history-raises\")\n    events = monitor.get_events(tool)\n\n    def branched(code: \"CodeType\", offset: int, destination: int) -> None:\n        if code in local_events:\n            last_branch[code] = (offset, destination)\n\n    def raised(code: \"CodeType\", offset: int, error: BaseException) -> None:\n        if (\n            len(rows) < 32\n            and code.co_filename in filenames\n            and type(error) is ValueError\n            and all(type(value) is str for value in error.args)\n        ):\n            rows.append((code.co_qualname, offset, error.args, last_branch.pop(code, None)))\n            if code not in local_events and len(local_events) < 8:\n                local_events[code] = monitor.get_local_events(tool, code)\n                monitor.set_local_events(tool, code, local_events[code] | branches)\n\n    previous: list[tuple[int, Callable[..., object] | None]] = []\n    try:\n        for event, callback in (\n            (monitor.events.RAISE, raised),\n            (branch_left, branched),\n            (branch_right, branched),\n        ):\n            previous.append((event, monitor.register_callback(tool, event, callback)))\n        monitor.set_events(tool, events | monitor.events.RAISE)\n        yield rows\n    finally:\n        monitor.set_events(tool, events)\n        for code, original in local_events.items():\n            monitor.set_local_events(tool, code, original)\n            assert monitor.get_local_events(tool, code) == original\n        for event, saved_callback in previous:\n            monitor.register_callback(tool, event, saved_callback)\n        monitor.free_tool_id(tool)\n        assert tuple(monitor.get_tool(index) for index in range(6)) == before\n        with output_failure:\n            emit(\"CANDLE_HISTORY_RAISE_ROWS\", represent(rows))\n\n\nasync def _observed_original_history(\n    work: \"Awaitable[HistoryReport]\",\n) -> \"tuple[HistoryReport, tuple[tuple[str, int, tuple[str, ...], tuple[int, int] | None], ...]]\":\n    \"\"\"Await the same original history coroutine once inside the detached DATA observer.\"\"\"\n    with _original_history_raises() as rows:\n        report = await work\n    return report, tuple(rows)\n\n\ndef _world(*,"
+    ],
+    [
+      "                report = await hub._candle_keeper._bootstrap.run(plan, venues)\n                assert report.complete, (report, _history_failure_context(bundle))",
+      "                report, history_raises = await _observed_original_history(\n                    hub._candle_keeper._bootstrap.run(plan, venues)\n                )\n                assert report.complete, (report, _history_failure_context(bundle), history_raises)"
+    ]
+  ],
+  "literal_case_count": 101,
+  "original_JOB_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-candle-r8-failed2-type\\JOB.json",
+  "original_JOB_sha256": "55e622feb5949290a7cc53b05682e52350182d3f5ebb2c3bc5b678ccd412c4e2",
+  "original_bootstrap_await_call": "hub._candle_keeper._bootstrap.run(plan, venues)",
+  "original_freeze_path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\source-context-typing-r8-v1\\SOURCE_FREEZE_FAILED2_TYPED_R8.json",
+  "original_freeze_sha256": "24c45d57fa30d6fce211187322dadcbf0f8b79f280a837a031be667c5e44569b",
+  "original_long_short_bytes_identical": true,
+  "removed_only_temporary_functions": [
+    "_observed_original_history",
+    "_original_history_raises"
+  ],
+  "restored_entire_RAW_to_verified_preobserver": true,
+  "runtime": "UNRUN",
+  "same_static_callsite_and_original_loop_task_semantics": true
+}

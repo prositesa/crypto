@@ -1,0 +1,236 @@
+{
+  "audit_date": "2026-11-17",
+  "status": "READ_ONLY_EFFECTIVE_PHASE6_EXIT_BOUNDARY_REVIEW",
+  "scope": "Phase 6 only. No source/test/phase7-20/provider action, runtime, network or protected-file access.",
+  "inputs": {
+    "linux_plan": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/linux-design/PLAN.md",
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "lines": 952
+    },
+    "readme_answers": {
+      "path": "C:/Users/NSDAA/CRYPTO/docs/spec/readme-answers.md",
+      "sha256": "bf64d456331199bc965c9c0b2026ba15722849949f9fdbb4565cf02bd0d43660",
+      "lines": 2100
+    },
+    "rules_precedence": {
+      "path": "C:/Users/NSDAA/CRYPTO/docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "2f387f6c8eb12ea83c1ffea2a9dd17b5b4c6b00c36f0a82577aa465425d08727",
+      "lines": 115
+    }
+  },
+  "references": [
+    {
+      "source": "linux_plan",
+      "title": "L12 - Early portal page skeleton: health plus live market data from the Phase 3 hub",
+      "lines": [
+        586,
+        623
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "L12 Behaviour / Pairing / Tests / Acceptance",
+      "lines": [
+        596,
+        621
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "V - Final verifier",
+      "lines": [
+        625,
+        630
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "AMENDMENT 2 - PORTAL STYLE REPLACED",
+      "lines": [
+        749,
+        760
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "AMENDMENT 4 - REAL ACCOUNT ONLY, LIVE; A BINANCE-STYLE TRADE PAGE; EVERY PAIR",
+      "lines": [
+        770,
+        776
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "LX AMENDMENT 5 - Multi-venue",
+      "lines": [
+        780,
+        787
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "PORTAL-REACT-TS-20261108",
+      "lines": [
+        930,
+        942
+      ]
+    },
+    {
+      "source": "linux_plan",
+      "title": "PORTAL-DESIGN-CONTINUITY-20261108",
+      "lines": [
+        944,
+        952
+      ]
+    },
+    {
+      "source": "readme_answers",
+      "title": "Phase6 quality and continued required scope / P6-QUALITY-WITHOUT-FREEZE-20261113",
+      "lines": [
+        2023,
+        2025
+      ]
+    },
+    {
+      "source": "readme_answers",
+      "title": "Provider sign-ins wait until Phases 7 and 8 reach acceptance / SIGNIN-AT-P7-P8-ACCEPTANCE-20261113",
+      "lines": [
+        2027,
+        2029
+      ]
+    },
+    {
+      "source": "readme_answers",
+      "title": "Stop phases 7 through 20 until phases 5 and 6 close / PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117",
+      "lines": [
+        2084,
+        2099
+      ]
+    },
+    {
+      "source": "rules_precedence",
+      "title": "User amendments to the master prompt",
+      "lines": [
+        33,
+        50
+      ]
+    },
+    {
+      "source": "rules_precedence",
+      "title": "Component evidence is a phase-exit condition",
+      "lines": [
+        105,
+        107
+      ]
+    },
+    {
+      "source": "rules_precedence",
+      "title": "Official React+TypeScript full portal / Preserve selected portal design",
+      "lines": [
+        109,
+        115
+      ]
+    }
+  ],
+  "conclusion": {
+    "full6_means": "All effective Phase6 obligations and acceptance must be complete; a component PASS, prepared test, source-only review or status named CLOSED cannot replace full completion.",
+    "provider_boundary": "Actual account-dependent provider sign-ins/captures/first canaries and real-account L0/L1 probes are expressly deferred to the P7/P8 acceptance sign-in session. They are not a reason to solicit sign-in or run P7/P8 work during Phase6.",
+    "retained_phase6_provider_work": "The existing Phase6 implementations and meaningful account-independent contract/healthy-path/negative/lifecycle validation remain required: budgeted HUMAN TEST mechanism, post-signin one-shot canary/debt resumption mechanism, paired-device/CSRF/revocation custody, and genuine Core private account/signin/model read projection. The later sign-in decision does not delete these mechanisms.",
+    "trade24h_boundary": "The read-only Trade page and 24h market UI are binding L12/Amendment4 Phase6 scope. React/full-P17 migration is deferred; the early portal feature/content and security acceptance are not.",
+    "evidentiary_limit": "This audit classifies normative exit scope only. It does not inspect product completion or supply actual gate, deployment, UI or provider acceptance evidence."
+  },
+  "phase6_required": [
+    {
+      "item": "L12 local Arabic-first RTL portal, private bind/Host policy and HTTPS service",
+      "ref": "linux_plan:588-600",
+      "notes": "Local packaged HTML/CSS/JS/fonts; no CDN or third-party asset requests. Paired privileged routes and public detail-free healthz."
+    },
+    {
+      "item": "Honest real health and live market data",
+      "ref": "linux_plan:600-603,747,760",
+      "notes": "Core/supervisor/storage/clock/release/uptime health and live prices, 24h change/data quality. No synthetic healthy status or fake account values."
+    },
+    {
+      "item": "Pairing, revocation, cookie, Origin/CSRF, CSP/HSTS and reachability checks",
+      "ref": "linux_plan:604-617",
+      "notes": "Actual permitted container/TLS and peer isolation acceptance remains part of L12."
+    },
+    {
+      "item": "Selected light default visual design with local Arabic fonts, RTL sidebar, summary cards, empty activity and unconnected Brains tiles",
+      "ref": "linux_plan:749-760;944-952",
+      "notes": "The original dark home style was superseded. Trade page has its later explicit dark-default exception. Brains tiles may honestly remain not connected yet."
+    },
+    {
+      "item": "Real account cards conditional on actual key availability",
+      "ref": "linux_plan:773",
+      "notes": "When a key exists, show the specified actual read-only account facts. Without a key, say so and show no balance numbers. The text does not authorize fabricated PAPER balances or require an early provider sign-in."
+    },
+    {
+      "item": "Read-only Trade / 24h UI",
+      "ref": "linux_plan:774-776",
+      "notes": "Searchable full tradable-futures pair list from exchangeInfo/all-market ticker; symbol bar and 24h statistics, chart, order book and trades. Only selected symbol depth/trades streams. Order form is visibly disabled; no order placement or LIVE authority is created."
+    },
+    {
+      "item": "Original full gates, portal mutation/negative checks and actual deployment/device demonstration required by L12/V",
+      "ref": "linux_plan:619-630,76-88",
+      "notes": "Use governing current native-runner rules where later user instructions supersede historical emulation prose. L12 includes post-R4 browser TLS fingerprint/pairing/live-health-and-prices acceptance. No run is performed by this audit."
+    },
+    {
+      "item": "Other allocated effective Phase6 component obligations",
+      "ref": "rules_precedence:105-107;readme_answers:2025",
+      "notes": "No blanket scope freeze or silent removal. Actual allocated but unimplemented/unqualified Phase6 work is still an exit blocker; this audit does not invent new allocations."
+    }
+  ],
+  "legally_deferred": [
+    {
+      "item": "User provider sign-in, including Kimi renewal",
+      "destination": "P7/P8 acceptance session",
+      "ref": "readme_answers:2027-2029"
+    },
+    {
+      "item": "Signed-in CLI captures, actual first provider canaries, real-account L0/L1 probes",
+      "destination": "The same authorized P7/P8 sign-in acceptance session",
+      "ref": "readme_answers:2029",
+      "status_until_then": "BLOCKED by SIGNIN-AT-P7-P8-ACCEPTANCE-20261113; prepare once and retain explicit future owner/evidence debt, never count as PASS."
+    },
+    {
+      "item": "Full React/TypeScript portal migration and its P18-20 qualifications",
+      "destination": "P17 and named later owning phases",
+      "ref": "linux_plan:930-942;rules_precedence:109-115",
+      "status_until_5_6_close": "Stopped by readme_answers:2093; preserve only."
+    },
+    {
+      "item": "Any P7-20 source, tests, builds, provider actions or helpers",
+      "destination": "Resume same saved phase in order after full5/6 closure",
+      "ref": "readme_answers:2088-2099",
+      "exception": "Actual work genuinely required by5/6 is owned explicitly by the5/6 team, not used to continue a later-phase lane."
+    }
+  ],
+  "reconciliation_and_conflicts": [
+    {
+      "issue": "Readme2025 calls canary-related mechanisms existing Phase6 gaps, while2029 delays signed-in execution.",
+      "resolution": "Joint reading separates implementation/contract work from real-account execution. The later explicit user decision controls actual sign-in/capture/canary scheduling. This is a narrow deferral, not cancellation of the Phase6 mechanisms.",
+      "inference_limit": "If an older exit map still demands a real signed-in provider canary before full6, that map conflicts with2029 plus2093 and must be reconciled to the later decision. Do not satisfy it by early sign-in, and do not hide any remaining actual Phase6 implementation behind a CLOSED label."
+    },
+    {
+      "issue": "Light-default home versus dark-default Trade page.",
+      "resolution": "No conflict: Amendment2 controls the general/home design; later Amendment4 explicitly chooses dark by default on the Trade page with light available."
+    },
+    {
+      "issue": "Real-account LIVE wording versus disabled early order controls.",
+      "resolution": "No trading authorization: Amendment4 requires real account DATA and explicitly read-only L12. Existing labels about Phase5/GO LIVE and earlier Phase17 wording do not enable orders during L12; the user-only LIVE act and actual order/Risk path remain separate."
+    },
+    {
+      "issue": "Read-only Phase6 versus later full portal framework.",
+      "resolution": "React amendment preserves early L12 until accepted P17 migration and explicitly changes no Phase5/6 scope. It cannot defer Trade/24h UI content toP17."
+    },
+    {
+      "issue": "Earlier P7-20 continuation permissions versus November17 stop.",
+      "resolution": "Explicitly superseded by readme_answers:2093. Preserve saved state only; no later-phase execution authorized by this audit."
+    }
+  ],
+  "priority": "Phase5 startup -> one PAPER order -> durable save -> restart -> correct recovery has first qualified native turn. Phase6 supports actual prerequisites; it does not take that slot from a ready full-path Phase5 run. The test-target-selector priority does not waive review/check/merge or permit product-container tests.",
+  "preparation_note": "A read helper initially requested an upper line2105 although readme has2100 lines and failed without writes; the exact requested2023-2029 and2084-2099 ranges were then read in full. No product failure or source change is inferred.",
+  "operations_performed": "Read/hash only the three named public documents; no product imports/tests/runtime/SSH/network/shared-source edits. One new audit JSON is the only permitted file output."
+}

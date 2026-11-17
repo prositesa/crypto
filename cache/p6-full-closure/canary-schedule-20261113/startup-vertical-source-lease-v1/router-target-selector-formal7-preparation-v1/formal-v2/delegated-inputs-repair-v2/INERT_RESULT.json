@@ -1,0 +1,142 @@
+{
+  "status": "PASS_INERT_PUBLIC_DELEGATION_CONTROLS_ONLY",
+  "source_sha256": "1fda0726d934bb19f5a6e1e120dc2685acfc00317dffe038089b0fbb6c0bb28d",
+  "controls": [
+    {
+      "control": "exact_thirteen_packages_include_pathspec",
+      "pass": true
+    },
+    {
+      "control": "record_legitimate_scripts_parent",
+      "pass": true
+    },
+    {
+      "control": "record_protected_component_before_normalize",
+      "pass": true
+    },
+    {
+      "control": "record_escape_before_stat",
+      "pass": true
+    },
+    {
+      "control": "record_drive_before_stat",
+      "pass": true
+    },
+    {
+      "control": "hashed_pyc_authenticated_without_execution",
+      "pass": true
+    },
+    {
+      "control": "pyc_substituted_code",
+      "pass": true
+    },
+    {
+      "control": "pyc_wrong_source_hash",
+      "pass": true
+    },
+    {
+      "control": "pyc_source_filename_outside_owned_source",
+      "pass": true
+    },
+    {
+      "control": "timestamp_pyc_source_and_code_authenticated",
+      "pass": true
+    },
+    {
+      "control": "pyc_wrong_source_timestamp",
+      "pass": true
+    },
+    {
+      "control": "pyc_missing_source_ownership",
+      "pass": true
+    },
+    {
+      "control": "file_reparse_before_body",
+      "pass": true
+    },
+    {
+      "control": "directory_reparse_before_descent",
+      "pass": true
+    },
+    {
+      "control": "optional_orjson_absent",
+      "pass": true
+    },
+    {
+      "control": "optional_orjson_present_not_adopted",
+      "pass": true
+    },
+    {
+      "control": "actual_parsed_local_config",
+      "pass": true
+    },
+    {
+      "control": "ruff_extend_refused",
+      "pass": true
+    },
+    {
+      "control": "mypy_other_plugin_refused",
+      "pass": true
+    },
+    {
+      "control": "closest_changed_test_config_refused",
+      "pass": true
+    },
+    {
+      "control": "higher_priority_mypy_config_refused",
+      "pass": true
+    },
+    {
+      "control": "startup_known_root_empty",
+      "pass": true
+    },
+    {
+      "control": "startup_sitecustomize.py",
+      "pass": true
+    },
+    {
+      "control": "startup_sitecustomize.pyc",
+      "pass": true
+    },
+    {
+      "control": "startup_sitecustomize.cp314-win_amd64.pyd",
+      "pass": true
+    },
+    {
+      "control": "startup_usercustomize.abi3.pyd",
+      "pass": true
+    },
+    {
+      "control": "startup_package_directory",
+      "pass": true
+    },
+    {
+      "control": "startup_tagged_cached_form",
+      "pass": true
+    },
+    {
+      "control": "record_census_authenticates_unhashed_pyc",
+      "pass": true
+    },
+    {
+      "control": "record_hashed_pyc_still_authenticates_source",
+      "pass": true
+    },
+    {
+      "control": "record_hash_cannot_authorize_different_pyc_source",
+      "pass": true
+    },
+    {
+      "control": "package_unrecorded_import_candidate",
+      "pass": true
+    },
+    {
+      "control": "top_level_competing_extension",
+      "pass": true
+    }
+  ],
+  "actual_capture": false,
+  "actual_project_git": false,
+  "package_imports_or_execution": false,
+  "protected_body_reads": false
+}

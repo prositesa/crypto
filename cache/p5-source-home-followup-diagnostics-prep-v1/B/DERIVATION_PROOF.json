@@ -1,0 +1,71 @@
+{
+  "Mypy": "UNRUN",
+  "all_original_helper_function_AST_exact": true,
+  "archive_edits": [
+    [
+      "p5-source-home-fix-healthy1-a",
+      "p5-factory-failed7-home-a"
+    ],
+    [
+      "p5-source-home-fix-healthy1/",
+      "p5-factory-failed7-home/"
+    ],
+    [
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+      "DIAG-P5-FACTORY-FAILED7-HOME-A"
+    ],
+    [
+      "assert start['expected_cases']==outer['expected_cases']==1",
+      "assert start['expected_cases']==outer['expected_cases']==7"
+    ],
+    [
+      "'outcomes':report['outcomes'],",
+      "'outcomes':report['outcomes'],'expected_cases':start['expected_cases'],'maxfail':start['maxfail'],'unreported_selected_case_count':max(0,start['expected_cases']-sum(report['outcomes'].values())),"
+    ]
+  ],
+  "maxfail1_only_pytest_option_added": true,
+  "no_deadline_or_oracle_change": true,
+  "no_expected_failure_or_trace_marker_requirement": true,
+  "protected_NAME_OID_first_public2592_meta2593_845_f108_guards_unchanged": true,
+  "runner_edits": [
+    [
+      "p5-source-home-fix-healthy1-a",
+      "p5-factory-failed7-home-a"
+    ],
+    [
+      "p5-source-home-fix-healthy1/",
+      "p5-factory-failed7-home/"
+    ],
+    [
+      "DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A",
+      "DIAG-P5-FACTORY-FAILED7-HOME-A"
+    ],
+    [
+      "SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication',)",
+      "SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call', 'tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap')"
+    ],
+    [
+      "assert len(literal_inputs)==1 and total_cases==1",
+      "assert len(literal_inputs)==5 and total_cases==7"
+    ],
+    [
+      "'expected_cases':1",
+      "'expected_cases':7,'maxfail':1"
+    ],
+    [
+      "'--label',LABEL,'--',*SELECTORS",
+      "'--label',LABEL,'--','--maxfail=1',*SELECTORS"
+    ],
+    [
+      "DIAGNOSTIC_ONE_ORIGINAL_HEALTHY_CANDLE_OBSERVER_NOT_ACCEPTANCE",
+      "FACTORY_ORIGINAL_FAILED1_UNRUN6_NO_OLD9_REPLAY"
+    ],
+    [
+      "bsha=dump('BEFORE.json',before)",
+      "assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194'\nassert before['files']['src/trader/sys/service/paper_service.py']['sha256']=='b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9'\nbsha=dump('BEFORE.json',before)"
+    ]
+  ],
+  "runtime": "UNRUN",
+  "whole_archive_raw_inverse": true,
+  "whole_runner_raw_inverse": true
+}

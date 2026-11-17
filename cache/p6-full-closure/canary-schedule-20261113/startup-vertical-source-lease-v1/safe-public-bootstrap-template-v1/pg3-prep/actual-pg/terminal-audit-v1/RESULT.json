@@ -1,0 +1,64 @@
+{
+  "at_utc": "2026-11-17T08:04:21.532729+00:00",
+  "disposition": "INCOMPLETE_UNQUALIFIED_NOT_GREEN_ORIGINAL951_STOPPED_AFTER_FAST_QUALIFIED_GREEN",
+  "actual_result_sha256": "7db3e31afebe230b4708e362d07b774a6bfa36cad02c145eaa2723dba61fc49b",
+  "actual_exit": 4294967295,
+  "source": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+    "count": 2487,
+    "origin": "534302c05573c085b86f78b4ba46bd2aa327ba3b",
+    "base": "e93e400259b576c550602a719322aec511b5dd54"
+  },
+  "all2487RAW_index_HEAD_before_after_exact": true,
+  "before_after_sha256": "0a67f6a10029c4445a9a91e71e2df2b9a19e48ee08b95ec2adeee978dbfe3dd7",
+  "tool951_provider_d01_policy_data9_after_exact": true,
+  "actual_affected_paths": [],
+  "meaning_of_empty_affected": "No completed original pre-gate scope; never interpret as zeroaffectedGREEN. Bufferedoutputlostwhenstopped.",
+  "stop_authorization_sha256": "4b14137aa33978566d6bb60182aa0642d1ca644ea91c4abad469c4a944bd58f3",
+  "terminal_process_observation": "ExactPID166812 and396860 absent afterRESULT. Stop performed onlybyRoot; reviewer didnotstop processes.",
+  "archive": {
+    "RESULT.json": {
+      "sha256": "7db3e31afebe230b4708e362d07b774a6bfa36cad02c145eaa2723dba61fc49b",
+      "bytes": 1153
+    },
+    "BEFORE.json": {
+      "sha256": "0a67f6a10029c4445a9a91e71e2df2b9a19e48ee08b95ec2adeee978dbfe3dd7",
+      "bytes": 754724
+    },
+    "AFTER.json": {
+      "sha256": "0a67f6a10029c4445a9a91e71e2df2b9a19e48ee08b95ec2adeee978dbfe3dd7",
+      "bytes": 754724
+    },
+    "PREGATE.stdout.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "PREGATE.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "PROCESS.json": {
+      "sha256": "09e9438101147cfe905d2cab59032de3c942ccaf368c797658e226846319bfea",
+      "bytes": 58
+    },
+    "START.json": {
+      "sha256": "ec06c12a101676ba3657791730d9b6ec9e7c0fbcbf27841a50b6a78b188c3f52",
+      "bytes": 603
+    },
+    "LAUNCH_CONTEXT.json": {
+      "sha256": "50a549c86fe0bd59ddb66c62e1186f24d23de566c0cf8f99b90acb3deb956a75",
+      "bytes": 515
+    },
+    "OWNED_STOP_RELEASE.json": {
+      "sha256": "4b14137aa33978566d6bb60182aa0642d1ca644ea91c4abad469c4a944bd58f3",
+      "bytes": 588
+    }
+  },
+  "replacement_green": {
+    "actual_result_sha256": "b057e946e337526ec9e2956e14cbc68cd054321a59055e590905955431e88bda",
+    "independent_terminal_audit_sha256": "c2b5e99702959023fe76fe757dc91c55dbb44e4c4103a4ea13781060a6f4f938"
+  },
+  "publication_hold": "BOTH_PG_PROCESS_LEASES_RELEASED_AFTER_TERMINAL_ARCHIVE; Root/P5 mayresumeauthorizedpublication. No refmutation/merge performedbyreviewer.",
+  "limits": "Old951 remains incomplete/unqualified. NewfastdefaultstaticGREEN appliesexact0a203source. Historical3a74privacyqualification unchanged. No phase5/6 or nativewholegateacceptance."
+}

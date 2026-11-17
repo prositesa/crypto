@@ -1,0 +1,112 @@
+.........................E..F...                                         [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_prestatus_partial_publish_preserves_public_wip_and_existing_unsafe_ref _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p56-sync-inert32-temp/test_prestatus_partial_publish0')
+
+    @pytest.fixture
+    def world(tmp_path: Path) -> World:
+        """A bare origin with one commit on main that ignores .cache/ and _wf/."""
+        config = tmp_path / "gitconfig"
+        config.write_text(
+            "[user]\n\tname = Sync Test\n\temail = sync@test.invalid\n[init]\n\tdefaultBranch = main\n",
+            encoding="utf-8",
+        )
+        env = {key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "SYNC_"))}
+        env |= {
+            "GIT_CONFIG_GLOBAL": str(config),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_AUTHOR_NAME": "Sync Test",
+            "GIT_AUTHOR_EMAIL": "sync@test.invalid",
+            "GIT_COMMITTER_NAME": "Sync Test",
+            "GIT_COMMITTER_EMAIL": "sync@test.invalid",
+            "HOME": str(tmp_path / "home-git"),
+        }
+        origin = tmp_path / "origin.git"
+        git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin), env=env)
+        seed = tmp_path / "seed"
+        git(tmp_path, "init", "-q", "-b", "main", str(seed), env=env)
+        (seed / ".gitignore").write_text(".cache/\n_wf/\n*.log\n", encoding="utf-8")
+        (seed / "a.txt").write_text("base\n", encoding="utf-8")
+        git(seed, "add", "-A", env=env)
+        git(seed, "commit", "-q", "-m", "init", env=env)
+>       git(seed, "push", "-q", str(origin), "main", env=env)
+
+tests\unit\scaffold\test_sync_state.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cwd = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p56-sync-inert32-temp/test_prestatus_partial_publish0/seed')
+env = {'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\NSDAA\\AppData\\Roaming', 'BROWSER_USE_ACCESS_VERIFYING_...MCowBQYDK2VwAyEAgdQ8mdcehsu8HxZwy5PNZBPSB9FXLr6X7JsHsq4xgKQ=', 'CHOCOLATEYINSTALL': 'C:\\ProgramData\\chocolatey', ...}
+check = True
+args = ('push', '-q', 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-inert32-temp\\test_prestatus_partial_publish0\\origin.git', 'main')
+
+    def git(cwd: Path, *args: str, env: Mapping[str, str], check: bool = True) -> str:
+        """Run git for the test's own setup and checks."""
+        assert GIT is not None
+        done = subprocess.run(
+            [GIT, "-C", str(cwd), *args],
+            capture_output=True,
+            env=dict(env),
+            check=False,
+            timeout=TIMEOUT_S,
+        )
+        if check and done.returncode != 0:
+>           raise AssertionError(done.stderr.decode("utf-8", "replace"))
+E           AssertionError:       0 [main] sh (398148) C:\Program Files\Git\usr\bin\sh.exe: *** fatal error - NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0S5-1888ae32e00d56aa): 0xC0000022
+E           fatal: Could not read from remote repository.
+E           
+E           Please make sure you have the correct access rights
+E           and the repository exists.
+
+tests\unit\scaffold\test_sync_state.py:108: AssertionError
+================================== FAILURES ===================================
+_ test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata[\xff\n] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000276BBD78830>
+outgoing = b'\xff\n'
+
+    @pytest.mark.parametrize(
+        "outgoing", [b"007735c8c2f6a76bc7e5788597dbf8b32228b47f\n", b"not-an-object\n", b"\xff\n"]
+    )
+    def test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata(
+        monkeypatch: pytest.MonkeyPatch, outgoing: bytes
+    ) -> None:
+        calls: list[str] = []
+    
+        def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+            command = sync.git_subcommand(argv)
+            calls.append(command)
+            if command == "ls-tree":
+                return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+            assert command == "rev-list"
+            assert "--no-object-names" in argv
+            return Done(0, outgoing)
+    
+        subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+        with monkeypatch.context() as no_io:
+            _metadata_no_physical_access(no_io)
+            with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+>               sync._screen_code_push(subject, "a" * 40)
+
+tests\unit\scaffold\test_sync_state.py:2625: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+git = Git(root=WindowsPath('inert-public-tree'), runner=<function test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata.<locals>.runner at 0x00000276BBD28930>, env={'GIT_OPTIONAL_LOCKS': '0'})
+sha = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+    def _screen_code_push(git: Git, sha: str) -> None:
+        """Refuse known protected outgoing identities before starting a code push."""
+        screen_worktree_tree(git, sha)
+        outgoing = (
+            git.must("rev-list", "--objects", "--no-object-names", sha, "--not", "--remotes=origin")
+>           .decode("ascii")
+             ^^^^^^^^^^^^^^^
+            .splitlines()
+        )
+E       UnicodeDecodeError: 'ascii' codec can't decode byte 0xff in position 0: ordinal not in range(128)
+
+scripts\sync_state.py:3131: UnicodeDecodeError
+=========================== short test summary info ===========================
+ERROR tests/unit/scaffold/test_sync_state.py::test_prestatus_partial_publish_preserves_public_wip_and_existing_unsafe_ref
+FAILED tests/unit/scaffold/test_sync_state.py::test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata[\xff\n]
+1 failed, 30 passed, 183 deselected, 1 error in 2.99s

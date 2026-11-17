@@ -1,0 +1,34 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/open-interest?instType=SWAP",
+  "params": {
+   "instType": "SWAP"
+  },
+  "captured_utc": "2026-10-15T23:08:30.867Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:29 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Transfer-Encoding": "chunked",
+   "Connection": "close",
+   "CF-Ray": "a4b27c6df8993f39-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": true,
+  "note": "GET open-interest instType=SWAP (all): SUBSET of 504 rows (504 = every listed SWAP but the preopen one).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105710867,
+  "local_recv_ms": 1792105711411,
+  "rtt_ms": 544.2,
+  "original_body_bytes": 69187,
+  "rows_total": 504,
+  "rows_kept": 5
+ },
+ "body": {"code":"0","data":[{"instId":"BTC-USD-SWAP","instType":"SWAP","oi":"6242475.60000000064","oiCcy":"7595.5462000827399314","oiUsd":"624247560.000000064","ts":"1792105709860"},{"instId":"BTC-USDT-SWAP","instType":"SWAP","oi":"2956775.45000001116","oiCcy":"29567.7545000001116","oiUsd":"2431303230.57690917666712","ts":"1792105709860"},{"instId":"ANTHROPIC-USDT-SWAP","instType":"SWAP","oi":"19706.992000000004","oiCcy":"19706.992000000004","oiUsd":"3645990.58992000074004","ts":"1792105709860"},{"instId":"H100-USDT-SWAP","instType":"SWAP","oi":"26863","oiCcy":"26863","oiUsd":"74343.3525","ts":"1792105709860"},{"instId":"USDC-USDT-SWAP","instType":"SWAP","oi":"113267","oiCcy":"1132670","oiUsd":"1133228.40631","ts":"1792105709860"}],"msg":""},
+ "selection_reasons": {"BTC-USDT-SWAP":["named"],"BTC-USD-SWAP":["named"],"USDC-USDT-SWAP":["named"],"H100-USDT-SWAP":["named"],"ANTHROPIC-USDT-SWAP":["pre_market"]}
+}

@@ -1,0 +1,46 @@
+  "incomplete": "REFUSED",
+            "second": "REFUSED",
+            "donor_calls": 0,
+            "actual_history": "PUBLISHED",
+        }
+
+tests/unit/ctl/test_stage_a_wiring.py:2096: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/json/__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x76e0e0a7d160>
+s = 'CANDLE_HISTORY_RAISE_ROWS []\n{"absent": "REFUSED", "incomplete": "REFUSED", "second": "REFUSED", "donor_calls": 0, "actual_history": "PUBLISHED"}\n'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/local/lib/python3.14/json/decoder.py:363: JSONDecodeError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 52 passed in 225.16s (0:03:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T07:33:18.234511+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190304, "steps": {"snapshot": {"exit": 0, "seconds": 40.2, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 229.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 52}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable", "kind": "failed", "fingerprint": "e152bc10b17004a4b63bb4138a24a6310db6a6d84fd2698509b1a02ca92c9080", "lines": ["E           json.decoder.JSONDecodeError: Expecting value: line N column 1 (char 0)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable
+RED DIAG-P5-CANDLE-FAILED53-HOME-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 534be19bf DIAG-P5-CANDLE-FAILED53-HOME-A (DIAGNOSTIC, not qualifying)

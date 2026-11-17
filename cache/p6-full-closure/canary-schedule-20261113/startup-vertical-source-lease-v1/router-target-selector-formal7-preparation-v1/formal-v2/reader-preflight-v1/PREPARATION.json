@@ -1,0 +1,47 @@
+{
+  "status": "PREPARED_ONLY_METADATA_SUBCHECK_NOT_ACTUAL_SOURCE_QUALIFICATION",
+  "helper": {
+    "path": "READER_PREFLIGHT.py",
+    "sha256": "0c79d0e16325104cde656bcbe574ee21eb9ac1ee160a01e31cb32cd17dc996fe",
+    "bytes": 16145
+  },
+  "controls": {
+    "path": "INERT_CONTROLS.py",
+    "sha256": "03f8b851e5cb19113cfb8b1d35d5272d869bf14387ce5845c3c5cda00460400d",
+    "result": "INERT_RESULT.json",
+    "result_sha256": "c82b8c509510fbd8a4760175ba7806438246352f1c165672860e8cc9a1cdf659",
+    "passed": 23,
+    "actual_project_git_invoked": false,
+    "protected_body_reads": false
+  },
+  "original_inputs_unchanged": {
+    "metadata_prover.py": "e5a24516baa48d5e15f7ba9ae020652cce7d1995adc1c5f48b47b01d4aa053c6",
+    "READER_CLOSURE.json": "5c3f6aed5f7afb429dba3e0584db8e6dff448f53d6ab567d9c9aeaed69be4986"
+  },
+  "closed_by_source_and_inert_controls": [
+    "Current/base/all range-commit and immediate-parent metadata is screened before default diff/log calls",
+    "Protected OID, protected basename, unsupported mode/type/name and non-stage-zero index fail closed",
+    "Default raw diff and both default log encodings must match the no-renames M-only scope",
+    "Original line-based diff-name parser must produce exactly the actual reviewed changed set",
+    "All history paths stay within the three original source paths and the exact five possible qualified document paths",
+    "HEAD/origin/default base/tree/index before and after must be identical",
+    "CLI requires --execute, a reviewed exact-helper contract inside this directory, and an owned new output label",
+    "Contract/helper bytes are joined before and after the actual metadata operation"
+  ],
+  "document_allowlist": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/evidence/phase-5/report.md"
+  ],
+  "limits": [
+    "No current post-merge PR206 source was qualified or executed by this preparation",
+    "No full physical RAW, ignored/untracked/reparse or external configuration/toolchain/Rsrc qualification is provided",
+    "Default Git rename machinery may inspect screened object contents; the caller must first qualify applicable physical and Git delegation inputs",
+    "No explicit blob-output command is invoked; no protected object is removed from a read set to manufacture a pass",
+    "METADATA_ELIGIBLE_ONLY_NOT_C0_OR_PG does not authorize original42, original845, a project pre-gate or a test run",
+    "Initial20 preparation and its result are preserved in initial-20; final23 adds contract path and byte-custody controls"
+  ],
+  "next": "Independent source review, then combine with the parent's actual physical/delegated-reader qualification and exact new source claim before any actual invocation"
+}

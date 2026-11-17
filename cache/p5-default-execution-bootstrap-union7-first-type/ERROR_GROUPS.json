@@ -1,0 +1,120 @@
+{
+  "status": "ACTUAL_TERMINAL_RED",
+  "result_sha256": "be29e2500803771a0cd1005d24d200d173ea3f1f2535e69e9cc1594a94ff9f3d",
+  "stdout_sha256": "16143f9b2aefdab9e5bc8146d4e96aa2da6b173e036cf5a84bede168fbe4845d",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_head": "f893c5849ec37f5ee4eb59f0d2cfd5d064058c19",
+  "identity_qualified": true,
+  "before_after_equal_sha256": "ce4830f06e504628f25ec05c70cbe7defb856dea72afb91ba1791e3d87f302f5",
+  "error_count": 16,
+  "files_with_errors": 5,
+  "all7_groups": {
+    "src/trader/sys/service/execution_bootstrap.py": [
+      {
+        "line": 374,
+        "message": "Incompatible types in assignment (expression has type \"int | None\", variable has type \"int\")",
+        "code": "assignment"
+      },
+      {
+        "line": 1097,
+        "message": "Left operand of \"or\" is always false",
+        "code": "redundant-expr"
+      }
+    ],
+    "src/trader/sys/service/paper_execution.py": [],
+    "src/trader/sys/service/paper_service.py": [
+      {
+        "line": 1535,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1541,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1550,
+        "message": "Incompatible types in assignment (expression has type \"tuple[ReferenceType[_Inputs], ReferenceType[object], NativePaperService, object]\", target has type \"tuple[ReferenceType[object], Any, Any, Any]\")",
+        "code": "assignment"
+      },
+      {
+        "line": 1570,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1575,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1632,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1662,
+        "message": "\"WeakKeyDictionary[object, tuple[ReferenceType[object], Any, Any, Any]]\" has no attribute \"data\"",
+        "code": "attr-defined"
+      },
+      {
+        "line": 1695,
+        "message": "Incompatible types in assignment (expression has type \"tuple[ReferenceType[NativePaperService], ReferenceType[object], None, object]\", target has type \"tuple[ReferenceType[object], Any, Any, Any]\")",
+        "code": "assignment"
+      },
+      {
+        "line": 1698,
+        "message": "\"None\" not callable",
+        "code": "misc"
+      }
+    ],
+    "tests/unit/service/test_default_paper_bootstrap.py": [],
+    "tests/unit/service/test_default_paper_execution.py": [
+      {
+        "line": 1350,
+        "message": "Returning Any from function declared to return \"tuple[tuple[str, PaperRiskEvent], ...]\"",
+        "code": "no-any-return"
+      },
+      {
+        "line": 1361,
+        "message": "Module \"trader.sys.service.paper_execution\" does not explicitly export attribute \"read_boot_id\"",
+        "code": "attr-defined"
+      }
+    ],
+    "tests/unit/service/test_default_paper_full_path.py": [
+      {
+        "line": 174,
+        "message": "Need type annotation for \"contexts\" (hint: \"contexts: list[<type>] = ...\")",
+        "code": "var-annotated"
+      },
+      {
+        "line": 330,
+        "message": "Module \"tests.unit.service.test_default_paper_bootstrap\" does not explicitly export attribute \"_paper_service_operations\"",
+        "code": "attr-defined"
+      }
+    ],
+    "tests/unit/service/test_native_paper_service.py": [
+      {
+        "line": 1623,
+        "message": "Argument 1 has incompatible type \"NativePaperService | None\"; expected \"NativePaperService\"",
+        "code": "arg-type"
+      }
+    ]
+  },
+  "error_counts": {
+    "src/trader/sys/service/execution_bootstrap.py": 2,
+    "src/trader/sys/service/paper_execution.py": 0,
+    "src/trader/sys/service/paper_service.py": 9,
+    "tests/unit/service/test_default_paper_bootstrap.py": 0,
+    "tests/unit/service/test_default_paper_execution.py": 2,
+    "tests/unit/service/test_default_paper_full_path.py": 2,
+    "tests/unit/service/test_native_paper_service.py": 1
+  },
+  "elapsed_seconds_recorded": 146.734,
+  "no_error_targets_are_not_standalone_pass_claims": true,
+  "no_auto_repair": true,
+  "runtime": false,
+  "authoritative_gate": false,
+  "phase5": "OPEN"
+}

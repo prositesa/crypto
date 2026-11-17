@@ -1,0 +1,79 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_ADOPTED_OR_EXECUTED",
+  "source_sha256": "db9c85b3ef8fb0729a5ba19119afabe0e89552caec200a12709b3eb7cae766f6",
+  "base_sha256": "1ea4266d7a81917b168b02f3150b591de1079dbc7c76713f1b6859a9a9ed70e5",
+  "whole_byte_inverse_exact": true,
+  "changed_existing_definitions": [
+    "capture",
+    "distribution_capture"
+  ],
+  "new_definitions": [
+    "PackageProgress",
+    "bytecode_source_metadata",
+    "checkpoint_package_candidates",
+    "classify_bytecode"
+  ],
+  "inert_controls": {
+    "status": "PASS_NEW_PUBLIC_INERT_CONTROLS_ONLY",
+    "source_sha256": "db9c85b3ef8fb0729a5ba19119afabe0e89552caec200a12709b3eb7cae766f6",
+    "controls": [
+      {
+        "control": "all_static_inputs_with_fixed_execution_namespace",
+        "pass": true
+      },
+      {
+        "control": "unselected_normal_and_pytest_cache_bodies_not_read",
+        "pass": true
+      },
+      {
+        "control": "completed_package_facts_recoverable_not_auto_acceptance",
+        "pass": true
+      },
+      {
+        "control": "partial_last_frame_preserves_prior_package_facts",
+        "pass": true
+      },
+      {
+        "control": "unselected_static_source_integrity_still_required",
+        "pass": true
+      },
+      {
+        "control": "later_package_failure_preserves_completed_package",
+        "pass": true
+      },
+      {
+        "control": "legacy_selected_bytecode_still_authenticates",
+        "pass": true
+      },
+      {
+        "control": "unregistered_selected_source_still_refused",
+        "pass": true
+      },
+      {
+        "control": "unowned_tagged_cache_not_blindly_waived",
+        "pass": true
+      },
+      {
+        "control": "unregistered_native_candidate_still_refused",
+        "pass": true
+      }
+    ],
+    "actual_package_hashes": 0,
+    "actual_capture": false,
+    "actual_project_git": false,
+    "package_imports": false
+  },
+  "diagnostic_evidence": {
+    "RESULT.json": "8422a62877fafe4a13b9dcb7d262af44fd164e82bd07caf5df74d61b14b51bb7",
+    "RESULT_REMAINDER.json": "ee28fe892bfe3a65f88c85b7cbb2e418f92c912c96d86a05eff6ea8e39adedbd",
+    "OWNERS.json": "1dbd24cbe0247c04a8ad7456472318f2f0103f8af0b2348ea90f877a646f59f6"
+  },
+  "diagnosis": "The first blocked pyc has an existing authenticated-by-RECORD Hypothesis source outside the fixed13 execution namespace. The top-level shared __pycache__ census reached six such paths. No missing-source or orphan exception is used.",
+  "new_policy": "Integrity of static source/data/native files from every installed RECORD; pyc source/header/code authentication remains in the selected13 namespace. Unselected tagged cache records retain actual source owner data and no claim of global unreachability.",
+  "progress": "Append-only BEGIN, per-package static completion, per-selected-pyc completion, outside-namespace classification, ERROR and distribution terminal frames. Partial facts are reusable only after the same frozen input/lease is qualified; the reader is not an automatic hash bypass.",
+  "limits": [
+    "Original failed run has no retained per-package hashes; none is reconstructed or retrospectively accepted",
+    "No package body read/hash, capture, PG, native, Docker or project Git was rerun for this diagnosis/proposal",
+    "Independent review and parent adoption required before actual capture"
+  ]
+}

@@ -1,0 +1,42 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -32,6 +32,7 @@
+ from trader.store.repos.events import read_events
+ from trader.store.repos.paper import PaperRepository
+ from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
++from trader.sys.power.boot import read_boot_id
+ from trader.sys.service import paper_execution, paper_financial_source, paper_service
+ from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+@@ -1334,6 +1335,7 @@
+ ) -> tuple[tuple[str, PaperRiskEvent], ...]:
+     paper = owner._runtime._paper
+     assert paper is not None
++    recorded: list[tuple[tuple[str, PaperRiskEvent], ...]] = []
+ 
+     def read(writer: WriterConnection) -> tuple[tuple[str, PaperRiskEvent], ...]:
+         assert writer is paper.owner._writer
+@@ -1345,9 +1347,13 @@
+             if event.kind == PAPER_RISK_EVENT_KIND
+         )
+         assert events
++        recorded.append(events)
+         return events
+ 
+-    return await paper.owner.run(read)
++    result: object = await paper.owner.run(read)
++    assert len(recorded) == 1
++    assert result is recorded[0]
++    return recorded[0]
+ 
+ 
+ def _system_ledger_donor(_records: object) -> None:
+@@ -1358,7 +1364,7 @@
+ def _donate_after_original_boot(
+     mutation: pytest.MonkeyPatch, original: FunctionType, donor: FunctionType, damage: str
+ ) -> Iterator[list[bool]]:
+-    code = paper_execution.read_boot_id.__code__
++    code = read_boot_id.__code__
+     constructor = paper_execution.NativePaperExecution.__init__.__code__
+     monitor = sys.monitoring
+     tools = tuple(monitor.get_tool(index) for index in range(6))

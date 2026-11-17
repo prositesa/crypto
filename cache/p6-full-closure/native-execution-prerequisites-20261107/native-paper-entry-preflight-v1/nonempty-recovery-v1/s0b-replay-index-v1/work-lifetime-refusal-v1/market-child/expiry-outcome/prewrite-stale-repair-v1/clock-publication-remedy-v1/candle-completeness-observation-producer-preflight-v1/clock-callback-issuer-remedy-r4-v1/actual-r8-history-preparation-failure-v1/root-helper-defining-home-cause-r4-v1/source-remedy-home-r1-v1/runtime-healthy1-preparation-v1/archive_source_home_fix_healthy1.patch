@@ -1,0 +1,15 @@
+--- original/archive_source_home_fix_healthy1.py
++++ prepared/archive_source_home_fix_healthy1.py
+@@ -13,9 +13,9 @@
+ import tokenize
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-F=R/'.claude/worktrees/p5-candle-observer-r4-healthy1-a'
+-N=R/'.cache/p5-candle-observer-r4-healthy1/DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
+-LABEL='DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-source-home-fix-healthy1-a'
++N=R/'.cache/p5-source-home-fix-healthy1/DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
++LABEL='DIAG-P5-SOURCE-HOME-FIX-HEALTHY1-A'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ assert len(sys.argv)==2 and sys.argv[1]=='--root-archive-terminal'
+ start=json.loads((N/'START.json').read_bytes())

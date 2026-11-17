@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "5b1606e1d75be6a6149f424aaeb1b5016ff048523ec4b2fd7a6624e4ba97417e",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "sha256": "56f1e9029104ca3656be5968cfcc6b2efe721995ffaf3d54724da38aa2e6107b",
+    "returncode": 1,
+    "stdout": "too-many-statements: Too many statements (51 > 50)\n    --> tests\\unit\\service\\test_native_paper_service.py:1457:5\n     |\n1456 | @pytest.mark.parametrize(\"target\", [\"child_row\", \"finish_child\"])\n1457 | def test_original_service_birth_checks_return_callees_before_donated_code(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1458 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str\n1459 | ) -> None:\n     |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "sha256": "b51f488d967119e9b69a3c8cde72a43a6722f79dd11553c455608801e4867622",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

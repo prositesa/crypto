@@ -1,0 +1,11 @@
+{
+  "status": "READONLY_SOURCE_ALTERNATIVE_NOT_INSTALLED_OR_ACCEPTED",
+  "change": {
+    "before": "        reference = None if registration is None else registration[0]\n        inputs = None if reference is None else reference()\n",
+    "after": "        inputs = (\n            None\n            if registration is None or (reference := registration[0]) is None\n            else reference()\n        )\n"
+  },
+  "sha256": "1d2bc1fecdb45635c88f161eb34e975cddcd82bc36aff3e09e2772328b390410",
+  "returncode": 1,
+  "stdout": "too-many-statements: Too many statements (51 > 50)\n    --> src\\trader\\sys\\service\\paper_service.py:1750:5\n     |\n1750 | def _complete_service_lifetime() -> tuple[\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n1751 |     Callable[[NativePaperService, _Inputs], None],\n1752 |     Callable[..., _Inputs | None],\n     |\n\ncomplex-structure: `_complete_service_lifetime` is too complex (13 > 12)\n    --> src\\trader\\sys\\service\\paper_service.py:1750:5\n     |\n1750 | def _complete_service_lifetime() -> tuple[\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n1751 |     Callable[[NativePaperService, _Inputs], None],\n1752 |     Callable[..., _Inputs | None],\n     |\n\nFound 2 errors.\n",
+  "stderr": ""
+}

@@ -1,0 +1,91 @@
+{
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "before": "557f7e3320d5600d7295049fdd538168b51bbcc0d114636c6f1569b51d3ab3b1",
+      "after": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "raw_inverse_exact": true,
+      "ops": [
+        {
+          "before_start": 119,
+          "before_end": 119,
+          "after_start": 119,
+          "after_end": 171,
+          "restore": []
+        },
+        {
+          "before_start": 212,
+          "before_end": 213,
+          "after_start": 264,
+          "after_end": 265,
+          "restore": [
+            "        _execution_metadata()\n"
+          ]
+        },
+        {
+          "before_start": 299,
+          "before_end": 300,
+          "after_start": 351,
+          "after_end": 352,
+          "restore": [
+            "            system=_original_system_ledger(self._records),\n"
+          ]
+        },
+        {
+          "before_start": 1297,
+          "before_end": 1298,
+          "after_start": 1349,
+          "after_end": 1350,
+          "restore": [
+            "def _make_execution_metadata() -> Callable[[], None]:\n"
+          ]
+        },
+        {
+          "before_start": 1428,
+          "before_end": 1429,
+          "after_start": 1480,
+          "after_end": 1481,
+          "restore": [
+            "    def checked() -> None:\n"
+          ]
+        },
+        {
+          "before_start": 1441,
+          "before_end": 1441,
+          "after_start": 1493,
+          "after_end": 1494,
+          "restore": []
+        }
+      ]
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "before": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "after": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "raw_inverse_exact": true,
+      "ops": []
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "before": "5e3c9dffbce2d9e297e75a23672a9917128d2492ff1c89cb985d84e36c2da740",
+      "after": "beb5a643d79734e77d5db20698c420341fe4ccfcd1710afaef6c6038d107ee3f",
+      "raw_inverse_exact": true,
+      "ops": [
+        {
+          "before_start": 1350,
+          "before_end": 1350,
+          "after_start": 1350,
+          "after_end": 1455,
+          "restore": []
+        }
+      ]
+    },
+    {
+      "logical_path": "tests/unit/service/test_native_paper_service.py",
+      "before": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "after": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "raw_inverse_exact": true,
+      "ops": []
+    }
+  ]
+}

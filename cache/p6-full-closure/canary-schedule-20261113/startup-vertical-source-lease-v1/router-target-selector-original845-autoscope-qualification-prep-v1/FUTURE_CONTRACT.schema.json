@@ -1,0 +1,48 @@
+{
+  "status": "FUTURE_CONTRACT_TEMPLATE_NOT_A_RECEIPT_NOT_EXECUTABLE_UNTIL_ROOT_FILLED",
+  "head": "REQUIRED_IMMUTABLE_POST203_POST_DOC206_HEAD",
+  "tree": "REQUIRED_TREE",
+  "count": 2487,
+  "origin_main": "REQUIRED_ACTUAL_ORIGIN_MAIN_AT_SAME_CUT",
+  "merge_base": "REQUIRED_ACTUAL_MERGE_BASE_NOT_ALTERNATE",
+  "expected_changed_paths": [
+    "REQUIRED_FROZEN_SOURCE_PATH_1",
+    "REQUIRED_FROZEN_SOURCE_PATH_2",
+    "REQUIRED_FROZEN_TEST_PATH_3",
+    "docs/HANDOFF.md"
+  ],
+  "actual_default_full_pg_receipt": {
+    "path": "REQUIRED_EXISTING_ROOT_VERIFIED_FULL_PG_RECEIPT",
+    "sha256": "REQUIRED_SHA256",
+    "root_source_qualification": "REQUIRED_EXISTING_ROOT_IR_ON_EXACT_RECEIPT_HEAD_TREE_COUNT_ORIGIN_BASE"
+  },
+  "original_sibling_pins": {
+    "pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+  },
+  "approved_action": "METADATA_PROVER_ONLY_NOT_WRAPPER_RUN",
+  "required_post_steps": [
+    "Root must validate actual receipt schema/source proof before consuming metadata eligibility.",
+    "Root guardeddriver rechecks immutable metadata/index and fullsafeRAW before firstoriginal845status; materializeonlysafe source aftermetadatafence.",
+    "Copyexact3originalsiblings to immutableprivate dir; nevermodifyoriginalshared/P8source.",
+    "Rununmodified845NONDIAGpytest which itselfpasses actualmergebase --affected-only to exact42copy.",
+    "Record alltool/source/ref/index/RAWbeforeafter; originalscope/autoscopeoutputmustbecomplete."
+  ],
+  "root_pg_qualification": {
+    "path": "REQUIRED_ROOT_REVIEWED_QUALIFICATION_JSON",
+    "sha256": "REQUIRED_SHA256",
+    "schema": {
+      "status": "ACTUAL_DEFAULT_FULL_PG_SOURCE_QUALIFIED",
+      "head": "SAME_HEAD",
+      "tree": "SAME_TREE",
+      "count": "SAME_COUNT",
+      "origin_main": "SAME_ACTUAL_ORIGIN",
+      "merge_base": "SAME_ACTUAL_BASE",
+      "exit": 0,
+      "receipt_path": "EXISTING_ACTUAL_RAW_RECEIPT",
+      "receipt_sha256": "EXISTING_ACTUAL_RAW_RECEIPT_SHA",
+      "qualified_by_root": true
+    }
+  }
+}

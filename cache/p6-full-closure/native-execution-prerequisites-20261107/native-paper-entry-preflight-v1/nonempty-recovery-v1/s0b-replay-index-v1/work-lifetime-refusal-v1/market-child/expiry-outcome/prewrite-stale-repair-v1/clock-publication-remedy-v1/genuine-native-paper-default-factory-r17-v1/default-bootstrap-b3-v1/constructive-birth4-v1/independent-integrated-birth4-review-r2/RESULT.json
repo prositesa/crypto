@@ -1,0 +1,108 @@
+{
+  "status": "OPEN",
+  "open_findings": 3,
+  "scope": "ONE independent integrated Birth4 new producer delta; original A4 base reused, exact full4 patch read. No source edits/imports/Mypy/runtime/Git.",
+  "lease_sha256": "216912cb49154811f90e097501658aa8613e2388fa6843ff45725b9a62927bc9",
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r2\\SOURCE_FREEZE.json",
+    "sha256": "b8b438f7087ed704ce5b64faeed68857b503c66f1a880cf98d1db14c3621ab9a"
+  },
+  "authoritative_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\freeze-r2\\CURRENT_PACKET.json",
+    "sha256": "39f5dab97f761f770bb28f44328a42b70bbaa4d4bbd5e8708ea83d29e1cad103",
+    "patch": "1570aa62d54c23c96834c288c68db628483e624259632aa670f1361ff1ac470f",
+    "inverse": "e6d8143ea16ee24469c59dcac0f7b09ba5c823676074d10d7b366a7d1bbb38d2",
+    "proof": "1bc047402320c3c0cab8347c813440c739f8677a92b1e00c94db8a1db397932f",
+    "selectors": "09a0275da8411da25d3447af29b03465e8325ed92f320439759e85f47c18f458"
+  },
+  "all7_union_sha256": "2a5a1990e770e4481c94442081f707c197ba5beb3019d5fccaa07d4b9c595715",
+  "all7_actual_bytes_verified": true,
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "before": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "after": "0af66320c67e0c918d412ab7194e89247884a197b73259b15472eb3c8819fdff",
+      "bytes": 114928,
+      "whole_raw_inverse": true
+    },
+    {
+      "logical_path": "tests/unit/service/test_native_paper_service.py",
+      "before": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "after": "090d4c03e0572b58ed701f946c30f25a8466a01522646a4791bca9857d868adb",
+      "bytes": 62835,
+      "whole_raw_inverse": true
+    },
+    {
+      "logical_path": "src/trader/sys/service/execution_bootstrap.py",
+      "before": "b49d6206b112bd2157876add89f1bfbc481c427b8ec50ef908a6e372fe8bda5b",
+      "after": "6fd761b63968be9227b2790408ef4ccbed114b241678fdffe9ac1a3a928a6335",
+      "bytes": 53344,
+      "whole_raw_inverse": true
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_full_path.py",
+      "before": "34d05239141233c50151206c0c75b16efa52dbbec5991e20faadabbe483743a0",
+      "after": "d1c5ba829aeafbe595ef5c570b0ca49ff0a4ad1afaa9ba8b8c966aedb690b7f6",
+      "bytes": 20189,
+      "whole_raw_inverse": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "BIRTH-R2-01",
+      "status": "OPEN",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        2617,
+        2627,
+        2634
+      ],
+      "cause": "New child-storage role validation consumes module-global len/any/zip before existing primitive_bindings comparison. A lone paper_service.len/any/zip alias donation executes before refusal.",
+      "actual_route": "Original Bootstrap _paper_service_operations -> original Service require. Earlier store_current verifies original Store roles/Store declaration, not Service absent builtin aliases.",
+      "minimal_fix": "Move existing native primitive-binding comparison before this new metadata block, or use already retained authentic native operations there. No new registry or permission.",
+      "limits": "Source proof of donor entry; no runtime/financial publication inference."
+    },
+    {
+      "id": "BIRTH-R2-02",
+      "status": "OPEN",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        1672,
+        1688,
+        1689
+      ],
+      "cause": "After original Service __init__ returns, construct_child invokes retained child_row before externally authenticating its Fn metadata. child_row own first guard cannot intercept changed child_row.__code__ before that donor enters.",
+      "actual_route": "At original NativePaperService.__init__ PY_RETURN, change only existing child_row Code via captured _service_child_row function; original constructor has already completed every internal guard. construct_child line1688 then enters that Code. Bootstrap postconstruct role check runs later.",
+      "minimal_fix": "Hold authentic nested callee full metadata/native primitives before original constructor callback; verify them outside that callee after actual init return before child_row/finish_child delegation. Preserve original constructor exception/cleanup/once semantics.",
+      "limits": "One finite postconstructor callee authentication issue; no arbitrary coherent private graph rewrite or financial authority claim."
+    },
+    {
+      "id": "BIRTH-R2-03",
+      "status": "OPEN",
+      "file": "tests/unit/service/test_default_paper_full_path.py",
+      "lines": [
+        266
+      ],
+      "cause": "Positive IOC test calls owner.paper_service_selector(owner), but current actual method is def paper_service_selector(self). The returned selector, not the bound getter, accepts parent.",
+      "minimal_fix": "Use owner.paper_service_selector() then keep selector(owner). Preserve existing positive assertions and payloads.",
+      "limits": "Concrete argument mismatch source-only; no pytest execution."
+    }
+  ],
+  "reviewed_positive_bounds": [
+    "Original entire NativePaperService class AST exact to b99; actual constructor body/API not fabricated.",
+    "Existing origins table reused for native weakparent pending/final tags; parent lookup compares weakref referent IS parent without parent hash/eq/getters.",
+    "Final child row keys actual original Inputs and retains original constructed Service; Bootstrap mirrors/list/roles are no longer selected authority.",
+    "Real native object.__new__, exact metaclass/mro/new/init checks precede supported construction; custom allocation refused.",
+    "Normal Service/Engine row4 shapes and original financial Source/Native ABIs held.",
+    "Weakparent callback is native functools.partial(dict.pop, originaltable, exactkey), no async cleanup/physicalclose claim. Actual physical Service close remains original and explicit.",
+    "All4 inverse current exact bytes verified; stale manifest patch corrected by authoritative CURRENT_PACKET.",
+    "Old controls retained except declared selector invocation adaptation; new nominal 11 cases from SELECTORS_CURRENT are runtime UNRUN."
+  ],
+  "qualification": {
+    "mypy": "UNRUN by reviewer",
+    "runtime": "UNRUN",
+    "phase5": "OPEN",
+    "system_R8_context": "actual bytes verified as input only; no selfreview credit"
+  },
+  "review_tool_correction": "Read-only inverse check initially used endswith(paper_service.py) and also matched test_native_paper_service.py; rerun with exact logical equality verified all4. No source edits or prior verdict emitted."
+}

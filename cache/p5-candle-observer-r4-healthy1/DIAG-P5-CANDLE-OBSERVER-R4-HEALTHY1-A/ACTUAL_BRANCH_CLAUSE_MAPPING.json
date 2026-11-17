@@ -1,0 +1,164 @@
+{
+  "status": "ACTUAL_DIAGNOSTIC_FAILURE_CLAUSE_LOCATED_NOT_REPAIRED",
+  "root_actual_result_sha256": "66e85c81cb68176b47c0e329fc31a632db75b85acc304c5ea6c498f26c7fa138",
+  "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+  "actual_outcomes": {
+    "failed": 1
+  },
+  "cleanup": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "source_identity": true,
+  "explicit_marker_lines": 1,
+  "rows": 24,
+  "first_source_event_branch": null,
+  "later_source_events": 3,
+  "actual_branch": [
+    2120,
+    2654
+  ],
+  "actual_raise_offset": 2674,
+  "compile_mapping": {
+    "opcode": "POP_JUMP_IF_TRUE",
+    "target": 2654,
+    "raise_line": 4241
+  },
+  "second_compound_or_arm_count": 18,
+  "identified_arm": {
+    "ordinal": 14,
+    "line": 4212,
+    "end_line": 4217,
+    "expression": "any(\n                namespace.get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not namespace\n                for name, operation, code in root_helpers\n            )"
+  },
+  "all_18_arms": [
+    {
+      "ordinal": 1,
+      "line": 4155,
+      "end_line": 4155,
+      "expression": "any(namespace.get(name) is not value for name, value in quote_bindings)"
+    },
+    {
+      "ordinal": 2,
+      "line": 4156,
+      "end_line": 4156,
+      "expression": "quote_checker.__code__ is not quote_code"
+    },
+    {
+      "ordinal": 3,
+      "line": 4157,
+      "end_line": 4157,
+      "expression": "quote_checker.__globals__ is not quote_home"
+    },
+    {
+      "ordinal": 4,
+      "line": 4158,
+      "end_line": 4158,
+      "expression": "quote_checker.__closure__ is not quote_closure"
+    },
+    {
+      "ordinal": 5,
+      "line": 4159,
+      "end_line": 4159,
+      "expression": "quote_checker.__defaults__ is not quote_defaults"
+    },
+    {
+      "ordinal": 6,
+      "line": 4160,
+      "end_line": 4160,
+      "expression": "quote_checker.__kwdefaults__ is not quote_keywords"
+    },
+    {
+      "ordinal": 7,
+      "line": 4161,
+      "end_line": 4164,
+      "expression": "any(\n                cell.cell_contents is not value\n                for cell, value in zip(quote_closure or (), quote_cells, strict=True)\n            )"
+    },
+    {
+      "ordinal": 8,
+      "line": 4165,
+      "end_line": 4187,
+      "expression": "any(\n                owner.get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not home\n                or operation.__closure__ is not closure\n                or operation.__defaults__ is not defaults\n                or operation.__kwdefaults__ is not keywords\n                or any(\n                    cell.cell_contents is not value\n                    for cell, value in zip(closure or (), cells, strict=True)\n                )\n                for (\n                    owner,\n                    name,\n                    operation,\n                    code,\n                    home,\n                    closure,\n                    cells,\n                    defaults,\n                    keywords,\n                ) in quote_roles\n            )"
+    },
+    {
+      "ordinal": 9,
+      "line": 4188,
+      "end_line": 4198,
+      "expression": "any(\n                owner.get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not owner\n                or operation.__closure__ is not closure\n                or any(\n                    cell.cell_contents is not original\n                    for cell, original in zip(closure or (), contents, strict=True)\n                )\n                for name, operation, code, owner, closure, contents in _CONTRACT_CLOCK_ROLES\n            )"
+    },
+    {
+      "ordinal": 10,
+      "line": 4199,
+      "end_line": 4199,
+      "expression": "any(namespace.get(name) is not original for name, original in clock_aliases)"
+    },
+    {
+      "ordinal": 11,
+      "line": 4200,
+      "end_line": 4204,
+      "expression": "any(\n                kind.__mro__ != mro\n                or any(vars(base).get(name) is not item for base, name, item in rows)\n                for kind, mro, rows in layouts\n            )"
+    },
+    {
+      "ordinal": 12,
+      "line": 4205,
+      "end_line": 4207,
+      "expression": "any(\n                vars(BinanceMarketSource).get(name) is not original for name, original in methods\n            )"
+    },
+    {
+      "ordinal": 13,
+      "line": 4208,
+      "end_line": 4211,
+      "expression": "any(\n                operation.__code__ is not code or operation.__globals__ is not owner\n                for operation, code, owner in definitions\n            )"
+    },
+    {
+      "ordinal": 14,
+      "line": 4212,
+      "end_line": 4217,
+      "expression": "any(\n                namespace.get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not namespace\n                for name, operation, code in root_helpers\n            )"
+    },
+    {
+      "ordinal": 15,
+      "line": 4218,
+      "end_line": 4223,
+      "expression": "any(\n                vars(FrameIngest).get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not owner\n                for name, operation, code, owner in _NATIVE_CONTRACT_INGEST_ROLES\n            )"
+    },
+    {
+      "ordinal": 16,
+      "line": 4224,
+      "end_line": 4227,
+      "expression": "any(\n                operation.__code__ is not code or operation.__globals__ is not owner\n                for operation, code, owner in _CONTRACT_CANDLE_ROLES\n            )"
+    },
+    {
+      "ordinal": 17,
+      "line": 4228,
+      "end_line": 4233,
+      "expression": "any(\n                vars(OwnedMarketController).get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not owner\n                for name, operation, code, owner in _CONTRACT_CONTROLLER_ROLES\n            )"
+    },
+    {
+      "ordinal": 18,
+      "line": 4234,
+      "end_line": 4239,
+      "expression": "any(\n                owner.get(name) is not operation\n                or operation.__code__ is not code\n                or operation.__globals__ is not owner\n                for name, operation, code, owner in _CONTRACT_REDUCER_ROLES\n            )"
+    }
+  ],
+  "proven": "For the subsequent three actual same-Code events the root_helpers any arm evaluated true and short-circuited to original refusal. Earlier arms did not short-circuit on those events.",
+  "not_proven": [
+    "which root_helpers tuple row differs",
+    "which of namespace identity, code identity, globals identity failed",
+    "first event exact branch",
+    "a repair or producer acceptance"
+  ],
+  "original_subject": "HistoryBootstrap four series failed before completed publication; no accepted candle timestamp or PAPER verdict",
+  "no_product_import_or_predicate_reexecution": true,
+  "next": "Root source owner inspect root_helpers definition/legitimate post-seal lifecycle; do not rerun or weaken guards without exact cause."
+}

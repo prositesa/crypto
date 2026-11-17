@@ -1,0 +1,198 @@
+{
+  "at": "2026-11-17T05:25:36.801264+00:00",
+  "status": "DRIVER_SOURCE_REVIEW_REQUEST_NO_CLONE_NO_TEST_YET",
+  "driver": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\batch_driver.py",
+    "sha256": "62fd6e6db89a2f321be5a3b9ded25fcd8a40a758c4af9c5f0dbd2c67d3e2967b"
+  },
+  "metrics": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\REMOTE_METRICS.py",
+    "sha256": "b6c553e050ca0d4ef076e5849f5c540f424a3e5e01c7d9139b56fb727ae2738c"
+  },
+  "syntax_compile": "PASS_STDLIB_ONLY_NO_PRODUCTIMPORT",
+  "original845": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\run_with_receipt.py",
+    "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\RESULT.json",
+    "sha256": "80feaea46bd20c0c13ac934ff479bb0eff2c66dec512b1cae986b9dea1958485"
+  },
+  "baselines_raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\baselines-v1\\RESULT.json",
+    "sha256": "85f5710e0f5348c5c74d37aa8858d9df131ced73b32d9d44264bad702ec1d182"
+  },
+  "parent_cgroup_raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\baselines-v1\\CGROUP_ANCESTORS.json",
+    "sha256": "f083d9bbc991e49c47541f9c544ecb5ab5ab0bd54152a442029fa168f5f558d5"
+  },
+  "normalized_baseline3": [
+    {
+      "target": "test",
+      "host": "root@172.31.0.3",
+      "hostname": "trader-test",
+      "uid": 0,
+      "machine": "aarch64",
+      "cpus": 16,
+      "python": "3.14.8",
+      "venv": "WARM_VALID",
+      "memory_effective_parent_max": "6442450944",
+      "memory_current": "15659008",
+      "memory_peak": {
+        "error": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+      "mount_namespace": "mnt:[4026533448]",
+      "data_identity": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 22549396,
+        "is_symlink": false,
+        "mode": 16872,
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "runs": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 23726523,
+        "is_symlink": false,
+        "mode": 16832,
+        "names": [
+          ".runner.lock"
+        ],
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "lock_record": {
+        "status": "OBSERVED",
+        "value": ""
+      },
+      "private": {
+        "error_type": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "protected_present": [],
+      "status": "BASELINE_IDENTITIES_PASSED_PARENT_LIMIT_OBSERVED"
+    },
+    {
+      "target": "test2",
+      "host": "root@172.31.0.4",
+      "hostname": "trader-test2",
+      "uid": 0,
+      "machine": "aarch64",
+      "cpus": 16,
+      "python": "3.14.8",
+      "venv": "WARM_VALID",
+      "memory_effective_parent_max": "4294967296",
+      "memory_current": "12800000",
+      "memory_peak": {
+        "error": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+      "mount_namespace": "mnt:[4026533902]",
+      "data_identity": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 35656848,
+        "is_symlink": false,
+        "mode": 16872,
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "runs": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 35656865,
+        "is_symlink": false,
+        "mode": 16832,
+        "names": [
+          ".runner.lock"
+        ],
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "lock_record": {
+        "status": "OBSERVED",
+        "value": ""
+      },
+      "private": {
+        "error_type": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "protected_present": [],
+      "status": "BASELINE_IDENTITIES_PASSED_PARENT_LIMIT_OBSERVED"
+    },
+    {
+      "target": "test3",
+      "host": "root@172.31.0.5",
+      "hostname": "trader-test3",
+      "uid": 0,
+      "machine": "aarch64",
+      "cpus": 16,
+      "python": "3.14.8",
+      "venv": "WARM_VALID",
+      "memory_effective_parent_max": "4294967296",
+      "memory_current": "13357056",
+      "memory_peak": {
+        "error": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+      "mount_namespace": "mnt:[4026533903]",
+      "data_identity": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 27661461,
+        "is_symlink": false,
+        "mode": 16872,
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "runs": {
+        "dev": 66304,
+        "gid": 1000,
+        "ino": 27661478,
+        "is_symlink": false,
+        "mode": 16832,
+        "names": [
+          ".runner.lock"
+        ],
+        "status": "OBSERVED",
+        "uid": 1000
+      },
+      "lock_record": {
+        "status": "OBSERVED",
+        "value": ""
+      },
+      "private": {
+        "error_type": "FileNotFoundError",
+        "status": "UNKNOWN"
+      },
+      "protected_present": [],
+      "status": "BASELINE_IDENTITIES_PASSED_PARENT_LIMIT_OBSERVED"
+    }
+  ],
+  "meaning": "Initial leaf/init memory.max=max was not the container ceiling. Parent root cgroup provides exact6/4/4GiB. memory.peak is unavailable; retain UNKNOWN and use actual samples only as sampled lower bound plus nativechildRSS. Same NVMe device accepted, distinctmountns/data inode observed. All3venv WARM_VALID so no warmup expected.",
+  "driver_contract": "Only --execute --release-json after exact Root START commit and independent driver review. Before clone: whole currentmetadata7/namefence and RAWsource hash. Three detached names, master+perwork RAW/index beforeafter; original845 wrapper; optionalsequentialcoldwarmups; 3barrier; originalartifact/canonicalreceipt/hash; exact3PASS/originalcleanup; 120 metriccycles max; no product.2/RouterOS/manualpip/delete/lockoverride.",
+  "review_watchpoints": [
+    "Driver ignores original secret-named snapshot-excluded file contents before any byte read, records unread refusal separately; protectedOID7 orbootstrap.toml atmetadata is absolute refusal. Full eligibleRAW not fakefullsecretarchive.",
+    "Native report clock seconds rounds0.1s and is not enough alone to prove veryshortpytest overlap; sample exactselectedpytestPIDs only. If nonecoobserved3way, capacityINCONCLUSIVE ratherthanrepeat automatically.",
+    "No metrics_peak file; parentmemory sampledmax nottruepeak. Container physicalmaxasread above; OOMeventdeltas reviewed after.",
+    "Original wrapper has itsown process and runner timeout/finallycleanup; driver neverbreakslocks orkillsforeign jobs. Failedwrapper evidencecopiedbeforeerror. Finalcleanupstillrequires originalsummary+readonlychecks."
+  ],
+  "release_schema": {
+    "head": "8581406cd165e62e4089b0da31320182c0485a20",
+    "driver_sha256": "62fd6e6db89a2f321be5a3b9ded25fcd8a40a758c4af9c5f0dbd2c67d3e2967b",
+    "metrics_sha256": "b6c553e050ca0d4ef076e5849f5c540f424a3e5e01c7d9139b56fb727ae2738c",
+    "plan_sha256": "80feaea46bd20c0c13ac934ff479bb0eff2c66dec512b1cae986b9dea1958485",
+    "driver_review_closed": true,
+    "start_branch_committed": true,
+    "p5_priority_released": true,
+    "three_small_probes_authorized": true,
+    "start_commit": "<actual Root branch START commit>"
+  },
+  "no_dispatch": true
+}

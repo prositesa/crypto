@@ -1,0 +1,34 @@
+--- originalb0ebe/driver.py
++++ fastOPTION/driver.py
+@@ -1,4 +1,4 @@
+-"""Root default private PG203 preparation; execute only after Root release."""
++"""Root additional current203 fast-tool qualification OPTION; never execute without Root-P5 disposition."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -27,12 +27,12 @@
+ assert expected_count in {2487, 2488, 2492, 2495, 2497, 2498, 2499, 2501, 2503, 2504, 2511, 2512, 2513, 2539, 2542, 2543, 2544, 2546, 2551, 2564, 2566, 2579, 2582, 2583, 2584}
+ N = extended_io(R / evidence_rel, R / '.cache/p6-full-closure')
+ F = R / '.claude/worktrees' / work_name
+-TOOLROOT = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/pregate-private-history-fact-source-v1/repair-v2'
++TOOLROOT = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/pregate-next206-fast-fence-v1'
+ T = TOOLROOT / 'src/pregate.py'
+-TSHA = '95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6'
+-PREP = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/safe-public-bootstrap-template-v1/pg3-prep'
++TSHA = 'e64257c0d6a1b8384973b2d5a08c3a18c8e523e223331210d308a805ffbf12d5'
++PREP = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/safe-public-bootstrap-template-v1/pg4-fast-prep'
+ assert (HEAD, TREE, expected_count) == ('0a063a6629feb3bd5148e29b2c4b449602d4a766','51962f2ecfcac8c1abade3054b4c804fa81cff5d',2487)
+-assert work_name == 'p6-bootstrap203-private-pg-v2'
++assert work_name == 'p6-bootstrap203-fast-pg-v1'
+ assert N == extended_io(PREP / 'actual-pg', R / '.cache/p6-full-closure')
+ PROTECTED = 'deploy/router/bootstrap.toml'
+ OID = '007735c8c2f6a76bc7e5788597dbf8b32228b47f'
+@@ -40,7 +40,7 @@
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+ def tool_identity():
+     raw_pins = (PREP / 'TOOL_PINS.json').read_bytes()
+-    assert sha(raw_pins) == 'f2a2e3f04fd0f48fd8ff2b9dc03bc2e4b1271e37278928a4d7200d3b5e7f29f7'
++    assert sha(raw_pins) == '367430034140721fbc1021d9e95a7f4c266e935217a5371fe46e550459e77bc5'
+     pins = json.loads(raw_pins)
+     assert str(TOOLROOT) == pins['root']
+     for name, expected in pins['files'].items():

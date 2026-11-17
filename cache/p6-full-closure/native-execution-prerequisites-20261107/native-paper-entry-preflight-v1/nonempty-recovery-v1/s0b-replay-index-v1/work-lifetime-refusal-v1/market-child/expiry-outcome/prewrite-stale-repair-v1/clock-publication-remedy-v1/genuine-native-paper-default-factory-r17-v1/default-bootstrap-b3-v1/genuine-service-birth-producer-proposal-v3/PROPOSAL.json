@@ -1,0 +1,18 @@
+{
+  "at_utc": "2026-11-17T06:11:59.903607+00:00",
+  "status": "READONLY_REENTRANCY_REFINEMENT",
+  "prior": "4bf66f5788e96e6e7325fa61f4a1a050551abd73a356de34dd4ede0255583ab1",
+  "issue": "Noawait in Service ctor doesnotprove no synchronous reentry; originalcalls may be observed. Firstconstruct must reserve same-parent namespace before ctor callbacks.",
+  "proposal": [
+    "Retain originalServicekind, original__init__, originalobject.__new__ and metadatacensus at existing Servicecompletion. Assert existingclasscensus stillshows defaultnative allocation semantics.",
+    "Constructor operation validates noexistingpending/finalbirth for parent by nativeidentity scan, createsweakparentref andallocates actualoriginalService via retainednative object.__new__(kind). No userparent callbacks.",
+    "Before invoking heldoriginal__init__, insert privatePENDINGbirth row keyedbythisactualService into SAMEorigins (not newmap/tokenclass). Tuple4 holds weakparentref/marker/state.",
+    "Amend original register(own,inputs) onlyto accept its exactpendingbirth row producedinsideoperation, while rejecting arbitraryalreadyregisteredrow asbefore; replace with originalnormalService tuple4. Constructing owned check still usesattemptedonce guard.",
+    "After original__init__ returns, actualowned(service) yields originalInputs; storefinalbirthrow keyedbythatInputs (tuple4 asV2), holding sameweakparentref andstrongchild. There is no await/callback between last originalregister andreturn/transfer when usingretainednative operations.",
+    "On ctorfailure remove onlysamependingrow beforepropagating; preserve originalattempted owner semantics and anyactualresources (originalctor noHub/Storewrites).",
+    "Selector differentiates pending/finalbirth by actualkeykind+privateoriginalmarker; pending meansstartup notcomplete/refuse secondconstruction, never nomineechild. Finalreturns exactheldchild afterownedvalidation.",
+    "Weakparentcallback removes onlytheexactpending/finalrow that belongs tothatref; strongchild livesuntilparentexpiry. No asyncclose inGCcallback; actualBootstrap retains/joins runtimework asbefore."
+  ],
+  "original_abi": "Existing normalService andEngine row4 andSource/Native/Runtime/Storewidthsheld; add privatebirth variants tosameoperationaltable.",
+  "risk": "Manual native allocation+held__init__ must prove equivalence of original classconstructor; if __new__ specialsemantics exists rejectthisdesign. Source shows no customnew inclass, existingcompletionlayout censes it. No code/claim yet."
+}

@@ -1,0 +1,106 @@
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -1607,6 +1607,7 @@
+     )
+     quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
+         ("_service_quote_inputs", _service_quote_inputs),
++        ("_execution_market_present", _execution_market_present),
+         ("_service_execution_operation", _service_execution_operation),
+         ("_close_service_execution", _close_service_execution),
+         ("_service_execution_owner", _service_execution_owner),
+@@ -2183,6 +2184,7 @@
+         ("_service_bridge_operation", _service_bridge_operation),
+         ("_service_hub_reads", _service_hub_reads),
+         ("_service_quote_inputs", _service_quote_inputs),
++        ("_execution_market_present", _execution_market_present),
+         ("_service_execution_operation", _service_execution_operation),
+         ("_close_service_execution", _close_service_execution),
+         ("_service_execution_owner", _service_execution_owner),
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -28,10 +28,10 @@
+ from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.store.repos.paper import PaperRepository
+-from trader.sys.service import paper_execution, paper_financial_source
++from trader.sys.service import paper_execution, paper_financial_source, paper_service
+ from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+-from trader.sys.service.paper_service import NativePaperService
++from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
+ from trader_domain.candles import parse_timeframe
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import SystemClock
+@@ -1238,3 +1238,72 @@
+         assert calls == []
+ 
+     run_async(scenario())
++
++
++def _market_projection_donor(value: object) -> bool:
++    globals()["_PAPER_EXECUTION_MARKET_TEST_CALLS"].append(True)
++    return value is not None
++
++
++@pytest.mark.parametrize("damage", ["alias", "code"])
++def test_original_market_projection_refuses_donation_before_service_start(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    async def scenario() -> None:
++        with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++            assert isinstance(rig.clock, SystemClock)
++            async with (
++                input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
++                service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
++            ):
++                service = NativePaperService(
++                    settings,
++                    store,
++                    public_source=source,
++                    public_parts=parts,
++                    wiring=wiring,
++                    keys=(service_cases.BTC,),
++                )
++                try:
++                    original: object = paper_service._execution_market_present
++                    assert type(original) is FunctionType
++                    original_code = original.__code__
++                    calls: list[bool] = []
++
++                    donor: object = _market_projection_donor
++                    assert type(donor) is FunctionType
++                    assert original.__closure__ is None
++                    assert donor.__closure__ is None
++                    assert donor.__code__.co_flags == original_code.co_flags
++                    with monkeypatch.context() as mutation:
++                        mutation.setitem(
++                            vars(paper_service), "_PAPER_EXECUTION_MARKET_TEST_CALLS", calls
++                        )
++                        mutation.setitem(
++                            donor.__globals__, "_PAPER_EXECUTION_MARKET_TEST_CALLS", calls
++                        )
++                        if damage == "alias":
++                            mutation.setattr(paper_service, "_execution_market_present", donor)
++                        else:
++                            mutation.setattr(original, "__code__", donor.__code__)
++                        with pytest.raises(NativePaperServiceUnavailableError):
++                            await service.start()
++                        assert calls == []
++                        assert service._startup is None
++                        assert service._execution is None
++                        assert service._preview_inputs is None
++                    assert paper_service._execution_market_present is original
++                    assert original.__code__ is original_code
++                    runtime = await service.start()
++                    assert runtime is not None
++                    assert runtime is service.runtime
++                    owner = service._execution
++                    assert type(owner) is NativePaperExecution
++                    preview = service.preview_inputs
++                    assert preview is not None
++                    assert owner.risk is preview.risk
++                    assert service.execution == (False, 0)
++                finally:
++                    await service.close()
++
++    run_async(scenario())

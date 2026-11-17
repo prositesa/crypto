@@ -1,0 +1,725 @@
+{
+  "at": "2026-11-17T06:25:20.530460+00:00",
+  "label": "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+  "head": "2699135acb8d87adbea002dcaac759a7df9e771b",
+  "tree": "096ca1117d182c727b72c7165afd22da66ec2f2a",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "wrapper_exit": 1,
+  "pytest_step_exit": 1,
+  "pytest_report_exit_status": 1,
+  "exit_values_preserved_separately": true,
+  "seconds": 5.6,
+  "pins": {
+    "receipt.json": {
+      "sha256": "7c0c10ead0a39d461ebd26d2eb0a12908946f289490c13561a1f245d8c31b942",
+      "bytes": 1507
+    },
+    "summary.json": {
+      "sha256": "5f347c7a4cf6ed3485faadaf362e3f4ee551c68ffab3a4761fd50d016e9b046e",
+      "bytes": 2187
+    },
+    "pytest-A.log": {
+      "sha256": "4195aebf16bdc5af20bb4fed3da40c403f4c2fa5c5740ea3f1920ddb3b240989",
+      "bytes": 11966
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "raise_offset": 2674,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/admin/ctl/market_source.py",
+      "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "offsets": {
+        "raise": {
+          "offset": 2674,
+          "opname": "RAISE_VARARGS",
+          "line": 4241,
+          "end_line": 4241
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.source_context",
+      "raise_offset": 1910,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1910,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2220,
+          "end_line": 2220
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.current",
+      "raise_offset": 1926,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1926,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2312,
+          "end_line": 2312
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.read",
+      "raise_offset": 8,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 8,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2318,
+          "end_line": 2318
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore._complete_source_series",
+      "raise_offset": 218,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": null
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore.add_history",
+      "raise_offset": 894,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 894,
+          "opname": "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
+          "line": 1065,
+          "end_line": 1065
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "raise_offset": 2674,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        2120,
+        2654
+      ],
+      "source": "src/trader/admin/ctl/market_source.py",
+      "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "offsets": {
+        "raise": {
+          "offset": 2674,
+          "opname": "RAISE_VARARGS",
+          "line": 4241,
+          "end_line": 4241
+        },
+        "branch": {
+          "offset": 2120,
+          "opname": "POP_JUMP_IF_TRUE",
+          "line": 4212,
+          "end_line": 4217
+        },
+        "destination": {
+          "offset": 2654,
+          "opname": "LOAD_GLOBAL",
+          "line": 4241,
+          "end_line": 4241
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.source_context",
+      "raise_offset": 1910,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1872,
+        1894
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1910,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2220,
+          "end_line": 2220
+        },
+        "branch": {
+          "offset": 1872,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 2217,
+          "end_line": 2217
+        },
+        "destination": {
+          "offset": 1894,
+          "opname": "LOAD_GLOBAL",
+          "line": 2220,
+          "end_line": 2220
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.current",
+      "raise_offset": 1926,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1912,
+        1922
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1926,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "branch": {
+          "offset": 1912,
+          "opname": "POP_JUMP_IF_NOT_NONE",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "destination": {
+          "offset": 1922,
+          "opname": "LOAD_DEREF",
+          "line": 2312,
+          "end_line": 2312
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.read",
+      "raise_offset": 8,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 8,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2318,
+          "end_line": 2318
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore._complete_source_series",
+      "raise_offset": 218,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        152,
+        180
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": null,
+        "branch": {
+          "offset": 152,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 897,
+          "end_line": 897
+        },
+        "destination": {
+          "offset": 180,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 899,
+          "end_line": 899
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore.add_history",
+      "raise_offset": 894,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        574,
+        628
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 894,
+          "opname": "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
+          "line": 1065,
+          "end_line": 1065
+        },
+        "branch": {
+          "offset": 574,
+          "opname": "POP_JUMP_IF_NONE",
+          "line": 1059,
+          "end_line": 1059
+        },
+        "destination": {
+          "offset": 628,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 1060,
+          "end_line": 1060
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "raise_offset": 2674,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        2120,
+        2654
+      ],
+      "source": "src/trader/admin/ctl/market_source.py",
+      "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "offsets": {
+        "raise": {
+          "offset": 2674,
+          "opname": "RAISE_VARARGS",
+          "line": 4241,
+          "end_line": 4241
+        },
+        "branch": {
+          "offset": 2120,
+          "opname": "POP_JUMP_IF_TRUE",
+          "line": 4212,
+          "end_line": 4217
+        },
+        "destination": {
+          "offset": 2654,
+          "opname": "LOAD_GLOBAL",
+          "line": 4241,
+          "end_line": 4241
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.source_context",
+      "raise_offset": 1910,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1872,
+        1894
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1910,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2220,
+          "end_line": 2220
+        },
+        "branch": {
+          "offset": 1872,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 2217,
+          "end_line": 2217
+        },
+        "destination": {
+          "offset": 1894,
+          "opname": "LOAD_GLOBAL",
+          "line": 2220,
+          "end_line": 2220
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.current",
+      "raise_offset": 1926,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1912,
+        1922
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1926,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "branch": {
+          "offset": 1912,
+          "opname": "POP_JUMP_IF_NOT_NONE",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "destination": {
+          "offset": 1922,
+          "opname": "LOAD_DEREF",
+          "line": 2312,
+          "end_line": 2312
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.read",
+      "raise_offset": 8,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 8,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2318,
+          "end_line": 2318
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore._complete_source_series",
+      "raise_offset": 218,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        152,
+        180
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": null,
+        "branch": {
+          "offset": 152,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 897,
+          "end_line": 897
+        },
+        "destination": {
+          "offset": 180,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 899,
+          "end_line": 899
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore.add_history",
+      "raise_offset": 894,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        574,
+        628
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 894,
+          "opname": "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
+          "line": 1065,
+          "end_line": 1065
+        },
+        "branch": {
+          "offset": 574,
+          "opname": "POP_JUMP_IF_NONE",
+          "line": 1059,
+          "end_line": 1059
+        },
+        "destination": {
+          "offset": 628,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 1060,
+          "end_line": 1060
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "raise_offset": 2674,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        2120,
+        2654
+      ],
+      "source": "src/trader/admin/ctl/market_source.py",
+      "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "offsets": {
+        "raise": {
+          "offset": 2674,
+          "opname": "RAISE_VARARGS",
+          "line": 4241,
+          "end_line": 4241
+        },
+        "branch": {
+          "offset": 2120,
+          "opname": "POP_JUMP_IF_TRUE",
+          "line": 4212,
+          "end_line": 4217
+        },
+        "destination": {
+          "offset": 2654,
+          "opname": "LOAD_GLOBAL",
+          "line": 4241,
+          "end_line": 4241
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.source_context",
+      "raise_offset": 1910,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1872,
+        1894
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1910,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2220,
+          "end_line": 2220
+        },
+        "branch": {
+          "offset": 1872,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 2217,
+          "end_line": 2217
+        },
+        "destination": {
+          "offset": 1894,
+          "opname": "LOAD_GLOBAL",
+          "line": 2220,
+          "end_line": 2220
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.current",
+      "raise_offset": 1926,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        1912,
+        1922
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1926,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "branch": {
+          "offset": 1912,
+          "opname": "POP_JUMP_IF_NOT_NONE",
+          "line": 2312,
+          "end_line": 2312
+        },
+        "destination": {
+          "offset": 1922,
+          "opname": "LOAD_DEREF",
+          "line": 2312,
+          "end_line": 2312
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "_make_contract_candle_ports.<locals>.read",
+      "raise_offset": 8,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 8,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2318,
+          "end_line": 2318
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore._complete_source_series",
+      "raise_offset": 218,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        152,
+        180
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": null,
+        "branch": {
+          "offset": 152,
+          "opname": "POP_JUMP_IF_FALSE",
+          "line": 897,
+          "end_line": 897
+        },
+        "destination": {
+          "offset": 180,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 899,
+          "end_line": 899
+        }
+      }
+    },
+    {
+      "log_line": 67,
+      "qualname": "CandleStore.add_history",
+      "raise_offset": 894,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": [
+        574,
+        628
+      ],
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 894,
+          "opname": "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
+          "line": 1065,
+          "end_line": 1065
+        },
+        "branch": {
+          "offset": 574,
+          "opname": "POP_JUMP_IF_NONE",
+          "line": 1059,
+          "end_line": 1059
+        },
+        "destination": {
+          "offset": 628,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 1060,
+          "end_line": 1060
+        }
+      }
+    }
+  ],
+  "bounded_parse_errors": [],
+  "explicit_marker_lines": 1,
+  "rows_overflow": false,
+  "original_failures": [
+    {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+      "kind": "failed",
+      "fingerprint": "83319f0ae58ef3fd225c27fd87d6cfcdf87824571ebfed68a6c73249b42c0e73",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    }
+  ],
+  "interpretation_limit": "Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

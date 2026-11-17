@@ -1,0 +1,42 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "step": "format",
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "step": "check-check",
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (52 > 50)\n   --> src\\trader\\sys\\service\\paper_execution.py:198:9\n    |\n196 |     \"\"\"\n197 |\n198 |     def __init__(\n    |         ^^^^^^^^\n199 |         self,\n200 |         runtime: NativePaperRuntime,\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "step": "format-check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "step": "format",
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "step": "check-check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "step": "format-check",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

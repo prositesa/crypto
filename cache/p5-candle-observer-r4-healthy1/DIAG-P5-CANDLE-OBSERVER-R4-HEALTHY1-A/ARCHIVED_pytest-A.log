@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication _
+
+    def test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication() -> None:
+>       world = _world()
+                ^^^^^^^^
+
+tests/unit/ctl/test_stage_a_wiring.py:1261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_stage_a_wiring.py:413: in _world
+    asyncio.run(load())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def load() -> None:
+        assert await hub._universe.read_once(USD)
+        assert await hub._fallback.poll_once(USD)
+        if coin_m:
+            assert await hub._universe.read_once(ContractVenue.COIN_M)
+            assert await hub._fallback.poll_once(ContractVenue.COIN_M)
+        if history:
+            assert hub._candle_store is not None
+            assert hub._candle_keeper is not None
+            estimate = bundle.service.estimate()
+            assert estimate.offset_ns is not None
+            assert estimate.uncertainty_ns is not None
+            observed = clock.read_bracket()
+            now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+            uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+            symbols = (BTC.symbol, ETH.symbol, *((COIN_BTC.symbol,) if coin_m else ()))
+            watched = hub.watch(symbols)
+            assert watched.added == symbols
+            assert hub._candle_store.tracked == tuple(sorted(symbols))
+            tier = HistoryTier(
+                "native Stage A test",
+                symbols,
+                (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
+            )
+            plan = plan_history((tier,), now_ms, uncertainty_ms=uncertainty_ms)
+            venues = dict.fromkeys(symbols, USD)
+            if coin_m:
+                venues[COIN_BTC.symbol] = ContractVenue.COIN_M
+    
+            for _ in range(2):
+                report, history_raises = await _observed_original_history(
+                    hub._candle_keeper._bootstrap.run(plan, venues)
+                )
+>               assert report.complete, (report, _history_failure_context(bundle), history_raises)
+E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError')), stop=None, retry_after_ns=0, refusals_waited=0, retries=0, bars_added=0, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=76237262, samples=('BTCUSDT 1h ValueError', 'BTCUSDT 1d ValueError', 'ETHUSDT 1h ValueError')), {'market_diagnostics_after_failure': MarketReadDiagnostics(unreadable_answers=0, rejected_rows=0, faults=mappingproxy({}), samples=()), 'clock_estimate_after_failure': OffsetEstimate(state=<ClockOffsetState.OK: 'OK'>, reasons=(), offset_ns=-771086, uncertainty_ns=2306356, rtt_ns=3548912, sample_age_ns=319002839, samples_usable=1, samples_held=1), 'pool_snapshots_after_failure': ((<HostKind.FUTURES: 'FUTURES'>, BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=20, own_in_window=20, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=7, unreadable_weight_headers=0, order_counts=())), (<HostKind.SPOT: 'SPOT'>, BudgetSnapshot(limit_per_minute=None, cap_non_protect=None, used_estimate=0, own_in_window=0, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=0, unreadable_weight_headers=0, order_counts=())), (<HostKind.COIN_M: 'COIN_M'>, BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=20, own_in_window=20, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=7, unreadable_weight_headers=0, order_counts=())))}, (('_make_contract_source_context.<locals>.context', 2674, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.source_context', 1910, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.current', 1926, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.read', 8, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore._complete_source_series', 218, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore.add_history', 894, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ...))
+E               assert False
+E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError')), stop=None, retry_after_ns=0, refusals_waited=0, retries=0, bars_added=0, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=76237262, samples=('BTCUSDT 1h ValueError', 'BTCUSDT 1d ValueError', 'ETHUSDT 1h ValueError')).complete
+
+tests/unit/ctl/test_stage_a_wiring.py:403: AssertionError
+----------------------------- Captured stdout call -----------------------------
+CANDLE_HISTORY_RAISE_ROWS [('_make_contract_source_context.<locals>.context', 2674, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.source_context', 1910, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.current', 1926, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_candle_ports.<locals>.read', 8, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore._complete_source_series', 218, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore.add_history', 894, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('_make_contract_source_context.<locals>.context', 2674, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (2120, 2654)), ('_make_contract_candle_ports.<locals>.source_context', 1910, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1872, 1894)), ('_make_contract_candle_ports.<locals>.current', 1926, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1912, 1922)), ('_make_contract_candle_ports.<locals>.read', 8, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore._complete_source_series', 218, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (152, 180)), ('CandleStore.add_history', 894, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (574, 628)), ('_make_contract_source_context.<locals>.context', 2674, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (2120, 2654)), ('_make_contract_candle_ports.<locals>.source_context', 1910, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1872, 1894)), ('_make_contract_candle_ports.<locals>.current', 1926, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1912, 1922)), ('_make_contract_candle_ports.<locals>.read', 8, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore._complete_source_series', 218, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (152, 180)), ('CandleStore.add_history', 894, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (574, 628)), ('_make_contract_source_context.<locals>.context', 2674, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (2120, 2654)), ('_make_contract_candle_ports.<locals>.source_context', 1910, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1872, 1894)), ('_make_contract_candle_ports.<locals>.current', 1926, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (1912, 1922)), ('_make_contract_candle_ports.<locals>.read', 8, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), None), ('CandleStore._complete_source_series', 218, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (152, 180)), ('CandleStore.add_history', 894, ('PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED',), (574, 628))]
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication
+1 failed in 3.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T06:24:13.713563+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168620, "steps": {"snapshot": {"exit": 0, "seconds": 41.0, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 5.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication", "kind": "failed", "fingerprint": "83319f0ae58ef3fd225c27fd87d6cfcdf87824571ebfed68a6c73249b42c0e73", "lines": ["E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<", "E               assert False", "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,1056 @@
+{
+  "whole_raw_inverse": true,
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "r3_sha256": "046193b43fa71c39ce5074c92739673db7623ba516d403daeb1440a2fd15c202",
+      "r4_sha256": "e2d033f048d9a04352879e158e1b44a4edcc8d2816840de45a5a134f0c1fb799",
+      "byte_inverse": true,
+      "operations": [
+        {
+          "start": 44,
+          "end": 45,
+          "new": [
+            "    from typing import Protocol, TypeGuard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 55,
+          "end": 56,
+          "new": [
+            "    from trader_domain.market_quality import SymbolVerdict\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 71,
+          "end": 100,
+          "new": [
+            "    _DefinitionRole = tuple[\n",
+            "        FunctionType,\n",
+            "        CodeType,\n",
+            "        dict[str, object],\n",
+            "        tuple[CellType, ...] | None,\n",
+            "        tuple[object, ...],\n",
+            "        tuple[object, ...] | None,\n",
+            "        dict[str, object] | None,\n",
+            "        tuple[tuple[str, object], ...],\n",
+            "    ]\n",
+            "\n",
+            "    class _ResumeFunction(Protocol):\n",
+            "        __code__: CodeType\n",
+            "        __globals__: dict[str, object]\n",
+            "        __closure__: tuple[CellType, ...] | None\n",
+            "        __defaults__: tuple[object, ...] | None\n",
+            "        __kwdefaults__: dict[str, object] | None\n",
+            "\n",
+            "        def __call__(\n",
+            "            self,\n",
+            "            held: _HeldExecution,\n",
+            "            owner: NativePaperExecution,\n",
+            "            *,\n",
+            "            retiring: bool,\n",
+            "            error: type[InvalidCommit],\n",
+            "        ) -> None: ...\n",
+            "\n",
+            "    _ResumeExecution = tuple[_ResumeFunction, CodeType, dict[str, object], type[InvalidCommit]]\n",
+            "\n"
+          ],
+          "old": [
+            "    _ResumeExecution = tuple[FunctionType, CodeType, dict[str, object], type[InvalidCommit]]\n"
+          ]
+        },
+        {
+          "start": 364,
+          "end": 365,
+          "new": [
+            "        anchor: object = self._parts_anchor\n"
+          ],
+          "old": [
+            "        anchor = self._parts_anchor\n"
+          ]
+        },
+        {
+          "start": 401,
+          "end": 404,
+          "new": [
+            "        candidate: object = _execution_resume\n",
+            "        if not _is_resume_function(candidate):\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 405,
+          "end": 408,
+          "new": [
+            "            candidate,\n",
+            "            candidate.__code__,\n",
+            "            candidate.__globals__,\n"
+          ],
+          "old": [
+            "            _execution_resume,\n",
+            "            _execution_resume.__code__,\n",
+            "            _execution_resume.__globals__,\n"
+          ]
+        },
+        {
+          "start": 424,
+          "end": 425,
+          "new": [
+            "        resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 448,
+          "end": 449,
+          "new": [
+            "        resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 458,
+          "end": 460,
+          "new": [
+            "        closed_after_start: tuple[object, ...] = (self._closed,)\n",
+            "        if closed_after_start[0]:\n"
+          ],
+          "old": [
+            "        if self._closed:\n"
+          ]
+        },
+        {
+          "start": 465,
+          "end": 466,
+          "new": [
+            "        resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 475,
+          "end": 477,
+          "new": [
+            "        closed_after_ready: tuple[object, ...] = (self._closed,)\n",
+            "        if closed_after_ready[0]:\n"
+          ],
+          "old": [
+            "        if self._closed:\n"
+          ]
+        },
+        {
+          "start": 511,
+          "end": 513,
+          "new": [
+            "        closed_after_keys: tuple[object, ...] = (self._closed,)\n",
+            "        if closed_after_keys[0]:\n"
+          ],
+          "old": [
+            "        if self._closed:\n"
+          ]
+        },
+        {
+          "start": 524,
+          "end": 526,
+          "new": [
+            "            closed_before_initial_market: tuple[object, ...] = (self._closed,)\n",
+            "            if closed_before_initial_market[0]:\n"
+          ],
+          "old": [
+            "            if self._closed:\n"
+          ]
+        },
+        {
+          "start": 528,
+          "end": 529,
+          "new": [
+            "        resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 538,
+          "end": 540,
+          "new": [
+            "        closed_after_initial_market: tuple[object, ...] = (self._closed,)\n",
+            "        if closed_after_initial_market[0]:\n"
+          ],
+          "old": [
+            "        if self._closed:\n"
+          ]
+        },
+        {
+          "start": 566,
+          "end": 568,
+          "new": [
+            "                (verdict := _optional_verdict(self._hub.view.verdict(key.symbol))) is not None\n",
+            "                and verdict.gate_open\n"
+          ],
+          "old": [
+            "                (verdict := self._hub.view.verdict(key.symbol)) is not None and verdict.gate_open\n"
+          ]
+        },
+        {
+          "start": 602,
+          "end": 603,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 612,
+          "end": 614,
+          "new": [
+            "            closed_after_event: tuple[object, ...] = (self._closed,)\n",
+            "            if closed_after_event[0]:\n"
+          ],
+          "old": [
+            "            if self._closed:\n"
+          ]
+        },
+        {
+          "start": 634,
+          "end": 636,
+          "new": [
+            "            closed_after_wake: tuple[object, ...] = (self._closed,)\n",
+            "            if closed_after_wake[0]:\n"
+          ],
+          "old": [
+            "            if self._closed:\n"
+          ]
+        },
+        {
+          "start": 647,
+          "end": 649,
+          "new": [
+            "                closed_before_market: tuple[object, ...] = (self._closed,)\n",
+            "                if closed_before_market[0]:\n"
+          ],
+          "old": [
+            "                if self._closed:\n"
+          ]
+        },
+        {
+          "start": 685,
+          "end": 686,
+          "new": [
+            "        resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 750,
+          "end": 753,
+          "new": [
+            "        candidate: object = _execution_resume\n",
+            "        if not _is_resume_function(candidate):\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 754,
+          "end": 757,
+          "new": [
+            "            candidate,\n",
+            "            candidate.__code__,\n",
+            "            candidate.__globals__,\n"
+          ],
+          "old": [
+            "            _execution_resume,\n",
+            "            _execution_resume.__code__,\n",
+            "            _execution_resume.__globals__,\n"
+          ]
+        },
+        {
+          "start": 790,
+          "end": 791,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 801,
+          "end": 802,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 815,
+          "end": 818,
+          "new": [
+            "        candidate: object = _execution_resume\n",
+            "        if not _is_resume_function(candidate):\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 819,
+          "end": 822,
+          "new": [
+            "            candidate,\n",
+            "            candidate.__code__,\n",
+            "            candidate.__globals__,\n"
+          ],
+          "old": [
+            "            _execution_resume,\n",
+            "            _execution_resume.__code__,\n",
+            "            _execution_resume.__globals__,\n"
+          ]
+        },
+        {
+          "start": 853,
+          "end": 854,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 867,
+          "end": 870,
+          "new": [
+            "        candidate: object = _execution_resume\n",
+            "        if not _is_resume_function(candidate):\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 871,
+          "end": 874,
+          "new": [
+            "            candidate,\n",
+            "            candidate.__code__,\n",
+            "            candidate.__globals__,\n"
+          ],
+          "old": [
+            "            _execution_resume,\n",
+            "            _execution_resume.__code__,\n",
+            "            _execution_resume.__globals__,\n"
+          ]
+        },
+        {
+          "start": 905,
+          "end": 906,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 916,
+          "end": 917,
+          "new": [
+            "            resume, resume_code, resume_home, error = guard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 950,
+          "end": 953,
+          "new": [
+            "        candidate: object = _execution_resume\n",
+            "        if not _is_resume_function(candidate):\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_RESUME_CHANGED\")\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 954,
+          "end": 957,
+          "new": [
+            "            candidate,\n",
+            "            candidate.__code__,\n",
+            "            candidate.__globals__,\n"
+          ],
+          "old": [
+            "            _execution_resume,\n",
+            "            _execution_resume.__code__,\n",
+            "            _execution_resume.__globals__,\n"
+          ]
+        },
+        {
+          "start": 994,
+          "end": 996,
+          "new": [
+            "        original_exception = _exception_test(native_isinstance, native_base)\n",
+            "\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 1015,
+          "end": 1016,
+          "new": [
+            "            errors.extend(value for value in outcomes if original_exception(value))\n"
+          ],
+          "old": [
+            "            errors.extend(value for value in outcomes if native_isinstance(value, native_base))\n"
+          ]
+        },
+        {
+          "start": 1070,
+          "end": 1071,
+          "new": [
+            "    failure: BaseException\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 1120,
+          "end": 1138,
+          "new": [
+            "def _exception_test(\n",
+            "    native_isinstance: Callable[[object, type[BaseException]], bool],\n",
+            "    native_base: type[BaseException],\n",
+            ") -> Callable[[object], TypeGuard[BaseException]]:\n",
+            "    def original_exception(value: object) -> TypeGuard[BaseException]:\n",
+            "        return native_isinstance(value, native_base)\n",
+            "\n",
+            "    return original_exception\n",
+            "\n",
+            "\n",
+            "def _is_resume_function(value: object) -> TypeGuard[_ResumeFunction]:\n",
+            "    return type(value) is FunctionType\n",
+            "\n",
+            "\n",
+            "def _optional_verdict(value: SymbolVerdict | None) -> SymbolVerdict | None:\n",
+            "    return value\n",
+            "\n",
+            "\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 1139,
+          "end": 1160,
+          "new": [
+            "    roles: list[_ExecutionRole] = []\n",
+            "    for name, candidate in (\n",
+            "        (\"_owner_current\", _owner_current),\n",
+            "        (\"_execution_metadata\", _execution_metadata),\n",
+            "        (\"_execution_cleanup_resume\", _execution_cleanup_resume),\n",
+            "    ):\n",
+            "        value: object = candidate\n",
+            "        if type(value) is not FunctionType:\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_RETAINED_DEFINITION_CHANGED\")\n",
+            "        roles.append(\n",
+            "            (\n",
+            "                value,\n",
+            "                value.__code__,\n",
+            "                value.__globals__,\n",
+            "                value.__closure__,\n",
+            "                tuple((cell, cell.cell_contents) for cell in value.__closure__ or ()),\n",
+            "                value.__defaults__,\n",
+            "                value.__kwdefaults__,\n",
+            "                tuple((value.__kwdefaults__ or {}).items()),\n",
+            "                name,\n",
+            "            )\n"
+          ],
+          "old": [
+            "    return tuple(\n",
+            "        (\n",
+            "            fn,\n",
+            "            fn.__code__,\n",
+            "            fn.__globals__,\n",
+            "            fn.__closure__,\n",
+            "            tuple((cell, cell.cell_contents) for cell in fn.__closure__ or ()),\n",
+            "            fn.__defaults__,\n",
+            "            fn.__kwdefaults__,\n",
+            "            tuple((fn.__kwdefaults__ or {}).items()),\n",
+            "            name,\n"
+          ]
+        },
+        {
+          "start": 1161,
+          "end": 1162,
+          "new": [
+            "    return tuple(roles)\n"
+          ],
+          "old": [
+            "        for name, fn in (\n",
+            "            (\"_owner_current\", _owner_current),\n",
+            "            (\"_execution_metadata\", _execution_metadata),\n",
+            "            (\"_execution_cleanup_resume\", _execution_cleanup_resume),\n",
+            "        )\n",
+            "    )\n"
+          ]
+        },
+        {
+          "start": 1230,
+          "end": 1231,
+          "new": [
+            "def _execution_definition() -> tuple[_DefinitionRole, ...]:\n"
+          ],
+          "old": [
+            "def _execution_definition() -> tuple[tuple[object, ...], ...]:\n"
+          ]
+        },
+        {
+          "start": 1250,
+          "end": 1284,
+          "new": [
+            "    functions: list[FunctionType] = []\n",
+            "    for kind in classes:\n",
+            "        for member in vars(kind).values():\n",
+            "            candidate: object = (\n",
+            "                member.fget\n",
+            "                if type(member) is property\n",
+            "                else member.__func__\n",
+            "                if type(member) in (staticmethod, classmethod)\n",
+            "                else member\n",
+            "            )\n",
+            "            if type(candidate) is FunctionType:\n",
+            "                functions.append(candidate)\n",
+            "    module_functions = [member for member in globals().values() if type(member) is FunctionType]\n",
+            "    roles: list[_DefinitionRole] = []\n",
+            "    for value in (\n",
+            "        *functions,\n",
+            "        *module_functions,\n",
+            "        paper_inputs._financial_owner,  # noqa: SLF001 -- Exact original native owner association.\n",
+            "        paper_inputs.require_native_paper_inputs,\n",
+            "    ):\n",
+            "        actual: object = value\n",
+            "        if type(actual) is not FunctionType:\n",
+            "            raise NativePaperExecutionUnavailable(\"PAPER_EXECUTION_ORIGINAL_DEFINITION_REQUIRED\")\n",
+            "        roles.append(\n",
+            "            (\n",
+            "                actual,\n",
+            "                actual.__code__,\n",
+            "                actual.__globals__,\n",
+            "                actual.__closure__,\n",
+            "                tuple(cell.cell_contents for cell in actual.__closure__ or ()),\n",
+            "                actual.__defaults__,\n",
+            "                actual.__kwdefaults__,\n",
+            "                tuple((actual.__kwdefaults__ or {}).items()),\n",
+            "            )\n"
+          ],
+          "old": [
+            "    functions = tuple(\n",
+            "        fn\n",
+            "        for kind in classes\n",
+            "        for value in vars(kind).values()\n",
+            "        for fn in (\n",
+            "            value.fget\n",
+            "            if type(value) is property\n",
+            "            else value.__func__\n",
+            "            if type(value) in (staticmethod, classmethod)\n",
+            "            else value,\n"
+          ]
+        },
+        {
+          "start": 1285,
+          "end": 1286,
+          "new": [
+            "    return tuple(roles)\n"
+          ],
+          "old": [
+            "        if type(fn) is FunctionType\n",
+            "    )\n",
+            "    return tuple(\n",
+            "        (\n",
+            "            fn,\n",
+            "            fn.__code__,\n",
+            "            fn.__globals__,\n",
+            "            fn.__closure__,\n",
+            "            tuple(cell.cell_contents for cell in fn.__closure__ or ()),\n",
+            "            fn.__defaults__,\n",
+            "            fn.__kwdefaults__,\n",
+            "            tuple((fn.__kwdefaults__ or {}).items()),\n",
+            "        )\n",
+            "        for fn in (\n",
+            "            *functions,\n",
+            "            *(value for value in globals().values() if type(value) is FunctionType),\n",
+            "            paper_inputs._financial_owner,  # noqa: SLF001 -- Exact original native owner association.\n",
+            "            paper_inputs.require_native_paper_inputs,\n",
+            "        )\n",
+            "    )\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "r3_sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+      "r4_sha256": "c4a63db73f31d7238cfe01993c23fded66a2753c7f1fdab2e1e5117ec1366e76",
+      "byte_inverse": true,
+      "operations": [
+        {
+          "start": 63,
+          "end": 64,
+          "new": [
+            "    from typing import Protocol, TypeGuard\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 77,
+          "end": 80,
+          "new": [
+            "\n",
+            "    class _ExecutionMarket(Protocol):\n",
+            "        hub: object\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 928,
+          "end": 929,
+          "new": [
+            "    if not _execution_market_present(market) or _raw_storage(owner).get(\"_clock\") is None:\n"
+          ],
+          "old": [
+            "    if market is None or _raw_storage(owner).get(\"_clock\") is None:\n"
+          ]
+        },
+        {
+          "start": 952,
+          "end": 956,
+          "new": [
+            "def _execution_market_present(value: object) -> TypeGuard[_ExecutionMarket]:\n",
+            "    return value is not None\n",
+            "\n",
+            "\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 973,
+          "end": 974,
+          "new": [
+            "        None if raw.get(\"_market\") is None else cast(\"MarketRuntime\", owner._market).hub,  # noqa: SLF001 -- Same original conditional lookup.\n"
+          ],
+          "old": [
+            "        None if raw.get(\"_market\") is None else owner._market.hub,  # noqa: SLF001 -- Actual original service-owned Hub.\n"
+          ]
+        },
+        {
+          "start": 995,
+          "end": 1002,
+          "new": [
+            "    captured_functions: list[tuple[str, FunctionType]] = []\n",
+            "    for name, candidate in actual:\n",
+            "        value: object = candidate\n",
+            "        if type(value) is not FunctionType:\n",
+            "            raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED\")\n",
+            "        captured_functions.append((name, value))\n",
+            "    functions = tuple(captured_functions)\n"
+          ],
+          "old": [
+            "    functions = tuple((name, fn) for name, fn in actual)\n"
+          ]
+        },
+        {
+          "start": 1015,
+          "end": 1019,
+          "new": [
+            "    candidate: object = vars(module)[\"_execution_metadata\"]\n",
+            "    if type(candidate) is not FunctionType:\n",
+            "        raise NativePaperServiceUnavailableError(\"PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED\")\n",
+            "    checker = candidate\n"
+          ],
+          "old": [
+            "    checker = vars(module)[\"_execution_metadata\"]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "r3_sha256": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+      "r4_sha256": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+      "byte_inverse": true,
+      "operations": [
+        {
+          "start": 18,
+          "end": 19,
+          "new": [
+            "from tests.unit.risk.engine_support import entry_case, on_book\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "new": [
+            "from trader.risk.native_paper import NativePaperRiskRepository\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "new": [
+            "from trader.sys.service.paper_entry import NativePaperEntryAdmission\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "new": [
+            "from trader_domain.candles import parse_timeframe\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 36,
+          "end": 37,
+          "new": [
+            "from trader_domain.clock import SystemClock\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 57,
+          "end": 58,
+          "new": [
+            "        assert isinstance(rig.clock, SystemClock)\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 78,
+          "end": 81,
+          "new": [
+            "                    preview = service.preview_inputs\n",
+            "                    assert preview is not None\n",
+            "                    assert owner.risk is preview.risk\n"
+          ],
+          "old": [
+            "                    assert owner.risk is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 137,
+          "end": 140,
+          "new": [
+            "    update_id = top[\"u\"]\n",
+            "    assert isinstance(update_id, int)\n",
+            "    revision = [int(update_id) + 1_000_000]\n"
+          ],
+          "old": [
+            "    revision = [int(top[\"u\"]) + 1_000_000]\n"
+          ]
+        },
+        {
+          "start": 168,
+          "end": 169,
+          "new": [
+            "        frame = parse_timeframe(message.query[\"interval\"])\n"
+          ],
+          "old": [
+            "        frame = actor_cases.parse_timeframe(message.query[\"interval\"])\n"
+          ]
+        },
+        {
+          "start": 297,
+          "end": 300,
+          "new": [
+            "            paper = runtime._paper\n",
+            "            assert paper is not None\n",
+            "            before = await paper.native_flat_history()\n"
+          ],
+          "old": [
+            "            before = await runtime._paper.native_flat_history()\n"
+          ]
+        },
+        {
+          "start": 302,
+          "end": 308,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owner.risk is preview.risk\n",
+            "            after_paper = runtime._paper\n",
+            "            assert after_paper is not None\n",
+            "            after = await after_paper.native_flat_history()\n"
+          ],
+          "old": [
+            "            assert owner.risk is service.preview_inputs.risk\n",
+            "            after = await runtime._paper.native_flat_history()\n"
+          ]
+        },
+        {
+          "start": 327,
+          "end": 330,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert {key.symbol for key in preview.parts.keys} <= set(market.hub.watched)\n"
+          ],
+          "old": [
+            "            assert {key.symbol for key in service.preview_inputs.parts.keys} <= set(\n",
+            "                market.hub.watched\n",
+            "            )\n"
+          ]
+        },
+        {
+          "start": 332,
+          "end": 333,
+          "new": [
+            "                key.symbol for key in preview.parts.keys\n"
+          ],
+          "old": [
+            "                key.symbol for key in service.preview_inputs.parts.keys\n"
+          ]
+        },
+        {
+          "start": 384,
+          "end": 385,
+          "new": [
+            "            subject: object\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 392,
+          "end": 394,
+          "new": [
+            "            operation = vars(paper_execution)[\"_require_execution\"]\n",
+            "            assert isinstance(operation, FunctionType)\n"
+          ],
+          "old": []
+        },
+        {
+          "start": 395,
+          "end": 396,
+          "new": [
+            "                operation(subject, *supplied)\n"
+          ],
+          "old": [
+            "                paper_execution._require_execution(subject, *supplied)\n"
+          ]
+        },
+        {
+          "start": 398,
+          "end": 401,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owner.risk is preview.risk\n"
+          ],
+          "old": [
+            "            assert owner.risk is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 410,
+          "end": 413,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert preview._pending == {}\n"
+          ],
+          "old": [
+            "            assert service.preview_inputs._pending == {}\n"
+          ]
+        },
+        {
+          "start": 419,
+          "end": 422,
+          "new": [
+            "            repository = owner._repository\n",
+            "            assert isinstance(repository, NativePaperRiskRepository)\n",
+            "            snapshot = repository.machine_snapshot()\n"
+          ],
+          "old": [
+            "            snapshot = owner._repository.machine_snapshot()\n"
+          ]
+        },
+        {
+          "start": 471,
+          "end": 472,
+          "new": [
+            "    document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])\n"
+          ],
+          "old": [
+            "    document = plain_object(actor_cases.on_book(actor_cases.entry_case(), RiskBook.PAPER)[0])\n"
+          ]
+        },
+        {
+          "start": 522,
+          "end": 525,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owner.risk is preview.risk\n"
+          ],
+          "old": [
+            "            assert owner.risk is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 571,
+          "end": 574,
+          "new": [
+            "            task = getattr(work, \"_task\", None)\n",
+            "            assert isinstance(task, asyncio.Task)\n",
+            "            pending = economic.market_pending.get(task)\n"
+          ],
+          "old": [
+            "            pending = economic.market_pending.get(getattr(work, \"_task\", None))\n"
+          ]
+        },
+        {
+          "start": 687,
+          "end": 690,
+          "new": [
+            "                preview = service.preview_inputs\n",
+            "                assert preview is not None\n",
+            "                assert preview._pending == {}\n"
+          ],
+          "old": [
+            "                assert service.preview_inputs._pending == {}\n"
+          ]
+        },
+        {
+          "start": 730,
+          "end": 733,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert preview.risk is owner.risk\n"
+          ],
+          "old": [
+            "            assert service.preview_inputs.risk is owner.risk\n"
+          ]
+        },
+        {
+          "start": 742,
+          "end": 745,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            parts = preview.parts\n"
+          ],
+          "old": [
+            "            parts = service.preview_inputs.parts\n"
+          ]
+        },
+        {
+          "start": 798,
+          "end": 801,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owner._plans._owned().risk is preview.risk\n"
+          ],
+          "old": [
+            "            assert owner._plans._owned().risk is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 802,
+          "end": 805,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert preview._pending == {}\n"
+          ],
+          "old": [
+            "            assert service.preview_inputs._pending == {}\n"
+          ]
+        },
+        {
+          "start": 824,
+          "end": 830,
+          "new": [
+            "            owners = owner._settings._owners\n",
+            "            assert owners is not None\n",
+            "            assert owners.records is owner._records\n",
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owners.planning.risk is preview.risk\n"
+          ],
+          "old": [
+            "            assert owner._settings._owners.records is owner._records\n",
+            "            assert owner._settings._owners.planning.risk is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 831,
+          "end": 834,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert preview._pending == {}\n"
+          ],
+          "old": [
+            "            assert service.preview_inputs._pending == {}\n"
+          ]
+        },
+        {
+          "start": 891,
+          "end": 894,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert preview._pending == {}\n"
+          ],
+          "old": [
+            "            assert service.preview_inputs._pending == {}\n"
+          ]
+        },
+        {
+          "start": 937,
+          "end": 938,
+          "new": [
+            "                vars(owner)[\"_parts\"] = Donor()\n"
+          ],
+          "old": [
+            "                owner._parts = Donor()\n"
+          ]
+        },
+        {
+          "start": 992,
+          "end": 993,
+          "new": [
+            "                vars(owner)[\"_subscription\"] = Donor()\n"
+          ],
+          "old": [
+            "                owner._subscription = Donor()\n"
+          ]
+        },
+        {
+          "start": 1107,
+          "end": 1110,
+          "new": [
+            "            preview = service.preview_inputs\n",
+            "            assert preview is not None\n",
+            "            assert owner._intake._risk_gate is preview.risk\n"
+          ],
+          "old": [
+            "            assert owner._intake._risk_gate is service.preview_inputs.risk\n"
+          ]
+        },
+        {
+          "start": 1131,
+          "end": 1132,
+          "new": [
+            "            mutation.setattr(NativePaperEntryAdmission, \"close\", donor)\n"
+          ],
+          "old": [
+            "            mutation.setattr(paper_execution.NativePaperEntryAdmission, \"close\", donor)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "r3_sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "r4_sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "byte_inverse": true,
+      "operations": []
+    }
+  ]
+}

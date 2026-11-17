@@ -1,0 +1,618 @@
+{
+  "before": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+  "after": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+  "whole_RAW_inverse": true,
+  "operations": [
+    {
+      "tag": "insert",
+      "before_lines": [
+        18,
+        18
+      ],
+      "after_lines": [
+        18,
+        19
+      ],
+      "before": [],
+      "after": [
+        "from tests.unit.risk.engine_support import entry_case, on_book\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        26,
+        26
+      ],
+      "after_lines": [
+        27,
+        28
+      ],
+      "before": [],
+      "after": [
+        "from trader.risk.native_paper import NativePaperRiskRepository\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        29,
+        29
+      ],
+      "after_lines": [
+        31,
+        32
+      ],
+      "before": [],
+      "after": [
+        "from trader.sys.service.paper_entry import NativePaperEntryAdmission\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        31,
+        31
+      ],
+      "after_lines": [
+        34,
+        35
+      ],
+      "before": [],
+      "after": [
+        "from trader_domain.candles import parse_timeframe\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        32,
+        32
+      ],
+      "after_lines": [
+        36,
+        37
+      ],
+      "before": [],
+      "after": [
+        "from trader_domain.clock import SystemClock\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        52,
+        52
+      ],
+      "after_lines": [
+        57,
+        58
+      ],
+      "before": [],
+      "after": [
+        "        assert isinstance(rig.clock, SystemClock)\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        72,
+        73
+      ],
+      "after_lines": [
+        78,
+        81
+      ],
+      "before": [
+        "                    assert owner.risk is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "                    preview = service.preview_inputs\n",
+        "                    assert preview is not None\n",
+        "                    assert owner.risk is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        129,
+        130
+      ],
+      "after_lines": [
+        137,
+        140
+      ],
+      "before": [
+        "    revision = [int(top[\"u\"]) + 1_000_000]\n"
+      ],
+      "after": [
+        "    update_id = top[\"u\"]\n",
+        "    assert isinstance(update_id, int)\n",
+        "    revision = [int(update_id) + 1_000_000]\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        158,
+        159
+      ],
+      "after_lines": [
+        168,
+        169
+      ],
+      "before": [
+        "        frame = actor_cases.parse_timeframe(message.query[\"interval\"])\n"
+      ],
+      "after": [
+        "        frame = parse_timeframe(message.query[\"interval\"])\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        287,
+        288
+      ],
+      "after_lines": [
+        297,
+        300
+      ],
+      "before": [
+        "            before = await runtime._paper.native_flat_history()\n"
+      ],
+      "after": [
+        "            paper = runtime._paper\n",
+        "            assert paper is not None\n",
+        "            before = await paper.native_flat_history()\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        290,
+        292
+      ],
+      "after_lines": [
+        302,
+        308
+      ],
+      "before": [
+        "            assert owner.risk is service.preview_inputs.risk\n",
+        "            after = await runtime._paper.native_flat_history()\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owner.risk is preview.risk\n",
+        "            after_paper = runtime._paper\n",
+        "            assert after_paper is not None\n",
+        "            after = await after_paper.native_flat_history()\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        311,
+        314
+      ],
+      "after_lines": [
+        327,
+        330
+      ],
+      "before": [
+        "            assert {key.symbol for key in service.preview_inputs.parts.keys} <= set(\n",
+        "                market.hub.watched\n",
+        "            )\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert {key.symbol for key in preview.parts.keys} <= set(market.hub.watched)\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        316,
+        317
+      ],
+      "after_lines": [
+        332,
+        333
+      ],
+      "before": [
+        "                key.symbol for key in service.preview_inputs.parts.keys\n"
+      ],
+      "after": [
+        "                key.symbol for key in preview.parts.keys\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        368,
+        368
+      ],
+      "after_lines": [
+        384,
+        385
+      ],
+      "before": [],
+      "after": [
+        "            subject: object\n"
+      ]
+    },
+    {
+      "tag": "insert",
+      "before_lines": [
+        375,
+        375
+      ],
+      "after_lines": [
+        392,
+        394
+      ],
+      "before": [],
+      "after": [
+        "            operation = vars(paper_execution)[\"_require_execution\"]\n",
+        "            assert isinstance(operation, FunctionType)\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        376,
+        377
+      ],
+      "after_lines": [
+        395,
+        396
+      ],
+      "before": [
+        "                paper_execution._require_execution(subject, *supplied)\n"
+      ],
+      "after": [
+        "                operation(subject, *supplied)\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        379,
+        380
+      ],
+      "after_lines": [
+        398,
+        401
+      ],
+      "before": [
+        "            assert owner.risk is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owner.risk is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        389,
+        390
+      ],
+      "after_lines": [
+        410,
+        413
+      ],
+      "before": [
+        "            assert service.preview_inputs._pending == {}\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert preview._pending == {}\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        396,
+        397
+      ],
+      "after_lines": [
+        419,
+        422
+      ],
+      "before": [
+        "            snapshot = owner._repository.machine_snapshot()\n"
+      ],
+      "after": [
+        "            repository = owner._repository\n",
+        "            assert isinstance(repository, NativePaperRiskRepository)\n",
+        "            snapshot = repository.machine_snapshot()\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        446,
+        447
+      ],
+      "after_lines": [
+        471,
+        472
+      ],
+      "before": [
+        "    document = plain_object(actor_cases.on_book(actor_cases.entry_case(), RiskBook.PAPER)[0])\n"
+      ],
+      "after": [
+        "    document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        497,
+        498
+      ],
+      "after_lines": [
+        522,
+        525
+      ],
+      "before": [
+        "            assert owner.risk is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owner.risk is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        544,
+        545
+      ],
+      "after_lines": [
+        571,
+        574
+      ],
+      "before": [
+        "            pending = economic.market_pending.get(getattr(work, \"_task\", None))\n"
+      ],
+      "after": [
+        "            task = getattr(work, \"_task\", None)\n",
+        "            assert isinstance(task, asyncio.Task)\n",
+        "            pending = economic.market_pending.get(task)\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        658,
+        659
+      ],
+      "after_lines": [
+        687,
+        690
+      ],
+      "before": [
+        "                assert service.preview_inputs._pending == {}\n"
+      ],
+      "after": [
+        "                preview = service.preview_inputs\n",
+        "                assert preview is not None\n",
+        "                assert preview._pending == {}\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        699,
+        700
+      ],
+      "after_lines": [
+        730,
+        733
+      ],
+      "before": [
+        "            assert service.preview_inputs.risk is owner.risk\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert preview.risk is owner.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        709,
+        710
+      ],
+      "after_lines": [
+        742,
+        745
+      ],
+      "before": [
+        "            parts = service.preview_inputs.parts\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            parts = preview.parts\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        763,
+        764
+      ],
+      "after_lines": [
+        798,
+        801
+      ],
+      "before": [
+        "            assert owner._plans._owned().risk is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owner._plans._owned().risk is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        765,
+        766
+      ],
+      "after_lines": [
+        802,
+        805
+      ],
+      "before": [
+        "            assert service.preview_inputs._pending == {}\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert preview._pending == {}\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        785,
+        787
+      ],
+      "after_lines": [
+        824,
+        830
+      ],
+      "before": [
+        "            assert owner._settings._owners.records is owner._records\n",
+        "            assert owner._settings._owners.planning.risk is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "            owners = owner._settings._owners\n",
+        "            assert owners is not None\n",
+        "            assert owners.records is owner._records\n",
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owners.planning.risk is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        788,
+        789
+      ],
+      "after_lines": [
+        831,
+        834
+      ],
+      "before": [
+        "            assert service.preview_inputs._pending == {}\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert preview._pending == {}\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        846,
+        847
+      ],
+      "after_lines": [
+        891,
+        894
+      ],
+      "before": [
+        "            assert service.preview_inputs._pending == {}\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert preview._pending == {}\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        890,
+        891
+      ],
+      "after_lines": [
+        937,
+        938
+      ],
+      "before": [
+        "                owner._parts = Donor()\n"
+      ],
+      "after": [
+        "                vars(owner)[\"_parts\"] = Donor()\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        945,
+        946
+      ],
+      "after_lines": [
+        992,
+        993
+      ],
+      "before": [
+        "                owner._subscription = Donor()\n"
+      ],
+      "after": [
+        "                vars(owner)[\"_subscription\"] = Donor()\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        1060,
+        1061
+      ],
+      "after_lines": [
+        1107,
+        1110
+      ],
+      "before": [
+        "            assert owner._intake._risk_gate is service.preview_inputs.risk\n"
+      ],
+      "after": [
+        "            preview = service.preview_inputs\n",
+        "            assert preview is not None\n",
+        "            assert owner._intake._risk_gate is preview.risk\n"
+      ]
+    },
+    {
+      "tag": "replace",
+      "before_lines": [
+        1082,
+        1083
+      ],
+      "after_lines": [
+        1131,
+        1132
+      ],
+      "before": [
+        "            mutation.setattr(paper_execution.NativePaperEntryAdmission, \"close\", donor)\n"
+      ],
+      "after": [
+        "            mutation.setattr(NativePaperEntryAdmission, \"close\", donor)\n"
+      ]
+    }
+  ]
+}

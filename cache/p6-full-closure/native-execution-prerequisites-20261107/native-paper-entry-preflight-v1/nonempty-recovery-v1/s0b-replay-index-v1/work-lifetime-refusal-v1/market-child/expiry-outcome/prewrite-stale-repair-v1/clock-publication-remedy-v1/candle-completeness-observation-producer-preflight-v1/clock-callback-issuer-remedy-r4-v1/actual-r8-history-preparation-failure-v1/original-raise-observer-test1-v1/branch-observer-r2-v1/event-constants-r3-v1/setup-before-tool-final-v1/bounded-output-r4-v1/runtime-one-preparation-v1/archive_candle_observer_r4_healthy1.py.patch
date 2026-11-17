@@ -1,0 +1,83 @@
+--- a/R3
++++ b/R4
+@@ -13,9 +13,9 @@
+ import tokenize
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-F=R/'.claude/worktrees/p5-candle-observer-r3-healthy1-a'
+-N=R/'.cache/p5-candle-observer-r3-healthy1/DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
+-LABEL='DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-candle-observer-r4-healthy1-a'
++N=R/'.cache/p5-candle-observer-r4-healthy1/DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
++LABEL='DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ assert len(sys.argv)==2 and sys.argv[1]=='--root-archive-terminal'
+ start=json.loads((N/'START.json').read_bytes())
+@@ -66,37 +66,34 @@
+ command=['docker','ps','-a','--filter','label='+key+'.label='+LABEL,'--format','{{.ID}}']
+ clean=subprocess.run(command,cwd=R,env=dict(os.environ,GIT_OPTIONAL_LOCKS='0'),check=True,capture_output=True,text=True,encoding='utf-8')
+ assert not clean.stdout.strip()
+-# Only literal repr of bounded observer row tuples is decoded; no arbitrary expression runs.
+-def take_literal(text):
+- depth=0
+- for token in tokenize.generate_tokens(io.StringIO(text).readline):
+-  if token.type==tokenize.OP:
+-   if token.string=='(':depth+=1
+-   elif token.string==')':
+-    depth-=1
+-    if depth==0:
+-     if token.end[0]!=1:raise ValueError('multi-line diagnostic fragment')
+-     return ast.literal_eval(text[:token.end[1]])
+- raise ValueError('incomplete diagnostic fragment')
++# Only explicit post-cleanup diagnostic lines are decoded; no assertion repr fallback.
+ def valid(row):
+  return (type(row) is tuple and len(row)==4 and type(row[0]) is str and len(row[0])<=256
+   and type(row[1]) is int and row[1]>=0 and type(row[2]) is tuple and len(row[2])<=8
+   and all(type(x) is str and len(x)<=512 for x in row[2])
+   and (row[3] is None or (type(row[3]) is tuple and len(row[3])==2
+    and all(type(x) is int and x>=0 for x in row[3]))))
+-rows=[];errors=[];seen=set()
+-pattern=re.compile(r"\((['\"])([A-Za-z0-9_.<>]+)\1, [0-9]+, ")
++
++def parse_rows(line):
++ marker='CANDLE_HISTORY_RAISE_ROWS '
++ assert line.startswith(marker) and len(line)<=262144
++ parsed=ast.literal_eval(line[len(marker):])
++ assert type(parsed) is list and len(parsed)<=32
++ assert all(valid(row) for row in parsed)
++ return parsed
++
++rows=[];errors=[];markers=0;overflow=False
+ for line_number,line in enumerate(log.splitlines(),1):
+- if not line.startswith('E'):continue
+- for match in pattern.finditer(line):
+-  if len(rows)>=32:break
+-  try:
+-   row=take_literal(line[match.start():match.start()+4096])
+-   if not valid(row):continue
+-   if row in seen:continue
+-   seen.add(row);rows.append({'log_line':line_number,'qualname':row[0],'raise_offset':row[1],'args':list(row[2]),'last_branch':None if row[3] is None else list(row[3])})
+-  except (SyntaxError,ValueError,TypeError,tokenize.TokenError) as error:
+-   if len(errors)<32:errors.append({'log_line':line_number,'error_type':type(error).__name__})
++ if not line.startswith('CANDLE_HISTORY_RAISE_ROWS '):continue
++ markers+=1
++ try:
++  parsed=parse_rows(line)
++  for row in parsed:
++   if len(rows)>=32:
++    overflow=True;break
++   rows.append({'log_line':line_number,'qualname':row[0],'raise_offset':row[1],'args':list(row[2]),'last_branch':None if row[3] is None else list(row[3])})
++ except (SyntaxError,ValueError,TypeError,AssertionError) as error:
++  if len(errors)<32:errors.append({'log_line':line_number,'error_type':type(error).__name__})
+ # Compile-only frozen source maps offsets; the code objects are never executed.
+ locations={}
+ for name in ('src/trader/admin/ctl/market_source.py','src/trader/marketdata/candle_store.py'):
+@@ -117,7 +114,7 @@
+  for label,offset in [('raise',row['raise_offset']),*([] if row['last_branch'] is None else [('branch',row['last_branch'][0]),('destination',row['last_branch'][1])])]:
+   ins=instructions.get(offset)
+   row['offsets'][label]=None if ins is None else {'offset':offset,'opname':ins.opname,'line':None if ins.positions is None else ins.positions.lineno,'end_line':None if ins.positions is None else ins.positions.end_lineno}
+-result={'at':datetime.now(timezone.utc).isoformat(),'label':LABEL,'head':start['head'],'tree':start['tree'],'status':'TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD','scope':'DIAGNOSTIC_NOT_QUALIFYING','outcomes':report['outcomes'],'wrapper_exit':receipt['exit'],'pytest_step_exit':step['exit'],'pytest_report_exit_status':report.get('exit_status'),'exit_values_preserved_separately':True,'seconds':step['seconds'],'pins':pins,'source2593meta2592RAWexact':True,'cleanup_probe':{'command':command,'stdout':clean.stdout,'exit':clean.returncode,'label_function_AST_sha256':sha(ast.dump(labels,include_attributes=False).encode('utf-8'))},'bounded_original_raise_rows':rows,'bounded_parse_errors':errors,'original_failures':report['failures'],'interpretation_limit':'First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; missing or truncated rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.','phase5':'OPEN'}
++result={'at':datetime.now(timezone.utc).isoformat(),'label':LABEL,'head':start['head'],'tree':start['tree'],'status':'TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD','scope':'DIAGNOSTIC_NOT_QUALIFYING','outcomes':report['outcomes'],'wrapper_exit':receipt['exit'],'pytest_step_exit':step['exit'],'pytest_report_exit_status':report.get('exit_status'),'exit_values_preserved_separately':True,'seconds':step['seconds'],'pins':pins,'source2593meta2592RAWexact':True,'cleanup_probe':{'command':command,'stdout':clean.stdout,'exit':clean.returncode,'label_function_AST_sha256':sha(ast.dump(labels,include_attributes=False).encode('utf-8'))},'bounded_original_raise_rows':rows,'bounded_parse_errors':errors,'explicit_marker_lines':markers,'rows_overflow':overflow,'original_failures':report['failures'],'interpretation_limit':'Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.','phase5':'OPEN'}
+ p=N/'ROOT_ACTUAL_RESULT.json'
+ with p.open('x',encoding='utf-8') as f:json.dump(result,f,ensure_ascii=False,indent=2);f.write('\n')
+ print(json.dumps({'path':str(p),'sha256':sha(p.read_bytes()),'outcomes':report['outcomes'],'rows':len(rows),'cleanup_absent':True}))

@@ -1,0 +1,27 @@
+{
+  "at_utc": "2026-11-17T05:59:53.743631+00:00",
+  "scope": "Independent readonly child B3 actual API path check; author applies only allowed newtest correction. No runtime or finalreview claim.",
+  "refs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\settings_writes.py": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\execution\\engine.py": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_system_journal.py": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-quote-statistics-producer-r14-v1\\default-native-primary-market-execution-a-v1\\delivery-final-r6\\src\\trader\\sys\\service\\paper_execution.py": "508ed65ff0055b43f9dbc5af1edc4caed6424be0f68776f63075e4e2d1f92bee"
+  },
+  "findings": [
+    {
+      "id": "B3-API-01",
+      "status": "TEST_SOURCE_FIXED_RUNTIME_UNRUN",
+      "evidence": "R3/R4 newtest submitted unprepared ENTRY and accepted REJECTED. Native venue requires selected leverage before matching. Intent82760/ask82763.90 is nonmarketable; exactexpiry requires genuine settings path.",
+      "fix": "R5 newtest originalBootstrap.prepare_paper_settings using same deadline, assertREADY/codeNone/leverage, then originalsubmit and exactEXPIRED. Prior drafts preserved."
+    },
+    {
+      "id": "B3-API-02",
+      "status": "OPEN_A4_OWNER",
+      "evidence": "A4R6 paper_execution.py277-293 originalExecEngine construction includes settlement=records but no system=records.system_ledger(); originalsettings_writes._write calls ExecEngine.submit_system, engine._submit_system1312 requires system. Existing genuine systemjournaltest532-549 binds originalRecords.system_ledger.",
+      "minimal_next": "A4 owner qualify originalrecords systemledger constructorargument, independent of B3 source3. No dummyledger, newauthority or testwaiver."
+    }
+  ],
+  "parent_notified": true,
+  "core_reopen": "OriginalStore.open_writer genuine Core-owner path; child found no concrete defect there.",
+  "remaining": "Earlier birthcoherency, full normalstrategy, preS9actualpersistedrecovery, types, runtime andgates remainOPEN."
+}

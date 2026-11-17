@@ -1,0 +1,54 @@
+{
+  "scope": "Independent source-only R2 -> R3 event-constant lookup delta in the existing diagnostic observer. No product review or runtime acceptance.",
+  "verdict": "CLOSED",
+  "open_findings": 0,
+  "freeze_sha256": "3ed00c2cc254c7a4823e3f813a8fc806873429e621b5a4c280985dab32af07e0",
+  "R2_sha256": "69c71f804ad8707ae343723770cfe7cbdfdaa8d21e22e57ac3f3252dca300f59",
+  "R3_sha256": "24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d",
+  "independent_proofs": {
+    "whole_RAW_inverse_applied": true,
+    "inverse_operations": 3,
+    "sole_changed_module_node": [
+      [
+        "FunctionDef",
+        "_original_history_raises",
+        "_original_history_raises"
+      ]
+    ],
+    "all47_old_test_AST_exact": true,
+    "nested_callbacks_and_finally_AST_exact": true,
+    "finite_names_tuple": [
+      "BRANCH_LEFT",
+      "BRANCH_RIGHT"
+    ],
+    "two_getattr_calls_no_fallback": true,
+    "object_locals_real_exact_int_guard_before_bitwise_OR_and_use_tool_id": true
+  },
+  "findings": [
+    {
+      "id": "OBS-R3-01",
+      "status": "CLOSED",
+      "evidence": "Only _original_history_raises changes. Both actual 3.14 event values are looked up exactly once by finite two-name tuple into object-annotated locals. Exact native int identity assertions precede bitwise OR and tool acquisition. Unsupported/malformed event setup refuses before use_tool_id, so the new failure points do not leak an acquired tool."
+    },
+    {
+      "id": "OBS-R3-02",
+      "status": "CLOSED",
+      "evidence": "Same two branch values feed original OR mask and original callback registrations (four old event attribute sites). Global mask remains only RAISE; local branch masks are installed only after first qualifying exact-code raise. Existing bound8 code/bound32 row predicates, error-string-only DATA, None first branch and later same-Code branch association unchanged."
+    },
+    {
+      "id": "OBS-R3-03",
+      "status": "CLOSED",
+      "evidence": "Both nested callback ASTs, full finally restoration, unchanged observed original await helper and all47 test ASTs are exact. No fallback, Any/cast/ignore/suppression, new wrapper callback or changed clock/deadline/oracle."
+    }
+  ],
+  "preserved": {
+    "R2_first_event_None_and_later_same_Code_condition": "unchanged; usefulness remains conditional on a later branch/raise occurring in same code",
+    "R2_actual_type_RED4": "f0be0febee7ccd13b172eeb16db8da426558aabfec373d4460f0bec04cedfa4e",
+    "scope_proof_sha256": "7c4878958e7fda4f7c196ad7a4cba529f9f728591202dfbab2aaffdb68264748",
+    "selector_sha256": "ec2fe859f93571a8aff8e97ea430854ef671153f876c69fe7bb7edc92c804f11",
+    "static_source_evidence_only": "d045203d2946f74cedf7c5e99c0b10cbeb0135091aa80d093e101f92ec7b8b2f"
+  },
+  "runtime": "UNRUN",
+  "mypy": "NOT RUN by reviewer; Root qualification pending",
+  "phase5": "OPEN"
+}

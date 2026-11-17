@@ -1,0 +1,61 @@
+{
+  "status": "READONLY_PROPOSAL_NOT_IMPLEMENTED",
+  "source_pins": {
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+      "bytes": 65986
+    },
+    "src/trader/sys/service/paper_settings.py": {
+      "sha256": "5a566f94cf38280104022acd42ac233d46f759b7e565c5161d64ca149792f5c4",
+      "bytes": 17684
+    },
+    "src/trader/execution/settings_writes.py": {
+      "sha256": "0843afd0e966635aa000cf55fb0a7804cf2e2d72512f5a865e911086e4b0f15c",
+      "bytes": 21556
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "bytes": 91065
+    },
+    "R6execution": {
+      "sha256": "508ed65ff0055b43f9dbc5af1edc4caed6424be0f68776f63075e4e2d1f92bee",
+      "bytes": 61099
+    },
+    "R6test": {
+      "sha256": "49e536d99faeac0e576cbc31bf8bdee3966dd9b5e9bb07e5706faa4c380273d3",
+      "bytes": 53766
+    }
+  },
+  "defect": "R6 actual owner creates ExecEngine without its optional system port. Original settings path reaches enter_system/_submit_system and original runtime guards refuse missing port. Prior R6 Mypy PASS is unaffected source type evidence, not runtime success.",
+  "exact_source_change": {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "function": "NativePaperExecution.__init__",
+    "hunk": "Add system=self._records.system_ledger() to the existing same-actor ExecEngine keyword arguments beside settlement=self._records. No new instance/class/port/wrapper/authority."
+  },
+  "exact_control_change": {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "function": "test_original_settings_preparation_uses_same_retained_intake_parent",
+    "requirement": "Keep realService/start_execution/newintent/approval/SAMEpreview parent. Assert original engine SYSTEMport is SAME original records.system_ledger; demand actual LEVERAGE write (not READY no-op) and actual SYSTEM journal + audited outcome via original records/Store. Reuse existing original fixture suppliers only.",
+    "additional_if_needed": "One donor case before original owner construction proves system_ledger defining callback refused before lookup/body, using same realService harness; no productguardchanges."
+  },
+  "defining_custody": {
+    "before": "_execution_metadata at top of NativePaperExecution constructor checks all retained classFn8 and modulebindings",
+    "capture": "_execution_definition includes NativePaperOrderRecords; its original system_ledger method appears through native class iteration, full Code/globals/closure/default/kwdefault metadata",
+    "producer": "NativePaperOrderRecords.system_ledger331 checks original actor + _SYSTEM_LEDGER_SURFACE, creates actual _SystemLedger weakref only if absent, records _SYSTEM_PORTS then original ownercheck",
+    "original_reference": "test_native_paper_system_journal._actual_setting_chain532\u2013551 exact same argument/creation order"
+  },
+  "held_contracts": [
+    "same preview.risk/Core/Store/records/Plans",
+    "no default SYSTEM authority without original actor",
+    "no API or Native/Engine/Source metadata ABI change",
+    "all old42 selectors/oracles retained; scope2 only",
+    "no SEND before original SYSTEM TX1/TX2/gate/envelope",
+    "settings firstintent still original deadlines; no fabricated approval or favorable outcome"
+  ],
+  "runtime": "UNRUN",
+  "typing": "not relevant until claimed source edit; current R6PASS3 preserved"
+}

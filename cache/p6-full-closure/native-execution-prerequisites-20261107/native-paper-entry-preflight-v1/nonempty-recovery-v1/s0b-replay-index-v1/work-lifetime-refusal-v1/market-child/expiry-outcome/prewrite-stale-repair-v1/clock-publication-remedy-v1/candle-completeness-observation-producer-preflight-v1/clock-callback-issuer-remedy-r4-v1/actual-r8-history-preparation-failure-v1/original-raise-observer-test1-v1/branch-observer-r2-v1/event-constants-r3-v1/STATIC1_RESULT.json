@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "action": "check",
+      "exit": 1,
+      "stdout": "get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:267:27\n    |\n265 |     monitor.use_tool_id(tool, \"original-candle-history-raises\")\n266 |     events = monitor.get_events(tool)\n267 |     branch_left: object = getattr(monitor.events, \"BRANCH_LEFT\")\n    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n268 |     branch_right: object = getattr(monitor.events, \"BRANCH_RIGHT\")\n269 |     integer = int\n    |\nhelp: Replace `getattr` with attribute access\n    |\n266 |     events = monitor.get_events(tool)\n    -     branch_left: object = getattr(monitor.events, \"BRANCH_LEFT\")\n267 +     branch_left: object = monitor.events.BRANCH_LEFT\n268 |     branch_right: object = getattr(monitor.events, \"BRANCH_RIGHT\")\n    |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\ctl\\test_stage_a_wiring.py:268:28\n    |\n266 |     events = monitor.get_events(tool)\n267 |     branch_left: object = getattr(monitor.events, \"BRANCH_LEFT\")\n268 |     branch_right: object = getattr(monitor.events, \"BRANCH_RIGHT\")\n    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n269 |     integer = int\n270 |     assert type(branch_left) is integer\n    |\nhelp: Replace `getattr` with attribute access\n    |\n267 |     branch_left: object = getattr(monitor.events, \"BRANCH_LEFT\")\n    -     branch_right: object = getattr(monitor.events, \"BRANCH_RIGHT\")\n268 +     branch_right: object = monitor.events.BRANCH_RIGHT\n269 |     integer = int\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "sha256": "3e9c026e5c1567ac096234ed9fda6a222acd6a7d093e20c3963fb8a751205198"
+    },
+    {
+      "action": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "argv": [
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+        "-"
+      ],
+      "sha256": "3e9c026e5c1567ac096234ed9fda6a222acd6a7d093e20c3963fb8a751205198"
+    }
+  ],
+  "config_sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+  "AST_compile_only": true
+}

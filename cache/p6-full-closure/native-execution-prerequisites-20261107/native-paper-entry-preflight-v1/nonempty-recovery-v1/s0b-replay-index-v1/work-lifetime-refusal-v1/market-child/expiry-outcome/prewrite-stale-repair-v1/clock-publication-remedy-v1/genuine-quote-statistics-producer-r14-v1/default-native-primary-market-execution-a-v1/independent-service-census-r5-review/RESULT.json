@@ -1,0 +1,49 @@
+{
+  "status": "CLOSED0_RESIDUAL_SOURCE_ONLY",
+  "at_utc": "2026-11-17T05:39:22.972018+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "author": "/root/maintenance_recovery",
+  "freeze": "fab6544cbffa26eccfd8ae70c9197f1c9967f7511acc4b5da905707b520e6e89",
+  "prior_open1": "81c02da927950b02f28dbe8c8f3a6d2826c3a5ebaa351f89378b2344a06a4477",
+  "scope": "ONLY two original Service census additions and newly authored cold original-start alias/code controls. Reuse original R3/R4 reviews; exclude independent reapproval of my unchanged typed testdelta588487 (reviewed separately recovery bde6).",
+  "finding_closed": {
+    "id": "A4-R4-01",
+    "proof": "Both quote_bindings and full completion helper_bindings hold exact _execution_market_present. Existing original() compares name+Fn/Code/globals/closure/values/defaults/kwdefaults before service.start dispatch, and full require censes same. Removing exact2 lines restores R4 wholeService bytes. No new registry/issuer or product algorithm changed."
+  },
+  "test_delta": "New real Core/public/Service constructor case mutates only new helper alias or original Code, before first Service.start. Exact native FunctionType/closure/flags checked. Existing service guard refuses before _startup/_execution/_preview creation with donor0. Restoration then starts same Service, sameRuntime/same preview risk and no execution start; close retained. 42literalcases/request0 validated. All41 old top-level test/helper definitions AST exact; old40 cases retained.",
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "e2d033f048d9a04352879e158e1b44a4edcc8d2816840de45a5a134f0c1fb799",
+      "bytes": 61012,
+      "r4_unchanged": true
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "sha256": "56ce10240116f469b04238f5f6bf47375979170b73207d4d8e883071d8e8e675",
+      "bytes": 102805,
+      "r4_unchanged": false
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "a97cd5c1d9ba36f4b3d063c8c718a6ea39008c5f9c6ed24def0a4448af04f7ea",
+      "bytes": 53757,
+      "r4_unchanged": false
+    },
+    {
+      "logical_path": "tests/unit/service/test_native_paper_service.py",
+      "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "bytes": 52561,
+      "r4_unchanged": true
+    }
+  ],
+  "artifacts": {
+    "RESIDUAL_R5.patch": "b964428a2fcbf6b56dedac0f7e32c735f43db0833183701d67fd31fcec4b7b27",
+    "R4_BYTE_INVERSE.json": "63c5fd3ee51942a75f2d41192d4fead7721d26563abd8980f7b7ac2962c4f4ce",
+    "SOURCE_PROJECTION.json": "fb14845ccc5597393954e7d6e0efb93bf754027b2c7d8043197c7564b113b5a8",
+    "CONTROL_SOURCE_PROOF.json": "4773f565ca5fc422bce90fa5dc291f8f4c599864cb29ebae3f4fcf29ff618af1",
+    "STATIC_FINAL.json": "e5e05877b0988878310f9776068c734a19e89bb83c2ad2ad60b44205ccd0ea3f",
+    "SELECTORS.json": "8a6bee77b1207d858aa9f58c86af176b5e9cfeb069500084e341cd3440f2ebf9"
+  },
+  "limits": "No tests/runtime/Mypy/productimports/Git/sourceedits by reviewer. Actual type/runtime/default B/Admin C/gates/phase acceptance OPEN."
+}

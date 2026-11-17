@@ -1,0 +1,73 @@
+--- before/REMOTE_METRICS.py
++++ after/REMOTE_METRICS.py
+@@ -70,28 +70,56 @@
+             marker["matches_expected"] = marker["decoded"] == marker_expected
+         except ValueError:
+             marker["matches_expected"] = False
+-    # Only identify this plan's original pytest command; never record general
+-    # process argv or environment, which can contain unrelated credentials.
++    # Qualify exact owned run/cwd and native owner-group before process status.
++    # No cmdline or environ is read, even for a matching process.
+     owned_pytest = []
++    owned_runs = {}
++    run_root = Path("/data/test-runs")
++    try:
++        run_names = tuple(run_root.iterdir())
++    except OSError:
++        run_names = ()
++    prefixes = tuple("DIAG-P56-SMALL-858-" + name + "-A-" for name in ("TEST", "TEST2", "TEST3"))
++    for run in run_names:
++        if not run.name.startswith(prefixes):
++            continue
++        suffix = run.name.rsplit("-", 1)[-1]
++        if len(suffix) != 16 or suffix[8] != "T" or suffix[-1] != "Z" or not (suffix[:8] + suffix[9:15]).isdigit():
++            continue
++        try:
++            owner = json.loads((run / "owner.json").read_text(encoding="utf-8"))
++            pgid, start = owner["pgid"], owner["leader_start"]
++            if type(pgid) is not int or type(start) is not int or pgid <= 1:
++                continue
++            stat = (Path("/proc") / str(pgid) / "stat").read_text(encoding="utf-8")
++            fields = stat[stat.rfind(")") + 2:].split()
++            if int(fields[19]) != start:
++                continue
++            owned_runs[str(run) + "/A/work"] = (pgid, start)
++        except (OSError, ValueError, KeyError, IndexError):
++            continue
+     for process in Path("/proc").iterdir():
+         if not process.name.isdecimal():
+             continue
+         try:
+-            argv = (process / "cmdline").read_bytes().split(b"\0")
+-            relevant = [arg.decode("utf-8", errors="replace") for arg in argv
+-                        if arg.startswith(b"tests/unit/")]
+-            if set(relevant) != {
+-                "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+-                "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+-                "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases",
+-            } or b"pytest" not in argv:
++            cwd = os.readlink(process / "cwd")
++            if cwd not in owned_runs:
+                 continue
+-            cwd = os.readlink(process / "cwd")
+-            if not cwd.startswith("/data/test-runs/DIAG-P56-SMALL-858-"):
++            before = (process / "stat").read_text(encoding="utf-8")
++            fields = before[before.rfind(")") + 2:].split()
++            pgid, leader_start = owned_runs[cwd]
++            if int(fields[2]) != pgid or fields[0] in {"Z", "X"}:
++                continue
++            status = value(process / "status")
++            after = (process / "stat").read_text(encoding="utf-8")
++            after_fields = after[after.rfind(")") + 2:].split()
++            if fields[19] != after_fields[19] or int(after_fields[2]) != pgid or os.readlink(process / "cwd") != cwd:
+                 continue
+             owned_pytest.append({"pid": int(process.name), "cwd": cwd,
+-                                 "status": value(process / "status")})
+-        except (OSError, ValueError):
++                                 "process_group": pgid, "leader_start": leader_start,
++                                 "process_start": int(fields[19]), "status": status,
++                                 "kind": "OWNED_RUN_PROCESS_NOT_PYTEST_IDENTITY"})
++        except (OSError, ValueError, IndexError):
+             continue
+     return {
+         "observed_utc_ns": time.time_ns(), "monotonic_ns": time.monotonic_ns(),

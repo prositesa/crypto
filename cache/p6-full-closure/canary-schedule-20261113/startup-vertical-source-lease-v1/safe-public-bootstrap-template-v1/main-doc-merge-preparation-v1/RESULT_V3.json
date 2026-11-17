@@ -1,0 +1,17 @@
+{
+  "status": "PREPARED_V3_PUSH_PRIVACY_ONLY_NO_EXECUTION",
+  "v2_sha256": "1bb35d018b9fec65959704f8498a1b2e41d771057983b58b32ccb78ddb3aac23",
+  "v3_sha256": "60ff7b711e3d0ddc317e5814764d6265385f21f97e0b1e9a28b26406fc3a2f1d",
+  "changed_calls": [
+    [
+      "git('push', 'origin', commit + ':' + BRANCH)",
+      "git('-c', 'pack.window=0', 'push', '--no-thin', 'origin', commit + ':' + BRANCH)"
+    ]
+  ],
+  "byte_inverse_to_v2": true,
+  "compile_AST": "PASS",
+  "privacy": "pack.window=0 and no-thin prevent delta-base packing against old protectedparent object",
+  "unchanged": "AllotherV2source/metadata/partialWIP/index/parent/CAS/refscopeexact; V2retained",
+  "execution": false,
+  "proof": "Raw byte replacement reversed exactly to originalV2, including CRLF; only one pushcall AST differs."
+}

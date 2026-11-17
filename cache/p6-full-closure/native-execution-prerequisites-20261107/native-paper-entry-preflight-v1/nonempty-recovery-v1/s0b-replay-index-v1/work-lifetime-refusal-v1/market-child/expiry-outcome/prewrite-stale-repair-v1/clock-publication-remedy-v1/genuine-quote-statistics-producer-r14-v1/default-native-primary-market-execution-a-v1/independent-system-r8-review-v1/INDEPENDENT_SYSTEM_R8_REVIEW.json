@@ -1,0 +1,79 @@
+{
+  "scope": "Independent residual review of SYSTEM-R7-01 only, R7 -> immutable R8; prior R7 tests/positive source proof reused.",
+  "verdict": "CLOSED",
+  "open_findings": 0,
+  "closes": "SYSTEM-R7-01",
+  "prior_review_sha256": "9e929827969053287510e3a722819a5b9775f11e57f0da7c140d2057b14c1915",
+  "freeze_sha256": "10b8ee3322e5166b7b78aed223e57b7ce0787e7a9720f496140f90d16d9ad03c",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before": "557f7e3320d5600d7295049fdd538168b51bbcc0d114636c6f1569b51d3ab3b1",
+      "after": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "inverse": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "after": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "inverse": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before": "5e3c9dffbce2d9e297e75a23672a9917128d2492ff1c89cb985d84e36c2da740",
+      "after": "beb5a643d79734e77d5db20698c420341fe4ccfcd1710afaef6c6038d107ee3f",
+      "inverse": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "after": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "inverse": true
+    }
+  ],
+  "proof": {
+    "all4_RAW_inverse": true,
+    "old_test_module_entire_RAW_prefix_exact": true,
+    "old_test_module_all_AST_nodes_exact": true,
+    "literal_cases": 44,
+    "old_cases": 42,
+    "new_cases": 2,
+    "reserved_request_absent": true,
+    "private_callable_global_loads": [],
+    "private_freevars": [
+      "error",
+      "guard",
+      "native_len",
+      "native_zip",
+      "operation",
+      "roles"
+    ],
+    "checked_runtime_code_fields_exact": [
+      "co_code",
+      "co_consts",
+      "co_names",
+      "co_varnames",
+      "co_freevars",
+      "co_cellvars",
+      "co_flags",
+      "co_exceptiontable"
+    ]
+  },
+  "finding_closed": {
+    "id": "SYSTEM-R7-01",
+    "evidence": [
+      "Constructor evaluates builder callee, then original metadata guard whose existing namespace/Fn8 census includes builder, then invokes the evaluated builder without an intervening callback. Donated builder binding/Code is refused before invocation.",
+      "Returned private callable is held only in constructor local system_ledger and used once. No field, table, registry, public return/API or imported alias publishes it; read_boot_id receives no such callable/owner argument. No actual product-data route to its Code/cells found.",
+      "Post-boot private callable has zero LOAD_GLOBAL/LOAD_NAME. It checks original helper + original completed checker full8 including keyword contents and cells before calling guard, then retained operation(records). No mutable global helper lookup after boot.",
+      "Original helper then authenticates full module census and exact records before method access. Same actor-owned original SYSTEM port reaches unchanged Engine.",
+      "New alias/Code controls use actual original boot PY_RETURN and constructor, retain failed startup and same first exception, close without state reset, then use a new healthy genuine Service. Old42cases unchanged."
+    ]
+  },
+  "limitations": [
+    "No tests, Mypy, product execution, Docker, Git or physical source writes. Compilation/disassembly only inspected Code without executing module.",
+    "Private nonpublication is bounded to actual product references; no immunity from arbitrary independently installed frame/GC introspection claimed.",
+    "Runtime/type/phase acceptance remains pending."
+  ],
+  "runtime": "UNRUN",
+  "type": "Root pending"
+}

@@ -1,0 +1,41 @@
+{
+  "status": "PREPARATION_ONLY_NO_RUNTIME_RELEASE",
+  "integration_receipt": {
+    "required_keys": [
+      "source_head",
+      "source_tree",
+      "path",
+      "before_sha256",
+      "after_sha256",
+      "source_freeze",
+      "actual_type1",
+      "independent_review",
+      "physical_integration_source_only",
+      "template_only_not_integrated"
+    ],
+    "source_head_source_tree": "Root supplies actual committed integration HEAD/TREE, never current type-only HEAD guessed",
+    "template_only_not_integrated": "omit or set false only after actual Root integration",
+    "static2112_map_sha256": "Root add if publishing current static map; verify all original map entries except exact StageA after hash"
+  },
+  "template_sha256": "58ac29255b84a031396e2d43c6abc5c44b19198b74e5c91ae657e822a2eaada9",
+  "selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+  "selector_count": 1,
+  "literal_case_count": 1,
+  "reserved_request": 0,
+  "source_scope": "only R4 output test delta; production Source and Store remain f2ff/83af",
+  "candidate_next_label": "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+  "candidate_next_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-candle-observer-r4-healthy1-a",
+  "candidate_next_output": "C:/Users/NSDAA/CRYPTO/.cache/p5-candle-observer-r4-healthy1/DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+  "original_runner": "R3 runtime-one-preparation-v1/run_candle_observer_r3_healthy1.py c2a334a7e94c36709ccbf63d5888cd75b650db7bdf7b43bd7f1f474e14321294",
+  "unchanged_runtime_guards": [
+    "2593 NAME/OID first",
+    "2592 public RAW before/after",
+    "no protected content IO",
+    "wrapper845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "gatef1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+    "diagnostic pytest legA one selector",
+    "original governed resource/receipt/cleanup"
+  ],
+  "archive_next": "Read exact run-0001 original summary and full pytest log; parse explicit CANDLE_HISTORY_RAISE_ROWS marker (max32 rows), preserve first None/subsequent conditional, map compile-only frozen Source/Store offsets; no frame/locals/source re-eval. No use of abbreviated assertion tuple as complete rows.",
+  "remaining": "Root actual source integration/receipt, then separately reviewed runner/archive pins and explicit ONE runtime release; no execution here."
+}

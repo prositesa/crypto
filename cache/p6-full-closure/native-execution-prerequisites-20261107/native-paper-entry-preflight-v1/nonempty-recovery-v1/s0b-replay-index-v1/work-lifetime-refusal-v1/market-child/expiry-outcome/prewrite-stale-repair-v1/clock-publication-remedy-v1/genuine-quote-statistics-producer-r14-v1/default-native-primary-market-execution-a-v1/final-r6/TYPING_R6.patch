@@ -1,0 +1,49 @@
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -1037,12 +1037,13 @@
+                         "PAPER execution physical retirement held", [*errors, failure]
+                     ) from None
+                 raise
+-        if (
+-            cleanup_guard.__code__ is not cleanup_code
+-            or cleanup_guard.__globals__ is not cleanup_home
+-            or cleanup_guard.__closure__ is not None
+-            or cleanup_guard.__defaults__ is not None
+-            or cleanup_guard.__kwdefaults__ is not None
++        cleanup_current: list[FunctionType] = [cleanup_guard]
++        if (
++            cleanup_current[0].__code__ is not cleanup_code
++            or cleanup_current[0].__globals__ is not cleanup_home
++            or cleanup_current[0].__closure__ is not None
++            or cleanup_current[0].__defaults__ is not None
++            or cleanup_current[0].__kwdefaults__ is not None
+         ):
+             if errors:
+                 raise native_group(
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -1013,10 +1013,10 @@
+         )
+         for _name, fn in functions
+     )
+-    candidate: object = vars(module)["_execution_metadata"]
+-    if type(candidate) is not FunctionType:
++    checker_candidate: object = vars(module)["_execution_metadata"]
++    if type(checker_candidate) is not FunctionType:
+         raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+-    checker = candidate
++    checker = checker_candidate
+     checker_role = (
+         checker,
+         checker.__code__,
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -1297,7 +1297,7 @@
+                     runtime = await service.start()
+                     assert runtime is not None
+                     assert runtime is service.runtime
+-                    owner = service._execution
++                    owner = vars(service)["_execution"]
+                     assert type(owner) is NativePaperExecution
+                     preview = service.preview_inputs
+                     assert preview is not None

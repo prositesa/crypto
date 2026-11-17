@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "5b65a1ac9bd30ee28e4fe52d0b15d00d49ee91573fede731fcae7c3aa49d001c",
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "2350363ff080eb6f34eba60ae0d335d694256897f84545f54041bf4ed356085d",
+    "ruff": {
+      "exit": 1,
+      "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\sys\\service\\paper_service.py:61:5\n   |\n60 |   if TYPE_CHECKING:\n61 | /     from collections.abc import Awaitable, Callable, Mapping\n62 | |     from contextlib import AbstractAsyncContextManager\n63 | |     from types import CellType, CodeType, MemberDescriptorType\n64 | |     from typing import Protocol, TypeGuard\n65 | |\n66 | |     from trader.admin.ctl.market_wiring import MarketRuntime\n67 | |     from trader.config.settings import Settings\n68 | |     from trader.execution.engine import ExecutionReport\n69 | |     from trader.execution.intake import IntakeResult\n70 | |     from trader.execution.settings_writes import SettingsOutcome\n71 | |     from trader.risk.clock_source import OwnedClockConfig\n72 | |     from trader.risk.native_paper import NativeQuoteInputs\n73 | |     from trader.sys.service.paper_clock import NativePaperClockBundle\n74 | |     from trader.sys.service.paper_execution import NativePaperExecution\n75 | |     from trader.sys.service.paper_runtime import NativePaperRuntime\n76 | |     from trader_domain.clock_service import OwnedClockService\n77 | |\n78 | |     from trader_domain.risk_intent import TradeIntent\n   | |_____________________________________________________^\n79 |\n80 |       class _ExecutionMarket(Protocol):\n   |\nhelp: Organize imports\n   |\n76 |     from trader_domain.clock_service import OwnedClockService\n   -\n77 |     from trader_domain.risk_intent import TradeIntent\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+]

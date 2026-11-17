@@ -1,0 +1,86 @@
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -1560,18 +1560,25 @@
+     holders_current: Callable[[], None],
+     kinds: tuple[type[NativePaperService], type[_Inputs]],
+     birth_tags: tuple[object, object],
+-) -> tuple[Callable[[object], NativePaperService | None], Callable[[object], object]]:
++) -> tuple[
++    Callable[[object], NativePaperService | None],
++    Callable[[object], tuple[object, _NativeInputOriginRow] | None],
++]:
+     kind, inputs_kind = kinds
+     pending_birth, completed_birth = birth_tags
+     native_type, native_ref, native_tuple = type, weakref.ref, tuple
+     table = origins.data
+ 
+-    def child_row(parent: object) -> object:
++    def child_row(parent: object) -> tuple[object, _NativeInputOriginRow] | None:
+         _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+         holders_current()
+         if origins.data is not table:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         for key, row in native_tuple(origins.items()):
++            if native_type(row) is not native_tuple or len(row) != len(
++                ("reference", "parent", "owner", "tag")
++            ):
++                raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+             if row[3] is not pending_birth and row[3] is not completed_birth:
+                 continue
+             if (
+@@ -1593,7 +1600,12 @@
+         if row[3] is pending_birth:
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING")
+         service = row[2]
+-        if native_type(service) is not kind or owned(service) is not key or row[0]() is not key:
++        if (
++            not isinstance(service, NativePaperService)
++            or native_type(service) is not kind
++            or owned(service) is not key
++            or row[0]() is not key
++        ):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+         return service
+ 
+@@ -1611,7 +1623,7 @@
+ ) -> tuple[
+     Callable[..., NativePaperService],
+     Callable[[object], NativePaperService | None],
+-    Callable[[object], object],
++    Callable[[object], tuple[object, _NativeInputOriginRow] | None],
+ ]:
+     pending_birth, completed_birth = birth_tags
+     native_type, native_object, native_ref = type, object, weakref.ref
+@@ -1869,7 +1881,11 @@
+         registration = origins.get(owner)
+         reference = None if registration is None else registration[0]
+         inputs = None if reference is None else reference()
+-        if type(inputs) is not inputs_kind or raw.get("_inputs") is not inputs:
++        if (
++            not isinstance(inputs, _Inputs)
++            or type(inputs) is not inputs_kind
++            or raw.get("_inputs") is not inputs
++        ):
+             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
+         return inputs
+ 
+--- a/tests/unit/service/test_native_paper_service.py
++++ b/tests/unit/service/test_native_paper_service.py
+@@ -1211,7 +1211,7 @@
+             )
+             assert operations.child(parent) is service
+             assert operations.child(other) is None
+-            before = core_census(_core)
++            before = await asyncio.to_thread(core_census, _core)
+             try:
+                 with pytest.raises(
+                     NativePaperServiceUnavailableError,
+@@ -1253,7 +1253,7 @@
+                 assert second is not service
+                 assert operations.child(other) is second
+                 await operations.close(second)
+-                assert core_census(_core) == before
++                assert await asyncio.to_thread(core_census, _core) == before
+             finally:
+                 await operations.close(service)
+ 

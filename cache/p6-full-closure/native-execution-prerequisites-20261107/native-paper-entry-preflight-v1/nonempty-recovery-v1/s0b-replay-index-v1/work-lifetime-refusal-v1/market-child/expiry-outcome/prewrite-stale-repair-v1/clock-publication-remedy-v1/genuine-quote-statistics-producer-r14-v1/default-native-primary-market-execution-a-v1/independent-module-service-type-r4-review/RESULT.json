@@ -1,0 +1,60 @@
+{
+  "status": "SOURCE_OPEN1_MODULE_SERVICE_DELTA_ONLY",
+  "at_utc": "2026-11-17T05:34:35.073054+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "author": "/root/maintenance_recovery",
+  "source_freeze_sha256": "ee164e6513fbc2df0d05c3487ba3a9dfd65dc250d08a8ee864993f1e83c5ea6e",
+  "scope": "Independent source-only R3→R4 MODULE+SERVICE delta review; excludes new test authored by reviewer and independently assigned to recovery_source. No Mypy/runtime/product imports/physical source/Git edits.",
+  "reused": "R3 integrated SOURCE closure b12ad34fff05e7aa3ba8283c2204cf6da8d3cc85e0959c88c77b39b838ad9fca",
+  "finding": {
+    "id": "A4-R4-01",
+    "severity": "high",
+    "path": "src/trader/sys/service/paper_service.py",
+    "call_line": 929,
+    "definition_lines": [
+      953,
+      954
+    ],
+    "missing_census_lines": [
+      1608,
+      1616,
+      2163,
+      2206
+    ],
+    "title": "New market-presence helper is called before any original Service census includes it",
+    "reproduction_by_source": "Construct genuine original NativePaperService; before awaiting service.start, replace only paper_service._execution_market_present with recording function returning value is not None. Service start and original _service_inputs pass because new helper is absent from quote_bindings and full completion helper_bindings/roles. _service_quote_inputs reaches line929 and calls donor before execution construction. All class methods, original helper metadata and owner inputs remain unchanged.",
+    "minimum_fix": "Add exact new helper to original Service defining callback census/held roles before its first invocation, consistently with existing quote/helper bindings. No new authority/registry or algorithm change.",
+    "control": "Genuine Service startup with only new helper replacement refuses before donor0; restore exact function then original startup path. Existing independent R3 healthy cases remain subject to actual type/runtime qualification."
+  },
+  "positive_qualified_delta": [
+    "R3→R4 whole RAW inverse independently verified for both productfiles; old modules recover exact046193/95f21.",
+    "New execution TypeGuard helper _is_resume_function verifies exact native FunctionType; _ResumeFunction Protocol is TYPE_CHECKING only and supplies no runtime authority. Re-unpacking original guard tuple after awaits preserves exact held operands.",
+    "Bool tuple projections only re-evaluate same old _closed field once and use its original truthiness at same position; no new await or clock reads. _optional_verdict returns same object.",
+    "Row constructor expansion iterates same class/module/functions in original order and retains same full metadata fields, adding native FunctionType refusal before accessing attrs.",
+    "Local exception classifier is constructed after original authenticated entry and before firstawait. Source compile-only confirms nested original_exception has co_names=() and freevars native_base/native_isinstance. No postawait global primitive dispatch was reintroduced.",
+    "Service cast of existing MarketRuntime is DATA-only using existing censed cast; same original owner._market.hub expression and None shortcircuit preserved. _execution_market_present itself is semantically value is not None, but missing original census remains actual defect."
+  ],
+  "evidence": {
+    "SOURCE_FREEZE.json": "ee164e6513fbc2df0d05c3487ba3a9dfd65dc250d08a8ee864993f1e83c5ea6e",
+    "R3_BYTE_INVERSE.json": "da2d4f4f8dda77c181d2820c8a25272c2fcf9debb93257e7bd49501c287664f9",
+    "SOURCE_PROJECTION.json": "ba79c57d88df68ddfad967837002dfc7bc508f88c961c851d5fa7cd1a6af61b8",
+    "RETAINED_EXCEPTION_CLASSIFIER.json": "40b578c2188e63296d82db1d51550e9f6ec35f36574fc05fc14ea26b1c44acf1",
+    "TYPING_ONLY_R4.patch": "426f6616c1bc8555d3712cd5f1b05cbe2a280c2c417dcce96fd02b3cf405af8f"
+  },
+  "reviewed_files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "e2d033f048d9a04352879e158e1b44a4edcc8d2816840de45a5a134f0c1fb799",
+      "bytes": 61012,
+      "r3_unchanged": false
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "sha256": "c4a63db73f31d7238cfe01993c23fded66a2753c7f1fdab2e1e5117ec1366e76",
+      "bytes": 102673,
+      "r3_unchanged": false
+    }
+  ],
+  "excluded_authored_test": "tests/unit/service/test_default_paper_execution.py SHA58848779 is my authored typing delta; no self-review approval claimed.",
+  "acceptance": "One exact source finding remains. No type/runtime/gate/default Bootstrap/Admin/phase closure credit."
+}

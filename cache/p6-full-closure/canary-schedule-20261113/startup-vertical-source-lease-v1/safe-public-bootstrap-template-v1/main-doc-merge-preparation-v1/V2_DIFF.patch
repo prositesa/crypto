@@ -1,0 +1,169 @@
+--- strict-v1
++++ preserve-absence-v2
+@@ -1,4 +1,4 @@
+-"""Root-reviewed execution only: exact four-doc ordinary merge, no main write."""
++"""Root-reviewed execution only; preserve partial-worktree missing-document WIP."""
+ from pathlib import Path
+ import datetime
+ import hashlib
+@@ -11,7 +11,8 @@
+ 
+ R = Path("C:/Users/NSDAA/CRYPTO")
+ W = R / ".claude/worktrees/p6-public-bootstrap-template"
+-E = Path(__file__).parent
++E = Path(__file__).parent / "driver-v2-evidence"
++META = Path(__file__).parent / "METADATA.json"
+ B = "89c25c105dfc522bcfb793ab805070f270f18345"
+ M = "534302c05573c085b86f78b4ba46bd2aa327ba3b"
+ S = "0a063a6629feb3bd5148e29b2c4b449602d4a766"
+@@ -82,13 +83,43 @@
+     return value
+ 
+ 
+-def physical(name, expected):
++def physical_state(name, expected):
+     assert name in DOCS + ["docs/HANDOFF.md"]
+     path = W.joinpath(*name.split("/"))
+-    assert not path.is_symlink() and stat.S_ISREG(path.lstat().st_mode)
++    try:
++        mode = path.lstat().st_mode
++    except FileNotFoundError:
++        assert name in DOCS, "HANDOFF must remain present"
++        return {"state": "PREEXISTING_PRESERVED_MISSING_WIP", "bytes": None,
++                "git_blob": expected[name]["oid"]}
++    assert not stat.S_ISLNK(mode) and stat.S_ISREG(mode)
+     value = path.read_bytes()
+     assert oid(value) == expected[name]["oid"], name + " has uncommitted bytes"
+-    return value
++    return {"state": "PRESENT_PINNED", "bytes": value, "git_blob": oid(value)}
++
++
++def snapshot(expected):
++    return {name: physical_state(name, expected) for name in DOCS + ["docs/HANDOFF.md"]}
++
++
++def serialise(states):
++    return {name: {"state": item["state"], "git_blob": item["git_blob"],
++                   "bytes": None if item["bytes"] is None else len(item["bytes"]),
++                   "sha256": None if item["bytes"] is None else sha(item["bytes"])}
++            for name, item in states.items()}
++
++
++def verify_final(before, expected):
++    current = snapshot(expected)
++    for name, previous in before.items():
++        if previous["bytes"] is None:
++            assert current[name]["bytes"] is None
++            assert current[name]["state"] == "PREEXISTING_PRESERVED_MISSING_WIP"
++        elif name == "docs/HANDOFF.md":
++            assert current[name] == previous
++        else:
++            assert current[name]["state"] == "PRESENT_PINNED"
++    return current
+ 
+ 
+ def refs():
+@@ -103,8 +134,9 @@
+ if sys.argv != [sys.argv[0], "--execute-reviewed-merge"]:
+     raise SystemExit("Prepared only; Root must review and explicitly execute this driver.")
+ 
+-assert sha((E / "METADATA.json").read_bytes()) == META_SHA
+-Q = json.loads((E / "METADATA.json").read_text(encoding="utf-8"))
++assert sha(META.read_bytes()) == META_SHA
++Q = json.loads(META.read_text(encoding="utf-8"))
++E.mkdir(exist_ok=False)
+ DOCS = Q["docs"]
+ assert DOCS == ["AGENTS.md", "docs/spec/readme-answers.md", "docs/evidence/phase-5/report.md", "docs/spec/mistakes-ledger.md"]
+ assert Q["branch"] == B and Q["main"] == M and Q["source"] == S
+@@ -116,7 +148,17 @@
+ assert differences(Q["expected"], Q["tables"][B]) == sorted(DOCS)
+ assert differences(Q["expected"], Q["tables"][M]) == Q["expected_diff_main"]
+ assert index(git("ls-files", "--stage", "-z")) == Q["tables"][B]
+-before = {p: physical(p, Q["tables"][B]) for p in DOCS + ["docs/HANDOFF.md"]}
++before = snapshot(Q["tables"][B])
++flags_before = git("ls-files", "-v", "-z", "--", *DOCS, "docs/HANDOFF.md")
++flag_rows = flags_before.rstrip(b"\0").split(b"\0")
++assert len(flag_rows) == len(DOCS) + 1
++assert {row[2:].decode("utf-8") for row in flag_rows} == set(DOCS + ["docs/HANDOFF.md"])
++assert all(row.startswith(b"H ") for row in flag_rows)
++index_path = Path(git("rev-parse", "--git-path", "index").decode().strip())
++if not index_path.is_absolute():
++    index_path = W / index_path
++assert index_path.resolve().is_relative_to(R.resolve())
++ordinary_index_before = index_path.read_bytes()
+ new = {}
+ for name in DOCS:
+     row = Q["tables"][M][name]
+@@ -126,14 +168,18 @@
+ 
+ backup = E / "execution-before"
+ backup.mkdir(exist_ok=False)
+-for name, value in before.items():
+-    path = backup / name
+-    path.parent.mkdir(parents=True, exist_ok=True)
+-    path.write_bytes(value)
++for name, item in before.items():
++    if item["bytes"] is not None:
++        path = backup / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(item["bytes"])
++(backup / "ordinary.index").write_bytes(ordinary_index_before)
++(backup / "named-flags.z").write_bytes(flags_before)
++save("BEFORE_PHYSICAL.json", serialise(before))
+ index_before = git("ls-files", "--stage", "-z")
+ (backup / "index-stage.z").write_bytes(index_before)
+ save("EXECUTION_START.json", {"at": datetime.datetime.now(datetime.UTC).isoformat(), "branch": B, "main": M,
+-     "index_sha256": sha(index_before), "before": {p: sha(v) for p, v in before.items()}, "state": "PREPARED_NO_REF_CHANGE"})
++     "index_sha256": sha(index_before), "before": serialise(before), "ordinary_index_sha256": sha(ordinary_index_before), "state": "PREPARED_NO_REF_CHANGE_PRESERVED_MISSING_WIP"})
+ 
+ isolated = E / "execution-isolated.index"
+ assert not isolated.exists()
+@@ -156,20 +202,23 @@
+ # A race or dirty named file stops before any overwrite; original bytes/index stay archived.
+ refs()
+ assert git("ls-files", "--stage", "-z") == index_before
+-for name in before:
+-    assert physical(name, Q["tables"][B]) == before[name]
++assert index_path.read_bytes() == ordinary_index_before
++assert git("ls-files", "-v", "-z", "--", *DOCS, "docs/HANDOFF.md") == flags_before
++assert snapshot(Q["tables"][B]) == before
+ try:
+     for name in DOCS:
+         path = W.joinpath(*name.split("/"))
+-        assert physical(name, Q["tables"][B]) == before[name]
+-        path.write_bytes(new[name])
++        assert physical_state(name, Q["tables"][B]) == before[name]
++        if before[name]["bytes"] is not None:
++            path.write_bytes(new[name])
++        # Absent tracked docs remain absent: this is preserved preexisting WIP,
++        # never a new deletion, cleanup, rehydration, or clean-worktree assertion.
+     for name in DOCS:
+         row = Q["tables"][M][name]
+         git("update-index", "--cacheinfo", row["mode"], row["oid"], name)
+     assert index(git("ls-files", "--stage", "-z")) == Q["expected"]
+-    for name in DOCS:
+-        assert physical(name, Q["expected"]) == new[name]
+-    assert physical("docs/HANDOFF.md", Q["tables"][B]) == before["docs/HANDOFF.md"]
++    after_physical = verify_final(before, Q["expected"])
++    assert git("ls-files", "-v", "-z", "--", *DOCS, "docs/HANDOFF.md") == flags_before
+     refs()
+     git("update-ref", BRANCH, commit, B)
+     assert git("rev-parse", "HEAD").decode().strip() == commit
+@@ -181,10 +230,13 @@
+     assert remote("refs/heads/main") == M
+     assert tree(commit, safe=True) == Q["expected"]
+     assert index(git("ls-files", "--stage", "-z")) == Q["expected"]
+-    for name in DOCS + ["docs/HANDOFF.md"]:
+-        physical(name, Q["expected"])
+-    save("EXECUTION_RESULT.json", {"state": "ORDINARY_TWO_PARENT_BRANCH_MERGE_PUSH_REMOTE_VERIFIED", "commit": commit,
+-         "tree": merged_tree, "parents": [B, M], "main_held": M, "docs4_clean": True, "HF_held": True,
++    after_physical = verify_final(before, Q["expected"])
++    assert git("ls-files", "-v", "-z", "--", *DOCS, "docs/HANDOFF.md") == flags_before
++    assert git("rev-parse", "refs/heads/main").decode().strip() == M
++    assert git("rev-parse", "refs/remotes/origin/main").decode().strip() == M
++    save("EXECUTION_RESULT.json", {"state": "ORDINARY_TWO_PARENT_BRANCH_MERGE_PUSH_REMOTE_VERIFIED_PRESERVED_PARTIAL_WORKTREE", "commit": commit,
++         "tree": merged_tree, "parents": [B, M], "main_held": M, "named_physical": serialise(after_physical), "HF_held": True,
++         "worktree_clean_claim": False, "missing_docs": "PREEXISTING_PRESERVED_MISSING_WIP",
+          "source0a_non_doc_metadata_held": True, "full_phase5_6": "OPEN", "no_test_replay": True})
+ except BaseException as error:
+     save("EXECUTION_FAILURE.json", {"state": "STOPPED_PRESERVE_PARTIAL_NO_AUTOMATIC_ROLLBACK", "type": type(error).__name__,

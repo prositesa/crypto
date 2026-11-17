@@ -1,0 +1,110 @@
+{
+  "baseline203": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "count": 2487
+  },
+  "source206": {
+    "head": "8581406cd165e62e4089b0da31320182c0485a20",
+    "tree": "3315b33c42dc86b8a6eff70dc3e369268d7a71ca",
+    "count": 2487
+  },
+  "metadata_changed_paths": {
+    "docs/HANDOFF.md": {
+      "old": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2a94f0df27457f570885e6273147348f48add821"
+      },
+      "new": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5f3fd91a89768ff1ef1f07df06eab610a50a719b"
+      }
+    },
+    "scripts/linux_gate.py": {
+      "old": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+      },
+      "new": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "old": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+      },
+      "new": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "old": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "126595b364533869c31f6b69800b48239c2d55a6"
+      },
+      "new": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+      }
+    }
+  },
+  "unchanged_entries": 2483,
+  "unchanged_non_HF_non_source3": true,
+  "host_gate_named_bodies_AST_exact": {
+    "gate_main": true,
+    "tools_spec": true,
+    "leg_spec": true,
+    "_run_parallel": true,
+    "_run_serial": true,
+    "observe": true,
+    "_single": true
+  },
+  "changed_runner_declarations": [
+    "RouterJob",
+    "job_document",
+    "load_job",
+    "target_problems",
+    "this_target_problems",
+    "RouterSide",
+    "router_inner_main",
+    "RouterTarget",
+    "router_target",
+    "target_answer_problems",
+    "RouterLink",
+    "check_target",
+    "_router_run",
+    "_router_role_run",
+    "router_role_inner_main",
+    "router_role_main",
+    "router_main",
+    "_parser",
+    "_router_job_of"
+  ],
+  "documents": {
+    "AGENTS.md": "2656a4d0a8f5308d2b283d27a87e249229dc1af38a8b72a8af2199b91ffcee9c",
+    "readme-answers.md": "bf64d456331199bc965c9c0b2026ba15722849949f9fdbb4565cf02bd0d43660",
+    "master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    "scripts/linux_gate.py@206": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc"
+  },
+  "not_executed": [
+    "gate",
+    "pytest",
+    "projectPG",
+    "toolstatic",
+    "native",
+    "productimports",
+    "Gitmutation"
+  ],
+  "qualification": "2483 full metadata entries exact plus HANDOFF-only documentation difference; excluding HF,2484 retained source entries. Unchanged runner core functions do not constitute a documented scoped gate or all-files source identity."
+}

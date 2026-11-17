@@ -1,0 +1,29 @@
+{
+  "actual_sourcepins": {
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+      "bytes": 65986
+    },
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0",
+      "bytes": 91065
+    }
+  },
+  "source_order": "same constructorrecords -> originalcensus+exactreceiver -> originalsystem_ledger -> sameExecEngine -> existingbind_order_machine+records.bind_engine",
+  "modified_existing_control": "test_original_settings_preparation_uses_same_retained_intake_parent",
+  "meaningful_assertions": [
+    "sameoriginalengine._system is sameoriginalrecords.system_ledger()",
+    "beforeprepare noSETTING_LEVERAGE record",
+    "outcome actualwrites exactlyLEVERAGE",
+    "realrecords OUTCOME and noOrder, kindNone",
+    "Writer notintransaction + AuditLog.verify + originaloutbox events",
+    "existing _assert_actual_setting_history originalTX1/TX2/SETTING_OUTCOME/economicjoin/readback+audit checks",
+    "samepreviewrisk/pendingdrained/alloldassertions"
+  ],
+  "no_fake_owner_or_outcome": true,
+  "runtime": "UNRUN"
+}

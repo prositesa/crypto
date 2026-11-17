@@ -1,0 +1,19 @@
+{
+  "actual_types": "UNRUN onR6; R5RED5 019ff and original102 preserved",
+  "at": "2026-11-17T05:55:57.382540+00:00",
+  "findings": [],
+  "patch_sha256": "d0d5c7cc9e0090774e650068325aff303b8a365a660d5b0b592e87e30d28eb76",
+  "phase5": "OPEN",
+  "prior_review": "R5residual6cee9fd8 and independentR4testbde6c2e6 retained for unchangedcode",
+  "reason": [
+    "Native list literal retains SAME cleanup_guard; all5 live code/globals/closure/default/kwdefaults reads and short-circuit order remain. No new global callable lookup or product callback.",
+    "Service checker_candidate rename changes no value/lookup/flow.",
+    "Test fresh native ownmapping read after actual successful restore retains all original type/identity/preview asserts; no earlier None inference reused.",
+    "Clean fourth test RAW held; changes are finite typing repair only, not restart implementation."
+  ],
+  "reviewer": "RootCodex01a1d35d independent of A4author",
+  "runtime": false,
+  "source_freeze": "12f5a13f1126339367ed4030227ef5c2d4181f04b3b89d5d353fe1215112a026",
+  "status": "CLOSED0_SOURCE_TYPING_DELTA_ONLY",
+  "whole_RAW_diff_independently_regenerated_exact": true
+}

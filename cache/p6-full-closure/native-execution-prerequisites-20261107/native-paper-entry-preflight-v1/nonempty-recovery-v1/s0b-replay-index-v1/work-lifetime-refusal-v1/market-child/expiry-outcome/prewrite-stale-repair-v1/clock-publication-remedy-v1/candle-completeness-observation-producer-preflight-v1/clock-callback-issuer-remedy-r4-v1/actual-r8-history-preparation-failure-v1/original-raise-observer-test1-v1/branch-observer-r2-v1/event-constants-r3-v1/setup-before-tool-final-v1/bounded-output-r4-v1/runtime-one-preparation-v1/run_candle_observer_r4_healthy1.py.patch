@@ -1,0 +1,26 @@
+--- a/R3
++++ b/R4
+@@ -19,15 +19,15 @@
+ TREE=INTEGRATION['source_tree']
+ assert all(type(value) is str and len(value)==40 and all(c in '0123456789abcdef' for c in value) for value in (HEAD,TREE))
+ assert INTEGRATION['path']=='tests/unit/ctl/test_stage_a_wiring.py'
+-assert INTEGRATION['before_sha256']=='fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9'
+-assert INTEGRATION['after_sha256']=='24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d'
+-assert INTEGRATION['source_freeze']=='3ed00c2cc254c7a4823e3f813a8fc806873429e621b5a4c280985dab32af07e0'
+-assert INTEGRATION['actual_type1']=='b6abbf59803eca3e44edf77b1638c85152c6fd7a01b71d1746c4e13e7c1b54e2'
+-assert INTEGRATION['independent_review']=='ab3b993b150f8f42ab9f127855d8a100a432858028b123582cad266d6630ddaa'
++assert INTEGRATION['before_sha256']=='24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d'
++assert INTEGRATION['after_sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'
++assert INTEGRATION['source_freeze']=='5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9'
++assert INTEGRATION['actual_type1']=='e6607c25759e36c5898c03fd61bd642f01fae01a3971b2bc4012152df035489e'
++assert INTEGRATION['independent_review']=='a6504899f41e141197b90b086154e73751a941205bab4e74bdc8b1185e4f622a'
+ assert INTEGRATION['physical_integration_source_only'] is True
+-F=R/'.claude/worktrees/p5-candle-observer-r3-healthy1-a'
+-N=R/'.cache/p5-candle-observer-r3-healthy1/DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
+-LABEL='DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
++F=R/'.claude/worktrees/p5-candle-observer-r4-healthy1-a'
++N=R/'.cache/p5-candle-observer-r4-healthy1/DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
++LABEL='DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'

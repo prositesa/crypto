@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-17T05:26:39.738636+00:00",
+  "status": "THREE_SMALL_NATIVE_BATCH_RELEASED_CLAIM_BEFORE_TEST_LAUNCH",
+  "owner": "RootCodex01a1d35d-6f16 + p6_http_source / win-naji; Root-P5 queue coordinator",
+  "PR": 206,
+  "source_head": "8581406cd165e62e4089b0da31320182c0485a20",
+  "source_tree": "3315b33c42dc86b8a6eff70dc3e369268d7a71ca",
+  "plan_sha256": "80feaea46bd20c0c13ac934ff479bb0eff2c66dec512b1cae986b9dea1958485",
+  "source_paths": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/domain/test_clock.py",
+    "tests/unit/store/e4_support.py",
+    "tests/unit/store/conftest.py",
+    "tests/conftest.py",
+    "tests/support/journal_wait.py",
+    "src/trader/store/writer_lock.py",
+    "requirements.lock",
+    "requirements-dev.lock"
+  ],
+  "release": "Root-P5 direct quickreview release 2026-11-17: baseline then original845 diagnostic3selectors x3 targets concurrent barrier; cold exactvenv originalrunner warmup sequential if needed; no further confirmation.",
+  "targets": [
+    "test",
+    "test2",
+    "test3"
+  ],
+  "expected_cases_each": 3,
+  "purpose": "Actual bounded simultaneous native capacity/target isolation qualification supporting fullP5/6, not phase acceptance.",
+  "limits": "FullP5 first heavy slot; no other native job competes; no production.2/RouterOS/manualtests/credentials/LIVE/paid; phases7-20 paused.",
+  "baselines": "Actual read-only root0/aarch64/16/Py3.14.8/exacthost/WARMde24 all3; rootcgroup memory.max6/4/4GiB/OOM0. Distinct data inodes+mount namespaces on same intentionalNVME. Leafinitmax=max within boundedparent. memory.peak file unavailable UNKNOWN.",
+  "baseline_result_sha256": "85f5710e0f5348c5c74d37aa8858d9df131ced73b32d9d44264bad702ec1d182",
+  "cgroup_ancestors_sha256": "f083d9bbc991e49c47541f9c544ecb5ab5ab0bd54152a442029fa168f5f558d5",
+  "tests": "NOT_STARTED_AT_CLAIM; source fullmetadata/name/OID7 fence, RAW/index capture, original845 and ASTselectors/request0 required before launch; coldwarmup if needed separately reported.",
+  "remaining": "Actual batch current receipts/overlap/RSS/wall/cgroupdelta/cleanup, currentPG206/fullaffected7 x86+native/IR/exactdependency and verifiedordinarymerge; no full206wholeGREEN claim.",
+  "main_origin_refs": "UNCHANGED; PG203 frozen publication HOLD remains."
+}

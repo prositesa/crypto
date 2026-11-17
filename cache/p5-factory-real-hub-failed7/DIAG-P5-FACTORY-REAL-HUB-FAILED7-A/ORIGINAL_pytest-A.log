@@ -1,0 +1,329 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --maxfail=1 tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap
+F
+=================================== FAILURES ===================================
+_ test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_funding_code_donation_at_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72b28634b5c0>
+target = 'funding'
+
+    @pytest.mark.parametrize("target", ["funding", "core_guard", "store_canonical"])
+    def test_funding_code_donation_at_original_quote_return_refuses_before_funding_call(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+    ) -> None:
+        async def scenario() -> None:
+            async with _factory_case(tmp_path, monkeypatch, ready_quotes=True) as service:
+                preview = service.preview_inputs
+                assert preview is not None
+                original = (
+                    NativePaperFunding.refresh
+                    if target == "funding"
+                    else paper_service._native_inputs_core_current
+                    if target == "core_guard"
+                    else store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL
+                )
+                assert isinstance(original, FunctionType)
+                original_code = original.__code__
+                quote_code = NativeMarketQuotes.refresh.__code__
+                returned: list[object] = []
+    
+                async def donor(*_args: object, **_kwargs: object) -> None:
+                    raise AssertionError("post-quote donated Funding callback ran")
+    
+                assert donor.__closure__ is None
+                donated_code = (
+                    donor.__code__
+                    if target == "store_canonical"
+                    else donor.__code__.replace(co_freevars=original_code.co_freevars)
+                )
+                monitor = sys.monitoring
+                before = tuple(monitor.get_tool(index) for index in range(6))
+                tool = next(index for index, name in enumerate(before) if name is None)
+                monitor.use_tool_id(tool, "native-paper-funding-post-quote")
+    
+                def completed(_code: CodeType, _offset: int, result: object) -> None:
+                    returned.append(result)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", donor)
+                    else:
+                        monkeypatch.setattr(original, "__code__", donated_code)
+    
+                previous = monitor.register_callback(tool, monitor.events.PY_RETURN, completed)
+                try:
+                    monitor.set_local_events(tool, quote_code, monitor.events.PY_RETURN)
+                    with (
+                        _count_original_reads((donated_code,)) as calls,
+                        pytest.raises(
+                            NativePaperServiceUnavailableError,
+                            match=(
+                                "PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED"
+                                if target == "funding"
+                                else "PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED"
+                                if target == "core_guard"
+                                else "PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED"
+                            ),
+                        ),
+                    ):
+                        await preview.ports.refresh((service_cases.BTC,))
+                    assert len(returned) == 1
+                    assert donated_code not in calls
+                    assert service_cases.BTC.symbol in preview.parts.quotes._cache
+                finally:
+                    monitor.set_local_events(tool, quote_code, 0)
+                    monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+                    monitor.free_tool_id(tool)
+                    monkeypatch.setattr(original, "__code__", original_code)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(
+                            store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", original
+                        )
+                    assert tuple(monitor.get_tool(index) for index in range(6)) == before
+                await preview.ports.refresh((service_cases.BTC,))
+                assert preview.ports.funding(service_cases.BTC) is not None
+    
+>       run_async(scenario())
+
+tests/unit/service/test_native_paper_inputs.py:1038: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:969: in scenario
+    async with _factory_case(tmp_path, monkeypatch, ready_quotes=True) as service:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:175: in _factory_case
+    await service.close()
+src/trader/sys/service/paper_service.py:817: in close
+    await asyncio.shield(self._retirement)
+src/trader/sys/service/paper_service.py:802: in _close
+    raise errors[0]
+src/trader/sys/service/paper_service.py:753: in _close
+    await asyncio.shield(task)
+src/trader/sys/service/paper_service.py:637: in _start
+    _runtime_operation(runtime, "bind_native_protection")(
+src/trader/sys/service/paper_runtime.py:525: in bind_native_protection
+    self._protection = methods["construct_protection"](source, self, clock_bundle, market)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2592: in construct_protection
+    return _protection_operation("construct_protection")(self, runtime, clock_bundle, market)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_protection_source.py:403: in construct_protection
+    producer = paper_protection.NativePaperProtection(
+src/trader/sys/service/paper_protection.py:183: in __init__
+    native = source_module.bind_protection(
+src/trader/sys/service/paper_protection_source.py:211: in bind_protection
+    prices = NativePaperContractPrices(market, clock_bundle=clock_bundle)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_contract_prices.py:184: in __init__
+    context = _context(source)
+              ^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_contract_prices.py:80: in _context
+    context = operation(source)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source = <trader.admin.ctl.market_source.BinanceMarketSource object at 0x72b27effb390>
+
+    def context(source: BinanceMarketSource) -> _ContractSourceContext | None:
+        if any(
+            namespace.get(name) is not function
+            or function.__code__ is not code
+            or function.__globals__ is not home
+            or function.__closure__ is not closure
+            or function.__defaults__ is not defaults
+            or function.__kwdefaults__ is not keywords
+            or any(
+                cell.cell_contents is not original
+                for cell, original in zip(closure or (), contents, strict=True)
+            )
+            or len(function.__kwdefaults__ or {}) != len(items)
+            or any(
+                (function.__kwdefaults__ or {}).get(key) is not original for key, original in items
+            )
+            for (
+                name,
+                function,
+                code,
+                home,
+                closure,
+                contents,
+                defaults,
+                keywords,
+                items,
+            ) in candle_observation_helpers
+        ) or (
+            any((namespace.get(name) is not value for name, value in completeness_bindings))
+            or any(
+                (name in owner) is not present or owner.get(name) is not original
+                for owner, name, present, original in completeness_lookup
+            )
+            or any(
+                (
+                    kind.__mro__ != mro
+                    or any((vars(base).get(name) is not original for base, name, original in rows))
+                    for kind, mro, rows in completeness_layouts
+                )
+            )
+            or any(
+                attribute.fget is not function
+                or function.__code__ is not code
+                or function.__globals__ is not home
+                or (function.__closure__ is not closure)
+                or (function.__defaults__ is not defaults)
+                or (function.__kwdefaults__ is not keywords)
+                or any(
+                    (
+                        cell.cell_contents is not original
+                        for cell, original in zip(closure or (), contents, strict=True)
+                    )
+                )
+                for (
+                    attribute,
+                    function,
+                    code,
+                    home,
+                    closure,
+                    contents,
+                    defaults,
+                    keywords,
+                ) in completeness_properties
+            )
+            or any(
+                owner.get(name) is not function
+                or function.__code__ is not code
+                or function.__globals__ is not home
+                or (function.__closure__ is not closure)
+                or (function.__defaults__ is not defaults)
+                or (function.__kwdefaults__ is not keywords)
+                or any(
+                    (
+                        cell.cell_contents is not original
+                        for cell, original in zip(closure or (), contents, strict=True)
+                    )
+                )
+                for (
+                    owner,
+                    name,
+                    function,
+                    code,
+                    home,
+                    closure,
+                    contents,
+                    defaults,
+                    keywords,
+                ) in completeness_functions
+            )
+        ):
+            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+        if (
+            any(namespace.get(name) is not value for name, value in quote_bindings)
+            or quote_checker.__code__ is not quote_code
+            or quote_checker.__globals__ is not quote_home
+            or quote_checker.__closure__ is not quote_closure
+            or quote_checker.__defaults__ is not quote_defaults
+            or quote_checker.__kwdefaults__ is not quote_keywords
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(quote_closure or (), quote_cells, strict=True)
+            )
+            or any(
+                owner.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not home
+                or operation.__closure__ is not closure
+                or operation.__defaults__ is not defaults
+                or operation.__kwdefaults__ is not keywords
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(closure or (), cells, strict=True)
+                )
+                for (
+                    owner,
+                    name,
+                    operation,
+                    code,
+                    home,
+                    closure,
+                    cells,
+                    defaults,
+                    keywords,
+                ) in quote_roles
+            )
+            or any(
+                owner.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                or operation.__closure__ is not closure
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(closure or (), contents, strict=True)
+                )
+                for name, operation, code, owner, closure, contents in _CONTRACT_CLOCK_ROLES
+            )
+            or any(namespace.get(name) is not original for name, original in clock_aliases)
+            or any(
+                kind.__mro__ != mro
+                or any(vars(base).get(name) is not item for base, name, item in rows)
+                for kind, mro, rows in layouts
+            )
+            or any(
+                vars(BinanceMarketSource).get(name) is not original for name, original in methods
+            )
+            or any(
+                operation.__code__ is not code or operation.__globals__ is not owner
+                for operation, code, owner in definitions
+            )
+            or any(
+                namespace.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not namespace
+                for name, operation, code in root_helpers
+            )
+            or any(
+                vars(FrameIngest).get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _NATIVE_CONTRACT_INGEST_ROLES
+            )
+            or any(
+                operation.__code__ is not code or operation.__globals__ is not owner
+                for operation, code, owner in _CONTRACT_CANDLE_ROLES
+            )
+            or any(
+                vars(OwnedMarketController).get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _CONTRACT_CONTROLLER_ROLES
+            )
+            or any(
+                owner.get(name) is not operation
+                or operation.__code__ is not code
+                or operation.__globals__ is not owner
+                for name, operation, code, owner in _CONTRACT_REDUCER_ROLES
+            )
+        ):
+>           raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+E           ValueError: PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED
+E           INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":5434057623,"events":[["BOOTSTRAP","START",126111125377920,1706551284],["FUNDING_REFRESH","START",126111125377920,1722625506],["OWNED_POINT","START",126111125377920,1723172960],["OWNED_POINT","RETURN",126111125377920,1724317772],["HISTORY_IO","START",126111125377920,1724602796],["HISTORY_IO","RETURN",126111125377920,1727521410],["OWNED_POINT","START",126111125377920,1728149796],["OWNED_POINT","RETURN",126111125377920,1729499033],["FUNDING_REFRESH","RETURN",126111125377920,1729871910],["FUNDING_CAPTURE","START",126111125377920,1737310808],["OWNED_POINT","START",126111125377920,1738048286],["OWNED_POINT","RETURN",126111125377920,1739293283],["FUNDING_CAPTURE","RETURN",126111125377920,1740793206],["FUNDING_VALIDATE","START",126111125377920,1746921065],["OWNED_POINT","START",126111125377920,1747656275],["OWNED_POINT","RETURN",126111125377920,1748786435],["FUNDING_VALIDATE","RETURN",126111125377920,1749933720],["FUNDING_VALIDATE","START",126111125377920,1790210349],["OWNED_POINT","START",126111125377920,1791010721],["OWNED_POINT","RETURN",126111125377920,1792138163],["FUNDING_VALIDATE","RETURN",126111125377920,1793319301],["FUNDING_VALIDATE","START",126111125377920,1829423756],["OWNED_POINT","START",126111125377920,1830231508],["OWNED_POINT","RETURN",126111125377920,1831483092],["FUNDING_VALIDATE","RETURN",126111125377920,1832654545],["FUNDING_VALIDATE","START",126111125377920,1842926536],["OWNED_POINT","START",126111125377920,1843567022],["OWNED_POINT","RETURN",126111125377920,1844680895],["FUNDING_VALIDATE","RETURN",126111125377920,1845878324],["FUNDING_VALIDATE","START",126110557787840,1866104014],["OWNED_POINT","START",126110557787840,1866776146],["OWNED_POINT","RETURN",126110557787840,1867918878],["FUNDING_VALIDATE","RETURN",126110557787840,1869086385],["FUNDING_VALIDATE","START",126111125377920,2018780980],["OWNED_POINT","START",126111125377920,2019934510],["OWNED_POINT","RETURN",126111125377920,2021818822],["FUNDING_VALIDATE","RETURN",126111125377920,2024576734],["FUNDING_VALIDATE","START",126111125377920,2160654506],["OWNED_POINT","START",126111125377920,2162059923],["OWNED_POINT","RETURN",126111125377920,2164474275],["FUNDING_VALIDATE","RETURN",126111125377920,2166116658],["BOOTSTRAP","RETURN",126111125377920,2166133583]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+
+src/trader/admin/ctl/market_source.py:4241: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 16.90s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T03:57:04.063413+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 289724, "steps": {"snapshot": {"exit": 0, "seconds": 31.4, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]", "kind": "failed", "fingerprint": "f4197ee558d0305d970287760597c4c6397eda53c97e19a6c69b42ad1a81e323", "lines": ["E           ValueError: PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED", "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5434057623,\"events\":[[\"BOOTSTRAP\",\"START\",126111125377920,1706551284],[\"FUNDING_REFRESH\",\"START\",126111125377920,1722625506],[\"OWNED_POINT\",\"START\",126111125377920,1723172960],[\"OWNED_POINT\",\"RETURN\",126111125377920,1724317772],[\"HISTORY_IO\",\"START\",126111125377920,1724602796],[\"HI"]}], "skips": {}, "skip_ids": {}}}}}

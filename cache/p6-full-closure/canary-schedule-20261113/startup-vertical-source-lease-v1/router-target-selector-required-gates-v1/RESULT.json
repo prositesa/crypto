@@ -1,0 +1,274 @@
+{
+  "at_utc": "2026-11-17T05:21:56.699011+00:00",
+  "status": "REQUIRED_GATE_RULES_SOURCE_QUALIFIED_NO_EXECUTION",
+  "PR": 206,
+  "head": "8581406cd165e62e4089b0da31320182c0485a20",
+  "proof_sha256": "bfbc927737e15aaa78c9a11ea29c52a9e7f7028847a053d345aa38e626a3e41a",
+  "conclusion": "Original gate has no scoped authoritative form. Effective ONE-FINAL-TRAIN provides the existing pretrain COMPONENT regime: exact current pre-gate, all affected x86/native legs and integrated review; full phase/train acceptance remains deferred. A combination of203full+206focused is not a new full gate GREEN.",
+  "citations": [
+    {
+      "file": "AGENTS.md",
+      "sha256": "2656a4d0a8f5308d2b283d27a87e249229dc1af38a8b72a8af2199b91ffcee9c",
+      "lines": [
+        234,
+        257
+      ],
+      "rule": "Exact-source required gates/review/verified merge; focused results are not whole-gate acceptance; qualify changed dependency inputs."
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "2656a4d0a8f5308d2b283d27a87e249229dc1af38a8b72a8af2199b91ffcee9c",
+      "lines": [
+        427,
+        439
+      ],
+      "rule": "Pre-gate and actual full affected scope; explicit ONE-FINAL-TRAIN supersedes repeating intermediate full gates and confines post-RED delta replacement."
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "2656a4d0a8f5308d2b283d27a87e249229dc1af38a8b72a8af2199b91ffcee9c",
+      "lines": [
+        771,
+        773
+      ],
+      "rule": "Validate frozen parser; diagnostic unions do not replace scope-qualified affected legs; follow final train, not compensating intermediate fullgate."
+    },
+    {
+      "file": "docs/spec/readme-answers.md",
+      "sha256": "bf64d456331199bc965c9c0b2026ba15722849949f9fdbb4565cf02bd0d43660",
+      "lines": [
+        1891,
+        1905
+      ],
+      "rule": "User-approved one final train, each pretrain piece only PG/focused x86/router; exception allows intermediate gate for blockeddependent/urgentfix, does not redefine it. Delta-after-RED excludes linux_gate/fixtures."
+    },
+    {
+      "file": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "lines": [
+        255,
+        259
+      ],
+      "rule": "Percomponent design/implement/test/run/validate/document; no advancephase until tests pass."
+    },
+    {
+      "file": ".cache/linux-design/PLAN.md",
+      "sha256": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+      "lines": [
+        192,
+        199
+      ],
+      "rule": "Original L1 full gate +native spot acceptance, not a scoped target-selector gate; historical emulation wording superseded by native-router decision."
+    },
+    {
+      "file": "scripts/linux_gate.py",
+      "sha256": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc",
+      "lines": [
+        1812,
+        1819,
+        5685,
+        5718,
+        5765,
+        5784
+      ],
+      "rule": "gate_main creates fulltools+bothcompletepytest; parser gate supports onlylabel/serial. pytest is oneleg noverdict; router-gate fulllegs; router-pytest accepts selectedpaths."
+    }
+  ],
+  "legitimate_reuse": {
+    "baseline203": "Retain actual full host203 GREEN on0a063,56708PASS+1approvedskip perleg andstricttools, as historical qualified baseline. Do not retag as858/currentwholegate.",
+    "identity": {
+      "docs/HANDOFF.md": {
+        "old": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "2a94f0df27457f570885e6273147348f48add821"
+        },
+        "new": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "5f3fd91a89768ff1ef1f07df06eab610a50a719b"
+        }
+      },
+      "scripts/linux_gate.py": {
+        "old": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+        },
+        "new": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+        }
+      },
+      "tests/unit/scaffold/test_linux_gate.py": {
+        "old": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+        },
+        "new": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+        }
+      },
+      "tests/unit/scaffold/test_linux_gate_router.py": {
+        "old": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "126595b364533869c31f6b69800b48239c2d55a6"
+        },
+        "new": {
+          "mode": "100644",
+          "kind": "blob",
+          "oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+        }
+      }
+    },
+    "scope_math": "2487 total, 3 changed runner/test source +1 changedHANDOFF =2483 byte-exactentries. Excluding onlyHANDOFF,2484 sourceentries retained; do not claim all2484 rawfiles exact.",
+    "hostexecution": "gate_main/tools_spec/leg_spec/_run_parallel/_run_serial/observe/_single bodies held. Router path actually changed; tests importing sharedrunner receive newmodule declarations. Currentfullaffected7 x86/native results cover identified dependency effects. Their success does not create originalgateverdict.",
+    "static": "Current PG changed-source strictRuff/format/Mypy and fulloriginalchecks remains required; baselinefulltools alone cannot establish edited3types. No needrerun exactalreadyGreen sourcePG.",
+    "fullgate_delta_rule": "NOT APPLICABLE: baseline203GREEN, not a completeREDfinaltrain; changes include scripts/linux_gate.py and fixtures explicitly excluded by FINAL-TRAIN-DELTA.",
+    "policy": "For ordinary pretrain component delivery use existingPG/focusedregime; if Root-P5 elects earlymerge under the blockeddependency/urgent exception and requires a new whole-gate verdict, the only supported command is the actual complete gate below. No source-cut/labelunion/thresholdwaiver exists."
+  },
+  "required_current_commands": [
+    {
+      "scope": "current full affected x86 leg A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+        "<dedicated-detached-current-PR206-worktree>",
+        "PRE-P6-TARGET206-A",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "PRE-P6-TARGET206-A",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "condition": "Reuse already running/completed exact current-source7 receipt if qualified. No --diagnostic; original full affected set, no slices/deselection."
+    },
+    {
+      "scope": "current full affected x86 leg B",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+        "<dedicated-detached-current-PR206-worktree>",
+        "PRE-P6-TARGET206-B",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "PRE-P6-TARGET206-B",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "condition": "Reuse already running/completed exact current-source7 receipt if qualified. No --diagnostic; original full affected set, no slices/deselection."
+    },
+    {
+      "scope": "current full affected native leg A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+        "<dedicated-detached-current-PR206-worktree>",
+        "PRE-P6-TARGET206-ARM-A",
+        "router-pytest",
+        "--target",
+        "test",
+        "--leg",
+        "A",
+        "--label",
+        "PRE-P6-TARGET206-ARM-A",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "condition": "Governed Root-P5 slot and preconditions; can distribute to a qualified named target with identical source while preserving target identity. Reuse exact prior receipt if one exists. The router-only SI5 latency item is exercised here, not credited from its approved host skip."
+    },
+    {
+      "scope": "current full affected native leg B",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+        "<dedicated-detached-current-PR206-worktree>",
+        "PRE-P6-TARGET206-ARM-B",
+        "router-pytest",
+        "--target",
+        "test",
+        "--leg",
+        "B",
+        "--label",
+        "PRE-P6-TARGET206-ARM-B",
+        "--",
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ],
+      "condition": "Governed Root-P5 slot and preconditions; can distribute to a qualified named target with identical source while preserving target identity. Reuse exact prior receipt if one exists. The router-only SI5 latency item is exercised here, not credited from its approved host skip."
+    }
+  ],
+  "current_pre_gate_command": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "<approved-private-T95175c71-source-policy> ",
+      "<dedicated-detached-current-PR206-worktree>"
+    ],
+    "requirements": "No --base/--no-mypy/--affected-only; capture actualorigin/main anddefaultmergebase, completecurrentRAW/index/HEADbeforeafter, fixedtool/provider/policy/data. Reuse current actual qualified result; no command run by reviewer."
+  },
+  "only_supported_full_host_gate_if_required": {
+    "argv": [
+      "C:/Python314/python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "<dedicated-detached-current-PR206-worktree>",
+      "GATE-P6-TARGET206",
+      "gate",
+      "--label",
+      "GATE-P6-TARGET206",
+      "--serial"
+    ],
+    "rationale": "Actual original complete gate, explicit pre-recorded ONE-FINAL-TRAIN exception for immediate dependency merge if invoked. Source runner changed, so this is not an unchanged-source replay, but avoid unnecessary intermediate invocation when retaining pretrain component status."
+  },
+  "native_target_capacity": "The3tiny original probes are bounded physicaltarget/lifetime/capacity observations, not replacement for affectednativelegs or router-gate. Need literalhostnames, source/locks/Python/UID/mountidentity andcleanremoval. At most2 simultaneousjobs until measuredprobe; Root-P5readyfullpath hasfirstpriority. No testonproduct.",
+  "mandatory_non_test_prerequisites": [
+    "Exact current3-file claim/adoption and integratedsourceIR713731c2 retained by identity",
+    "Verified203dependency merge and206main/docinputqualification, preservingeditedrunner3",
+    "Actual pre-gate/currentfullaffected7 x86 A/B + governed native affectedA/B results, no diagnosticonly credit",
+    "Root-P5recorded component-versus-finaltrain disposition and exactHEADreview/ordinaryverifiedmerge; no whole5/6 closure",
+    "Currenttargetisolation/capacity facts before concurrentuse ofnewtargets"
+  ],
+  "limitations": [
+    "Reviewer ran no tests/gates/PG/imports/clone and changedno source/Git/HF.",
+    "Parent-reported currentaffected7A/B not independently credited as terminal here; use actualreceiptswhenready.",
+    "This is source/rule interpretation, not a scopedgateimplementation or blanketmergerauthorization.",
+    "No all113kcurrentGREEN synthesized frombaselineandfocusedlabels."
+  ]
+}

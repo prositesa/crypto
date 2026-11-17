@@ -1,0 +1,55 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-a4-r5-type-preparation\\run_default_execution_a4_r5_failed3_types_20261117.py",
+  "runner_sha256": "c6233bfb3f8e7f50ef6a8d04719107b983727ce6a27fca8af31f2d360a5e6c68",
+  "original_runner": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\codex-01a187fc\\run_default_execution_a4_r3_frozen_types_v3_20261117.py",
+  "original_sha256": "7e362cb3e0eb6eaa141950062522e70698e47daeeaf4b9a3b81a423c5c14db64",
+  "exact_changes": [
+    {
+      "old": ".cache/p5-default-execution-a4-r3-type-v3",
+      "new": ".cache/p5-default-execution-a4-r5-failed3-type"
+    },
+    {
+      "old": "final-r3/SOURCE_FREEZE.json",
+      "new": "final-r5/SOURCE_FREEZE.json"
+    },
+    {
+      "old": "b0c1d1e4d38e24ecea615838b53e70f122d463c1a7ef6205dd2340e5b7f5ca54",
+      "new": "fab6544cbffa26eccfd8ae70c9197f1c9967f7511acc4b5da905707b520e6e89"
+    },
+    {
+      "old": "targets.append(n)",
+      "new": "\n    if n!='tests/unit/service/test_native_paper_service.py':targets.append(n)"
+    },
+    {
+      "old": "assert len(expected)==2114",
+      "new": "assert len(expected)==2114\nassert set(targets)=={'src/trader/sys/service/paper_execution.py','src/trader/sys/service/paper_service.py','tests/unit/service/test_default_paper_execution.py'}"
+    },
+    {
+      "old": "R1f414/R2b510 plus R3b12ad34f source-only cumulative; Root checks packet separately, no runtimecredit",
+      "new": "R3b12ad34f + R4module81c0 residual repaired by R5 independent6cee9fd8 source-only; no runtimecredit"
+    },
+    {
+      "old": "FIRST_STRICT_TYPES4_RUNNING",
+      "new": "FAILED_TARGETS3_R5_RUNNING"
+    }
+  ],
+  "inverse_exact_original": true,
+  "unchanged_AST_functions": [
+    "xp",
+    "git",
+    "capture"
+  ],
+  "compiled_only": true,
+  "source_freeze": "fab6544cbffa26eccfd8ae70c9197f1c9967f7511acc4b5da905707b520e6e89",
+  "source_review": "6cee9fd806eeb8281a4a7ad6a8902fe08d042eae077b2b53c0da0831a93e18af",
+  "actual_old_Mypy102": "521cd84ecfddc22e0e8fc3adff5f26d6e80ddde67f7c158e63cffb7463639e7b",
+  "source_base2112": "761406fd9bf1a9957a8d2369e48cf6dfe3d48870119b3d3972fdf38423f1fbd4",
+  "expected_archive2114": true,
+  "overlay4_target3": true,
+  "private_cache": true,
+  "run_output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-a4-r5-failed3-type",
+  "expected_new_run_directory_absent": true,
+  "runtime": false,
+  "authoritative_gate": false
+}

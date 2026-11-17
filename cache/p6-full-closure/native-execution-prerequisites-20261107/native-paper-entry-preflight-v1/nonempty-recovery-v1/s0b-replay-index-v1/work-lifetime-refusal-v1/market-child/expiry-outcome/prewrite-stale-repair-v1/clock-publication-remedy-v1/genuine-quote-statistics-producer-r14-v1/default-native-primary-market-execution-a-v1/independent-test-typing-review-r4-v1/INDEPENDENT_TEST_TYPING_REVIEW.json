@@ -1,0 +1,243 @@
+{
+  "scope": "Independent source-only review of R3 -> R4 new test module typing delta. Product deltas are outside this reviewer scope.",
+  "verdict": "CLOSED",
+  "open_findings": 0,
+  "runtime": "UNRUN",
+  "mypy": "not run by reviewer; no typing acceptance inferred",
+  "test_path": "tests/unit/service/test_default_paper_execution.py",
+  "r3_sha256": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+  "r4_sha256": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+  "manifest_chain": [
+    {
+      "version": "r3",
+      "freeze_sha256": "b0c1d1e4d38e24ecea615838b53e70f122d463c1a7ef6205dd2340e5b7f5ca54",
+      "verified_files": [
+        {
+          "path": "src/trader/sys/service/paper_service.py",
+          "sha256": "95f21f1c6e85a2a8efce228dd2b4d29f196b90b79321c47cbba011d35c15cbc6",
+          "bytes": 101939
+        },
+        {
+          "path": "tests/unit/service/test_native_paper_service.py",
+          "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+          "bytes": 52561
+        },
+        {
+          "path": "src/trader/sys/service/paper_execution.py",
+          "sha256": "046193b43fa71c39ce5074c92739673db7623ba516d403daeb1440a2fd15c202",
+          "bytes": 56646
+        },
+        {
+          "path": "tests/unit/service/test_default_paper_execution.py",
+          "sha256": "377670904b3e5e9e9fbb05a64d395d3840b27855f70fe664fbbc13436f6ab9b1",
+          "bytes": 48539
+        }
+      ]
+    },
+    {
+      "version": "r4",
+      "freeze_sha256": "ee164e6513fbc2df0d05c3487ba3a9dfd65dc250d08a8ee864993f1e83c5ea6e",
+      "verified_files": [
+        {
+          "path": "src/trader/sys/service/paper_execution.py",
+          "sha256": "e2d033f048d9a04352879e158e1b44a4edcc8d2816840de45a5a134f0c1fb799",
+          "bytes": 61012
+        },
+        {
+          "path": "src/trader/sys/service/paper_service.py",
+          "sha256": "c4a63db73f31d7238cfe01993c23fded66a2753c7f1fdab2e1e5117ec1366e76",
+          "bytes": 102673
+        },
+        {
+          "path": "tests/unit/service/test_default_paper_execution.py",
+          "sha256": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+          "bytes": 50420
+        },
+        {
+          "path": "tests/unit/service/test_native_paper_service.py",
+          "sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+          "bytes": 52561
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "author_inverse_sha256": "da2d4f4f8dda77c181d2820c8a25272c2fcf9debb93257e7bd49501c287664f9",
+    "independently_applied_exact_operations": 34,
+    "whole_test_RAW_inverse": true,
+    "all_41_top_level_function_names_order_arguments_returns_and_decorators_unchanged": true,
+    "test_functions_in_owned_file": 25,
+    "all_original_literal_multiset_retained": true,
+    "assertions_before": 172,
+    "assertions_after": 195,
+    "additional_assertions": 23,
+    "selector_packet_sha256": "b05bc5bf085397c9405098a2d7eec27ecca3d4a77798317160f49a7b8e9122a6",
+    "literal_case_count_across_two_files": 40,
+    "new_file_cases": 39,
+    "reserved_request_absent": true,
+    "reviewed_delta_sha256": "e7b901314d8bc97a9c0e91ec060bc1dc2f58d62c79862be6015a4722f2216b2a"
+  },
+  "review_findings_closed": [
+    {
+      "id": "A4-TEST-TYPE-01",
+      "result": "23 positive narrowing assertions do not remove original refusal/donor/restoration/conservation/retirement assertions. Existing preview/owners/native-paper reads use same-object locals; await/deadline/cancellation/cleanup arguments and all original literals remain. Extra preview checks remain real guarded property reads; local reuse occurs within synchronous spans. No claim that the additional assertions are executable no-ops or that whole runtime AST is identical."
+    },
+    {
+      "id": "A4-TEST-TYPE-02",
+      "result": "Direct entry_case/on_book, parse_timeframe and NativePaperEntryAdmission imports refer to the actual defining symbols already imported by the old actor/module sources. No replacement test implementation or new payload/clock/favorable values. loopback_rig constructs SystemClock; Work stores the non-None asyncio.current_task before _capture_native_work. New integer guard targets the existing int captured event timestamp used as u."
+    },
+    {
+      "id": "A4-TEST-TYPE-03",
+      "result": "vars(owner) assignments target exact same _parts/_subscription instance dictionary slots. NativePaperExecution has no bases, no __slots__, and no __setattr__ override. Donor bodies, refusal, zero calls, finally restoration and restored positives are unchanged. vars(paper_execution)[_require_execution] selects same original module binding, asserts FunctionType then passes unchanged subject/*supplied."
+    },
+    {
+      "id": "A4-TEST-TYPE-04",
+      "result": "All 26 selected functions expand to 40 literal cases (39 from reviewed module, one unchanged service test); test names, signatures/decorators/parameter values unchanged. All hostile mutation controls remain. No new clock/deadline/timeout or executable success claim."
+    }
+  ],
+  "source_dependencies": [
+    {
+      "path": "tests/unit/binance_read/rig.py",
+      "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+    },
+    {
+      "path": "tests/unit/risk/engine_support.py",
+      "sha256": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1"
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "3932aef6be930cbd9145cbe513a50054a66a768830bcbc70d37b9ce32592cecb"
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "sha256": "ebbc7a39bfd883066534670610f3c8bdd5c289b937a06ae7275128bb3aea9322"
+    },
+    {
+      "path": "src/trader/sys/service/paper_entry.py",
+      "sha256": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185"
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    }
+  ],
+  "limits": [
+    "This review closes only the requested test typing delta, not the two changed production modules.",
+    "Collection/import behavior and runtime controls remain for actual governed Linux qualification.",
+    "No tests, product modules, scanner, Mypy, Docker or Git were executed by this reviewer."
+  ],
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_native_paper_service.py::test_service_execution_factory_metadata_is_held_before_first_owner",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_service_constructs_same_preview_primary_without_starting_or_writing",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_cancelled_start_observer_retains_actual_hub_task_until_released",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_foreign_execution_inputs_refuse_before_donated_getter_and_restore",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_market_call_is_outside_read_scope_and_before_intake",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_same_issued_owner_replacement_refuses_before_donor_and_restores",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_constructor_code_donation_refuses_before_body_and_restores",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_real_events_remain_dirty_while_original_market_lock_is_held",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_service_ingress_refuses_owner_helper_donation_before_any_callback",
+      "cases": 5
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_empty_original_selection_refuses_before_hub_start_and_restores",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_all_selected_membership_changes_refuse_and_restore",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_actual_market_return_refuses_changed_owner_helper_before_donor",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_absent_builtin_alias_refuses_before_original_service_callback",
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_issued_parts_replacement_refuses_before_its_quotes_property",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_actual_subscription_swap_refuses_before_donated_closed_property",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_detached_request_failure_remains_until_original_close_consumes_it",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_two_actual_selected_keys_start_and_publish_without_subset",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+      "cases": 1
+    }
+  ]
+}

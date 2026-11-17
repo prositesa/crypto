@@ -1,0 +1,18 @@
+--- a/tests/unit/service/test_default_paper_full_path.py
++++ b/tests/unit/service/test_default_paper_full_path.py
+@@ -36,6 +36,7 @@
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import plain_object
+ from trader_domain.risk_state import StateStatus
++from trader_domain.venue_write_binding import WriteOperation
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+@@ -290,6 +291,7 @@
+                             assert settings_result.verdict is SettingsVerdict.READY
+                             assert settings_result.code is None
+                             assert settings_result.leverage is not None
++                            assert WriteOperation.LEVERAGE in settings_result.writes
+                             report = await owner.submit_paper(intent, deadline_ns=deadline)
+                             assert report.intent_id == intent.intent_id
+                             assert report.code is None

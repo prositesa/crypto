@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_execution.py",
+    "sha256": "a2c3c26481bed019d9b47f89c68bea01784bbd500e34dc2389efda38c72b26e6",
+    "ruff": {
+      "exit": 1,
+      "stdout": "complex-structure: `_close` is too complex (13 > 12)\n   --> src\\trader\\sys\\service\\paper_execution.py:976:15\n    |\n974 |         await asyncio.shield(self._closing)\n975 |\n976 |     async def _close(\n    |               ^^^^^^\n977 |         self,\n978 |         held: _HeldExecution,\n    |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "cb5000f12f2aee18d63f00956a8c198f6d243230bb0afa5632e312362cbc5819",
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "58848779eb8731c46a4182d8cb71bc86aa8547222f414c049157c0530229e5d6",
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+]

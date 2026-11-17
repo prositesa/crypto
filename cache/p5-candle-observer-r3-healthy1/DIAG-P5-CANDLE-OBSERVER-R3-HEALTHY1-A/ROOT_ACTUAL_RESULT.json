@@ -1,0 +1,171 @@
+{
+  "at": "2026-11-17T05:51:40.663545+00:00",
+  "label": "DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A",
+  "head": "2ec649940bca41f840fb336254210510e9834ec1",
+  "tree": "8db2d397910fc9c25999c234bf49a84793cf546b",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "failed": 1
+  },
+  "wrapper_exit": 1,
+  "pytest_step_exit": 1,
+  "pytest_report_exit_status": 1,
+  "exit_values_preserved_separately": true,
+  "seconds": 5.8,
+  "pins": {
+    "receipt.json": {
+      "sha256": "7e20ed6ed3697cf5fc08b2fb864f1ea009ab51855bf4b4b06ab66f524687f573",
+      "bytes": 1507
+    },
+    "summary.json": {
+      "sha256": "f366281279208d0d5c83aea55b5ee6c807a5422da80f8611be8c77ba9e3eac06",
+      "bytes": 2187
+    },
+    "pytest-A.log": {
+      "sha256": "9d67e1d937a997b3efc3ba4736829c04c1ffe679d986fc7983ac407730925d27",
+      "bytes": 9274
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [
+    {
+      "log_line": 61,
+      "qualname": "_make_contract_source_context.<locals>.context",
+      "raise_offset": 2674,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/admin/ctl/market_source.py",
+      "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "offsets": {
+        "raise": {
+          "offset": 2674,
+          "opname": "RAISE_VARARGS",
+          "line": 4241,
+          "end_line": 4241
+        }
+      }
+    },
+    {
+      "log_line": 61,
+      "qualname": "_make_contract_candle_ports.<locals>.source_context",
+      "raise_offset": 1910,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1910,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2220,
+          "end_line": 2220
+        }
+      }
+    },
+    {
+      "log_line": 61,
+      "qualname": "_make_contract_candle_ports.<locals>.current",
+      "raise_offset": 1926,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 1926,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2312,
+          "end_line": 2312
+        }
+      }
+    },
+    {
+      "log_line": 61,
+      "qualname": "_make_contract_candle_ports.<locals>.read",
+      "raise_offset": 8,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 8,
+          "opname": "LOAD_FAST_BORROW",
+          "line": 2318,
+          "end_line": 2318
+        }
+      }
+    },
+    {
+      "log_line": 61,
+      "qualname": "CandleStore._complete_source_series",
+      "raise_offset": 218,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": null
+      }
+    },
+    {
+      "log_line": 61,
+      "qualname": "CandleStore.add_history",
+      "raise_offset": 894,
+      "args": [
+        "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+      ],
+      "last_branch": null,
+      "source": "src/trader/marketdata/candle_store.py",
+      "source_sha256": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+      "offsets": {
+        "raise": {
+          "offset": 894,
+          "opname": "LOAD_FAST_BORROW_LOAD_FAST_BORROW",
+          "line": 1065,
+          "end_line": 1065
+        }
+      }
+    }
+  ],
+  "bounded_parse_errors": [],
+  "original_failures": [
+    {
+      "id": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+      "kind": "failed",
+      "fingerprint": "f47d5cb9679d6ab1aae915882001d64124139e6b57de834ccb9f53848d57ba12",
+      "lines": [
+        "E               AssertionError: (HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<",
+        "E               assert False",
+        "E                +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=0, pages_skipped=12, weight_charged=8, peak_weight_per_min=8, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.FAILED: 'FAILED'>, pages=0, bars=0, first_open_ms=None, reason='ValueError'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state="
+      ]
+    }
+  ],
+  "interpretation_limit": "First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; missing or truncated rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

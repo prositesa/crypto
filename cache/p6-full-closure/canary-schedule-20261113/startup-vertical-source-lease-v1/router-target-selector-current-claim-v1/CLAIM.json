@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-17T05:03:54.664996+00:00",
+  "status": "ROOT_SOURCE3_ADOPTION_AND_CURRENT_ACCEPTANCE_CLAIM",
+  "source_owner": "Claude85437152 supplier retained; RootCodex01a1d35d-6f16 acceptance/review; Root-P5 verified merge coordinator",
+  "PR": 206,
+  "branch": "claude/p6-router-targets-standalone",
+  "parent": "bbeffa526fff2daa0fa624097fb6529c1cdf1573",
+  "canonical_coordination_head": "534302c05573c085b86f78b4ba46bd2aa327ba3b",
+  "source_paths": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "source_pins": {
+    "scripts/linux_gate.py": {
+      "sha256": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc",
+      "bytes": 254722,
+      "oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "sha256": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8",
+      "bytes": 57880,
+      "oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc",
+      "bytes": 142019,
+      "oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+    }
+  },
+  "authority": "Explicit user PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117; Root-P5 expressly adopts necessary third test companion before current gates.",
+  "scope_correction": "Earlier lease named two paths; actual third tests/unit/scaffold/test_linux_gate.py companion is now explicitly adopted as indispensable to this same goal. No retrospective qualification or old results upgrade.",
+  "review_sha256": "713731c2e96f872602c6607a472d4de30db70e4d094af5a0d072debc6bb2ce8f",
+  "source_review": "C0 source-only on exact original bbeff; this commit changes HANDOFF only.",
+  "literal_logins": [
+    "root@172.31.0.3",
+    "root@172.31.0.4",
+    "root@172.31.0.5"
+  ],
+  "port": 22,
+  "default": "test (.3)",
+  "product_container": "REFUSED",
+  "privilege": "Original official test-runner root login unchanged; no new root-control case or product deployment permission.",
+  "remaining": "Current qualified pre-gate/required affected and whole gates, actual target isolation/capacity, verified expected-head ordinary merge. No unfinished auto-merge.",
+  "protected": "Full current tree metadata screened oldOID7 before IO; no protected body read.",
+  "Native201": "Source3 from201 remains separate, not included; future integration must preserve both changes."
+}

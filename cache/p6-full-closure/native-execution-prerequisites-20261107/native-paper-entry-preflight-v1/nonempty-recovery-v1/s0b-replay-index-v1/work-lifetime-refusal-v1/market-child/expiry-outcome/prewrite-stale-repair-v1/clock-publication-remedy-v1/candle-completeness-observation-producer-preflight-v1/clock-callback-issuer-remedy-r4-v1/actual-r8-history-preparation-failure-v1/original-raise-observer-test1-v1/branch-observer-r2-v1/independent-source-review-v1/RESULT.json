@@ -1,0 +1,104 @@
+{
+  "status": "SOURCE_REVIEW_CLOSED0_BOUNDED_DIAGNOSTIC_ONLY",
+  "at_utc": "2026-11-17T05:31:51.120719+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "scope": "Independent source review of exact Candle original-raise/branch observer R2 versus R1 and physical fd2. No observer, tests, Mypy, product, scanner or Git execution and no source edits.",
+  "freeze_sha256": "bfb73a9a4b44f219c74e087eac75672720526cbb4e629896d173f7f9b79be67d",
+  "source": {
+    "logical": "tests/unit/ctl/test_stage_a_wiring.py",
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\delivery\\tests\\unit\\ctl\\test_stage_a_wiring.py",
+    "sha256": "69c71f804ad8707ae343723770cfe7cbdfdaa8d21e22e57ac3f3252dca300f59",
+    "physical_before": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9"
+  },
+  "lease_sha256": "2bd4d2ed7a4c673e3caa5435ae5a2f7ad7b9b259b42fd168507d4c6b79368ebd",
+  "findings": [],
+  "verified_source": [
+    {
+      "lines": "250-283",
+      "fact": "Global observer records only exact ValueError with all-string args from the two earlier original code filenames. It preserves original error args and code qualname/raise offset. First qualifying raise records optional branch None and only then enables BRANCH_LEFT/RIGHT locally for that exact raised CodeType. Code set maximum8, rows maximum32, latest branch one pair per selected code; next qualifying raise pops pair."
+    },
+    {
+      "lines": "269-271,285-303",
+      "fact": "Branch callbacks are registered but never globally enabled. Global mask adds RAISE only to captured original mask. Local masks are captured before modification and restored on context exit. Callbacks are saved individually and restored; tool freed and original tool-name census asserted. Normal completion, original await exception, and callback exception unwind through the same finally."
+    },
+    {
+      "lines": "306-312,388-398",
+      "fact": "The same original history coroutine is created once from bootstrap.run(plan,venues), awaited once directly in the caller Task. No task creation, retry, deadline/TTL change or product state read is introduced by observer. Existing loop and all original assertion predicates are held; only failure diagnostic payload adds rows."
+    },
+    {
+      "lines": "250-312",
+      "fact": "No frame, locals, traceback, Root, clock, candidate getter, product call, source rewrite, DISABLE or monitoring restart is introduced. Code filename/qualname/offset and immutable string args are detached diagnostics."
+    }
+  ],
+  "proof_independently_repeated": {
+    "whole_RAW_inverse_to_R1": "68db57649a43a0e6cae0768f8506c4122ef83e6b68a272d3fa0d4338c70eeea1",
+    "whole_RAW_inverse_to_physical": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9",
+    "current_physical_still_matches": true,
+    "all_original_test_function_AST_exact": 47,
+    "same_one_wrapped_bootstrap_call": true,
+    "target_selector": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+    "target_literal_cases": 1,
+    "reserved_request_parameters": 0,
+    "observer_call_inventory": [
+      "tuple",
+      "next",
+      "monitor.use_tool_id",
+      "monitor.get_events",
+      "monitor.set_events",
+      "monitor.set_events",
+      "local_events.items",
+      "monitor.free_tool_id",
+      "monitor.get_tool",
+      "all",
+      "rows.append",
+      "previous.append",
+      "monitor.set_local_events",
+      "monitor.register_callback",
+      "tuple",
+      "range",
+      "enumerate",
+      "len",
+      "type",
+      "monitor.get_local_events",
+      "monitor.set_local_events",
+      "monitor.get_local_events",
+      "last_branch.pop",
+      "len",
+      "monitor.register_callback",
+      "monitor.get_tool",
+      "type",
+      "range"
+    ],
+    "original_assert_predicates_unchanged": true
+  },
+  "limitations": [
+    "No runtime or actual CPython monitoring compatibility is inferred from source. Root owns the one-target type/probe on exact frozen source.",
+    "Last branch is latest event for a CodeType, not a per-frame/per-invocation causal proof. The observer intentionally reads no frames or Tasks; interleaving/reentrant invocations of the same code can affect latest event. It can narrow diagnosis only, not certify the failing operand alone.",
+    "First occurrence has no earlier branch observation; only subsequent qualifying occurrences may carry one. After32rows no more exceptions are recorded; unselected beyond8codes have no local branch monitoring.",
+    "Restoration uses normal valid sys.monitoring setter behavior in finally. An independent failure of a cleanup API/assert itself can interrupt subsequent cleanup and replace the subject error; this review does not claim fault-tolerant cleanup against monitoring API corruption/failure.",
+    "Filename filter is original two Source/Store module paths; it is not restricted to only add_history/_source_complete functions. Each admitted exact CodeType becomes a local target only after its qualifying raise. This matches the stated module-code diagnostic scope."
+  ],
+  "artifacts": {
+    "patch": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\R2_BRANCH_OBSERVER_ONLY.patch",
+      "sha256": "906ccf6673297f73ec4d48acc82be59b3405114be57007eba0399562971ba91a"
+    },
+    "full_patch": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\FULL_OBSERVER_TO_PHYSICAL.patch",
+      "sha256": "56a9adce71f40654d158a05433ca7fe8a1105dcb023b6cd40ccf4caae68e28d3"
+    },
+    "scope_proof": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\R2_OBSERVER_SCOPE_PROOF.json",
+      "sha256": "bc3e37664284bdc5bbccda6195e4a8b966736f0b19e10287e601cc1a09e9db9d"
+    },
+    "selectors": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\SELECTORS_AST_PREFLIGHT.json",
+      "sha256": "136ec655b051caed6fd6dbc944361844f37815b6ed03b17e5f6b65bed91e451c"
+    },
+    "static": {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\clock-callback-issuer-remedy-r4-v1\\actual-r8-history-preparation-failure-v1\\original-raise-observer-test1-v1\\branch-observer-r2-v1\\STATIC3_RESULT.json",
+      "sha256": "33d74948d173ba9ba57c78f39ba1c91a468a8d1b4c77d0d12271cd904e761f0e"
+    }
+  },
+  "remaining": "Diagnostic only. No Source repair, gate acceptance, runtime PASS, privacy/Root authority or Phase5/6 closure follows. Preserve actual original failures and inspect recorded diagnostic evidence before choosing a product repair."
+}

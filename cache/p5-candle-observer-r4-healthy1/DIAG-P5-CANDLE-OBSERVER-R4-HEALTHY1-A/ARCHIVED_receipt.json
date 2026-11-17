@@ -1,0 +1,39 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-candle-observer-r4-healthy1-a",
+ "label": "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A",
+  "--",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication"
+ ],
+ "before": {
+  "utc": "2026-11-17T06:23:54Z",
+  "head": "2699135acb8d87adbea002dcaac759a7df9e771b",
+  "tree": "096ca1117d182c727b72c7165afd22da66ec2f2a",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "82634e5573a28bd04347904b7b9d9b00d945d3c270dea88d43bf3320c1146610"
+ },
+ "after": {
+  "utc": "2026-11-17T06:25:03Z",
+  "head": "2699135acb8d87adbea002dcaac759a7df9e771b",
+  "tree": "096ca1117d182c727b72c7165afd22da66ec2f2a",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "82634e5573a28bd04347904b7b9d9b00d945d3c270dea88d43bf3320c1146610"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication",
+  "RED DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

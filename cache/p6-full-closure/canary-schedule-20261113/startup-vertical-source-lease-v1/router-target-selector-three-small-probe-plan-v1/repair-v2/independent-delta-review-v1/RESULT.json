@@ -1,0 +1,47 @@
+{
+  "at_utc": "2026-11-17T05:30:53.692820+00:00",
+  "reviewer": "/root/p6_disable_role_review independent nonauthor",
+  "status": "OPEN1_BOUNDED_DELTA_SOURCE_ONLY",
+  "checkpoint_sha256": "3b0044c8d24cf223693955d0d8cf6aa69712a577157666ce766793f7ba23f27d",
+  "driver_sha256": "8b9cd926fdeca161d60ff6e08ccfab72aa5e6e2911593504cb29f046fc9330ed",
+  "metrics_sha256": "19e3e85d975e13c3619d584ac2a04146160ba4548d5af71f86066f490fc47d37",
+  "original_review_sha256": "e08e1649961d10ad4207f3be63020aa8ffcab8abef908d102f8c1648ff4b7c1b",
+  "dispositions": [
+    {
+      "id": "BATCH01",
+      "status": "CLOSED_SOURCE",
+      "refs": "batch_driver.py71-125,165-167,325-339",
+      "reason": "ExactHEAD858/TREE3315/count2487 allrows type/mode/completeOID protectedbasename/closedWin32+casefold andindex==HEAD now precede status/source reads/clone. Postcapture compares samefullrows. Original secret exclusions remain separately unread, with publiccapturehashes; no fullprivateRAWcredit."
+    },
+    {
+      "id": "BATCH02",
+      "status": "CLOSED_SOURCE",
+      "refs": "REMOTE_METRICS.py73-123",
+      "reason": "All cmdline/environ reads removed. Exactownedrun path+ownerPGID/start and matching cwd/group/process-start before/after bound selected process status. Returns OWNED_RUN_PROCESS_NOT_PYTEST_IDENTITY; no inferred pytestoverlap."
+    },
+    {
+      "id": "BATCH03",
+      "status": "CLOSED_SOURCE_FOR_ORIGINAL_FINAL_LOOP",
+      "refs": "batch_driver.py381-415",
+      "reason": "Everytarget finalmetrics and finalsource now independent guardedattempts; master capture andownedtoolcheck also attempted; all failures recorded before terminal refusal. Originaljob failures retained as errors before finalchecks."
+    },
+    {
+      "id": "BATCH04",
+      "status": "OPEN",
+      "severity": "HIGH",
+      "refs": "batch_driver.py308-320",
+      "reason": "Release validates hashes of firstread driver/metrics, then separately rereads and adopts OWNED_BYTES/METRICS_BYTES without validating newlyretained bytes against those release hashes. A changebetweenfirstread andretention is silentlyaccepted by all later check_owned calls.",
+      "minimal_repair": "Read andretain exactbytes once before constructing required hashes; compare releaseto retaineddriver/metrics andoriginalwrapperpin before effect. Alternatively compare newlyretained bytes to exactrelease pins before adoption.",
+      "same_boundary_secondary_note": "wrapper_job check_owned at266 is before archivecopy267ff; toolidentity failure suppresses copiedoriginalartifacts even though originalreceipt remainsonworktree. Preserve/copy original result before throwing thisidentity failure to honor failedjob archive contract."
+    }
+  ],
+  "unchanged_contracts": [
+    "Threefixedtargets/threeunparametrizedselectors/original845 diagnosticargv andbarrier preserved.",
+    "Originalreport3PASS/deselected0/target/cleanupchecks preserved.",
+    "6/4/4GiBparentcaps+warmbaseline anddistinctmount/dataIDs preserved.",
+    "memory.peak unavailable remainsUNKNOWN; actualcapacity andpytestoverlap notaccepted automatically."
+  ],
+  "no_execution": true,
+  "limits": "Only originalOPEN4 delta reviewed. No tool/driver/productimports,statics,tests,SSH,Docker/native,Git/HF/sourceedits; original62fd/b6c retained.",
+  "next": "Author repairs remaining exactretention boundary underexistingclaim, newimmutablecheckpoint; Rootreviewsnewpins beforebatchrelease."
+}

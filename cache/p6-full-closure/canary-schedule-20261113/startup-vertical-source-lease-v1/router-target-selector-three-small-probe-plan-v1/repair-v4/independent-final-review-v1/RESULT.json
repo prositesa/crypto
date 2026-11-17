@@ -1,0 +1,75 @@
+{
+  "at_utc": "2026-11-17T05:31:44.266339+00:00",
+  "reviewer": "/root/p6_disable_role_review independent nonauthor",
+  "disposition": "C0_BOUNDED_SOURCE_V4_MASTER_FIX_PLUS_REUSED_OPEN4_CLOSURES",
+  "findings": [],
+  "checkpoint_sha256": "f990b0ef1bd0eb3afc5e890ce0e660e331318bc66b74c6470c5bc7a5ecbfc9b2",
+  "driver_sha256": "88ecd122aad41ab0a98bf201557227acc5f25905a9f70f87f0fa41d959115359",
+  "metrics_sha256": "19e3e85d975e13c3619d584ac2a04146160ba4548d5af71f86066f490fc47d37",
+  "reused_review": {
+    "v3": "e98a090a6cee4c7e4b46cd8312dc8a96a2c5db78577673cd89ecca2b9f2595c2",
+    "original_OPEN4": "e08e1649961d10ad4207f3be63020aa8ffcab8abef908d102f8c1648ff4b7c1b",
+    "v2_OPEN1": "a5554c70d32dbab43db9006fa6cc66fb6b2c2ce38bae666cedcbe041beecc1d8"
+  },
+  "new_defect_closed": {
+    "source": "batch_driver.py328-362,415-421",
+    "cause": "Mutable coordinationW advanced858->3643HF before launch; old capture(W) would deterministicallyrefuse wrongHEAD.",
+    "repair": "Only rev-parse immutable858^{tree} and ls-tree-r-z858 are read through canonicalGit; no canonicalindex/status/pathcontent read. Fullrequiredtree/count/closedpath/OIDparser runs BEFORE eachworktreeexists/creation. Firstdedicated858 testwork is capturemaster; remainingtwo exactrows/RAW compare to it. Allfinalcaptures use frozenworks; master uses retainedfirstfrozenwork, nevermutableW.",
+    "qualification": "Objectmetadata equals3315/count2487; actualexecutionstillmustverify. Wconstant remainsunused inexecute, harmless."
+  },
+  "delta_proof": {
+    "only_changed_function": "execute",
+    "all_other_function_AST_exact": true,
+    "metrics_raw_exact": true,
+    "wholebyte_patch_replay_exact": true,
+    "edits": [
+      {
+        "old_start": 25,
+        "old_end": 26,
+        "new_start": 25,
+        "new_end": 26,
+        "old": "V = P / \"repair-v3\"\n",
+        "new": "V = P / \"repair-v4\"\n"
+      },
+      {
+        "old_start": 328,
+        "old_end": 329,
+        "new_start": 328,
+        "new_end": 337,
+        "old": "    master = capture(W, D / \"master-before.zip\")\n",
+        "new": "    # The coordination branch now has a later HF-only START commit. Read only\n    # immutable object metadata from canonical Git before any new worktree IO.\n    object_tree = git(R, \"rev-parse\", HEAD + \"^{tree}\").decode().strip()\n    if object_tree != TREE:\n        raise RuntimeError(\"FROZEN_SOURCE_OBJECT_TREE_MISMATCH\")\n    object_rows = metadata_rows(git(R, \"ls-tree\", \"-r\", \"-z\", HEAD), index=False)\n    save(D / \"source-object-metadata.json\", {\"head\": HEAD, \"tree\": object_tree, \"rows\": object_rows})\n    master = None\n    master_work = None\n"
+      },
+      {
+        "old_start": 340,
+        "old_end": 341,
+        "new_start": 348,
+        "new_end": 350,
+        "old": "        fence(work, D / (name + \"-created-metadata.json\"))\n",
+        "new": "        if fence(work, D / (name + \"-created-metadata.json\")) != object_rows:\n            raise RuntimeError(\"FROZEN_WORKTREE_OBJECT_MISMATCH\")\n"
+      },
+      {
+        "old_start": 342,
+        "old_end": 343,
+        "new_start": 351,
+        "new_end": 355,
+        "old": "        if capture(work, D / (name + \"-before.zip\")) != master:\n",
+        "new": "        before = capture(work, D / (name + \"-before.zip\"))\n        if master is None:\n            master, master_work = before, work\n        elif before != master:\n"
+      },
+      {
+        "old_start": 402,
+        "old_end": 403,
+        "new_start": 414,
+        "new_end": 417,
+        "old": "        final_source[\"master\"] = capture(W, D / \"master-after.zip\") == master\n",
+        "new": "        if master_work is None:\n            raise RuntimeError(\"FROZEN_MASTER_UNAVAILABLE\")\n        final_source[\"master\"] = capture(master_work, D / \"master-after.zip\") == master\n"
+      }
+    ]
+  },
+  "preserved": "V3once-retainedreleasepinnedmetrics/driver/wrapper, original845, allmetadata-beforecontent, fixed3targets/3selectors/barrier/warmcaps, artifactcopybeforeidentityrefusal, independentfinalalltargets/master/toolchecks, terminalerrors andcapacityUNKNOWN all held.",
+  "limits": [
+    "No driverexecution/SSH/native/Docker/clone/productimport/tests/statics orGit/HF/sourceedits.",
+    "All originalOPEN4 sourceclosures reused onheldcode; review doesnot assert actual3PASS/cleanup/overlap/capacity.",
+    "Old62fd/v2/v3 evidence remains historical; use onlyv4currentreleasepins.",
+    "Rootmustupdateexactrelease driverdigest88ecd andmetrics19e3 underexistingP5release+START3643; source858 remainsactualtestedsource,3643HFcarrier isnotretagged."
+  ]
+}

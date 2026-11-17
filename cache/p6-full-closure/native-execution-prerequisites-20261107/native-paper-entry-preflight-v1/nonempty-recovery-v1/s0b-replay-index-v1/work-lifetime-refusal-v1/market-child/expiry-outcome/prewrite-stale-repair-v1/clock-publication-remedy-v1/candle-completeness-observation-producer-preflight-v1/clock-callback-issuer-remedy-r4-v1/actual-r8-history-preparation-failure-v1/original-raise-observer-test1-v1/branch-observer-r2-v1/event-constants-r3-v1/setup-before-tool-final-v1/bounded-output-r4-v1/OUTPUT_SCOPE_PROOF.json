@@ -1,0 +1,67 @@
+{
+  "status": "STATIC_SOURCE_ONLY",
+  "old_R3": "24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d",
+  "new_R4": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+  "whole_RAW_and_AST_inverse": true,
+  "inverse_edits": [
+    {
+      "old_span": [
+        372,
+        410
+      ],
+      "new_span": [
+        372,
+        420
+      ],
+      "old_b64": "ZnJvbSBjb250ZXh0bGliIGltcG9ydCBjb250ZXh0bWFuYWdlcgo=",
+      "new_b64": "ZnJvbSBjb250ZXh0bGliIGltcG9ydCBjb250ZXh0bWFuYWdlciwgc3VwcHJlc3MK"
+    },
+    {
+      "old_span": [
+        11102,
+        11102
+      ],
+      "new_span": [
+        11112,
+        11195
+      ],
+      "old_b64": "",
+      "new_b64": "ICAgIGVtaXQgPSBwcmludAogICAgcmVwcmVzZW50ID0gcmVwcgogICAgb3V0cHV0X2ZhaWx1cmUgPSBzdXBwcmVzcyhCYXNlRXhjZXB0aW9uKQo="
+    },
+    {
+      "old_span": [
+        13304,
+        13304
+      ],
+      "new_span": [
+        13397,
+        13489
+      ],
+      "old_b64": "",
+      "new_b64": "ICAgICAgICB3aXRoIG91dHB1dF9mYWlsdXJlOgogICAgICAgICAgICBlbWl0KCJDQU5ETEVfSElTVE9SWV9SQUlTRV9ST1dTIiwgcmVwcmVzZW50KHJvd3MpKQo="
+    }
+  ],
+  "changed_scope": "one import + three pre-yield retained output locals + one post-restoration suppressed print",
+  "all_other_module_AST_exact_after_inverse": true,
+  "all_47_test_AST_and_101_cases": "EXACT",
+  "subject_helper_and_world_AST": "EXACT",
+  "old_observer_body_and_asserts": "EXACT except output setup and terminal emission",
+  "output": {
+    "marker": "CANDLE_HISTORY_RAISE_ROWS",
+    "lines_per_history_await": 1,
+    "max_rows": 32,
+    "representation": "retained builtin repr(list) prints all primitive list rows without pytest truncation; strings escaped by repr",
+    "order": "after original local/global masks, callbacks, free_tool and original restoration assertion",
+    "failure": "suppress(BaseException) applies to emission alone; original subject exception propagates through unchanged contextmanager finally",
+    "no_extra_subject_calls": true,
+    "no_frame_clock_root_getter_reads": true
+  },
+  "first_occurrence": "None unchanged; later sameCode branch conditional unchanged",
+  "compile_only": true,
+  "Mypy_runtime": "UNRUN",
+  "prior_actual": {
+    "R3_probe": "a1afb668ab9db808faa187a49142606d57db01b7d221266b0fa7f58ecad385c6",
+    "output_limit": "a8c173faff27db9d98bd30afdfad38292f2cc36d64729ad2b50f06fd47e113e1",
+    "18_arm_cause": "UNKNOWN"
+  }
+}

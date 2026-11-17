@@ -1,0 +1,21 @@
+--- PG203-b0ebe467.py
++++ run_p6_target206_private_history_pg_v1_20261117.py
+@@ -1,4 +1,4 @@
+-"""Root default private PG203 preparation; execute only after Root release."""
++"""Root default private PG206 preparation; execute only after Root release."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -30,9 +30,9 @@
+ TOOLROOT = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/pregate-private-history-fact-source-v1/repair-v2'
+ T = TOOLROOT / 'src/pregate.py'
+ TSHA = '95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6'
+-PREP = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/safe-public-bootstrap-template-v1/pg3-prep'
+-assert (HEAD, TREE, expected_count) == ('0a063a6629feb3bd5148e29b2c4b449602d4a766','51962f2ecfcac8c1abade3054b4c804fa81cff5d',2487)
+-assert work_name == 'p6-bootstrap203-private-pg-v2'
++PREP = R / '.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/router-target-selector-private-pg-preparation-v1'
++assert (HEAD, TREE, expected_count) == ('8581406cd165e62e4089b0da31320182c0485a20','3315b33c42dc86b8a6eff70dc3e369268d7a71ca',2487)
++assert work_name == 'p6-target206-private-pg-v1'
+ assert N == extended_io(PREP / 'actual-pg', R / '.cache/p6-full-closure')
+ PROTECTED = 'deploy/router/bootstrap.toml'
+ OID = '007735c8c2f6a76bc7e5788597dbf8b32228b47f'

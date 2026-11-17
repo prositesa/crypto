@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-17T05:24:06.420450+00:00",
+  "status": "READONLY_PARENT_CGROUP_OBSERVATION",
+  "rows": [
+    {
+      "target": "test",
+      "exit": 0,
+      "data": {
+        "ancestors": {
+          "/sys/fs/cgroup": {
+            "cgroup.type": "domain",
+            "memory.current": "15659008",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "6442450944",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          },
+          "/sys/fs/cgroup/init": {
+            "cgroup.type": "domain",
+            "memory.current": "15339520",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "max",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          }
+        },
+        "cgroup": "0::/init",
+        "mountinfo": "50 157 0:27 / / rw,nodev,relatime shared:35 - overlay overlay rw,lowerdir=0:1:2:3:4:5:6:7:8,upperdir=/flash/rw/disk/nvme1/test/root2,workdir=/flash/rw/disk/nvme1/test/root2_work\n51 50 0:29 / /dev rw,nosuid,relatime shared:36 - tmpfs tmpfs rw,size=65536k,mode=755,uid=32768,gid=32768\n52 51 0:30 / /dev/shm rw,nosuid,nodev,relatime shared:37 - tmpfs tmpfs rw,size=65536k,uid=32768,gid=32768\n62 50 259:0 /test/home /home/trader rw,nosuid,nodev,relatime shared:38 - ext4 /dev/nvme0n1 rw\n63 50 259:0 /test/data /data rw,nosuid,nodev,relatime shared:39 - ext4 /dev/nvme0n1 rw\n64 50 259:0 /test/sshkeys /etc/ssh/keys rw,nosuid,nodev,relatime shared:40 - ext4 /dev/nvme0n1 rw\n65 50 0:48 / /proc rw,nosuid,nodev,noexec,relatime shared:41 - proc proc rw\n66 50 0:49 / /sys rw,nosuid,nodev,noexec,relatime shared:42 - sysfs sysfs rw\n67 66 0:15 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:43 - cgroup2 cgroup2 rw,nsdelegate\n93 51 0:50 / /dev/pts rw,nosuid,noexec,relatime shared:44 - devpts devpts rw,mode=600,ptmxmode=000"
+      }
+    },
+    {
+      "target": "test2",
+      "exit": 0,
+      "data": {
+        "ancestors": {
+          "/sys/fs/cgroup": {
+            "cgroup.type": "domain",
+            "memory.current": "12800000",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "4294967296",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          },
+          "/sys/fs/cgroup/init": {
+            "cgroup.type": "domain",
+            "memory.current": "12480512",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "max",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          }
+        },
+        "cgroup": "0::/init",
+        "mountinfo": "135 203 0:31 / / rw,nodev,relatime shared:25 - overlay overlay rw,lowerdir=0:1:2:3:4:5:6:7:8,upperdir=/flash/rw/disk/nvme1/test2/root,workdir=/flash/rw/disk/nvme1/test2/root_work\n136 135 0:33 / /dev rw,nosuid,relatime shared:26 - tmpfs tmpfs rw,size=65536k,mode=755,uid=32768,gid=32768\n137 136 0:34 / /dev/shm rw,nosuid,nodev,relatime shared:27 - tmpfs tmpfs rw,size=65536k,uid=32768,gid=32768\n138 135 259:0 /test2/home /home/trader rw,nosuid,nodev,relatime shared:28 - ext4 /dev/nvme0n1 rw\n139 135 259:0 /test2/data /data rw,nosuid,nodev,relatime shared:29 - ext4 /dev/nvme0n1 rw\n140 135 259:0 /test2/sshkeys /etc/ssh/keys rw,nosuid,nodev,relatime shared:30 - ext4 /dev/nvme0n1 rw\n141 135 0:41 / /proc rw,nosuid,nodev,noexec,relatime shared:31 - proc proc rw\n142 135 0:45 / /sys rw,nosuid,nodev,noexec,relatime shared:32 - sysfs sysfs rw\n143 142 0:15 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:33 - cgroup2 cgroup2 rw,nsdelegate\n144 136 0:46 / /dev/pts rw,nosuid,noexec,relatime shared:34 - devpts devpts rw,mode=600,ptmxmode=000"
+      }
+    },
+    {
+      "target": "test3",
+      "exit": 0,
+      "data": {
+        "ancestors": {
+          "/sys/fs/cgroup": {
+            "cgroup.type": "domain",
+            "memory.current": "13357056",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "4294967296",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          },
+          "/sys/fs/cgroup/init": {
+            "cgroup.type": "domain",
+            "memory.current": "13037568",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+            "memory.max": "max",
+            "memory.peak": {
+              "error": "FileNotFoundError",
+              "status": "UNKNOWN"
+            }
+          }
+        },
+        "cgroup": "0::/init",
+        "mountinfo": "125 234 0:35 / / rw,nodev,relatime shared:15 - overlay overlay rw,lowerdir=0:1:2:3:4:5:6:7:8,upperdir=/flash/rw/disk/nvme1/test3/root,workdir=/flash/rw/disk/nvme1/test3/root_work\n126 125 0:37 / /dev rw,nosuid,relatime shared:16 - tmpfs tmpfs rw,size=65536k,mode=755,uid=32768,gid=32768\n127 126 0:38 / /dev/shm rw,nosuid,nodev,relatime shared:17 - tmpfs tmpfs rw,size=65536k,uid=32768,gid=32768\n128 125 259:0 /test3/home /home/trader rw,nosuid,nodev,relatime shared:18 - ext4 /dev/nvme0n1 rw\n129 125 259:0 /test3/data /data rw,nosuid,nodev,relatime shared:19 - ext4 /dev/nvme0n1 rw\n130 125 259:0 /test3/sshkeys /etc/ssh/keys rw,nosuid,nodev,relatime shared:20 - ext4 /dev/nvme0n1 rw\n131 125 0:42 / /proc rw,nosuid,nodev,noexec,relatime shared:21 - proc proc rw\n132 125 0:43 / /sys rw,nosuid,nodev,noexec,relatime shared:22 - sysfs sysfs rw\n133 132 0:15 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:23 - cgroup2 cgroup2 rw,nsdelegate\n134 126 0:44 / /dev/pts rw,nosuid,noexec,relatime shared:24 - devpts devpts rw,mode=600,ptmxmode=000"
+      }
+    }
+  ]
+}

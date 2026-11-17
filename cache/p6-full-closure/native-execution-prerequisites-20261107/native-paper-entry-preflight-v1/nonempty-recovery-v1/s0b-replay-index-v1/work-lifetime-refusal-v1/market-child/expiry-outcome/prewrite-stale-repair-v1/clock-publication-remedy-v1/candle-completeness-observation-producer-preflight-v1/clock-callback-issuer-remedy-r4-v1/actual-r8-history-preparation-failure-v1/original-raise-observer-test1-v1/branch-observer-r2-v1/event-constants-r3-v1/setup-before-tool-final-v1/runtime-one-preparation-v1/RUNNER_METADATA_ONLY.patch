@@ -1,0 +1,69 @@
+--- original/run_core_guard_actual_healthy1_20261117.py
++++ candidate/run_candle_observer_r3_healthy1.py
+@@ -9,11 +9,25 @@
+ import sys
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-HEAD='ba5ad10611de1d60ac9858584e07fa940e397ccb'
+-TREE='5e901ca0bffe54a732ef765628d17a3f516ab432'
+-F=R/'.claude/worktrees/p5-factory-core-guard-healthy1-a'
+-N=R/'.cache/p5-factory-core-guard-healthy1/DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A'
+-LABEL='DIAG-P5-FACTORY-CORE-GUARD-HEALTHY1-A'
++assert len(sys.argv)==4 and sys.argv[1]=='--root-execute-integrated', 'Root integration receipt and exact SHA are required'
++INTEGRATION_PATH=Path(sys.argv[2])
++assert str(INTEGRATION_PATH).replace('\\','/').startswith(str(R/'.cache').replace('\\','/')+'/')
++INTEGRATION_RAW=INTEGRATION_PATH.read_bytes()
++assert hashlib.sha256(INTEGRATION_RAW).hexdigest()==sys.argv[3]
++INTEGRATION=json.loads(INTEGRATION_RAW)
++HEAD=INTEGRATION['source_head']
++TREE=INTEGRATION['source_tree']
++assert all(type(value) is str and len(value)==40 and all(c in '0123456789abcdef' for c in value) for value in (HEAD,TREE))
++assert INTEGRATION['path']=='tests/unit/ctl/test_stage_a_wiring.py'
++assert INTEGRATION['before_sha256']=='fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9'
++assert INTEGRATION['after_sha256']=='24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d'
++assert INTEGRATION['source_freeze']=='3ed00c2cc254c7a4823e3f813a8fc806873429e621b5a4c280985dab32af07e0'
++assert INTEGRATION['actual_type1']=='b6abbf59803eca3e44edf77b1638c85152c6fd7a01b71d1746c4e13e7c1b54e2'
++assert INTEGRATION['independent_review']=='ab3b993b150f8f42ab9f127855d8a100a432858028b123582cad266d6630ddaa'
++assert INTEGRATION['physical_integration_source_only'] is True
++F=R/'.claude/worktrees/p5-candle-observer-r3-healthy1-a'
++N=R/'.cache/p5-candle-observer-r3-healthy1/DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
++LABEL='DIAG-P5-CANDLE-OBSERVER-R3-HEALTHY1-A'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+@@ -98,8 +112,12 @@
+     assert rows['tests/architecture/rules/hygiene.py']['sha256']=='1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6'
+     assert sha(WRAPPER.read_bytes())==WSHA
+     return {'head':HEAD,'tree':TREE,'metadata_count':len(rows),'public_RAW_count':len(rows)-1,'files':rows,'protected':'NAME_OID_ONLY_UNREAD_NO_CREDIT','detached_public_clean':True}
+-before=capture();bsha=dump('BEFORE.json',before)
+-SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write',)
++before=capture()
++assert before['files'][INTEGRATION['path']]['sha256']==INTEGRATION['after_sha256']
++assert before['files']['src/trader/marketdata/candle_store.py']['sha256']=='83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd'
++assert before['files']['src/trader/admin/ctl/market_source.py']['sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'
++bsha=dump('BEFORE.json',before)
++SELECTORS=('tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication',)
+ literal_inputs={};total_cases=0
+ for selector in SELECTORS:
+     name,function=selector.split('::');raw=(F/name).read_bytes();module=ast.parse(raw.decode('utf-8'))
+@@ -114,17 +132,16 @@
+             names=ast.literal_eval(n.args[0]);assert 'request' not in ({x.strip() for x in names.split(',')} if isinstance(names,str) else set(names))
+     literal_inputs[selector]={'line':nodes[0].lineno,'sha256':sha(raw),'cases':count};total_cases+=count
+ assert len(literal_inputs)==1 and total_cases==1
+-dump('START.json',{'head':HEAD,'tree':TREE,'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'DIAGNOSTIC_ORIGINAL_HEALTHY_FAILED1_FIRST_AFTER_SOURCE_GUARD_REPAIR_NO_PASSED_REPLAY','source_integration':'bee8082990d4004c6c3485c7f9a323e81af1428a7615dafbf81eb67d8aadc912','same_absence_guard_integration':'be62fa0e69773dbc109d29f8224d86d3325ae4dec8dc39ca95cc9243350a987b','same_absence_guard_type':'f2078f900599c752e4267f66b6f8e939495e47ebb37b4fc7963b6db3ad72c219','prior_guard16_failure':'25de793e8c08f75fce7fc95e1cc3bfe11b6d2f160c375358c57f8512b5a72337','fixture_integration':'8b11b5cce576b219adf6fd86eaae68b88a243c2bd8a86641246cd6d370fe4446','fixture_type':'1dc2d53cea710070801493ab7a707689bdf5d1bb1d3bbdd6a61a5a4226a70b74','fixture_review':'002b4f360c7acf28eabe94cd2697e8fda7514fbf36820c49ebbe7e46f7f5b901','original_failed16':'4c6d1903c977ba480cbe3bb14c14c7c6d89b5a7e85b635650ccdf728223777e3','review':'5660af570f64e9aee8f87c79a23e2ee7b469b7bda7c1466e9c312f651582c01c','actual_type4':'c75b2a1458e0457953a45bfbd80842e3e115b1e60f0e3b610b5a28dbe08ff45d','affected4_reason':'Store issuing constructor/Core owner/issued RiskEngine precollection/newNativeInputs7 path changed; no existing pass claimed on this source. Actual reduction/close-vsENTRY/fullkeycensus/genuineCore-owner controls.'})
++dump('START.json',{'head':HEAD,'tree':TREE,'worktree':str(F),'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'DIAGNOSTIC_ONE_ORIGINAL_HEALTHY_CANDLE_OBSERVER_NOT_ACCEPTANCE','integration_receipt_path':str(INTEGRATION_PATH),'integration_receipt_sha256':sha(INTEGRATION_RAW),'source_freeze':INTEGRATION['source_freeze'],'actual_type1':INTEGRATION['actual_type1'],'independent_review':INTEGRATION['independent_review'],'prior_actual_candle68':'779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6','prior_scope':'14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design'})
+ with (N/'OUTER.stdout.log').open('xb') as out,(N/'OUTER.stderr.log').open('xb') as err:
+     child=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(WRAPPER),str(F),LABEL,'--diagnostic','pytest','--leg','A','--label',LABEL,'--',*SELECTORS],cwd=R,env=env,stdout=out,stderr=err)
+     dump('PROCESS.json',{'workflow_pid':os.getpid(),'receipt_pid':child.pid})
+     print('RUNNING',LABEL,child.pid,flush=True)
+     code=child.wait()
+ after=capture();asha=dump('AFTER.json',after)
+-exact=before==after and sha(WRAPPER.read_bytes())==WSHA
++exact=before==after and sha(WRAPPER.read_bytes())==WSHA and sha(INTEGRATION_PATH.read_bytes())==sha(INTEGRATION_RAW)
+ dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2593metadata2592public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','expected_cases':1,'protected_aliases_before_content_io':[PROTECTED],'protected_index_metadata_omission':'skip-worktree; absent; no physical or source byte credit; original wrapper clean guard unchanged','original_governed_runner_unchanged':True})
+ print('TERMINAL',code,'ALL_PUBLIC_IDENTITY',exact,flush=True)
+-print((N/'OUTER.stdout.log').read_text(encoding='utf-8')[-3500:])
+-print((N/'OUTER.stderr.log').read_text(encoding='utf-8')[-1000:])
++print('FULL_ARTIFACTS',str(F/'.cache/linux-gate'/LABEL/'run-0001/summary.json'),str(F/'.cache/linux-gate'/LABEL/'run-0001/pytest-A.log'),flush=True)
+ assert exact
+ raise SystemExit(code)

@@ -1,0 +1,120 @@
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -48,6 +48,7 @@
+     from trader.execution.engine import ExecutionReport
+     from trader.execution.intake import IntakeResult
+     from trader.execution.settings_writes import SettingsOutcome
++    from trader.execution.system import SystemLedger
+     from trader.risk.engine import RiskEngine
+     from trader.sys.service.paper_clock import NativePaperClockBundle
+     from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -108,6 +109,12 @@
+ 
+ class NativePaperExecutionUnavailable(InvalidCommit):
+     """Original ownership or actual public inputs do not permit this operation."""
++
++
++def _original_system_ledger(records: NativePaperOrderRecords) -> SystemLedger:
++    _execution_metadata()
++    _require_object(records, NativePaperOrderRecords)
++    return records.system_ledger()
+ 
+ 
+ def _registered(settings: Settings, name: str) -> int:
+@@ -290,6 +297,7 @@
+             timing=timing,
+             boot_id=read_boot_id(),
+             settlement=self._records,
++            system=_original_system_ledger(self._records),
+         )
+         self._engine.bind_order_machine(self._records)
+         self._records.bind_engine(self._engine)
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -22,12 +22,16 @@
+ from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service import test_native_paper_read_data as read_cases
+ from tests.unit.service import test_native_paper_service as service_cases
++from tests.unit.service import test_native_paper_system_journal as system_cases
+ from trader.execution.settings_writes import SettingsVerdict
+ from trader.marketdata.session import MarketHub
+ from trader.risk.memory_store import InvalidCommit
+ from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_config import NativePaperConfigurationOwner
++from trader.store.audit_db import AuditLog
++from trader.store.repos.events import read_events
+ from trader.store.repos.paper import PaperRepository
++from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+ from trader.sys.service import paper_execution, paper_financial_source, paper_service
+ from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+@@ -36,14 +40,18 @@
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import SystemClock
+ from trader_domain.contract_family import ContractVenue
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import plain_object
++from trader_domain.venue_write_binding import WriteOperation
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Iterator
+     from pathlib import Path
+     from threading import Event
++
++    from trader.store.connection import WriterConnection
+ 
+ 
+ @asynccontextmanager
+@@ -815,6 +823,9 @@
+             await service.start_execution()
+             intent = _actual_new_intent(owner)
+             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++            assert owner._engine._system is owner._records.system_ledger()
++            key = DispatchKey(intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
++            assert owner._records.record(key) is None
+             outcome = await service.prepare_settings(intent, deadline_ns=deadline)
+             held = owner._intake.latest(intent)
+             assert held is not None
+@@ -822,6 +833,15 @@
+             assert held.answer.approval is not None
+             held.answer.approval.verify()
+             assert outcome.verdict is SettingsVerdict.READY
++            assert outcome.writes == (WriteOperation.LEVERAGE,)
++            assert outcome.leverage is not None
++            assert owner._records.dispatch_state(key) == "OUTCOME"
++            assert owner._records.order(key) is None
++            record = owner._records.record(key)
++            assert record is not None
++            assert record.kind is None
++            events = await _actual_system_events(owner)
++            system_cases._assert_actual_setting_history(events, key, outcome.leverage)
+             owners = owner._settings._owners
+             assert owners is not None
+             assert owners.records is owner._records
+@@ -1307,3 +1327,24 @@
+                     await service.close()
+ 
+     run_async(scenario())
++
++
++async def _actual_system_events(
++    owner: NativePaperExecution,
++) -> tuple[tuple[str, PaperRiskEvent], ...]:
++    paper = owner._runtime._paper
++    assert paper is not None
++
++    def read(writer: WriterConnection) -> tuple[tuple[str, PaperRiskEvent], ...]:
++        assert writer is paper.owner._writer
++        assert not writer.transaction_active
++        AuditLog(writer, paper.owner.clock).verify()
++        events = tuple(
++            (event.event_id, PaperRiskEvent.model_validate_json(canonical_bytes(event.payload)))
++            for event in read_events(writer, after=0, limit=1000)
++            if event.kind == PAPER_RISK_EVENT_KIND
++        )
++        assert events
++        return events
++
++    return await paper.owner.run(read)

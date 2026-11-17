@@ -1,0 +1,270 @@
+--- r1/src/trader/sys/service/execution_bootstrap.py
++++ r2/src/trader/sys/service/execution_bootstrap.py
+@@ -358,6 +358,9 @@
+         # Created at this original constructor, before any child exists. The
+         # startup task retains these exact closures before its first await.
+         self._paper_publish, self._paper_select = _make_paper_child(self, settings, store)
++        self._paper_child_roles = _capture_paper_child_roles(
++            (self._paper_publish, self._paper_select)
++        )
+ 
+     async def start_paper(self) -> NativePaperRuntime | None:
+         """Observe one birth and its first deadline; late completion is not admission."""
+@@ -366,9 +369,10 @@
+             raise RuntimeInputsUnavailableError("PAPER_PUBLIC_STARTUP_OWNER_REQUIRED")
+         if self._paper_startup is None:
+             deadline = self._clock.monotonic_ns() + _startup_wait(self._settings) * 1_000_000
+-            publish, select = self._paper_publish, self._paper_select
++            publish, select = _paper_child_operations(self)
++            roles = self._paper_child_roles
+             self._paper_deadline = deadline
+-            task = asyncio.create_task(self._start_paper(publish, select, deadline))
++            task = asyncio.create_task(self._start_paper(publish, select, roles, deadline))
+             self._paper_startup = task
+             task.add_done_callback(_observe_paper_start)
+         task = self._paper_startup
+@@ -389,25 +393,25 @@
+     def paper_service_for_admin(self) -> NativePaperService | None:
+         """Metadata-only access to the original child; no late first-seen nomination."""
+         _paper_bootstrap_definition()
+-        return None if self._closed else self._paper_select()
++        return None if self._closed else _paper_child_operations(self)[1]()
+ 
+     def paper_service_selector(self) -> Callable[[], NativePaperService | None]:
+         """Capture this constructor's reader before startup at the Admin caller."""
+         _paper_bootstrap_definition()
+-        select = self._paper_select
++        select = _paper_child_operations(self)[1]
+         select()
+         return select
+ 
+     async def submit_paper(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+         _paper_bootstrap_definition()
+-        service = self._paper_select()
++        service = _paper_child_operations(self)[1]()
+         if self._closed or service is None or self._paper_ready_runtime is None:
+             raise RuntimeInputsPendingError("PAPER_EXECUTION_STARTUP_REQUIRED")
+         return await _paper_service_operations().submit(service, intent, deadline_ns=deadline_ns)
+ 
+     async def evaluate_paper(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
+         _paper_bootstrap_definition()
+-        service = self._paper_select()
++        service = _paper_child_operations(self)[1]()
+         if self._closed or service is None or self._paper_ready_runtime is None:
+             raise RuntimeInputsPendingError("PAPER_EXECUTION_STARTUP_REQUIRED")
+         return await _paper_service_operations().evaluate(service, intent, deadline_ns=deadline_ns)
+@@ -416,7 +420,7 @@
+         self, intent: TradeIntent, *, deadline_ns: int
+     ) -> SettingsOutcome:
+         _paper_bootstrap_definition()
+-        service = self._paper_select()
++        service = _paper_child_operations(self)[1]()
+         if self._closed or service is None or self._paper_ready_runtime is None:
+             raise RuntimeInputsPendingError("PAPER_EXECUTION_STARTUP_REQUIRED")
+         return await _paper_service_operations().prepare_settings(
+@@ -463,9 +467,11 @@
+         self,
+         publish: Callable[[NativePaperService], None],
+         select: Callable[[], NativePaperService | None],
++        roles: tuple[tuple[object, ...], ...],
+         deadline: int,
+     ) -> NativePaperRuntime | None:
+         _paper_bootstrap_definition()
++        _paper_child_roles_current(roles)
+         hub, source, parts, waiter = (
+             self._hub,
+             self._paper_public_source,
+@@ -482,6 +488,7 @@
+             reads = _paper_service_operations().hub_reads(hub)
+             readiness = await reads.wait_until_ready(hub, remaining / 1_000_000_000)
+             _paper_bootstrap_definition()
++            _paper_child_roles_current(roles)
+             select()
+             if self.closed_now():
+                 return None
+@@ -510,19 +517,22 @@
+             wiring=self._public,
+             keys=keys,
+         )
++        _paper_child_roles_current(roles)
+         publish(service)  # Original constructor return, before the first child await.
+-        return await self._observe_paper_service(service, select, deadline)
++        return await self._observe_paper_service(service, select, roles, deadline)
+ 
+     async def _observe_paper_service(
+         self,
+         service: NativePaperService,
+         select: Callable[[], NativePaperService | None],
++        roles: tuple[tuple[object, ...], ...],
+         deadline: int,
+     ) -> NativePaperRuntime | None:
+         while not self.closed_now():
+             remaining = deadline - self._clock.monotonic_ns()
+             if remaining <= 0:
+                 return None
++            _paper_child_roles_current(roles)
+             if select() is not service:
+                 raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_CHANGED")
+             operations = _paper_service_operations()
+@@ -533,12 +543,14 @@
+                         await asyncio.sleep(0)
+                         continue
+                     _paper_bootstrap_definition()
++                    _paper_child_roles_current(roles)
+                     if select() is not service or self.closed_now():
+                         return None
+                     await _paper_service_operations().start_execution(service)
+             except TimeoutError:
+                 return None
+             _paper_bootstrap_definition()
++            _paper_child_roles_current(roles)
+             if (
+                 select() is not service
+                 or self.closed_now()
+@@ -552,7 +564,7 @@
+     async def _retire_paper(self) -> asyncio.CancelledError | None:
+         cancelled_start: asyncio.CancelledError | None = None
+         _paper_bootstrap_definition()
+-        service = self._paper_select()
++        service = _paper_child_operations(self)[1]()
+         if service is not None:
+             operations = _paper_service_operations()
+             if self._paper_close is None:
+@@ -1059,6 +1071,70 @@
+     return publish, select
+ 
+ 
++def _capture_paper_child_roles(
++    operations: tuple[Callable[..., object], ...],
++) -> tuple[tuple[object, ...], ...]:
++    rows: list[tuple[object, ...]] = []
++    for offered in operations:
++        fn: object = offered
++        if type(fn) is not FunctionType:
++            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++        rows.append(
++            (
++                fn,
++                fn.__code__,
++                fn.__globals__,
++                fn.__closure__,
++                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++                fn.__defaults__,
++                fn.__kwdefaults__,
++            )
++        )
++    return tuple(rows)
++
++
++def _paper_child_roles_current(roles: tuple[tuple[object, ...], ...]) -> None:
++    _paper_bootstrap_definition()
++    for role in roles:
++        if type(role) is not tuple or len(role) != len(
++            ("fn", "code", "home", "cells", "values", "defaults", "keywords")
++        ):
++            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++        fn, code, home, cells, values, defaults, keywords = role
++        if (
++            type(fn) is not FunctionType
++            or type(values) is not tuple
++            or fn.__code__ is not code
++            or fn.__globals__ is not home
++            or fn.__closure__ is not cells
++            or fn.__defaults__ is not defaults
++            or fn.__kwdefaults__ is not keywords
++            or len(fn.__closure__ or ()) != len(values)
++            or any(
++                cell.cell_contents is not value
++                for cell, value in zip(fn.__closure__ or (), values, strict=True)
++            )
++        ):
++            raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++
++
++def _paper_child_operations(
++    owner: ProductionExecutionBootstrap,
++) -> tuple[Callable[[NativePaperService], None], Callable[[], NativePaperService | None]]:
++    _paper_bootstrap_definition()
++    fields = object.__getattribute__(owner, "__dict__")
++    roles = fields.get("_paper_child_roles")
++    if type(roles) is not tuple or len(roles) != len(("publish", "select")):
++        raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++    _paper_child_roles_current(roles)
++    if (
++        fields.get("_paper_publish") is not roles[0][0]
++        or fields.get("_paper_select") is not roles[1][0]
++    ):
++        raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++    return fields["_paper_publish"], fields["_paper_select"]
++
++
+ def _complete_paper_bootstrap_definition() -> Callable[[], None]:
+     namespace = globals()
+     kind = ProductionExecutionBootstrap
+@@ -1080,6 +1156,9 @@
+         (name, namespace[name])
+         for name in (
+             "_make_paper_child",
++            "_paper_child_operations",
++            "_paper_child_roles_current",
++            "_capture_paper_child_roles",
+             "_paper_service_operations",
+             "_paper_service_role",
+             "_startup_wait",
+@@ -1102,6 +1181,7 @@
+         (name, namespace.get(name, absent))
+         for name in (
+             "type",
++            "vars",
+             "len",
+             "tuple",
+             "any",
+--- r1/tests/unit/service/test_default_paper_full_path.py
++++ r2/tests/unit/service/test_default_paper_full_path.py
+@@ -296,3 +296,46 @@
+                 await owner.reap()
+ 
+     run_async(scenario())
++
++
++@pytest.mark.parametrize("damage", ["selector-alias", "selector-code"])
++def test_original_birth_selector_refuses_mutable_callback_before_delegate(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    async def scenario() -> None:
++        with loopback_rig() as rig:
++            assert isinstance(rig.clock, SystemClock)
++            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
++                settings,
++                store,
++                _core,
++            ):
++                owner = ProductionExecutionBootstrap(settings, store)
++                selector = owner.paper_service_selector()
++                assert selector() is None
++                calls: list[bool] = []
++                original = owner._paper_select
++                role = owner._paper_child_roles[1]
++                try:
++                    with monkeypatch.context() as mutation:
++                        if damage == "selector-alias":
++
++                            def donor() -> None:
++                                calls.append(True)
++
++                            mutation.setattr(owner, "_paper_select", donor)
++                        else:
++                            # Same original FunctionType; mutable code is checked before call.
++                            changed = role[1].replace(co_name="donated_selector")
++                            mutation.setattr(original, "__code__", changed)
++                        with pytest.raises(
++                            RuntimeInputsUnavailableError,
++                            match="PAPER_ORIGINAL_CHILD_BINDING_CHANGED",
++                        ):
++                            owner.paper_service_for_admin()
++                        assert calls == []
++                    assert selector() is None
++                finally:
++                    await owner.reap()
++
++    run_async(scenario())

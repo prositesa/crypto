@@ -1,0 +1,167 @@
+{
+  "status": "PLAN_ONLY_AWAIT_ROOT_REVIEW_AND_DISPATCH_RELEASE",
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\RESULT.json",
+    "sha256": "80feaea46bd20c0c13ac934ff479bb0eff2c66dec512b1cae986b9dea1958485"
+  },
+  "wrapper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\run_with_receipt.py",
+    "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+      "literal_cases": 1,
+      "lines": [
+        58,
+        68
+      ],
+      "body_sha256": "e0d0c92ca91324b41bdb4085ce618e5c8e30bc756830bfad56db687f060a4a37",
+      "AST_sha256": "d60129ec3871a86e43da101ed87b3a30243f5712a95b76c68d0308dd01bfded9"
+    },
+    {
+      "selector": "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+      "literal_cases": 1,
+      "lines": [
+        75,
+        89
+      ],
+      "body_sha256": "5a5c41c2c6496cc884d9086516705a6bafedffe3b732490f9b81153d374e041d",
+      "AST_sha256": "30b39792eb2ddb6f391645b0ed81f28120760a93fdd715de02c03a9f3302700a"
+    },
+    {
+      "selector": "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases",
+      "literal_cases": 1,
+      "lines": [
+        75,
+        78
+      ],
+      "body_sha256": "d23b18d25f892ea1cac40a082fb682ba5d18af92a4325bd7c93c294eac46d929",
+      "AST_sha256": "e3488b62c384a79823e7a74e62c95c83ff3482fd0b06c39969e4565ec8793112"
+    }
+  ],
+  "jobs": [
+    {
+      "target": "test",
+      "literal_login": "root@172.31.0.3",
+      "port": 22,
+      "expected_hostname": "trader-test",
+      "architecture": "aarch64",
+      "cpus_expected": 16,
+      "python_expected": "3.14.8",
+      "memory_max_expected_bytes": 6442450944,
+      "source_HEAD": "8581406cd165e62e4089b0da31320182c0485a20",
+      "source_workname": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test",
+      "source_state_required": "Existing or Root-created dedicated detached clean exactHEAD clone; no new source changes. Three separate worknames prevent local numbered-run/report collisions. Not created in this planning task.",
+      "label": "DIAG-P56-SMALL-858-TEST-A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\run_with_receipt.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test",
+        "DIAG-P56-SMALL-858-TEST-A",
+        "--diagnostic",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--label",
+        "DIAG-P56-SMALL-858-TEST-A",
+        "--target",
+        "test",
+        "--",
+        "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+        "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+        "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases"
+      ],
+      "literal_test_count": 3,
+      "expected_step": "pytest-A",
+      "expected_run_base": "/data/test-runs",
+      "expected_private_base": "/data/s",
+      "expected_venv": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test\\.cache\\linux-gate\\DIAG-P56-SMALL-858-TEST-A\\receipt.json",
+      "canonical_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P56-SMALL-858-TEST-A.json"
+    },
+    {
+      "target": "test2",
+      "literal_login": "root@172.31.0.4",
+      "port": 22,
+      "expected_hostname": "trader-test2",
+      "architecture": "aarch64",
+      "cpus_expected": 16,
+      "python_expected": "3.14.8",
+      "memory_max_expected_bytes": 4294967296,
+      "source_HEAD": "8581406cd165e62e4089b0da31320182c0485a20",
+      "source_workname": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test2",
+      "source_state_required": "Existing or Root-created dedicated detached clean exactHEAD clone; no new source changes. Three separate worknames prevent local numbered-run/report collisions. Not created in this planning task.",
+      "label": "DIAG-P56-SMALL-858-TEST2-A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\run_with_receipt.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test2",
+        "DIAG-P56-SMALL-858-TEST2-A",
+        "--diagnostic",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--label",
+        "DIAG-P56-SMALL-858-TEST2-A",
+        "--target",
+        "test2",
+        "--",
+        "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+        "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+        "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases"
+      ],
+      "literal_test_count": 3,
+      "expected_step": "pytest-A",
+      "expected_run_base": "/data/test-runs",
+      "expected_private_base": "/data/s",
+      "expected_venv": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test2\\.cache\\linux-gate\\DIAG-P56-SMALL-858-TEST2-A\\receipt.json",
+      "canonical_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P56-SMALL-858-TEST2-A.json"
+    },
+    {
+      "target": "test3",
+      "literal_login": "root@172.31.0.5",
+      "port": 22,
+      "expected_hostname": "trader-test3",
+      "architecture": "aarch64",
+      "cpus_expected": 16,
+      "python_expected": "3.14.8",
+      "memory_max_expected_bytes": 4294967296,
+      "source_HEAD": "8581406cd165e62e4089b0da31320182c0485a20",
+      "source_workname": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test3",
+      "source_state_required": "Existing or Root-created dedicated detached clean exactHEAD clone; no new source changes. Three separate worknames prevent local numbered-run/report collisions. Not created in this planning task.",
+      "label": "DIAG-P56-SMALL-858-TEST3-A",
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-three-small-probe-plan-v1\\run_with_receipt.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test3",
+        "DIAG-P56-SMALL-858-TEST3-A",
+        "--diagnostic",
+        "router-pytest",
+        "--leg",
+        "A",
+        "--label",
+        "DIAG-P56-SMALL-858-TEST3-A",
+        "--target",
+        "test3",
+        "--",
+        "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+        "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+        "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases"
+      ],
+      "literal_test_count": 3,
+      "expected_step": "pytest-A",
+      "expected_run_base": "/data/test-runs",
+      "expected_private_base": "/data/s",
+      "expected_venv": "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test3\\.cache\\linux-gate\\DIAG-P56-SMALL-858-TEST3-A\\receipt.json",
+      "canonical_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P56-SMALL-858-TEST3-A.json"
+    }
+  ],
+  "source_HEAD": "8581406cd165e62e4089b0da31320182c0485a20",
+  "no_dispatch": true
+}

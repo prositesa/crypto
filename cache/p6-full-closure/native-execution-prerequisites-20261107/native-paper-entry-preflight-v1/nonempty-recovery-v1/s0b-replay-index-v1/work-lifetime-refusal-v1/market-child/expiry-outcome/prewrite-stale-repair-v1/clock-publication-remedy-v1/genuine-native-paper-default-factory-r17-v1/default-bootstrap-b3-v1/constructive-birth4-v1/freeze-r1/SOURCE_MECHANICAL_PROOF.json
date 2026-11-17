@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-17T06:29:06.631145+00:00",
+  "freeze": "0713710682e1f1d0fe2cb383da15872349f64c2cd51eebfbd6a5ff525dfbde10",
+  "checks": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before_sha256": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "after_sha256": "c466048ba35201b03eddea527b6b919ab7965f72b436d859daeaf891538a2893",
+      "held": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before_sha256": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "after_sha256": "550af32c6912c063f202ed00b3c613a3b006bd26885e0657cd66278c5424f20a",
+      "held": true
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_sha256": "b49d6206b112bd2157876add89f1bfbc481c427b8ec50ef908a6e372fe8bda5b",
+      "after_sha256": "6fd761b63968be9227b2790408ef4ccbed114b241678fdffe9ac1a3a928a6335",
+      "held": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before_sha256": "34d05239141233c50151206c0c75b16efa52dbbec5991e20faadabbe483743a0",
+      "after_sha256": "d1c5ba829aeafbe595ef5c570b0ca49ff0a4ad1afaa9ba8b8c966aedb690b7f6",
+      "held": true
+    }
+  ],
+  "original_Service_init_AST_exact": true,
+  "ordinary_original_restore": "BYTE_INVERSE before/after strings exact perfile; no oldbody moved",
+  "native_allocation": "Original Service has native type metaclass, classMRO(kind,object), no customnew; constructor op guards before object.__new__ and fulloriginal__init__ beforedispatch.",
+  "tuple4": "NormalService+Engine rowwrites unchanged except explicit pendingregistration branches; birthrow variants samewidth.",
+  "weak_parent": "No hash/eq/getter onopaqueparent; nativeweakref and nativepartial dictionarypop callback. Existing origins.data identity checked beforeconsumption; methods metadata censed.",
+  "test_dependency": "input_cases import references originalservicecases module while partialimport; no newtop-level reference to service_cases symbols, new helper consumed only when tests run. Original _offloop_actual_core returnsWriterThread correctforcore_census.",
+  "prior_proof_attempt": "Inline proof first attempt incorrectly matched test filename suffix as product filename and StopIteration before anyfilewrite. Corrected exact logicalpath predicate here; no sourcechange.",
+  "scope": "No self independent review claim. Runtime/typeunrun."
+}

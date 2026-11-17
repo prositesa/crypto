@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p56-small-858-test3",
+ "label": "DIAG-P56-SMALL-858-TEST3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P56-SMALL-858-TEST3-A",
+  "--target",
+  "test3",
+  "--",
+  "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+  "tests/unit/store/test_writer_lock.py::test_acquire_writes_the_holder_record_and_release_blanks_it",
+  "tests/unit/domain/test_clock.py::test_system_clock_monotonic_never_decreases"
+ ],
+ "before": {
+  "utc": "2026-11-17T05:36:10Z",
+  "head": "8581406cd165e62e4089b0da31320182c0485a20",
+  "tree": "3315b33c42dc86b8a6eff70dc3e369268d7a71ca",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "4c62cd4222a59d6b44606e821fb0f4230b8d1f087b1f4efadfbdbfe9c11b9201"
+ },
+ "after": {
+  "utc": "2026-11-17T05:36:45Z",
+  "head": "8581406cd165e62e4089b0da31320182c0485a20",
+  "tree": "3315b33c42dc86b8a6eff70dc3e369268d7a71ca",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "4c62cd4222a59d6b44606e821fb0f4230b8d1f087b1f4efadfbdbfe9c11b9201"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P56-SMALL-858-TEST3-A: router pytest-A: strict checks passed; pytest-A {'passed': 3}; .cache/linux-gate/DIAG-P56-SMALL-858-TEST3-A/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

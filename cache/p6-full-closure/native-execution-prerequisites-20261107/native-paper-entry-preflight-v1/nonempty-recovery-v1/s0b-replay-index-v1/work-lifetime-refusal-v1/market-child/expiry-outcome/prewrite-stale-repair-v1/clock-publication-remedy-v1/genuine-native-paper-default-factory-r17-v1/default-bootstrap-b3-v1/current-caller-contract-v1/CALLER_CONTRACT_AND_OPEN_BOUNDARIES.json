@@ -1,0 +1,31 @@
+{
+  "status": "SOURCE_BOUNDARY_OPEN_NO_EXTRA_EDITS",
+  "at_utc": "2026-11-17T05:57:21.650063+00:00",
+  "bootstrap_checkpoint": "ca96fc8acff691a11e1e84db20df80dfccdbc4cb7772f5f841dc0c2faa62a1ac",
+  "current_callers": {
+    "src/trader/sys/service/app.py": "df83fbadd96e1403d63e3fb5effa78cda5191bc81611b83b9a21507d460bc7b3",
+    "src/trader/sys/service/admin_composition.py": "bb643920a623fefd482c30d5b46bd982007e7d0e912c5a9cfcbfd8ac12867063"
+  },
+  "actual_path": [
+    "app.production_ports:208 actual Bootstrap constructor(settings,store)",
+    "app.production_ports:216 actual AdminServerFactory(store,settings,bootstrap) before PAPER child",
+    "app.run/start_owned:717 ports.bootstrap.start_paper normal attribute lookup after other awaits",
+    "AdminServerFactory.__init__:387-405 currently stores Bootstrap; futureC must capture genuine childselector here or via originalconstructor return before child/await"
+  ],
+  "new_private_contract": {
+    "getter": "Bootstrap.paper_service_selector() returns same original constructor-created select function after nativefunction metadata and current empty/child mirror checks",
+    "result": "None before actualoriginal Service constructor return; same Service afterward; no new Service nomination from currentmirror",
+    "caller_obligation": "Capture function and full nativefunction metadata from actual Bootstrapconstructor chain BEFORE any child/await; authenticate before every callback. It is not acceptable to nominate first nonNone currentfield or derive issuance from coherent selfmatching mutable roles.",
+    "closed_lifetime": "Selector currently validates original identity; consumer must also refuse closed bootstrap/service lifetime through authenticated owning operation, not assume raw child availability grants read/entry.",
+    "future_admin_scope": "AdminC implementation not authored underB3 lease; no generic Protocol grant or callercheck",
+    "old_abi": "No Source5/Native9/10/4/8/RuntimeMetadata/Storebridge width changed"
+  },
+  "known_gaps": [
+    "B3 matching closure+roles on currentmutable instance cannot prove earliest issuance if coherently replaced before actual earliercaller capture. No existing Bootstrap per-instance originalauthority found at app start call.",
+    "Existing app flow still starts generic _start_execution after PAPER initializer; that uses bootstrap.factory/open_inputs original LIVE contract and may remainUNCOMPOSED with keylessPAPER. This does not negate B3 ownedPAPER internaloperations nor establish defaultstrategy consumer.",
+    "Normal strategy/default decision consumer not demonstrated by manually constructed internal TradeIntent test.",
+    "Persisted IOCterminal/CREATED/SENT recovery may be refused in Service restore_startup_risk before A4 owner; maintenance owns trace, no productguard changes by B3."
+  ],
+  "extra_path_request": "Root must determine minimal earliercaller handoff; exact app/admin preimages above before any additional authorlease. This packet does not authorize their mutation.",
+  "checks": "READONLY SOURCE metadata only; no imports/runtime/Mypy/physical edits"
+}

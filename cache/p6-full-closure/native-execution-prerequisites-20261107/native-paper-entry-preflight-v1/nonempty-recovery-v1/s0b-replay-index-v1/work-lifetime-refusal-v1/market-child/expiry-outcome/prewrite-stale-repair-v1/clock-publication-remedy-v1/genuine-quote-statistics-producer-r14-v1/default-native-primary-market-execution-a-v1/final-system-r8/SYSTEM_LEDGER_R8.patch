@@ -1,0 +1,216 @@
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -117,6 +117,58 @@
+     return records.system_ledger()
+ 
+ 
++def _hold_system_ledger(
++    _verified: object,
++) -> Callable[[NativePaperOrderRecords], SystemLedger]:
++    operations: list[FunctionType] = []
++    for value in (_original_system_ledger, _execution_metadata):
++        candidate: object = value
++        if type(candidate) is not FunctionType:
++            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_SYSTEM_DEFINITION_CHANGED")
++        operations.append(candidate)
++    roles: tuple[_DefinitionRole, ...] = tuple(
++        (
++            fn,
++            fn.__code__,
++            fn.__globals__,
++            fn.__closure__,
++            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
++            fn.__defaults__,
++            fn.__kwdefaults__,
++            tuple((fn.__kwdefaults__ or {}).items()),
++        )
++        for fn in operations
++    )
++    operation, guard = operations
++    native_len, native_zip = len, zip
++    error = NativePaperExecutionUnavailable
++
++    def original(records: NativePaperOrderRecords) -> SystemLedger:
++        for fn, code, home, cells, values, defaults, keywords, items in roles:
++            if (
++                fn.__code__ is not code
++                or fn.__globals__ is not home
++                or fn.__closure__ is not cells
++                or fn.__defaults__ is not defaults
++                or fn.__kwdefaults__ is not keywords
++                or native_len(fn.__closure__ or ()) != native_len(values)
++                or native_len(fn.__kwdefaults__ or {}) != native_len(items)
++            ):
++                raise error("PAPER_EXECUTION_SYSTEM_DEFINITION_CHANGED")
++            for cell, expected in native_zip(cells or (), values, strict=True):
++                if cell.cell_contents is not expected:
++                    raise error("PAPER_EXECUTION_SYSTEM_DEFINITION_CHANGED")
++            if keywords is not None:
++                for name, expected in items:
++                    if keywords.get(name) is not expected:
++                        raise error("PAPER_EXECUTION_SYSTEM_DEFINITION_CHANGED")
++        guard()
++        result: SystemLedger = operation(records)
++        return result
++
++    return original
++
++
+ def _registered(settings: Settings, name: str) -> int:
+     rows = tuple(key for key in REGISTERED_KEYS if key.name == name)
+     if len(rows) != 1:
+@@ -210,7 +262,7 @@
+         financial: NativePaperFinancialSource,
+         hub: MarketHub,
+     ) -> None:
+-        _execution_metadata()
++        system_ledger = _hold_system_ledger(_execution_metadata())
+         if type(self) is not NativePaperExecution or self in _ISSUED:
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_OWNER_REQUIRED")
+         _require_object(preview, NativePaperInputs)
+@@ -297,7 +349,7 @@
+             timing=timing,
+             boot_id=read_boot_id(),
+             settlement=self._records,
+-            system=_original_system_ledger(self._records),
++            system=system_ledger(self._records),
+         )
+         self._engine.bind_order_machine(self._records)
+         self._records.bind_engine(self._engine)
+@@ -1295,7 +1347,7 @@
+     return tuple(roles)
+ 
+ 
+-def _make_execution_metadata() -> Callable[[], None]:
++def _make_execution_metadata() -> Callable[[], object]:
+     namespace = globals()
+     roles = _execution_definition()
+     absent = object()
+@@ -1426,7 +1478,7 @@
+     )
+     current_values = tuple(cell.cell_contents for cell in current_cells or ())
+ 
+-    def checked() -> None:
++    def checked() -> object:
+         if (
+             current.__code__ is not current_code
+             or current.__globals__ is not current_home
+@@ -1439,6 +1491,7 @@
+             if cell.cell_contents is not expected:
+                 raise error("PAPER_EXECUTION_ORIGINAL_CHECKER_REQUIRED")
+         current()
++        return None
+ 
+     return checked
+ 
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -1348,3 +1348,108 @@
+         return events
+ 
+     return await paper.owner.run(read)
++
++
++def _system_ledger_donor(_records: object) -> None:
++    globals()["_PAPER_EXECUTION_SYSTEM_TEST_CALLS"].append(True)
++
++
++@contextmanager
++def _donate_after_original_boot(
++    mutation: pytest.MonkeyPatch, original: FunctionType, donor: FunctionType, damage: str
++) -> Iterator[list[bool]]:
++    code = paper_execution.read_boot_id.__code__
++    constructor = paper_execution.NativePaperExecution.__init__.__code__
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(tools) if name is None)
++    seen: list[bool] = []
++
++    def returned(actual: object, _offset: int, value: object) -> None:
++        if actual is code and not seen:
++            caller = sys._getframe(1).f_back
++            if caller is not None and caller.f_code is constructor:
++                assert type(value) is str
++                assert type(caller.f_locals["self"]) is NativePaperExecution
++                if damage == "alias":
++                    mutation.setattr(paper_execution, "_original_system_ledger", donor)
++                else:
++                    mutation.setattr(original, "__code__", donor.__code__)
++                seen.append(True)
++
++    monitor.use_tool_id(tool, "original-boot-system-ledger-donation")
++    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
++    local = monitor.get_local_events(tool, code)
++    try:
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield seen
++    finally:
++        monitor.set_local_events(tool, code, local)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++async def _system_boot_donation_case(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++        assert isinstance(rig.clock, SystemClock)
++        async with (
++            input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
++            service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
++        ):
++            service = NativePaperService(
++                settings,
++                store,
++                public_source=source,
++                public_parts=parts,
++                wiring=wiring,
++                keys=(service_cases.BTC,),
++            )
++            original: object = paper_execution._original_system_ledger
++            donor: object = _system_ledger_donor
++            assert type(original) is FunctionType
++            assert type(donor) is FunctionType
++            original_code = original.__code__
++            assert original.__closure__ is None
++            assert donor.__closure__ is None
++            assert original_code.co_flags == donor.__code__.co_flags
++            calls: list[bool] = []
++            with monkeypatch.context() as mutation:
++                mutation.setitem(original.__globals__, "_PAPER_EXECUTION_SYSTEM_TEST_CALLS", calls)
++                mutation.setitem(donor.__globals__, "_PAPER_EXECUTION_SYSTEM_TEST_CALLS", calls)
++                with _donate_after_original_boot(mutation, original, donor, damage) as seen:
++                    with pytest.raises(NativePaperExecutionUnavailable) as refusal:
++                        await service.start()
++                    assert seen == [True]
++                    assert calls == []
++                    startup = vars(service)["_startup"]
++                    assert type(startup) is asyncio.Task
++                    assert startup.done()
++                    assert startup.exception() is refusal.value
++                    assert vars(service)["_execution"] is None
++            assert paper_execution._original_system_ledger is original
++            assert original.__code__ is original_code
++            with pytest.raises(NativePaperExecutionUnavailable) as retired:
++                await service.close()
++            assert retired.value is refusal.value
++            assert service._retirement is not None
++            assert service._retirement.done()
++            assert calls == []
++
++
++@pytest.mark.parametrize("damage", ["alias", "code"])
++def test_original_boot_return_refuses_system_helper_donation_and_restores(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    async def scenario() -> None:
++        await _system_boot_donation_case(tmp_path / "refused", monkeypatch, damage)
++        async with _owner_case(tmp_path / "restored", monkeypatch) as (service, owner):
++            assert owner._engine._system is owner._records.system_ledger()
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner.risk is preview.risk
++            assert service.execution == (False, 0)
++
++    run_async(scenario())

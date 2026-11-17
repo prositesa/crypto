@@ -1,0 +1,101 @@
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -12,7 +12,7 @@
+ import weakref
+ from contextlib import asynccontextmanager
+ from dataclasses import dataclass
+-from types import FunctionType, ModuleType
++from types import CellType, CodeType, FunctionType, ModuleType
+ from typing import TYPE_CHECKING, Protocol, cast
+ 
+ from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
+@@ -474,7 +474,7 @@
+         self,
+         publish: Callable[[NativePaperService], None],
+         select: Callable[[], NativePaperService | None],
+-        roles: tuple[tuple[object, ...], ...],
++        roles: tuple[_PaperChildRole, ...],
+         deadline: int,
+     ) -> NativePaperRuntime | None:
+         _paper_bootstrap_definition()
+@@ -532,7 +532,7 @@
+         self,
+         service: NativePaperService,
+         select: Callable[[], NativePaperService | None],
+-        roles: tuple[tuple[object, ...], ...],
++        roles: tuple[_PaperChildRole, ...],
+         deadline: int,
+     ) -> NativePaperRuntime | None:
+         while not self.closed_now():
+@@ -1079,13 +1079,24 @@
+     return publish, select
+ 
+ 
++type _PaperChildRole = tuple[
++    FunctionType,
++    CodeType,
++    dict[str, object],
++    tuple[CellType, ...] | None,
++    tuple[object, ...],
++    tuple[object, ...] | None,
++    dict[str, object] | None,
++]
++
++
+ def _capture_paper_child_roles(
+     operations: tuple[Callable[..., object], ...],
+-) -> tuple[tuple[object, ...], ...]:
+-    rows: list[tuple[object, ...]] = []
++) -> tuple[_PaperChildRole, ...]:
++    rows: list[_PaperChildRole] = []
+     for offered in operations:
+         fn: object = offered
+-        if type(fn) is not FunctionType:
++        if not isinstance(fn, FunctionType) or type(fn) is not FunctionType:
+             raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
+         rows.append(
+             (
+@@ -1101,8 +1112,9 @@
+     return tuple(rows)
+ 
+ 
+-def _paper_child_roles_current(roles: tuple[tuple[object, ...], ...]) -> None:
++def _paper_child_roles_current(roles: tuple[_PaperChildRole, ...]) -> tuple[FunctionType, ...]:
+     _paper_bootstrap_definition()
++    functions: list[FunctionType] = []
+     for role in roles:
+         if type(role) is not tuple or len(role) != len(
+             ("fn", "code", "home", "cells", "values", "defaults", "keywords")
+@@ -1124,6 +1136,8 @@
+             )
+         ):
+             raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
++        functions.append(fn)
++    return tuple(functions)
+ 
+ 
+ def _paper_child_operations(
+@@ -1134,13 +1148,13 @@
+     roles = fields.get("_paper_child_roles")
+     if type(roles) is not tuple or len(roles) != len(("publish", "select")):
+         raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
+-    _paper_child_roles_current(roles)
++    functions = _paper_child_roles_current(roles)
+     if (
+         fields.get("_paper_publish") is not roles[0][0]
+         or fields.get("_paper_select") is not roles[1][0]
+     ):
+         raise RuntimeInputsUnavailableError("PAPER_ORIGINAL_CHILD_BINDING_CHANGED")
+-    return fields["_paper_publish"], fields["_paper_select"]
++    return functions[0], functions[1]
+ 
+ 
+ def _complete_paper_bootstrap_definition() -> Callable[[], None]:
+@@ -1189,6 +1203,7 @@
+         (name, namespace.get(name, absent))
+         for name in (
+             "type",
++            "isinstance",
+             "vars",
+             "len",
+             "tuple",

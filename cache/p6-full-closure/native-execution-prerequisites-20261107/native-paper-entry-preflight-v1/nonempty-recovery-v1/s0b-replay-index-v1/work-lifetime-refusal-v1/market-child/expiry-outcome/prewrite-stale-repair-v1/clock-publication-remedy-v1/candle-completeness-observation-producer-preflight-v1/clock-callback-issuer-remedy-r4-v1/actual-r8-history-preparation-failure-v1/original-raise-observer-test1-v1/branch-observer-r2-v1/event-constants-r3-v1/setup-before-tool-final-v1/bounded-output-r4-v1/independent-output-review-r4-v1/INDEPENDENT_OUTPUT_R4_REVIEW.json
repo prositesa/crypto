@@ -1,0 +1,46 @@
+{
+  "scope": "Independent source-only R3 -> R4 observer diagnostic output delta; no product code or runtime acceptance.",
+  "verdict": "CLOSED",
+  "open_findings": 0,
+  "freeze_sha256": "5520dd9f2971c801fe2fa5a863a59ea91e3699b6701915bb879a3a092bcd10e9",
+  "R3_sha256": "24f5528f42e64967fa2f2acfefd8ecc728342b743bc71a754c75367934ddc89d",
+  "R4_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200",
+  "proof": {
+    "exact_RAW_inverse_applied": true,
+    "inverse_operation_count": 3,
+    "all47_original_test_AST_exact": true,
+    "literal_case_count": 101,
+    "reserved_request_absent": true,
+    "old_nested_callbacks_exact": true,
+    "old_try_body_exact": true,
+    "old_full_finally_prefix_exact": true,
+    "new_output_scope": "exactly one final with/print statement after all original restoration assertions",
+    "new_local_names_no_old_collision": true
+  },
+  "findings": [
+    {
+      "id": "OBSERVER-OUTPUT-R4-01",
+      "status": "CLOSED",
+      "evidence": "print/repr and suppress(BaseException) are captured before yielding to original work. Terminal emission uses only held locals and existing rows. No new Subject/Source/root/getter/frame/locals/clock read, reevaluation, await or product call."
+    },
+    {
+      "id": "OBSERVER-OUTPUT-R4-02",
+      "status": "CLOSED",
+      "evidence": "Emission occurs after restoring global mask, every local mask and callback, freeing the same tool, and checking original tool inventory. Only emission is inside suppress; original work exception or restoration assertion is outside it, so diagnostic emission failure cannot replace the original subject exception."
+    },
+    {
+      "id": "OBSERVER-OUTPUT-R4-03",
+      "status": "CLOSED",
+      "evidence": "The same raised/branched code limits rows to32 and local codes to8; rows contain native code qualname/offset, string-only ValueError args, and native branch tuple/None. repr escapes embedded newlines. Output is one marked line per history await; this is row-bounded, not a new finite byte/individual-string-length guarantee."
+    }
+  ],
+  "preserved_prior": {
+    "R3_source_review": "ab3b993b150f8f42ab9f127855d8a100a432858028b123582cad266d6630ddaa",
+    "R3_failed_probe": "a1afb668ab9db808faa187a49142606d57db01b7d221266b0fa7f58ecad385c6",
+    "R3_output_limit": "a8c173faff27db9d98bd30afdfad38292f2cc36d64729ad2b50f06fd47e113e1",
+    "later_same_Code_branch_usefulness": "conditional and unchanged"
+  },
+  "runtime": "UNRUN",
+  "mypy": "not run by reviewer",
+  "phase5": "OPEN"
+}

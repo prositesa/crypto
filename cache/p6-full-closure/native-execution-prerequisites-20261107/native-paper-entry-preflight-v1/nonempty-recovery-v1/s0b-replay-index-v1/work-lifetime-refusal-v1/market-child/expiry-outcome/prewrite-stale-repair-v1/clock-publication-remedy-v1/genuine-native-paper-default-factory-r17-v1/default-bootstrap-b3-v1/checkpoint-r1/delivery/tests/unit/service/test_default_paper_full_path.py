@@ -1,0 +1,298 @@
+"""Actual default PAPER caller and its original durable/restart boundaries."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+from contextlib import asynccontextmanager, contextmanager
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_read.fake_exchange import Recorded, Reply, json_reply
+from tests.unit.binance_read.rig import loopback_rig
+from tests.unit.ctl import test_market_loopback_hub as peer
+from tests.unit.marketdata.support import run_async
+from tests.unit.risk.engine_support import entry_case, on_book
+from tests.unit.service import test_default_paper_bootstrap as bootstrap_cases
+from tests.unit.service import test_native_paper_initial_state as initial_cases
+from tests.unit.service import test_native_paper_inputs as input_cases
+from tests.unit.service import test_native_paper_order_records as actor_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
+from trader.risk.paper_config import NativePaperConfigurationOwner
+from trader.store import core_database_settings
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import paper_financial_source
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
+from trader.sys.service.paper_service import NativePaperService
+from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_records import plain_object
+from trader_domain.risk_state import StateStatus
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Iterator
+    from pathlib import Path
+
+    from tests.unit.binance_read.rig import LoopbackRig
+    from trader.admin.ctl.market_wiring import MarketRuntime
+    from trader.risk.native_paper import NativePaperMachineSnapshot
+    from trader.store.repos.paper import _NativeFlatHistory
+
+
+@contextmanager
+def _one_listed_contract(rig: LoopbackRig) -> Iterator[None]:
+    path = "/fapi/v1/exchangeInfo"
+    original = rig.futures.routes[path]
+
+    def listing(message: Recorded) -> Reply:
+        response = original(message)
+        body = json.loads(response.body)
+        body["symbols"] = [row for row in body["symbols"] if row["symbol"] == "BTCUSDT"]
+        assert len(body["symbols"]) == 1
+        return json_reply(body)
+
+    rig.futures.route(path, listing)
+    try:
+        yield
+    finally:
+        rig.futures.route(path, original)
+
+
+@contextmanager
+def _actual_primary_peer(
+    initial: initial_cases.InitialInputs, service: NativePaperService
+) -> Iterator[None]:
+    runtime = service.runtime
+    bundle = service.clock_bundle
+    assert runtime is not None
+    assert bundle is not None
+    financial = service._financial
+    assert type(financial) is paper_financial_source.NativePaperFinancialSource
+    repository = runtime.require_started_repository()
+    paper = runtime._paper
+    assert paper is not None
+    origin = paper_financial_source._CHECK_SOURCE(financial)
+    case = initial_cases.InitialCase(
+        runtime,
+        repository,
+        paper,
+        financial,
+        bundle,
+        service._inputs.wiring,
+        service._inputs.public_source,
+        origin.funding,
+        [True],
+        [False],
+    )
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    configured = repository.paper_configuration(RiskBook.PAPER)
+    assert type(configured) is NativePaperConfigurationOwner
+    active = read_cases._Active(case, snapshot, configured)
+    with (
+        actor_cases._declared_history_peer(initial),
+        actor_cases._declared_native_streams(active, initial),
+        actor_cases._declared_quote_statistics_peer(initial),
+    ):
+        yield
+
+
+@asynccontextmanager
+async def _default_runtime(
+    initial: initial_cases.InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[tuple[ProductionExecutionBootstrap, MarketRuntime]]:
+    rig, streams, settings, store = initial
+    owner = ProductionExecutionBootstrap(settings, store)
+    context = owner.runtime(rig.clock)
+    with bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch):
+        public = await context.__aenter__()
+        try:
+            await public.hub.start()
+            yield owner, public
+        finally:
+            await context.__aexit__(None, None, None)
+    assert owner.workers_retired
+    assert owner.disposal_ready
+
+
+@contextmanager
+def _startup_primary_peer(
+    owner: ProductionExecutionBootstrap,
+    initial: initial_cases.InitialInputs,
+) -> Iterator[None]:
+    """Attach only external peer DATA after actual Service construction."""
+    code = NativePaperService.start_execution.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    contexts = []
+
+    def entered(actual: object, _offset: int) -> None:
+        if actual is code and not contexts:
+            service = owner.paper_service_for_admin()
+            assert service is not None
+            context = _actual_primary_peer(initial, service)
+            context.__enter__()
+            contexts.append(context)
+
+    monitor.use_tool_id(tool, "default-paper-external-peer")
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    local = monitor.get_local_events(tool, code)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield
+    finally:
+        for context in reversed(contexts):
+            context.__exit__(None, None, None)
+        monitor.set_local_events(tool, code, local)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+async def _restart_same_files(
+    initial: initial_cases.InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    before_close: _NativeFlatHistory,
+    machine: NativePaperMachineSnapshot,
+) -> None:
+    # Same physical files reopen through original Store, not an injected snapshot.
+    rig, streams, settings, store = initial
+    await asyncio.to_thread(store.close)
+    reopened = ExecutionStoreRuntime(rig.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        await asyncio.to_thread(
+            reopened.open_writer,
+            core_database_settings(
+                settings.bootstrap.data_path(),
+                busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            ),
+            wait_for_dead_holder=True,
+        )
+        restart_initial = (rig, streams, settings, reopened)
+        with _one_listed_contract(rig):
+            async with _default_runtime(restart_initial, monkeypatch) as (
+                restart,
+                _public,
+            ):
+                with _startup_primary_peer(restart, restart_initial):
+                    restored = await restart.start_paper()
+                    assert restored is not None
+                    paper = restored._paper
+                    assert paper is not None
+                    after = await paper.native_flat_history()
+                    assert after.financial == before_close.financial
+                    current = restored.require_started_repository()
+                    restored_machine = current.machine_snapshot()
+                    assert restored_machine.orders == machine.orders
+                    assert restored_machine.dispatches == machine.dispatches
+                    assert restored_machine.dispatch_states == machine.dispatch_states
+                    state = current.read(RiskBook.PAPER)
+                    assert state is not None
+                    assert all(row.status is StateStatus.RESTORED for row in state.states)
+    finally:
+        await asyncio.to_thread(reopened.close)
+
+
+def test_default_paper_entry_persists_same_guarded_owner_and_restores_after_physical_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+            assert isinstance(rig.clock, SystemClock)
+            peer.serve_rest(rig)
+            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
+                settings,
+                store,
+                _core,
+            ):
+                initial = (rig, streams, settings, store)
+                with _one_listed_contract(rig):
+                    async with _default_runtime(initial, monkeypatch) as (owner, _public):
+                        selector = owner.paper_service_selector()
+                        assert selector() is None
+                        with _startup_primary_peer(owner, initial):
+                            runtime = await owner.start_paper()
+                            assert runtime is not None
+                            service = selector()
+                            assert service is not None
+                            assert runtime is service.runtime
+                            preview = service.preview_inputs
+                            assert preview is not None
+                            assert service.execution == (True, 0)
+                            document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
+                            document["created_utc_ns"] = rig.clock.now_utc_ns()
+                            intent = TradeIntent.model_validate_json(
+                                canonical_bytes(document), strict=True
+                            )
+                            deadline = (
+                                rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                            )
+                            report = await owner.submit_paper(intent, deadline_ns=deadline)
+                            assert report.intent_id == intent.intent_id
+                            assert report.code is None
+                            paper = runtime._paper
+                            assert paper is not None
+                            before_close = await paper.native_flat_history()
+                            assert before_close.financial is not None
+                            machine = runtime.require_started_repository().machine_snapshot()
+                            assert machine.orders
+                            assert machine.dispatches
+                            same_preview = service.preview_inputs
+                            assert same_preview is not None
+                            assert preview.risk is same_preview.risk
+                            assert owner.inputs is None
+                await _restart_same_files(initial, monkeypatch, before_close, machine)
+
+    run_async(scenario())
+
+
+def test_original_child_selector_refuses_foreign_slot_without_adopting_it(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with loopback_rig() as rig, peer.LoopbackStreams():
+            assert isinstance(rig.clock, SystemClock)
+            peer.serve_rest(rig)
+            async with input_cases._offloop_actual_core(tmp_path, rig.clock) as (
+                settings,
+                store,
+                _core,
+            ):
+                owner = ProductionExecutionBootstrap(settings, store)
+                selector = owner.paper_service_selector()
+                assert selector() is None
+                async with bootstrap_cases.actual_unstarted_public_source(rig.clock) as source:
+                    foreign = NativePaperService(
+                        settings,
+                        store,
+                        public_source=source,
+                        public_parts=bootstrap_cases._paper_service_operations().construct_parts(
+                            settings=source._bundle._settings,
+                            transport=source._bundle._transport,
+                            clock=rig.clock,
+                            budgets=source._bundle._budgets,
+                        ),
+                        wiring=owner._public,
+                        keys=(
+                            bootstrap_cases.InstrumentKey(
+                                bootstrap_cases.ContractVenue.USD_M, "BTCUSDT"
+                            ),
+                        ),
+                    )
+                    try:
+                        owner._paper_service = foreign
+                        with pytest.raises(
+                            RuntimeInputsUnavailableError, match="PAPER_ORIGINAL_CHILD_CHANGED"
+                        ):
+                            selector()
+                    finally:
+                        owner._paper_service = None
+                        await foreign.close()
+                assert selector() is None
+                await owner.reap()
+
+    run_async(scenario())

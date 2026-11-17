@@ -1,0 +1,36 @@
+{
+  "modules": [
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "whole_module_AST_projection_exact": true,
+      "explicit_row_constructor_expansions": [
+        "_execution_definition",
+        "_hold_execution_definition"
+      ],
+      "new_checked_helpers": [
+        "_exception_test",
+        "_is_resume_function",
+        "_optional_verdict"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "whole_module_AST_projection_exact": true,
+      "explicit_row_constructor_expansions": [
+        "_complete_service_execution_operations"
+      ],
+      "new_checked_helpers": [
+        "_execution_market_present"
+      ]
+    }
+  ],
+  "NativePaperExecution_all24_method_runtime_projection_exact": true,
+  "old_guards_reads_awaits_args_oracles_preserved": true,
+  "row_expansions": "same ordered original values; explicit real FunctionType before metadata; typed list then same tuple; no new authority",
+  "original_metadata_census_covers_new_helpers": true,
+  "same_object_cast": "existing held typing.cast only MarketRuntime DATA; original .hub including AttributeError name/obj remains",
+  "local_exception_closure": "created after original entryguard before firstawait; calls only original captured native isinstance/BaseException; no postawaitglobal call",
+  "synthetic_None_raise": "removed before freeze; original behavior restored",
+  "types": "UNRUN",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "command": "format",
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "command": "check",
+    "returncode": 1,
+    "stdout": "too-many-statements: Too many statements (54 > 50)\n    --> src\\trader\\sys\\service\\paper_service.py:1525:5\n     |\n1525 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1526 |     origins: _NativeInputOriginTable,\n1527 |     owned: Callable[..., _Inputs | None],\n     |\n\ncomplex-structure: `_complete_service_birth` is too complex (20 > 12)\n    --> src\\trader\\sys\\service\\paper_service.py:1525:5\n     |\n1525 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1526 |     origins: _NativeInputOriginTable,\n1527 |     owned: Callable[..., _Inputs | None],\n     |\n\ntoo-many-arguments: Too many arguments in function definition (8 > 7)\n    --> src\\trader\\sys\\service\\paper_service.py:1525:5\n     |\n1525 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1526 |     origins: _NativeInputOriginTable,\n1527 |     owned: Callable[..., _Inputs | None],\n     |\n\ntoo-many-positional-arguments: Too many positional arguments (8 > 7)\n    --> src\\trader\\sys\\service\\paper_service.py:1525:5\n     |\n1525 | def _complete_service_birth(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^\n1526 |     origins: _NativeInputOriginTable,\n1527 |     owned: Callable[..., _Inputs | None],\n     |\n\nFound 4 errors.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/execution_bootstrap.py",
+    "command": "format",
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/execution_bootstrap.py",
+    "command": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "command": "format",
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_native_paper_service.py",
+    "command": "check",
+    "returncode": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_native_paper_service.py:8:1\n   |\n 6 |   \"\"\"\n 7 |\n 8 | / from __future__ import annotations\n 9 | |\n10 | | # The tests inspect their actual owners, not a structural substitute.\n11 | | import asyncio\n12 | | import copy\n13 | | import gc\n14 | | import json\n15 | | import os\n16 | | import sys\n17 | | import threading\n18 | | import weakref\n19 | | from contextlib import asynccontextmanager, contextmanager\n20 | | from dataclasses import dataclass, field\n21 | | from types import FunctionType\n22 | | from typing import TYPE_CHECKING\n23 | |\n24 | | import pytest\n25 | |\n26 | | from tests.conftest import PROJECT_ROOT\n27 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\n28 | | from tests.unit.binance_read.rig import loopback_rig\n29 | | from tests.unit.ctl import test_market_loopback_hub as peer\n30 | | from tests.unit.marketdata.support import run_async\n31 | | from tests.unit.scaffold.test_hypothesis import run_bounded\n32 | | from tests.unit.service import test_native_paper_operating_recovery as operating_cases\n33 | | from tests.unit.service import test_native_paper_inputs as input_cases\n34 | | from tests.unit.service import test_native_paper_order_records as actor_cases\n35 | | from tests.unit.service import test_native_paper_read_data as read_cases\n36 | | from tests.unit.service.test_native_paper_financial_source import (\n37 | |     actual_core,\n38 | |     actual_unstarted_public_source,\n39 | |     core_census,\n40 | | )\n41 | | from tests.unit.service.test_native_paper_fresh_bootstrap import (\n42 | |     _note_original_funding_pair_failure,\n43 | | )\n44 | | from tests.unit.service.test_native_paper_initial_state import (\n45 | |     initial_inputs,\n46 | |     observe_original_setup_failure,\n47 | |     physical_census,\n48 | | )\n49 | | from trader.adapters.base.transport.httpx2_transport import (\n50 | |     _original_paper_funding_transport_state,\n51 | | )\n52 | | from trader.adapters.binance.adapter import default_budgets\n53 | | from trader.admin.ctl.clock_service import BinanceNativeClockParts\n54 | | from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config\n55 | | from trader.admin.ctl.market_source import BinanceMarketSource\n56 | | from trader.admin.ctl.paper_clock_binding import native_paper_market_bundle_values\n57 | | from trader.marketdata.session import MarketHub\n58 | | from trader.risk.native_paper import (\n59 | |     NativeMarketQuotes,\n60 | |     NativePaperRiskRepository,\n61 | |     encode_paper_root,\n62 | | )\n63 | | from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable\n64 | | from trader.store import core_database_settings\n65 | | from trader.store.audit_db import AuditLog\n66 | | from trader.store.repos.paper import PaperRepository\n67 | | from trader.store.runtime import ExecutionStoreRuntime\n68 | | from trader.sys.service import paper_financial_source, paper_service\n69 | | from trader.sys.service.paper_clock import NativePaperClockBundle\n70 | | from trader.sys.service.paper_funding import NativePaperFunding, PaperFundingUnavailableError\n71 | | from trader.sys.service.paper_inputs import NativePaperInputs\n72 | | from trader.sys.service.paper_runtime import NativePaperRuntime\n73 | | from trader.sys.service.paper_service import (\n74 | |     NativePaperService,\n75 | |     NativePaperServiceUnavailableError,\n76 | | )\n77 | | from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock\n78 | | from trader_domain.contract_family import ContractVenue\n79 | | from trader_domain.paper_config import PaperConfigAvailability\n80 | | from trader_domain.paper_financial import encode_financial\n81 | | from trader_domain.risk_intent import RiskBook\n82 | | from trader_domain.risk_state import StateStatus\n83 | | from trader_domain.venues import InstrumentKey\n   | |______________________________________________^\n84 |\n85 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n31 | from tests.unit.scaffold.test_hypothesis import run_bounded\n32 + from tests.unit.service import test_native_paper_inputs as input_cases\n33 | from tests.unit.service import test_native_paper_operating_recovery as operating_cases\n   - from tests.unit.service import test_native_paper_inputs as input_cases\n34 | from tests.unit.service import test_native_paper_order_records as actor_cases\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "command": "format",
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_full_path.py",
+    "command": "check",
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,208 @@
+{
+  "at_utc": "2026-11-17T05:18:56.744462+00:00",
+  "fixed_pr203": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+    "count": 2487,
+    "metadata_sha256": "9e323003e58750e66b33aefe7628546ccab2fd4ae2cb2f7fc2e8b58095a3e556"
+  },
+  "actual_main": {
+    "head": "534302c05573c085b86f78b4ba46bd2aa327ba3b",
+    "tree": "15f861fdd01afee142bdba48525180dfdfcaf567",
+    "count": 2487,
+    "metadata_sha256": "d4753a656fce13665f25cc86bf335429cf5af85b39f4263d6d5d0212d9e30fc8",
+    "remote_heads_main_sha": "534302c05573c085b86f78b4ba46bd2aa327ba3b"
+  },
+  "merge_base": "e93e400259b576c550602a719322aec511b5dd54",
+  "all_metadata_differences": {
+    "AGENTS.md": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "5900f2ad4bf1fadf92bbfaed2cc5988d40e28afd"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce"
+      }
+    },
+    "deploy/router/bootstrap.example.toml": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "eaa2021c1f614a2da1c5c9c484555758e3b21a02"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+      }
+    },
+    "docs/HANDOFF.md": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "2a94f0df27457f570885e6273147348f48add821"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "28401cdf788e736fd1350f9db33a1e2da654f597"
+      }
+    },
+    "docs/evidence/phase-5/report.md": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "6df8741e54b882907a4734ea1a872fb222001886"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "ae0d1f83a346e2561bcc9165babd90e8602260f4"
+      }
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8"
+      }
+    },
+    "docs/spec/readme-answers.md": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "23ee102e072ee5546d344d63b5818721cc9f9d88"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "24ae61de6737d39f7c0ac38884696a5625fed0b0"
+      }
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "pr203": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "8eed6654d3e687d1ce00395eb871dd30f5c6d632"
+      },
+      "main": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "4ce1fc61d65e59c82b6324f13b9ed0757dfebcb0"
+      }
+    }
+  },
+  "all_other2480_path_entries_exact": true,
+  "unchanged_product_all_src_scripts_locks_config": "All src/, scripts/, dependency lock/config and architecture test/rule bytes OID-exact; only existing test companion differs in tests/.",
+  "three_way_path_sets": {
+    "pr_since_base": [
+      "deploy/router/bootstrap.example.toml",
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_wrappers_static.py"
+    ],
+    "main_since_base": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-5/report.md",
+      "docs/spec/mistakes-ledger.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "common_changed_paths": [
+      "docs/HANDOFF.md"
+    ],
+    "consequence": "Only HANDOFF can require content conflict resolution. No merge-tree or merge write performed."
+  },
+  "public_doc_read_pins": {
+    "0a063a6629feb3bd5148e29b2c4b449602d4a766:AGENTS.md": {
+      "oid": "5900f2ad4bf1fadf92bbfaed2cc5988d40e28afd",
+      "sha256": "63581a44cf11b62c96f2612e7a6946ad4bd6ec47eded4c35d7a4a676fb8123e9",
+      "bytes": 108675
+    },
+    "534302c05573c085b86f78b4ba46bd2aa327ba3b:AGENTS.md": {
+      "oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce",
+      "sha256": "2656a4d0a8f5308d2b283d27a87e249229dc1af38a8b72a8af2199b91ffcee9c",
+      "bytes": 111193
+    },
+    "0a063a6629feb3bd5148e29b2c4b449602d4a766:docs/spec/readme-answers.md": {
+      "oid": "23ee102e072ee5546d344d63b5818721cc9f9d88",
+      "sha256": "dca35370e35315b9fedc7905be3ae6b2abf45839f98149dad478de873a982a89",
+      "bytes": 340163
+    },
+    "534302c05573c085b86f78b4ba46bd2aa327ba3b:docs/spec/readme-answers.md": {
+      "oid": "24ae61de6737d39f7c0ac38884696a5625fed0b0",
+      "sha256": "bf64d456331199bc965c9c0b2026ba15722849949f9fdbb4565cf02bd0d43660",
+      "bytes": 346713
+    },
+    "0a063a6629feb3bd5148e29b2c4b449602d4a766:docs/evidence/phase-5/report.md": {
+      "oid": "6df8741e54b882907a4734ea1a872fb222001886",
+      "sha256": "e7944a6be038da9cab69ec1edb4c429a68872bb4406d6823dee2015d0dfe04e4",
+      "bytes": 28953
+    },
+    "534302c05573c085b86f78b4ba46bd2aa327ba3b:docs/evidence/phase-5/report.md": {
+      "oid": "ae0d1f83a346e2561bcc9165babd90e8602260f4",
+      "sha256": "57c3d54afe79303933ff485f514819db0d5c8245e8c94fd68e358a8e6b5e2916",
+      "bytes": 26486
+    },
+    "0a063a6629feb3bd5148e29b2c4b449602d4a766:docs/spec/mistakes-ledger.md": {
+      "oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2",
+      "sha256": "394d4da62e5bcfb7dc56b9af132eb2dddce2238d2e3eeaed8de540ff273c7298",
+      "bytes": 80881
+    },
+    "534302c05573c085b86f78b4ba46bd2aa327ba3b:docs/spec/mistakes-ledger.md": {
+      "oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8",
+      "sha256": "62d1ae54f211ea04567024b3a8e6b650ce6e74c8044357d982da92a91bfd2207",
+      "bytes": 82862
+    },
+    "0a063a6629feb3bd5148e29b2c4b449602d4a766:tests/unit/config/test_deferred_keys.py": {
+      "oid": "4ed87536b13a7c929fa8930263b409ecea6b9922",
+      "sha256": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+      "bytes": 14404
+    }
+  },
+  "readme_consumer_projection": {
+    "consumer_sha256": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "function": "test_the_answer_ids_exist_in_the_recorded_answers",
+    "body_ast": "FunctionDef(name='test_the_answer_ids_exist_in_the_recorded_answers', args=arguments(args=[arg(arg='answer', annotation=Name(id='str', ctx=Load()))]), body=[Assign(targets=[Name(id='text', ctx=Store())], value=Call(func=Attribute(value=BinOp(left=BinOp(left=Name(id='DOCS', ctx=Load()), op=Div(), right=Constant(value='spec')), op=Div(), right=Constant(value='readme-answers.md')), attr='read_text', ctx=Load()), keywords=[keyword(arg='encoding', value=Constant(value='utf-8'))])), Assert(test=Call(func=Attribute(value=Name(id='re', ctx=Load()), attr='search', ctx=Load()), args=[JoinedStr(values=[Constant(value='\\\\b'), FormattedValue(value=Call(func=Attribute(value=Name(id='re', ctx=Load()), attr='escape', ctx=Load()), args=[Name(id='answer', ctx=Load())]), conversion=-1), Constant(value='\\\\b')]), Name(id='text', ctx=Load())]))], decorator_list=[Call(func=Attribute(value=Attribute(value=Name(id='pytest', ctx=Load()), attr='mark', ctx=Load()), attr='parametrize', ctx=Load()), args=[Constant(value='answer'), Call(func=Name(id='sorted', ctx=Load()), args=[Call(func=Name(id='set', ctx=Load()), args=[Call(func=Attribute(value=Name(id='ANSWER_OF_ROW', ctx=Load()), attr='values', ctx=Load()))])])])], returns=Constant(value=None))",
+    "readme_is_exact_old_prefix": true,
+    "readme_added_lines": 45,
+    "implication": "All previously present answer tokens and regex matches remain; appended scheduling/stop decisions do not change the table/config projections. No new behavior check demanded for unchanged consumer."
+  },
+  "plans": {
+    ".cache/linux-design/PLAN.md": "614a85c08daca46c87c1a1e25bb1bfbbfcaeaf28a2187d3a3e1f9a9c83fbf0d7",
+    ".cache/p5-design/PLAN.md": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d"
+  },
+  "evidence": {
+    "integrated-review-v1/SOURCE_REVIEW.json": "b866f43b7ba0dba3801991b8021169d11956f11ac702d27f66030cb5291b39df",
+    "parser-test1-root-review-v1/RESULT.json": "32a8358dae28ddfcbcae074d1f4bf5f61b1697e067264675b06d1407bc8b70ca",
+    "authoritative-fullgate-v1/ROOT_ACTUAL_RESULT.json": "ccca5321b90623c64727b40e1f2b34a3ec26ecd3317d0f8313dbe8ffc1710722"
+  },
+  "github203": {
+    "number": 203,
+    "state": "open",
+    "draft": true,
+    "mergeable": false,
+    "mergeable_state": "dirty",
+    "merged": false,
+    "merge_commit_sha": null,
+    "html_url": "https://github.com/prositesa/crypto/pull/203",
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "base_reported_by_pull_endpoint": "59ed3fe8fe2f3b74ec4ee027433212f297dc93db"
+  },
+  "github206": {
+    "head": "8581406cd165e62e4089b0da31320182c0485a20",
+    "state": "open",
+    "draft": true,
+    "base_ref": "main"
+  },
+  "main_pull_endpoint_mismatch": "pulls/203 base.sha returned older59ed while git/ref/heads/main and git ls-remote and localorigin all534302. Preserve discrepancy; use actual refs/heads/main534302 for this qualification and reverify at merge.",
+  "forbidden": "Old007735 remains currentmain template OID metadata only. No content/stat/hash/patch/archive of old or protected template performed."
+}

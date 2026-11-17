@@ -1,0 +1,29 @@
+--- a/tests/unit/service/test_default_paper_full_path.py
++++ b/tests/unit/service/test_default_paper_full_path.py
+@@ -22,6 +22,7 @@
+ from tests.unit.service import test_native_paper_order_records as actor_cases
+ from tests.unit.service import test_native_paper_read_data as read_cases
+ from tests.unit.service.test_native_paper_financial_source import actual_unstarted_public_source
++from trader.execution.settings_writes import SettingsVerdict
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.store import core_database_settings
+ from trader.store.runtime import ExecutionStoreRuntime
+@@ -283,11 +284,17 @@
+                             deadline = (
+                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                             )
++                            settings_result = await owner.prepare_paper_settings(
++                                intent, deadline_ns=deadline
++                            )
++                            assert settings_result.verdict is SettingsVerdict.READY
++                            assert settings_result.code is None
++                            assert settings_result.leverage is not None
+                             report = await owner.submit_paper(intent, deadline_ns=deadline)
+                             assert report.intent_id == intent.intent_id
+                             assert report.code is None
+                             assert report.order_state is not None
+-                            assert report.order_state.value in {"CANCELED", "EXPIRED", "REJECTED"}
++                            assert report.order_state.value == "EXPIRED"
+                             paper = runtime._paper
+                             assert paper is not None
+                             before_close = await paper.native_flat_history()

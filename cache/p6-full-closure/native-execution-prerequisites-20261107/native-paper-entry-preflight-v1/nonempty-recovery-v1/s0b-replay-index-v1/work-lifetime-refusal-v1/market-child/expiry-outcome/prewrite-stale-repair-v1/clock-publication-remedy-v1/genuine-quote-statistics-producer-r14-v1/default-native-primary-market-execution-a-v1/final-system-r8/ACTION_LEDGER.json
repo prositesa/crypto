@@ -1,0 +1,22 @@
+{
+  "lease": "605a692694ff0a9b283e67f8abc21f252d0dd2a8d6c60e7480884eaa378a13b9",
+  "scope": "only exec/newDefaultTest; Serviceb99 and oldtest4a81 held",
+  "prior_R7": "9345de17ff63a480aed437bbc325ff5e5787c5971619f24e9d69e16d690f0e27",
+  "prior_IR": "9e929 actual SYSTEM-R7-01 OPEN1 preserved",
+  "corrections": [
+    "unexecuted draft failed-start retry assertion corrected after reading original Service lifetime; real failed task retained",
+    "PACKAGING_FAILURE1 finalfolder absent; dependents stopped",
+    "PACKAGING_FAILURE2 selector count expected42 in defaultfile alone; corrected actual41 +held oldservice1 =42. No source or payload changed; original assertions rejected incomplete accounting."
+  ],
+  "static_history": [
+    "SYSTEM_R8_STATIC1.json",
+    "SYSTEM_R8_STATIC2.json",
+    "SYSTEM_R8_STATIC3.json"
+  ],
+  "prior_type_evidence": [
+    "R6 PASS3 c89626a95dfc6575705381443b0b8dbfb966d9736d848cb497fa2434a529e9e5",
+    "R5 RED5 019ff1bdd182aa053eb17d267e099d18d2d9f8bcf45cf339ca6eb5564f0e9e59",
+    "original RED102 521cd84ecfddc22e0e8fc3adff5f26d6e80ddde67f7c158e63cffb7463639e7b"
+  ],
+  "no_W_Git_Service_Mypy_runtime": true
+}

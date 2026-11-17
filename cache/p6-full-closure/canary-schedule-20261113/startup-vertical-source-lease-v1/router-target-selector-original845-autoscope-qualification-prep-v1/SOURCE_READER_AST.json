@@ -1,0 +1,88 @@
+{
+  "pregate.py": {
+    "sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "bytes": 25984,
+    "readers": [
+      {
+        "line": 32,
+        "call": "subprocess.run(['git', '-C', wt, *args], capture_output=True, check=True)"
+      },
+      {
+        "line": 227,
+        "call": "helper.read_bytes()"
+      },
+      {
+        "line": 308,
+        "call": "subprocess.run(['git', '-C', wt, 'show', f'{merge_base}:{path}'], capture_output=True)"
+      },
+      {
+        "line": 241,
+        "call": "helper.read_bytes()"
+      },
+      {
+        "line": 249,
+        "call": "open(name, encoding='utf-8').read()"
+      },
+      {
+        "line": 273,
+        "call": "(Path(wt) / path).read_bytes()"
+      },
+      {
+        "line": 292,
+        "call": "subprocess.run([str(VENV / 'ruff.exe'), *args, *py], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+      },
+      {
+        "line": 296,
+        "call": "subprocess.run([str(VENV / 'python.exe'), '-m', 'mypy', '--strict', *py], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+      },
+      {
+        "line": 356,
+        "call": "subprocess.run(['git', '-C', wt, 'rev-parse', f'{merge_base}:{path}'], capture_output=True, text=True)"
+      },
+      {
+        "line": 362,
+        "call": "subprocess.run(['git', '-C', wt, 'cat-file', '--batch'], input=(NL.join(all_ids) + NL).encode(), capture_output=True, check=True)"
+      },
+      {
+        "line": 249,
+        "call": "open(name, encoding='utf-8')"
+      }
+    ]
+  },
+  "self_oracle_guard.py": {
+    "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "bytes": 41328,
+    "readers": [
+      {
+        "line": 470,
+        "call": "spread(global_pins, global_edges)"
+      },
+      {
+        "line": 472,
+        "call": "spread(pins[scope] | global_pins, edges[scope])"
+      },
+      {
+        "line": 664,
+        "call": "Path(name).read_text(encoding='utf-8')"
+      }
+    ]
+  },
+  "run_with_receipt.py": {
+    "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "bytes": 5039,
+    "readers": [
+      {
+        "line": 74,
+        "call": "subprocess.run([sys.executable, '-I', 'scripts/linux_gate.py', *args], cwd=wt, capture_output=True, text=True, encoding='utf-8', errors='replace')"
+      },
+      {
+        "line": 23,
+        "call": "subprocess.run(['git', '-C', wt, *a], capture_output=True, text=True, encoding='utf-8', check=check, env=ENV)"
+      },
+      {
+        "line": 61,
+        "call": "subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('pregate.py')), wt, '--base', against, '--affected-only'], capture_output=True, text=True, encoding='utf-8', errors='replace', env=ENV)"
+      }
+    ]
+  }
+}

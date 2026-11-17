@@ -1,0 +1,36 @@
+{
+  "status": "BOUNDED_SUBSEQUENT_OCCURRENCE_DIAGNOSTIC_FIRST_OCCURRENCE_NOT_OBSERVED",
+  "prior_review": "d4772cf6cfbbffcfb9178e4ada20e21c7dd687ec2d8900d9f7df3095338f12d7",
+  "at_utc": "2026-11-17T05:33:16.935947+00:00",
+  "actual_report": {
+    "log": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p5-candle-r8-actual68-a/.cache/linux-gate/DIAG-P5-CANDLE-R8-ACTUAL68-A/run-0001/pytest-A.log",
+    "sha256": "14c49b15252045d652c22f8b1720532a9c8124e06c499e91eede57a3286fc1c8",
+    "line": 59,
+    "four_failed_series": [
+      "BTCUSDT H1",
+      "BTCUSDT D1",
+      "ETHUSDT H1",
+      "ETHUSDT D1"
+    ],
+    "pages_fetched": 0,
+    "stop": null,
+    "retries": 0,
+    "max_in_flight": 1,
+    "weight_charged": 8
+  },
+  "source_chain": {
+    "tests/_world": "Original BTC/ETH x H1/D1 plan has four SeriesJobs; one awaited HistoryBootstrap.run covers all.",
+    "history.py:747-759": "Each worker pops job, catches ValueError/TypeError into SeriesOutcome FAILED, increments series_done and continues queue. It does not set run.stop for these errors.",
+    "history.py:525-536": "Original store/add_history occurs before increment pages_fetched, so four store/context failures can coexist with pages_fetched0.",
+    "history.py:620-645/candle_store.py:1044-1072": "Each successfully fetched first page reaches same original add_history, including Source context before observation.",
+    "observer.py:280-283": "First qualifying raise in each exact Code has no branch pair and only then enables local branches. Subsequent sameCode invocation inside same run may record actual arm."
+  },
+  "conclusion": "Do not infer one aborted context attempt from pages_fetched0. Actual old report proves four original series attempts; same Source context reentry is plausible under the common guard failure and supported by the common store path, but old report has only exception class, not each exact throwing Code. It does not prove all four hit context4241. R2 cannot reveal the first occurrence arm. Its value is conditional on a later sameCode occurrence; no guarantee or first-event causal proof is claimed. If the required contract is first relevant execution regardless recurrence, R2 is insufficient and a separately leased fixed PY_START exactCode selector must enable local branches before that execution.",
+  "no_new_runtime": true,
+  "source_pins": {
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader/marketdata/candle_store.py": "83af6611757e0952d4c1c8a92ec6c4b4155f10c9b007bd0647cd9027a67a22dd",
+    "src/trader/admin/ctl/market_source.py": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+    "tests/unit/ctl/test_stage_a_wiring.py": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9"
+  }
+}

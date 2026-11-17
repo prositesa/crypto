@@ -1,0 +1,106 @@
+{
+  "status": "STATIC_DEFINITE_CAUSE_OF_ACTUAL_ARM14_REFUSAL",
+  "inputs": {
+    "src/trader/admin/ctl/market_source.py": {
+      "sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+      "bytes": 203058
+    },
+    "src/trader/risk/market_source.py": {
+      "sha256": "ef68fc4d1d002dfd8e8924eb28222f99e24599bd0ee0644775ac294aaa5ab09d",
+      "bytes": 33281
+    }
+  },
+  "NAME_OID_fence": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-candle-observer-r4-healthy1\\DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A\\BEFORE.json",
+    "sha256": "743298b10aec388418b6a4bdf1170ffd44952b236695c2d24fab648bb219c67e",
+    "protected_content": "NOT constructed/stat/read/hashed",
+    "metadata": 2593,
+    "public_RAW": 2592
+  },
+  "actual_result": {
+    "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-candle-observer-r4-healthy1\\DIAG-P5-CANDLE-OBSERVER-R4-HEALTHY1-A\\ROOT_ACTUAL_RESULT.json",
+    "sha256": "66e85c81cb68176b47c0e329fc31a632db75b85acc304c5ea6c498f26c7fa138",
+    "branch_mapping": "12d4538a0c519d864780b6f97ad4fa1b0870a1ca53afc40d30eb3dd5ba44a545",
+    "actual_repeat": "three Source events jump2120->2654 then raise2674/4241; first event None"
+  },
+  "root_helpers": {
+    "builder_line": 3968,
+    "row_arity": 3,
+    "names": [
+      "_nq_root_context",
+      "_nq_controller_original",
+      "_nq_repository_original",
+      "_nq_values",
+      "_nq_descriptors",
+      "_nq_descriptors_current",
+      "_nq_durable_repository_original",
+      "_nq_paper_repository_original",
+      "_nq_paper_bundle_current",
+      "_native_bundle_values",
+      "_scope_valid",
+      "_candle_observation_utc",
+      "_map_published_candle_observations",
+      "_candle_publication_predecessor",
+      "_candle_clock_binding",
+      "_series_observation_times",
+      "_read_series_completeness",
+      "_market_blocked",
+      "_bound",
+      "_native_graph"
+    ],
+    "19_original_local_definitions": true,
+    "one_imported_definition": {
+      "name": "_market_blocked",
+      "import_line": 112,
+      "import_module": "trader.risk.market_source",
+      "definition_line": 320,
+      "definition_body": "def _market_blocked(owned: _OwnedMarket, family: _SourceFamily, key: tuple[str, ...]) -> bool:\n    \"\"\"Consult actual private closure lineage, never the historical public frame.\"\"\"\n    return _index_blocked(_compact_fences(owned.fences), family, key)",
+      "no_Source_rebind_or_delete": true
+    },
+    "Source_namespace_capture_line": 3997,
+    "failing_guard_lines": [
+      4212,
+      4217
+    ],
+    "guard": "namespace.get(name) is not operation or operation.__code__ is not code or operation.__globals__ is not namespace"
+  },
+  "deduction": "Python function.__globals__ is its defining module dictionary. The original _market_blocked comes from trader.risk.market_source, distinct from trader.admin.ctl.market_source. Therefore its __globals__ is not Source namespace even with untouched genuine function/Code/import alias. The all-Source-home predicate is necessarily true for that row.",
+  "lineage": [
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\source-r1-v1\\original\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "0e4e7c620dcd0d93f78530bb555802b6d4dacaa57be9a2118d72ca277dfc8751",
+      "root_helpers_line": 3189,
+      "contains_imported_market_blocked": false
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\source-r1-v1\\candidate\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "30b2ed2108d24352c358baa57f0f8dff67c3ec0a31c8eb45e822daeb90ac458d",
+      "root_helpers_line": 3427,
+      "contains_imported_market_blocked": false
+    },
+    {
+      "path": "\\\\?\\C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\candle-completeness-observation-producer-preflight-v1\\source-r2-v1\\candidate\\src\\trader\\admin\\ctl\\market_source.py",
+      "sha256": "904b0f60e66b7a97871a88bd1b8c21ec97bc7c30048cacb41355762e868c0a28",
+      "root_helpers_line": 3585,
+      "contains_imported_market_blocked": true
+    }
+  ],
+  "existing_finite_foreign_metadata": {
+    "builder_lines": [
+      3861,
+      3891
+    ],
+    "name_line": 3880,
+    "guard_lines": [
+      4064,
+      4089
+    ],
+    "preserves": "same Source alias, Function Code, actual home, closure/cells/defaults/kwdefaults/items checked BEFORE faulty arm14"
+  },
+  "remaining_uncertainty": "Actual branch identifies root_helpers aggregate; no row-index event captured. Static imported-home mismatch proves one guaranteed cause. Additional independent mismatches are not claimed absent.",
+  "new_jobs": false,
+  "product_imports": false,
+  "source_edits": false,
+  "predicate_execution": false,
+  "preparation_failure_preserved": "initial stale literal SOURCE_FREEZE.json lookup absent; no source bytes changed or assumed empty; used exact existing typed filenames/actual source thereafter"
+}

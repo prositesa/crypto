@@ -1,0 +1,300 @@
+--- R3/tests/unit/service/test_default_paper_execution.py
++++ R4/tests/unit/service/test_default_paper_execution.py
+@@ -16,6 +16,7 @@
+ from tests.unit.binance_read.rig import loopback_rig
+ from tests.unit.ctl import test_market_loopback_hub as peer
+ from tests.unit.marketdata.support import run_async
++from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.service import test_native_paper_initial_state as initial_cases
+ from tests.unit.service import test_native_paper_inputs as input_cases
+ from tests.unit.service import test_native_paper_order_records as actor_cases
+@@ -24,12 +25,16 @@
+ from trader.execution.settings_writes import SettingsVerdict
+ from trader.marketdata.session import MarketHub
+ from trader.risk.memory_store import InvalidCommit
++from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+ from trader.store.repos.paper import PaperRepository
+ from trader.sys.service import paper_execution, paper_financial_source
++from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+ from trader.sys.service.paper_service import NativePaperService
++from trader_domain.candles import parse_timeframe
+ from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import SystemClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ from trader_domain.risk_records import plain_object
+@@ -50,6 +55,7 @@
+     two_keys: bool = False,
+ ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
+     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
++        assert isinstance(rig.clock, SystemClock)
+         async with (
+             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
+             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+@@ -70,7 +76,9 @@
+                     owner = service._execution
+                     assert type(owner) is NativePaperExecution
+                     assert service.preview_inputs is not None
+-                    assert owner.risk is service.preview_inputs.risk
++                    preview = service.preview_inputs
++                    assert preview is not None
++                    assert owner.risk is preview.risk
+                     initial = (rig, streams, settings, store)
+                     with (
+                         _genuine_market_peer(initial, service) if declared else nullcontext(),
+@@ -127,7 +135,9 @@
+         for path in ("/fapi/v1/depth", "/fapi/v1/klines", "/fapi/v1/ticker/24hr")
+     }
+     top, mark = actor_cases._declared_universe_payloads(rig.futures.server_time_ms())["ETHUSDT", 1]
+-    revision = [int(top["u"]) + 1_000_000]
++    update_id = top["u"]
++    assert isinstance(update_id, int)
++    revision = [int(update_id) + 1_000_000]
+     sockets: dict[int, tuple[dict[str, int], int]] = {}
+     original_frame, original_frames = peer.synthetic_frame, peer.synthetic_frames
+     bid, ask = str(top["b"]), str(top["a"])
+@@ -156,7 +166,7 @@
+                     "closeTime": now,
+                 }
+             )
+-        frame = actor_cases.parse_timeframe(message.query["interval"])
++        frame = parse_timeframe(message.query["interval"])
+         assert frame is not None
+         width, count = frame.milliseconds, int(message.query["limit"])
+         end = int(message.query.get("endTime", str(now)))
+@@ -285,11 +295,17 @@
+             assert not owner.started
+             assert service.quote_inputs is not None
+             assert service.quote_inputs._cache == {}
+-            before = await runtime._paper.native_flat_history()
++            paper = runtime._paper
++            assert paper is not None
++            before = await paper.native_flat_history()
+             assert await service.start() is runtime
+             assert service.execution == (owner._started, owner.pending)
+-            assert owner.risk is service.preview_inputs.risk
+-            after = await runtime._paper.native_flat_history()
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner.risk is preview.risk
++            after_paper = runtime._paper
++            assert after_paper is not None
++            after = await after_paper.native_flat_history()
+             assert after.scopes == before.scopes
+             assert after.latest == before.latest
+             assert after.financial == before.financial
+@@ -309,12 +325,12 @@
+             assert market is not None
+             assert market.hub.running
+             assert owner.started
+-            assert {key.symbol for key in service.preview_inputs.parts.keys} <= set(
+-                market.hub.watched
+-            )
++            preview = service.preview_inputs
++            assert preview is not None
++            assert {key.symbol for key in preview.parts.keys} <= set(market.hub.watched)
+             assert owner._subscription is not None
+             assert owner._subscription.symbols == frozenset(
+-                key.symbol for key in service.preview_inputs.parts.keys
++                key.symbol for key in preview.parts.keys
+             )
+             assert service.execution == (owner._started, owner.pending)
+             assert owner._records is owner._engine._orders
+@@ -366,6 +382,7 @@
+                     calls.append(name)
+                     raise AssertionError("foreign getter executed")
+ 
++            subject: object
+             values = (owner._runtime, owner._preview, owner._bundle, owner._financial, owner._hub)
+             supplied = list(values)
+             if damage == "owner":
+@@ -373,11 +390,15 @@
+             else:
+                 subject = owner
+                 supplied[1 if damage == "preview" else 4] = Donor()
++            operation = vars(paper_execution)["_require_execution"]
++            assert isinstance(operation, FunctionType)
+             with pytest.raises(NativePaperExecutionUnavailable):
+-                paper_execution._require_execution(subject, *supplied)
++                operation(subject, *supplied)
+             assert calls == []
+             assert service.execution == (owner._started, owner.pending)
+-            assert owner.risk is service.preview_inputs.risk
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner.risk is preview.risk
+ 
+     run_async(scenario())
+ 
+@@ -387,14 +408,18 @@
+ ) -> None:
+     async def scenario() -> None:
+         async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+-            assert service.preview_inputs._pending == {}
++            preview = service.preview_inputs
++            assert preview is not None
++            assert preview._pending == {}
+             original = paper_financial_source.NativePaperFinancialSource.observe_flat_market
+             assert type(original) is FunctionType
+             assert owner._financial is service._financial
+             assert owner._repository is owner.risk._repository
+             assert owner._plans._owned().risk is owner.risk
+             assert owner._plans._owned().source is owner._origin
+-            snapshot = owner._repository.machine_snapshot()
++            repository = owner._repository
++            assert isinstance(repository, NativePaperRiskRepository)
++            snapshot = repository.machine_snapshot()
+             assert not snapshot.orders
+             assert not snapshot.dispatches
+             assert not snapshot.dispatch_states
+@@ -444,7 +469,7 @@
+ 
+ 
+ def _actual_new_intent(owner: NativePaperExecution) -> TradeIntent:
+-    document = plain_object(actor_cases.on_book(actor_cases.entry_case(), RiskBook.PAPER)[0])
++    document = plain_object(on_book(entry_case(), RiskBook.PAPER)[0])
+     document["created_utc_ns"] = owner._clock.now_utc_ns()
+     return TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+ 
+@@ -495,7 +520,9 @@
+                 assert calls == []
+             finally:
+                 vars(owner)[field] = original
+-            assert owner.risk is service.preview_inputs.risk
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner.risk is preview.risk
+ 
+     run_async(scenario())
+ 
+@@ -542,7 +569,9 @@
+     def observe(actual: object, _offset: int) -> None:
+         if actual is code and not entered.is_set():
+             work = sys._getframe(1).f_locals.get("work")
+-            pending = economic.market_pending.get(getattr(work, "_task", None))
++            task = getattr(work, "_task", None)
++            assert isinstance(task, asyncio.Task)
++            pending = economic.market_pending.get(task)
+             if pending is not None and pending.caller in owner._requests:
+                 entered.set()
+                 assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+@@ -656,7 +685,9 @@
+                 assert owner._last_market is not None
+                 assert owner._market is not None
+                 assert not owner._market.done()
+-                assert service.preview_inputs._pending == {}
++                preview = service.preview_inputs
++                assert preview is not None
++                assert preview._pending == {}
+             finally:
+                 owner._lock.release()
+ 
+@@ -697,7 +728,9 @@
+                     await _service_ingress(service, operation, intent, deadline)
+                 assert calls == []
+             assert service.execution == (False, 0)
+-            assert service.preview_inputs.risk is owner.risk
++            preview = service.preview_inputs
++            assert preview is not None
++            assert preview.risk is owner.risk
+ 
+     run_async(scenario())
+ 
+@@ -707,7 +740,9 @@
+ ) -> None:
+     async def scenario() -> None:
+         async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+-            parts = service.preview_inputs.parts
++            preview = service.preview_inputs
++            assert preview is not None
++            parts = preview.parts
+             original = parts.keys
+             try:
+                 object.__setattr__(parts, "keys", ())
+@@ -761,9 +796,13 @@
+             assert report.intent_id == intent.intent_id
+             assert report.code is None
+             assert owner._engine._plans is owner._plans
+-            assert owner._plans._owned().risk is service.preview_inputs.risk
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner._plans._owned().risk is preview.risk
+             assert not owner._requests
+-            assert service.preview_inputs._pending == {}
++            preview = service.preview_inputs
++            assert preview is not None
++            assert preview._pending == {}
+ 
+     run_async(scenario())
+ 
+@@ -783,10 +822,16 @@
+             assert held.answer.approval is not None
+             held.answer.approval.verify()
+             assert outcome.verdict is SettingsVerdict.READY
+-            assert owner._settings._owners.records is owner._records
+-            assert owner._settings._owners.planning.risk is service.preview_inputs.risk
++            owners = owner._settings._owners
++            assert owners is not None
++            assert owners.records is owner._records
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owners.planning.risk is preview.risk
+             assert not owner._requests
+-            assert service.preview_inputs._pending == {}
++            preview = service.preview_inputs
++            assert preview is not None
++            assert preview._pending == {}
+ 
+     run_async(scenario())
+ 
+@@ -844,7 +889,9 @@
+                 assert calls == []
+             assert service.execution == (True, 0)
+             assert owner._intake.latest(intent) is None
+-            assert service.preview_inputs._pending == {}
++            preview = service.preview_inputs
++            assert preview is not None
++            assert preview._pending == {}
+ 
+     run_async(scenario())
+ 
+@@ -888,7 +935,7 @@
+ 
+             original = owner._parts
+             try:
+-                owner._parts = Donor()
++                vars(owner)["_parts"] = Donor()
+                 with pytest.raises(NativePaperExecutionUnavailable):
+                     _ = service.execution
+                 assert calls == []
+@@ -943,7 +990,7 @@
+                     raise AssertionError("foreign subscription used")
+ 
+             try:
+-                owner._subscription = Donor()
++                vars(owner)["_subscription"] = Donor()
+                 with pytest.raises(NativePaperExecutionUnavailable):
+                     _ = service.execution
+                 assert calls == []
+@@ -1058,7 +1105,9 @@
+             assert owner._last_market is not None
+             assert owner._last_market.transition.operation == "MARKET"
+             assert service.execution == (True, 0)
+-            assert owner._intake._risk_gate is service.preview_inputs.risk
++            preview = service.preview_inputs
++            assert preview is not None
++            assert owner._intake._risk_gate is preview.risk
+ 
+     run_async(scenario())
+ 
+@@ -1080,7 +1129,7 @@
+             and not seen
+             and sys._getframe(1).f_locals.get("self") is owner._financial
+         ):
+-            mutation.setattr(paper_execution.NativePaperEntryAdmission, "close", donor)
++            mutation.setattr(NativePaperEntryAdmission, "close", donor)
+             seen.append(True)
+ 
+     monitor.use_tool_id(tool, "original-quiesce-cleanup-donation")

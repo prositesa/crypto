@@ -1,0 +1,95 @@
+{
+  "verdict": "OPEN",
+  "open_findings": 1,
+  "scope": "Independent source-only SYSTEM R7 module/test delta against immutable R6; no new whole-module review or runtime acceptance.",
+  "freeze_sha256": "9345de17ff63a480aed437bbc325ff5e5787c5971619f24e9d69e16d690f0e27",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before": "508ed65ff0055b43f9dbc5af1edc4caed6424be0f68776f63075e4e2d1f92bee",
+      "after": "557f7e3320d5600d7295049fdd538168b51bbcc0d114636c6f1569b51d3ab3b1",
+      "whole_raw_inverse": true,
+      "inverse_operations": 3
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "after": "b99a6cb5ab91cc164c3a6762f223c3b0f6722b7203b74fc2cecefd29dcc9fcc9",
+      "whole_raw_inverse": true,
+      "inverse_operations": 0
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before": "49e536d99faeac0e576cbc31bf8bdee3966dd9b5e9bb07e5706faa4c380273d3",
+      "after": "5e3c9dffbce2d9e297e75a23672a9917128d2492ff1c89cb985d84e36c2da740",
+      "whole_raw_inverse": true,
+      "inverse_operations": 9
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "after": "4a81658fe5a34fbca7c1468543235e8b052f51bb19acb9593002ae3080b14164",
+      "whole_raw_inverse": true,
+      "inverse_operations": 0
+    }
+  ],
+  "proof": {
+    "whole_RAW_inverse_all4": true,
+    "selector_cases_unchanged": 42,
+    "reserved_request_absent": true,
+    "only_one_existing_test_function_changed": "test_original_settings_preparation_uses_same_retained_intake_parent",
+    "changed_test_all_old_statements_in_original_order": true,
+    "new_test_helper": "_actual_system_events",
+    "Service_and_old_service_test_exact": true,
+    "existing_helper_full8_capture": true
+  },
+  "findings": [
+    {
+      "id": "SYSTEM-R7-01",
+      "status": "OPEN",
+      "path": "src/trader/sys/service/paper_execution.py",
+      "line": 300,
+      "title": "New mutable system-ledger helper dispatch occurs before its own metadata authentication",
+      "trace": [
+        "Original constructor _execution_metadata() at line213 completes.",
+        "Constructor performs existing original calls through read_boot_id() at line298.",
+        "A precise donor mutation at that original return replaces only module namespace _original_system_ledger with a callable donor.",
+        "New system argument loads that alias at line300 and calls donor; the original helper at114, its Code/full8/records/Engine may remain untouched.",
+        "The metadata check inside displaced helper is never reached, so its module-census registration cannot by itself prevent this new callback entry."
+      ],
+      "impact": "Concrete donor entry before refusal; no financial authority or successful-write claim inferred.",
+      "minimum_requirement": "Authenticate and obtain the existing original helper/records SYSTEM port through an earlier retained defining route before this mutable dispatch. Preserve old argument evaluation order and original Engine/actor APIs; add a narrow donor-zero/restoration control at the actual original-return seam. No new issuer or registry required."
+    }
+  ],
+  "reviewed_positive_points": [
+    "Original helper body first authenticates execution metadata, then exact original records kind/storage before records.system_ledger lookup. It is defined before existing module Fn8 census; original records method is also in class census. This is useful coverage once original helper is reached, but does not close SYSTEM-R7-01.",
+    "Existing records.system_ledger authenticates issued actor/owner via _owned and SYSTEM surface and returns original owned port. Existing ExecEngine receives same actor/settlement and original system argument; no new financial interface.",
+    "Changed settings control derives exact key from original intent, requires pre-absence then actual LEVERAGE write/OUTCOME/no order/record.kind None. Added read uses SAME paper Writer, refuses active transaction, verifies real AuditLog, reads bounded original outbox (after0/limit1000), and calls original TX1/TX2/SETTING_OUTCOME/economic/readback/audit oracle. No fabricated active owner, result or payload.",
+    "Original deadlines, first causes, cleanup, actor/Risk identity and existing test statements are preserved."
+  ],
+  "dependency_pins": [
+    {
+      "path": "src/trader/sys/service/paper_order_records.py",
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_system_journal.py",
+      "sha256": "45cbe3c2e38da0aaed7d4065b0a6b7ac2a62fea9816b3602495373df8f8bdfd0"
+    },
+    {
+      "path": "src/trader/store/repos/events.py",
+      "sha256": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84"
+    },
+    {
+      "path": "src/trader/store/audit_db.py",
+      "sha256": "bf1752b846882e8b1397414163eb71fef3ed27f7b408394cdaf8db3a8626333c"
+    }
+  ],
+  "runtime": "UNRUN",
+  "mypy": "Not run by reviewer; R6 prior evidence remains scoped to R6 bytes.",
+  "phase5": "OPEN"
+}

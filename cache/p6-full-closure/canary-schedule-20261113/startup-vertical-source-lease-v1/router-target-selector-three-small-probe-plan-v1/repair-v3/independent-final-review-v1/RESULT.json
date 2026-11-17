@@ -1,0 +1,56 @@
+{
+  "at_utc": "2026-11-17T05:31:14.989879+00:00",
+  "reviewer": "/root/p6_disable_role_review independent nonauthor",
+  "disposition": "C0_BOUNDED_COMBINED_ORIGINAL_OPEN4_SOURCE_ONLY",
+  "findings": [],
+  "checkpoint_sha256": "b818ffd9acfd07c51af2e34230ddecf3a912d84622bdf66d6f24fbc7a10fefac",
+  "source": {
+    "batch_driver.py": "f293be06037ff1e1fffeddc5c7c141a5ae4e11badd4c4966a9746dcad1187b0c",
+    "REMOTE_METRICS.py": "19e3e85d975e13c3619d584ac2a04146160ba4548d5af71f86066f490fc47d37"
+  },
+  "history": {
+    "original_OPEN4": "e08e1649961d10ad4207f3be63020aa8ffcab8abef908d102f8c1648ff4b7c1b",
+    "repair_v2_OPEN1": "a5554c70d32dbab43db9006fa6cc66fb6b2c2ce38bae666cedcbe041beecc1d8",
+    "unchanged_original_evidence_retained": true
+  },
+  "final_delta_proof": {
+    "only_changed_functions": [
+      "wrapper_job",
+      "execute"
+    ],
+    "all_other_functions_AST_exact": true,
+    "exact_text_inverse_to_v2": true,
+    "metrics_raw_exact_to_v2": true,
+    "path_only_update": "repair-v2 -> repair-v3"
+  },
+  "closure": [
+    {
+      "id": "BATCH01",
+      "status": "CLOSED_SOURCE",
+      "basis": "Reuse v2 review: fixed fullHEAD858/T3315/count2487 plus metadata/index equality, protectedOID/basename/Win32/casefold before status orsourceIO. Fullmetadata aftercapture compared; secret-name exclusions separately unread. No actualraw/clone acceptance implied."
+    },
+    {
+      "id": "BATCH02",
+      "status": "CLOSED_SOURCE",
+      "basis": "Reuse v2 metrics: no cmdline/environ reader; exactrunowner/group/currentcwd/start-bound status only. Explicit OWNED_RUN_PROCESS_NOT_PYTEST_IDENTITY preserves overlap uncertainty."
+    },
+    {
+      "id": "BATCH03",
+      "status": "CLOSED_SOURCE",
+      "basis": "Reuse v2 independent pertarget metrics/source plusmaster/tool final attempts and terminal savederrors. Currentv3moves finalown-tool refusal untilafter copyingoriginaljob artifacts, before their qualification."
+    },
+    {
+      "id": "BATCH04",
+      "status": "CLOSED_SOURCE",
+      "basis": "execute309ff retains driver/metrics/wrapper bytes once; requiredrelease digests derive from those same bytes. Retainedmetrics then used for SSH; exactrawcheck before/afterdispatch andfinal. No secondread is adoptedasoriginal. Originalwrapper845 independently compared."
+    }
+  ],
+  "preserved_behavior": "Fixed3targets/3selectors, original845 --diagnostic argv, knownwarmbaseline/caps6-4-4, barrier, strict3PASS/deselected0/target/cleanup checks, canonicalreceipt comparison andoriginalartifacts preserved. No lockbreak/killforeign action added.",
+  "limits": [
+    "Source-only independent review of originalfour findings plusexactresidualrepair; not generalnewsecurityreview.",
+    "No driver/metrics/tests/productimports,SSH,Docker,native,clone,statics,runtime orGit/HF/sourceedits.",
+    "Rootrelease must bind these exact finaldigests and actualSTART commit; review does not executeorgrantnewscope.",
+    "Actualsourcecaptures,3PASSpercontainer,originalcleanups,OOMEVENTdeltas andoverlap remain UNRUN/unaccepted here. memory.peak may remainUNKNOWN; sampledmemory isnottruepeak; ownedrunprocessisnotpytestidentity.",
+    "Wholephase5/6,capacity andgateacceptance notclaimed."
+  ]
+}

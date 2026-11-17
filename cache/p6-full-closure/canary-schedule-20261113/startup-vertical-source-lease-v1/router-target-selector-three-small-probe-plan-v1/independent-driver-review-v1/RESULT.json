@@ -1,0 +1,66 @@
+{
+  "at_utc": "2026-11-17T05:28:29.527737+00:00",
+  "reviewer": "/root/p6_disable_role_review independent nonauthor",
+  "status": "OPEN4_SOURCE_ONLY_DO_NOT_EXECUTE_ORIGINAL62FD",
+  "input_pins": {
+    "DRIVER_REVIEW_REQUEST.json": "3466ceb84098f93fce2b477b55489ddbe9af209a7ff38b4ba963a2725a322c7d",
+    "batch_driver.py": "62fd6e6db89a2f321be5a3b9ded25fcd8a40a758c4af9c5f0dbd2c67d3e2967b",
+    "REMOTE_METRICS.py": "b6c553e050ca0d4ef076e5849f5c540f424a3e5e01c7d9139b56fb727ae2738c",
+    "run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "RESULT.json": "80feaea46bd20c0c13ac934ff479bb0eff2c66dec512b1cae986b9dea1958485",
+    "baselines-v1/RESULT.json": "85f5710e0f5348c5c74d37aa8858d9df131ced73b32d9d44264bad702ec1d182",
+    "baselines-v1/CGROUP_ANCESTORS.json": "f083d9bbc991e49c47541f9c544ecb5ab5ab0bd54152a442029fa168f5f558d5"
+  },
+  "findings": [
+    {
+      "id": "BATCH01",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "source": "batch_driver.py:58-82,119,265-279",
+      "cause": "fence invokes git status at61 before the complete metadata screen; then screens only ls-files rather than complete expected HEAD tree/index equality and count/TREE. Name check is exact one path; OID prefix and partial Path grammar omit protected basename/case/Win32 normalization, duplicates and explicit complete-index checks. After capture discards fence returned metadata rather than require same snapshot.",
+      "effect": "First status can stat/read a denied source before refusal. A drifted/partial index does not meet promised full-source closure or before-materialization gate.",
+      "required_fix": "Complete expected HEAD/TREE/count2487 metadata pass, types/modes/OID exact/protectedbasename/Win32 grammar and index==HEAD before any status/Pathstat/read. Recheck identical metadata after capture. Keep snapshot-excluded secret names separately UNREAD; do not claim their RAW."
+    },
+    {
+      "id": "BATCH02",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "source": "REMOTE_METRICS.py:75-93",
+      "cause": "Reads /proc/<eachpid>/cmdline at80 before filtering owned test selectors and cwd at89.",
+      "effect": "Accesses unrelated process command lines, contrary to this exact-owned-PID observation contract. Not fixed by merely omitting them from returned JSON.",
+      "required_fix": "Determine exact owned run/cwd/process identity first, then read only the bound selected pytest command; retain unknown/disappearance honestly, never globalargvscan."
+    },
+    {
+      "id": "BATCH03",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "source": "batch_driver.py:321-336",
+      "cause": "Postbatch final remote_metrics/check_baseline/capture loop is sequential without independent exception capture; first failed target skips final observations/RAW for remaining targets and master capture, and skips terminal RESULT preserving errors/results.",
+      "effect": "Already completed original jobs can lack the promised complete three-target final cleanup/source evidence and original failure summary.",
+      "required_fix": "Attempt each independently owned final observation/capture and master capture even after another fails; write aggregate terminal receipt with original and secondary failures before refusing. Do not retry/break locks or mask original errors."
+    },
+    {
+      "id": "BATCH04",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "source": "batch_driver.py:144-151,195-212,252-260,328-336",
+      "cause": "Release checks metrics hash only once, while each remote_metrics dynamically rereads metrics text and executes it via rootSSH with no fixedexpectedhash at dispatch or exactbeforeaftertoolidentity. Wrapper is pinned before eachjob, never final.",
+      "effect": "The reviewed script identity is not bound to later executed metric bytes; a changed metrics artifact could run on the selected root testtarget.",
+      "required_fix": "Retain expected frozen reviewed source digest and validate exactbytes before each dispatch and after batch; preserve ownwrapper/driver/plan source identity beforeafter. Do not accept a caller-supplied newhash as replacement trust."
+    }
+  ],
+  "positive_bounded_observations": [
+    "ExplicitRootrelease field check precedes clone/testoperations, three fixedliteral targettuples and original845 diagnostic argv exactlythreeunparametrizedselectors.",
+    "Barrier aligns three wrapper starts; evidence refuses to equate this with actualtestoverlap. Missingmemory.peak remains UNKNOWN and capacity_accepted is alwaysfalse; manualpostrunqualification required.",
+    "Parentcgroupmemorymax checks6/4/4GiB and distinctmountnamespace/data-inode checks are meaningful sourceassertions; no nativeacceptance from review.",
+    "Originalsummary/receipt/cleanremoval/exact3PASSnoothercounts/deselected0 checks present; sourceBUG03 prevents exhaustive final evidence onfailure.",
+    "Perjobartifact copies occur before resultjudging, canonicalreceipt byteequality checked. No lockbreak/killforeign/diskdeployment/paidrequest in this driver."
+  ],
+  "required_next": "Author repairs within sameclaimeddriver/metrics in newimmutablecheckpoint; Rootnewrelease pins repairedbytes afterboundedindependentreview. Original62fd/b6c evidence preserved; noexecution onthem.",
+  "limits": [
+    "No driver/metrics/tool/product imports or execution; AST parsing/sourceonly. No SSH/Docker/native/pytest/gates/clone/Git/HF mutation.",
+    "Initial incorrectlocalname metrics.py FileNotFound was readpreparationonly; exactREMOTE_METRICS fromrequestthenread; no source/result was changed.",
+    "This review does not qualify physicalcapacity/overlap/kernelmemory/latency/results; Rootmustinspect actualownedreceipts.",
+    "No unbounded genericprocess/source-securityexpansion; findings apply directly to promised newowneddriverpaths."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "result_sha256": "019ff1bdd182aa053eb17d267e099d18d2d9f8bcf45cf339ca6eb5564f0e9e59",
+  "stdout_sha256": "6ef990f02578eb4813e9a8b0982020e640bc0a4338b80007b091efbae9cc0f9a",
+  "counts": {
+    "src\\trader\\sys\\service\\paper_execution.py": 2,
+    "src\\trader\\sys\\service\\paper_service.py": 1,
+    "tests\\unit\\service\\test_default_paper_execution.py": 2
+  },
+  "errors": [
+    {
+      "path": "src\\trader\\sys\\service\\paper_execution.py",
+      "line": 1043,
+      "message": "Left operand of \"or\" is always false  [redundant-expr]"
+    },
+    {
+      "path": "src\\trader\\sys\\service\\paper_execution.py",
+      "line": 1044,
+      "message": "Left operand of \"or\" is always false  [redundant-expr]"
+    },
+    {
+      "path": "src\\trader\\sys\\service\\paper_service.py",
+      "line": 1016,
+      "message": "Name \"candidate\" already defined on line 997  [no-redef]"
+    },
+    {
+      "path": "tests\\unit\\service\\test_default_paper_execution.py",
+      "line": 1301,
+      "message": "Non-overlapping identity check (left operand type: \"type[None]\", right operand type: \"type[NativePaperExecution]\")  [comparison-overlap]"
+    },
+    {
+      "path": "tests\\unit\\service\\test_default_paper_execution.py",
+      "line": 1302,
+      "message": "Statement is unreachable  [unreachable]"
+    }
+  ],
+  "total": 5,
+  "status": "actual RED; source remains frozen; no auto repair"
+}

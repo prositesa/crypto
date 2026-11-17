@@ -1,0 +1,97 @@
+{
+  "format": "p6.next-pg.performance-proposal.v1",
+  "status": "SOURCE_PREPARATION_ONLY_UNIMPLEMENTED",
+  "utc": "2026-11-17T05:54:54.736450+00:00",
+  "scope": "Next206currentPG only; do not mutate/restart/replay live203951",
+  "source_pins": {
+    "pregate": "95175c71a0ef4304fdf9ee8f4c843c335b4ae171a15ad9d9adea559b9e3aa7c6",
+    "provider": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+    "self_oracle": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+    "policy": "4fac0857a4a290da2bde9eff091d4b87082257870dce5534ee3c0f40525d8a16"
+  },
+  "observations": {
+    "live203": "Root reports approximately55min/CPU771/read14.8GB; not independently sampled here; progress remainsownedRoot.",
+    "source_census": {
+      "tracked": 2487,
+      "pin_scan_tests_scripts_py": 1280,
+      "current_literal_py_toml_json": 2356,
+      "test_py": 1265
+    },
+    "per_fence_git_processes": 3,
+    "per_fence_git_calls": [
+      "rev-parse HEAD",
+      "rev-parse origin/main",
+      "ls-files --stage -z"
+    ],
+    "per_body_fences": 2,
+    "per_body_total_git_processes": 7,
+    "per_digest_ordinary_extra_fence": 1,
+    "provider_fixed_sizes": [
+      772495,
+      772495,
+      1960,
+      1442279,
+      995
+    ],
+    "provider_read_bytes_per_fence": 2990224,
+    "provider_hashed_bytes_per_fence": 7422727,
+    "hash_breakdown": "All5 SHA for initialidentity; handoffGitSHA1; all5 SHAagain inreturn. Before/after JSONparsed eachsnapshotcall.",
+    "provider_read_bytes_per_body": 5980448,
+    "provider_hash_bytes_per_body": 14845454,
+    "provider_json_bytes_per_call": 775450,
+    "minimum_full_algorithm_body_requests_for0a_with_changed_python": 6166,
+    "minimum_caution": "6166 is source-loop lower-bound for recorded0a fullsource when changedPython!=0: pin1280+literal2356+affected1265+async firsttree1265. Additionalchangedsha/pinkind/hardening/importresolution/diffs addmore. Next206sourcecounts mustbe recaptured, notassumed.",
+    "minimum_loop_inference": {
+      "Git_processes": 43162,
+      "provider_read_GiB": 34.34293192625046,
+      "provider_hash_GiB": 85.25053911283612
+    },
+    "already_bounded": "async_loop_findings has internal parsedtree/scope caches, but independent algorithm scans stillcall text repeatedly; no loop orstale_ofscope shouldbe removed."
+  },
+  "recommended_design": {
+    "priority1": "Replace only repeated _fence Git invocations with exact raw metadata snapshot comparison from Git-resolved files; keep _fence callsites before/after each body and everyexistingoperation. Retain original Git 3identityqueries oncebefore/onceafter the fullrun to crosscheck exactHEAD/default/index semantics.",
+    "initial_binding": [
+      "Perform original Git HEAD/defaultoriginmain/mergebase and ls-tree/index validation first, exactlysame sourceguard/defaults.",
+      "Resolve perworktree Gitdir, commonGitdir, effective index path, HEAD and exact symbolicrefchain target paths via original Git metadata commands. Pin relation and paths; no hardcoded .git/commonpath assumption.",
+      "Explicitly support only Git files refbackend+ordinarysingleindex. Reftable/split-index/worktreeconfig/alternateeffectiveindex forms not implemented must HOLD or fall back originalthreecommands; never silently omit a storageinput.",
+      "Retain bytes/presencemarkers and requiredregularfile/symlink policy for HEAD, everylooseHEADtargetchain, origin/main loosechain, packed-refs includingABSENT, effectiveindex, gitdir/commondir markers and applicableconfig files.",
+      "Bind configs affecting refstorage/path semantics before raw optimization; Git subprocessenvironment fixed atinitialization. Preserve source/branch paths andcurrent/mainpublicationhold."
+    ],
+    "each_metadata_fence": [
+      "Check presence/type and exact rawbytes of finiteboundmetadata files and absentloosecandidate paths eachtime; anydifference includingunrelatedpackedrefschange is HOLD. Do not wait for mtime change or skiphash on unchangedstat.",
+      "If symbolicref content changes, HOLD before following anynewtarget. A previouslymissingloose ref appearing HOLD. Index replacedwithsamebytes is equalunderoriginalls-files semantics; choosingstricterinodechangeHOLD is allowedbut documentit.",
+      "Preserve allcurrentprotectedname/OID/pathguard and immutablehead/base maps; changing a metadatafile neverupdates the expected snapshot in same invocation.",
+      "No perfilecadence interval/batchingwaiver: pre/postbody and pre/postexternaltool fences remain. Metadata cacheis singleinvocation only; no acceptedpriorrun reuse."
+    ],
+    "priority2_provider": "Validate providercode+all5fixeddata+JSON/publicationchain once atstart. Retain exact raw5 snapshots and verified immutablefact; at each metadatafence retaindirectory/pathregular/nosymlink checks and read+bytecompareall5 againstsnapshots. Anydifference/missing/extraexpectedfile orcodeidentityfailure HOLD; neverreparse mutableexpectedmap. This removes repeated JSON and repeatedSHA pass withoutreducing perfile bytechange detection. Endfullvalidate remains as independent crosscheck.",
+    "provider_caveat": "Do not merely call validate once then returncachedfact; that wouldlosecurrentdatatamperdetection. No mtime/size-only reuse. Keep 2.99MB read perfence unless futureexplicit frozen-filehandle strategy independentlyreviewed.",
+    "priority3_optional_oidcache": "Perinvocation originalOID->verifiedbody bytes cache after deniedguard and exactGitSHA1. On everycachehit run originalpre/postfences andcurrentpath/OIDguard; cached immutablecontent mustremainexactoriginalselectedOID. This alone reduces onlyoneGitprocess peruniquehit and bodystoreIO, not6fencespawns/providerwork; weakerfirstchoice. No diskpersistentcache, no protectedbody inmap."
+  },
+  "preservation_contract": [
+    "Original _main_with_oracle, pin_kind, stale_of relation, changedpaths/rawhistorysets/affectedtests and oracleAST bodies byte/ASTexact.",
+    "same defaultoriginmain/HEAD binding; noalternativebase, --affected-only or--no-mypy release.",
+    "All ordinary historicalOIDs still originalrawSHA orvalidatedsameOIDcachedbytes; protected7 remainsfixedopaquehistoryfact only, nevermaterialized.",
+    "Original PH1-3 pathgrammar/rawNUL/literal-pathspecs and everybeforeIOsourceguard retained.",
+    "Everyunexpected/missing/tampered/uncovered/refbackendstate exits nonzeroHOLD, preservesoriginaldiagnostic logs; no acceptedmaprefresh."
+  ],
+  "required_controls": [
+    "Original74+64/9 reuse qualifiedunchangedbodies exceptselectednewfencecontrols; no blankettestreplay.",
+    "LooseHEAD/ref change, branch symbolicpointerchange, detachedHEAD change, originloosechange/creation/deletion, packedrefschangeincludingunrelatedentry, indexstagedOID/mode/conflictandrawtruncation eachcausalHOLD before next body.",
+    "Linkedworktreecommonrefs vsperworktreeHEAD/index correctlyresolved; splitindex/refbackendunsupportedHOLD. Windows filetraversal/ADS/symlink/caseguard retained.",
+    "Same regularmetadata/contentbytes healthy; wrongfixeddata bytewithsamesize andrestoration; missingfile; providercodechange; originaltableidentity; zero7bodycall onallcases.",
+    "Observedfencebeforeactualbodyandafterbody/externaltool; no branchcode invokes oldGitcontentreader withoutfence.",
+    "Compare original951 andoptimizedcandidate on sameinertpublic histories: exactfailures/notes/affected/stale_of; quotednamesHOLD/no-renames/literalglob unchanged; countsubprocess/providerparse calls toprove reduction.",
+    "Oneperfmeasurement on exclusivelyownedpublicscratch andfinallynextactual206PG afterclaim/review, neverrestartlive203."
+  ],
+  "performance_inference": {
+    "mechanism": "Primary saves6Gitprocess launches perbody, from7 to1 oncachemiss; withoptionalbodycache repeatedhits0. ProviderJSONdecode+doubleSHA removed per-fencebut rawsnapshotread remains.",
+    "forecast": "Potentiallargewalltime/CPUreductionwhere Windowsprocessspawn+largeJSONdominates. No reliable speedupfactor or completiontime fromASTalone; measured55minnot extrapolated toETA.",
+    "next206": "Measure initialization/fence/read/parse counts+wallclockinnewfinitecontrols, then decide actual206dispatch underRoot. Existing203resultcontinuesunchanged."
+  },
+  "not_done": [
+    "No implementation, sourcepatch, PG/control/test invocation, Gitrefchange, Docker/SSH/clone, paidcall orsourcebodyquery",
+    "No liveprocessinspection beyondparentreportedmetrics",
+    "No producttestsimport/execution; onlyAST/readexistingpublicevidencemetadata"
+  ],
+  "exact_next": "Rootchooseboundednewclaimforpriority1+priority2fenceoptimization; authorprivatecopyandfinitecontrols; independentdeltareviewbeforeany206PG. Nochange tolive203."
+}

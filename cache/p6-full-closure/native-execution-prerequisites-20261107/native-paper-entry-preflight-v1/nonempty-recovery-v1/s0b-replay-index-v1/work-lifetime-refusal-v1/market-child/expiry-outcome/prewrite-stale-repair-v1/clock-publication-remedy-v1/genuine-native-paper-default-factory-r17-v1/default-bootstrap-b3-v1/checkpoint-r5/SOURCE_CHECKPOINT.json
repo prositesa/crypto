@@ -1,0 +1,54 @@
+{
+  "status": "SOURCE_WIP_CHECKPOINT_NOT_ACCEPTED",
+  "at_utc": "2026-11-17T05:59:03.322256+00:00",
+  "lease": "cc587cc534f6aee067ab52ac47a880d7a676ef42690765a611f5d428065d66d7",
+  "plan": "d89bdc11cbe75db335600f370718db711addc1f9de7547673d20bbfba7db30b2",
+  "files": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before": "b84f5592673f1498510f9fe33dee45b5a468555513b7cd23793b3fec259e16cb",
+      "sha256": "b49d6206b112bd2157876add89f1bfbc481c427b8ec50ef908a6e372fe8bda5b",
+      "bytes": 55518,
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\checkpoint-r5\\delivery\\src\\trader\\sys\\service\\execution_bootstrap.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "before": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+      "sha256": "e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a",
+      "bytes": 41193,
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\checkpoint-r5\\delivery\\tests\\unit\\service\\test_default_paper_bootstrap.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "before": null,
+      "sha256": "edf9aea4befc5f55ebad3bd4cac0cc02ff679edcbe340bbbf5c1382a04bc276a",
+      "bytes": 19106,
+      "delivery": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\checkpoint-r5\\delivery\\tests\\unit\\service\\test_default_paper_full_path.py"
+    }
+  ],
+  "patch": "7a4773b49fcc9ef801a432ae4c3792f37fcc20e2f01367af1c59d96d82da06d6",
+  "inverse": "2e96c3d3464feca7d8d54886e40c76e0824ca76b90fbedf694845088c1a96302",
+  "selectors": "bfebda6ac757bfcc8a3987a35809c0c9297dd562bee332e89e024b1148814c6d",
+  "static": "9452fd403ace9acc3a0e4631d2085bf9beb60bd9be93010781e6a04358feedbb",
+  "new_cases": 5,
+  "old_test_raw_held": true,
+  "implementation": [
+    "Original Bootstrap constructor creates childpublish/select closures and sameFn7 records beforestartup. StartupTask retains them before firstawait; checks originalroles afterawait and binds actualoriginalService return beforeService await.",
+    "Same Service.start then start_execution must finish within onefirstBootstrapdeadline before readyRuntime delegation. No new risk/order/Store authority or privateengine extraction.",
+    "Public submit_paper/evaluate_paper/prepare_paper_settings check originalchild and same readyRuntime, then call existing ServiceOperations; market/financial work remains A4outsidecollect.",
+    "Admin metadata-only reader contract returns actualchild orNone; Admin must capture originalselector beforechild fromoriginalBootstrapconstructor. No privatearbitrarycaller nomination accepted."
+  ],
+  "known_open": [
+    "Current closure/roles stored onmutableBootstrapinstance cannot alone authenticate coherentreplacement beforeearlycaller captures originalselector. Need actual earlierAdmin/App caller scope for strongestprelookup guarantee; do not treat selfmatchingFn7 as issuance.",
+    "New tests unrun: IOC-expiry terminal-restart scope only; normalGTC/filled/working/CREATED/SENT recovery and normalstrategy path remainOPEN. Prior GTCdraft retainedcheckpoint1/2UNRUN.",
+    "Current fullpathtest calls actualstart/submit and originalStore close/reopen, but actualterminal/pair/Restore validation remainsunqualified until Rootrun; no fakeACK or financialfacts.",
+    "No Mypy/currentsource independentreview yet; typedobjectroles may need narrowing.",
+    "PhysicalPG203syncpublicationHOLD staysRootowned. No W/Git/docs mutation.",
+    "Actual original settings path currently blocked in A4R6: ExecEngine constructor omits system=records.system_ledger(); trueprepare reaches EXEC_SYSTEM_LEDGER_MISSING. Root/A4owner notified; B3 doesnotedit/waive it."
+  ],
+  "mypy": "UNRUN",
+  "runtime": "UNRUN",
+  "next": "Peer review concreteB3 checkpoint and originalcallerbinding; Root resolve minimalneededconsumerlease. Qualify actualtypes andIOCscenario onlyafterSourcefixed.",
+  "prior": "ca96fc8acff691a11e1e84db20df80dfccdbc4cb7772f5f841dc0c2faa62a1ac",
+  "delta": "Same genuine prepare_settings throughBootstrap beforeIOCsubmit; exactREADY/noerror/leverage and exactEXPIRED, no broadREJECTED substitute. Samefirstcaller deadline, intentprice/quantity unchanged."
+}

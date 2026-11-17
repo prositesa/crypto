@@ -1,0 +1,63 @@
+{
+  "status": "V2_PREPARED_ONLY_PRESERVE_ABSENT_DOC_WIP_ROOT_REVIEW_REQUIRED",
+  "script": "merge_main_docs_v2.py",
+  "script_sha256": "1bb35d018b9fec65959704f8498a1b2e41d771057983b58b32ccb78ddb3aac23",
+  "metadata_sha256": "c9cb97771e6a02dd247c6d7a67f597b3bd57febdf682c3d3f9db00385e482e31",
+  "previous_strictHOLD_result_sha256": "212a3184e39ec1e74772c60a089d6575c6f4a8c929f64fac7aad5cca8fbeeabf",
+  "delta_sha256": "96e8ab5061afa04cb94ca916b52d4bf090f2b4aca2f1a9b9477c6f7f2e528d1e",
+  "parents": [
+    "89c25c105dfc522bcfb793ab805070f270f18345",
+    "534302c05573c085b86f78b4ba46bd2aa327ba3b"
+  ],
+  "expected_tree": "6a5732e1d706071fb80b5dc599c3d22ed77a651a",
+  "expected_branch_delta": [
+    "AGENTS.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "expected_main_delta": [
+    "deploy/router/bootstrap.example.toml",
+    "docs/HANDOFF.md",
+    "tests/unit/deploy/test_wrappers_static.py"
+  ],
+  "physical_before": {
+    "AGENTS.md": {
+      "state": "PREEXISTING_PRESERVED_MISSING_WIP",
+      "expected_old_oid": "5900f2ad4bf1fadf92bbfaed2cc5988d40e28afd"
+    },
+    "docs/spec/readme-answers.md": {
+      "state": "PREEXISTING_PRESERVED_MISSING_WIP",
+      "expected_old_oid": "23ee102e072ee5546d344d63b5818721cc9f9d88"
+    },
+    "docs/evidence/phase-5/report.md": {
+      "state": "PREEXISTING_PRESERVED_MISSING_WIP",
+      "expected_old_oid": "6df8741e54b882907a4734ea1a872fb222001886"
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "state": "PREEXISTING_PRESERVED_MISSING_WIP",
+      "expected_old_oid": "a9f78877d317eeb29c3bc7c7c44b80fc5ff544d2"
+    },
+    "docs/HANDOFF.md": {
+      "state": "PRESENT_PINNED",
+      "sha256": "2cd7cd12c09c41600604e59d175724787ed0a20bd5aa85f870c0ff5e49db0b03",
+      "bytes": 1478573
+    }
+  },
+  "ordinaryindex_matches89c": true,
+  "semantics": [
+    "Save exactordinaryindex bytes/stage/flags andpresentHFbytes; absent4 recorded beforemutations.",
+    "Immediately beforewrite/CAS resample exactordinaryindex andall5states; anypresence/bytechangeHOLD.",
+    "Onlypresentclean4docs replacedbynewmainbytes; absencesnevercreated/deleted/rehydrated.",
+    "Updateonly4indexcacheinfo; missingphysicalWIPpersistseven thoughcommittedtreecontainsmaindocs.",
+    "Create isolatedtree plusnormalcommit-tree withparents89c,534; expectedtree calculatedwithoutold7content.",
+    "BranchCASonly, ordinarynonforcepushbranchonly, remoteverifybothbranchandunchangedmain; nooriginmainupdate.",
+    "Endverifiesfulltree/index andsamephysicalabsence/HF; deliberatelyNOcleanworktreeclaim.",
+    "Onfailurepreservebackup/partialstate, noautomaticrollback/destructivecommands."
+  ],
+  "data_reader_boundary": "Allfull-tree reads metadataonly; only4namedpublicdocs+HFbody/read/backup, no mainold7 orsourceF.",
+  "sourcecode_acceptance": "Allnondocmetadata exactactual0a; fullgate/currentPGFs remainfrozenanduntouched; docqualification2d8848reused.",
+  "no_execution": true,
+  "checks": "Compiler/AST only; noGitobjects/index/ref/worktree modifications byauthor",
+  "remaining": "Rootreview exactV2 thenexecute; originalstrictV1 andHOLD retained. Gate/PG/verifiedPRmerge/phaseacceptance remainseparate."
+}

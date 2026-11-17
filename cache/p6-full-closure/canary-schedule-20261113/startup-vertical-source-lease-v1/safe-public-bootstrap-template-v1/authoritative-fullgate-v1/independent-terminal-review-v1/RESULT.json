@@ -1,0 +1,155 @@
+{
+  "format": "p6.pr203.fullgate.independent-terminal-review.v1",
+  "utc": "2026-11-17T05:17:31.355556+00:00",
+  "reviewer": "/root/p6_paired_http_preflight, not gate runner",
+  "disposition": "C0_ACTUAL_AUTHORITATIVE_FULL_HOST_GATE_PR203_GREEN_ONLY",
+  "findings": [],
+  "subject": {
+    "head": "0a063a6629feb3bd5148e29b2c4b449602d4a766",
+    "tree": "51962f2ecfcac8c1abade3054b4c804fa81cff5d",
+    "label": "GATE-P6-PUBLIC-BOOTSTRAP203-0A063",
+    "source_count": 2487,
+    "root_actual_result_sha256": "ccca5321b90623c64727b40e1f2b34a3ec26ecd3317d0f8313dbe8ffc1710722",
+    "prior_orchestration_review_sha256": "94c410a3b6f2ab6894cd850b000f6823f79544b03b7e213897a55faa78692902",
+    "receipt_sha256": "d67e13666922f721fb8c5448ad1d3f2a71e932ee797f0524462620d0b6ee05c3",
+    "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "gate_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0"
+  },
+  "terminal": {
+    "original_exit": 0,
+    "verdict": "GREEN",
+    "schedule": "parallel",
+    "expected_jobs": [
+      "tools",
+      "pytest-A",
+      "pytest-B"
+    ],
+    "actual_jobs": [
+      "tools",
+      "pytest-A",
+      "pytest-B"
+    ],
+    "summary_findings": [],
+    "summary_notes": [],
+    "mypy_findings": [],
+    "test_failures": [],
+    "all_step_exits": 0,
+    "pytest_A": {
+      "passed": 56708,
+      "skipped": 1,
+      "deselected": 1,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9900.61
+    },
+    "pytest_B": {
+      "passed": 56708,
+      "skipped": 1,
+      "deselected": 1,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9841.1
+    },
+    "machine": "x86_64",
+    "python": "3.14.8"
+  },
+  "exact_skip": {
+    "nodeid": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999",
+    "reason": "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg",
+    "policy": "Exact sole node/reason matches frozen ALLOWED_NONWINDOWS_SKIPS and both raw reports/summary/observedresults; no other skips. Router acceptance remains separately required."
+  },
+  "deselection": {
+    "count_each": 1,
+    "evidence": "Frozen pyproject addopts -m not probes and not soak; frozen tests/probes/test_router_p0.py declares one marked test_router_p0_cross_container_identity_receipts. Original full-leg command adds no selectors/-k/-m/path limits. Report records count, not nodeid; source inventory explains the sole default probe exclusion.",
+    "source_filter": "Original project default unchanged, not newly added filter or skippedrequiredtest."
+  },
+  "strict_tools": {
+    "ruff_check": "PASS full .",
+    "ruff_format": "PASS2020 files",
+    "mypy": "PASS1977sourcefiles strict",
+    "lint_imports": "PASS32contracts/0broken;768files7314dependencies",
+    "lock_verify": "PASS",
+    "snapshots": "Each job2488files203directories0skipped. Tracked source count2487 plus linked-worktree regular .git file; original snapshot excludes .git directories but copies regular .git file. This file is observed83bytes in worktree, not added product code."
+  },
+  "source_identity": {
+    "before_sha256": "5f086f22b50309c67bda3c5cf6c23e007596feb646b3923aa4c3c1b536f102c4",
+    "after_sha256": "5f086f22b50309c67bda3c5cf6c23e007596feb646b3923aa4c3c1b536f102c4",
+    "all_RAW_metadata_index_head_equal": true,
+    "receipt_before_after_head_tree_count_clean_equal": true,
+    "detached": true,
+    "status_empty": true,
+    "no_denied_original_oid_or_protected_basename_in_source_metadata": true,
+    "source_pins": {
+      "scripts/linux_gate.py": {
+        "bytes": 246165,
+        "sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0"
+      },
+      "pyproject.toml": {
+        "bytes": 41197,
+        "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe"
+      },
+      "requirements.lock": {
+        "bytes": 8721,
+        "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+      },
+      "requirements-dev.lock": {
+        "bytes": 13986,
+        "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+      },
+      "tests/conftest.py": {
+        "bytes": 4067,
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      }
+    },
+    "locks_equal_summary": true,
+    "summary_head": "unknown retained verbatim; actualsource binding from independentbefore/after RAW+metadata/index and originalwrapperreceipt, not rewritten summaryfield",
+    "argv": "Original845 wrapper gate --label exact; no diagnostic/selection/threshold/scope relaxation. Existing run continued; not replayed."
+  },
+  "artifacts": {
+    "seven_expected_paths": {
+      "receipt.json": {
+        "bytes": 1195,
+        "sha256": "d67e13666922f721fb8c5448ad1d3f2a71e932ee797f0524462620d0b6ee05c3"
+      },
+      "run-0001/failures.json": {
+        "bytes": 113,
+        "sha256": "a1349fba0a47316701ad29ac0259f104ed434899ddc68e7551a68022fa2b1f72"
+      },
+      "run-0001/observed-results.json": {
+        "bytes": 1331,
+        "sha256": "fa5d12cbc79532ce6d59b8b12eb8e21301d3a8852e86f496155d64cf6bb30abe"
+      },
+      "run-0001/pytest-A.log": {
+        "bytes": 79693,
+        "sha256": "c4c371694a79ee6202ea612300031835989b397c9b522541cc0d4820ea99de95"
+      },
+      "run-0001/pytest-B.log": {
+        "bytes": 79695,
+        "sha256": "fed240f83a828e8181852fa6a37219bf4407f9d8754ff6c4d71ec277541f62be"
+      },
+      "run-0001/summary.json": {
+        "bytes": 1905,
+        "sha256": "f9f97cf9579b9261959b7a84d49bbbf1db63e902826ac47c1fe5a5f31223b656"
+      },
+      "run-0001/tools.log": {
+        "bytes": 6432,
+        "sha256": "c3a5d935f938474e7d0e7d889600c8dd3a8a3a51d7c3c02b3c97d49369b2a6ba"
+      }
+    },
+    "inventory_match": "Exactly same seven paths and bytes in G/actual-results, canonicalR/.cache/linux-gate/label, originalF/.cache/linux-gate/label; everySHA/size checked.",
+    "canonical_receipt_match": "Also exact R/.cache/integration/receipts/label.json",
+    "outer_stdout_sha256": "0230f649dc801ded8ca0b0435534cd61bcb7ea1213a9eafdf87775b50c031ec1",
+    "outer_stderr_bytes": 0
+  },
+  "evidence_limits": [
+    "The alreadyrecordedrunning/TOOLS_INTERIM evidence remains historical, not relabeled as final. Terminal acceptance comes from actual final logs/results/receipt.",
+    "No independently observed livecontainer cleanupstate or loadedmodule forensic proof is claimed. Originalcompletedprocess/result evidence and successful strictsource receipt are the basis.",
+    "Fullhostgate is on0a063. Required safe currentPG203 running separately and docinput/currenthead/merge identity qualification remain pending.",
+    "This is PR203 taskgate only, not fullPhase5/6 acceptance, routertarget acceptance, PAPER lifecycle acceptance, productiondeployment or merge authorization."
+  ],
+  "remaining": [
+    "Read terminal safePG203 result when separateF finishes; no replay or origin/main mutation during its run.",
+    "Qualify currentdocinput/sourceidentity and exactexpectedPRhead; complete required integratedreview/mergequeue conditions before Root merges.",
+    "Verify merge result and propagate HANDOFF/sharedmemory underRootownedworkflow.",
+    "Retain fullPhase5/6 gates, producers/PAPER/native/deployment dependencies as explicitopen scope."
+  ],
+  "actions": "Read-only result/sourceconfig inspection, bytehash/inventory/AST-level provenance checks; wrote only this ignoredreviewRESULT. No tests/controls/statictools/Docker/Gitmutations/merge/sourceHFwrites/protectedcontent access."
+}

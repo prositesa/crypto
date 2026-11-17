@@ -1,0 +1,72 @@
+{
+  "status": "READONLY_CORRECTION_PRIOR62A_ORDER_UNQUALIFIED",
+  "prior_proposal": "62a67b896168b4dff3710b4cba1a1631d4bc9decdfabcf3e5b6fa3f8e6fc4c28",
+  "source_pins": {
+    "src/trader/sys/service/paper_service.py": {
+      "sha256": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9",
+      "bytes": 93721
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+      "bytes": 56457
+    },
+    "src/trader/sys/service/paper_recovery.py": {
+      "sha256": "3f4c3e9ff03a4e0d053180f200a29bbaaae400c153a8c7b04e5570ced936ce38",
+      "bytes": 43407
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "sha256": "8effd3b3a165ef15571867a1ff5b52c29ac45c06db80cce4fa385041028cc513",
+      "bytes": 345532
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+      "bytes": 65986
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "sha256": "7ed8c210cef65b91ef01b1feb919074ad624d2be78d03791e33ce0ec022d9445",
+      "bytes": 55348
+    },
+    "src/trader/sys/service/paper_inputs.py": {
+      "sha256": "511c78127f8a049fade829446e56459acc0d5063b1a7d3917708d2fda3e3cb6d",
+      "bytes": 76194
+    },
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    }
+  },
+  "proven_current_order": [
+    "Service._start: runtime.start597 -> originalclockcalibration608 -> restore_startup_risk612 -> configurationactivation625 -> market630 -> protection637 -> _service_quote_inputs649 -> genuinepreview+owner",
+    "restore_startup_state5134: actualphysicalselection -> OPERATING for existinghistory -> restore_operating_state -> _issue_operating_cut5436 -> prepare_operating_recovery840 -> recovery_book_facts804 -> _joined_flat_census176",
+    "No-fill persistedCREATED/SENT: actual reservation/workingentry rejects259; independent nonterminalorder rejects322. Therefore such history cannot reach laterA4owner.",
+    "Filledhistory still evaluates original nonflatcensus; no claim allpersistedhistoriesfail"
+  ],
+  "rejected_fix": "Adding resume only to later start_execution after S9 cannot solve preS9 CREATED/SENT; do not implement it as cure.",
+  "minimal_sequencing_proposal": {
+    "files": [
+      "src/trader/sys/service/paper_service.py",
+      "src/trader/sys/service/paper_execution.py",
+      "tests/unit/service/test_default_paper_execution.py"
+    ],
+    "stages": [
+      "Keep original source/runtime/store open and originalclock calibration first.",
+      "Split existing construction from successful-start exposure. Construct SAME original market+quote+preview+primary actors before S9; retain them privately, never return READY or permit submit yet. This requires moving original market/preview construction before restore_startup_risk, not inventing another risk/owner.",
+      "Run original ExecEngine.resume on SAME primary actor in retained startup Task before first submit; CREATED uses original journalO2, SENT stays unknown. No change to recoverysnapshot, activeguard or financialstate.",
+      "Then invoke unchanged original restore_startup_risk on recaptured physicaldata. If SENT/unresolved remains, originalS9 must keepserviceheld. Only after S9/configuration/market prerequisites complete may normal startup exposeacceptance."
+    ]
+  },
+  "source_boundary_assessment": [
+    "Runtime.start already installs/configures actual repository before S9; NativePaperInputs requires configuration owner existence, not approval; Plans/Entry constructor guards authenticate actualruntime/risk/market references and do not themselves restoreS9.",
+    "Source.bind_entry checks realactor+runtime and no conflictingpendingwork; need claimed implementation to preserve no-newgrant and inspect actual preS9 SourceGUARD4241.",
+    "Existing primary query stage may remain necessary for SENT reconciliation; resume does not turn SENT into successfulrecovery. No proposal to weaken current flatguard."
+  ],
+  "required_controls": [
+    "ActualpersistedCREATED with originalTX1 and noTX2 entersretainedresume beforeS9; physicalNOT_SENT once then S9 freshcensus; noSEND",
+    "ActualpersistedSENT remainsUNKNOWN/noresend and originalS9refuses until genuine reconciliation",
+    "Observercancel duringoriginaljournaljob leavesactualworker/debtretained; no acceptance exposure; closingdrains",
+    "SameCore/Store/risk/actors acrossallstages; no duplicatepreview or `_submitted`reset",
+    "Actualfreshcoldstart unchanged grantsnoentry before completedstartup"
+  ],
+  "still_open": "Ordering is a sourceproposal only; SourceGUARD4241 may refuse early actor startup. Claim must include exact Service sequencing +privateowner startup helper, with originalphysical tests, before any edit. No runtime feasibility/cure claim.",
+  "runtime": "UNRUN"
+}

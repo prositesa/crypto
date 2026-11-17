@@ -1,0 +1,34 @@
+{
+  "status": "ACTUAL_RAISE_CAUSE_KNOWN_EXACT_OR_ARM_UNKNOWN",
+  "root_result_sha256": "a1afb668ab9db808faa187a49142606d57db01b7d221266b0fa7f58ecad385c6",
+  "full_pytest_log_sha256": "9d67e1d937a997b3efc3ba4736829c04c1ffe679d986fc7983ac407730925d27",
+  "full_log_bytes": 9274,
+  "assertion_line": 61,
+  "assertion_line_sha256": "11a0c03f36d056f8561b3bacdda8f647084d1ab8c4349ccd5c5d61c95ab9a0a7",
+  "printed_observer_rows": 6,
+  "printed_rows_branch_all_none": true,
+  "observer_tuple_has_terminal_ellipsis_in_original_pytest_repr": true,
+  "wrapper_truncation_not_used": true,
+  "original_source_raise": {
+    "log_line": 61,
+    "qualname": "_make_contract_source_context.<locals>.context",
+    "raise_offset": 2674,
+    "args": [
+      "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"
+    ],
+    "last_branch": null,
+    "source": "src/trader/admin/ctl/market_source.py",
+    "source_sha256": "f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da",
+    "offsets": {
+      "raise": {
+        "offset": 2674,
+        "opname": "RAISE_VARARGS",
+        "line": 4241,
+        "end_line": 4241
+      }
+    }
+  },
+  "remaining": "Actual diagnostic establishes source context second compound line4241; subsequent same-Code branch rows are not available in pytest truncated assertion representation. None of 18 OR arms is proven. No product repair or rerun authorized or executed.",
+  "source_guards_or_predicates_reevaluated": false,
+  "phase5": "OPEN"
+}

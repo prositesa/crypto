@@ -1,0 +1,22 @@
+{
+  "genuine_source": "same loopback_rig, _offloop_actual_core, original _public, NativePaperService constructor as existing _owner_case",
+  "injection": "before first original service.start; only module alias or same original helper __code__",
+  "original_function_kind": {
+    "flags": 16777219,
+    "freevars": []
+  },
+  "donor_same_kind": true,
+  "donor_recording": "shared calls list on donor defining globals + original helper globals, both monkeypatch-restored",
+  "assertions": [
+    "original NativePaperServiceUnavailableError",
+    "donor calls empty",
+    "startup/execution/preview remain None",
+    "alias and Code restored",
+    "same original start returns own runtime",
+    "same preview.risk owner",
+    "no operational start; execution (False,0)",
+    "real Service close in finally"
+  ],
+  "old_helper_definitions_and_oracles": "AST exact",
+  "runtime": "UNRUN"
+}

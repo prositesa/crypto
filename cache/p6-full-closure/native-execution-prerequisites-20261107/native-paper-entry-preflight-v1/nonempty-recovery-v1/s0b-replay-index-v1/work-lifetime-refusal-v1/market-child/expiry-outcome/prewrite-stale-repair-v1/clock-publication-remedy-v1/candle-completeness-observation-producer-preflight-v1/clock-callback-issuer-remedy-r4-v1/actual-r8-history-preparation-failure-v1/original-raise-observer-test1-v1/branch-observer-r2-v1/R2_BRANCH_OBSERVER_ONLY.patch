@@ -1,0 +1,83 @@
+--- a/tests/unit/ctl/test_stage_a_wiring.py
++++ b/tests/unit/ctl/test_stage_a_wiring.py
+@@ -68,7 +68,7 @@
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Awaitable, Iterator
++    from collections.abc import Awaitable, Callable, Iterator
+     from types import CodeType
+ 
+     from trader.marketdata.history import HistoryReport
+@@ -248,18 +248,27 @@
+ 
+ 
+ @contextmanager
+-def _original_history_raises() -> "Iterator[list[tuple[str, int, tuple[str, ...]]]]":
+-    """Retain the original native ValueError DATA before HistoryBootstrap handles it."""
++def _original_history_raises() -> (
++    "Iterator[list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]]]"
++):
++    """Retain native ValueError DATA and the last later branch in that exact code."""
+     filenames = (
+         CandleStore.add_history.__code__.co_filename,
+         BinanceMarketSource._source_complete.__code__.co_filename,
+     )
+-    rows: list[tuple[str, int, tuple[str, ...]]] = []
++    rows: list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]] = []
++    local_events: dict[CodeType, int] = {}
++    last_branch: dict[CodeType, tuple[int, int]] = {}
+     monitor = sys.monitoring
+     before = tuple(monitor.get_tool(index) for index in range(6))
+     tool = next(index for index, name in enumerate(before) if name is None)
+     monitor.use_tool_id(tool, "original-candle-history-raises")
+     events = monitor.get_events(tool)
++    branches = monitor.events.BRANCH_LEFT | monitor.events.BRANCH_RIGHT
++
++    def branched(code: "CodeType", offset: int, destination: int) -> None:
++        if code in local_events:
++            last_branch[code] = (offset, destination)
+ 
+     def raised(code: "CodeType", offset: int, error: BaseException) -> None:
+         if (
+@@ -268,22 +277,35 @@
+             and type(error) is ValueError
+             and all(type(value) is str for value in error.args)
+         ):
+-            rows.append((code.co_qualname, offset, error.args))
+-
+-    previous = monitor.register_callback(tool, monitor.events.RAISE, raised)
++            rows.append((code.co_qualname, offset, error.args, last_branch.pop(code, None)))
++            if code not in local_events and len(local_events) < 8:
++                local_events[code] = monitor.get_local_events(tool, code)
++                monitor.set_local_events(tool, code, local_events[code] | branches)
++
++    previous: list[tuple[int, Callable[..., object] | None]] = []
+     try:
++        for event, callback in (
++            (monitor.events.RAISE, raised),
++            (monitor.events.BRANCH_LEFT, branched),
++            (monitor.events.BRANCH_RIGHT, branched),
++        ):
++            previous.append((event, monitor.register_callback(tool, event, callback)))
+         monitor.set_events(tool, events | monitor.events.RAISE)
+         yield rows
+     finally:
+         monitor.set_events(tool, events)
+-        monitor.register_callback(tool, monitor.events.RAISE, previous)
++        for code, original in local_events.items():
++            monitor.set_local_events(tool, code, original)
++            assert monitor.get_local_events(tool, code) == original
++        for event, saved_callback in previous:
++            monitor.register_callback(tool, event, saved_callback)
+         monitor.free_tool_id(tool)
+         assert tuple(monitor.get_tool(index) for index in range(6)) == before
+ 
+ 
+ async def _observed_original_history(
+     work: "Awaitable[HistoryReport]",
+-) -> "tuple[HistoryReport, tuple[tuple[str, int, tuple[str, ...]], ...]]":
++) -> "tuple[HistoryReport, tuple[tuple[str, int, tuple[str, ...], tuple[int, int] | None], ...]]":
+     """Await the same original history coroutine once inside the detached DATA observer."""
+     with _original_history_raises() as rows:
+         report = await work

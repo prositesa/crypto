@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P5-FACTORY-REAL-HUB-FAILED7-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]"
+ ],
+ "started_utc": "2026-11-17T03:57:04.063413+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 289724,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.4,
+   "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}",
+   "files": 2593,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 19.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "fingerprint": "f4197ee558d0305d970287760597c4c6397eda53c97e19a6c69b42ad1a81e323",
+      "lines": [
+       "E           ValueError: PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED",
+       "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5434057623,\"events\":[[\"BOOTSTRAP\",\"START\",126111125377920,1706551284],[\"FUNDING_REFRESH\",\"START\",126111125377920,1722625506],[\"OWNED_POINT\",\"START\",126111125377920,1723172960],[\"OWNED_POINT\",\"RETURN\",126111125377920,1724317772],[\"HISTORY_IO\",\"START\",126111125377920,1724602796],[\"HI"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

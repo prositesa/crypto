@@ -1,0 +1,81 @@
+{
+  "status": "READONLY_PROPOSAL_NOT_IMPLEMENTED",
+  "source_pins": {
+    "src/trader/execution/engine.py": {
+      "sha256": "c1f8646832ec8f2a7e745bcb1274dfc4f2725072a577be0a2f2275f1769e8c27",
+      "bytes": 67668
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "sha256": "4a4953080745a28ee804d3754bf387714aef05cb7e715362469374935b800c4f",
+      "bytes": 65986
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "sha256": "1d629d3f5e85d20f5bd09af47bc8e22f8a0f557abcafdaaca095770c4bbe03d6",
+      "bytes": 56457
+    },
+    "src/trader/sys/service/paper_entry.py": {
+      "sha256": "575bbad10aa8e5c80631545c7994597abd36de1e01d3ba33e360c1f5d5c04185",
+      "bytes": 13214
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+      "bytes": 122460
+    },
+    "R5/src/trader/sys/service/paper_execution.py": {
+      "sha256": "e2d033f048d9a04352879e158e1b44a4edcc8d2816840de45a5a134f0c1fb799",
+      "bytes": 61012
+    },
+    "R5/src/trader/sys/service/paper_service.py": {
+      "sha256": "56ce10240116f469b04238f5f6bf47375979170b73207d4d8e883071d8e8e675",
+      "bytes": 102805
+    },
+    "R5/tests/unit/service/test_default_paper_execution.py": {
+      "sha256": "a97cd5c1d9ba36f4b3d063c8c718a6ea39008c5f9c6ed24def0a4448af04f7ea",
+      "bytes": 53757
+    }
+  },
+  "actual_gap": "A4 constructor makes same preview.risk primary ExecEngine and binds real NativePaperOrderRecords; no ExecEngine.resume call in A4 startup or existing Service operational API. B must not extract private owner/engine.",
+  "genuine_existing_route": [
+    "Service.start -> _start -> original runtime.restore_startup_risk at current physical612 (S9 source-derived restore) -> original configuration -> market construction -> owned execution constructor",
+    "Service.start_execution -> original checked execution.start -> retained owner startup -> allkeys/watch/native market readiness -> paired MARKET -> before _started=True",
+    "ExecEngine.resume1138 -> original records.enter_primary -> begin_recovery -> _resume -> finish_recovery_async -> end_recovery -> leave"
+  ],
+  "minimum_preferred_integration": {
+    "files": [
+      "src/trader/sys/service/paper_execution.py",
+      "tests/unit/service/test_default_paper_execution.py"
+    ],
+    "behavior": "Invoke already defining-captured original ExecEngine.resume exactly once inside retained startup before started/admission exposure, with existing full guards before and after await and retained worker cancellation/error debt. Keep Service.start free of HubIO. No change in public API needed if start_execution supplies the documented recovery postcondition.",
+    "ordering": "After completed Service S9 restoration and genuine actor construction; within original serialized startup before first submit. Whether before or after initial paired MARKET must be decided against original S9/physical refresh semantics, never a fake flag."
+  },
+  "alternative_explicit_B_hook": {
+    "files": [
+      "src/trader/sys/service/paper_execution.py",
+      "src/trader/sys/service/paper_service.py",
+      "tests/unit/service/test_default_paper_execution.py",
+      "tests/unit/service/test_native_paper_service.py"
+    ],
+    "behavior": "If B requires a separately sequenced recovery call, add Service.resume_execution + NativePaperServiceOperations field backed by existing completed API/declaration and owner retained recovery worker; do not expose direct engine. B uses this after original start and before acceptance.",
+    "scope_addendum_required": true
+  },
+  "unchanged_semantics": [
+    "CREATED -> original RESTART_NO_TX2/NOT_SENT actual physical journal",
+    "SENT -> UNKNOWN_OUTCOME remains held; no resend/release",
+    "other scope/reduce/system rows not consumed",
+    "existing native schedule guard refuses open owned schedules; no synthetic END",
+    "no S9 clear/reset/new root or SQLite/restart shortcut",
+    "observer cancellation drains original worker; no startup success until resume completes; errors remain through close"
+  ],
+  "required_new_control_shapes": [
+    "Original Service startup invokes genuine ExecEngine.resume before any submit; actual same records/runtime/risk and Task lease",
+    "Cancel recovery observer while genuine physical job held: no acceptance and close waits exact task; restore/release terminal debt",
+    "Existing committed CREATED/SENT rows via actual original producers, new Service same Store invokes original once-only recovery with real journal outcomes; cross-scope untouched",
+    "Donated resume alias/code before first entry and during genuine await refuses before next callback and retains failures",
+    "No new raw engine hook required for Bootstrap; use Service completed operational entry only"
+  ],
+  "reuse_readonly_examples": [
+    "test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation at2459, original recovery lines2512-2519",
+    "test_actual_manual_created_only_o2_after_original_horizon_expires at2608, recovery2640 +idempotent2682"
+  ],
+  "limitations": "This proposal does not claim existing default restart works. It has no new source, typecheck, runtime, I/O or acceptance evidence. Further Source guard/recovery support needed if real persisted scenario rejects; do not weaken it."
+}

@@ -1,0 +1,39 @@
+{
+  "whole_module_ast_inverse": "PASS from deleted new _hold_system_ledger +reverted ctor first expression/system local +checker return annotation/explicitNone",
+  "whole_RAW_inverse": "PASS all4 independently reapplied ops to exact R7 originals",
+  "constructor_engine_keyword_names_order_and_non_system_AST": "exact",
+  "initial_expression": "system_ledger = _hold_system_ledger(_execution_metadata())",
+  "initial_dispatch_order": "Python loads builder, executes original metadata guard (existing census checks builder Fn8/name), invokes same builder without intervening callback",
+  "post_boot": "private held callable validates helper+completed checker full8 including cells and kwitems, then guard() checks whole census and retained operation(records) is invoked",
+  "private_closure_global_name_loads": [],
+  "private_closure_freevars": [
+    "error",
+    "guard",
+    "native_len",
+    "native_zip",
+    "operation",
+    "roles"
+  ],
+  "entry_held_primitives": [
+    "len",
+    "zip",
+    "NativePaperExecutionUnavailable"
+  ],
+  "checker_type_delta": "Callable[[], object] and checked()->object with explicit return None; same actual None return and exact code fields below",
+  "checker_byte_fields_exact": [
+    "co_code",
+    "co_consts",
+    "co_names",
+    "co_varnames",
+    "co_freevars",
+    "co_cellvars",
+    "co_flags"
+  ],
+  "Service_oldtest_byte_exact": true,
+  "old_default_test_entire_prefix_byte_AST_exact": true,
+  "old_selected_cases": 42,
+  "new_cases": 2,
+  "no_new_registry_public_API": true,
+  "mypy": "UNRUN",
+  "runtime": "UNRUN"
+}

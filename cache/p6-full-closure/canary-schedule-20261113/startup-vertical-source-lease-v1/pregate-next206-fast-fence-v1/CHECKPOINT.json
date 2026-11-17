@@ -1,0 +1,513 @@
+{
+  "at": "2026-11-17T06:08:43.580692+00:00",
+  "status": "FROZEN_PRIVATE_NEXT206_SOURCE_AND_INERT_CONTROLS_ONLY",
+  "files": {
+    "src/pregate.py": {
+      "sha256": "e64257c0d6a1b8384973b2d5a08c3a18c8e523e223331210d308a805ffbf12d5",
+      "bytes": 40831
+    },
+    "src/fast_source_fence.py": {
+      "sha256": "b76efc2653fe3545fecc17a1e4fa463409a4f56f4dff2c27de086a9b4b9fbc90",
+      "bytes": 12103
+    },
+    "src/historical_blob_fact.py": {
+      "sha256": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+      "bytes": 4370
+    },
+    "src/self_oracle_guard.py": {
+      "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+      "bytes": 41328
+    },
+    "SOURCE_POLICY.json": {
+      "sha256": "e38dbc2d6a50ac3dd05b324ff5f07e4afaf60d88f80b37e94cc75c8956b0d14e",
+      "bytes": 3666
+    },
+    "INVERSE.json": {
+      "sha256": "a97e48309204f14e7ac347b1624d249045c17b8eddfc11f41d4d5e64f45efdc4",
+      "bytes": 107148
+    },
+    "FAST_CONTROLS_RESULT.json": {
+      "sha256": "461d76e5d3002db9505159b5d46fdf875634b1ed7ad5c2656cbe8b8729a51961",
+      "bytes": 2671
+    },
+    "CONTROLS_RESULT.json": {
+      "sha256": "c1ed63ac2b9b989901ca9a6078b46019fea840c358a53dab621f87bf5cbf26d4",
+      "bytes": 8215
+    },
+    "controls/check_fast_fence.py": {
+      "sha256": "5bbd9054db4dfcc92be7fb2b6c6563fd1844d135c74776051effd9ccf21cc322",
+      "bytes": 7355
+    },
+    "controls/check_private_history_policy.py": {
+      "sha256": "5874bf9daefc2aa195c0b37a6937d445c44871e932763fed0254ab5230b87a77",
+      "bytes": 14263
+    },
+    "data/native155-after.json": {
+      "sha256": "a43c50ce0d04586f4604efb35e3788a78d99e3f2dbd63830917020f08fdb7c07",
+      "bytes": 772495
+    },
+    "data/native155-before.json": {
+      "sha256": "a43c50ce0d04586f4604efb35e3788a78d99e3f2dbd63830917020f08fdb7c07",
+      "bytes": 772495
+    },
+    "data/native155-root-result.json": {
+      "sha256": "b612baf432036f126df141494c375b3755bcc22425b355ccaca8847eacd80f83",
+      "bytes": 1960
+    },
+    "data/publication-proof.json": {
+      "sha256": "2430f56cd28795243ad2b681f7d85018ae26bb3d861eabc5674ea62233efb6fd",
+      "bytes": 995
+    },
+    "data/published-handoff.md": {
+      "sha256": "6dc714d0ef4a60de31e42de2f4a43812d8890bd9be45277de37225fb044b9def",
+      "bytes": 1442279
+    }
+  },
+  "original951_class_and_algorithm_AST_held": true,
+  "changed_original_definitions": [
+    "private_history_main"
+  ],
+  "fast_inert_controls": {
+    "status": "PASS_INERT_PUBLIC_SCRATCH_ONLY",
+    "controls": [
+      {
+        "control": "configured_repository_combined_current_git_refs",
+        "pass": true
+      },
+      {
+        "control": "symbolic_HEAD_changed",
+        "pass": true
+      },
+      {
+        "control": "loose_HEAD_target_changed",
+        "pass": true
+      },
+      {
+        "control": "origin_loose_changed",
+        "pass": true
+      },
+      {
+        "control": "packedrefs_appears_unrelated",
+        "pass": true
+      },
+      {
+        "control": "raw_index_truncated",
+        "pass": true
+      },
+      {
+        "control": "worktree_commondir_appears",
+        "pass": true
+      },
+      {
+        "control": "splitindex_appears",
+        "pass": true
+      },
+      {
+        "control": "reftable_appears",
+        "pass": true
+      },
+      {
+        "control": "missing_origin_loose_appears",
+        "pass": true
+      },
+      {
+        "control": "packedrefs_existing_changed",
+        "pass": true
+      },
+      {
+        "control": "configured_three_fences_three_combined_git_queries",
+        "pass": true
+      },
+      {
+        "control": "combined_healthy_no_config",
+        "pass": true
+      },
+      {
+        "control": "twenty_fences_twenty_real_ref_queries",
+        "pass": true
+      },
+      {
+        "control": "absent_config_creation_refused",
+        "pass": true
+      },
+      {
+        "control": "environment_change_refused",
+        "pass": true
+      },
+      {
+        "control": "linked_worktree_gitdir_common_resolved",
+        "pass": true
+      },
+      {
+        "control": "linked_reverse_gitdir_changed",
+        "pass": true
+      },
+      {
+        "control": "fixed_provider_fact_original_semantics",
+        "pass": true
+      },
+      {
+        "control": "same_size_data_tamper_native155-before.json",
+        "pass": true
+      },
+      {
+        "control": "same_size_data_tamper_native155-after.json",
+        "pass": true
+      },
+      {
+        "control": "same_size_data_tamper_native155-root-result.json",
+        "pass": true
+      },
+      {
+        "control": "same_size_data_tamper_published-handoff.md",
+        "pass": true
+      },
+      {
+        "control": "same_size_data_tamper_publication-proof.json",
+        "pass": true
+      },
+      {
+        "control": "fixed_data_missing",
+        "pass": true
+      },
+      {
+        "control": "fixed_data_read_error",
+        "pass": true
+      },
+      {
+        "control": "provider_code_tamper",
+        "pass": true
+      },
+      {
+        "control": "provider_end_full_validation",
+        "pass": true
+      }
+    ],
+    "git_calls": 166,
+    "helper_sha256": "b76efc2653fe3545fecc17a1e4fa463409a4f56f4dff2c27de086a9b4b9fbc90",
+    "no_product_or_project_PG": true
+  },
+  "original_controls": {
+    "status": "PASS_INERT_PRIVATE_HISTORY_CONTROLS",
+    "controls": [
+      {
+        "control": "real_fixed_provider_chain",
+        "pass": true
+      },
+      {
+        "control": "unknown_fact",
+        "pass": true
+      },
+      {
+        "control": "tampered_native155-before.json",
+        "pass": true
+      },
+      {
+        "control": "tampered_native155-after.json",
+        "pass": true
+      },
+      {
+        "control": "tampered_native155-root-result.json",
+        "pass": true
+      },
+      {
+        "control": "tampered_published-handoff.md",
+        "pass": true
+      },
+      {
+        "control": "tampered_publication-proof.json",
+        "pass": true
+      },
+      {
+        "control": "missing_fixed_metadata",
+        "pass": true
+      },
+      {
+        "control": "provider_code_tamper",
+        "pass": true
+      },
+      {
+        "control": "current_oid_alias_before_content",
+        "pass": true
+      },
+      {
+        "control": "index_oid_alias_before_content",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_body_old_oid",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_body_oid_alias",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_protected_missing_name",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_diff_old_oid",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_show_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_batch_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_unknown_fact_name",
+        "pass": true
+      },
+      {
+        "control": "mutable_ref_mutable_ref",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_body_old_oid",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_body_oid_alias",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_protected_missing_name",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_diff_old_oid",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_show_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_batch_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites_unknown_fact_name",
+        "pass": true
+      },
+      {
+        "control": "real_stale_literal_bites",
+        "pass": true,
+        "exit": 1,
+        "stdout": "base origin/main merge-base 222222222, HEAD 111111111, 1 changed files (0 .py)\nPREGATE RED:\n - stale pin in tests/test_pin.py: public/data.toml pinned eea4bf545dc8..., committed d3778c5f4960...\n - stale pin tests/test_pin.py:1: holds an earlier sha256 of public/data.toml (eea4bf545dc8...), committed is d3778c5f4960...\n",
+        "protected_reader_calls": 0
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_body_old_oid",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_body_oid_alias",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_protected_missing_name",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_diff_old_oid",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_show_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_batch_is_not_an_api",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history_unknown_fact_name",
+        "pass": true
+      },
+      {
+        "control": "fresh_literal_passes_with_same_history",
+        "pass": true,
+        "exit": 0,
+        "stdout": "base origin/main merge-base 222222222, HEAD 111111111, 2 changed files (1 .py)\nPREGATE-AFFECTED [\"tests/test_pin.py\"]\nPREGATE GREEN (static). Now run the focused leg on the 1 affected paths, GREEN before any full gate:\n  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)\n  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/test_pin.py\n",
+        "protected_reader_calls": 0
+      },
+      {
+        "control": "unrepresentable_metadata_'deploy/router/bootstrap.toml.'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'deploy/router/bootstrap.toml.'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'deploy/router/bootstrap.toml '",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'deploy/router/bootstrap.toml '",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/CON.py'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/CON.py'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/NUL'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/NUL'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/COM1.txt'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/COM1.txt'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/LPT9'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/LPT9'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/a:stream'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/a:stream'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/a\\\\b'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/a\\\\b'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'public/short~1'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'public/short~1'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'tests/test_\u00e9.py'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'tests/test_\u00e9.py'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'tests/test_\"quoted\".py'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'tests/test_\"quoted\".py'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'tests/test_tab\\tname.py'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'tests/test_tab\\tname.py'",
+        "pass": true
+      },
+      {
+        "control": "unrepresentable_metadata_'tests/test_vertical\\x0bname.py'",
+        "pass": true
+      },
+      {
+        "control": "physical_prepath_'tests/test_vertical\\x0bname.py'",
+        "pass": true
+      },
+      {
+        "control": "exact_NUL_raw_metadata",
+        "pass": true
+      },
+      {
+        "control": "raw_truncated",
+        "pass": true
+      },
+      {
+        "control": "raw_unknown",
+        "pass": true
+      },
+      {
+        "control": "raw_rename_unknown",
+        "pass": true
+      },
+      {
+        "control": "raw_quoted_name",
+        "pass": true
+      },
+      {
+        "control": "raw_TAB_name",
+        "pass": true
+      },
+      {
+        "control": "raw_unicode_name",
+        "pass": true
+      },
+      {
+        "control": "omitted_changed_row",
+        "pass": true
+      },
+      {
+        "control": "changed_duplicate",
+        "pass": true
+      },
+      {
+        "control": "changed_unexpected_target",
+        "pass": true
+      },
+      {
+        "control": "bracket_path_literal_no_other_reader",
+        "pass": true
+      },
+      {
+        "control": "real_current_bytes_public_scratch",
+        "pass": true
+      },
+      {
+        "control": "real_current_bytes_wrong_GitBlob",
+        "pass": true
+      }
+    ],
+    "tool_sha256": "811c6022cd1623e4ce5f8512f12f1ff944cc37eee98dccf1f23057a676679241",
+    "provider_sha256": "b5664392da547e0e56a8f59ac8c0655330dbb9bd75c6ea0e0885dbbf5ed490e4",
+    "limitations": "No project PG/Ruff/Mypy/product or test imports. Static subprocesses are inert fixtures, not accepted checks. Earlier64/9 helper controls reused separately."
+  },
+  "actualmode": "Designed1freshGitcombinedrefs/fence onfilesordinaryindex, providerbytecmp. No actualprojectPG attempted, so actualmodeunmeasured. No configbodyread/Gitconfigenvmutation in producthelper.",
+  "performance": "No speedupfactor claimed; reduced3Gitidentityspawnsto1per_fence andremovedrepeatedproviderJSON+SHA. Raw2.99MBreads remain.",
+  "failures": [
+    "r1/r2 linked .git scratchmutation refusedPermissionError; originalbytes held, useGitresolvedreversegitdirpublicmetadata control instead.",
+    "r3 control noticedhelperchangedwhileinerttestwasrunning; identityHOLD preserved, r4stable rerun28PASS."
+  ],
+  "limits": [
+    "No projectPG/native/gate/build/clone ofproject orproductimports. OnlyownedinertpublicGit scratch repos.",
+    "No protected7body/stat/hash; originalfactonly. Defaultorigin/current/base/staleofalgorithm unchanged.",
+    "Original74 controls passed before finalhelperpin literalupdate; their bodies andoriginalpolicyclass unchanged.",
+    "Unknown split/reftable fallback original3queries, never bypass."
+  ],
+  "remaining": "Independentdeltareview; actualcurrent206PG defaultscope onlyafterRootrelease."
+}

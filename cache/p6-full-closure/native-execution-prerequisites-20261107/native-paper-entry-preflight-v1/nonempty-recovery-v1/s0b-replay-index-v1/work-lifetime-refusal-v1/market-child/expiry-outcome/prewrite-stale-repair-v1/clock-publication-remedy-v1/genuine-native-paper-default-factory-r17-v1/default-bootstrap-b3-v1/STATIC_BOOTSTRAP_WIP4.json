@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> src\\trader\\sys\\service\\execution_bootstrap.py:1080:50\n     |\n1078 |     fields = object.__getattribute__(owner, \"__dict__\")\n1079 |     roles = fields.get(\"_paper_child_roles\")\n1080 |     if type(roles) is not tuple or len(roles) != 2:\n     |                                                  ^\n1081 |         raise RuntimeInputsUnavailableError(\"PAPER_ORIGINAL_CHILD_BINDING_CHANGED\")\n1082 |     operations = []\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `7` with a constant variable\n    --> src\\trader\\sys\\service\\execution_bootstrap.py:1084:52\n     |\n1082 |     operations = []\n1083 |     for role in roles:\n1084 |         if type(role) is not tuple or len(role) != 7:\n     |                                                    ^\n1085 |             raise RuntimeInputsUnavailableError(\"PAPER_ORIGINAL_CHILD_BINDING_CHANGED\")\n1086 |         fn, code, home, cells, values, defaults, keywords = role\n     |\n\nFound 2 errors.\n",
+  "stderr": ""
+}

@@ -1,0 +1,20 @@
+{
+  "whole_RAW_inverse": true,
+  "all_original_172_assertions_preserved_modulo_explicit_local_aliases": true,
+  "new_assertions": 23,
+  "literal_cases": 40,
+  "all_decorators_exact": true,
+  "reserved_request": false,
+  "payloads_deadlines_original_literals_unchanged": true,
+  "no_function_added_or_removed": true,
+  "original_call_arity_unchanged": true,
+  "exact_same_imports_replaced_at_defining_homes": [
+    "actor_cases.parse_timeframe -> trader_domain.candles.parse_timeframe",
+    "actor_cases.on_book/entry_case -> tests.unit.risk.engine_support",
+    "paper_execution.NativePaperEntryAdmission -> actual defining paper_entry"
+  ],
+  "hostile_assignment": "vars(owner)[field] mutates SAME actual instance dict; original restore unchanged",
+  "negative_dynamic_call": "Exact module FunctionType _require_execution, same subject and supplied tuple; no fake wrapper or cast",
+  "type_status": "UNRUN; Root must execute actual failed scope",
+  "static_first_format_failure_preserved": true
+}

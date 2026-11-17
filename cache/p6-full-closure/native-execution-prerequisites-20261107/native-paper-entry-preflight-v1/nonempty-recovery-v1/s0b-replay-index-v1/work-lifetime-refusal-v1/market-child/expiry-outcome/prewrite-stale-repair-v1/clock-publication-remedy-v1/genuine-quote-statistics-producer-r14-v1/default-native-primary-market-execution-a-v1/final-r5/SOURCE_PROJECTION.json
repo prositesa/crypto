@@ -1,0 +1,57 @@
+{
+  "R4_source_review_OPEN1": "81c02da927950b02f28dbe8c8f3a6d2826c3a5ebaa351f89378b2344a06a4477",
+  "service_whole_AST_inverse": "remove exactly helper entry from both existing defining tuples => R4 exact",
+  "roles": {
+    "quote_bindings": {
+      "original_defining_name": "_execution_market_present",
+      "exact_original_function_value": true,
+      "one_entry": true,
+      "captured_by": "quote_roles",
+      "metadata": [
+        "function",
+        "code",
+        "globals",
+        "closure",
+        "cell_contents",
+        "defaults",
+        "kwdefaults"
+      ]
+    },
+    "helper_bindings": {
+      "original_defining_name": "_execution_market_present",
+      "exact_original_function_value": true,
+      "one_entry": true,
+      "captured_by": "roles",
+      "metadata": [
+        "function",
+        "code",
+        "globals",
+        "closure",
+        "cell_contents",
+        "defaults",
+        "kwdefaults"
+      ]
+    }
+  },
+  "new_R4_execution_helpers": {
+    "names": [
+      "_exception_test",
+      "_is_resume_function",
+      "_optional_verdict"
+    ],
+    "before_original_module_completion": true,
+    "actual_capture": "_execution_definition globals().values() FunctionType selection; _make_execution_metadata namespace binding census",
+    "source_unchanged_from_R4": true
+  },
+  "new_R4_service_helpers": [
+    "_execution_market_present"
+  ],
+  "service_helper_consumers": [
+    "existing original quote_roles7 original() check",
+    "existing NativePaperServiceCompletion roles7 require() check"
+  ],
+  "old_test_definitions_AST_exact": 41,
+  "old_40_selectors_preserved": true,
+  "no_other_product_body_change": true,
+  "runtime": "UNRUN"
+}

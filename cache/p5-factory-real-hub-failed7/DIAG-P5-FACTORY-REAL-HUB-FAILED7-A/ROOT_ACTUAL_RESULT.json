@@ -1,0 +1,30 @@
+{
+  "actual_furthest": "Service.start→bind_native_protection→NativePaperContractPrices._context→market_source.context4241 PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED, BEFORE ready_quotes/target. IntroducedSource5/changed dependency qualification remainsRED; not pricedrift, not proof Hubfixture broken.",
+  "at": "2026-11-17T05:16:10.679828+00:00",
+  "complete_source_identity": true,
+  "diagnostic_only": true,
+  "failure": [
+    {
+      "fingerprint": "f4197ee558d0305d970287760597c4c6397eda53c97e19a6c69b42ad1a81e323",
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "lines": [
+        "E           ValueError: PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED",
+        "E           INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":5434057623,\"events\":[[\"BOOTSTRAP\",\"START\",126111125377920,1706551284],[\"FUNDING_REFRESH\",\"START\",126111125377920,1722625506],[\"OWNED_POINT\",\"START\",126111125377920,1723172960],[\"OWNED_POINT\",\"RETURN\",126111125377920,1724317772],[\"HISTORY_IO\",\"START\",126111125377920,1724602796],[\"HI"
+      ]
+    }
+  ],
+  "maxfail": 1,
+  "next": "one genuine healthy Source probe with bounded native raise/branch metadata to identify exact18-arm census failure; preserve14+9 scoped passes/no replay",
+  "original_log_sha256": "914602c1f0a814585d87cb0cdc128f6efcf6f9bb6924d95356967b722442f412",
+  "original_summary_sha256": "549cc75ceda797a6505a11266d4faf0ee31c9a2f843e1fcf7ea67486294b2016",
+  "outcomes": {
+    "failed": 1
+  },
+  "passed": 0,
+  "phase5": "OPEN",
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "source_head": "a76262a061219729581079f124965ff449c7df14",
+  "tree": "f2dbfec1ed0430b540aabc14c08269cf565115a3",
+  "unrun": 6
+}

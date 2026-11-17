@@ -14,7 +14,8 @@ import sys
 import weakref
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
-from types import FunctionType, GetSetDescriptorType, MappingProxyType
+from functools import partial
+from types import FunctionType, GetSetDescriptorType, MappingProxyType, ModuleType
 from typing import TYPE_CHECKING, cast
 
 from trader import risk as _custody_parent
@@ -32,7 +33,13 @@ from trader.store.repos.paper import (
     _NATIVE_FLAT_PORTS_CANONICAL,
 )
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.sys.service import paper_clock, paper_financial_source, paper_inputs, paper_runtime
+from trader.sys.service import (
+    paper_clock,
+    paper_execution,
+    paper_financial_source,
+    paper_inputs,
+    paper_runtime,
+)
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -55,14 +62,23 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
     from contextlib import AbstractAsyncContextManager
     from types import CellType, CodeType, MemberDescriptorType
+    from typing import Protocol, TypeGuard
 
     from trader.admin.ctl.market_wiring import MarketRuntime
     from trader.config.settings import Settings
+    from trader.execution.engine import ExecutionReport
+    from trader.execution.intake import IntakeResult
+    from trader.execution.settings_writes import SettingsOutcome
     from trader.risk.clock_source import OwnedClockConfig
     from trader.risk.native_paper import NativeQuoteInputs
     from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock_service import OwnedClockService
+    from trader_domain.risk_intent import TradeIntent
+
+    class _ExecutionMarket(Protocol):
+        hub: object
 
 
 class NativePaperServiceUnavailableError(ValueError):
@@ -516,6 +532,7 @@ class NativePaperService:
         self._market: MarketRuntime | None = None
         self._quote_inputs: NativeQuoteInputs | None = None
         self._preview_inputs: NativePaperInputs | None = None
+        self._execution: NativePaperExecution | None = None
         self._contexts = AsyncExitStack()
         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
         self._retirement: asyncio.Task[None] | None = None
@@ -727,6 +744,49 @@ class NativePaperService:
             require_native_paper_inputs(preview, self._runtime, self._quote_inputs)
         return preview
 
+    @property
+    def execution(self) -> tuple[bool, int] | None:
+        """Detached state of the private owner, never an executable owner reference."""
+        _service_inputs(self)
+        owner = _service_execution_owner(self)
+        if owner is None:
+            return None
+        state: tuple[bool, int] = _service_execution_operation("state")(owner)
+        return state
+
+    async def start_execution(self) -> None:
+        """Start the SAME native Hub and actual paired MARKET before admission."""
+        _service_inputs(self)
+        owner = _service_execution_owner(self, required=True)
+        await _service_execution_operation("start")(owner)
+
+    async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+        """Run one retained original PRIMARY request through this service's actors."""
+        _service_inputs(self)
+        owner = _service_execution_owner(self, required=True)
+        result: ExecutionReport = await _service_execution_operation("submit")(
+            owner, intent, deadline_ns=deadline_ns
+        )
+        return result
+
+    async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
+        """Collect through the owned intake after an actual paired MARKET observation."""
+        _service_inputs(self)
+        owner = _service_execution_owner(self, required=True)
+        result: IntakeResult = await _service_execution_operation("evaluate")(
+            owner, intent, deadline_ns=deadline_ns
+        )
+        return result
+
+    async def prepare_settings(self, intent: TradeIntent, *, deadline_ns: int) -> SettingsOutcome:
+        """Prepare settings with the original records and the SAME retained parent."""
+        _service_inputs(self)
+        owner = _service_execution_owner(self, required=True)
+        result: SettingsOutcome = await _service_execution_operation("prepare_settings")(
+            owner, intent, deadline_ns=deadline_ns
+        )
+        return result
+
     async def _close_runtime(self, errors: list[BaseException]) -> None:
         runtime = self._runtime
         if runtime is None:
@@ -760,6 +820,7 @@ class NativePaperService:
         except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.
             errors.append(failure)
         await self._preparation.reap()
+        await _close_service_execution(self, errors)
         await _quiesce_service_preview_inputs(self)
         if self._financial is not None:
             # The Source owns retained work before Runtime._job exists too.
@@ -865,11 +926,23 @@ def _service_quote_inputs(
     _service_inputs(owner)
     require_native_paper_inputs(preview, runtime, quotes)
     _raw_storage(owner)["_preview_inputs"] = preview
+    market = _raw_storage(owner).get("_market")
+    if not _execution_market_present(market) or _raw_storage(owner).get("_clock") is None:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
+    execution = _service_execution_operation("construct")(
+        runtime, preview, _raw_storage(owner)["_clock"], financial, market.hub
+    )
+    _raw_storage(owner)["_execution"] = execution
     return runtime
 
 
-type _NativeInputOriginRow = tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
-type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
+type _NativeInputOriginRow = tuple[weakref.ReferenceType[object], Any, Any, Any]
+if TYPE_CHECKING:
+
+    class _NativeInputOriginTable(weakref.WeakKeyDictionary[object, _NativeInputOriginRow]):
+        data: dict[weakref.ReferenceType[object], _NativeInputOriginRow]
+else:
+    type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
 
 
 type _NativeInputFunctionRole = tuple[
@@ -881,6 +954,130 @@ type _NativeInputFunctionRole = tuple[
     tuple[object, ...] | None,
     dict[str, Any] | None,
 ]
+
+
+def _execution_market_present(value: object) -> TypeGuard[_ExecutionMarket]:
+    return value is not None
+
+
+def _service_execution_owner(
+    owner: NativePaperService, *, required: bool = False
+) -> NativePaperExecution | None:
+    _service_inputs(owner)
+    owner._current()  # noqa: SLF001 -- Actual original service lifetime.
+    raw = _raw_storage(owner)
+    execution = raw.get("_execution")
+    if execution is None:
+        if required:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_REQUIRED")
+        return None
+    _service_execution_operation("require")(
+        execution,
+        raw.get("_runtime"),
+        raw.get("_preview_inputs"),
+        raw.get("_clock"),
+        raw.get("_financial"),
+        None if raw.get("_market") is None else cast("MarketRuntime", owner._market).hub,  # noqa: SLF001 -- Same original conditional lookup.
+    )
+    if type(execution) is not paper_execution.NativePaperExecution:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_REQUIRED")
+    return execution
+
+
+async def _close_service_execution(owner: NativePaperService, errors: list[BaseException]) -> None:
+    _service_inputs(owner)
+    execution = _raw_storage(owner).get("_execution")
+    if execution is not None:
+        try:
+            await _service_execution_operation("close")(execution)
+        except BaseException as failure:
+            errors.append(failure)
+            raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+
+
+def _complete_service_execution_operations() -> Callable[[str], FunctionType]:
+    module = paper_execution
+    namespace = vars(module)
+    actual = vars(module)["_EXECUTION_API"]
+    captured_functions: list[tuple[str, FunctionType]] = []
+    for name, candidate in actual:
+        value: object = candidate
+        if type(value) is not FunctionType:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+        captured_functions.append((name, value))
+    functions = tuple(captured_functions)
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(c.cell_contents for c in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+            tuple((fn.__kwdefaults__ or {}).items()),
+        )
+        for _name, fn in functions
+    )
+    checker_candidate: object = vars(module)["_execution_metadata"]
+    if type(checker_candidate) is not FunctionType:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+    checker = checker_candidate
+    checker_role = (
+        checker,
+        checker.__code__,
+        checker.__globals__,
+        checker.__closure__,
+        tuple(c.cell_contents for c in checker.__closure__ or ()),
+        checker.__defaults__,
+        checker.__kwdefaults__,
+    )
+    error = NativePaperServiceUnavailableError
+
+    def operation(selected: str) -> FunctionType:
+        if paper_execution is not module or vars(module) is not namespace:
+            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+        fn, code, home, cells, values, defaults, keywords = checker_role
+        if (
+            namespace.get("_execution_metadata") is not fn
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or len(fn.__closure__ or ()) != len(values)
+            or any(
+                c.cell_contents is not v for c, v in zip(fn.__closure__ or (), values, strict=True)
+            )
+            or namespace.get("_EXECUTION_API") is not actual
+        ):
+            raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+        checker()
+        for fn, code, home, cells, values, defaults, keywords, items in roles:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or len(fn.__kwdefaults__ or {}) != len(items)
+                or any((fn.__kwdefaults__ or {}).get(k) is not v for k, v in items)
+            ):
+                raise error("PAPER_SERVICE_EXECUTION_DEFINITION_CHANGED")
+        for name, fn in functions:
+            if name == selected:
+                return fn
+        raise error("PAPER_SERVICE_EXECUTION_OPERATION_REQUIRED")
+
+    return operation
+
+
+_service_execution_operation = _complete_service_execution_operations()
 
 
 def _native_input_roles(
@@ -1067,8 +1264,8 @@ def _native_input_registration(
 ):
     found = None
     for service, registration in tuple(origins.items()):
-        if type(service) is not NativePaperService:
-            continue
+        if type(service) is not NativePaperService or registration[2] is service:
+            continue  # Pending original construction has no preview state yet.
         reference, actual_state, values = registration[1:]
         if reference is None or actual_state is None or values is None:
             continue
@@ -1319,7 +1516,10 @@ def _complete_native_preview_owner(
 ) -> Callable[[NativePaperService], NativePaperInputs | None]:
     def preview_owned(owner: NativePaperService) -> NativePaperInputs | None:
         owned(owner)
-        reference = origins[owner][1]
+        registration = origins[owner]
+        if registration[2] is owner:
+            return None  # The actual constructor has not published a preview.
+        reference = registration[1]
         if reference is None:
             return None
         preview = reference()
@@ -1330,6 +1530,223 @@ def _complete_native_preview_owner(
     return preview_owned
 
 
+def _complete_service_birth_finish(
+    origins: _NativeInputOriginTable,
+    owned: Callable[..., _Inputs | None],
+    inputs_kind: type[_Inputs],
+    completed_birth: object,
+) -> Callable[[object, NativePaperService, object], NativePaperService]:
+    native_ref, native_partial, native_pop = weakref.ref, partial, dict.pop
+    native_type, table = type, origins.data
+
+    def finish_child(
+        parent: object, service: NativePaperService, returned: object
+    ) -> NativePaperService:
+        _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+        if origins.data is not table:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+        if returned is not None:
+            raise TypeError("NativePaperService.__init__() must return None")
+        inputs = owned(service)
+        if not isinstance(inputs, _Inputs) or native_type(inputs) is not inputs_kind:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+        final_key: weakref.ReferenceType[object] = native_ref(inputs)
+        parent_ref = native_ref(parent, native_partial(native_pop, table, final_key))
+        origins[inputs] = (final_key, parent_ref, service, completed_birth)
+        origins[service] = (native_ref(inputs), None, None, None)
+        return service
+
+    return finish_child
+
+
+def _complete_service_child_lookup(
+    origins: _NativeInputOriginTable,
+    owned: Callable[..., _Inputs | None],
+    holders_current: Callable[[], None],
+    kinds: tuple[type[NativePaperService], type[_Inputs]],
+    birth_tags: tuple[object, object],
+) -> tuple[
+    Callable[[object], NativePaperService | None],
+    Callable[[object], tuple[object, _NativeInputOriginRow] | None],
+]:
+    kind, inputs_kind = kinds
+    pending_birth, completed_birth = birth_tags
+    native_type, native_ref, native_tuple = type, weakref.ref, tuple
+    table = origins.data
+
+    def child_row(parent: object) -> tuple[object, _NativeInputOriginRow] | None:
+        _require_native_paper_service(_NATIVE_PAPER_SERVICE_COMPLETION)
+        holders_current()
+        if origins.data is not table:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+        for key, row in native_tuple(origins.items()):
+            if native_type(row) is not native_tuple or len(row) != len(
+                ("reference", "parent", "owner", "tag")
+            ):
+                raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+            if row[3] is not pending_birth and row[3] is not completed_birth:
+                continue
+            if (
+                native_type(row[1]) is not native_ref
+                or native_type(row[0]) is not native_ref
+                or (row[3] is pending_birth and native_type(key) is not kind)
+                or (row[3] is completed_birth and native_type(key) is not inputs_kind)
+            ):
+                raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+            if row[1]() is parent:
+                return key, row
+        return None
+
+    def child(parent: object) -> NativePaperService | None:
+        found = child_row(parent)
+        if found is None:
+            return None
+        key, row = found
+        if row[3] is pending_birth:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING")
+        service = row[2]
+        if (
+            not isinstance(service, NativePaperService)
+            or native_type(service) is not kind
+            or owned(service) is not key
+            or row[0]() is not key
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_ORIGIN_CHANGED")
+        return service
+
+    return child, child_row
+
+
+def _complete_service_birth(
+    origins: _NativeInputOriginTable,
+    owned: Callable[..., _Inputs | None],
+    original: Callable[[NativePaperService], dict[str, object]],
+    holders_current: Callable[[], None],
+    kind: type[NativePaperService],
+    inputs_kind: type[_Inputs],
+    birth_tags: tuple[object, object],
+) -> tuple[
+    Callable[..., NativePaperService],
+    Callable[[object], NativePaperService | None],
+    Callable[[object], tuple[object, _NativeInputOriginRow] | None],
+]:
+    pending_birth, completed_birth = birth_tags
+    native_type, native_object, native_ref = type, object, weakref.ref
+    native_partial, native_pop = partial, dict.pop
+    table = origins.data
+    original_init: FunctionType = vars(kind)["__init__"]
+    original_new = object.__new__
+
+    finish_child = _complete_service_birth_finish(origins, owned, inputs_kind, completed_birth)
+    child, child_row = _complete_service_child_lookup(
+        origins, owned, holders_current, (kind, inputs_kind), birth_tags
+    )
+    return_roles = _native_input_roles((child_row, finish_child))
+    native_any, native_len, native_zip = any, len, zip
+    return_error = NativePaperServiceUnavailableError
+
+    def construct_child(
+        parent: object,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        *,
+        public_source: BinanceMarketSource,
+        public_parts: BinanceNativeClockParts,
+        wiring: BinanceMarketWiring,
+        keys: tuple[InstrumentKey, ...],
+    ) -> NativePaperService:
+        initializer = original_init
+        if child_row(parent) is not None:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_ONCE")
+        if (
+            native_type(kind) is not native_type
+            or kind.__mro__ != (kind, native_object)
+            or vars(kind).get("__new__", original_new) is not original_new
+            or native_object.__new__ is not original_new
+            or vars(kind).get("__init__") is not original_init
+            or origins.data is not table
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_ALLOCATION_REQUIRED")
+        # Native weakref construction does not hash, compare or inspect parent attributes.
+        native_ref(parent)
+        service = original_new(kind)
+        original(service)  # Original complete class/helper census before constructor dispatch.
+        child_row(parent)
+        gateway = _require_native_paper_service
+        if not isinstance(gateway, FunctionType):
+            raise return_error("PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED")
+        gateway_role = _native_input_roles((gateway,))[0]
+        gateway_home = gateway.__globals__
+        original_completion = _NATIVE_PAPER_SERVICE_COMPLETION
+        # Keep this frame's original operands across every constructor callback.
+        check_any, check_len, check_zip, post_pop, post_table, post_error = (
+            native_any,
+            native_len,
+            native_zip,
+            native_pop,
+            table,
+            return_error,
+        )
+        post_get, post_exception, post_tag, post_child, post_finish = (
+            dict.get,
+            BaseException,
+            pending_birth,
+            child_row,
+            finish_child,
+        )
+        post_roles = (_native_input_roles((construct_child,))[0], *return_roles, gateway_role)
+        pending_key: weakref.ReferenceType[object] = native_ref(service)
+        parent_ref = native_ref(parent, native_partial(native_pop, table, pending_key))
+        origins[service] = (pending_key, parent_ref, None, pending_birth)
+        try:
+            child_row(parent)  # Recheck the completed original initializer before dispatch.
+            returned = initializer(
+                service,
+                settings,
+                store,
+                public_source=public_source,
+                public_parts=public_parts,
+                wiring=wiring,
+                keys=keys,
+            )
+        except post_exception:
+            row = post_get(post_table, pending_key)
+            if row is not None and row[3] is post_tag:
+                post_pop(post_table, pending_key, None)
+            raise
+        else:
+            # Check our own cells first, using only entry-held frame locals.
+            changed = False
+            for fn, code, home, cells, values, defaults, keywords in post_roles:
+                if (
+                    fn.__code__ is not code
+                    or fn.__globals__ is not home
+                    or fn.__closure__ is not cells
+                    or fn.__defaults__ is not defaults
+                    or fn.__kwdefaults__ is not keywords
+                    or check_len(fn.__closure__ or ()) != check_len(values)
+                    or check_any(
+                        cell.cell_contents is not value
+                        for cell, value in check_zip(fn.__closure__ or (), values, strict=True)
+                    )
+                ):
+                    changed = True
+                    break
+            if (
+                changed
+                or child_row is not post_child
+                or finish_child is not post_finish
+                or gateway_home.get("_require_native_paper_service") is not gateway
+                or gateway_home.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not original_completion
+            ):
+                post_pop(post_table, pending_key, None)
+                raise post_error("PAPER_SERVICE_CHILD_RETURN_OPERATION_CHANGED")
+            post_child(parent)
+            return post_finish(parent, service, returned)
+
+    return construct_child, child, child_row
+
+
 def _complete_service_lifetime() -> tuple[
     Callable[[NativePaperService, _Inputs], None],
     Callable[..., _Inputs | None],
@@ -1337,6 +1754,9 @@ def _complete_service_lifetime() -> tuple[
     Callable[..., object],
     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
     Callable[[NativePaperService], NativePaperInputs | None],
+    Callable[[object], object],
+    Callable[..., NativePaperService],
+    Callable[[object], NativePaperService | None],
     Callable[[object], object],
 ]:
     """This class's constructor identity; it confers no financial permission."""
@@ -1353,6 +1773,7 @@ def _complete_service_lifetime() -> tuple[
         "_market",
         "_quote_inputs",
         "_preview_inputs",
+        "_execution",
         "_contexts",
         "_startup",
         "_retirement",
@@ -1415,6 +1836,10 @@ def _complete_service_lifetime() -> tuple[
     )
     quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
         ("_service_quote_inputs", _service_quote_inputs),
+        ("_execution_market_present", _execution_market_present),
+        ("_service_execution_operation", _service_execution_operation),
+        ("_close_service_execution", _close_service_execution),
+        ("_service_execution_owner", _service_execution_owner),
         ("construct_native_paper_inputs", construct_native_paper_inputs),
         ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
         ("require_native_paper_inputs", require_native_paper_inputs),
@@ -1431,8 +1856,12 @@ def _complete_service_lifetime() -> tuple[
         )
         for _name, fn in quote_bindings
     )
-    origins: _NativeInputOriginTable = weakref.WeakKeyDictionary()
+    # The nonempty tuple keeps the real, initially empty map on the runtime branch.
+    (origins,) = (not TYPE_CHECKING and (weakref.WeakKeyDictionary(),)) or (
+        _NativeInputOriginTable(),
+    )
     attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
+    pending_birth, completed_birth = object(), object()
 
     def holders_current() -> None:
         current = all(
@@ -1489,9 +1918,18 @@ def _complete_service_lifetime() -> tuple[
 
     def register(owner: NativePaperService, inputs: _Inputs) -> None:
         raw = original(owner)
-        if owner not in attempted or owner in origins or raw.get("_inputs") is not inputs:
+        prior = origins.get(owner)
+        if (
+            owner not in attempted
+            or (prior is not None and prior[3] is not pending_birth)
+            or raw.get("_inputs") is not inputs
+        ):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
-        origins[owner] = (weakref.ref(inputs), None, None, None)
+        origins[owner] = (
+            (weakref.ref(inputs), prior[1], owner, pending_birth)
+            if prior is not None
+            else (weakref.ref(inputs), None, None, None)
+        )
 
     def owned(owner: NativePaperService, *, constructing: bool = False) -> _Inputs | None:
         raw = original(owner)
@@ -1503,9 +1941,23 @@ def _complete_service_lifetime() -> tuple[
         registration = origins.get(owner)
         reference = None if registration is None else registration[0]
         inputs = None if reference is None else reference()
-        if type(inputs) is not inputs_kind or raw.get("_inputs") is not inputs:
+        if (
+            not isinstance(inputs, _Inputs)
+            or type(inputs) is not inputs_kind
+            or raw.get("_inputs") is not inputs
+        ):
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_CONSTRUCTION_REQUIRED")
         return inputs
+
+    construct_child, child, child_row = _complete_service_birth(
+        origins,
+        owned,
+        original,
+        holders_current,
+        kind,
+        inputs_kind,
+        (pending_birth, completed_birth),
+    )
 
     preview_owned = _complete_native_preview_owner(origins, owned)
 
@@ -1518,6 +1970,9 @@ def _complete_service_lifetime() -> tuple[
         ("_native_inputs_core_current", core_current),
         ("_native_inputs_for_service", preview_owned),
         ("_native_inputs_for_engine", for_engine),
+        ("_construct_service_child", construct_child),
+        ("_service_child", child),
+        ("_service_child_row", child_row),
     )
     quote_roles = _native_input_roles(tuple(fn for _, fn in quote_bindings))
 
@@ -1529,6 +1984,9 @@ def _complete_service_lifetime() -> tuple[
         construct_inputs,
         preview_owned,
         for_engine,
+        construct_child,
+        child,
+        child_row,
     )
 
 
@@ -1540,6 +1998,9 @@ def _complete_service_lifetime() -> tuple[
     _native_inputs_construct,
     _native_inputs_for_service,
     _native_inputs_for_engine,
+    _construct_service_child,
+    _service_child,
+    _service_child_row,
 ) = _complete_service_lifetime()
 
 
@@ -1570,6 +2031,13 @@ class NativePaperServiceOperations:
     hub_reads: Callable[[MarketHub], NativePaperHubReads]
     quote_inputs: Callable[[NativePaperService], NativeQuoteInputs | None]
     preview_inputs: Callable[[NativePaperService], NativePaperInputs | None]
+    execution: Callable[[NativePaperService], tuple[bool, int] | None]
+    start_execution: Callable[[NativePaperService], Coroutine[Any, Any, None]]
+    submit: Callable[..., Coroutine[Any, Any, ExecutionReport]]
+    evaluate: Callable[..., Coroutine[Any, Any, IntakeResult]]
+    prepare_settings: Callable[..., Coroutine[Any, Any, SettingsOutcome]]
+    construct_child: Callable[..., NativePaperService]
+    child: Callable[[object], NativePaperService | None]
 
 
 class _NativePaperServiceCompletion(tuple[object, ...]):
@@ -1920,6 +2388,54 @@ def _complete_native_store_custody() -> Callable[[], None]:
     return store_current
 
 
+def _complete_service_child_storage() -> Callable[[], None]:
+    weak_kind = weakref.WeakKeyDictionary
+    weak_layout = tuple(vars(weak_kind).items())
+    weak_roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in vars(weak_kind).values()
+        if type(fn) is FunctionType
+    )
+    reference_kind, partial_kind = weakref.ref, partial
+    weak_home = vars(weakref)
+
+    original_error = NativePaperServiceUnavailableError
+
+    def current() -> None:
+        if (
+            type(weakref) is not ModuleType
+            or vars(weakref) is not weak_home
+            or weak_home.get("WeakKeyDictionary") is not weak_kind
+            or weak_home.get("ref") is not reference_kind
+            or partial is not partial_kind
+            or any(vars(weak_kind).get(name) is not value for name, value in weak_layout)
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    cell.cell_contents is not value
+                    for cell, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, home, cells, values, defaults, keywords in weak_roles
+            )
+        ):
+            raise original_error("PAPER_SERVICE_ORIGINAL_CHILD_STORAGE_REQUIRED")
+
+    return current
+
+
 def _complete_native_paper_service() -> tuple[
     _NativePaperServiceCompletion,
     Callable[[object], NativePaperServiceOperations],
@@ -1964,6 +2480,13 @@ def _complete_native_paper_service() -> tuple[
         ("_service_inputs", _service_inputs),
         ("_register_service", _register_service),
         ("_service_holders_current", _service_holders_current),
+        ("_construct_service_child", _construct_service_child),
+        ("_service_child", _service_child),
+        ("_service_child_row", _service_child_row),
+        ("_complete_service_birth", _complete_service_birth),
+        ("_complete_service_birth_finish", _complete_service_birth_finish),
+        ("_complete_service_child_storage", _complete_service_child_storage),
+        ("_complete_service_child_lookup", _complete_service_child_lookup),
         ("_providers", _providers),
         ("_check_function_role", _check_function_role),
         ("_raw_storage", _raw_storage),
@@ -1983,6 +2506,10 @@ def _complete_native_paper_service() -> tuple[
         ("_service_bridge_operation", _service_bridge_operation),
         ("_service_hub_reads", _service_hub_reads),
         ("_service_quote_inputs", _service_quote_inputs),
+        ("_execution_market_present", _execution_market_present),
+        ("_service_execution_operation", _service_execution_operation),
+        ("_close_service_execution", _close_service_execution),
+        ("_service_execution_owner", _service_execution_owner),
         ("construct_native_paper_inputs", construct_native_paper_inputs),
         ("_quiesce_service_preview_inputs", _quiesce_service_preview_inputs),
         ("require_native_paper_inputs", require_native_paper_inputs),
@@ -2011,6 +2538,15 @@ def _complete_native_paper_service() -> tuple[
     )
     functions = (
         *core_helpers,
+        *(
+            cell.cell_contents
+            for name, cell in zip(
+                _construct_service_child.__code__.co_freevars,
+                _construct_service_child.__closure__ or (),
+                strict=True,
+            )
+            if name == "finish_child"
+        ),
         *(cast("FunctionType", fn) for fn in methods),
         *(fn for _name, fn in helper_bindings),
         *(
@@ -2065,11 +2601,30 @@ def _complete_native_paper_service() -> tuple[
             "Callable[[NativePaperService], NativePaperInputs | None]",
             vars(kind)["preview_inputs"].fget,
         ),
+        cast(
+            "Callable[[NativePaperService], tuple[bool, int] | None]",
+            vars(kind)["execution"].fget,
+        ),
+        kind.start_execution,
+        kind.submit,
+        kind.evaluate,
+        kind.prepare_settings,
+        _construct_service_child,
+        _service_child,
     )
     values = tuple(
         (name, getattr(operations, name)) for name in operations_kind.__dataclass_fields__
     )
     completion = tuple.__new__(_NativePaperServiceCompletion, ())
+
+    child_storage_current = _complete_service_child_storage()
+    child_storage_role = (
+        child_storage_current,
+        child_storage_current.__code__,
+        child_storage_current.__globals__,
+        child_storage_current.__closure__,
+        tuple(cell.cell_contents for cell in child_storage_current.__closure__ or ()),
+    )
 
     primitive_bindings = tuple(
         (name, namespace.get(name, absent))
@@ -2088,12 +2643,16 @@ def _complete_native_paper_service() -> tuple[
             "set",
             "getattr",
             "FunctionType",
+            "ModuleType",
             "weakref",
+            "partial",
             "asyncio",
             "cast",
             "paper_inputs",
+            "paper_execution",
             "paper_financial_source",
             "NativePaperServiceUnavailableError",
+            "BaseException",
         )
     )
     original_error = NativePaperServiceUnavailableError
@@ -2121,6 +2680,23 @@ def _complete_native_paper_service() -> tuple[
             namespace.get(name, absent) is not value for name, value in primitive_bindings
         ):
             raise original_error("PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED")
+        storage_current, storage_code, storage_home, storage_cells, storage_values = (
+            child_storage_role
+        )
+        if (
+            storage_current.__code__ is not storage_code
+            or storage_current.__globals__ is not storage_home
+            or storage_current.__closure__ is not storage_cells
+            or storage_current.__defaults__ is not None
+            or storage_current.__kwdefaults__ is not None
+            or len(storage_cells or ()) != len(storage_values)
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(storage_cells or (), storage_values, strict=True)
+            )
+        ):
+            raise original_error("PAPER_SERVICE_ORIGINAL_CHILD_STORAGE_REQUIRED")
+        storage_current()
         if (
             candidate is not completion
             or namespace.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not completion

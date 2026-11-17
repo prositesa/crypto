@@ -992,11 +992,16 @@ def test_funding_code_donation_at_original_quote_return_refuses_before_funding_c
             async def donor(*_args: object, **_kwargs: object) -> None:
                 raise AssertionError("post-quote donated Funding callback ran")
 
+            def synchronous_donor(*_args: object, **_kwargs: object) -> None:
+                raise AssertionError("post-quote donated Funding callback ran")
+
             assert donor.__closure__ is None
+            assert synchronous_donor.__closure__ is None
+            selected_code = synchronous_donor.__code__ if target == "core_guard" else donor.__code__
             donated_code = (
-                donor.__code__
+                selected_code
                 if target == "store_canonical"
-                else donor.__code__.replace(co_freevars=original_code.co_freevars)
+                else selected_code.replace(co_freevars=original_code.co_freevars)
             )
             monitor = sys.monitoring
             before = tuple(monitor.get_tool(index) for index in range(6))

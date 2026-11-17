@@ -1,6 +1,6 @@
 # Phase 8: Codex and Copilot providers (extension record)
 
-Status: **OPEN**. Nothing here is GREEN, accepted, merge-ready or complete. This file records
+Status: **OPEN**. Nothing here is accepted, merge-ready or complete. This file records
 what exists for Codex (`codex_cli`) and Copilot (`copilot_cli`) in the Phase 8 lane, what was
 measured, and what still blocks them. It is an evidence record, not a product change: no file
 under `src/`, `tests/`, `scripts/` or `deploy/` is edited by it.
@@ -15,6 +15,34 @@ this round started) unless a line says otherwise. Line numbers of `src/trader_do
 `src/trader_domain/brain_cli.py`, `src/trader/config/keys.py`,
 `tests/architecture/rules/scope_brain.py`, `tests/unit/brain/test_specs_codex.py` and
 `tests/unit/brain/test_cli_parsers_codex.py` are the same on `origin/main` (equal blobs).
+
+## Current follow-up, 2026-11-17
+
+This section supersedes the dated baseline counts and UNRUN claims below. Root's saved lane
+`e3d88f4e0ce1cc8a5f7af5230125b542218f7bf1` includes the Codex wire replay and M§80 work.
+Canonical `LINUX_LEGS.md` records 9,621 passed in each x86 Linux leg with clean, unchanged
+source receipts. Those source-specific passes are reused; they do not cover this follow-up.
+No Phase 8 router run or whole-phase acceptance is claimed.
+
+The Codex status test module has 11 test functions on the retained source. The current single
+producer is `scripts/deploy/build_pinned_cli_bundle.py`; the duplicate
+`build_codex_copilot_bundle.py` was removed by `27f6444688` (see Root's lane history). Its Codex,
+Copilot and Kimi rows and `verify_pinned_cli_bundle.py` remain subject to actual two-build and
+installation acceptance. Sections 1-9 below record the earlier baseline and its findings.
+
+Review follow-up on `e00c5a189`: `_stdin_of` now takes the fixture's run kind. Only a call using
+`PromptVia.STDIN` gets PROMPT; status/version get empty bytes, matching original
+`attestd.execution._collect` and `SCHEMALESS_KIND_NAMES`. The replay's observed input digest
+is checked against an independently stated run-kind expectation, so the old provider-only
+rule fails that control. Retained capture payloads and all exit/stop expectations are unchanged.
+The inaccurate replay-mutant descriptions are corrected, and each S18-S21 derivation points
+to the documented exit-0 handling. S11 and the status tests distinguish direct parser coverage
+from the account-control runtime's exit-0-only gate; that product integration stays with Phase 6.
+
+This follow-up has no Linux result yet. Root runs the current tool-derived affected scope,
+including importers and fixture consumers, with the required source receipts. The historical
+pre-gate's 10-path slice list and 13-path lane list are not substitutes for the new pre-gate.
+Source rules/ledger follow-up and the final integrated review remain Root's responsibilities.
 
 ## 1. What exists for Codex (`codex_cli`)
 

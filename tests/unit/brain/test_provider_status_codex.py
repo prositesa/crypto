@@ -7,7 +7,9 @@ fake CLIs of ``tests/unit/brain/fakecli`` run as real processes, each stream joi
 after each line as ``cli_fixtures.load`` joins them. The version text is standard output; the
 status text is the STANDARD ERROR of ``codex login status``, where the CLI writes its state line
 with standard output empty (O2 case1 and case1b CAPTURED: exit 0 signed in, exit 1 signed out),
-and the stream the runner hands the parser for ``StatusParser.CODEX_LOGIN_STATUS``. A Codex
+and the stream the original status-parser predicate selects. These direct L0/L1 probes do not
+qualify ``account_control._report``: that runtime path currently admits parsing only for exit 0,
+so its signed-out exit-1 case reports CLI_ERROR pending the Phase 6 owner's qualification. A Codex
 version other than the pin wins over any sign-in and leaves that sign-in UNKNOWN, an unreadable or
 conflicting status text is CLI_ERROR (Error), never a guessed sign-in, and every report carries
 the account, tree digest and time it was given.
@@ -308,7 +310,7 @@ def test_codex_probe_from_the_fake_cli_processes(
     reason: BrainReason | None,
     shown: ProviderDisplay,
 ) -> None:
-    """The status text is the status process's STANDARD ERROR, as the runner hands it over."""
+    """The direct probe consumes STANDARD ERROR; account-control exit-1 admission is separate."""
     version_out, version_err = _run_fake(tmp_path, "K02")
     status_out, status_err = _run_fake(tmp_path, status)
     assert (version_err, status_out) == ("", "")

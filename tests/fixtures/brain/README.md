@@ -58,12 +58,16 @@ each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the in
 
 ### Streams
 
-`stdout_lines` and `stderr_lines` hold what the CLI wrote on each stream, never a stream chosen
-for a parser. A `status` cell is parsed from the stream the runner hands the status parser
+`stdout_lines` and `stderr_lines` keep each retained line on the stream the CLI wrote it to,
+never a stream chosen for a parser. A cell's derivation may explicitly withhold lines, such as
+the captured forbidden-shape request ids in Codex S10. A `status` cell is parsed from the
+stream selected for the original status parser
 (`cli_fixtures.status_text`): standard error for `StatusParser.CODEX_LOGIN_STATUS`, chosen by the
-same predicate as `trader_harness.supervisor.account_control` and `attest_result`, standard
-output for every other provider. `codex login status` writes its state line on standard error
-and nothing on standard output (case1 and case1b: 0 bytes of stdout), so Codex K01 and S11 keep
+same stream predicate as `trader_harness.supervisor.account_control` and `attest_result`,
+standard output for every other provider. This corpus evaluates the parser itself:
+`account_control._report` currently admits parsing only for exit 0, so its signed-out exit-1
+path still reports CLI_ERROR; the Phase 6 owner must qualify that runtime path separately.
+`codex login status` writes its state line on standard error and nothing on standard output (case1 and case1b: 0 bytes of stdout), so Codex K01 and S11 keep
 that line in `stderr_lines` with `stdout_lines` empty.
 
 ### Runner-stop endings

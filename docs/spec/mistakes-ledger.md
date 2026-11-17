@@ -447,3 +447,7 @@ intentionally drops empty fields for other callers and was too permissive for a 
 The fence now parses complete records itself and rejects empty/duplicate entries. Empty
 metadata remains valid only as the wholly empty byte string. Eight new inert controls are
 authored for this exact boundary, pending a separate frozen run.
+
+The final eight framing controls passed on frozen c2a3e78c6 (0.34s), with source/index,
+four input hashes and module origins held. This adds to retained prior bounded observations;
+it is not a fresh combined run, authoritative Linux acceptance or a real-sync release.

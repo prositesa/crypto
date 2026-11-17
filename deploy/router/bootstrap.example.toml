@@ -1,9 +1,11 @@
-# No secrets. The release sentinel is schema data, not an installed release.
-# The IMAGE caller declares Core only from an activated L10 release; portal stays HELD.
+# Public router configuration template, independently authored from the parser and image contract.
+# Deployment supplies this read-only file at /etc/trader/bootstrap.toml.
+# These are public paths and local endpoints; credentials belong to the program vault.
+
 [paths]
-data_dir = "/data/state/core"
+data_dir = "/data/state"
 backups_dir = "/data/backups"
-logs_dir = "/data/state/core-logs"
+logs_dir = "/data/logs"
 run_dir = "/run/trader-core"
 
 [dashboard]

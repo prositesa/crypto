@@ -231,7 +231,21 @@ def test_real_factory_reduction_captures_once_without_public_reads_or_financial_
             assert packet.stage_a is None
             assert preview._pending == {}
             assert preview.parts.quotes._cache == {}
-            assert await paper.native_flat_history() == before
+            after = await paper.native_flat_history()
+            assert after is not before
+            assert (
+                after.scopes,
+                after.latest,
+                after.financial,
+                after.risk,
+                after.fingerprint,
+            ) == (
+                before.scopes,
+                before.latest,
+                before.financial,
+                before.risk,
+                before.fingerprint,
+            )
 
     run_async(scenario())
 
@@ -882,7 +896,21 @@ def test_issued_engine_authenticates_before_source_lookup_or_candidate_hash(
                 )
             ).policy is None
             assert preview._pending == {}
-            assert await paper.native_flat_history() == before
+            after = await paper.native_flat_history()
+            assert after is not before
+            assert (
+                after.scopes,
+                after.latest,
+                after.financial,
+                after.risk,
+                after.fingerprint,
+            ) == (
+                before.scopes,
+                before.latest,
+                before.financial,
+                before.risk,
+                before.fingerprint,
+            )
 
     run_async(scenario())
 

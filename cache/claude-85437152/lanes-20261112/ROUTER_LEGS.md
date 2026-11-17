@@ -11,10 +11,14 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 | p13 | cae1880dc | GREEN | passed 2824 | 1402.9 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p16 | 6db9819ea | GREEN | passed 2900 | 1410.1 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p18 | bf9069ae6 | RED | failed 4, passed 3927 | 6653.6 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p17 | 9fbd6d51b | RED | failed 1, passed 4218 | 6800.7 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 
 ## p18 failed tests
 - tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files
 - tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid
 - tests/security/test_proc_sweep.py::test_a_guarded_child_has_its_environ_refused_and_its_cmdline_swept
 - tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read
+
+## p17 failed tests
+- tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed
 

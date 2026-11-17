@@ -11,6 +11,7 @@ report carries the account, tree digest and time it was given.
 """
 
 import ast
+import dataclasses
 import json
 from pathlib import Path
 from typing import Final
@@ -19,11 +20,15 @@ import pydantic
 import pytest
 
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_specs import GROK_VERSION_PIN
+from trader_domain.brain_specs import GROK_SPEC, GROK_VERSION_PIN
 from trader_domain.brain_status import ProviderDisplay, probe_display
-from trader_domain.brain_wire import BrainReason
+from trader_domain.brain_wire import BrainReason, ProviderStatusReport
 from trader_harness.providers.grok import status as grok_status
 
+# The approved Grok Build version (readme-answers GROK-P8-20261109), the one the CAPTURED K02 text
+# prints. The controls compare with this literal, never with GROK_VERSION_PIN, which is pinned to
+# it: an oracle read from the pin would move with a moved pin.
+APPROVED_VERSION: Final = "1.0.52"
 ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
 TREE: Final = "b" * 64
 OBSERVED_NS: Final = 1_792_000_000_000_000_000
@@ -53,28 +58,52 @@ def _stdout(scenario: str) -> str:
 
 
 def test_the_fixture_texts_are_the_ones_these_controls_rely_on() -> None:
-    assert _stdout("K02") == f"grok {GROK_VERSION_PIN} (0920c8169e27)\n"
+    # Mutant pin-moved (GROK_VERSION_PIN "1.0.53") turns the pin RED here and the signed-in
+    # control RED below (executed in test_a_moved_pin_turns_the_signed_in_control_red).
+    assert GROK_VERSION_PIN == "1.0.52" == APPROVED_VERSION
+    assert _stdout("K02") == "grok 1.0.52 (0920c8169e27)\n"
     assert _stdout("S12") == "grok 1.0.53 (0920c8169e27)\n"
     assert _stdout("K01").splitlines()[0] == SIGNED_IN_LINE
     assert _stdout("S11").splitlines()[0] == SIGNED_OUT_LINE
 
 
-def test_a_signed_in_grok_on_the_pin_is_reported_and_still_waits_for_its_canary() -> None:
-    report = grok_status.probe_report(
+def _signed_in_probe() -> ProviderStatusReport:
+    """The probe of the signed-in control: the K02 version text and the K01 status text."""
+    return grok_status.probe_report(
         account_id=ACCOUNT,
         tree_sha256=TREE,
         version_text=_stdout("K02"),
         status_text=_stdout("K01"),
         observed_utc_ns=OBSERVED_NS,
     )
+
+
+def test_a_signed_in_grok_on_the_pin_is_reported_and_still_waits_for_its_canary() -> None:
+    report = _signed_in_probe()
     assert report.provider_id is _GROK
     assert report.account_id == ACCOUNT
     assert report.installed is True
-    assert (report.cli_version, report.tree_sha256) == (GROK_VERSION_PIN, TREE)
+    assert (report.cli_version, report.tree_sha256) == (APPROVED_VERSION, TREE)
     assert report.version_ok is True
     assert (report.signed_in, report.auth_method, report.reason) == (True, "grok.com", None)
     assert report.observed_utc_ns == OBSERVED_NS
     assert probe_display(report) is ProviderDisplay.UNAVAILABLE
+
+
+def test_a_moved_pin_turns_the_signed_in_control_red(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Lessons 46 and 81, mutant pin-moved: GROK_VERSION_PIN "1.0.53" in brain_specs, applied to
+    # the GROK_SPEC the probe module consumes. The control's own probe on the same texts then
+    # fails its version_ok, sign-in and reason checks (VERSION_MISMATCH, sign-in UNKNOWN), while
+    # the parsed version stays the approved literal its cli_version check compares with.
+    genuine = _signed_in_probe()
+    assert (genuine.version_ok, genuine.signed_in, genuine.reason) == (True, True, None)
+    moved = dataclasses.replace(GROK_SPEC, version_pin="1.0.53")
+    monkeypatch.setattr(grok_status, "GROK_SPEC", moved)
+    report = _signed_in_probe()
+    assert report.cli_version == APPROVED_VERSION
+    assert report.version_ok is False
+    assert (report.signed_in, report.auth_method) == (None, None)
+    assert report.reason is BrainReason.VERSION_MISMATCH
 
 
 def test_a_signed_out_grok_is_authentication_required() -> None:

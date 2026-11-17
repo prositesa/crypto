@@ -36,6 +36,7 @@ from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_execution, paper_financial_source, paper_service
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
 from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
@@ -81,7 +82,14 @@ async def _owner_case(
                     else (service_cases.BTC,),
                 )
                 try:
-                    assert await service.start() is service.runtime
+                    runtime = await service.start()
+                    if runtime is None:
+                        startup = service._startup
+                        assert type(startup) is asyncio.Task
+                        runtime = await asyncio.shield(startup)
+                        assert service._startup is startup
+                    assert type(runtime) is NativePaperRuntime
+                    assert service.runtime is runtime
                     owner = service._execution
                     assert type(owner) is NativePaperExecution
                     assert service.preview_inputs is not None

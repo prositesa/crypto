@@ -1,0 +1,9 @@
+{
+  "status": "INITIAL_OBSERVER_METADATA_ASSUMPTION_CORRECTED",
+  "initial_result": "INITIAL_AUDIT_FAILURE.json",
+  "cause": "Windows DirEntry.stat() cached metadata returned placeholder st_nlink=0. That is not a hardlink or archive corruption finding.",
+  "correction": "POST_REPAIR_AUDIT.py uses full os.lstat() for every entry before hashing; requires regular single-link files and no reparse/symlink.",
+  "actual_final_result_sha256": "da7102bdb26c108aaedb8a119bbf2a4b9030cce59764dc4c221b66004d416bdf",
+  "old_failure_record_preserved": true,
+  "archive_or_source_changes": false
+}

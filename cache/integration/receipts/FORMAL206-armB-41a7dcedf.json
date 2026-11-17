@@ -1,0 +1,44 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-target206-b-full7-b-v1-armb-41a7dcedf",
+ "label": "FORMAL206-armB-41a7dcedf",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "FORMAL206-armB-41a7dcedf",
+  "--target",
+  "test3",
+  "--",
+  "tests/architecture",
+  "tests/safebox/gate/test_si5c_system.py",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_linux_gate_serial.py",
+  "tests/unit/scaffold/test_linux_si9_root_control.py",
+  "tests/unit/scaffold/test_root_namespace_view.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T10:37:45Z",
+  "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+  "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "cf988b0179418c6a26056c7acbf1cbe4c022d8aec9dcffbe67faf5f49cd2db37"
+ },
+ "after": {
+  "utc": "2026-11-17T11:03:18Z",
+  "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+  "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "cf988b0179418c6a26056c7acbf1cbe4c022d8aec9dcffbe67faf5f49cd2db37"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN FORMAL206-armB-41a7dcedf: router pytest-B: strict checks passed; pytest-B {'passed': 1983}; .cache/linux-gate/FORMAL206-armB-41a7dcedf/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

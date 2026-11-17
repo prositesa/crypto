@@ -1,0 +1,172 @@
+{
+  "scope": "canonical PR206 adoption read-only preflight; five explicit public paths only",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "refs_before": {
+    "HEAD": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+    "refs/heads/main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+    "refs/remotes/origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "refs_after": {
+    "HEAD": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+    "refs/heads/main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+    "refs/remotes/origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "index_entries": 2487,
+  "HEAD_entries": 2487,
+  "unmerged_entries": 0,
+  "global_metadata_before_content_guard": {
+    "protected_name": "deploy/router/bootstrap.toml",
+    "protected_name_entries": {
+      "index": [],
+      "HEAD": []
+    },
+    "protected_oid_aliases": {
+      "index": {
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f": []
+      },
+      "HEAD": {
+        "007735c8c2f6a76bc7e5788597dbf8b32228b47f": []
+      }
+    },
+    "passed_before_any_file_or_blob_content_read": true
+  },
+  "metadata_sha256": {
+    "index_before": "cdd24e10764315ca07b897b4fc6c4670f92aea183cab94001f99db8bb279cedb",
+    "index_after": "cdd24e10764315ca07b897b4fc6c4670f92aea183cab94001f99db8bb279cedb",
+    "HEAD_before": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130",
+    "HEAD_after": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130"
+  },
+  "five_path_states": [
+    {
+      "path": "docs/HANDOFF.md",
+      "index": {
+        "path": "docs/HANDOFF.md",
+        "mode": "100644",
+        "oid": "da6d8b2e647542d4aa575682eb3e02855e9c2f9f",
+        "stage": 0
+      },
+      "HEAD": {
+        "path": "docs/HANDOFF.md",
+        "mode": "100644",
+        "oid": "da6d8b2e647542d4aa575682eb3e02855e9c2f9f",
+        "kind": "blob"
+      },
+      "index_equals_HEAD": true,
+      "HEAD_blob_sha256": "3201ff151678f2a64a7cf7b0c49f837bdcb9e2bd884bf63b647439c5c2902e1b",
+      "HEAD_bytes": 1483022,
+      "working_sha256": "3201ff151678f2a64a7cf7b0c49f837bdcb9e2bd884bf63b647439c5c2902e1b",
+      "working_bytes": 1483022,
+      "working_equals_HEAD_raw": true,
+      "working_equals_HEAD_after_CRLF_normalization": true,
+      "working_git_blob_oid_without_filters": "da6d8b2e647542d4aa575682eb3e02855e9c2f9f",
+      "state": "EXACT_HEAD_BYTES"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "index": {
+        "path": "docs/spec/readme-answers.md",
+        "mode": "100644",
+        "oid": "0d1874fb7c1ca016715ab018d1ecef520bba6aa4",
+        "stage": 0
+      },
+      "HEAD": {
+        "path": "docs/spec/readme-answers.md",
+        "mode": "100644",
+        "oid": "0d1874fb7c1ca016715ab018d1ecef520bba6aa4",
+        "kind": "blob"
+      },
+      "index_equals_HEAD": true,
+      "HEAD_blob_sha256": "85762df9302e87b3d3f84beb88dc62c50b23c23d44a37e54b9f825c77d82ba53",
+      "HEAD_bytes": 349277,
+      "working_sha256": "85762df9302e87b3d3f84beb88dc62c50b23c23d44a37e54b9f825c77d82ba53",
+      "working_bytes": 349277,
+      "working_equals_HEAD_raw": true,
+      "working_equals_HEAD_after_CRLF_normalization": true,
+      "working_git_blob_oid_without_filters": "0d1874fb7c1ca016715ab018d1ecef520bba6aa4",
+      "state": "EXACT_HEAD_BYTES"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "index": {
+        "path": "scripts/linux_gate.py",
+        "mode": "100644",
+        "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+        "stage": 0
+      },
+      "HEAD": {
+        "path": "scripts/linux_gate.py",
+        "mode": "100644",
+        "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+        "kind": "blob"
+      },
+      "index_equals_HEAD": true,
+      "HEAD_blob_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "HEAD_bytes": 246165,
+      "working_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0",
+      "working_bytes": 246165,
+      "working_equals_HEAD_raw": true,
+      "working_equals_HEAD_after_CRLF_normalization": true,
+      "working_git_blob_oid_without_filters": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+      "state": "EXACT_HEAD_BYTES"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "index": {
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "mode": "100644",
+        "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266",
+        "stage": 0
+      },
+      "HEAD": {
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "mode": "100644",
+        "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266",
+        "kind": "blob"
+      },
+      "index_equals_HEAD": true,
+      "HEAD_blob_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "HEAD_bytes": 56738,
+      "working_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de",
+      "working_bytes": 56738,
+      "working_equals_HEAD_raw": true,
+      "working_equals_HEAD_after_CRLF_normalization": true,
+      "working_git_blob_oid_without_filters": "6a95d563e136ffb7aed12ffe5baa1afef71e0266",
+      "state": "EXACT_HEAD_BYTES"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "index": {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "mode": "100644",
+        "oid": "126595b364533869c31f6b69800b48239c2d55a6",
+        "stage": 0
+      },
+      "HEAD": {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "mode": "100644",
+        "oid": "126595b364533869c31f6b69800b48239c2d55a6",
+        "kind": "blob"
+      },
+      "index_equals_HEAD": true,
+      "HEAD_blob_sha256": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811",
+      "HEAD_bytes": 120522,
+      "working_sha256": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811",
+      "working_bytes": 120522,
+      "working_equals_HEAD_raw": true,
+      "working_equals_HEAD_after_CRLF_normalization": true,
+      "working_git_blob_oid_without_filters": "126595b364533869c31f6b69800b48239c2d55a6",
+      "state": "EXACT_HEAD_BYTES"
+    }
+  ],
+  "ready_head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+  "ready_head_already_ancestor_of_current_HEAD": false,
+  "not_full_clean_claim": "Only five allowed public paths compared; no status/untracked/full-worktree census performed. Other canonical WIP remains unexamined and untouched.",
+  "mutations": {
+    "refs": false,
+    "index": false,
+    "source_files": false,
+    "fetch_or_sync": false,
+    "protected_content_stat_hash_materialization": false
+  },
+  "content_IO": "Only working copies and HEAD blobs for the five listed public paths. No protected-name/OID/alias bytes, no opaque recovery path read."
+}

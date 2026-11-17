@@ -1,0 +1,87 @@
+{
+  "actual_native_log_sha256": "ae09f9ad4dba750b7b9757cc95265938c2822e6028f7ca98238bf3b8680a1134",
+  "actual_result_sha256": "19cba99fe40eb0e01d5628944774f3265bd4e927ff44bd211b88e2dc862c92dc",
+  "branch_observer": "No new branch observer requested for this recorded cleanup trace: source order already explains closed first. If a future independently qualified failure occurs before close, re-evaluate that exact call instead of retroactively labeling its operands.",
+  "causal_inference": "The completed assertion followed by ownerNone and later retained startup failure at643 is consistent specifically with public start returning pending None at690; normal successful tail assigns owner, and a terminal None at616 cannot later resume to643. After old owner assertion fails, finally calls close, which sets closed=True before retained startup resumes. Thus the logged _current555 in that retirement trace is explained by the first closed arm, not evidence for settings snapshot replacement.",
+  "not_proven": [
+    "Which earlier await consumed the start observation horizon; no timing allocation or activation duration observation.",
+    "No independent proof that every possible settings mutation is impossible; only actual retained source route and field contract reviewed.",
+    "No producer/listing failure reason inferred; old5f93 missing3 remains unknown."
+  ],
+  "observed": [
+    "Service.start identity assertion completed; subsequent ownerNone assertion failed before observer scope.",
+    "Retirement stack awaits original startup at Service813; startup raises _current at643 after activation; final exception is LIFETIME_CHANGED555.",
+    "No universe producer marker; no actual values/versions/loop snapshot observed."
+  ],
+  "ownership": "Future any source fix belongs RecoverySource3; this task made no source/test/fixture/guard/budget change and ran no runtime/Mypy.",
+  "phase5": "OPEN",
+  "physical_before_after": {
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/risk/paper_config.py": "2e1f46ffdc349cb3c753a73f97d6ab6bab445988076da513f1ed70ce2ed10e84",
+    "src/trader/sys/service/paper_service.py": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_financial_source.py": "0a33c0c23b767a84bb2b63a5008560a9ab523ea9307fde110aac8c42cbca3719",
+    "tests/unit/service/test_native_paper_inputs.py": "6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304",
+    "tests/unit/service/test_paper_profiles.py": "8eaed937befd762059bdff54bfecd1d3da87c8613add40713ed416c5e2acc372"
+  },
+  "settings_contract": "Actual fixture is Settings frozen/slotted plain values/versions fields from build_settings270; _core93 builds once and yields same object107, offloop helper returns same tuple97/108. activate_initial_async2510-2564 updates original configuration/repository records and work bookkeeping; no Settings assignment appears on that path. Literal RegisteredSettingsSnapshots not found in bounded current src scan; no such getter contract assumed.",
+  "source_order": [
+    {
+      "fact": "Constructor retains same settings object and its values/versions slot objects once.",
+      "lines": [
+        510,
+        521
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "Four arms ordered closed, loop identity, values identity, versions identity; closed short-circuits the rest.",
+      "lines": [
+        544,
+        555
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "start shields retained original startup; timeout returns None only if task is still pending (done task returns/raises task.result).",
+      "lines": [
+        668,
+        690
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "runtime property returns None while market is absent; None identity is not readiness.",
+      "lines": [
+        693,
+        701
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "Successful startup tail returns original runtime only after assigning genuine execution owner at935.",
+      "lines": [
+        890,
+        936
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "close sets closed=True before creating/awaiting original retirement task.",
+      "lines": [
+        867,
+        878
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    },
+    {
+      "fact": "retirement first awaits the retained startup; this is the actual traceback parent of643.",
+      "lines": [
+        808,
+        815
+      ],
+      "path": "src/trader/sys/service/paper_service.py"
+    }
+  ],
+  "status": "READONLY_SOURCE_AND_RETAINED_LOG_CAUSAL_TRACE"
+}

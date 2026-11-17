@@ -1,6 +1,85 @@
-base origin/main merge-base 8e709fbb4, HEAD e3d88f4e0, 38 changed files (29 .py)
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base 7f75cb6e5, HEAD b8fd8b8f6, 60 changed files (36 .py)
 note: a changed product file is named in tests/hardening: run it (lesson 2)
-PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/safebox/attestd/test_answer.py", "tests/safebox/attestd/test_live_watch.py", "tests/safebox/attestd/test_signin.py", "tests/safebox/attestd/test_spawn_profile.py", "tests/unit/brain", "tests/unit/deploy/test_brain_account_operation_policy.py", "tests/unit/deploy/test_build_cli_bundle.py", "tests/unit/deploy/test_build_ollama_model_bundle.py", "tests/unit/deploy/test_build_pinned_cli_bundle.py", "tests/unit/deploy/test_verify_agy_bundle.py", "tests/unit/deploy/test_verify_ollama_model_bundle.py", "tests/unit/deploy/test_verify_pinned_cli_bundle.py", "tests/unit/scaffold/test_qualify_agy_artifact.py"]
-PREGATE GREEN (static). Now run the focused leg on the 15 affected paths, GREEN before any full gate:
-  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
-  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/hardening tests/safebox/attestd/test_answer.py tests/safebox/attestd/test_live_watch.py tests/safebox/attestd/test_signin.py tests/safebox/attestd/test_spawn_profile.py tests/unit/brain tests/unit/deploy/test_brain_account_operation_policy.py tests/unit/deploy/test_build_cli_bundle.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle.py tests/unit/deploy/test_verify_agy_bundle.py tests/unit/deploy/test_verify_ollama_model_bundle.py tests/unit/deploy/test_verify_pinned_cli_bundle.py tests/unit/scaffold/test_qualify_agy_artifact.py
+PREGATE RED:
+ - tests/unit/brain/cli_fixtures.py:354: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle
+ - tests/unit/brain/fakecli/__init__.py:48: unpinned subject constant trader_domain.brain_catalog.ProviderId.AGY_CLI in fixture/row/oracle
+ - tests/unit/brain/fakecli/__init__.py:48: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/fakecli/__init__.py:48: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:163: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR.value in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:171: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:200: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR.value in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:233: unpinned subject constant trader_domain.brain_status.EFFECT_DISPLAY in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:234: unpinned subject constant trader_domain.brain_status.EFFECT_DISPLAY in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:236: unpinned subject constant trader_domain.brain_wire.StateEffect.FAULT in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:237: unpinned subject constant trader_domain.brain_wire.StateEffect.SIGN_IN_NEEDED in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:238: unpinned subject constant trader_domain.brain_wire.StateEffect.DISABLE in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:239: unpinned subject constant trader_domain.brain_wire.StateEffect.NONE in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:250: unpinned subject constant trader_domain.brain_status.EFFECT_DISPLAY in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:54: unpinned subject constant trader_domain.brain_status.ProviderDisplay.CONNECTED in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:55: unpinned subject constant trader_domain.brain_status.ProviderDisplay.AUTH_REQUIRED in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:56: unpinned subject constant trader_domain.brain_status.ProviderDisplay.UNAVAILABLE in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:57: unpinned subject constant trader_domain.brain_status.ProviderDisplay.RATE_LIMITED in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:58: unpinned subject constant trader_domain.brain_status.ProviderDisplay.ERROR in fixture/row/oracle
+ - tests/unit/brain/test_brain_status_codex.py:60: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_cli_parsers_codex.py:240: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/brain/test_cli_parsers_codex.py:278: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_cli_parsers_codex.py:319: unpinned subject constant trader_domain.brain_wire.BrainReason.NOT_SIGNED_IN in fixture/row/oracle
+ - tests/unit/brain/test_cli_parsers_codex.py:341: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/brain/test_cli_parsers_codex.py:359: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:313: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:313: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:314: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:314: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:320: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:331: unpinned subject constant trader_domain.brain_catalog.ProviderId.AGY_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:575: unpinned subject constant trader_domain.brain_catalog.ProviderId.AGY_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:575: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:645: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:646: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:647: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:658: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:659: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:85: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:86: unpinned subject constant trader_domain.brain_catalog.ProviderId.AGY_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:87: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fakecli.py:94: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:191: unpinned subject constant trader_domain.brain_wire.BrainReason.NOT_SIGNED_IN.value in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:211: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR.value in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:224: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:225: unpinned subject constant trader_domain.brain_catalog.ProviderId.GROK_CLI in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:230: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR.value in fixture/row/oracle
+ - tests/unit/brain/test_fixture_conformance.py:233: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR.value in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:243: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:287: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:302: unpinned subject constant trader_domain.brain_wire.BrainReason.NOT_SIGNED_IN in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:337: unpinned subject constant trader_domain.brain_wire.BrainReason.VERSION_MISMATCH in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:65: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_provider_status_codex.py:80: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/brain/test_specs_codex.py:210: unpinned subject constant trader_domain.brain_wire.BrainReason.NOT_SIGNED_IN in fixture/row/oracle
+ - tests/unit/brain/test_specs_codex.py:216: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:1049: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:1091: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:1367: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:1368: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:308: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:319: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:333: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:356: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:358: unpinned subject constant trader_domain.brain_catalog.ProviderId.KIMI_CLI in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:359: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:370: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:645: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:647: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:674: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:691: unpinned subject constant trader_domain.brain_specs.SPECS in fixture/row/oracle
+ - tests/unit/deploy/test_build_pinned_cli_bundle.py:699: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_ollama_model_bundle.py:1202: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_ollama_model_bundle.py:1219: unpinned subject constant scripts.deploy.build_ollama_model_bundle.MAX_LAYERS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_ollama_model_bundle.py:154: unpinned subject constant scripts.deploy.build_ollama_model_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:1411: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:1627: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:229: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:230: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:470: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle
+ - tests/unit/deploy/test_verify_pinned_cli_bundle.py:482: unpinned subject constant scripts.deploy.build_pinned_cli_bundle.PINS in fixture/row/oracle

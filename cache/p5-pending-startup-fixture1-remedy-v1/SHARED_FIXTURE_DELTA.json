@@ -1,0 +1,10 @@
+{
+  "import_before": "from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError\n",
+  "import_after": "from trader.sys.service.paper_runtime import NativePaperRuntime\nfrom trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError\n",
+  "fixture_before": "                    assert await service.start() is service.runtime\n",
+  "fixture_after": "                    runtime = await service.start()\n                    if runtime is None:\n                        startup = service._startup\n                        assert type(startup) is asyncio.Task\n                        runtime = await asyncio.shield(startup)\n                        assert service._startup is startup\n                    assert type(runtime) is NativePaperRuntime\n                    assert service.runtime is runtime\n",
+  "source_product_unchanged": true,
+  "same_Task_creator": "OriginalService.start681-683 create_task thenretainsbeforefirstawait; no preyielddonor; capture onlyiforiginalreturnNone, shieldexistingTaskwithoutnewTask/restart, holderIS afterward.",
+  "bounds": "No new clock read/timeout/deadline/limit. Originalfinallyalreadyawaitedphysicaltask; move observation to successfulfixture setup. No localhardfixturetimeout; faulthandler120onlydumps.",
+  "composite_retirement": "RemoveONLYqualifiedobserverdelta fromcomposite; output MUST equal permanent candidate exacthash, neveroriginal574 afterthisfix."
+}

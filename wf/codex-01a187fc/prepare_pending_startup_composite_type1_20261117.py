@@ -1,0 +1,17 @@
+from pathlib import Path
+import ast,hashlib,json,os,subprocess
+R=Path('C:/Users/NSDAA/CRYPTO');W=R/'.claude/worktrees/wf_716d3a0b-6d1-1';E=R/'.cache/p5-pending-startup-fixture1-remedy-v1';D=R/'.cache/p5-pending-startup-composite-type1';sha=lambda b:hashlib.sha256(b).hexdigest()
+NAME='tests/unit/service/test_default_paper_execution.py';candidate=E/'composite/candidate'/NAME;raw=candidate.read_bytes();assert sha(raw)=='bd82ad7962a9fdc0841e05de42762233ccf7c4f025421505add157bdb0745e0b'
+artifacts={str(E/'SOURCE_FREEZE.json'):'2360f01c38536a9dffef9736ec0d505fa02478a774e82aafe24ae9df72dde895',str(E/'DELIVERY.json'):'72e4a6944bfba42d4ec66794c2ee178973519f3c9b9ff2fbe6043e8a106ddadb',str(E/'independent-source-review-v1/RESULT.json'):'f45663837edde7607f2ea28c2006b47023fd8631af0efeb54cc0dc0682b78c42',str(E/'WHOLE_AST_AND_RETIREMENT_PROOF.json'):'4c43e3823aa01dada222cac46373569c5ed462a3047c8645a9aeb2ad23f37aa5'}
+for path,pin in artifacts.items():assert sha(Path(path).read_bytes())==pin
+runner=R/'_wf/codex-01a187fc/run_current_native_readiness_observer_type1_v14_20261117.py';assert sha(runner.read_bytes())=='687f52500a14b6815884d37e641673a2260b48564a3ead65218a003f4fd6e00e'
+tree=ast.parse(runner.read_text(encoding='utf-8'));compile(tree,str(runner),'exec')
+base=R/'.cache/claude-85437152/p5-primary-receiver/root-takeover-20261113/native-execution-birth8-factory20-integration-20261117-v1'
+for variable,filename in [('base_result','SOURCE_INTEGRATION.json'),('base_map','STATIC_PHYSICAL2115_AFTER.json')]:
+    data=json.loads((base/filename).read_bytes());keys={n.slice.value for n in ast.walk(tree) if isinstance(n,ast.Subscript) and isinstance(n.value,ast.Name) and n.value.id==variable and isinstance(n.slice,ast.Constant) and isinstance(n.slice.value,str)};assert keys<=set(data)
+env=dict(os.environ,GIT_OPTIONAL_LOCKS='0');head=subprocess.check_output(['git','-c','core.fsmonitor=false','rev-parse','HEAD'],cwd=W,env=env,text=True).strip();assert head=='e0ed5afb27a5ee3806b4add1ab02f10f81f0dc14'
+assert not D.exists();(D/'shadows').mkdir(parents=True);short=D/'shadows/composite.py';short.write_bytes(raw)
+job={'label':'PENDING_STARTUP_COMPOSITE_FIRST_STRICT_ONE','output_directory':str(D),'targets':[NAME],'context_only_shadows':[],'shadows':{NAME:{'before_sha256':'5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b','after_sha256':sha(raw),'original_delivery_path':str(candidate),'short_shadow_path':str(short)}},'author_artifacts':artifacts,'source_freeze_sha256':'2360f01c38536a9dffef9736ec0d505fa02478a774e82aafe24ae9df72dde895','physical_base_integration_sha256':'3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59','root_delegate_base_path':str(R/'.cache/p5-cold-json-factory-fixtures2-type/ROOT_SRC_DELEGATE_BASE.json'),'root_delegate_base_sha256':'8818c5000b6218d4c033bb34559cb571e389e302588a32159279ddfb911efdc5','runtime':False,'phase5':'OPEN'}
+data=json.dumps(job,sort_keys=True,indent=2).encode('utf-8');(D/'JOB.json').write_bytes(data)
+prep={'job_sha256':sha(data),'runner_sha256':sha(runner.read_bytes()),'source_head':head,'literalkeys':'PASS actualschema3a113/907f','compile':'PASS','source_review':artifacts[str(E/'independent-source-review-v1/RESULT.json')],'type':'UNRUN','runtime':'UNRUN'};data=json.dumps(prep,sort_keys=True,indent=2).encode('utf-8');(D/'PREPARATION.json').write_bytes(data)
+print(json.dumps({**prep,'preparation_sha256':sha(data),'job_path':str(D/'JOB.json')}))

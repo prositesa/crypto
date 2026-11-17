@@ -1,0 +1,240 @@
+{
+  "forward_fullpatch_exact": true,
+  "reverse_fullpatch_exact": true,
+  "all_source_and_artifact_pins_verified": true,
+  "function_census": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "old_sha256": "406a13a5b826c202bd20f89334d3d9b6b5de589a1ccd52761f1409cdd359cc81",
+      "new_sha256": "4097089096455bf7016b2b4b109ed734eeb2962b2c841aa327fe53ae21e83c30",
+      "changed_original_functions": [
+        "_close_service_execution"
+      ],
+      "unchanged_RAW_AST": 78,
+      "new_functions": []
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "old_sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "new_sha256": "1d85154a0957bb28de3b6a9d9813e8430ef9d8965e4a15466a0471d68c2b7b09",
+      "changed_original_functions": [
+        "NativePaperExecution.__init__",
+        "NativePaperExecution._current",
+        "NativePaperExecution._start_market",
+        "NativePaperExecution.pending",
+        "NativePaperExecution.close",
+        "NativePaperExecution._close"
+      ],
+      "unchanged_RAW_AST": 46,
+      "new_functions": [
+        "NativePaperExecution._drain",
+        "_execution_retirement_task"
+      ]
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "old_sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+      "new_sha256": "8f60d502a515cc18bf9343c55d89a2d9f5f6b7ef4b513792a01e8ad656d09f9d",
+      "changed_original_functions": [],
+      "unchanged_RAW_AST": 108,
+      "new_functions": [
+        "_actual_retirement_returns",
+        "_actual_retirement_returns.returned",
+        "_fail_after_actual_hub_start",
+        "_fail_after_actual_hub_start.returned",
+        "_failed_start_retirement_scenario",
+        "_foreign_close_task",
+        "_foreign_close_task.foreign",
+        "test_cancelled_close_observer_retains_original_drain_task",
+        "test_cancelled_close_observer_retains_original_drain_task.scenario",
+        "test_completed_original_close_result_survives_public_field_substitution",
+        "test_completed_original_close_result_survives_public_field_substitution.scenario",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error.scenario",
+        "test_original_close_task_survives_live_field_substitution",
+        "test_original_close_task_survives_live_field_substitution.scenario"
+      ]
+    }
+  ],
+  "testcase_census": [
+    {
+      "name": "test_service_constructs_same_preview_primary_without_starting_or_writing",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_cancelled_start_observer_retains_actual_hub_task_until_released",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_foreign_execution_inputs_refuse_before_donated_getter_and_restore",
+      "new": false,
+      "count": 3
+    },
+    {
+      "name": "test_original_market_call_is_outside_read_scope_and_before_intake",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_same_issued_owner_replacement_refuses_before_donor_and_restores",
+      "new": false,
+      "count": 3
+    },
+    {
+      "name": "test_original_constructor_code_donation_refuses_before_body_and_restores",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_real_events_remain_dirty_while_original_market_lock_is_held",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_service_ingress_refuses_owner_helper_donation_before_any_callback",
+      "new": false,
+      "count": 5
+    },
+    {
+      "name": "test_empty_original_selection_refuses_before_hub_start_and_restores",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_all_selected_membership_changes_refuse_and_restore",
+      "new": false,
+      "count": 2
+    },
+    {
+      "name": "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_original_settings_preparation_uses_same_retained_intake_parent",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_actual_market_return_refuses_changed_owner_helper_before_donor",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_absent_builtin_alias_refuses_before_original_service_callback",
+      "new": false,
+      "count": 6
+    },
+    {
+      "name": "test_issued_parts_replacement_refuses_before_its_quotes_property",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_actual_subscription_swap_refuses_before_donated_closed_property",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_detached_request_failure_remains_until_original_close_consumes_it",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_two_actual_selected_keys_start_and_publish_without_subset",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_original_market_projection_refuses_donation_before_service_start",
+      "new": false,
+      "count": 2
+    },
+    {
+      "name": "test_original_boot_return_refuses_system_helper_donation_and_restores",
+      "new": false,
+      "count": 2
+    },
+    {
+      "name": "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+      "new": false,
+      "count": 2
+    },
+    {
+      "name": "test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original",
+      "new": false,
+      "count": 3
+    },
+    {
+      "name": "test_original_staged_market_refuses_getter_before_original_hub_read",
+      "new": false,
+      "count": 1
+    },
+    {
+      "name": "test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+      "new": true,
+      "count": 1
+    },
+    {
+      "name": "test_original_close_task_survives_live_field_substitution",
+      "new": true,
+      "count": 3
+    },
+    {
+      "name": "test_cancelled_close_observer_retains_original_drain_task",
+      "new": true,
+      "count": 1
+    },
+    {
+      "name": "test_completed_original_close_result_survives_public_field_substitution",
+      "new": true,
+      "count": 1
+    }
+  ],
+  "old_cases": 50,
+  "new_cases": 6,
+  "reserved_request": [],
+  "no_imports_or_checks_executed": true
+}

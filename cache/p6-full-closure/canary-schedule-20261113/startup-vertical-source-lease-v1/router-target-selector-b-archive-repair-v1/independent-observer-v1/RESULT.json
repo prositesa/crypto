@@ -1,0 +1,64 @@
+{
+  "status": "INDEPENDENT_SHORT_ARCHIVES_AND_CURRENT_B_DATA_VERIFIED",
+  "repair_receipt_sha256": "f532cbe461a9431473c16784e70052c76bda2303f5dfde1194389adcc57160a8",
+  "source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "per_leg": {
+    "x86B": {
+      "file_count": 3,
+      "all_source_copy_bytes_match_manifest": true,
+      "all_directory_names_equal": true,
+      "source_copy_metadata_held": true,
+      "receipt_sha256": "33e4f9e049b03d90473b331eb857dced3738033bc042f696f86926e911b84664",
+      "summary_sha256": "e7a3341277097711f4e1f5ff0d3b8b11cae056bbfaae4fa558065e246eb4406f",
+      "outcomes": {
+        "passed": 1982,
+        "skipped": 1
+      },
+      "strict_source_scope_report_join": true,
+      "all2487_RAW_before_after_current_equal": true,
+      "old_qualified_false_preserved": true
+    },
+    "armB": {
+      "file_count": 6,
+      "all_source_copy_bytes_match_manifest": true,
+      "all_directory_names_equal": true,
+      "source_copy_metadata_held": true,
+      "receipt_sha256": "735c55a21370f148e1083e0c724b963f8dc46e2e16a8014c12071d8b4f7aed29",
+      "summary_sha256": "4b5da170f211443fd1aa87ea27e86e5454fa36b1e4e0d15a748b352cb5503411",
+      "outcomes": {
+        "passed": 1983
+      },
+      "strict_source_scope_report_join": true,
+      "all2487_RAW_before_after_current_equal": true,
+      "old_qualified_false_preserved": true
+    }
+  },
+  "native_B_cleanup": {
+    "removed": true,
+    "private_absent": true,
+    "lock_blank": true,
+    "owned_pytest_processes": [],
+    "oom_events": {
+      "/sys/fs/cgroup": {
+        "oom": 0,
+        "oom_kill": 0
+      },
+      "/sys/fs/cgroup/init": {
+        "oom": 0,
+        "oom_kill": 0
+      }
+    },
+    "stable_data_mount_lock_venv": true
+  },
+  "all_original_record_pins_unchanged": true,
+  "old_controller_status_preserved": "INCOMPLETE_OR_UNQUALIFIED_B_LEGS",
+  "archive_repair_is_not_test_reexecution": true,
+  "component_final_admission": "ROOT_ONLY",
+  "whole_phase_acceptance": false,
+  "observer_no_copy_git_ssh_docker_tests": true,
+  "observer_source_sha256": "32ffea9ac74b3872084cefc81ed908a5b058503e80aeba730e5948a22f5c0ed5"
+}

@@ -1,0 +1,135 @@
+{
+  "status": "DESCRIPTIVE_P6_HANDOVER_SNAPSHOT_NOT_RELEASE_OF_ACTIVE_CLAIMS",
+  "canonical": "C:/Users/NSDAA/CRYPTO",
+  "assistant": "Root Codex01a187fc; P6 support to Root-P5 coordinator",
+  "latest_reported_usage": {
+    "used": 97,
+    "remaining": 3,
+    "window_minutes": 10080,
+    "threshold_reached": false,
+    "at": "2026-11-17T11:41:57.373Z"
+  },
+  "current": {
+    "PR203": "Verified mergedca17c2cd193bcecc2613697f897cb3c145985f14, canonical adopted; old opaque recovery must never be opened/hashed/deleted",
+    "PR206": {
+      "status": "VERIFIED_MERGED_AND_CANONICAL_ADOPTED_AND_HANDOFF_PUSHED",
+      "head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+      "tree": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+      "source": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\READY.json",
+      "ready_sha256": "232e75c43287c6a31ae649d0b00f16333e7782cf2073f765e40acf52a4da01fd",
+      "all_owned_tests": "TERMINAL; no retained test job to stop. Nativecleanup proven. Stophelper3814 inactive/no-opifterminal",
+      "reviews": "Root3b5finalcomponent,21964headreview; source/gate/oldA reuse/shortBarchive evidence all linked byREADY",
+      "failures": "Both oldoriginfailed and BWin206archivefailedworkflowrecords remain UNQUALIFIED; exactraw845passes retained and separatelyadmitted. No failed record overwritten.",
+      "merge": "4714d494a5c7b078596491bf00c19d891fd73773",
+      "merged_at": "2026-11-17T11:15:20Z",
+      "merge_tree": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+      "root_merge_proof_sha256": "b82413818263b8c14fdd2fe26ffd2a9f7f5ae30fe9309fd2e9df618088e37cda",
+      "canonical_adoption": {
+        "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\pr206-verified-merge-20261117-v1\\CANONICAL_ADOPTION.json",
+        "sha256": "5b6e5454b8811c330480c815f077dc7a00cfd32454ef32bf9464905dd4bf37cc"
+      },
+      "canonical_handoff": {
+        "head": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+        "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\post-merge-canonical-hf-v1\\RESULT.json",
+        "sha256": "e04e065a8623037ae765b5d45d08fb1bad76ca88a5df918e8f0d6b054bbd9fa0"
+      }
+    },
+    "PR207": {
+      "status": "206 dependency ordinary-merged and pushed; source acceptance/PG/input/affected architecture still UNRUN",
+      "last_reported_head": "ad26c9bfce96f3dda49cbfe411ad2f6de813d004",
+      "task_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\HANDOFF_MANIFEST.json",
+      "manifest_sha256": "58889a93250f8da5d1973e423bf9a453a7ac8fe68c73d5bfe9949dff8b217076",
+      "PG_source_review_debt": [
+        "Bounded source delta review complete; future source rebinding/reader/input/env/owned-stop release remains OPEN"
+      ],
+      "processes": "None; preservation PID417796 exited0 and all helper agents completed",
+      "dependency_preflight": {
+        "status": "READONLY_COMPLETE_NOT_INTEGRATED",
+        "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\dependency206-preflight-v1\\RESULT.json",
+        "result_sha256": "fe3632125c14d4c7dac074a907be7280025494d48de1a3217fd609d755a315bf",
+        "manifest_addendum": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\HANDOFF_MANIFEST.addendum-206.json",
+        "addendum_sha256": "c2ee89acb935ebe53dd402ea10ebae593b7f871e18783d3eb3bd2d0dd87f9914",
+        "required_main_delta": [
+          "docs/HANDOFF.md",
+          "scripts/linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_router.py"
+        ],
+        "overlap_with_207": [
+          "docs/HANDOFF.md"
+        ],
+        "unchanged_metadata": "725 src,32 architecture test,16 package/config entries; changed runner still requires affected behaviour qualification",
+        "old_source343": "UNCHANGED; original manifest/evidence immutable"
+      },
+      "source_diff_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\root-source-diff-review-v1\\RESULT.json",
+        "sha256": "ffaac919a29e7c8ef69a4de9dd31f5483b1b4039f1f26ba510932af02daea732",
+        "status": "INDEPENDENT_BOUNDED_SOURCE_DIFF_REVIEW_COMPLETE_NOT_PG_RELEASE",
+        "release": "NONE; future post206 source/reader/env/stop/input qualification required"
+      },
+      "source_status": "Integrated branch source only; not frozen or gate-qualified",
+      "historical_pre206_frozen_source": "34324696eb8c6ef037863ff17c610078d63f221a",
+      "integrated_source": {
+        "head": "ad26c9bfce96f3dda49cbfe411ad2f6de813d004",
+        "tree": "2292c0f68854f483b5298298f3b1fd8fcd3afb9f",
+        "count": 2487,
+        "parents": [
+          "0bf41b60124fe00e27f3e38224a9731863d826b3",
+          "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+        ]
+      },
+      "dependency_merge": {
+        "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\merge206\\FINAL_MANIFEST.json",
+        "manifest_sha256": "f5e4be69b42695ff310d3ec7390dd8982b9eb932e49922d7bdb79e89958f4cda",
+        "root_review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\root-dependency-merge-review-v1\\RESULT.json",
+        "root_review_sha256": "193ceadf01ad0c57e0561c000b3c5ceef3440fe1d1c897ae8907cdea9b24b1ea",
+        "GitHub": "OPEN; head independently verified",
+        "index": "2487 exact HEAD; MERGE_HEAD absent",
+        "failures": "Initial preparation-name overrestriction and HF terminal-LF diff-check failure preserved; final dependency merge/commit/push clean. No product test executed."
+      }
+    }
+  },
+  "preserved_p6_cache": {
+    "effective_exit_audit": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\phase6-effective-exit-audit-20261117-v1\\RESULT.json",
+    "exit_audit_sha256": "36aefa1ac9ddf3b595385b6735850cfee26a74204c4af1b2dd5c6a8ac6ae1c11",
+    "core19": "native-core-schema-export-proposal-v1; old20+retained-startup-join-v1/author-v1/freeze-v3 badd/sourceIRa880; physical-adoption/contextual packets cache only. App/testApp/executionruntime beforepins are historical; Root-P5 owns current source. Never overwrite current source using those caches.",
+    "paired_http13": "paired-http-market-stream-cache-author-v1/repair-v3/checkpoint-004-recorder-source7d918943 +independent-final-review1c7c2bf6 +physical-preparation184036aa. Source C0/static only, runtime30 UNRUN, no physicaladoption.",
+    "native201": "PR201 c1bea7fe0ca5aa20ea282d10a0fd38cf31c4aeb7; source/template/static preserved,58runtimecases UNRUN; no independent advance aheadP5.",
+    "remaining": "DefaultPAPER/actualCoreMarketSchemaFacts/HTTPS+SSE+TradeREADONLY24h/VERSION/cohort/native-release/finaltrain+integratedreview+verifiedmerges+officialdeployment stillOPEN. Realaccountsign-in/renewals/captures deferred7/8, but6mechanisms not removed."
+  },
+  "leases": {
+    "canonical_merge_adoption_paths": "206 finished and canonicalHF lease returned toRoot-P5 coordinator after docs main3f6defa. No remaining206 writes; all own helper agents completed.",
+    "global_src_venv": "No installs/bodychanges authorized; staticlease726b and successors. Bytecode never assumed immutable; currentSHA andsource semantics required.",
+    "threshold98": "Only on actualweekly10080minused>=98 stopallownedwork, coordinateonecompleteHANDOFF addressedClaude85437152, releaseallclaims thenrecordsync/debt. No fixed future plan prescribed.",
+    "later_phases": "7-20 PAUSED until full5/6; saved work preserved."
+  },
+  "privacy_sync": {
+    "actual": "Normal global sync NOTEXECUTED bythisRoot; unsafe registeredoldWT contains protectedOID7; mirror continuity unconfirmed. Directbranchpushes verified only.",
+    "forbidden": "Never read/stat/hashdeploy/router/bootstrap.toml or anyaliasOID007735c8c2f6a76bc7e5788597dbf8b32228b47f. Never touch internal.git/local-opaque-recovery. Never checkout/merge sync-state, delete otherrefs/worktrees or copy credentials.",
+    "PR207_limit": "Pre-status fix is bounded; fetch/read_remote/historicalGitdelta remain unqualified, no actualSync release."
+  },
+  "exact_next_readonly_command": "gh pr view207 --repo prositesa/crypto --json state,headRefOid,baseRefName,url ; then read merge206/FINAL_MANIFEST.json and root-dependency-merge-review-v1/RESULT.json before new exact-source qualification",
+  "no_future_plan": "Descriptive state only; successor follows actual handover/state and existing user decisions.",
+  "prior_snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\handover-budget-20261117-v1\\P6_BEFORE_206_MERGE.json",
+    "sha256": "6bef77cd1dbef965e203eab890d1e1de9354a9f490f2d65fe6a986cdbfb127f3"
+  },
+  "updated_at": "2026-11-17T11:42:39.846997+00:00",
+  "canonical_main": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "shared_memory": {
+    "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md",
+    "sha256": "3784f907e93bd676648bd2018cfb2edb01771f438a1027d70bfa39578cc11c41",
+    "updated_in_place": true,
+    "sync": "NOT_EXECUTED_UNSAFE_GLOBAL_SYNC; local existing file updated; no mirror credit",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\post206-canonical-doc-memory-v1\\MEMORY_RESULT.json"
+  },
+  "prior_canonical_snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\handover-budget-20261117-v1\\P6_BEFORE_CANONICAL_ADOPTION.json",
+    "sha256": "9d4f0808fc51eda4730cd96e39f575b891f753aa77b73225665a71d1522782b7"
+  },
+  "previous_preflight_snapshot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\handover-budget-20261117-v1\\P6_BEFORE_207_PREFLIGHT.json",
+    "sha256": "008317ef54f6a4ed8db85f54e76f236850a6b84e0fdd1ef7cbd0f7805b9d152a"
+  }
+}

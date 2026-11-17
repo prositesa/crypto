@@ -1,0 +1,59 @@
+{
+  "status": "FINAL_HF_ONLY_COMMITTED_AND_PHYSICAL_SOURCE_BRIDGE_VERIFIED",
+  "final_head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+  "final_tree": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+  "frozen_source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "origin_main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "changed_vs_frozen": [
+    "docs/HANDOFF.md"
+  ],
+  "effective_PR_changed_vs_origin": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "source3_physical": {
+    "scripts/linux_gate.py": {
+      "sha256": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc",
+      "git_oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0",
+      "bytes": 254722
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "sha256": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8",
+      "git_oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977",
+      "bytes": 57880
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc",
+      "git_oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d",
+      "bytes": 142019
+    }
+  },
+  "all_path_sets_and_counts_equal": 2487,
+  "index_matches_final_HEAD": true,
+  "tracked_status_clean": true,
+  "before_refs": {
+    "HEAD": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+    "HEAD^{tree}": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+    "origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "after_refs": {
+    "HEAD": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+    "HEAD^{tree}": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+    "origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "metadata_sha256": {
+    "head": "cd974995e1af2cbf25d743e5210186d2c29f6640086964045a0701aea9515911",
+    "frozen": "4a31ed65f42487ea9e54c3367ffc1dacd90cd3dc8a1e66ebfb44d681850606d2",
+    "origin": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130"
+  },
+  "index_sha256": "110cb47e26cbfe79e7386c2d9afe579ee188c784e59b80ebea0db3ae67eaad8d",
+  "body_scope": "Only three approved source files after complete metadata screening; no HANDOFF or other file bodies needed.",
+  "no_git_mutation_or_sync": true,
+  "remote_push_independently_queried": false
+}

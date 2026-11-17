@@ -1,0 +1,47 @@
+--- reviewed16051
++++ prepared207f5fe
+@@ -16,9 +16,9 @@
+ 
+ 
+ def main(release_path):
+-    raw_driver = (P / "DISPATCHER.py").read_bytes()
+-    assert hashlib.sha256(raw_driver).hexdigest() == "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209"
+-    spec = importlib.util.spec_from_file_location("default_pg_source_guard", P / "DISPATCHER.py")
++    raw_driver = (P / "SOURCE_GUARD.py").read_bytes()
++    assert hashlib.sha256(raw_driver).hexdigest() == "5e27783f8f9fab70693873679e456feac85949edff088a0cfd0d1bf27499f946"
++    spec = importlib.util.spec_from_file_location("default_pg_source_guard", P / "SOURCE_GUARD.py")
+     module = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(module)
+     release = json.loads(release_path.read_text(encoding="utf-8"))
+@@ -34,14 +34,16 @@
+     assert set(roles) == {"metadata", "git_delegation", "frozen", "windows_input", "reader_admission"}
+     proofs = {role: module.pinned_json(reference) for role, reference in roles.items()}
+     metadata = proofs["metadata"]
+-    assert metadata["status"] == "METADATA_ELIGIBLE_ONLY_NOT_C0_OR_PG" and metadata["count"] == cut["count"]
+-    assert all(metadata["source"][key] == cut[key] for key in ("head", "tree"))
+-    assert metadata["source"]["origin_main"] == expected["origin_main"]
+-    assert metadata["source"]["merge_base"] == expected["default_merge_base"]
+-    assert proofs["git_delegation"]["status"] == "BOUNDED_GIT_DELEGATION_CONTEXT_QUALIFIED"
++    assert metadata["status"] == "METADATA_READER_ELIGIBLE_ONLY_NOT_PG_OR_INPUT_RELEASE"
++    assert next(item["count"] for item in metadata["tree_closure"] if item["commit"] == cut["head"]) == cut["count"]
++    assert metadata["context_before"] == metadata["context_after"]
++    assert all(metadata["context_before"][key] == cut[key] for key in ("head", "tree"))
++    assert metadata["context_before"]["origin_main"] == expected["origin_main"]
++    assert metadata["context_before"]["merge_base"] == expected["default_merge_base"]
++    assert proofs["git_delegation"]["status"] == "BOUNDED_GIT_DELEGATION207_MEASURED_NOT_PG_RELEASE"
+     assert proofs["git_delegation"]["worktree"] == str(work)
+     assert proofs["frozen"]["source"] == cut and proofs["frozen"]["initial_ignored_tool_caches_absent"] is True
+-    assert proofs["windows_input"]["status"] == "QUALIFIED_CURRENT_DELEGATION_BEFORE"
++    assert proofs["windows_input"]["status"] == "QUALIFIED_ACTUAL_207_DELEGATION_BEFORE_READER_ADMISSION_PENDING"
+     assert proofs["windows_input"]["source"] == cut and proofs["windows_input"]["exit"] == 0
+     assert proofs["reader_admission"]["status"] == "CLOSED_C0"
+     assert proofs["reader_admission"]["source"] == cut and proofs["reader_admission"]["original_tools"] == module.ORIGINAL
+@@ -50,7 +52,7 @@
+     assert hashlib.sha256(current_index).hexdigest() == before_metadata["index_sha256"]
+     tools = {P / name: (P / name).read_bytes() for name in module.ORIGINAL}
+     assert all(hashlib.sha256(raw).hexdigest() == module.ORIGINAL[path.name] for path, raw in tools.items())
+-    tools[P / "DISPATCHER.py"] = raw_driver
++    tools[P / "SOURCE_GUARD.py"] = raw_driver
+     tools[Path(__file__)] = Path(__file__).read_bytes()
+     # Bind physical bytes again at the actual dispatch boundary. The earlier
+     # archive stays preserved; a changed tree fails before any original42 read.

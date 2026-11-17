@@ -1,0 +1,8 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base 273df2b85, HEAD f685231c9, 28 changed files (5 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/deploy/test_build_claude_bundle.py", "tests/unit/deploy/test_verify_claude_bundle.py", "tests/unit/deploy/test_wrappers_static.py"]
+PREGATE RED:
+ - tests/unit/deploy/test_build_claude_bundle.py:206: unpinned subject constant scripts.deploy.build_claude_bundle.MAX_MANIFEST_BYTES in fixture/row/oracle
+ - tests/unit/deploy/test_verify_claude_bundle.py:171: unpinned subject constant scripts.deploy.verify_claude_bundle.GZIP_HEADER in fixture/row/oracle
+ - tests/unit/deploy/test_verify_claude_bundle.py:241: unpinned subject constant scripts.deploy.build_claude_bundle.APPROVED_VERSION in fixture/row/oracle
+ - tests/unit/deploy/test_verify_claude_bundle.py:777: unpinned subject constant scripts.deploy.verify_claude_bundle.STATUS in fixture/row/oracle

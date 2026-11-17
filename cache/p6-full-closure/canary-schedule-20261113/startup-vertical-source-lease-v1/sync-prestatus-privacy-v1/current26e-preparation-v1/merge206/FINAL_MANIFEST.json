@@ -1,0 +1,62 @@
+{
+  "status": "DEPENDENCY_MERGED_AND_PUSHED__ACCEPTANCE_UNQUALIFIED",
+  "time_utc": "2026-11-17T11:40:30.464915+00:00",
+  "pr": {
+    "number": 207,
+    "state": "OPEN",
+    "head": "ad26c9bfce96f3dda49cbfe411ad2f6de813d004",
+    "url": "https://github.com/prositesa/crypto/pull/207",
+    "gh_actual_verified": true
+  },
+  "tree": "2292c0f68854f483b5298298f3b1fd8fcd3afb9f",
+  "parents": [
+    "0bf41b60124fe00e27f3e38224a9731863d826b3",
+    "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+  ],
+  "target": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "canonical_head_observed": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "origin_main_observed": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "index_equals_head": true,
+  "index_count": 2487,
+  "index_stage_sha256": "a63559de694b8828560228e2a902144a64cdbdff28eb7652a907e15cc634556d",
+  "MERGE_HEAD": null,
+  "owned_pids": [],
+  "claim": "same Codex p56_sync_privacy_fix / win-naji / branch207",
+  "changed_vs_first_parent": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "semantic_source": "incoming exact3 only; all other source OIDs unchanged",
+  "review_static": {
+    "sha256": "ffaac919a29e7c8ef69a4de9dd31f5483b1b4039f1f26ba510932af02daea732",
+    "status": "INDEPENDENT_BOUNDED_SOURCE_DIFF_REVIEW_COMPLETE_NOT_PG_RELEASE"
+  },
+  "pg": "UNRUN",
+  "new_source_input_qualification": "UNRUN",
+  "affected_architecture": "UNRUN",
+  "phase5": "OPEN",
+  "phase6": "OPEN",
+  "phases7_20": "PAUSED",
+  "sync": "NOT_RUN; PARTIAL/UNQUALIFIED full continuity/mirror debt retained",
+  "raw343_oldcaptures_bindings_prep_ad24_ffaac919": "PRESERVED_UNCHANGED_HISTORICAL",
+  "evidence": {
+    "PRESERVATION.json": "54a56416750fc86582718b34f9b8dade1bb6ed3498c5920f0ea99ce9a2596992",
+    "MERGE_START.json": "3610de44fcb5a98d0ff063c7e13f9c863c955fc5574a10d80249513d053b966d",
+    "HF_UPDATE.json": "8d3a840afbb3f63a87b8e97c2cab3a6d6d7a72fedc2561cc12be5c183dd80bf0",
+    "HF_DIFFCHECK_FAIL.json": "7fe87ee1259770e61318a8f79f73408d9a09ce756afcd523fff56ea3a0a44a1d",
+    "PRECOMMIT.json": "d4c761b856d17e43b907ab29a5b78ed41783459c966662bf97a7ad32e20ffd91",
+    "RESULT.json": "590258a2faac1076301452a51cfb4a832e287c46a4210f895a247e3a35a511c0",
+    "PREPUSH.json": "cfe00bf71311139a624a15aeca0bc9c47f8c976ab79f2bcc63f07703a020c862",
+    "PUSH_RESULT.json": "df6ab26096e84cd7f703071290b6be77bfb860fec47979f417387578e65a1e20"
+  },
+  "old_handoff_manifest_sha256": "58889a93250f8da5d1973e423bf9a453a7ac8fe68c73d5bfe9949dff8b217076",
+  "last_usage_actual": {
+    "usedPercent": 97,
+    "windowDurationMins": 10080,
+    "stop98_reached": false
+  },
+  "next": "Root review exact dependency merge and decide current-input/affected-architecture qualification; no gate release inferred",
+  "no_status_fetch_sync_tests_native_or_canonical_edits": true
+}

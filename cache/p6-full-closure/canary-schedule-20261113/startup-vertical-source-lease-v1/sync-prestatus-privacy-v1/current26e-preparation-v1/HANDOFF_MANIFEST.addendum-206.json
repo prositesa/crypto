@@ -1,0 +1,86 @@
+{
+  "status": "READONLY_206_DEPENDENCY_PREFLIGHT_SAVED_WAIT_ROOT",
+  "created_utc": "2026-11-17T11:29:43.943152+00:00",
+  "base_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\HANDOFF_MANIFEST.json",
+    "sha256": "58889a93250f8da5d1973e423bf9a453a7ac8fe68c73d5bfe9949dff8b217076",
+    "unchanged": true
+  },
+  "preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\dependency206-preflight-v1\\RESULT.json",
+    "sha256": "fe3632125c14d4c7dac074a907be7280025494d48de1a3217fd609d755a315bf"
+  },
+  "heads_read": {
+    "canonical": [
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "branch207": [
+      "0bf41b60124fe00e27f3e38224a9731863d826b3",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "frozen207": [
+      "34324696eb8c6ef037863ff17c610078d63f221a",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ]
+  },
+  "github_read": {
+    "method": "gh pr view206/207 at start of this preflight; values retained from tool output",
+    "PR206": {
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T11:15:20Z",
+      "head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+      "merge": "4714d494a5c7b078596491bf00c19d891fd73773"
+    },
+    "PR207": {
+      "state": "OPEN",
+      "head": "0bf41b60124fe00e27f3e38224a9731863d826b3"
+    }
+  },
+  "merge_base": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "required_main_paths": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "overlap_with_207": [
+    "docs/HANDOFF.md"
+  ],
+  "source_input_disposition": {
+    "linux_gate_and_test_inputs": "CHANGED: module target/validation/lock dispatch and tests; integration requalification needed",
+    "architecture": "All32 test-file OIDs unchanged, but changed linux_gate input means unchanged AST is not unchanged behaviour; derive affected checks after integration",
+    "packages_and_runtime_grants": "All725 src entries and16 package/config inputs unchanged in metadata comparison; no grant-named path found, so no standalone grant-filename claim beyond full src/config identity",
+    "docs": "Main-required doc delta is HANDOFF; readme/spec not newly changed by206 required delta. Own207 AGENTS/ledger changes remain separate and must be preserved."
+  },
+  "blockers": [
+    "No privacy or unsupported-mode blocker in inspected current/base/merge/head trees.",
+    "Actual ordinary merge/integration was not authorized in this read-only task; HANDOFF overlap must preserve both owners stages/ACKs.",
+    "Old343/raw/r2/input evidence stays immutable and cannot qualify the future dependency-joined source without a new source/input review.",
+    "Prepared PG207 source review remains open; no PG before dependency integration and Root release."
+  ],
+  "exact_next_integration_command_NOT_EXECUTED": "git --no-optional-locks -C C:/Users/NSDAA/CRYPTO/.cache/p56-sync-prestatus-worktree merge --no-ff --no-commit 3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "command_condition": "Only after explicit Root integration followup and fresh head verification; current task does not authorize merge. No future Claude task plan is specified.",
+  "terminal_state": "Read-only metadata and six individually screened public source blob reads completed; no running child/job remains. No HF/source/ref change.",
+  "quota": {
+    "used": 97,
+    "remaining": 3,
+    "at_98_stop": false,
+    "basis": "Root current measured task report"
+  },
+  "prohibited_actions_not_run": [
+    "merge",
+    "checkout",
+    "re-freeze",
+    "PG",
+    "Linux/native",
+    "tests",
+    "normal sync",
+    "protected IO",
+    "main/Rsrc/venv/HF edits"
+  ],
+  "artifact_path_utf16_units": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\HANDOFF_MANIFEST.addendum-206.json": 189,
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\dependency206-preflight-v1\\RESULT.json": 193
+  }
+}

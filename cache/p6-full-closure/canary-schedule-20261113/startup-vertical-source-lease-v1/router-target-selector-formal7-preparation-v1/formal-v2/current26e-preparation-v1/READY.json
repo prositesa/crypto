@@ -1,0 +1,84 @@
+{
+  "status": "READY_FOR_ROOT_P5_VERIFIED_ORDINARY_MERGE",
+  "PR": 206,
+  "url": "https://github.com/prositesa/crypto/pull/206",
+  "branch": "claude/p6-router-targets-standalone",
+  "expected_head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+  "expected_tree": "479a9d0a45ccffb8132102e6c9532b30d85a389c",
+  "current_main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "frozen_source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "tracked_count": 2487,
+  "source3_sha256": {
+    "scripts/linux_gate.py": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc",
+    "tests/unit/scaffold/test_linux_gate.py": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8",
+    "tests/unit/scaffold/test_linux_gate_router.py": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc"
+  },
+  "effective_changed_paths": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "component_admission": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\root-final-component-admission-v1\\RESULT.json",
+    "sha256": "3b5da5fd28761e1442c9df55970d72d52eecaab379e34a21abca14784dfdd1a0"
+  },
+  "final_head_bridge": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\final-hf-bridge-v1\\RESULT.json",
+    "sha256": "3ac6ba07180189d61951eae82097f36b9350ca0e566315e92b6ec612b8ea102f"
+  },
+  "github_head_observation": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\GITHUB_READY_HEAD.json",
+    "sha256": "88f04d4d9617bdbeeba117e123b6274fbfddf1e9fd65a5acd1e83ac487b13a80"
+  },
+  "complete_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\COMPONENT_EVIDENCE.json",
+    "sha256": "71f1523fa959cae6d573cb2db16bf6d367781423bfcac8cad923aa77ba0dfbfa"
+  },
+  "required_affected_paths": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "leg_results": {
+    "x86A": [
+      1982,
+      1
+    ],
+    "nativeA": [
+      1983,
+      0
+    ],
+    "x86B": [
+      1982,
+      1
+    ],
+    "nativeB": [
+      1983,
+      0
+    ]
+  },
+  "source_review_closed": true,
+  "current_default_pg_and_after_qualified": true,
+  "old_A_reuse_explicitly_qualified": true,
+  "all_B_artifacts_repaired_and_independently_byte_verified": true,
+  "all_original_failed_workflow_records_preserved": true,
+  "owned_test_processes_terminal": true,
+  "native_cleanup_and_OOM_proof_complete": true,
+  "merge_owner": "Root-P5",
+  "executor_further_branch_edits": "NONE unless owner explicitly requests",
+  "next": "Root-P5 rechecks actual PR head equals expected_head, marks ready and performs ordinary merge; verifies actual GitHub merge and canonical adoption.",
+  "global_sync": "NOT_RUN_UNSAFE_REGISTERED_LEGACY_WORKTREE; direct branch pushes verified; no mirror credit",
+  "phase5_phase6": "OPEN",
+  "phase7_to_20": "PAUSED",
+  "whole_phase_acceptance": false,
+  "no_3_heavy_capacity_or_production_or_LIVE_claim": true
+}

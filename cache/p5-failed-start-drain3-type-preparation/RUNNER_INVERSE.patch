@@ -1,0 +1,63 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\p5-failed-start-drain3-type-preparation\run_failed_start_drain3_TEMPLATE_20261117.py
++++ C:\Users\NSDAA\CRYPTO\.cache\p5-pre-s9-source3-type-preparation\run_pre_s9_source3_failed2_R3_FINAL_20261117.py
+@@ -3,8 +3,8 @@
+ import ast, hashlib, json, os, re, stat, subprocess, sys, time
+ R = Path('C:/Users/NSDAA/CRYPTO')
+ W = R/'.claude/worktrees/wf_716d3a0b-6d1-1'
+-D = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-failed-start-drain3-first-type')
+-P = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-failed-start-drain3-type-preparation\\INPUT_JOIN_TEMPLATE.json')
++D = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pre-s9-source3-second-failed2-type')
++P = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pre-s9-source3-type-preparation\\INPUT_JOIN_R3_FAILED2_FINAL.json')
+ sha = lambda b: hashlib.sha256(b).hexdigest()
+ digest = sha
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+@@ -26,12 +26,12 @@
+     return sha((D/name).read_bytes())
+ assert len(sys.argv) == 2 and re.fullmatch('[0-9a-f]{40}', sys.argv[1]), 'Root must supply the exact current authorized HEAD'
+ expected_head = sys.argv[1]
+-plan = load_exact(P, '1cc00d93ab51916537d0a0397b1f3e170cebc31a8d044a5710c4a53c999d3426')
++plan = load_exact(P, '4c9a88091294b191b66ef9dc15896ae96a51b2fc855453d0581e7d2c294ed4e9')
+ assert plan['status'] == 'READY_ROOT_RELEASE', 'pending Root integration/release; no actions authorized'
+ assert re.fullmatch('[0-9a-f]{40}', plan['expected_head']) and expected_head == plan['expected_head']
+ assert re.fullmatch('[0-9a-f]{40}', plan['expected_tree'])
+ assert re.fullmatch('[0-9a-f]{64}', plan['base_map_sha256'])
+-assert len(plan['targets']) == 3 and len(plan['context_only']) == 0
++assert len(plan['targets']) == 2 and len(plan['context_only']) == 1
+ assert re.fullmatch('[0-9a-f]{64}', plan['review_sha256'])
+ load_exact(plan['review_path'], plan['review_sha256'])
+ assert set(plan['targets']).isdisjoint(plan['context_only']) and set(plan['targets']) | set(plan['context_only']) == set(plan['rows'])
+@@ -152,7 +152,7 @@
+         assert pointer.replace('\\', '/').casefold() == str(source_root).replace('\\', '/').casefold(), 'foreign editable pointer refused'
+         pointers[name] = {'sha256': digest(raw), 'bytes': len(raw), 'pointer': pointer, 'qualified_source_root': str(source_root)}
+     return {'root': str(source_root), 'files': dict(sorted(files.items())), 'site_pth_names': pth_names, 'editable_pointers': pointers, 'scope': 'canonical R/src .py/.pyi/py.typed plus project editable .pth; no symlink/reparse following, no other configuration bodies'}
+-fh = save('FROZEN_SOURCE.json', {'source_head_at_copy': source_head, 'source_tree_at_copy': source_tree, 'source_git_metadata_sha256': sha(meta), 'source_status_sha256': sha(source_status), 'base2115': physical, 'effective2115': expected, 'overlay3': long_rows, 'input_join_sha256': '1cc00d93ab51916537d0a0397b1f3e170cebc31a8d044a5710c4a53c999d3426', 'birth_freeze_sha256': plan['birth_freeze_sha256'], 'system_freeze_sha256': plan['system_freeze_sha256'], 'tool_manifest_sha256': plan['tool_manifest_sha256'], 'source_review': plan['review_evidence'], 'protected': 'NAME/OID only; all aliases refused before W IO; no protected content/stat/hash', 'purpose': 'First failed-start drain strict check of all3changed targets/current3: all physical2115 Source8 files and exact3 R22 overlays, separate canonical R/src704+.pth identity; not runtime, H acceptance or an authoritative gate'})
++fh = save('FROZEN_SOURCE.json', {'source_head_at_copy': source_head, 'source_tree_at_copy': source_tree, 'source_git_metadata_sha256': sha(meta), 'source_status_sha256': sha(source_status), 'base2115': physical, 'effective2115': expected, 'overlay3': long_rows, 'input_join_sha256': '4c9a88091294b191b66ef9dc15896ae96a51b2fc855453d0581e7d2c294ed4e9', 'birth_freeze_sha256': plan['birth_freeze_sha256'], 'system_freeze_sha256': plan['system_freeze_sha256'], 'tool_manifest_sha256': plan['tool_manifest_sha256'], 'source_review': plan['review_evidence'], 'protected': 'NAME/OID only; all aliases refused before W IO; no protected content/stat/hash', 'purpose': 'Second pre-S9 strict check of only2failed targets, context3: all physical2115 Source8 files and exact3 current overlays, separate canonical R/src704+.pth identity; not runtime or an authoritative gate'})
+ def capture():
+     assert git('rev-parse', 'HEAD').decode().strip() == source_head
+     assert git('rev-parse', 'HEAD^{tree}').decode().strip() == source_tree
+@@ -181,7 +181,7 @@
+         raw = xp(name).read_bytes()
+         actual_tools[name] = {'sha256': sha(raw), 'bytes': len(raw)}
+         assert actual_tools[name] == row, name
+-    assert sha(P.read_bytes()) == '1cc00d93ab51916537d0a0397b1f3e170cebc31a8d044a5710c4a53c999d3426'
++    assert sha(P.read_bytes()) == '4c9a88091294b191b66ef9dc15896ae96a51b2fc855453d0581e7d2c294ed4e9'
+     assert sha((D/'FROZEN_SOURCE.json').read_bytes()) == fh
+     load_exact(plan['birth_packet_path'], plan['birth_packet_sha256'])
+     load_exact(plan['system_freeze_path'], plan['system_freeze_sha256'])
+@@ -196,7 +196,7 @@
+ bh = save('INPUTS_BEFORE.json', before)
+ started = time.time()
+ argv = [tools['python_executable'], '-I', '-B', '-X', 'utf8', '-m', 'mypy', '--config-file', 'pyproject.toml', '--no-incremental', '--cache-dir', str(D/'private-cache'), *plan['targets']]
+-save('START.json', {'at': datetime.now(timezone.utc).isoformat(), 'status': 'FIRST_FAILED_START_DRAIN3_ALL3_CONTEXT_RUNNING', 'argv': argv, 'cwd': str(M), 'source_head_at_copy': source_head, 'before_sha256': bh, 'runtime': False, 'authoritative_gate': False, 'phase5': 'OPEN'})
++save('START.json', {'at': datetime.now(timezone.utc).isoformat(), 'status': 'SECOND_PRE_S9_FAILED2_ALL3_CONTEXT_RUNNING', 'argv': argv, 'cwd': str(M), 'source_head_at_copy': source_head, 'before_sha256': bh, 'runtime': False, 'authoritative_gate': False, 'phase5': 'OPEN'})
+ with (D/'MYPY.stdout.txt').open('xb') as out, (D/'MYPY.stderr.txt').open('xb') as err:
+     child = subprocess.Popen(argv, cwd=M, env=env, stdout=out, stderr=err)
+     save('PROCESS.json', {'pid': child.pid})
+@@ -204,6 +204,6 @@
+ after = capture()
+ ah = save('INPUTS_AFTER.json', after)
+ identity = before == after
+-rh = save('RESULT.json', {'status': 'PASS' if code == 0 and identity else 'RED' if identity else 'UNQUALIFIED_IDENTITY_FAILURE', 'process_exit': code, 'all_public_archive2115_physical2115_long3_tools_identity': identity, 'source_head_at_copy': source_head, 'before_sha256': bh, 'after_sha256': ah, 'input_join_sha256': '1cc00d93ab51916537d0a0397b1f3e170cebc31a8d044a5710c4a53c999d3426', 'targets': plan['targets'], 'context_only': plan['context_only'], 'overlay_count': 3, 'stdout_sha256': sha((D/'MYPY.stdout.txt').read_bytes()), 'stderr_sha256': sha((D/'MYPY.stderr.txt').read_bytes()), 'elapsed_seconds': round(time.time()-started, 3), 'runtime': False, 'authoritative_gate': False, 'phase5': 'OPEN'})
++rh = save('RESULT.json', {'status': 'PASS' if code == 0 and identity else 'RED' if identity else 'UNQUALIFIED_IDENTITY_FAILURE', 'process_exit': code, 'all_public_archive2115_physical2115_long3_tools_identity': identity, 'source_head_at_copy': source_head, 'before_sha256': bh, 'after_sha256': ah, 'input_join_sha256': '4c9a88091294b191b66ef9dc15896ae96a51b2fc855453d0581e7d2c294ed4e9', 'targets': plan['targets'], 'context_only': plan['context_only'], 'overlay_count': 3, 'stdout_sha256': sha((D/'MYPY.stdout.txt').read_bytes()), 'stderr_sha256': sha((D/'MYPY.stderr.txt').read_bytes()), 'elapsed_seconds': round(time.time()-started, 3), 'runtime': False, 'authoritative_gate': False, 'phase5': 'OPEN'})
+ print('RESULT', rh, 'EXIT', code, 'IDENTITY', identity, flush=True)
+ raise SystemExit(0 if code == 0 and identity else 1)

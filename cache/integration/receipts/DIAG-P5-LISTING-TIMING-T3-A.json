@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-p5-listing-timing-t3a",
+ "label": "DIAG-P5-LISTING-TIMING-T3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-17T12:14:17Z",
+  "head": "c49ad2534f625cc03c800d58d0ea1bacb7bc1684",
+  "tree": "30c18f3af98735a9db53b0e659aac5cd26f797c0",
+  "status_porcelain": [],
+  "tracked_files": 2595,
+  "tracked_index_sha256": "16ba92ebb7b838d25bc22055880df65bbb6a4099d275edb27e4b3fbb0fc655f6"
+ },
+ "after": {
+  "utc": "2026-11-17T12:18:04Z",
+  "head": "c49ad2534f625cc03c800d58d0ea1bacb7bc1684",
+  "tree": "30c18f3af98735a9db53b0e659aac5cd26f797c0",
+  "status_porcelain": [],
+  "tracked_files": 2595,
+  "tracked_index_sha256": "16ba92ebb7b838d25bc22055880df65bbb6a4099d275edb27e4b3fbb0fc655f6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED adhoc: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/adhoc/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

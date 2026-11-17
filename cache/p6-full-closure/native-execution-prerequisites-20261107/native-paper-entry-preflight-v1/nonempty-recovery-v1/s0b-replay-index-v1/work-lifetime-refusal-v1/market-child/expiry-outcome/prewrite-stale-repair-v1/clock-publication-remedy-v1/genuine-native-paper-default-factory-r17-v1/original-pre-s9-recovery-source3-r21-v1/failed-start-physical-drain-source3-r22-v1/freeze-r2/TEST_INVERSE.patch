@@ -1,0 +1,18 @@
+--- b/tests/unit/service/test_default_paper_execution.py
++++ a/tests/unit/service/test_default_paper_execution.py
+@@ -90,14 +90,7 @@
+                     else (service_cases.BTC,),
+                 )
+                 try:
+-                    runtime = await service.start()
+-                    if runtime is None:
+-                        startup = service._startup
+-                        assert type(startup) is asyncio.Task
+-                        runtime = await asyncio.shield(startup)
+-                        assert service._startup is startup
+-                    assert type(runtime) is NativePaperRuntime
+-                    assert service.runtime is runtime
++                    assert await service.start() is service.runtime
+                     owner = service._execution
+                     assert type(owner) is NativePaperExecution
+                     assert service.preview_inputs is not None

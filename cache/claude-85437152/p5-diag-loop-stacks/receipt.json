@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-p5-loop-stacks-t3a",
+ "label": "DIAG-P5-LOOP-STACKS-T3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-17T12:21:42Z",
+  "head": "4c8ac057a9fb2bcc0736114f4bcac1ce91c70f4b",
+  "tree": "cdedab2728152a63a0e3eed5ab5332175e5beba5",
+  "status_porcelain": [],
+  "tracked_files": 2595,
+  "tracked_index_sha256": "26a31fa626cd333cea83e3141be71cb1984571250aff950662806e88f8043233"
+ },
+ "after": {
+  "utc": "2026-11-17T12:24:27Z",
+  "head": "4c8ac057a9fb2bcc0736114f4bcac1ce91c70f4b",
+  "tree": "cdedab2728152a63a0e3eed5ab5332175e5beba5",
+  "status_porcelain": [],
+  "tracked_files": 2595,
+  "tracked_index_sha256": "26a31fa626cd333cea83e3141be71cb1984571250aff950662806e88f8043233"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED adhoc: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/adhoc/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

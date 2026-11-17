@@ -1,0 +1,81 @@
+{
+  "disposition": "CLOSED0_SOURCE_ONLY",
+  "findings": [],
+  "scope": "Permanent pending-start fixture repair and composition with already-qualified observer2; no product source or future Source3 composition approval.",
+  "source_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pending-startup-fixture1-remedy-v1\\SOURCE_FREEZE.json",
+    "sha256": "2360f01c38536a9dffef9736ec0d505fa02478a774e82aafe24ae9df72dde895"
+  },
+  "deliveries": {
+    "composite": {
+      "before_sha256": "8362a456b014b0d544c50f6ac7f5a95029b3f40717b39967fc01fa03441369eb",
+      "bytes": 77444,
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pending-startup-fixture1-remedy-v1\\composite\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "bd82ad7962a9fdc0841e05de42762233ccf7c4f025421505add157bdb0745e0b"
+    },
+    "permanent": {
+      "before_sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "bytes": 61187,
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pending-startup-fixture1-remedy-v1\\permanent\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "62c77f3169d9beead5e8c23821b82a409c60edc52a3f0fbae2adeaa1d9182681"
+    }
+  },
+  "independent_inverse": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-pending-startup-fixture1-remedy-v1\\independent-source-review-v1\\INVERSE_PROOF.json",
+    "sha256": "6851ed2a4bb2049c536bc6933c0264990c3d9cc6c0f207e6d0a965ac92aaf6b3",
+    "whole_RAW_fixture_inverse": true,
+    "all_27_original_test_AST_exact": true,
+    "observer_removed_to_permanent_RAW": true
+  },
+  "original_creator_context": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_service.py",
+    "sha256": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+    "start_lines": [
+      668,
+      690
+    ],
+    "close_lines": [
+      808,
+      865
+    ],
+    "facts": [
+      "Genuine NativePaperService constructor initializes _startup None. The fixture constructs a fresh service from original Core/Store/public source/wiring before first start.",
+      "Original public start is called exactly once. That method is the creator: it assigns the actual new startup Task to the original holder before first awaited observation.",
+      "The fixture has no pre-yield caller-supplied Task or checker; mutations in the existing consumer tests occur after fixture yield. This is a bounded genuine-construction proof, not a general API for arbitrary task nomination."
+    ]
+  },
+  "reviewed_behavior": [
+    "The first result is stored once. A non-None result proceeds directly to exact NativePaperRuntime kind and same public runtime identity checks.",
+    "Only on original None result, the helper captures the already-created service._startup once, requires exact native asyncio.Task, shields that same local Task, and checks the original holder remains identical after await.",
+    "A completed None result still fails the required non-None runtime kind. An actual startup error still propagates. No retry/new task/new Service.start call is introduced.",
+    "All other original _owner_case statements and order remain byte-identical after inverse: owner/preview/risk checks, external peer contexts, yield, and unconditional original Service.close.",
+    "The original finally already joins the original startup task through Service._close. The additional await observes that existing work before fixture success and does not create physical work.",
+    "No new clock read, report timeout, deadline, registry, authority, favorable runtime fallback or fixture health fact is introduced."
+  ],
+  "observer_composition": {
+    "permanent_retirement_target": "62c77f3169d9beead5e8c23821b82a409c60edc52a3f0fbae2adeaa1d9182681",
+    "composite": "bd82ad7962a9fdc0841e05de42762233ccf7c4f025421505add157bdb0745e0b",
+    "fact": "Independent exact removal of ONLY the old observer delta from composite produces permanent62c77, not pre-repair574861. Both variants contain identical pending-start repair."
+  },
+  "bounds": {
+    "new_local_hard_timeout": false,
+    "new_boundedness_claim": false,
+    "faulthandler": "Existing 120-second dump is diagnostic only, not a cancellation/time bound.",
+    "pending_wait": "Uses the original retained task without a new timeout; its real completion/failure remains a runtime requirement."
+  },
+  "acceptance_limits": [
+    "Types and runtime unrun for this repair",
+    "No claim about the unexplained native Hub listing/mark failure",
+    "No approval of future composition with Source3R22; that distinct composition needs exact byte/context proof",
+    "Source3R22 source review22699 remains bounded source-only; H structural debt and full Phase5 acceptance remain OPEN"
+  ],
+  "activities": {
+    "source_edits": false,
+    "product_imports": false,
+    "tests_or_mypy": false,
+    "git_mutations": false,
+    "only_readonly_source_metadata_and_cache_evidence": true
+  }
+}

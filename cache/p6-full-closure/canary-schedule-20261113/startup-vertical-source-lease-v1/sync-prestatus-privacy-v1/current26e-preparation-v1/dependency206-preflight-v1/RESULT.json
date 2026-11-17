@@ -1,0 +1,640 @@
+{
+  "status": "READONLY_DEPENDENCY206_PREFLIGHT_COMPLETE_NOT_INTEGRATED",
+  "observed_utc": "2026-11-17T11:29:26.642031+00:00",
+  "github_observation": {
+    "method": "gh pr view206/207 at start of this preflight; values retained from tool output",
+    "PR206": {
+      "state": "MERGED",
+      "mergedAt": "2026-11-17T11:15:20Z",
+      "head": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+      "merge": "4714d494a5c7b078596491bf00c19d891fd73773"
+    },
+    "PR207": {
+      "state": "OPEN",
+      "head": "0bf41b60124fe00e27f3e38224a9731863d826b3"
+    }
+  },
+  "refs_before": {
+    "canonical": [
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "branch207": [
+      "0bf41b60124fe00e27f3e38224a9731863d826b3",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "frozen207": [
+      "34324696eb8c6ef037863ff17c610078d63f221a",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ]
+  },
+  "refs_after": {
+    "canonical": [
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "branch207": [
+      "0bf41b60124fe00e27f3e38224a9731863d826b3",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ],
+    "frozen207": [
+      "34324696eb8c6ef037863ff17c610078d63f221a",
+      "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+    ]
+  },
+  "merge_base": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "trees": {
+    "base": {
+      "commit": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+      "count": 2487,
+      "metadata_sha256": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130"
+    },
+    "canonical": {
+      "commit": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+      "count": 2487,
+      "metadata_sha256": "0bfdd96fb5c491e3fb36c08767167dae951c5fd6cccfd0d158526f696dbd4ad5"
+    },
+    "branch207": {
+      "commit": "0bf41b60124fe00e27f3e38224a9731863d826b3",
+      "count": 2487,
+      "metadata_sha256": "77ad85d12215afd660fa7545e2d785d7d617cc4a745c495337a69ba9777ef89c"
+    },
+    "frozen207": {
+      "commit": "34324696eb8c6ef037863ff17c610078d63f221a",
+      "count": 2487,
+      "metadata_sha256": "ea6cfe0e2c0327d6243331ca3e43166ab43e69d489ebac14fdbcff5adda94554"
+    },
+    "merge206": {
+      "commit": "4714d494a5c7b078596491bf00c19d891fd73773",
+      "count": 2487,
+      "metadata_sha256": "cd974995e1af2cbf25d743e5210186d2c29f6640086964045a0701aea9515911"
+    },
+    "head206": {
+      "commit": "c599c4a18389a00eb36039528899f2b0c5c16e84",
+      "count": 2487,
+      "metadata_sha256": "cd974995e1af2cbf25d743e5210186d2c29f6640086964045a0701aea9515911"
+    }
+  },
+  "required_delta_from_main": [
+    {
+      "path": "docs/HANDOFF.md",
+      "before": {
+        "mode": "100644",
+        "oid": "da6d8b2e647542d4aa575682eb3e02855e9c2f9f"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9d01ae7e3b52992ff2ee8b7a5ee40c81f7fc5e84"
+      },
+      "status": "M"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before": {
+        "mode": "100644",
+        "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "before": {
+        "mode": "100644",
+        "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before": {
+        "mode": "100644",
+        "oid": "126595b364533869c31f6b69800b48239c2d55a6"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+      },
+      "status": "M"
+    }
+  ],
+  "own207_delta": [
+    {
+      "path": "AGENTS.md",
+      "before": {
+        "mode": "100644",
+        "oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "2eeefcdc7032ddd0bc24993fe634d41f0858d88b"
+      },
+      "status": "M"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "before": {
+        "mode": "100644",
+        "oid": "da6d8b2e647542d4aa575682eb3e02855e9c2f9f"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "b6bdb8f005db2fabbfe6b84c752b4686cca7d98b"
+      },
+      "status": "M"
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "before": {
+        "mode": "100644",
+        "oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "054ec3e59b4d8e7bdac5c250fdb123d54df54622"
+      },
+      "status": "M"
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "before": {
+        "mode": "100644",
+        "oid": "a026abe06b2f0a495204e819b78f2133fff09bd3"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "88d2e294bb7841db9416dc2787f3b81e0c5f5f68"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "before": {
+        "mode": "100644",
+        "oid": "fa60f9015fdbae09133f5e5f986b62553915b1e0"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "655a86baaf10051f79e59da31a624a99bcf8d4e7"
+      },
+      "status": "M"
+    }
+  ],
+  "direct_main_vs_frozen207": [
+    {
+      "path": "AGENTS.md",
+      "before": {
+        "mode": "100644",
+        "oid": "1b8159858edb4cffb88046139f23e4fce9929bdb"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce"
+      },
+      "status": "M"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "before": {
+        "mode": "100644",
+        "oid": "49de5392a122fa0084ee58a6a44266ef54e77109"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "9d01ae7e3b52992ff2ee8b7a5ee40c81f7fc5e84"
+      },
+      "status": "M"
+    },
+    {
+      "path": "docs/spec/mistakes-ledger.md",
+      "before": {
+        "mode": "100644",
+        "oid": "f83bd89c2a1862b3e53373d8ad8fee6018a043de"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8"
+      },
+      "status": "M"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "before": {
+        "mode": "100644",
+        "oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+      },
+      "status": "M"
+    },
+    {
+      "path": "scripts/sync_state.py",
+      "before": {
+        "mode": "100644",
+        "oid": "88d2e294bb7841db9416dc2787f3b81e0c5f5f68"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "a026abe06b2f0a495204e819b78f2133fff09bd3"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "before": {
+        "mode": "100644",
+        "oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before": {
+        "mode": "100644",
+        "oid": "126595b364533869c31f6b69800b48239c2d55a6"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+      },
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "before": {
+        "mode": "100644",
+        "oid": "655a86baaf10051f79e59da31a624a99bcf8d4e7"
+      },
+      "after": {
+        "mode": "100644",
+        "oid": "fa60f9015fdbae09133f5e5f986b62553915b1e0"
+      },
+      "status": "M"
+    }
+  ],
+  "path_overlap": [
+    "docs/HANDOFF.md"
+  ],
+  "public_python_input_AST_changes": [
+    {
+      "path": "scripts/linux_gate.py",
+      "before_oid": "020da99f85adac2b4e8687dc5eb42655d2d24c7c",
+      "after_oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0",
+      "changed_definitions": [
+        "RouterJob",
+        "RouterLink",
+        "RouterSide",
+        "RouterTarget",
+        "_address",
+        "_parser",
+        "_router_job_of",
+        "_router_role_run",
+        "_router_run",
+        "check_link",
+        "check_target",
+        "job_document",
+        "load_job",
+        "router_inner_main",
+        "router_lock",
+        "router_main",
+        "router_role_inner_main",
+        "router_role_main",
+        "router_target",
+        "target_answer_problems",
+        "target_hostname",
+        "target_note",
+        "target_problems",
+        "target_record",
+        "this_target_problems",
+        "validate_target"
+      ],
+      "imports_changed": false,
+      "old_imports": null,
+      "new_imports": null,
+      "changed_module_assignments": [
+        "ROUTER_DEFAULT_TARGET",
+        "ROUTER_PRODUCT_HOSTS",
+        "ROUTER_TEST_TARGETS"
+      ]
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "before_oid": "6a95d563e136ffb7aed12ffe5baa1afef71e0266",
+      "after_oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977",
+      "changed_definitions": [
+        "test_the_arm64_command_runs_on_the_chosen_test_container",
+        "test_the_arm64_target_oracles_pin_their_subject_constants"
+      ],
+      "imports_changed": false,
+      "old_imports": null,
+      "new_imports": null,
+      "changed_module_assignments": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "before_oid": "126595b364533869c31f6b69800b48239c2d55a6",
+      "after_oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d",
+      "changed_definitions": [
+        "_FakeRouter",
+        "_container",
+        "_main",
+        "_test_container",
+        "test_a_busy_target_names_its_own_lock",
+        "test_a_link_to_another_target_than_the_jobs_is_refused_before_anything_reaches_the_router",
+        "test_a_router_leg_runs_in_order_and_removes_its_directory",
+        "test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it",
+        "test_a_target_outside_the_closed_selector_is_refused",
+        "test_a_target_whose_container_answers_another_host_name_is_refused_before_anything_is_made",
+        "test_distinct_targets_never_share_a_lock_while_one_target_always_does",
+        "test_each_target_accepts_only_its_own_host_name",
+        "test_each_test_containers_own_lock_serialises_only_its_own_runs",
+        "test_every_target_is_exactly_its_literal_login_on_port_22",
+        "test_installed_role_inner_checks_the_host_name_of_its_jobs_target",
+        "test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg",
+        "test_router_inner_refuses_a_container_that_answers_another_targets_host_name",
+        "test_ssh_and_scp_end_their_options_before_the_host_and_use_the_batch_options",
+        "test_the_job_carries_its_target_only_when_it_is_not_the_default",
+        "test_the_manifest_only_asserts_the_exact_default_and_moves_no_target",
+        "test_the_product_container_is_never_a_target_of_any_selector_value",
+        "test_the_router_commands_take_the_target_and_default_to_test",
+        "test_the_router_selector_oracles_pin_their_subject_constants",
+        "test_the_router_side_checks_the_host_name_of_its_own_target",
+        "test_the_router_side_refuses_the_product_container_before_anything_runs",
+        "test_the_target_is_the_test_container_never_the_manifests_product_host",
+        "test_the_target_selector_is_closed_and_each_value_is_one_literal_container"
+      ],
+      "imports_changed": false,
+      "old_imports": null,
+      "new_imports": null,
+      "changed_module_assignments": [
+        "HOSTNAMES",
+        "NO_MANIFEST",
+        "ROUTER_MODE",
+        "TARGETS"
+      ]
+    }
+  ],
+  "input_categories": {
+    "architecture_test_files": {
+      "examined_paths": 32,
+      "changed_vs_frozen207": [],
+      "required_from_main": []
+    },
+    "runtime_packages_and_grants": {
+      "examined_paths": 725,
+      "changed_vs_frozen207": [],
+      "required_from_main": []
+    },
+    "explicit_grant_paths": {
+      "examined_paths": 0,
+      "changed_vs_frozen207": [],
+      "required_from_main": []
+    },
+    "package_lock_and_configuration": {
+      "examined_paths": 16,
+      "changed_vs_frozen207": [],
+      "required_from_main": []
+    },
+    "spec_and_policy_documents": {
+      "examined_paths": 39,
+      "changed_vs_frozen207": [
+        "AGENTS.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "required_from_main": []
+    }
+  },
+  "implications": [
+    "linux_gate.py implementation changes are actual runner/import inputs even when package/grant/config/architecture source OIDs are unchanged. Existing343 PG preparation cannot be run as a post206 integration claim.",
+    "Own207 sync_state.py/test remain disjoint from206 Python edits; shared HANDOFF overlap must preserve all current stages/ACK/results during an authorized ordinary merge.",
+    "After explicit integration: new source identity, dependency/import affected scope and current input/reader qualification are required. Reuse still-valid evidence; do not replay GREEN solely from this preflight."
+  ],
+  "not_performed": [
+    "merge",
+    "checkout",
+    "ref update",
+    "status",
+    "fetch",
+    "sync",
+    "tests",
+    "PG",
+    "Linux/native",
+    "HF/source change"
+  ],
+  "quota": {
+    "used": 97,
+    "remaining": 3,
+    "source": "Root latest measured report; stop immediately at Root/actual98 instruction"
+  },
+  "commands": [
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "ff3c75391f3bad2e4784e7260d76ed5e3b9d3254030c8f65a094c3d744ce4755"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "f5eba2a6598ce98b7be7cee39ada219e32491045d19de85f5e91810572c4d680"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-cut207-26e",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "2c095b6edd2ea8205d78ed47d226eb10dc958b16ac7b8a408aab55d018ddf7d3"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "merge-base",
+        "0bf41b60124fe00e27f3e38224a9731863d826b3",
+        "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+      ],
+      "stdout_sha256": "080cfcb5d81e71adc8e0b290bce6a72db380495cbd4e19bb3791eaa1c0fb387d"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "merge-base",
+        "34324696eb8c6ef037863ff17c610078d63f221a",
+        "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+      ],
+      "stdout_sha256": "080cfcb5d81e71adc8e0b290bce6a72db380495cbd4e19bb3791eaa1c0fb387d"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "merge-base",
+        "--is-ancestor",
+        "4714d494a5c7b078596491bf00c19d891fd73773",
+        "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+      ],
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "26e25763635393fbf231bfbbd94b194acb3bc5be"
+      ],
+      "stdout_sha256": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "3f6defa48ccb6ab6ac293ead49771f0533ae7eab"
+      ],
+      "stdout_sha256": "0bfdd96fb5c491e3fb36c08767167dae951c5fd6cccfd0d158526f696dbd4ad5"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "0bf41b60124fe00e27f3e38224a9731863d826b3"
+      ],
+      "stdout_sha256": "77ad85d12215afd660fa7545e2d785d7d617cc4a745c495337a69ba9777ef89c"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "34324696eb8c6ef037863ff17c610078d63f221a"
+      ],
+      "stdout_sha256": "ea6cfe0e2c0327d6243331ca3e43166ab43e69d489ebac14fdbcff5adda94554"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "4714d494a5c7b078596491bf00c19d891fd73773"
+      ],
+      "stdout_sha256": "cd974995e1af2cbf25d743e5210186d2c29f6640086964045a0701aea9515911"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "c599c4a18389a00eb36039528899f2b0c5c16e84"
+      ],
+      "stdout_sha256": "cd974995e1af2cbf25d743e5210186d2c29f6640086964045a0701aea9515911"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+      ],
+      "stdout_sha256": "5b8ddaebecac6c46640709f7defac341c64e4f2184d95b3a26497a33c4e907c0"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+      ],
+      "stdout_sha256": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+      ],
+      "stdout_sha256": "2e0cac77304ab852ed74035c8cf3b8313f5b53ebfe97ec04315921be6852f9de"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+      ],
+      "stdout_sha256": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "126595b364533869c31f6b69800b48239c2d55a6"
+      ],
+      "stdout_sha256": "f1e804997881e857709aa8151a4aadb768903a738c57fa2f6eac9b3c279c9811"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "cat-file",
+        "blob",
+        "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+      ],
+      "stdout_sha256": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "ff3c75391f3bad2e4784e7260d76ed5e3b9d3254030c8f65a094c3d744ce4755"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "f5eba2a6598ce98b7be7cee39ada219e32491045d19de85f5e91810572c4d680"
+    },
+    {
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-cut207-26e",
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main"
+      ],
+      "stdout_sha256": "2c095b6edd2ea8205d78ed47d226eb10dc958b16ac7b8a408aab55d018ddf7d3"
+    }
+  ]
+}

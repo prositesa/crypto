@@ -332,3 +332,15 @@ The first applied hunk baseline `7c4d2f08f` passed205 cases in four files on Lin
 with DIAGNOSTIC_NOT_QUALIFYING receipt. It predates these cleanup changes and is not their
 runtime result. The offline verifier's changed file passed84 cases on `7a6b86a5`; B follows
 on the same source. Neither result is whole-phase acceptance.
+
+
+Final intake R2 (`840229f513`, integrated on `fe75fa2688`) closes the remaining source
+findings under independent review `a2434a54`. Applied source SHA256 is
+`4792c874d2456b767aefa50e95d3c60bfa9a4c80ad5bcb94e7e9290b9a9e7427`; all twelve patches
+were assembled and both reviewed producer identities matched. StrictMypy2 passes on the
+final intake source/test. Runtime remains UNRUN for both repaired producers.
+
+The final `deploy__router__trader_release.py.patch` is zero-context after a whitespace-only
+packaging correction. Apply only that patch with `git apply --unidiff-zero`; all other patches
+use the standard command. Its applied target bytes are exactly the reviewed source above.
+Original standard patch and failed intermediate packaging attempts remain in shared cache.

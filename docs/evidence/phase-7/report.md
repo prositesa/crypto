@@ -543,3 +543,10 @@ with PROVEN_CLEAN_AND_UNCHANGED receipt and all2,507 physical files rechecked.
 Together A84/B84 cover the changed offline-verifier file only. The repaired installer,
 intake and full phase remain OPEN. P7 owns no running Docker job after this result;
 new runs wait until the current Phase6 full gate releases capacity.
+
+
+Final intake follow-up `840229f513` closes the two remaining source findings with a CLI-only
+resource boundary. The original generic Directory methods and non-CLI commands are unchanged.
+Source review `a2434a54` is CLOSED0; Ruff/format and strictMypy2 pass on the final source/test.
+All12 patches assemble to exactly the reviewed installer and intake bytes. Repaired runtime
+scope is still UNRUN and waits for the Phase6 full gate's resource release; no new P7 job runs.

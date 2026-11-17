@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..8eaa721060fbba06147075635435f1f391c289cd
+index 0000000000000000000000000000000000000000..899613e78a910e73d5965556aa1f783474dd4c3e
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_install.py
-@@ -0,0 +1,2083 @@
+@@ -0,0 +1,2463 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""IMAGE CLI bundle verifier and tree installer controls (B10).
 +
@@ -683,6 +683,211 @@ index 0000000000000000000000000000000000000000..8eaa721060fbba06147075635435f1f3
 +    return install._Created(
 +        directory, name, details.st_dev, details.st_ino, is_directory=is_directory
 +    )
++
++
++class _Cancelled(BaseException):
++    """A non-Exception cancellation witness whose identity must survive cleanup."""
++
++
++def _cleanup_debt(error: BaseException) -> list[str]:
++    notes = getattr(error, "__notes__", [])
++    records = [note for note in notes if note.startswith("CLI_INSTALL_CLEANUP_RESIDUE:")]
++    if not records:
++        return []
++    assert len(records) == 1
++    debt = json.loads(records[0].partition(":")[2])
++    assert type(debt) is list
++    assert all(type(name) is str for name in debt)
++    return cast("list[str]", debt)
++
++
++def test_close_all_preserves_original_and_attempts_every_fd(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    descriptors = [os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY) for _ in range(3)]
++    closed: list[int] = []
++    original = os.close
++    failure = _Cancelled("original cancellation")
++
++    def close(descriptor: int) -> None:
++        original(descriptor)
++        closed.append(descriptor)
++        if descriptor == descriptors[0]:
++            raise OSError(errno.EIO, "synthetic close failure after close")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "close", close)
++        install._close_all(descriptors, original=failure)
++    assert closed == descriptors
++    assert failure.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
++    for descriptor in descriptors:
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(descriptor)
++
++
++def test_close_all_refuses_success_after_close_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    original = os.close
++
++    def close(value: int) -> None:
++        original(value)
++        raise OSError(errno.EIO, "synthetic close failure after close")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "close", close)
++        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++            install._close_all((descriptor,))
++    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
++    with pytest.raises(OSError, match="Bad file descriptor"):
++        os.fstat(descriptor)
++
++
++@pytest.mark.parametrize("succeed", [False, True])
++def test_read_intake_retires_every_descriptor_after_close_failure(
++    built: Built, succeed: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    closed: list[int] = []
++    failure = _Cancelled("original intake failure")
++    descriptors = [31, 32, 33, 34]
++    details = _details(stat.S_IFDIR, 0o755)
++    raw_record = _record_bytes(_record_fields(built.bundle))
++
++    def directory(parent: int, _name: str, held: list[int]) -> int:
++        following = parent + 1
++        held.append(following)
++        return following
++
++    def read(_directory: int, name: str, _maximum: int) -> bytes:
++        if not succeed:
++            raise failure
++        return raw_record if name == install.CLI_RECORD else built.bundle
++
++    def close(descriptor: int) -> None:
++        closed.append(descriptor)
++        if descriptor == 34:
++            raise OSError(errno.EIO, "synthetic descriptor close failure")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(install, "_walk", lambda _path, *, code: 31 if code else 0)
++        patch.setattr(install, "_intake_directory", directory)
++        patch.setattr(install, "_intake_file", read)
++        patch.setattr(os, "fstat", lambda _descriptor: details)
++        patch.setattr(os, "close", close)
++        with pytest.raises(install.CliInstallError if succeed else _Cancelled) as caught:
++            install._read_intake(PROVIDER, VERSION, _row())
++    if succeed:
++        assert isinstance(caught.value, install.CliInstallError)
++        assert caught.value.code == "INTAKE_IO"
++    else:
++        assert caught.value is failure
++    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
++    assert closed == list(reversed(descriptors))
++
++
++def test_ambiguous_publication_retains_debt_for_both_missing_names(
++    tmp_path: Path,
++) -> None:
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    try:
++        entry = install._Created(
++            parent, ".staging-owned", 1, 2, is_directory=True, published_name=VERSION
++        )
++        assert install._cleanup([entry]) == (VERSION,)
++    finally:
++        os.close(parent)
++
++
++def test_successful_publish_with_failed_retirement_is_not_success(
++    built: Built, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    closed: list[int] = []
++    entry = install._Created(31, VERSION, 1, 2, is_directory=True)
++
++    def publish(
++        _root: int,
++        _verified: install.VerifiedBundle,
++        _row: install.ApprovedBundle,
++        state: install._Run,
++    ) -> tuple[str, str]:
++        state.created.append(entry)
++        state.held.extend([32, 33])
++        return "CLI_TREE_INSTALLED", _row.installed_tree_sha256
++
++    def close(descriptor: int) -> None:
++        closed.append(descriptor)
++        if descriptor == 33:
++            raise OSError(errno.EIO, "synthetic close failure")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(install, "_root", lambda: None)
++        patch.setattr(install, "_directory", lambda _path, *, code: 31 if code else 0)
++        patch.setattr(install, "_lock", lambda _descriptor: None)
++        patch.setattr(install, "_publish", publish)
++        patch.setattr(os, "close", close)
++        verified = install.verify_bundle(built.bundle, PROVIDER, VERSION)
++        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++            install.install_tree(verified)
++    assert closed == [33, 32, 31]
++    assert caught.value.residue == (VERSION,)
++    assert _cleanup_debt(caught.value) == [VERSION]
++    assert "CLI_INSTALL_CLOSE_FAILED" in caught.value.__notes__
++
++
++@pytest.mark.parametrize("also_fail_following", [False, True])
++def test_walk_retires_following_when_previous_close_fails(
++    tmp_path: Path, also_fail_following: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    child = tmp_path / "child"
++    child.mkdir()
++    opened: list[int] = []
++    closed: list[int] = []
++    raw_open, raw_close = os.open, os.close
++
++    def opening(name: str, flags: int, *, dir_fd: int | None = None) -> int:
++        if name == "/":
++            assert dir_fd is None
++            return parent
++        assert name == "child"
++        assert dir_fd == parent
++        descriptor = raw_open(name, flags, dir_fd=dir_fd)
++        opened.append(descriptor)
++        return descriptor
++
++    def close(descriptor: int) -> None:
++        raw_close(descriptor)
++        closed.append(descriptor)
++        if descriptor == parent or also_fail_following:
++            raise OSError(errno.EIO, "synthetic close after retirement")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "open", opening)
++        patch.setattr(os, "close", close)
++        patch.setattr(install, "_check_directory", lambda _fd, _modes, *, code: bool(code))
++        with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
++            install._walk(Path("/child"), code="LIST_PARENT")
++    assert len(opened) == 1
++    assert closed == [parent, opened[0]]
++    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"] * (
++        2 if also_fail_following else 1
++    )
++    for descriptor in closed:
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(descriptor)
++
++
++def test_pending_identity_is_debt_without_blind_removal(tmp_path: Path) -> None:
++    target = tmp_path / "unmeasured"
++    target.write_bytes(b"original")
++    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    try:
++        pending = install._Created(descriptor, target.name, None, None, is_directory=False)
++        assert install._cleanup([pending]) == (target.name,)
++    finally:
++        os.close(descriptor)
++    assert target.read_bytes() == b"original"
 +
 +
 +def test_cleanup_removes_only_recorded_inodes(tmp_path: Path) -> None:
@@ -1715,6 +1920,177 @@ index 0000000000000000000000000000000000000000..8eaa721060fbba06147075635435f1f3
 +    ]
 +
 +
++def _native_cancel_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
++    provider = bin_root / PROVIDER
++    unlink = os.unlink
++    cancellation = _Cancelled("original cancellation")
++    for refuse_unlink in (False, True):
++        cancellation = _Cancelled("original cancellation")
++
++        def cancel(_descriptor: int, _data: bytes, failure: BaseException = cancellation) -> None:
++            raise failure
++
++        def remove(name: str, *, dir_fd: int | None = None) -> None:
++            if name == "claude":
++                raise OSError(errno.EIO, "synthetic cleanup failure")
++            unlink(name, dir_fd=dir_fd)
++
++        with pytest.MonkeyPatch.context() as patch:
++            patch.setattr(install, "_write_all", cancel)
++            if refuse_unlink:
++                patch.setattr(os, "unlink", remove)
++            with pytest.raises(_Cancelled) as caught:
++                install.install_tree(verified)
++        assert caught.value is cancellation
++        debt = _cleanup_debt(cancellation)
++        if refuse_unlink:
++            assert debt[:2] == ["claude", "bin"]
++            assert len(debt) == 3
++            assert debt[2].startswith(".staging-" + VERSION + "-")
++            stage = provider / debt[2]
++            assert (stage / "bin/claude").is_file()
++            shutil.rmtree(stage)
++        else:
++            assert debt == []
++        assert list(provider.iterdir()) == []
++    return ["actual_cancellation_identity_preserved", "actual_cancellation_cleanup_debt_visible"]
++
++
++def _native_creation_metadata_debt(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
++    provider = bin_root / PROVIDER
++    original_stat, original_fstat, original_open = os.stat, os.fstat, os.open
++    unmeasured_files: set[int] = set()
++    for kind in ("directory", "file"):
++        unmeasured_files.clear()
++
++        def opening(
++            name: str | Path, flags: int, mode: int = 0o777, *, dir_fd: int | None = None
++        ) -> int:
++            descriptor = original_open(name, flags, mode, dir_fd=dir_fd)
++            if name == "claude" and flags & os.O_CREAT:
++                unmeasured_files.add(descriptor)
++            return descriptor
++
++        def stat_name(
++            name: str | Path,
++            *,
++            dir_fd: int | None = None,
++            follow_symlinks: bool = True,
++            case: str = kind,
++        ) -> os.stat_result:
++            if case == "directory" and type(name) is str and name.startswith(".staging-"):
++                raise OSError(errno.EIO, "persistent post-mkdir metadata failure")
++            return original_stat(name, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
++
++        def stat_fd(descriptor: int, case: str = kind) -> os.stat_result:
++            if case == "file" and descriptor in unmeasured_files:
++                raise OSError(errno.EIO, "persistent post-create metadata failure")
++            return original_fstat(descriptor)
++
++        with pytest.MonkeyPatch.context() as patch:
++            patch.setattr(os, "stat", stat_name)
++            patch.setattr(os, "fstat", stat_fd)
++            patch.setattr(os, "open", opening)
++            with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++                install.install_tree(verified)
++        debt = caught.value.residue
++        assert debt
++        assert debt[-1].startswith(".staging-" + VERSION + "-")
++        stage = provider / debt[-1]
++        assert stage.is_dir()
++        if kind == "file":
++            assert debt[:2] == ("claude", "bin")
++            assert (stage / "bin/claude").is_file()
++        else:
++            assert len(debt) == 1
++            assert list(stage.iterdir()) == []
++        assert _cleanup_debt(caught.value) == list(debt)
++        shutil.rmtree(stage)
++        assert list(provider.iterdir()) == []
++    return ["actual_post_mkdir_unknown_identity_debt", "actual_post_create_unknown_identity_debt"]
++
++
++def _native_postrename_cancellation(
++    root: Path, bin_root: Path, verified: install.VerifiedBundle
++) -> list[str]:
++    provider = bin_root / PROVIDER
++    rename = install._rename_new
++    for replace_target in (False, True):
++        cancellation = _Cancelled("original post-rename cancellation")
++        moved = root / "renamed-owned-tree"
++
++        def publish(
++            directory: int,
++            source: str,
++            target: str,
++            *,
++            replace: bool = replace_target,
++            moved_target: Path = moved,
++            failure: BaseException = cancellation,
++        ) -> None:
++            rename(directory, source, target)
++            if replace:
++                (provider / VERSION).rename(moved_target)
++                (provider / VERSION).mkdir(mode=0o755)
++                (provider / VERSION / "foreign").write_bytes(b"foreign")
++            raise failure
++
++        with pytest.MonkeyPatch.context() as patch:
++            patch.setattr(install, "_rename_new", publish)
++            with pytest.raises(_Cancelled) as caught:
++                install.install_tree(verified)
++        assert caught.value is cancellation
++        if replace_target:
++            assert _cleanup_debt(cancellation) == [VERSION]
++            assert (provider / VERSION / "foreign").read_bytes() == b"foreign"
++            shutil.rmtree(provider / VERSION)
++            shutil.rmtree(moved)
++        else:
++            assert _cleanup_debt(cancellation) == []
++        assert list(provider.iterdir()) == []
++    return ["actual_postrename_cancellation_cleans_bound_inode", "actual_unrelated_final_preserved"]
++
++
++def _native_close_failure_retirement(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
++    provider = bin_root / PROVIDER
++    close = os.close
++    descriptors: list[int] = []
++    closed: list[int] = []
++    cancellation = _Cancelled("original failure before retirement")
++
++    def publish(
++        root_fd: int,
++        _verified: install.VerifiedBundle,
++        _row: install.ApprovedBundle,
++        state: install._Run,
++    ) -> tuple[str, str]:
++        descriptors.extend([os.dup(root_fd), os.dup(root_fd), root_fd])
++        state.held.extend(descriptors[:2])
++        raise cancellation
++
++    def retire(descriptor: int) -> None:
++        close(descriptor)
++        if not descriptors:
++            return
++        closed.append(descriptor)
++        if descriptor == descriptors[1]:
++            raise OSError(errno.EIO, "synthetic close after first actual retirement")
++
++    with pytest.MonkeyPatch.context() as patch:
++        patch.setattr(install, "_publish", publish)
++        patch.setattr(os, "close", retire)
++        with pytest.raises(_Cancelled) as caught:
++            install.install_tree(verified)
++    assert caught.value is cancellation
++    assert closed == [descriptors[1], descriptors[0], descriptors[2]]
++    assert caught.value.__notes__ == ["CLI_INSTALL_CLOSE_FAILED"]
++    for descriptor in descriptors:
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(descriptor)
++    assert list(provider.iterdir()) == []
++    return ["actual_failed_close_keeps_original_and_retires_all_descriptors"]
++
++
 +def _native_reinstall(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
 +    pin = _row().installed_tree_sha256
 +    report = install.install_tree(verified)
@@ -2057,6 +2433,10 @@ index 0000000000000000000000000000000000000000..8eaa721060fbba06147075635435f1f3
 +            controls += _native_busy_and_digest(bin_root, verified)
 +            controls += _native_race(bin_root, verified)
 +            controls += _native_io_cleanup(bin_root, verified)
++            controls += _native_cancel_cleanup(bin_root, verified)
++            controls += _native_creation_metadata_debt(bin_root, verified)
++            controls += _native_postrename_cancellation(root, bin_root, verified)
++            controls += _native_close_failure_retirement(bin_root, verified)
 +            controls += _native_reinstall(bin_root, verified)
 +            # The deploy intake path starts from an empty bin root again.
 +            shutil.rmtree(bin_root / PROVIDER)

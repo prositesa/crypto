@@ -2766,3 +2766,9 @@ def test_prestatus_empty_tree_or_index_metadata_remains_supported(
     with monkeypatch.context() as no_io:
         _metadata_no_physical_access(no_io)
         assert sync._screen_worktree_records(b"", index=index) == set()
+
+
+def test_the_sync_oracles_pin_their_subject_constants() -> None:
+    """The deadline and exit code the fakes and oracles above compare with are fixed literals."""
+    assert sync.QUICK_TIMEOUT_S == 120.0
+    assert EXIT_FAILED == 1

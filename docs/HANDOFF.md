@@ -62,6 +62,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
+- P8 QWEN SOURCE CLAIM 2026-11-17: Codex p8_codex_completion / Root01a1e732 / win-naji on codex/p8-qwen-bundle, baseb5c765bd16. Own only existing build_ollama_model_bundle.py, verify_ollama_model_bundle.py and their two tests plus branchHANDOFF. Extend same model path with exact approved qwen3.5:2b-q4_K_M manifest1e2d21a4/1088bytes; manifest schema includes runner/format and projector/model from fields, config177 lacks Llama rootfs. Six blob pins now present in canonical Qwen PROVENANCE; public DATA header reads show modelGGUF3/320tensors45KV and projectorGGUF3/298tensors28KV; licenseApache2.0. No model execution or test on Windows. Preserve Llama parser/closed schema and controls. NEXT Qwen-specific exact dispatch with streaming model+projector facts, independent tiny controls, static qualification then Root Linux.
+
 - P8 GROK LITERAL CURRENT 2026-11-17 Codex helper p8_grok_completion for Root01a1e732/win-naji: added exactly two direct independent assertions in existing controls, builder.INSTALL_BIN_DIR == /data/bin/grok_cli/1.0.52/bin and ProviderId.GROK_CLI.value == grok_cli, both verified from actual source before edit. All original assertions preserved by AST multiset check, no product change. Ruff/format/strictmypy2 PASS; no broad pregate or Windows product run. Source based on lane87339b5ca7; Root final integrated affected qualification and candidate guard re-evaluation next. All actual A682 failures, runtime/installation/fullphase debt unchanged.
 
 - P8 REPORT RECONCILIATION 2026-11-17 Codex01a1e732: merged426f8d274 into same lane; report now names current6providers and real implemented packages versus unimplemented runtimes, carries original9621 evidence and actuala682 RED/ef7source repair, oldpause explicitlyhistorical. No product diff from this report merge. Current ef7source staticGREEN3 and Root source reviewAPPROVED; actual Linux/native/fullphase remainOPEN. Next updatedPR/current source qualification after P6fullgate resource release.
@@ -1648,6 +1650,8 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 - **Router test container trader-test (172.31.0.3):** available (independently verified 2026-10-30); since 2026-10-31 it runs test image 0.1.3 with root login for the test runner only (AGENTS.md section 3). Do not replay the original eight-line .rsc (its 03:48 NOT_EXECUTED receipt is in 4f8152af3 and .cache/sync-router/trader-test-execution-20261030.json; current evidence .cache/sync-router/trader-test-current-20261030.json).
 
 ## Work board (claim before you start; one line per task; open tasks only)
+
+| P8 Qwen bundle | Codex p8_codex_completion / Root01a1e732 / win-naji | ACTIVE exact approved Qwen row in existing producer/verifier only; retain Llama contract. Static/source work first; actual builds/runtime with Root. |
 
 | Task | Machine | State |
 |---|---|---|

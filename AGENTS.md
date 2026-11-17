@@ -192,7 +192,8 @@ they stay where Claude Code keeps them and on claude.ai.
   files with a name-first walker and the existing Git ignore policy; never let bulk Git
   status touch a forbidden basename before filtering. Apply windows_name_problem to metadata
   and names before any physical query so trailing-dot/space aliases cannot bypass that boundary;
-  accept check-ignore records only with complete NUL framing and consistent exit status.
+  accept Git tree/index/ignore records only with complete NUL framing and no empty or
+  duplicate records; check-ignore exit status must also agree with its output.
   Preserve refused WIP/refs, continue
   only eligible public work, and report PARTIAL/nonzero while any continuity debt remains.
 

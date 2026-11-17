@@ -441,3 +441,9 @@ unchanged and the new controls are UNRUN until their own frozen receipt.
 The twelve exact independent-review controls passed on fresh frozen75adaa1d45
 (0.30s) with HEAD/index/four input bytes and actual module origins held. The original
 30+decoder1 observations were retained; the public-WIP setup error is still unqualified.
+
+The final source audit extended that framing rule to raw tree/index records: split_z
+intentionally drops empty fields for other callers and was too permissive for a privacy fence.
+The fence now parses complete records itself and rejects empty/duplicate entries. Empty
+metadata remains valid only as the wholly empty byte string. Eight new inert controls are
+authored for this exact boundary, pending a separate frozen run.

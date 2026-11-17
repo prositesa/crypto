@@ -2677,8 +2677,12 @@ def _screen_worktree_records(raw: bytes, *, index: bool) -> set[str]:
     """Reject protected/unsupported NAME and OID metadata without touching file paths."""
     if raw and not raw.endswith(b"\0"):
         raise WorktreePrivacyError("UNQUALIFIED: truncated Git metadata")
+    records = raw[:-1].split(b"\0") if raw else []
+    if any(not record for record in records):
+        raise WorktreePrivacyError("UNQUALIFIED: empty Git metadata record")
     seen: set[str] = set()
-    for record in split_z(raw):
+    for encoded in records:
+        record = encoded.decode("utf-8", "surrogateescape")
         header, separator, name = record.partition("\t")
         fields = header.split()
         if (

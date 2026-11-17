@@ -2740,3 +2740,29 @@ def test_prestatus_malformed_ignore_output_preserves_unknown_public_wip(
     with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
         sync._ignored_public_paths(subject, {"public.txt": entry})
     assert operations == []
+
+
+@pytest.mark.parametrize("index", [False, True])
+@pytest.mark.parametrize("framing", ["empty", "empty_after", "duplicate"])
+def test_prestatus_tree_index_reject_empty_or_duplicate_records(
+    monkeypatch: pytest.MonkeyPatch, index: bool, framing: str
+) -> None:
+    record = (
+        (b"100644 " + b"b" * 40 + b" 0\tpublic.txt\0")
+        if index
+        else (b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+    )
+    raw = b"\0" if framing == "empty" else record + (b"\0" if framing == "empty_after" else record)
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+            sync._screen_worktree_records(raw, index=index)
+
+
+@pytest.mark.parametrize("index", [False, True])
+def test_prestatus_empty_tree_or_index_metadata_remains_supported(
+    monkeypatch: pytest.MonkeyPatch, index: bool
+) -> None:
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        assert sync._screen_worktree_records(b"", index=index) == set()

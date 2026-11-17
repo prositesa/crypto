@@ -306,6 +306,42 @@ def _read(bundle: Path) -> tuple[list[str], dict[str, object], dict[str, bytes]]
     return names, data, files
 
 
+def _expected_tar(wrapper: bytes, platform: bytes, manifest: dict[str, object]) -> bytes:
+    """Independent USTAR serialization of the fixed three-member bundle contract."""
+    manifest_bytes = (
+        json.dumps(
+            manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+        ).encode("ascii")
+        + b"\n"
+    )
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for name, payload in (
+            ("artifact/grok-1.0.52.tgz", wrapper),
+            ("artifact/grok-linux-arm64-1.0.52.tgz", platform),
+            ("manifest.json", manifest_bytes),
+        ):
+            entry = tarfile.TarInfo(name)
+            entry.type = tarfile.REGTYPE
+            entry.size = len(payload)
+            entry.mode = 0o644
+            entry.mtime = 0
+            entry.uid = entry.gid = 0
+            entry.uname = entry.gname = ""
+            archive.addfile(entry, io.BytesIO(payload))
+    return output.getvalue()
+
+
+def _encoding_checks(
+    raw: bytes, wrapper: bytes, platform: bytes, manifest: dict[str, object]
+) -> tuple[bool, bool]:
+    """The determinism control's independent tar and full gzip-header comparisons."""
+    return (
+        gzip.decompress(raw) == _expected_tar(wrapper, platform, manifest),
+        raw[:10] == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff",
+    )
+
+
 def _built_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
     wrapper, platform = _inputs(tmp_path, monkeypatch)
     output = tmp_path / "built.tar.gz"
@@ -522,6 +558,9 @@ def test_two_builds_are_identical_and_carry_both_tarballs_verbatim(
     assert one["bundle_sha256"] == _sha256(raw)
     assert one["status"] == "BUNDLE_CANDIDATE_BUILT_NOT_INSTALLABLE"
     names, data, files = _read(first)
+    # GNU-format and compression-level mutants still reproduce themselves. The independent
+    # USTAR serialization and full fixed header reject them (executed in the mutant table).
+    assert _encoding_checks(raw, wrapper.read_bytes(), platform.read_bytes(), data) == (True, True)
     assert names == [
         "artifact/grok-1.0.52.tgz",
         "artifact/grok-linux-arm64-1.0.52.tgz",
@@ -1255,6 +1294,18 @@ def _mutants() -> dict[str, tuple[tuple[str, str], ...]]:
                 'MANIFEST_MEMBER: Final = "bundle.json"',
             ),
         ),
+        "bundle-gnu-format": (
+            (
+                'mode="w", format=tarfile.USTAR_FORMAT) as archive:',
+                'mode="w", format=tarfile.GNU_FORMAT) as archive:',
+            ),
+        ),
+        "gzip-level-one": (
+            (
+                'mode="wb", filename="", mtime=0) as zipped:',
+                'mode="wb", filename="", mtime=0, compresslevel=1) as zipped:',
+            ),
+        ),
         "three-block-end-marker": (
             (
                 "TAR_END_BYTES: Final = 2 * TAR_BLOCK_BYTES",
@@ -1285,6 +1336,17 @@ def _bundle_member_names(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tup
         return tuple(archive.getnames())
 
 
+def _bundle_encoding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[bool, bool]:
+    """Run the determinism control's two encoding comparisons on one real build."""
+    wrapper, platform = _inputs(tmp_path, monkeypatch)
+    output = tmp_path / "encoding.tar.gz"
+    assert _outcome(wrapper, platform, output) == "BUILT"
+    manifest = _read(output)[1]
+    return _encoding_checks(
+        output.read_bytes(), wrapper.read_bytes(), platform.read_bytes(), manifest
+    )
+
+
 def _cases() -> dict[str, tuple[Runner, object]]:
     """Each measured control's runner and its outcome on the real builder."""
     cases: dict[str, tuple[Runner, object]] = {
@@ -1293,6 +1355,7 @@ def _cases() -> dict[str, tuple[Runner, object]]:
             "DIGEST_WITHOUT_MEASUREMENT",
         ),
         "healthy-build": (_healthy_outcome, "BUILT"),
+        "bundle-encoding": (_bundle_encoding, (True, True)),
         # The launcher control's own runner on its second body.
         "launcher-embedded": (
             functools.partial(_launcher_outcome, body=EMBEDDED_LAUNCHER),
@@ -1328,6 +1391,8 @@ MEASURED: tuple[tuple[str, str, object], ...] = (
     ("manifest-decoded_elf_header", "drop-unmeasured-field", "BUILT"),
     ("healthy-build", "launcher-other-interpreter", "VENDOR_CONTRACT"),
     ("healthy-build", "three-block-end-marker", "TAR_TRAILER"),
+    ("bundle-encoding", "bundle-gnu-format", (False, True)),
+    ("bundle-encoding", "gzip-level-one", (True, False)),
     # The containment check finds the node shebang on the second line, so the body builds.
     ("launcher-embedded", "launcher-containment", "BUILT"),
     # The renamed member sorts after both artifacts; _read's literal lookup then fails.
@@ -1370,7 +1435,8 @@ def test_named_mutant_measurement(
 ) -> None:
     # Lessons 46 and 81: each row's runner gives its outcome on the real builder first, then the
     # stated outcome on the mutant with the same inputs. The marker and launcher-embedded rows
-    # run the control's own runner and comparison. The manifest-decoded_elf_header,
+    # and bundle-encoding rows run the control's own runner and comparison. The
+    # manifest-decoded_elf_header,
     # bundle-member-names and healthy-build rows are outcome proxies: their changed outcome
     # implies that the control turns RED (its pytest.raises or code-path oracle, its literal
     # member names, every positive control), but they do not run that control itself. The

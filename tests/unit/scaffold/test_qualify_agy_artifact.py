@@ -208,6 +208,15 @@ def test_manifest_ambiguous_or_malformed_json_refused(
         agy.qualify(manifest, artifact)
 
 
+def test_approved_size_bounds_are_fixed_literals() -> None:
+    # A mutation of any real bound must fail independently of the smaller monkeypatched
+    # refusal fixtures below; those fixtures replace, rather than verify, the production limit.
+    assert agy.MAX_BINARY_BYTES == 256 * 1024 * 1024
+    assert agy.MAX_TAR_BYTES == 512 * 1024 * 1024
+    assert agy.MAX_MANIFEST_BYTES == 64 * 1024
+    assert agy.MAX_ARCHIVE_BYTES == 256 * 1024 * 1024
+
+
 @pytest.mark.parametrize(
     ("bound", "size", "reason"),
     [

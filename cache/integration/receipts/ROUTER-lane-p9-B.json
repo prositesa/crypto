@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane2-p9",
+ "label": "ROUTER-lane-p9-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROUTER-lane-p9-B",
+  "--",
+  "tests/architecture",
+  "tests/safebox/attestd/test_protocol.py",
+  "tests/safebox/attestd/test_render.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/trigger/test_plan_vocab.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T12:36:40Z",
+  "head": "553b65a41747b391bf6e49e88bed48fbadbe03ab",
+  "tree": "18d2c325343d50a01510efbdecc6d348ee521d9d",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "9528fc00801806eeb2d492e2bb1bb540eb0f4c96237041797825ca58980efc25"
+ },
+ "after": {
+  "utc": "2026-11-17T13:12:02Z",
+  "head": "553b65a41747b391bf6e49e88bed48fbadbe03ab",
+  "tree": "18d2c325343d50a01510efbdecc6d348ee521d9d",
+  "status_porcelain": [],
+  "tracked_files": 2505,
+  "tracked_index_sha256": "9528fc00801806eeb2d492e2bb1bb540eb0f4c96237041797825ca58980efc25"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]",
+  "RED ROUTER-lane-p9-B: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 7067}; .cache/linux-gate/ROUTER-lane-p9-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane2-p7",
+ "label": "DIAG-lane2-p7-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-lane2-p7-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_build_claude_bundle.py",
+  "tests/unit/deploy/test_verify_claude_bundle.py",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T12:43:17Z",
+  "head": "f685231c96ae0ef500c7cce24a46a509849ba12b",
+  "tree": "b2c388af484fbc6e1ee1049a900cdc17776b866d",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "2104729a812c7636f76efa3d8d546cafd1cd44dca1b699a469ef9adffb5e71b8"
+ },
+ "after": {
+  "utc": "2026-11-17T12:49:42Z",
+  "head": "f685231c96ae0ef500c7cce24a46a509849ba12b",
+  "tree": "b2c388af484fbc6e1ee1049a900cdc17776b866d",
+  "status_porcelain": [],
+  "tracked_files": 2509,
+  "tracked_index_sha256": "2104729a812c7636f76efa3d8d546cafd1cd44dca1b699a469ef9adffb5e71b8"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-lane2-p7-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -15,6 +15,10 @@
   "sync-backup/win-naji/cef21/p14-learn-autopsy-r4b",
   "sync-backup/win-naji/claude/diag-stop-stages",
   "sync-backup/win-naji/claude/diag-stop-stages-fix",
+  "sync-backup/win-naji/claude/diag-sweep/pr195",
+  "sync-backup/win-naji/claude/diag-sweep/pr196",
+  "sync-backup/win-naji/claude/diag-sweep/pr197",
+  "sync-backup/win-naji/claude/diag-sweep/pr198",
   "sync-backup/win-naji/claude/p07-bundle-properties-r6c",
   "sync-backup/win-naji/claude/p07-bundle-verify-r1b-fix6",
   "sync-backup/win-naji/claude/p07-census-index-r6b",
@@ -1424,7 +1428,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+ "commit": "7a7f2b2544126133ffaefff8c5285eaa68eff196",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -4968,6 +4972,11 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 2621,
+   "path": "cache/claude-85437152/checks-sweep-20261117/sweep.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "cache/claude-85437152/fv/LA-FV3-tools/__pycache__/",
    "reason": "excluded directory"
@@ -5263,11 +5272,6 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 26,
-   "path": "cache/claude-85437152/lanes-20261112/linux-legs-queue2.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 5727,
    "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p13-B/run-0001/router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
@@ -5373,7 +5377,22 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 15105,
+   "bytes": 18302,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p20-B/run-0001/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1591,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p20-B/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2616,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p20-B/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9771,
    "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p7-B/run-0001/router-pytest-B.log",
    "reason": "possible secret (secret assignment)"
   },
@@ -5383,8 +5402,23 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 1675,
+   "bytes": 1724,
    "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p7-B/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 12697,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p9-B/run-0001/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1449,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p9-B/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2305,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/ROUTER-lane-p9-B/run-0001/summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -5418,19 +5452,19 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 3118,
+   "bytes": 3123,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/router-run-p20.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3120,
    "path": "cache/claude-85437152/lanes-20261112/linux-runs/router-run-p7.txt",
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 0,
-   "path": "cache/claude-85437152/lanes-20261112/linux-runs/run2-p7-A.txt",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/claude-85437152/lanes-20261112/linux-runs/run2-p7-B.txt",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 3125,
+   "path": "cache/claude-85437152/lanes-20261112/linux-runs/router-run-p9.txt",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 1249280,
@@ -310653,7 +310687,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+   "commit": "7a7f2b2544126133ffaefff8c5285eaa68eff196",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -310743,7 +310777,7 @@
   },
   {
    "branch": "codex/p56-sync-prestatus-fence",
-   "commit": "0bf41b60124fe00e27f3e38224a9731863d826b3",
+   "commit": "ad26c9bfce96f3dda49cbfe411ad2f6de813d004",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-worktree"
   },
@@ -311064,6 +311098,30 @@
    "commit": "fc2936ea9712f161c65528d33c2ed7137e0888e6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane-p9"
+  },
+  {
+   "branch": "",
+   "commit": "acaca3e812b939e6cd296abdfc8ae6f1fb19af4a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane2-p20"
+  },
+  {
+   "branch": "",
+   "commit": "f685231c96ae0ef500c7cce24a46a509849ba12b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane2-p7"
+  },
+  {
+   "branch": "",
+   "commit": "b8fd8b8f6e3b0ddcbcd903cb3a2a06d2b19eba51",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane2-p8"
+  },
+  {
+   "branch": "",
+   "commit": "553b65a41747b391bf6e49e88bed48fbadbe03ab",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-lane2-p9"
   },
   {
    "branch": "",
@@ -314475,6 +314533,12 @@
   },
   {
    "branch": "",
+   "commit": "166cdc1455d90d8c9425dbf1eb67103bc79c2399",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-composite-bd82-t3a"
+  },
+  {
+   "branch": "",
    "commit": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-fresh4c-arm"
@@ -314484,6 +314548,18 @@
    "commit": "4c4200fc3c1153ab101696d04d7b4d7f388e248b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-fresh4c420-pg"
+  },
+  {
+   "branch": "",
+   "commit": "c49ad2534f625cc03c800d58d0ea1bacb7bc1684",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-listing-timing-t3a"
+  },
+  {
+   "branch": "",
+   "commit": "4c8ac057a9fb2bcc0736114f4bcac1ce91c70f4b",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-p5-loop-stacks-t3a"
   },
   {
    "branch": "",
@@ -314988,6 +315064,24 @@
    "commit": "cc5f2684ed50518ff891cb483dadd519442f0ab4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-portal-slot-fix-pg"
+  },
+  {
+   "branch": "",
+   "commit": "ad26c9bfce96f3dda49cbfe411ad2f6de813d004",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pr207-ad26"
+  },
+  {
+   "branch": "",
+   "commit": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pr207-pin"
+  },
+  {
+   "branch": "",
+   "commit": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-pr207-pin-b"
   },
   {
    "branch": "",

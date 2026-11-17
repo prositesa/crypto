@@ -1,0 +1,128 @@
+{
+ "label": "DIAG-lane2-p8-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]",
+  "failed: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]",
+  "failed: tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check"
+ ],
+ "started_utc": "2026-11-17T12:49:47.602450+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 507688,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 46.1,
+   "tail": "{\"files\": 2525, \"directories\": 208, \"skipped\": 0}",
+   "files": 2525,
+   "directories": 208,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2483.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 9944
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]",
+      "kind": "failed",
+      "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db",
+      "lines": [
+       "E       NameError: name '__file__' is not defined"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check",
+      "kind": "failed",
+      "fingerprint": "8ab763fedd04ba37b69e1b1e12dfbd366020682137cd8a00ab49c63a0df16b6b",
+      "lines": [
+       "E       AssertionError: assert 'PIN_TABLE' == 'BUILT'",
+       "E",
+       "E         - BUILT",
+       "E         + PIN_TABLE"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

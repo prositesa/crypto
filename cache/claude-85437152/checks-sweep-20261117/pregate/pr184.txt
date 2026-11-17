@@ -1,0 +1,47 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base e9e5c4bc8, HEAD 6fac84803, 19 changed files (15 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening", "tests/unit/dash/test_device_sources.py", "tests/unit/dash/test_devices.py", "tests/unit/deploy/test_wrappers_static.py", "tests/unit/domain/test_portal_devices.py", "tests/unit/domain/test_portal_security.py"]
+PREGATE RED:
+ - tests/unit/dash/test_device_sources.py:427: unpinned subject constant trader_domain.clock.NS_PER_MS in fixture/row/oracle
+ - tests/unit/dash/test_devices.py:254: unpinned subject constant trader_domain.portal_devices.DeviceStatus.IDLE_EXPIRED in fixture/row/oracle
+ - tests/unit/dash/test_devices.py:254: unpinned subject constant trader_domain.portal_devices.DeviceStatus.MAX_EXPIRED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:1007: unpinned subject constant trader_domain.portal_devices.DEFAULT_DEVICE_POLICY in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:1008: unpinned subject constant trader_domain.portal_devices.PairOutcome.ACCEPTED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:1009: unpinned subject constant trader_domain.portal_devices.DeviceStatus.ACTIVE in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:554: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:558: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:563: unpinned subject constant trader_domain.portal_devices.LOCKOUT_SCOPE in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:564: unpinned subject constant trader_domain.portal_devices.LockoutScope.GLOBAL in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:580: unpinned subject constant trader_domain.portal_devices.PairOutcome.EXPIRED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:583: unpinned subject constant trader_domain.portal_devices.PairOutcome.REPLAYED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:586: unpinned subject constant trader_domain.portal_devices.PairOutcome.LOCKED_OUT in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:600: unpinned subject constant trader_domain.portal_devices.PairOutcome.ACCEPTED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:601: unpinned subject constant trader_domain.portal_devices.PairOutcome.WRONG in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:602: unpinned subject constant trader_domain.portal_devices.PairOutcome.EXPIRED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:603: unpinned subject constant trader_domain.portal_devices.PairOutcome.LOCKED_OUT in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:606: unpinned subject constant trader_domain.portal_devices.PairOutcome.REPLAYED in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:625: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:658: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:664: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:827: unpinned subject constant trader_domain.portal_devices.DEFAULT_DEVICE_POLICY in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:838: unpinned subject constant trader_domain.portal_devices.MAX_MS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:873: unpinned subject constant trader_domain.portal_devices.UNVERIFIED_IOS_FALLBACK_COOKIE_NAME in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:901: unpinned subject constant trader_domain.portal_devices.UNVERIFIED_IOS_FALLBACK_COOKIE_NAME in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:963: unpinned subject constant trader_domain.portal_devices.MAX_COOKIE_HEADER_CHARS in fixture/row/oracle
+ - tests/unit/domain/test_portal_devices.py:965: unpinned subject constant trader_domain.portal_devices.MAX_COOKIE_HEADER_CHARS in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:669: unpinned subject constant trader_domain.portal_security.RequestKind.READ in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:767: unpinned subject constant trader_domain.portal_security.REFUSAL_STATUS in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:768: unpinned subject constant trader_domain.portal_security.RequestRefusal.MALFORMED in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:769: unpinned subject constant trader_domain.portal_security.RequestRefusal.HOST in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:770: unpinned subject constant trader_domain.portal_security.RequestRefusal.CLIENT in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:771: unpinned subject constant trader_domain.portal_security.RequestRefusal.METHOD in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:772: unpinned subject constant trader_domain.portal_security.RequestRefusal.ORIGIN in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:773: unpinned subject constant trader_domain.portal_security.RequestRefusal.SEC_FETCH_SITE in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:774: unpinned subject constant trader_domain.portal_security.RequestRefusal.MEDIA_TYPE in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:775: unpinned subject constant trader_domain.portal_security.RequestRefusal.CSRF_MISSING in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:776: unpinned subject constant trader_domain.portal_security.RequestRefusal.CSRF_UNPAIRED in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:777: unpinned subject constant trader_domain.portal_security.RequestRefusal.CSRF_MISMATCH in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:784: unpinned subject constant trader_domain.portal_security.REFUSAL_STATUS in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:840: unpinned subject constant trader_domain.portal_security.DEFAULT_REQUEST_POLICY in fixture/row/oracle
+ - tests/unit/domain/test_portal_security.py:898: unpinned subject constant trader_domain.portal_security.ResponseKind.API in fixture/row/oracle

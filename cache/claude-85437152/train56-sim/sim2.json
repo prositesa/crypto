@@ -1,0 +1,361 @@
+{
+ "base": "3fbb918b86eb9062dfa25e017dad681b0e603d77",
+ "merged": [
+  {
+   "pr": "207",
+   "commit": "cd98651f193469bcc8e8210417c02ebd6d0e5402",
+   "docs_resolved": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ]
+  },
+  {
+   "pr": "160",
+   "commit": "21a9ca6a867479dfcea360d0f71d7e222f86e88c",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+   ]
+  },
+  {
+   "pr": "182",
+   "commit": "fd7fd712fb684d290e4ce6600e252ed26bccdce8",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ]
+  },
+  {
+   "pr": "184",
+   "commit": "cd1326f1860b39df85918553c3357840a402be19",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ]
+  },
+  {
+   "pr": "185",
+   "commit": "78755fca06a8ed2751337393d9aa6acb0763dc8d",
+   "docs_resolved": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ]
+  },
+  {
+   "pr": "189",
+   "commit": "69fc5e074d7926a6ff4cd88b41bc5300db45154e",
+   "docs_resolved": [
+    "docs/HANDOFF.md"
+   ]
+  },
+  {
+   "pr": "191",
+   "commit": "9d598ec1937c474bfb420a5c675d0f3253e7422d",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+   ]
+  },
+  {
+   "pr": "192",
+   "commit": "dede8a2d3d97c1b846b3e465378595e47ca3ebc1",
+   "docs_resolved": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ]
+  },
+  {
+   "pr": "199",
+   "commit": "16d75a81019153f827e40585276ed500820c913b",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ]
+  },
+  {
+   "pr": "202",
+   "commit": "64ba32c2b96ce91d021a070267db8c53976c2205",
+   "docs_resolved": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ]
+  },
+  {
+   "pr": "129",
+   "commit": "32e965093203ff0c211a62ca9e8096cc0cd16118",
+   "docs_resolved": [
+    "docs/HANDOFF.md"
+   ]
+  },
+  {
+   "pr": "70",
+   "commit": "6b266e5dd3dd13b7ace274209324251f4f17edc1",
+   "docs_resolved": [
+    "docs/HANDOFF.md"
+   ]
+  },
+  {
+   "pr": "169",
+   "commit": "26bd100e942ce14b34d536b7ebaed435239d3d1e",
+   "docs_resolved": []
+  }
+ ],
+ "skipped": [
+  {
+   "pr": "188",
+   "branch": "codex/p5-http-anyio-review",
+   "code_conflicts": [
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "181",
+   "branch": "claude/p5-primary-receiver",
+   "code_conflicts": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 5
+  },
+  {
+   "pr": "180",
+   "branch": "codex/p5-paper-nonflat-recovery",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 4
+  },
+  {
+   "pr": "174",
+   "branch": "codex/p5-native-paper-protection",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 4
+  },
+  {
+   "pr": "134",
+   "branch": "codex/p5-native-order-machine",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "149",
+   "branch": "codex/p5-native-paper-issuer",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "156",
+   "branch": "codex/p5-native-reconciliation-runtime",
+   "code_conflicts": [
+    "scripts/linux_si9_root_control.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "162",
+   "branch": "codex/p5-native-paper-funding",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "164",
+   "branch": "codex/p5-native-paper-plans",
+   "code_conflicts": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "166",
+   "branch": "claude/p6-si9-init",
+   "code_conflicts": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "170",
+   "branch": "codex/p6-test-deploy-manifest",
+   "code_conflicts": [
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "176",
+   "branch": "codex/p6-si9-no-inherited-healthcheck",
+   "code_conflicts": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "177",
+   "branch": "codex/p56-gate-failure-progress",
+   "code_conflicts": [
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "178",
+   "branch": "codex/p6-si9-native-image-transport",
+   "code_conflicts": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "179",
+   "branch": "codex/p5-anyio-native-transport-controls",
+   "code_conflicts": [
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "200",
+   "branch": "codex/p6-public-market-stream",
+   "code_conflicts": [
+    "tests/architecture/test_tripwires.py"
+   ],
+   "doc_conflicts": 2
+  },
+  {
+   "pr": "201",
+   "branch": "codex/p6-native-release-facts",
+   "code_conflicts": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "doc_conflicts": 3
+  },
+  {
+   "pr": "83",
+   "branch": "codex/p5-e17-admin-reads",
+   "code_conflicts": [
+    "src/trader/store/repos/admin.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_native.py",
+    "tests/unit/service/test_admin_reads.py"
+   ],
+   "doc_conflicts": 1
+  },
+  {
+   "pr": "87",
+   "branch": "codex/p5-native-risk-reads",
+   "code_conflicts": [
+    "src/trader/sys/service/native_risk_reads.py",
+    "tests/unit/service/test_native_risk_reads.py"
+   ],
+   "doc_conflicts": 1
+  }
+ ],
+ "already": [],
+ "carrier": "26bd100e942ce14b34d536b7ebaed435239d3d1e"
+}

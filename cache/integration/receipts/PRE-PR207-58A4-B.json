@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-pr207-pin-b",
+ "label": "PRE-PR207-58A4-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "PRE-PR207-58A4-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T12:25:17Z",
+  "head": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+  "tree": "4851b9761292ee49074833319e33f87c74b23a3f",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "52eff2f26dd0a61d7fc5bc38f90845fbfe89afcde4d62a07d48f02e0900d971e"
+ },
+ "after": {
+  "utc": "2026-11-17T12:33:22Z",
+  "head": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+  "tree": "4851b9761292ee49074833319e33f87c74b23a3f",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "52eff2f26dd0a61d7fc5bc38f90845fbfe89afcde4d62a07d48f02e0900d971e"
+ },
+ "scope": {
+  "base": "3f6defa48ccb6ab6ac293ead49771f0533ae7eab",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py",
+   "tests/unit/test_laptop_consolidation.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN PRE-PR207-58A4-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

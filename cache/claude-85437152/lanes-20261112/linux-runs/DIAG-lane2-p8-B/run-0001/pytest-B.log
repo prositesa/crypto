@@ -1,0 +1,860 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/safebox/attestd/test_answer.py tests/safebox/attestd/test_live_watch.py tests/safebox/attestd/test_signin.py tests/safebox/attestd/test_spawn_profile.py tests/unit/brain tests/unit/deploy/test_brain_account_operation_policy.py tests/unit/deploy/test_build_cli_bundle.py tests/unit/deploy/test_build_grok_bundle.py tests/unit/deploy/test_build_ollama_model_bundle.py tests/unit/deploy/test_build_pinned_cli_bundle.py tests/unit/deploy/test_qualify_ollama_server_artifact.py tests/unit/deploy/test_verify_agy_bundle.py tests/unit/deploy/test_verify_grok_bundle.py tests/unit/deploy/test_verify_ollama_model_bundle.py tests/unit/deploy/test_verify_pinned_cli_bundle.py tests/unit/deploy/test_wrappers_static.py tests/unit/scaffold/test_qualify_agy_artifact.py
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+............F.F...FFFFFF................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+.........................................................F.............. [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+.................                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_installed_mode_0755_mutant_fails_the_admitted_mode_control ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_installed_mode_0755_mutan0')
+
+    def test_installed_mode_0755_mutant_fails_the_admitted_mode_control(tmp_path: Path) -> None:
+        # Lesson 81 mutant of the producer: the builder installs bin/agy with the archive mode.
+>       mutant = _mutant_builder(
+            "INSTALLED_FILE_MODE: Final = 0o555", "INSTALLED_FILE_MODE: Final = 0o755"
+        )
+
+tests/unit/deploy/test_build_cli_bundle.py:494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+_________ test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_builder_hashing_the_gzip_0')
+
+    def test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity(tmp_path: Path) -> None:
+        # Lesson 81 mutant of the producer: the builder hashes the gzip file instead of the tar.
+>       mutant = _mutant_builder(
+            '"tar_sha256": hashlib.sha256(archive).hexdigest(),',
+            '"tar_sha256": hashlib.sha256(bundle).hexdigest(),',
+        )
+
+tests/unit/deploy/test_build_cli_bundle.py:527: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+_______ test_named_mutant_turns_its_control_red[artifact-member-rename] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co0')
+mutant = 'artifact-member-rename'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+________ test_named_mutant_turns_its_control_red[bundle-format-rename] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co1')
+mutant = 'bundle-format-rename'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+__________ test_named_mutant_turns_its_control_red[bundle-gnu-format] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co2')
+mutant = 'bundle-gnu-format'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+_______ test_named_mutant_turns_its_control_red[manifest-member-rename] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co3')
+mutant = 'manifest-member-rename'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+_____ test_named_mutant_turns_its_control_red[tree-digest-without-format] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co4')
+mutant = 'tree-digest-without-format'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+_________ test_named_mutant_turns_its_control_red[tree-format-rename] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_named_mutant_turns_its_co5')
+mutant = 'tree-format-rename'
+
+    @pytest.mark.parametrize("mutant", sorted(NAMED_MUTANTS))
+    def test_named_mutant_turns_its_control_red(tmp_path: Path, mutant: str) -> None:
+        # Lessons 46 and 81: the same build and comparison on the real builder, then on its text
+        # with one named mutant. The literal control turns RED on exactly the named observations,
+        # while the old oracle, read from the same (now mutated) builder, still agrees: that old
+        # control was GREEN under this mutant.
+        original, replacement, changed, old_oracle = NAMED_MUTANTS[mutant]
+        healthy, mutated = tmp_path / "healthy", tmp_path / "mutant"
+        healthy.mkdir()
+        mutated.mkdir()
+        genuine = _built(builder, healthy)
+        assert _literal_view(genuine) == EXPECTED_VIEW
+        assert old_oracle(builder, genuine)
+>       module = _mutant_builder(original, replacement)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_build_cli_bundle.py:728: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/deploy/test_build_cli_bundle.py:174: in _mutant_builder
+    exec(  # noqa: S102 - the repository's own builder source with one literal mutation.
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Build a deterministic agy CLI bundle from a statically qualified official artifact.
+    
+    Phase 8 / brain B10 input preparation only. The existing ``qualify`` producer validates an
+    immutable snapshot of the vendor input. This tool adds no installation, execution, network,
+    production-tree pin, activation or runtime-readiness authority, and no signature verification
+    is claimed: the vendor manifest's SHA512 is a checksum, not a release signature.
+    
+    The bundle uses the common ``trader.cli-bundle.v1`` envelope of the Claude bundle
+    (build_claude_bundle.py on the Phase 7 lane): ``artifact_path``, ``artifact_format``,
+    ``artifact_bytes``, ``artifact_sha256``, ``candidate_installed_tree_inventory``,
+    ``candidate_installed_tree_sha256`` and the false flags ``installed_tree_measured``,
+    ``signature_verified``, ``executed`` and ``installed``. The agy artifact is the vendor's
+    gzip tar (``artifact_format`` ``tar-gz``), so the bundle also keeps ``vendor_sha512``,
+    ``source_url`` and ``source_manifest_sha256`` from the qualified vendor manifest.
+    
+    The tree digest is SHA-256 of canonical compact ASCII JSON, followed by LF, with this shape:
+    ``{"format":"trader.cli-tree.v1","files":[{"bytes":...,"mode":"0555","path":"bin/agy",
+    "sha256":"..."}]}``. Files are sorted by path. This binds every declared file's path, size,
+    content hash and mode after unpacking; directory ownership and installation checks remain with
+    the privileged installer. The mode is the INSTALLED mode: bin/agy 0555 is the only executable
+    file mode IMAGE ``deploy/router/brain_root_policy.py`` ``tree_sha256`` admits (files 0444/0555
+    only, nothing writable). The vendor's archive mode 0755 stays the archive check inside
+    ``scripts/qualify_agy_artifact.py``; this builder maps that one qualified row to 0555 and
+    refuses any other layout.
+    
+    The separately named ``candidate_installed_tree_*`` fields follow IMAGE's ``brain.cli.tree.v1``
+    contract for the intended read-only installation: bin/0755 and bin/agy0555. They are not an
+    observation of actual root ownership or an accepted runtime pin. The installer and original
+    IMAGE policy must measure the real installed tree before any activation.
+    
+    Identity: ``tar_sha256`` is the SHA256 of the uncompressed USTAR serialisation and is the
+    encoder-independent identity of the bundle; ``bundle_sha256`` identifies only this gzip file.
+    The same tar deflates to different bytes under different zlib builds (Phase 7 measured 101014
+    bytes under zlib-ng and 100989 under classic zlib for one input), so only the tar digest can
+    be compared across hosts.
+    """
+    
+    import argparse
+    import gzip
+    import hashlib
+    import io
+    import json
+    import os
+    import re
+    import stat
+    import sys
+    import tarfile
+    import tempfile
+    from collections.abc import Sequence
+    from pathlib import Path
+    from typing import Final
+    
+    # Direct isolated CLI execution loads only this repository's sibling qualifier.
+    if __package__ in {None, ""}:
+>       sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+                                    ^^^^^^^^
+E       NameError: name '__file__' is not defined
+
+scripts/deploy/build_cli_bundle.py:55: NameError
+____________ test_qwen_projector_control_detects_the_removed_check _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_qwen_projector_control_de0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74995103be70>
+
+    def test_qwen_projector_control_detects_the_removed_check(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Execute the same corrupt-projector input with the actual decoding line removed."""
+        inputs = _qwen_inputs(
+            tmp_path,
+            monkeypatch,
+            layers=((QWEN_PROJECTOR_TYPE, b"BAD!" + QWEN_PROJECTOR_BYTES[4:]), *QWEN_LAYERS[1:]),
+        )
+        assert _outcome(builder, inputs, QWEN) == "GGUF_MAGIC"
+        source = _builder_text()
+        anchor = "projector = _gguf(heads[projectors[0].sha256]) if projectors else None"
+        assert source.count(anchor) == 1
+        mutant = ModuleType(builder.__name__ + "_qwen_projector_mutant")
+        mutant.__file__ = str(builder.__file__)
+        monkeypatch.setitem(sys.modules, mutant.__name__, mutant)
+        exec(  # noqa: S102 - exact source mutant
+            compile(
+                source.replace(anchor, "projector = {} if projectors else None"),
+                str(builder.__file__),
+                "exec",
+            ),
+            mutant.__dict__,
+        )
+        mutant.__dict__["PINS"] = builder.PINS
+>       assert _outcome(mutant, inputs, QWEN) == "BUILT"
+E       AssertionError: assert 'PIN_TABLE' == 'BUILT'
+E         
+E         - BUILT
+E         + PIN_TABLE
+
+tests/unit/deploy/test_build_ollama_model_bundle.py:1492: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]
+FAILED tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]
+FAILED tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check
+9 failed, 9944 passed in 2487.18s (0:41:27)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T12:49:53.738742+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 507512, "steps": {"snapshot": {"exit": 0, "seconds": 40.0, "tail": "{\"files\": 2525, \"directories\": 208, \"skipped\": 0}", "files": 2525, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2490.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 9944}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]", "kind": "failed", "fingerprint": "55076a727282c78e25f089f556835201bf9ceb1985e46cfc7904881473f2b6db", "lines": ["E       NameError: name '__file__' is not defined"]}, {"id": "tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check", "kind": "failed", "fingerprint": "8ab763fedd04ba37b69e1b1e12dfbd366020682137cd8a00ab49c63a0df16b6b", "lines": ["E       AssertionError: assert 'PIN_TABLE' == 'BUILT'", "E", "E         - BUILT", "E         + PIN_TABLE"]}], "skips": {}, "skip_ids": {}}}}}

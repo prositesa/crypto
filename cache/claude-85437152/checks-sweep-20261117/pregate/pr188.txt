@@ -1,0 +1,10 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base aa4b0a95f, HEAD 8965b3b54, 20 changed files (6 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/contract/transport/test_lifecycle.py", "tests/safebox/gate/test_si5c_system.py", "tests/unit/deploy/test_wrappers_static.py", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_linux_gate_serial.py", "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_lock.py", "tests/unit/scaffold/test_root_namespace_view.py"]
+PREGATE RED:
+ - tests/contract/transport/test_lifecycle.py:535: unpinned subject constant trader.adapters.base.transport.FaultPhase.READ in fixture/row/oracle
+ - tests/contract/transport/test_lifecycle.py:536: unpinned subject constant trader.adapters.base.transport.FaultClass.TIMEOUT in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1422: unpinned subject constant scripts.linux_gate.FILE_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1424: unpinned subject constant scripts.linux_gate.DIRECTORY_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1426: unpinned subject constant scripts.linux_gate.FILE_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1427: unpinned subject constant scripts.linux_gate.NS_PER_S in fixture/row/oracle

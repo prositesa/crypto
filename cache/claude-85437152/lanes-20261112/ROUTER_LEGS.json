@@ -166,5 +166,72 @@
   "findings": [
    "new pytest failed in leg B: tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed"
   ]
+ },
+ {
+  "lane": "p9",
+  "head": "553b65a41747b391bf6e49e88bed48fbadbe03ab",
+  "label": "ROUTER-lane-p9-B",
+  "recorded": "2026-11-17 13:12 UTC",
+  "verdict": "RED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 7067
+  },
+  "seconds": 2072.4,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p9-B-20261117T123719Z",
+  "machine": "aarch64",
+  "failures": [
+   "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+  ],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": [
+   "new pytest failed in leg B: tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]"
+  ]
+ },
+ {
+  "lane": "p20",
+  "head": "acaca3e812b939e6cd296abdfc8ae6f1fb19af4a",
+  "label": "ROUTER-lane-p20-B",
+  "recorded": "2026-11-17 13:36 UTC",
+  "verdict": "RED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 2370
+  },
+  "seconds": 1424.3,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p20-B-20261117T131246Z",
+  "machine": "aarch64",
+  "failures": [
+   "tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+  ],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": [
+   "new pytest failed in leg B: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]"
+  ]
+ },
+ {
+  "lane": "p7",
+  "head": "f685231c96ae0ef500c7cce24a46a509849ba12b",
+  "label": "ROUTER-lane-p7-B",
+  "recorded": "2026-11-17 14:00 UTC",
+  "verdict": "GREEN",
+  "outcomes": {
+   "passed": 1530
+  },
+  "seconds": 1381.6,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p7-B-20261117T133741Z",
+  "machine": "aarch64",
+  "failures": [],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": []
  }
 ]

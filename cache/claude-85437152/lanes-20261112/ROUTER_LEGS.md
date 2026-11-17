@@ -12,6 +12,9 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 | p16 | 6db9819ea | GREEN | passed 2900 | 1410.1 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p18 | bf9069ae6 | RED | failed 4, passed 3927 | 6653.6 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p17 | 9fbd6d51b | RED | failed 1, passed 4218 | 6800.7 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p9 | 553b65a41 | RED | failed 1, passed 7067 | 2072.4 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p20 | acaca3e81 | RED | failed 1, passed 2370 | 1424.3 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p7 | f685231c9 | GREEN | passed 1530 | 1381.6 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 
 ## p18 failed tests
 - tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files
@@ -21,4 +24,10 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 
 ## p17 failed tests
 - tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed
+
+## p9 failed tests
+- tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]
+
+## p20 failed tests
+- tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
 

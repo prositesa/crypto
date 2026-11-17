@@ -1,0 +1,427 @@
+{
+ "base": "3fbb918b86eb9062dfa25e017dad681b0e603d77",
+ "merged": [
+  {
+   "pr": "169",
+   "commit": "c83099f5eb7439c907749b47e20dd7f5538a58b5"
+  }
+ ],
+ "conflicts": [
+  {
+   "pr": "207",
+   "branch": "codex/p56-sync-prestatus-fence",
+   "files": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 2
+  },
+  {
+   "pr": "188",
+   "branch": "codex/p5-http-anyio-review",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "181",
+   "branch": "claude/p5-primary-receiver",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-5/report.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md",
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 21
+  },
+  {
+   "pr": "180",
+   "branch": "codex/p5-paper-nonflat-recovery",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 16
+  },
+  {
+   "pr": "174",
+   "branch": "codex/p5-native-paper-protection",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 16
+  },
+  {
+   "pr": "134",
+   "branch": "codex/p5-native-order-machine",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 11
+  },
+  {
+   "pr": "149",
+   "branch": "codex/p5-native-paper-issuer",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 12
+  },
+  {
+   "pr": "156",
+   "branch": "codex/p5-native-reconciliation-runtime",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "scripts/linux_si9_root_control.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 12
+  },
+  {
+   "pr": "162",
+   "branch": "codex/p5-native-paper-funding",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 12
+  },
+  {
+   "pr": "164",
+   "branch": "codex/p5-native-paper-plans",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/control_fallback_codec.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_control_fallback_codec.py",
+    "tests/unit/service/test_control_runtime.py"
+   ],
+   "count": 12
+  },
+  {
+   "pr": "160",
+   "branch": "codex/p5-paper-market-quantity",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md"
+   ],
+   "count": 2
+  },
+  {
+   "pr": "166",
+   "branch": "claude/p6-si9-init",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "count": 5
+  },
+  {
+   "pr": "170",
+   "branch": "codex/p6-test-deploy-manifest",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "176",
+   "branch": "codex/p6-si9-no-inherited-healthcheck",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "count": 5
+  },
+  {
+   "pr": "177",
+   "branch": "codex/p56-gate-failure-progress",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "178",
+   "branch": "codex/p6-si9-native-image-transport",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "count": 6
+  },
+  {
+   "pr": "179",
+   "branch": "codex/p5-anyio-native-transport-controls",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "tests/unit/scaffold/test_linux_gate.py"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "182",
+   "branch": "codex/p6-canary-context-current",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "184",
+   "branch": "codex/p6-portal-device-custody",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "185",
+   "branch": "codex/p6-canary-schedule",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "189",
+   "branch": "codex/p6-canary-verdict",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "191",
+   "branch": "codex/p6-current-status-data",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ],
+   "count": 4
+  },
+  {
+   "pr": "192",
+   "branch": "codex/p6-canary-timers",
+   "files": [
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "199",
+   "branch": "codex/p6-portal-arabic-assets",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "200",
+   "branch": "codex/p6-public-market-stream",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "201",
+   "branch": "codex/p6-native-release-facts",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "docs/spec/readme-answers.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+   ],
+   "count": 6
+  },
+  {
+   "pr": "202",
+   "branch": "codex/p6-market-schema-metadata",
+   "files": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "129",
+   "branch": "codex/p6-claimed-unknown-interop",
+   "files": [
+    "docs/HANDOFF.md"
+   ],
+   "count": 1
+  },
+  {
+   "pr": "83",
+   "branch": "codex/p5-e17-admin-reads",
+   "files": [
+    "docs/HANDOFF.md",
+    "src/trader/store/repos/admin.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_admin_native.py",
+    "tests/unit/service/test_admin_reads.py"
+   ],
+   "count": 8
+  },
+  {
+   "pr": "87",
+   "branch": "codex/p5-native-risk-reads",
+   "files": [
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/native_risk_reads.py",
+    "tests/unit/service/test_native_risk_reads.py"
+   ],
+   "count": 3
+  },
+  {
+   "pr": "70",
+   "branch": "codex/p6-status-intent",
+   "files": [
+    "docs/HANDOFF.md"
+   ],
+   "count": 1
+  }
+ ],
+ "already": [],
+ "carrier": "c83099f5eb7439c907749b47e20dd7f5538a58b5"
+}

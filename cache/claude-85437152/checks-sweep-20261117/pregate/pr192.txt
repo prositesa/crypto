@@ -1,0 +1,49 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base 0f94522cd, HEAD 92977a628, 33 changed files (28 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/integration/brain/test_core_runner_loopback.py", "tests/unit/brain", "tests/unit/deploy/test_wrappers_static.py", "tests/unit/service"]
+PREGATE RED:
+ - tests/unit/brain/test_canary_budget_availability.py:253: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:253: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:264: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:264: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:281: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:29: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:30: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:374: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/brain/test_canary_budget_availability.py:396: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_history.py:100: unpinned subject constant trader_domain.brain_canary_schedule.CanaryTrigger.BACKOFF in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_history.py:100: unpinned subject constant trader_domain.brain_canary_schedule.CanaryTrigger.IDLE24H in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:18: unpinned subject constant trader_domain.brain_canary_schedule.CanaryTrigger.BACKOFF in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:19: unpinned subject constant trader_domain.brain_canary_schedule.CanaryTrigger.QUOTA_RESET in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:20: unpinned subject constant trader_domain.brain_canary_schedule.CanaryTrigger.IDLE24H in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:50: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:60: unpinned subject constant trader_domain.brain_ids.MAX_INT64 in fixture/row/oracle
+ - tests/unit/brain/test_canary_schedule_ids.py:68: unpinned subject constant trader_domain.brain_ids.MAX_INT64 in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:118: unpinned subject constant trader_domain.brain_records.RECORD_PAIRS in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:118: unpinned subject constant trader_domain.brain_records.RecordKind.CANARY_VERDICT in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:143: unpinned subject constant trader_domain.brain_records.CanaryVerdict.REJECTED in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:219: unpinned subject constant trader_domain.brain_records.RecordKind.CANARY_VERDICT in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:281: unpinned subject constant trader_domain.brain_records.CanaryVerdict.ACCEPTED_CURRENT in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_journal.py:314: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_runtime.py:132: unpinned subject constant trader_domain.brain_records.CanaryVerdict.ACCEPTED_CURRENT in fixture/row/oracle
+ - tests/unit/brain/test_canary_verdict_runtime.py:132: unpinned subject constant trader_domain.brain_records.CanaryVerdict.REJECTED in fixture/row/oracle
+ - tests/unit/brain/test_records.py:507: unpinned subject constant trader_domain.brain_records.RecordKind.CANARY_VERDICT in fixture/row/oracle
+ - tests/unit/brain/test_records.py:512: unpinned subject constant trader_domain.brain_records.RecordKind.CANARY_VERDICT in fixture/row/oracle
+ - tests/unit/service/canary_status_fixture.py:139: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI.value in fixture/row/oracle
+ - tests/unit/service/canary_status_fixture.py:309: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/service/canary_status_fixture.py:55: unpinned subject constant trader_domain.brain_catalog.ProviderId.CODEX_CLI in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:222: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:424: unpinned subject constant trader_domain.brain_canary_schedule.IDLE_NS in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:427: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:428: unpinned subject constant trader_domain.brain_wire.BrainReason.QUOTA_EXHAUSTED in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:429: unpinned subject constant trader_domain.brain_wire.BrainReason.NOT_SIGNED_IN in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:430: unpinned subject constant trader_domain.brain_wire.BrainReason.CLI_ERROR in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:445: unpinned subject constant trader_domain.brain_canary_schedule.IDLE_NS in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:467: unpinned subject constant trader_domain.brain_records.CanaryVerdict.ACCEPTED_CURRENT in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:467: unpinned subject constant trader_domain.brain_records.CanaryVerdict.REJECTED in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_backoff.py:596: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_schedule.py:658: unpinned subject constant trader_domain.clock.NS_PER_S in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_schedule.py:830: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_schedule.py:931: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_schedule.py:935: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle
+ - tests/unit/service/test_brain_canary_schedule.py:989: unpinned subject constant trader_domain.brain_catalog.ProviderId.CLAUDE_CLI in fixture/row/oracle

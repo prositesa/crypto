@@ -1,0 +1,31 @@
+{
+ "label": "ROUTER-lane-p9-B",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/brain/test_candidates.py::test_an_owner_control_holds_and_its_mutant_turns_it_red[owner-journal-custody]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "902e43da30103ded6a5e3c220f4ad34941b9908613fec22e0974d9e447a4651b",
+   "lines": [
+    "E       Failed: DID NOT RAISE CandidateRefusedError"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

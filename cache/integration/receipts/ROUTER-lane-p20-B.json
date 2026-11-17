@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane2-p20",
+ "label": "ROUTER-lane-p20-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROUTER-lane-p20-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_routeros_static.py",
+  "tests/unit/domain/test_deploy_checklist.py",
+  "tests/unit/domain/test_ops_alerts.py",
+  "tests/unit/domain/test_release_gates.py",
+  "tests/unit/domain/test_release_model_mutants.py",
+  "tests/unit/domain/test_release_status.py",
+  "tests/unit/domain/test_restore_plan.py",
+  "tests/unit/domain/test_wizard_status.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T13:12:05Z",
+  "head": "acaca3e812b939e6cd296abdfc8ae6f1fb19af4a",
+  "tree": "9f806cc6dcc100dce24f27c85965aa14a3beef3e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "c7f65f76a5a44782043990f38b750944bd7abecbdc9318a52cb322155e0c48a5"
+ },
+ "after": {
+  "utc": "2026-11-17T13:36:42Z",
+  "head": "acaca3e812b939e6cd296abdfc8ae6f1fb19af4a",
+  "tree": "9f806cc6dcc100dce24f27c85965aa14a3beef3e",
+  "status_porcelain": [],
+  "tracked_files": 2501,
+  "tracked_index_sha256": "c7f65f76a5a44782043990f38b750944bd7abecbdc9318a52cb322155e0c48a5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]",
+  "RED ROUTER-lane-p20-B: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 2370}; .cache/linux-gate/ROUTER-lane-p20-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

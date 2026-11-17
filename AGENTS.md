@@ -832,6 +832,14 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
 
+- When adding an awaited shutdown component, keep existing owned-task cancellation, await and cleanup in finally so failure of the new component cannot skip original teardown. Check propagation of the original owner error and retirement of genuine owned tasks; Future completion alone proves no process, slot or debit retirement.
+
+- A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
+
+- Deferred original work observes unfinished original queued Futures and actual original queue or pending-entry retirement. Notify only after original removal and final queue shape; a terminal Future alone retires no native debt. A wake rechecks current facts for an unattempted source and changes no debit, refund, retry, admission or readiness rule.
+
+- During native queue sweeps, never infer idle from the published heap alone. Treat any original queued ID not represented in the actual published heap or pending owner as busy until original publication/retirement; notifications only request fresh checks. Regression controls must interleave genuine other-provider send and original Future wake, then finish original calls/accounting before the idle oracle.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

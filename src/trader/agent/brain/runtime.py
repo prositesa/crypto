@@ -597,6 +597,7 @@ class BrainRuntime:
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
         self._signins: dict[str, _SignIn] = {}
         self._wake = asyncio.Event()
+        self._canary_event: asyncio.Event | None = None
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._account_operation_retirement: AccountOperationRetirement | None = None
@@ -1647,6 +1648,12 @@ class BrainRuntime:
             raise RuntimeRefusedError("RUNNER_UNAVAILABLE")
         return session
 
+    def bind_canary_event(self, event: asyncio.Event) -> None:
+        """Bind a Core wake only; the consumer must acquire its own native facts."""
+        if type(event) is not asyncio.Event or self._canary_event is not None or self._closed:
+            raise RuntimeRefusedError("CANARY_NOTIFICATION_OWNER_REQUIRED")
+        self._canary_event = event
+
     def wake(self) -> None:
         self._wake.set()
 
@@ -1816,6 +1823,8 @@ class BrainRuntime:
                 {name: getattr(receipt.report, name) for name in ProviderStatusReport.model_fields},
                 strict=True,
             )
+            if self._canary_event is not None:
+                self._canary_event.set()
 
     def signin_event(self, session: Session, event: SignInEvent) -> None:
         """Called only by the native listener for its kernel-checked current runner."""
@@ -2164,6 +2173,7 @@ class BrainRuntime:
                 now = self.clock.now_utc_ns()
                 self._expire(now)
                 retained = []
+                queue_retired = False
                 while self._queue:
                     row = heapq.heappop(self._queue)
                     queued = row[3]
@@ -2173,8 +2183,11 @@ class BrainRuntime:
                         retained.append(row)
                         continue
                     self._queued.discard(queued.job.request.request_id)
+                    queue_retired = True
                 self._queue[:] = retained
                 heapq.heapify(self._queue)
+                if queue_retired and self._canary_event is not None:
+                    self._canary_event.set()
                 deadlines = (
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
@@ -2205,6 +2218,8 @@ class BrainRuntime:
             if now > pending.debit.deadline_utc_ns:
                 self._refuse(pending.queued, "DEADLINE_ELAPSED")
                 del self._pending[key]
+                if self._canary_event is not None:
+                    self._canary_event.set()
 
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
         if (
@@ -2285,6 +2300,8 @@ class BrainRuntime:
             self._probe(pending, native)
         self._state(native)
         del self._pending[native.request_id]
+        if self._canary_event is not None:
+            self._canary_event.set()
         receipt = CallReceipt(native, parsed, entry.record_hash)
         if not pending.queued.future.done():
             pending.queued.future.set_result(receipt)

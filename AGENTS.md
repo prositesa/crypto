@@ -186,6 +186,13 @@ they stay where Claude Code keeps them and on claude.ai.
 
 ## 4. Rules while working
 
+- Before any worktree status/add/read-tree or integration path access, screen its current raw
+  HEAD/tree/index NAME and OID metadata without blob sizes. A protected alias, unsupported
+  entry or failed inventory is UNQUALIFIED, never an empty/clean tree. Discover untracked
+  files with a name-first walker and the existing Git ignore policy; never let bulk Git
+  status touch a forbidden basename before filtering. Preserve refused WIP/refs, continue
+  only eligible public work, and report PARTIAL/nonzero while any continuity debt remains.
+
 - HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair, terminal
   check result, review disposition or merge, update the existing `docs/HANDOFF.md` current Now,
   corresponding work-board row and current summary in the SAME commit as the work/result it describes;

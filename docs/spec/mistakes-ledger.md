@@ -393,3 +393,27 @@ The original native offline buildP8-ACTUAL-BUNDLES-A682 failed before inputs at 
 ### 2026-11-17 Phase8 static input-selection false positive
 
 The first full current guard run on b5c765bd refused test_fakecli.py:273 SPECS while choosing actual stdin. The source was not an expected-value oracle. Its real replay independently checks observed stdin digest by run kind. A reviewed finite proof now binds _stdin_of, both consuming controls, reference/import and exact AST compare; changed source or a generic if-oracle remains refused. Guard/controlflow-fix preserves old helper/pregate, original RED,64static controls and Root review. No product test was rerun for this tool repair.
+
+
+### 2026-11-17 — Worktree status preceded the protected-name/OID screen
+
+The retained actual preflight e973610f identified an old registered worktree whose metadata
+names the protected historical object under a public-looking alias. The current synchronizer
+called `git status --untracked-files=all` before WIP filtering; Git could inspect a protected
+physical input before the later name filter. No actual sync/status was executed in this repair,
+no protected body was read, and the original refusal remains evidence rather than a lock result.
+PR173/171 were inspected through metadata and only individually screened public source blobs;
+their local-copy name filter did not cover this pre-status boundary.
+
+The bounded correction screens raw HEAD/tree/index metadata first (no blob size query),
+uses a name-first public discovery walk with Git's ignore decision and tracked-only status,
+and refuses links, unsupported entries and failed reads explicitly. Integration targets and
+outgoing known protected objects are fenced before physical access/push; eligible public WIP
+and prior refs remain preserved. Refused worktrees carry unknown dirty state and make the round
+PARTIAL/UNQUALIFIED with nonzero exit. The guard does not claim to discover unknown physical
+aliases by reading or hashing them. New finite inert controls cover these boundaries; runtime
+qualification, independent review and actual sync release are separate pending steps.
+
+Actual fetch/read_remote and historical Git delta handling remain outside this bounded
+qualification; no real sync is released. Known protected merge ancestry is refused through
+object-ID metadata before Git can read a historical merge base.

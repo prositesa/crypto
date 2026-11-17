@@ -438,6 +438,7 @@ def test_approved_pins_are_the_measured_literals() -> None:
     )
     assert builder.MEMBER_MTIME == 499162500
     assert builder.PAYLOAD_MEMBER == "package/bin/grok.br"
+    assert builder.INSTALL_BIN_DIR == "/data/bin/grok_cli/1.0.52/bin"
     assert builder.INSTALL_TARGET == "/data/bin/grok_cli/1.0.52/bin/grok"
     assert builder.INSTALL_MODE == 0o555
 

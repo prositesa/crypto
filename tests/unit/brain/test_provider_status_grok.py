@@ -60,6 +60,7 @@ def _stdout(scenario: str) -> str:
 def test_the_fixture_texts_are_the_ones_these_controls_rely_on() -> None:
     # Mutant pin-moved (GROK_VERSION_PIN "1.0.53") turns the pin RED here and the signed-in
     # control RED below (executed in test_a_moved_pin_turns_the_signed_in_control_red).
+    assert ProviderId.GROK_CLI.value == "grok_cli"
     assert GROK_VERSION_PIN == "1.0.52" == APPROVED_VERSION
     assert _stdout("K02") == "grok 1.0.52 (0920c8169e27)\n"
     assert _stdout("S12") == "grok 1.0.53 (0920c8169e27)\n"

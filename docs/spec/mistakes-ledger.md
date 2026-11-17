@@ -437,3 +437,7 @@ name-first discovery and the cache filter before any entry query. Ignore output 
 NUL-complete, nonempty exit0 records, empty exit1 output, no empty/duplicate records and only
 queried names. Twelve new inert controls cover these exact findings; all earlier outcomes remain
 unchanged and the new controls are UNRUN until their own frozen receipt.
+
+The twelve exact independent-review controls passed on fresh frozen75adaa1d45
+(0.30s) with HEAD/index/four input bytes and actual module origins held. The original
+30+decoder1 observations were retained; the public-WIP setup error is still unqualified.

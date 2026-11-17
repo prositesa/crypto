@@ -1,6 +1,6 @@
-"""Local model (Ollama) provider and bridge.
+"""Local Ollama adapter, .cache/brain-design/PLAN.md B14 (Phase 8).
 
-Owner document: AI_PROVIDERS.md.
-Filled in: Phase 8 (AR-P-08).
-Step 1b adds nothing here unless the phase above names Phase 1.
+Source preparation only until the separately reviewed scope patch and original
+runtime integration are adopted. DOC/SYNTHETIC tests do not establish a running
+model, installed service, native performance or provider readiness.
 """

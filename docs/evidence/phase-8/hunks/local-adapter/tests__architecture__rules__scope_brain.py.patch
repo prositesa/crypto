@@ -1,0 +1,42 @@
+diff --git a/tests/architecture/rules/scope_brain.py b/tests/architecture/rules/scope_brain.py
+--- a/tests/architecture/rules/scope_brain.py
++++ b/tests/architecture/rules/scope_brain.py
+@@ -30,6 +30,7 @@
+         "trader_harness.providers.claude",
+         "trader_harness.providers.gemini",
+         "trader_harness.providers.grok",
++        "trader_harness.providers.local",
+         "trader_harness.supervisor",
+     }
+ )
+@@ -37,6 +38,20 @@
+ task B6 opens supervisor, B7 opens only trader.agent.brain; B13 owns the provider rows)."""
+ 
+ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
++    Grant(
++        "src/trader_harness/providers/local/ollama.py",
++        "SCOPE-NET",
++        "imports httpx2",
++        BRAIN_PLAN + " B14; HTTP row423; Root/P6 reviewed patch preparation",
++        "Only fixed loopback Ollama generate/tags; no arbitrary URL, proxy, redirect or tools.",
++    ),
++    Grant(
++        "src/trader_harness/providers/local/ollama.py",
++        "SCOPE-STREAM",
++        "literal 'POST'",
++        BRAIN_PLAN + " B14; HTTP row423; Root/P6 narrow loopback method amendment",
++        "Only the fixed POST method of 127.0.0.1:11434/api/generate, never exchange writes.",
++    ),
+     Grant(
+         "src/trader/sys/service/brain_account_operation.py",
+         "SCOPE-NET",
+@@ -144,5 +159,7 @@
+ """Exact local attestd/core-link/sign-in/STATUS and distinct ACCOUNTOP rows;
+ no process or restricted grants."""
+ 
+-PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
+-"""The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail). Empty until B6."""
++PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = (
++    ("src/trader_harness/providers/local/ollama.py", "SCOPE-STREAM", "literal 'POST'"),
++)
++"""Exact restricted rows, including B14 fixed-loopback generation; no general HTTP grant."""

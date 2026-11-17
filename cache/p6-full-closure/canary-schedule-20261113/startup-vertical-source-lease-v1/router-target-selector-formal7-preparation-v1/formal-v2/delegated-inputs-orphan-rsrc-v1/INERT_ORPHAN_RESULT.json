@@ -1,0 +1,50 @@
+{
+  "status": "PASS_PUBLIC_INERT_ONLY",
+  "helper_sha256": "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d",
+  "checks": [
+    {
+      "control": "both_source_suffixes_absent_orphan_body_never_opened",
+      "pass": true
+    },
+    {
+      "control": "present_pyw_cannot_be_waived",
+      "pass": true
+    },
+    {
+      "control": "present_unqualified_py_cannot_be_waived",
+      "pass": true
+    },
+    {
+      "control": "legacy_orphan_has_no_tagged_cache_exception",
+      "pass": true
+    },
+    {
+      "control": "foreign_tag_not_waived",
+      "pass": true
+    },
+    {
+      "control": "unexpected_source_suffix_refused",
+      "pass": true
+    },
+    {
+      "control": "later_bad_cache_still_fails",
+      "pass": true
+    },
+    {
+      "control": "incremental_checkpoint_preserves_prior_classification_and_exact_failure",
+      "pass": true
+    },
+    {
+      "control": "successful_cache_batch_preserves_old_failed_checkpoint",
+      "pass": true
+    },
+    {
+      "control": "existing_raw_census_includes_pyw",
+      "pass": true
+    }
+  ],
+  "count": 10,
+  "actual_capture": false,
+  "actual_package_import": false,
+  "payload_execution": false
+}

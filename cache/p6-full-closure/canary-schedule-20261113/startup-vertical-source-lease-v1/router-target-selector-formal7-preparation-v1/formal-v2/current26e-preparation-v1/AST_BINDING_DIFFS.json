@@ -1,0 +1,89 @@
+{
+  "status": "EXACT_AST_BINDING_DIFFERENCES_ONLY",
+  "scripts": {
+    "RUN_DEFAULT_PG_CURRENT.py": {
+      "sha256": "16051aeb2468e4979b530d8c07117ee7f373890a939ee11f5700ca0cf4521fea",
+      "changes": [
+        {
+          "path": "Module.body[8].value.value",
+          "old": {
+            "ast_type": "Call",
+            "source": "Path(__file__)"
+          },
+          "new": {
+            "ast_type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[9].value",
+          "old": {
+            "ast_type": "BinOp",
+            "source": "P / 'source-cut-v1'"
+          },
+          "new": {
+            "ast_type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[11].body[11].value.values[0].value",
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+        },
+        {
+          "path": "Module.body[11].body[11].value.values[1].value",
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+        }
+      ]
+    },
+    "TAIL_ONLY_CURRENT.py": {
+      "sha256": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69",
+      "changes": [
+        {
+          "path": "Module.body[13].body[8].value.values[5].value",
+          "old": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+          "new": "41a7dcedfafbb21a93f618e206925989a8153444"
+        },
+        {
+          "path": "Module.body[13].body[8].value.values[6].value",
+          "old": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+          "new": "b8a630efb05eee4eac333963ae540b37483fa6bd"
+        }
+      ]
+    },
+    "RUN_INPUT_AFTER_CURRENT.py": {
+      "sha256": "4586b5f816956c73b450dea21593d2b1d8aa7c46d8a9948ca01393edcea8434c",
+      "changes": [
+        {
+          "path": "Module.body[5].value.value",
+          "old": {
+            "ast_type": "Call",
+            "source": "Path(__file__)"
+          },
+          "new": {
+            "ast_type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[6].value",
+          "old": {
+            "ast_type": "BinOp",
+            "source": "P / 'source-cut-v1'"
+          },
+          "new": {
+            "ast_type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[8].value.keywords[0].value.elts[0].value",
+          "old": "INPUT_AFTER5",
+          "new": "INPUT_AFTER26E"
+        }
+      ]
+    }
+  }
+}

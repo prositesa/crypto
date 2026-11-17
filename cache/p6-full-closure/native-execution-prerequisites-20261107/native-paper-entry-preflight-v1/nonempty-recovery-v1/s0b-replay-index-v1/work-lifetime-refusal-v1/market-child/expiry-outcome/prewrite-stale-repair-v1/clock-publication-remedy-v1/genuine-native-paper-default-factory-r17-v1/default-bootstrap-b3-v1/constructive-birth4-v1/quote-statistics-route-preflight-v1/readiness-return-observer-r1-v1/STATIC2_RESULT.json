@@ -1,0 +1,38 @@
+{
+  "rows": [
+    {
+      "action": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_default_paper_execution.py",
+        "-"
+      ]
+    },
+    {
+      "action": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/service/test_default_paper_execution.py",
+        "-"
+      ]
+    }
+  ],
+  "source_sha256": "15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69"
+}

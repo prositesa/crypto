@@ -1,0 +1,35 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/instruments-info?category=linear&limit=3&cursor=first%253D0GUSDT%2526last%253D1000000MOGUSDT",
+  "params": {
+   "category": "linear",
+   "limit": "3",
+   "cursor": "first%3D0GUSDT%26last%3D1000000MOGUSDT"
+  },
+  "captured_utc": "2026-10-15T23:06:52.659Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "2990",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:06:51 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "5ff7e52c5a18d1332b577ea0700fdb34",
+   "Timenow": "1792105611665",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "Second page fetched with the cursor of page 1 (limit=3): the next 3 symbols; nextPageCursor again non-empty. The cursor as returned already holds percent-escapes (first%3D...%26last%3D...); urllib.urlencode escaped it once more (%253D, see source_url) and Bybit accepted that. Sending it unescaped was not tried.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105612659,
+  "local_recv_ms": 1792105612942,
+  "rtt_ms": 282.9,
+  "original_body_bytes": 2990,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[{"symbol":"10000NEXUSDT","contractType":"LinearPerpetual","status":"Trading","baseCoin":"10000NEX","quoteCoin":"USDT","launchTime":"1779350242000","deliveryTime":"0","deliveryFeeRate":"","priceScale":"5","leverageFilter":{"minLeverage":"1","maxLeverage":"10.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.00001","maxPrice":"199.99998","tickSize":"0.00001"},"lotSizeFilter":{"maxOrderQty":"3600000","minOrderQty":"10","qtyStep":"10","postOnlyMaxOrderQty":"3600000","maxMktOrderQty":"1800000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":240,"settleCoin":"USDT","copyTrading":"none","upperFundingRate":"0.025","lowerFundingRate":"-0.025","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.1","priceLimitRatioY":"0.2"},"displayName":"10000NEXUSDT","symbolType":"","forbidUplWithdrawal":true,"symbolId":2677,"fullName":"","marketRegion":"","underlyingTicker":"","tags":["ST"]},{"symbol":"10000SATSUSDT","contractType":"LinearPerpetual","status":"Trading","baseCoin":"10000SATS","quoteCoin":"USDT","launchTime":"1700127695000","deliveryTime":"0","deliveryFeeRate":"","priceScale":"8","leverageFilter":{"minLeverage":"1","maxLeverage":"12.50","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.00000001","maxPrice":"0.19999998","tickSize":"0.00000001"},"lotSizeFilter":{"maxOrderQty":"410000000","minOrderQty":"100","qtyStep":"100","postOnlyMaxOrderQty":"410000000","maxMktOrderQty":"82000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":240,"settleCoin":"USDT","copyTrading":"both","upperFundingRate":"0.04","lowerFundingRate":"-0.04","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.15","priceLimitRatioY":"0.3"},"displayName":"10000SATSUSDT","symbolType":"","forbidUplWithdrawal":false,"symbolId":389,"fullName":"","marketRegion":"","underlyingTicker":"","tags":["ST"]},{"symbol":"1000BONKPERP","contractType":"LinearPerpetual","status":"Trading","baseCoin":"1000BONK","quoteCoin":"USDC","launchTime":"1732783376000","deliveryTime":"0","deliveryFeeRate":"","priceScale":"6","leverageFilter":{"minLeverage":"1","maxLeverage":"75.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.000001","maxPrice":"19.999998","tickSize":"0.000001"},"lotSizeFilter":{"maxOrderQty":"5500000","minOrderQty":"10","qtyStep":"10","postOnlyMaxOrderQty":"5500000","maxMktOrderQty":"1100000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":480,"settleCoin":"USDC","copyTrading":"none","upperFundingRate":"0.02","lowerFundingRate":"-0.02","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.05","priceLimitRatioY":"0.1"},"displayName":"1000BONKUSDC","symbolType":"","forbidUplWithdrawal":false,"symbolId":677,"fullName":"","marketRegion":"","underlyingTicker":"","tags":[]}],"nextPageCursor":"first%3D10000NEXUSDT%26last%3D1000BONKPERP"},"retExtInfo":{},"time":1792105611665}
+}

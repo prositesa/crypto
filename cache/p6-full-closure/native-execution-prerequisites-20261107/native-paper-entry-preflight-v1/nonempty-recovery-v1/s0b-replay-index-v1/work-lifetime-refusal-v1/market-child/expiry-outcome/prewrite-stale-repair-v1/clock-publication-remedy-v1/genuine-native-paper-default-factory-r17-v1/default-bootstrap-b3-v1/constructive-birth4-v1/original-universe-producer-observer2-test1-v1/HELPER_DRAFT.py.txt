@@ -1,0 +1,196 @@
+@contextmanager
+def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterator[None]:
+    """Observe original producer DATA; task identities label rows and grant nothing."""
+    row_limit, child_limit = 8, 16
+    native_type, native_get, native_len, native_tuple = type, object.__getattribute__, len, tuple
+    is_a, next_item, any_item, enumerate_items = isinstance, next, any, enumerate
+    dict_get, starts, reverse = dict.get, str.startswith, reversed
+    current_task, thread_ident = vars(_asyncio).get("current_task"), vars(_thread).get("get_ident")
+    loop = asyncio.get_running_loop()
+    native_lookup = (
+        is_a(current_task, BuiltinFunctionType) and current_task.__self__ is _asyncio
+        and is_a(thread_ident, BuiltinFunctionType) and thread_ident.__self__ is _thread
+    )
+    loop_thread = thread_ident() if native_lookup and is_a(thread_ident, BuiltinFunctionType) else None
+    hub = native_get(owner, "_hub") if native_type(owner) is NativePaperExecution else None
+    session = native_get(hub, "_session") if native_type(hub) is MarketHub else None
+    owner_valid = (
+        native_type(owner) is NativePaperExecution
+        and native_get(owner, "_loop") is loop and native_type(session) is MarketSession
+    )
+    task_kind, error_kind, update_kind = _asyncio.Task, MarketRestError, UniverseUpdate
+    descriptor_kind, builtin_kind = MemberDescriptorType, BuiltinFunctionType
+    ready_code = MarketHub.wait_until_ready.__code__
+    codes = (UniverseRefresher.read_once.__code__, BinanceMarketClient._fail.__code__,
+             UniverseTracker.update.__code__, MarketSession._guard.__code__)
+    names = ("READ_ONCE", "REST_FAILURE", "UPDATE", "JOB_HANDLED")
+    exception_labels = ((MarketRestError, "MarketRestError"), (ValueError, "ValueError"),
+                        (TypeError, "TypeError"), (RuntimeError, "RuntimeError"),
+                        (AssertionError, "AssertionError"), (asyncio.CancelledError, "CancelledError"))
+    fault_labels = native_tuple((fault, fault.value) for fault in MarketRestFault)
+    venues = ((ContractVenue.USD_M, "USD_M"), (ContractVenue.COIN_M, "COIN_M"))
+    venue_slot, initial_slot = vars(update_kind).get("venue"), vars(update_kind).get("initial")
+    optional_fields = ("http_status", "retry_after_ns", "asked_wait_s", "exchange_code")
+    rows: list[tuple[int, str, object, tuple[object, ...]]] = []
+    seen, retained, invalid = [0] * 4, [0] * 4, [0] * 4
+    paper_tasks: tuple[object, ...] = ()
+    wait_seen, callback_errors, snapshot = 0, 0, "NOT_CAPTURED"
+    monitor, emit, represent, active_exception = sys.monitoring, print, repr, sys.exception
+    before = native_tuple(monitor.get_tool(index) for index in range(6))
+    tool = next_item(index for index, value in enumerate_items(before) if value is None)
+
+    def event_task() -> object:
+        if (not native_lookup or not is_a(thread_ident, builtin_kind)
+                or thread_ident() != loop_thread or not is_a(current_task, builtin_kind)):
+            return None
+        return current_task(loop=loop)
+
+    def exception_label(error: object) -> str:
+        return next_item((label for kind, label in exception_labels if native_type(error) is kind),
+                         "OTHER_EXCEPTION")
+
+    def rest_failure(value: object) -> tuple[object, ...]:
+        if native_type(value) is not error_kind:
+            return ("INVALID_ERROR",)
+        arguments, fields = native_get(value, "args"), native_get(value, "__dict__")
+        if (native_type(arguments) is not tuple or native_len(arguments) != 1
+                or native_type(arguments[0]) is not str or native_type(fields) is not dict):
+            return ("INVALID_ERROR_DATA",)
+        operation = next_item(
+            (label for prefix, label in (("exchange_info:", "USD_M"),
+                                        ("coin_m_exchange_info:", "COIN_M"))
+             if starts(arguments[0], prefix)), "OTHER_OPERATION")
+        if operation == "OTHER_OPERATION":
+            return (operation,)
+        fault = dict_get(fields, "fault")
+        label = next_item((name for kind, name in fault_labels if fault is kind), "UNKNOWN_FAULT")
+        values = native_tuple(dict_get(fields, name) for name in optional_fields)
+        if any_item(value is not None and native_type(value) is not int for value in values):
+            return ("INVALID_ERROR_FIELDS",)
+        return (operation, label, *values)
+
+    def updated(value: object) -> tuple[object, ...]:
+        if (native_type(value) is not update_kind or not is_a(venue_slot, descriptor_kind)
+                or not is_a(initial_slot, descriptor_kind)):
+            return ("INVALID_UPDATE",)
+        venue, initial = venue_slot.__get__(value, update_kind), initial_slot.__get__(value, update_kind)
+        label = next_item((name for kind, name in venues if venue is kind), "UNKNOWN_VENUE")
+        return (label, initial) if initial is True or initial is False else ("INVALID_UPDATE",)
+
+    def record(role: int, event: str, value: object) -> None:
+        seen[role] += 1
+        if retained[role] == row_limit:
+            return
+        if event != "RETURN":
+            data: tuple[object, ...] = (exception_label(value),)
+        elif role == 0:
+            data = (value,) if value is True or value is False else ("INVALID_RETURN",)
+        else:
+            data = rest_failure(value) if role == 1 else updated(value)
+        if data and native_type(data[0]) is str and starts(data[0], "INVALID"):
+            invalid[role] += 1
+        rows.append((role, event, event_task(), data))
+        retained[role] += 1
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        nonlocal wait_seen, paper_tasks, snapshot, callback_errors
+        if actual is not ready_code:
+            return
+        wait_seen += 1
+        if wait_seen != 1:
+            snapshot, paper_tasks = "MULTIPLE_WAITS", ()
+            return
+        try:
+            if not owner_valid or event_task() is None:
+                snapshot = "INVALID_OWNER_OR_LOOKUP"
+                return
+            children = native_get(session, "_children")
+            if native_type(children) is not list or not 0 < native_len(children) <= child_limit:
+                snapshot = "INVALID_CHILDREN"
+                return
+            copied = native_tuple(children)
+            if any_item(native_type(task) is not task_kind for task in copied):
+                snapshot = "INVALID_TASK_KIND"
+                return
+            paper_tasks, snapshot = copied, "CAPTURED_ORIGINAL_CHILDREN"
+        except BaseException:
+            callback_errors += 1
+            snapshot = "CAPTURE_FAILED"
+
+    def returned(actual: CodeType, _offset: int, value: object) -> None:
+        nonlocal callback_errors
+        role = next_item((index for index, code in enumerate_items(codes[:3]) if actual is code), None)
+        if role is None:
+            return
+        try:
+            record(role, "RETURN", value)
+        except BaseException:
+            callback_errors += 1
+
+    def unwound(actual: CodeType, _offset: int, error: BaseException) -> None:
+        nonlocal callback_errors
+        if actual is not codes[0] and actual is not codes[2]:
+            return
+        try:
+            record(0 if actual is codes[0] else 2, "UNWIND", error)
+        except BaseException:
+            callback_errors += 1
+
+    def handled(actual: CodeType, _offset: int, error: BaseException) -> None:
+        nonlocal callback_errors
+        if actual is not codes[3]:
+            return
+        try:
+            record(3, "HANDLED", error)
+        except BaseException:
+            callback_errors += 1
+
+    local_masks = native_tuple((code, monitor.get_local_events(tool, code))
+                              for code in (*codes, ready_code))
+    global_mask = monitor.get_events(tool)
+    callbacks = ((monitor.events.PY_START, entered), (monitor.events.PY_RETURN, returned),
+                 (monitor.events.PY_UNWIND, unwound), (monitor.events.EXCEPTION_HANDLED, handled))
+    old_callbacks: list[tuple[int, object]] = []
+    restoration_errors = 0
+
+    def restore(operation: object, *arguments: object) -> None:
+        nonlocal restoration_errors
+        try:
+            if not callable(operation):
+                restoration_errors += 1
+                return
+            operation(*arguments)
+        except BaseException:
+            restoration_errors += 1
+
+    monitor.use_tool_id(tool, "original-universe-producer-data")
+    try:
+        for event, callback in callbacks:
+            old_callbacks.append((event, monitor.register_callback(tool, event, callback)))
+        monitor.set_local_events(tool, ready_code, local_masks[-1][1] | monitor.events.PY_START)
+        for code, old in local_masks[:3]:
+            monitor.set_local_events(tool, code, old | monitor.events.PY_RETURN)
+        monitor.set_events(tool, global_mask | monitor.events.PY_UNWIND | monitor.events.EXCEPTION_HANDLED)
+        yield
+    finally:
+        original_failure = active_exception()
+        restore(monitor.set_events, tool, global_mask)
+        for code, old in local_masks:
+            restore(monitor.set_local_events, tool, code, old)
+        for event, old_callback in reverse(old_callbacks):
+            restore(monitor.register_callback, tool, event, old_callback)
+        restore(monitor.free_tool_id, tool)
+        tool_restored = native_tuple(monitor.get_tool(index) for index in range(6)) == before
+        detached = native_tuple(
+            (names[role], event,
+             "PAPER" if snapshot == "CAPTURED_ORIGINAL_CHILDREN"
+             and any_item(task is owned for owned in paper_tasks) else "UNATTRIBUTED", data)
+            for role, event, task, data in rows)
+        with suppress(BaseException):
+            emit("NATIVE_UNIVERSE_PRODUCERS", represent((wait_seen, snapshot, callback_errors,
+                 native_tuple(seen), native_tuple(seen[i] - retained[i] for i in range(4)),
+                 native_tuple(invalid), restoration_errors, tool_restored, detached)))
+        if original_failure is None:
+            assert not restoration_errors and tool_restored
+
+

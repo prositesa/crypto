@@ -1,0 +1,200 @@
+{
+  "task": "Independent source/log disposition after one original native Readiness return",
+  "disposition": "ACTUAL_THREE_MISSING_IDENTIFIED; underlying listing producer failure cause still UNKNOWN; no source correction justified",
+  "actual": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-readiness-return-one\\DIAG-P5-NATIVE-READINESS-RETURN-ONE-A\\ROOT_ACTUAL_RESULT.json",
+    "result_sha256": "5f93df728d89083791464040863dc425b081b461c64461e0f26eda7aa8592171",
+    "log_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-readiness-return-one\\DIAG-P5-NATIVE-READINESS-RETURN-ONE-A\\ARCHIVED_router-pytest-A.log",
+    "log_sha256": "cc0d9573ddd16222a310ab633bda1bf3d6e40cf937f40e80865c1ab1ca90fe1f",
+    "head": "971fa35dd6e08717e0c4b7d69b3afb4594fc0fb2",
+    "tree": "c39f1e08ce79307fcc78cdbdc8a662115a966409",
+    "full_source_identity": true,
+    "cleanup_proven": true,
+    "ready": false,
+    "missing": [
+      "listing:USD_M",
+      "listing:COIN_M",
+      "mark_heartbeat"
+    ],
+    "original_return_count": 1,
+    "overflow": 0,
+    "log_lines": [
+      501,
+      663
+    ],
+    "duplicate_explanation": "same one-row packet printed in two pytest captured-output sections, not two readiness returns"
+  },
+  "predicate_disposition": [
+    {
+      "name": "listing:USD_M",
+      "established": "Exact tracker listing lookup returned None. It is not the age-based admission test.",
+      "not_established": "No successful/failed HTTP count, transport cause, parse result, actual job exception or elapsed listing age was captured."
+    },
+    {
+      "name": "listing:COIN_M",
+      "established": "Exact tracker listing lookup returned None. It is not the age-based admission test.",
+      "not_established": "No successful/failed HTTP count, transport cause, parse result, actual job exception or elapsed listing age was captured."
+    },
+    {
+      "name": "mark_heartbeat",
+      "established": "Store marks_applied counter was zero. It is a cumulative applied-mark count, not a price-change or freshness test.",
+      "not_established": "No observation of mark requests/frames/decoder rejections was captured. Both original stream startup and fallback polling depend on a listing, so absent listings already block those producer paths."
+    }
+  ],
+  "source_causal_narrowing": [
+    "UniverseTracker starts with empty _listings; the only normal write is update assigning _listings[venue] and fetched_mono. refresh_due is True for an unread venue. Listing age is computed separately; normal Hub invalidation does not clear the tracker listing map.",
+    "UniverseRefresher.step selects each due venue unless its recorded retry deadline is pending. read_once catches MarketRestError from fetch_listing, records fault counters/retry and returns False. After successful fetch it begins original source operation, stores listing and updates tracker before downstream hook; unexpected failures propagate to the session job guard.",
+    "MarketSession._guard records unexpected exception type in crash samples and restarts the job. The provided native log contains none of these counters/samples or listing failure returns. The fixed A4 error suppresses no information itself beyond not printing them.",
+    "With both listings None, _begin_streaming held vector contains no True; no supervisor startup follows. MarkFallback skips each venue with no listing. This source dependency explains why the three states can coexist, but does not identify why listing production failed.",
+    "Proof omissions are conditional on a listing existing; therefore they do not demonstrate completed proof reads. first_verdicts omission corresponds only to the original publisher count predicate being satisfied; it is not overall data/admission or phase acceptance."
+  ],
+  "refs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+      "lines": [
+        445,
+        479,
+        1085,
+        1117,
+        1145,
+        1162
+      ],
+      "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\refresh.py",
+      "lines": [
+        117,
+        123,
+        167,
+        213,
+        420,
+        481
+      ],
+      "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\universe.py",
+      "lines": [
+        260,
+        279,
+        291,
+        316,
+        421,
+        440
+      ],
+      "sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\state.py",
+      "lines": [
+        339,
+        633,
+        664,
+        895,
+        933
+      ],
+      "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+      "lines": [
+        381,
+        386,
+        808,
+        843,
+        856,
+        892,
+        913,
+        932
+      ],
+      "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader_domain\\market_ports.py",
+      "lines": [
+        364,
+        411
+      ],
+      "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978"
+    }
+  ],
+  "log_negative_evidence": {
+    "searched_full_log": true,
+    "terms_and_line_hits": {
+      "MarketRestError": [],
+      "exchangeInfo": [],
+      "UniverseRefresher": [],
+      "_run_universe": [],
+      "ConnectionError": [],
+      "HTTPStatus": [],
+      "timeout": []
+    },
+    "scope": "Absence of emitted diagnostic detail, not absence of actual errors/requests."
+  },
+  "reused_source_maps": {
+    "producer_map": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\native-ready-prerequisite-producer-preflight-v1\\RESULT.json",
+      "sha256": "3c4ec5627b2ab42e76a0e0d235cdda973e5ca2076afb6e6e249a2a772795b3ca"
+    },
+    "fixture_map": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\native-ready-fixture-coverage-preflight-v1\\RESULT.json",
+      "sha256": "a36aa4220964893c854f33c0fd2f5689d84b6cdd1d45e1f28e791ce03ba34013"
+    }
+  },
+  "minimum_next_observation_proposal": {
+    "scope": "One original first positive case only; focus on listing pipeline, retain original readiness-return observation. No changed product method, gate, deadline, request, Root, clock read or market accessor refresh.",
+    "original_code_boundaries": [
+      {
+        "operation": "UniverseRefresher.step",
+        "events": "PY_START/PY_RETURN/RAISE",
+        "data": "bounded entry/completion counts and exact exception type label; identifies a job reaching the listing selector versus failing before read_once"
+      },
+      {
+        "operation": "UniverseRefresher.read_once",
+        "events": "PY_START/PY_RETURN/RAISE",
+        "data": "bounded entry count; exact original bool result; exception type if it escapes"
+      },
+      {
+        "operation": "BinanceMarketClient._fail",
+        "events": "PY_RETURN",
+        "data": "only returned exact original MarketRestError DATA: fault enum value, optional native-int http_status/retry_after_ns/exchange_code, and bounded original BaseException.args operation/rule string (no repr/body/URL or custom __str__)"
+      },
+      {
+        "operation": "UniverseTracker.update",
+        "events": "PY_RETURN/RAISE",
+        "data": "entry/success counters and native venue value on original successful update result, or exception type; no tracker mutation/capture/refresh"
+      }
+    ],
+    "bounds": "At most four original Code identities and a fixed total row cap (e.g. 32), overflow counted; authenticate all event value kinds before reading native DATA; restore original local event masks, callbacks and tool on every exception path.",
+    "ownership_requirement": "There are two Hubs sharing external peers. A combined stream of code-only events must NOT be labeled PAPER-owned. Prefer matching the observer event current Task only by identity against the actual PAPER session child-task ledger, retained through original started-session state; that observer-only Task correlation must be explicitly permitted and reviewed before implementation. If no accessor/Task correlation is permitted, label events unassigned and do not use another Hub success/error as proof about the PAPER producer.",
+    "no_frame": "No frame/locals/traceback walks, line tracing, cloned methods, replaced callbacks, producer re-invocation or source writes.",
+    "decision_after_observation": "False original read_once plus original translated fault narrows REST failure; escaped original exception narrows source/producer error; update success or only other-Hub events requires owner/source association audit instead of an HTTP assumption. Do not preselect a fix."
+  },
+  "source_edits": false,
+  "runtime_or_tests": false,
+  "imports": false,
+  "source_before": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+    "src/trader_domain/market_models.py": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+  },
+  "source_after": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/restmeter.py": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+    "src/trader_domain/market_models.py": "e3a8d4cfc617fa4f48db3c6a314665c2e6d285a2fa87c0c46303cf5a5ad11d47",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+  },
+  "remaining": "No source-level proof for a network, time, stale-payload, parsing, budget, origin or fixture correction. Existing Source3 semantic/type work remains separately owned."
+}

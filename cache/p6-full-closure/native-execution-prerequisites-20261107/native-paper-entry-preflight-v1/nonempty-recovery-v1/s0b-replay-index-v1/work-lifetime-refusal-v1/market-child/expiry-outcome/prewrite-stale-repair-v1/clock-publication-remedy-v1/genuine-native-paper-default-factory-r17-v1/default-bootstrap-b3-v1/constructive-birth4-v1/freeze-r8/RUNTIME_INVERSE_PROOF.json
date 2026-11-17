@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-17T09:18:18.645142+00:00",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "whole_RAW_and_AST_exact_after_narrow_inverse": true,
+      "all_assert_AST_exact": true,
+      "byteheld": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "whole_RAW_and_AST_exact_after_narrow_inverse": true,
+      "all_assert_AST_exact": true,
+      "byteheld": false
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "whole_RAW_and_AST_exact_after_narrow_inverse": true,
+      "all_assert_AST_exact": true,
+      "byteheld": false
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "whole_RAW_and_AST_exact_after_narrow_inverse": true,
+      "all_assert_AST_exact": true,
+      "byteheld": true
+    }
+  ],
+  "guard": "Exact type(fn) is FunctionType remains first. Only then the removed built-in isinstance could have executed, necessarily true for that exact native object. Every original metadata/cell/default guard remains.",
+  "test": "owned_service binds same constructor result after existing None guard and BEFORE optional identity-comparison refinement. Original identity assertion/payloads/monitor/donors/close position unchanged.",
+  "no_source_semantics_grant": true,
+  "no_runtime_Mypy": true
+}

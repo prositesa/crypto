@@ -1,0 +1,55 @@
+{
+  "status": "BOUND_VERIFIED_BEFORE_EXECUTION",
+  "source_head": "d2bf8681852126979f084447bdf9e77ae8118a32",
+  "source_tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+  "integration_sha256": "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59",
+  "join_sha256": "271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64",
+  "packets": {
+    "factory6": {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\factory6\\run.py",
+        "--root-execute-integrated",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\native-execution-birth8-factory20-integration-20261117-v1\\SOURCE_INTEGRATION.json",
+        "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59"
+      ],
+      "expected_cases": 6,
+      "label": "DIAG-P5-BIRTH8-FACTORY-FAILED6-A",
+      "mode": "DockerA",
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-factory-failed6\\DIAG-P5-BIRTH8-FACTORY-FAILED6-A",
+      "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\factory6\\run.py",
+      "runner_sha256": "0ba4c1885b39702198e055782b7ee57e6d3d9f5639fa7b9c9e08cfdcffb6fc04",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-birth8-factory-failed6-a",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\factory6\\archive.py",
+      "archive_sha256": "7c3a5005c471dcff426da75d8884c50bf2f93f8448af6b7d4b06ec8cd65cc6f8",
+      "proof_sha256": "b57dd1364c55e703e38f585d47fa9cada92d2b16efdb34a4f0e9c91b003c7de2",
+      "selector_sha256": "362d317e953cb96a36e89ad81aef66400c2bfd5f4f8e1a04e455c0df70619b06"
+    },
+    "native3": {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\native3\\run.py",
+        "--root-execute-integrated",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\native-execution-birth8-factory20-integration-20261117-v1\\SOURCE_INTEGRATION.json",
+        "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59"
+      ],
+      "expected_cases": 3,
+      "label": "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "mode": "native.3",
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\native3\\run.py",
+      "runner_sha256": "a61b2baa1ad8ac02c09151e1f94a1beb9747a9dec4a694749d381c37d82c10e1",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-birth8-positive3-native-a",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\native3\\archive.py",
+      "archive_sha256": "d6574a5933422ed4665da5fc709869834ecf0d84be7be40a156c5db855e577b7",
+      "proof_sha256": "8358b3da83e60c047dc4e21adae91e2ef795463cec14995fcc9af837fcdac5d2",
+      "selector_sha256": "c9001bc6a3b4642f656fbeb333c1a4d9f29b863d8c2ded010f99f2e1d83f44d8"
+    }
+  },
+  "runtime": "UNRUN",
+  "native_route": "Original f108 router-pytest native.3; fallback original target defaults; no manifest or key copy; no manual cleanup",
+  "factory_scope": "Exactly remaining6 minus already-passed funding case",
+  "original_stale_failures_preserved": true
+}

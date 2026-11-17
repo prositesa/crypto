@@ -1,0 +1,48 @@
+{
+  "status": "EXACT_HISTORICAL_DEPENDENCY_NON_HF_INPUTS_HELD",
+  "commits": {
+    "frozen": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "dependency_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "join": "a13bfc5ed28d5029afb7343af3f76a6c9c3eb0f9"
+  },
+  "counts": {
+    "frozen": 2487,
+    "dependency_main": 2487,
+    "join": 2487
+  },
+  "frozen_vs_dependency_main_changed_paths": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "all_other_2483_paths_same": true,
+  "frozen_vs_join_changed_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "all_other_2486_paths_same_to_join": true,
+  "source3_same_frozen_and_join": {
+    "scripts/linux_gate.py": true,
+    "tests/unit/scaffold/test_linux_gate.py": true,
+    "tests/unit/scaffold/test_linux_gate_router.py": true
+  },
+  "all_non_HF_non_source_config_docs_held": true,
+  "before_refs": {
+    "HEAD": "78dc74718a6dc89f8bf15c21793bfe305dc76666",
+    "origin/main": "4da83b1f7c861010c6b55ee8cb8e6ee65d3d9ec4"
+  },
+  "after_refs": {
+    "HEAD": "78dc74718a6dc89f8bf15c21793bfe305dc76666",
+    "origin/main": "4da83b1f7c861010c6b55ee8cb8e6ee65d3d9ec4"
+  },
+  "current_origin_is_dependency_main": false,
+  "metadata_sha256": {
+    "frozen": "a4cb638cb71d81a397b1989ed90837c8a927da582fbeab103b13696e7a3dc434",
+    "dependency_main": "e4e3c1621b96c56c2ef73a2be0f7b3bc170574f203a53a7d136cef92c935c165",
+    "join": "19b89864fa6ae14f877daaac7e3bac9abf3da57061f002fd065b935fba474423"
+  },
+  "body_reads": 0,
+  "git_mutations": false,
+  "status_or_diff_commands": false,
+  "limitation": "Qualified historical dependency comparison only; current origin has advanced and is not claimed equal."
+}

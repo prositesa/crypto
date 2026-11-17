@@ -1,0 +1,81 @@
+{
+  "status": "PROPOSE_UNCHANGED42_HOLD_FOR_207_INPUT_REVIEW",
+  "source": {
+    "head": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+    "origin_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "merge_base": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "tree": "51fd0c2a1f18844531e71af71469d5be4ed912fe",
+    "index_sha256": "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67"
+  },
+  "metadata_result_sha256": "6ddcf6cc2cd0c6cd525efddfbde34a5d78a782921f84a420bc56c207bbd6b076",
+  "preflight_source_sha256": "d9517e2336a8eaf537508c609f8f4f023954097a7b51823f3957cc5037575c8b",
+  "reuse_method": {
+    "original_prover": "e5a24516baa48d5e15f7ba9ae020652cce7d1995adc1c5f48b47b01d4aa053c6",
+    "pure_parsers": "0c79d0e16325104cde656bcbe574ee21eb9ac1ee160a01e31cb32cd17dc996fe",
+    "why_not_invoke_206_evaluate": "SOURCE3 and allowed worktree location are hardcoded for206; no mutation or monkeypatch to those contracts. Private207 driver reuses pinned parsing functions only and pins exact metadata commands/claimed5paths."
+  },
+  "actual_python_inputs": [
+    "scripts/sync_state.py",
+    "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "actual_config_candidates": {
+    ".gitattributes": {
+      "207_oid": "474d5dba9949e64200e7819ee977dcbe261b3c4a",
+      "206_oid": "474d5dba9949e64200e7819ee977dcbe261b3c4a",
+      "equal": true
+    },
+    ".gitignore": {
+      "207_oid": "42c5e80290fcc1dd0dd75a04ffb5fa0a78f16468",
+      "206_oid": "42c5e80290fcc1dd0dd75a04ffb5fa0a78f16468",
+      "equal": true
+    },
+    "pyproject.toml": {
+      "207_oid": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "206_oid": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+      "equal": true
+    },
+    "tests/unit/adapters/kraken/data/.gitattributes": {
+      "207_oid": "c01eae2c917199f02b958feb56d98dbdcd194864",
+      "206_oid": "c01eae2c917199f02b958feb56d98dbdcd194864",
+      "equal": true
+    }
+  },
+  "roles": {
+    "metadata": "New207-only transcript prepared; Root review of this proof/decision pending.",
+    "git_delegation": "Requires207-specific actual environment and changed-test attributes.206 Git delegation is not inherited.",
+    "frozen": "Existing207 cut2487 RAW/Git/index/head proof reused exactly; no physicalRAW rescan.",
+    "windows_input": "Not captured for207. Current206 producer fixes CHANGED3 to206 paths and only permits .claude/worktrees;207 must use separately reviewed actual2path/ownedcut binding. Same closer-config ancestor set is measured, not an input grant. Static packages may be considered only under existing lease and exact RECORD identity; current bytecode/startup/cache/entry paths need207 qualification.",
+    "reader_admission": "Pending Root admission for source207 plus all other roles; no206 acceptance copied."
+  },
+  "startup_comparison": {
+    "shared_external_roots": [
+      "C:/Users/NSDAA/CRYPTO/.venv",
+      "C:/Python314",
+      "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages",
+      "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/win32",
+      "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/win32/lib",
+      "C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages/pythonwin",
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts",
+      "C:/Python314/Lib",
+      "C:/Python314/DLLs",
+      "C:/Users/NSDAA/CRYPTO/src"
+    ],
+    "207_worktree_root": "C:/Users/NSDAA/CRYPTO/.cache/p56-sync-prestatus-cut207-c2a3",
+    "206_worktree_root": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-target206-default-ba89f2ecc",
+    "actual_external_startup_or_package_bodies_read_here": false,
+    "physical_acceptance_inherited": false
+  },
+  "recommendation": "42 original is a viable candidate because all current/base/7range commits/8parent trees and28 historical batch IDs are metadata-safe and M-only. Privatee642 is not needed merely to avoid historical7 on this207 cut; it also would require new207 input/role admission. Do not execute either until Root reviews this decision and binds delegated inputs.",
+  "unchanged_tools": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "not_performed": [
+    "pre-gate",
+    "Linux tests",
+    "real sync",
+    "new RAW file inventory",
+    "package install/edit",
+    "main/Rsrc edits"
+  ]
+}

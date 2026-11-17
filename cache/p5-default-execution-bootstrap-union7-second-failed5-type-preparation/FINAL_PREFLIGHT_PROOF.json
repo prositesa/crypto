@@ -1,0 +1,53 @@
+{
+  "NAME_OID_before_W_IO": true,
+  "at": "2026-11-17T09:09:47.191771+00:00",
+  "canonical_Rsrc704_pth_identity_separate": "8818c5000b6218d4c033bb34559cb571e389e302588a32159279ddfb911efdc5",
+  "compile_only": true,
+  "context_only2": [
+    "src/trader/sys/service/paper_execution.py",
+    "tests/unit/service/test_default_paper_bootstrap.py"
+  ],
+  "effective_mirror2115": true,
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "no_source_or_venv_changes": true,
+  "original1686tools": "4a7ee55e6ae9d90c17bd4f6cee63a0b2b0a97b57ebad80abed09ec20e7e6ff00",
+  "physical2112_all_exact": true,
+  "physical_base_delta_vs006c": {
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "after": {
+        "bytes": 84566,
+        "sha256": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9"
+      },
+      "before": {
+        "bytes": 88127,
+        "sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+      }
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after": {
+        "bytes": 50104,
+        "sha256": "20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823"
+      },
+      "before": {
+        "bytes": 49674,
+        "sha256": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194"
+      }
+    }
+  },
+  "plan_sha256": "a7ba9ceda5bc68c629b5572bd9148cf6bafe17b95002a42eee36acd4e89cfda4",
+  "prior_RED16_preserved": "be29e2500803771a0cd1005d24d200d173ea3f1f2535e69e9cc1594a94ff9f3d",
+  "protected_aliases_metadata_only": [
+    "deploy/router/bootstrap.toml"
+  ],
+  "runner_sha256": "8db04f9b3762fe55833812d67fabbd280e7256af5da0e986422c05e6b1a21b47",
+  "seven_long_sources_pinned": true,
+  "status": "READY_SOURCE_PREFLIGHT_COMPLETE_ROOT_RELEASED_MYPY_NOT_YET_STARTED",
+  "targets5": [
+    "src/trader/sys/service/execution_bootstrap.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py",
+    "tests/unit/service/test_native_paper_service.py"
+  ],
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23"
+}

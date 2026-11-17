@@ -1,0 +1,18 @@
+{
+  "status": "READONLY_PROPOSAL_NO_SOURCE_EDITS",
+  "actual_type_result": "0d4890d5966016a4586f62aa23700c05113ff3da6a262256cd6006e1d3dd4e48",
+  "before_sha256": "b921b308bbfdd5638090be2e6ce073f4e3e847defeb2dab764fae6d779a9a345",
+  "line": 287,
+  "before": "if data and self.native_type(data[0]) is str and self.starts(data[0], \"INVALID\"):",
+  "proposed": "if data and self.native_type(data[0]) is str and data[0] in (\"INVALID_RETURN\", \"INVALID_ERROR\", \"INVALID_ERROR_DATA\", \"INVALID_ERROR_FIELDS\", \"INVALID_UPDATE\"):",
+  "closed_payload_invalid_labels": [
+    "INVALID_ERROR",
+    "INVALID_ERROR_DATA",
+    "INVALID_ERROR_FIELDS",
+    "INVALID_RETURN",
+    "INVALID_UPDATE"
+  ],
+  "source_equivalence": "record only emits bool-or-INVALID_RETURN for read_once; fixed exception category labels for nonreturn; rest_failure and updated first fields are fixed labels/venue classifications. Arbitrary returned strings never become row heads. Snapshot invalid labels are separate metadata, not row payloads. Thus finite membership equals prior prefix predicate for every existing payload branch.",
+  "held": "native exact-str guard first; original row/counter/Task/output/masks, all original assertions and case params; no new callback/getter/cast/validation relaxation",
+  "next": "Root records and releases before any cache candidate edit; then single operand replacement + static/source projection only."
+}

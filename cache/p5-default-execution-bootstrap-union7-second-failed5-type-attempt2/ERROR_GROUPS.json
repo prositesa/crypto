@@ -1,0 +1,36 @@
+{
+  "result_sha256": "da71862457e84c54545daf8c0b73139fa17a0f37fe1c09a7c9131e101f6af8b9",
+  "status": "RED",
+  "identity": true,
+  "targets": {
+    "src/trader/sys/service/execution_bootstrap.py": [
+      {
+        "line": 1103,
+        "kind": "error",
+        "message": "Left operand of \"or\" is always false  [redundant-expr]"
+      }
+    ],
+    "src/trader/sys/service/paper_service.py": [],
+    "tests/unit/service/test_default_paper_execution.py": [],
+    "tests/unit/service/test_default_paper_full_path.py": [],
+    "tests/unit/service/test_native_paper_service.py": [
+      {
+        "line": 1624,
+        "kind": "error",
+        "message": "Argument 1 has incompatible type \"NativePaperService | None\"; expected \"NativePaperService\"  [arg-type]"
+      }
+    ]
+  },
+  "errors_by_file": {
+    "src/trader/sys/service/execution_bootstrap.py": 1,
+    "src/trader/sys/service/paper_service.py": 0,
+    "tests/unit/service/test_default_paper_execution.py": 0,
+    "tests/unit/service/test_default_paper_full_path.py": 0,
+    "tests/unit/service/test_native_paper_service.py": 1
+  },
+  "held_context_only": [
+    "src/trader/sys/service/paper_execution.py",
+    "tests/unit/service/test_default_paper_bootstrap.py"
+  ],
+  "no_autorepair": true
+}

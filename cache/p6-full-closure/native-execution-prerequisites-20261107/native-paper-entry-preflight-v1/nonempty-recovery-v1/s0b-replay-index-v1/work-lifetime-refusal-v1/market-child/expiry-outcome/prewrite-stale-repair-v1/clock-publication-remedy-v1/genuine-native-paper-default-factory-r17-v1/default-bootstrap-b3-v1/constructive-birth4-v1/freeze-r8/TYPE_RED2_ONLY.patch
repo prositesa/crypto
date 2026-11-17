@@ -1,0 +1,25 @@
+--- r7/tests/unit/service/test_native_paper_service.py
++++ r8/tests/unit/service/test_native_paper_service.py
+@@ -1617,10 +1617,11 @@
+                 keys=(BTC,),
+             )
+             assert service is not None
++            owned_service: NativePaperService = service
+             try:
+                 assert operations.child(parent) is service
+                 assert calls == []
+             finally:
+-                await operations.close(service)
++                await operations.close(owned_service)
+ 
+     run_async(scenario())
+--- r7/src/trader/sys/service/execution_bootstrap.py
++++ r8/src/trader/sys/service/execution_bootstrap.py
+@@ -1100,7 +1100,6 @@
+         fn, code, home, cells, values, defaults, keywords = fields
+         if (
+             type(fn) is not FunctionType
+-            or not isinstance(fn, FunctionType)
+             or type(values) is not tuple
+             or fn.__code__ is not code
+             or fn.__globals__ is not home

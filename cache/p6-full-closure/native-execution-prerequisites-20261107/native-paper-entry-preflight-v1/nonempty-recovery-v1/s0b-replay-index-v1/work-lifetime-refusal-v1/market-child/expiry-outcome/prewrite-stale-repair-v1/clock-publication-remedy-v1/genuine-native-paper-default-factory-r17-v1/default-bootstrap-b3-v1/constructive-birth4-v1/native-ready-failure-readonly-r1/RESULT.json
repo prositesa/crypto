@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-17T09:34:55.834020+00:00",
+  "status": "READONLY_CAUSAL_TRIAGE_REASON_UNKNOWN_NO_PATCH",
+  "inputs": {
+    "actual_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "49f9b222d815e2d73d678568405e8a00d524dad02566e80e0df7a4c75ee62c77",
+      "bytes": 16168
+    },
+    "full_raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A\\ARCHIVED_router-pytest-A.log",
+      "sha256": "f5473f9526ac5e52c906d504dd7da46748613894385b1b544d55a60509aaf96b",
+      "bytes": 52063
+    },
+    "hub": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+      "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+      "bytes": 109602
+    },
+    "execution": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_execution.py",
+      "sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "bytes": 63568
+    },
+    "A4_test": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "bytes": 60747
+    },
+    "factory_test": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_inputs.py",
+      "sha256": "6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304",
+      "bytes": 50419
+    },
+    "fixture_old20b": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\factory-code-kind-match-test1-r20-v1\\original.py.txt",
+      "sha256": "20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823",
+      "bytes": 50104
+    }
+  },
+  "actual": {
+    "result_sha256": "49f9b222d815e2d73d678568405e8a00d524dad02566e80e0df7a4c75ee62c77",
+    "head": "d2bf8681852126979f084447bdf9e77ae8118a32",
+    "tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+    "source2596meta2595raw_held": true,
+    "primary": "NativePaperExecution._start reaches line540 after hub.start and wait_until_ready returned; ready.ready is False",
+    "unique_failed_id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "two_other_selectors": "UNRUN, not failed or passed",
+    "secondary": "Service/Execution close preserve original startupfailure; ExceptionGroup and unclosed transport ResourceWarnings are real retainedsecondarydebt, not independent evidence of why readinessfailed"
+  },
+  "source_definition": {
+    "Hub.start": "session722-734 only starts session and returnsNone; completion does not mean readiness",
+    "Hub.readiness": "session1085-1099 collects missing listing for bothVENUES, mark heartbeat, reconciliation proof for listed venues, first publisher pass",
+    "Hub.wait_until_ready": "session1101-1117 returnsactualReadiness on readyor timeout; neverraises timeout",
+    "possible_fixed_missing_names": [
+      "listing:USD_M",
+      "listing:COIN_M",
+      "mark_heartbeat",
+      "proof:USD_M",
+      "proof:COIN_M",
+      "first_verdicts"
+    ]
+  },
+  "comparison": {
+    "FactoryPASS6": "Actual Rootreported fec838b2; _factory_case source helper unchanged from20b620 tocurrent6e528. It startsHub, waits onlyUSD_M listing and calls watch(BTC); it never calls wait_until_ready or asserts completeReadiness.",
+    "A4": "_owner_case->_genuine_market_peer installs original declaredREST/streamDATA then service.start_execution; originalexecution explicitly calls Hub.wait_until_ready before watch/initialMARKET. This stricter barrier is why FactoryPASSdoesnotidentifythefailedprerequisite.",
+    "stats": "Original24hrroute existsinsideA4declaredpeer, but failingpathhasnotreachedriskcollect; no evidence supportslabelingthis24hrfailure.",
+    "unknown": "Raw log prints fixedPAPER_EXECUTION_NATIVE_HUB_UNAVAILABLE but contains no actualReadiness.missing value. No clock/network/fixture cause inferred."
+  },
+  "minimum_observer_proposal": {
+    "status": "PROPOSAL_ONLY_REQUIRES_ROOT_BEFORE_EDIT_CLAIM",
+    "selector": "same firstfailedPRIMARYtest only; no twoUNRUNreplayyet",
+    "point": "Original MarketHub.wait_until_ready.__code__ PY_RETURN, because Hub.start PY_RETURN returnsNone and cannot reveal the readiness reason",
+    "payload": "Read only actual returnedReadiness.ready and tuple Readiness.missing (max6fixedstrings) after exactnativeclass/type check; captureonce with existingtestmonitor lifetime; preserveactualawait andallasserts",
+    "constraints": [
+      "No extra readiness() call, no frame/locals/Root/financialsnapshot lookup",
+      "No change to Hub/source/clock/deadline/policy/exchangeguards",
+      "No helper donation, alternateHub, forced readiness, retry or expectationrelaxation",
+      "Preserve andrestore monitoring events/callback/tool in finally; preserveoriginalfailure andteardowndebt"
+    ]
+  },
+  "preS9": "Separate actualcandidateR2received5291; not used to explain thisfailure. Review next independently.",
+  "no_source_edits_or_runtime": true
+}

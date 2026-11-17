@@ -1,0 +1,107 @@
+{
+  "status": "FINAL_PREPARED_FOR_ROOT_REVIEW_NOT_ADOPTED_NOT_EXECUTED",
+  "helper_sha256": "b31c9fd504f6b0f396dcc47b3038ef18d88b7587549c9d737364331340094a18",
+  "driver": "TAIL_ONLY_v3.py",
+  "driver_sha256": "f9f3759efbc789600390b47cd7ba485bf6d59379fba717fd9a31cd5e96f7ce41",
+  "stale_controls": {
+    "status": "PASS_PUBLIC_INERT_ONLY",
+    "helper_sha256": "b31c9fd504f6b0f396dcc47b3038ef18d88b7587549c9d737364331340094a18",
+    "checks": [
+      {
+        "control": "stale_timestamp_header_only_classification",
+        "pass": true
+      },
+      {
+        "control": "stale_timestamp_cpython_rejects_before_unmarshal",
+        "pass": true
+      },
+      {
+        "control": "stale_size_header_only_classification",
+        "pass": true
+      },
+      {
+        "control": "stale_size_cpython_rejects_before_unmarshal",
+        "pass": true
+      },
+      {
+        "control": "valid_timestamp_header_malicious_code_still_refused",
+        "pass": true
+      },
+      {
+        "control": "valid_timestamp_header_keeps_strict_authentication",
+        "pass": true
+      },
+      {
+        "control": "hash_mode_1_never_uses_stale_exception",
+        "pass": true
+      },
+      {
+        "control": "hash_mode_3_never_uses_stale_exception",
+        "pass": true
+      },
+      {
+        "control": "legacy_cache_timestamp_mismatch_remains_strict",
+        "pass": true
+      },
+      {
+        "control": "unqualified_loader_pin_refused",
+        "pass": true
+      },
+      {
+        "control": "missing_authenticated_source_refused",
+        "pass": true
+      }
+    ],
+    "count": 11,
+    "actual_project_body_read": false,
+    "actual_package_import": false,
+    "product_execution": false,
+    "code_objects_compared_not_executed": true
+  },
+  "tail_controls": {
+    "status": "PASS_PUBLIC_INERT_ONLY",
+    "driver_sha256": "f9f3759efbc789600390b47cd7ba485bf6d59379fba717fd9a31cd5e96f7ce41",
+    "checks": [
+      {
+        "control": "tail_contract_excludes_bytecode_immutability_assumption",
+        "pass": true
+      },
+      {
+        "control": "tail_same_current_pyc_sha_reuses_compile_proof",
+        "pass": true
+      },
+      {
+        "control": "tail_changed_valid_pyc_authenticates_only_changed_file",
+        "pass": true
+      },
+      {
+        "control": "tail_changed_forged_pyc_refused",
+        "pass": true
+      }
+    ],
+    "count": 4,
+    "actual_capture": false,
+    "actual_package_imports": false
+  },
+  "reuse_basis": "all61staticfacts reused underexplicitnonbytecodelease,currentRECORDcontext; allcurrentselectedpycSHAchecked,changedonlyreauthenticated",
+  "stale_exception": "normaltagged__pycache__,flags0,currentauthenticatedsource,metadata mismatch,pinnedCPythonSourceLoader;legacy/valid/hash modes strict",
+  "current_original_helper_sha256": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff",
+  "files": {
+    "BUILD_STALE_PROPOSAL.py": "a37f4830a67d43a0cd90da5331d6c5a46a6f4283b0c0330f4311d627127ff28d",
+    "DIFF_FROM_5347.patch": "4d9e5f166b042d0f3b3c4f842d5323df6d70123a90c443282d55ea3b3787ca40",
+    "DISTRIBUTION_COMPLETE_CANDIDATE.json": "219e747db7683b422d2e4ac6735d913e7ecf4e081b5014d86dbc3263f1eaea77",
+    "DRIVER_DIFF_FROM_V1.patch": "4b85c9ec0e84db465e0efb739969ef45ff2f6fc8e31894682c9a6f6bf0835cb4",
+    "EXECUTION_BOUNDARY_EVIDENCE.json": "060892f9d036e7dade121e1fef024127e41e8a7dde4410f3fa28255d6e461103",
+    "EXECUTION_BOUNDARY_EVIDENCE_v2.json": "dd5be492bdfd898f5294a394ab0e1bfc002ac8269967e3e90a4f5f2faf5e808b",
+    "FIRST_FAILURE_METADATA.json": "5b7ac074fdb6f8ad971a2dff101ca97d0ff40a8d243787f9f64ffd1222f8c22c",
+    "INERT_STALE_CONTROLS.py": "40f19e764270f9c3378f5b51ab3ca9804de8059bcd00482e4c622a3efa222a8b",
+    "INERT_STALE_RESULT.json": "ae018873ccd8ee29f750bf6b004e699a37d1569f7ed69f0da4521071b213beab",
+    "INERT_TAIL_CACHE_CONTROLS.py": "43d8603b8118f2b24b6be014e233c156e35c5798145eea6983ef1ceb473fadb9",
+    "INERT_TAIL_CACHE_RESULT.json": "c0f0b32c1499b24504c0287434cc488824549aedeb9837e2b8e370b167065c1e",
+    "PROPOSAL.json": "85d246c80c395a589877b6606e5425df9a71b408b5fa43d38caba2c393a889e8",
+    "PROPOSED_DELEGATED_INPUTS.py": "b31c9fd504f6b0f396dcc47b3038ef18d88b7587549c9d737364331340094a18",
+    "TAIL_ONLY.py": "dcd426eb488e8a96838e8f2850920b67be5538aca5e5c98d534497d12ae3031f",
+    "TAIL_ONLY_v2.py": "da91ecb0f1fa0ddfa809f440fe055855fa38bf0c916abcc0cbabbf44f9772b7f",
+    "TAIL_ONLY_v3.py": "f9f3759efbc789600390b47cd7ba485bf6d59379fba717fd9a31cd5e96f7ce41"
+  }
+}

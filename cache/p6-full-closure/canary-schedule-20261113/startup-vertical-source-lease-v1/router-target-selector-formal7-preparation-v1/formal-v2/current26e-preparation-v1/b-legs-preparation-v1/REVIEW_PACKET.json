@@ -1,0 +1,106 @@
+{
+  "status": "PREPARED_ONLY_FOR_ROOT_INDEPENDENT_REVIEW",
+  "controller_sha256": "97ff1db3b4520e8aa49fe4c3427275c2c3571d3986529b1e1005af117327b21f",
+  "source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "old_A_source": {
+    "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "count": 2487
+  },
+  "fixed_tool_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\DISPATCHER.py": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\RUN_SEQUENTIAL_LEGS.py": "3e1ff32fb3f972f7ed141da242560920537f0be5fc1281bbcb24a946408ddc5b"
+  },
+  "reused_functions": [
+    "DISPATCHER.qualify",
+    "DISPATCHER.capture",
+    "DISPATCHER.check_selectors",
+    "DISPATCHER.run_job",
+    "DISPATCHER.check_refs",
+    "RUN_SEQUENTIAL_LEGS.native_leg",
+    "RUN_SEQUENTIAL_LEGS.OwnedSampler",
+    "RUN_SEQUENTIAL_LEGS.post_target"
+  ],
+  "required_new_release_fields": {
+    "b_driver_sha256": "97ff1db3b4520e8aa49fe4c3427275c2c3571d3986529b1e1005af117327b21f",
+    "b_driver_review": "Pinned JSON: status CLOSED_C0, b_driver_sha256, source=current41a7, jobs=[x86B,armB]",
+    "a_reuse_admission": "Pinned ROOT JSON: status QUALIFIED_OLD_A_FOR_CURRENT_CUT, source=current41a7 dict, old_source=ba89 dict",
+    "b_run_id": "unique lowercase alphanumeric/hyphen 1..24 chars"
+  },
+  "required_queue_extensions": {
+    "b_jobs": [
+      "x86B",
+      "armB"
+    ],
+    "b_native_targets": [
+      "test3"
+    ],
+    "native_max_parallel": 1,
+    "x86_max_parallel": 1,
+    "platform_chains_may_overlap": true
+  },
+  "unchanged_f4_queue_inventory": "native_targets must remain [test2,test3] for original qualification compatibility; this controller only invokes test3",
+  "validation": {
+    "status": "PASS_PUBLIC_INERT_ORCHESTRATION_ONLY",
+    "source_sha256": "97ff1db3b4520e8aa49fe4c3427275c2c3571d3986529b1e1005af117327b21f",
+    "checks": [
+      {
+        "control": "only_two_B_jobs_overlap_max_one_per_platform",
+        "pass": true
+      },
+      {
+        "control": "old_A_not_rerun_and_component_join_not_claimed",
+        "pass": true
+      },
+      {
+        "control": "two_fresh_copies_metadata_first_and_raw_before_after",
+        "pass": true
+      },
+      {
+        "control": "only_test3_measured_with_current_frozen_labels",
+        "pass": true
+      },
+      {
+        "control": "unqualified_A_reuse_blocks_before_materialization",
+        "pass": true
+      },
+      {
+        "control": "test2_or_other_native_target_release_refused",
+        "pass": true
+      },
+      {
+        "control": "new_B_controller_source_C0_required",
+        "pass": true
+      },
+      {
+        "control": "failure_before_native_start_keeps_test3_unrun_without_ssh",
+        "pass": true
+      },
+      {
+        "control": "primary_failure_and_all_after_source_errors_preserved",
+        "pass": true
+      },
+      {
+        "control": "already_running_other_B_finishes_after_failure_and_sampler_drains_before_post",
+        "pass": true
+      },
+      {
+        "control": "prior_current_label_receipt_preserved_not_overwritten",
+        "pass": true
+      }
+    ],
+    "count": 11,
+    "actual_git": false,
+    "ssh": false,
+    "docker": false,
+    "pytest": false,
+    "actual_capture": false
+  },
+  "no_actual_gate_or_input_execution": true,
+  "old_A_workflow_status": "Preserved UNQUALIFIED; only a separate Root A-reuse admission can qualify old A for current source; this script never rewrites old results.",
+  "result_scope": "QUALIFIED_CURRENT_B_LEGS_GREEN only; fullcomponentjoin remains external."
+}

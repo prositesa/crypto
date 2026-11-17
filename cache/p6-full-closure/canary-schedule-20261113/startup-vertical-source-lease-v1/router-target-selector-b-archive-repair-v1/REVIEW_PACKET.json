@@ -1,0 +1,106 @@
+{
+  "status": "PREPARED_FOR_ROOT_SOURCE_C0_NO_ACTUAL_COPY",
+  "helper_sha256": "6b0591b09352621895497fa0cb928862040050601b1df3a15c14558bfade408e",
+  "original_dispatcher_sha256": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+  "required_review": {
+    "status": "CLOSED_C0",
+    "helper_sha256": "6b0591b09352621895497fa0cb928862040050601b1df3a15c14558bfade408e",
+    "source": {
+      "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+      "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+      "count": 2487
+    },
+    "jobs": [
+      "x86B",
+      "armB"
+    ]
+  },
+  "invocation": "python -I -B -X utf8 REPAIR_ARCHIVES.py --execute --review-json <owned review> --review-sha256 <pin> --run-id <1..8 lowercase/digits/hyphen>",
+  "strict_guards": [
+    "both process terminals exit0",
+    "controller drained/current source/RAW beforeafter exact/no finalization errors",
+    "only derived original-job-unqualified controller failures",
+    "only per-job archive WinError206 errors; no ref/tool/test/receipt error",
+    "native post/sample clean",
+    "metadata/names/reparse/hardlinks excluded before file bytes",
+    "fresh destination <=240 characters and owned/resolved",
+    "all files copied without skips, emptydirs preserved, source/destination names+hashes fenced",
+    "original f4 report/receipt validators and canonical mirror",
+    "old result bytes rechecked and never rewritten"
+  ],
+  "result_scope": "Archive-copy evidence only, no component or phase acceptance. Root performs final join.",
+  "validation": {
+    "status": "PASS_PUBLIC_INERT_ONLY",
+    "helper_sha256": "6b0591b09352621895497fa0cb928862040050601b1df3a15c14558bfade408e",
+    "checks": [
+      {
+        "control": "both_processes_must_be_terminal_before_copy",
+        "pass": true
+      },
+      {
+        "control": "complete_long_source_copy_to_short_destination_with_original_pure_receipt_checks",
+        "pass": true
+      },
+      {
+        "control": "both_original_records_including_qualified_false_preserved",
+        "pass": true
+      },
+      {
+        "control": "full_census_including_empty_directories_no_skips",
+        "pass": true
+      },
+      {
+        "control": "no_overwrite_or_reuse_of_output",
+        "pass": true
+      },
+      {
+        "control": "destination_max_path_guard",
+        "pass": true
+      },
+      {
+        "control": "protected_name_before_any_stat",
+        "pass": true
+      },
+      {
+        "control": "ref_failure_not_masked_as_archive_repair",
+        "pass": true
+      },
+      {
+        "control": "other_archive_error_refused",
+        "pass": true
+      },
+      {
+        "control": "native_sample_or_cleanup_error_refused",
+        "pass": true
+      },
+      {
+        "control": "source_hash_fence_detects_same_metadata_mutation",
+        "pass": true
+      },
+      {
+        "control": "failed_copy_partials_and_manifest_facts_remain_preserved",
+        "pass": true
+      },
+      {
+        "control": "reparse_artifact_refused_before_payload",
+        "pass": true
+      },
+      {
+        "control": "hardlinked_artifact_refused_before_payload",
+        "pass": true
+      }
+    ],
+    "count": 14,
+    "actual_source_artifact_copy": false,
+    "actual_tests_git_ssh_docker": false
+  },
+  "actual_source_artifacts_copied": false,
+  "new_source_or_tool_changes": false,
+  "files": {
+    "INERT_CONTROLS.py": "d056109b4b0691756c354daadcce1f839d25e2dd5a4449a1425b64a3a2bc86ce",
+    "INERT_FAILURE_INITIAL.json": "a6572aeb0d56805ef207d55f9d3a3573d0390103b42680fe4581af474622bd64",
+    "INERT_FAILURE_SETUP_ORDER.json": "642673fa4d291de0a0dd6eb29a179446d883fa8f95d6a7ddda2539e0f5faf1f7",
+    "INERT_RESULT.json": "820d87a3b4cbb3e93dec7cd531e3433496388fd0b205b77527999fbe2dbe2366",
+    "REPAIR_ARCHIVES.py": "6b0591b09352621895497fa0cb928862040050601b1df3a15c14558bfade408e"
+  }
+}

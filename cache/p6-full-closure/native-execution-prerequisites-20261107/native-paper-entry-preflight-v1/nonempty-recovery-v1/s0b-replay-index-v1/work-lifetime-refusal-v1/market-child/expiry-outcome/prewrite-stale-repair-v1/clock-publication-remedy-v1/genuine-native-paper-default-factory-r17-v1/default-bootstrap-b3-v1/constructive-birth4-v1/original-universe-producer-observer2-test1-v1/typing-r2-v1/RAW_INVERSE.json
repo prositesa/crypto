@@ -1,0 +1,23 @@
+[
+  {
+    "start": 286,
+    "end": 298,
+    "expect": [
+      "        if (\n",
+      "            data\n",
+      "            and self.native_type(data[0]) is str\n",
+      "            and data[0]\n",
+      "            in (\n",
+      "                \"INVALID_RETURN\",\n",
+      "                \"INVALID_ERROR\",\n",
+      "                \"INVALID_ERROR_DATA\",\n",
+      "                \"INVALID_ERROR_FIELDS\",\n",
+      "                \"INVALID_UPDATE\",\n",
+      "            )\n",
+      "        ):\n"
+    ],
+    "replace": [
+      "        if data and self.native_type(data[0]) is str and self.starts(data[0], \"INVALID\"):\n"
+    ]
+  }
+]

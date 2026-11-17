@@ -1,0 +1,27 @@
+# Build only the validated generated context, never the project/cache/home.
+*
+!entrypoint.sh
+!sshd_config
+!profile.sh
+!supervisor.py
+!supervisor_image.py
+!wrappers.sh
+!health.sh
+!bootstrap.example.toml
+!brain_spawn_helper.py
+!brain_root_policy.py
+!brain_account_homes.py
+!brain_clock_probe.py
+!brain_release.py
+!brain_startup.py
+!brain_startup_coordinator.py
+!brain_runtime_policy.py
+!safe-box-wheels/
+!safe-box-wheels/*.whl
+!safe-box-wheels/safebox.lock
+!core-builder-subsets.json
+!sbox-bootstrap/
+# Re-exclude children after admitting traversal, then allow only the two fixed leaves.
+sbox-bootstrap/*
+!sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+!sbox-bootstrap/source.json

@@ -1,0 +1,100 @@
+{
+  "status": "PREPARED_BINDINGS_ONLY_NOT_EXECUTED",
+  "source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "frozen_worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-target206-default-41a7dcedf",
+  "origin_main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "default_merge_base": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "original_P": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2",
+  "D": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1",
+  "scripts": {
+    "RUN_DEFAULT_PG_CURRENT.py": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\RUN_DEFAULT_PG.py",
+      "original_sha256": "0b86982033c09464420477a0b739706721939fd99dc518bb5658cd44df983916",
+      "sha256": "16051aeb2468e4979b530d8c07117ee7f373890a939ee11f5700ca0cf4521fea",
+      "bytes": 6407,
+      "inverse_byte_exact": true,
+      "syntax_compiles": true,
+      "replacements": [
+        {
+          "old": "P = Path(__file__).parent",
+          "new": "P = Path(__file__).parent.parent",
+          "count": 1
+        },
+        {
+          "old": "D = P / \"source-cut-v1\"",
+          "new": "D = Path(__file__).parent",
+          "count": 1
+        },
+        {
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+          "count": 2
+        }
+      ],
+      "ast_before_sha256": "6908a653ba6fd6e7ee914523d5820e1c370489c8afd3d2aed55c826247ee7442",
+      "ast_after_sha256": "0e25dc54d743f783fd840120285fb3b4fb98251eda46c78f5c15008f06cb80a8",
+      "patch_sha256": "6a3f9279b74af76096ef4cc64704a4a8eaaea390b20af45c9e1acf9c4744036c"
+    },
+    "TAIL_ONLY_CURRENT.py": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\delegated-inputs-orphan-rsrc-v1\\TAIL_ONLY_v5.py",
+      "original_sha256": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+      "sha256": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69",
+      "bytes": 9249,
+      "inverse_byte_exact": true,
+      "syntax_compiles": true,
+      "replacements": [
+        {
+          "old": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+          "new": "41a7dcedfafbb21a93f618e206925989a8153444",
+          "count": 1
+        },
+        {
+          "old": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+          "new": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+          "count": 1
+        }
+      ],
+      "ast_before_sha256": "68c7bfc47e5bbe38135f9ed7523a1b8249cc61645d30c1d19406726cc0a6f3a4",
+      "ast_after_sha256": "27454495800d66c57e64963d8d4a8138aacdfafaa382d360b7d0a883767365be",
+      "patch_sha256": "b8fdcb2096ec1664c764693ac46f97b46d3291ae739eed62cbc0bbdf9b5a4b07"
+    },
+    "RUN_INPUT_AFTER_CURRENT.py": {
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\RUN_INPUT_AFTER5.py",
+      "original_sha256": "e234f99dfbb914414f69a1e67cccfa6ae60fb721250383c505e325541317f5a8",
+      "sha256": "4586b5f816956c73b450dea21593d2b1d8aa7c46d8a9948ca01393edcea8434c",
+      "bytes": 1880,
+      "inverse_byte_exact": true,
+      "syntax_compiles": true,
+      "replacements": [
+        {
+          "old": "P = Path(__file__).parent",
+          "new": "P = Path(__file__).parent.parent",
+          "count": 1
+        },
+        {
+          "old": "D = P / \"source-cut-v1\"",
+          "new": "D = Path(__file__).parent",
+          "count": 1
+        },
+        {
+          "old": "INPUT_AFTER5",
+          "new": "INPUT_AFTER26E",
+          "count": 1
+        }
+      ],
+      "ast_before_sha256": "06afc7bfe915c553e5ced305b6fe5936dd9d3a0db8519b0f4eb9dfe85d156d0a",
+      "ast_after_sha256": "e8acc1810abeb90358fcee08217cd3898bbfb236bb831eaa93b7fdfd240741a9",
+      "patch_sha256": "979a05e1ffae119fbf81bdc3a4357091978872c692f320d4d529bf009470a1d5"
+    }
+  },
+  "all_original_bytes_unchanged": true,
+  "tool_or_project_imports": false,
+  "actual_input_capture": false,
+  "actual_pg": false,
+  "git_or_ssh_or_docker": false,
+  "qualification": "Each new source inverts byte-exactly to original with only explicitly enumerated path/identity/label substitutions. Existing runtime/release requirements remain unchanged."
+}

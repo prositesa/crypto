@@ -1,0 +1,408 @@
+{
+  "task": "Independent read-only external fixture declaration coverage for six original Ready producers",
+  "disposition": "SOURCE_ONLY: all applicable USD_M/COIN_M readiness REST/mark stream declarations are present; no concrete missing endpoint installer found. Actual failing missing tuple remains UNKNOWN until the one Root observer run.",
+  "reuse": {
+    "producer_map": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\native-ready-prerequisite-producer-preflight-v1\\RESULT.json",
+    "sha256": "3c4ec5627b2ab42e76a0e0d235cdda973e5ca2076afb6e6e249a2a772795b3ca"
+  },
+  "actual_case": {
+    "selector": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "source_commit": "d2bf8681852126979f084447bdf9e77ae8118a32",
+    "source_test_sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "order": "_owner_case enters service_cases._public, constructs and starts Service, then enters _genuine_market_peer (history + native streams + BTC statistics) before yielding to start_execution",
+    "refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+        "lines": [
+          59,
+          98,
+          442,
+          477,
+          790,
+          798
+        ],
+        "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+      }
+    ]
+  },
+  "origin_and_owner_binding": {
+    "rest": "rig.settings binds futures_origin to rig.futures.origin and coin_m_origin to rig.coin_m.origin. BinanceMarketWiring keeps validated settings; effective clock settings changes only clock_policy; BinanceReadClient._origin selects those existing origins by actual endpoint host.",
+    "streams": "LoopbackStreams publishes actual FSTREAM and DSTREAM server origins. Same mapping supplied to BinanceMarketWiring and retained in paper_runtime.",
+    "distinct_hub_caveat": "service_cases._public initially starts a public Hub and warms its original funding source. BinanceMarketWiring.paper_runtime constructs a separate PAPER Hub using the retained native bundle REST/clock and same configured stream origins. No readiness state/counter transfers from the preliminary Hub are claimed.",
+    "refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\binance_read\\rig.py",
+        "lines": [
+          128,
+          142
+        ],
+        "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+        "lines": [
+          152,
+          186
+        ],
+        "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+        "lines": [
+          287,
+          320
+        ],
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\clock_service.py",
+        "lines": [
+          128,
+          140
+        ],
+        "sha256": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\client.py",
+        "lines": [
+          296,
+          304
+        ],
+        "sha256": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_real_wiring.py",
+        "lines": [
+          252,
+          256,
+          275,
+          334
+        ],
+        "sha256": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9"
+      }
+    ]
+  },
+  "six_row_fixture_map": [
+    {
+      "prerequisite": "listing:USD_M",
+      "url_origin": "rig.futures.origin via rig.settings futures_origin",
+      "endpoint": "/fapi/v1/exchangeInfo",
+      "base_installer": "service_cases._public -> peer.serve_rest -> fake.route(path, fixed(raw_body(name)))",
+      "base_fixture": "exchange_info_fapi.json",
+      "A4_declared_override": "none: original captured listing remains installed",
+      "installed_before": "Both initial _public Hub.start and A4 Service.start_execution; declared override enters after Service.start and before owner_case yield/start_execution",
+      "source_declared_coverage": "present; no actual successful HTTP/parse/readiness claim",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+          "lines": [
+            112,
+            119,
+            152,
+            186
+          ],
+          "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+          "lines": [
+            57,
+            75,
+            323,
+            326
+          ],
+          "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+          "lines": [
+            861,
+            892,
+            997,
+            1007
+          ],
+          "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+        }
+      ]
+    },
+    {
+      "prerequisite": "proof:USD_M",
+      "url_origin": "rig.futures.origin via rig.settings futures_origin",
+      "endpoint": "/fapi/v1/ticker/bookTicker",
+      "base_installer": "service_cases._public -> peer.serve_rest -> fake.route(path, fixed(raw_body(name)))",
+      "base_fixture": "book_tickers_fapi.json",
+      "A4_declared_override": "_genuine_market_peer -> _declared_native_streams -> _declared_native_bulk_route for this venue/tag; reads the original body then emits actual peer DATA through JSON HTTP reply",
+      "installed_before": "Both initial _public Hub.start and A4 Service.start_execution; declared override enters after Service.start and before owner_case yield/start_execution",
+      "source_declared_coverage": "present; no actual successful HTTP/parse/readiness claim",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+          "lines": [
+            112,
+            119,
+            152,
+            186
+          ],
+          "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+          "lines": [
+            57,
+            75,
+            323,
+            326
+          ],
+          "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+          "lines": [
+            861,
+            892,
+            997,
+            1007
+          ],
+          "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+        }
+      ]
+    },
+    {
+      "prerequisite": "listing:COIN_M",
+      "url_origin": "rig.coin_m.origin via rig.settings coin_m_origin",
+      "endpoint": "/dapi/v1/exchangeInfo",
+      "base_installer": "service_cases._public -> peer.serve_rest -> fake.route(path, fixed(raw_body(name)))",
+      "base_fixture": "exchange_info_dapi.json",
+      "A4_declared_override": "none: original captured listing remains installed",
+      "installed_before": "Both initial _public Hub.start and A4 Service.start_execution; declared override enters after Service.start and before owner_case yield/start_execution",
+      "source_declared_coverage": "present; no actual successful HTTP/parse/readiness claim",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+          "lines": [
+            112,
+            119,
+            152,
+            186
+          ],
+          "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+          "lines": [
+            57,
+            75,
+            323,
+            326
+          ],
+          "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+          "lines": [
+            861,
+            892,
+            997,
+            1007
+          ],
+          "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+        }
+      ]
+    },
+    {
+      "prerequisite": "proof:COIN_M",
+      "url_origin": "rig.coin_m.origin via rig.settings coin_m_origin",
+      "endpoint": "/dapi/v1/ticker/bookTicker",
+      "base_installer": "service_cases._public -> peer.serve_rest -> fake.route(path, fixed(raw_body(name)))",
+      "base_fixture": "book_tickers_dapi.json",
+      "A4_declared_override": "_genuine_market_peer -> _declared_native_streams -> _declared_native_bulk_route for this venue/tag; reads the original body then emits actual peer DATA through JSON HTTP reply",
+      "installed_before": "Both initial _public Hub.start and A4 Service.start_execution; declared override enters after Service.start and before owner_case yield/start_execution",
+      "source_declared_coverage": "present; no actual successful HTTP/parse/readiness claim",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+          "lines": [
+            112,
+            119,
+            152,
+            186
+          ],
+          "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+          "lines": [
+            57,
+            75,
+            323,
+            326
+          ],
+          "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+          "lines": [
+            861,
+            892,
+            997,
+            1007
+          ],
+          "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+        }
+      ]
+    },
+    {
+      "prerequisite": "mark_heartbeat",
+      "url_origin": "FSTREAM loopback origin from streams.origins; REST fallback retains both rig REST origins",
+      "endpoint_or_stream": [
+        "!markPrice@arr@1s",
+        "/fapi/v1/premiumIndex",
+        "/dapi/v1/premiumIndex"
+      ],
+      "base_installer": "serve_rest installs both premiumIndex fixtures. LoopbackStreams starts FSTREAM/DSTREAM servers; serve_peer -> synthetic_frames -> synthetic_frame emits BTCUSDT mark array; _public wrapper adjusts synthetic funding fields but preserves mark path.",
+      "A4_declared_override": "_declared_native_streams replaces both premiumIndex handlers and synthetic_frame/synthetic_frames; _DeclaredNativePeer expands mark array using _declared_universe_payloads for both fapi tag1 and dapi tag2, with original 1-second cadence.",
+      "initial_active_flags": "_genuine_market_peer constructs InitialCase peer_emitting=[True], peer_quiet=[False]; the first positive case does not change them before start_execution.",
+      "source_declared_coverage": "present; one applied global mark suffices per reused readiness map, not a mark for every PAPER key",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+          "lines": [
+            442,
+            477,
+            790,
+            798
+          ],
+          "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\ctl\\test_market_loopback_hub.py",
+          "lines": [
+            82,
+            116,
+            213,
+            222,
+            287,
+            320
+          ],
+          "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+          "lines": [
+            498,
+            525,
+            565,
+            619,
+            769,
+            783,
+            840,
+            890,
+            997,
+            1016
+          ],
+          "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+        }
+      ]
+    },
+    {
+      "prerequisite": "first_verdicts",
+      "url_origin": null,
+      "endpoint_or_stream": null,
+      "base_installer": "No dedicated fixture endpoint; original Hub publish SessionJob owns run_pass. It consumes the installed original listing/market inputs and current quality/clock graph.",
+      "A4_declared_override": "none to publisher/Store/readiness/counters. Existing peer overlays only history/depth/top/mark/statistics external data.",
+      "source_declared_coverage": "original producer retained; cannot infer successful first pass or absence of job exception from endpoint declarations",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            758,
+            772,
+            847,
+            851,
+            1085,
+            1099
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        }
+      ]
+    }
+  ],
+  "initial_case_related_path": {
+    "clarification": "A4 builds an InitialCase DATA carrier inside _genuine_market_peer; it does not enter the actual_initial_case context. The independent original context also calls the same serve_rest and constructs wiring with rig.settings and streams.origins. Its existence alone is not coverage evidence for A4.",
+    "refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+        "lines": [
+          449,
+          475
+        ],
+        "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_initial_state.py",
+        "lines": [
+          373,
+          397,
+          426,
+          469
+        ],
+        "sha256": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846"
+      }
+    ]
+  },
+  "statistics_boundary": "BTC-only /fapi/v1/ticker/24hr peer is needed by entry quote statistics, but none of the six Ready predicates is a ticker/24hr predicate. No full readiness claim is made from its presence.",
+  "limits": [
+    "No HTTP request, parser, import, run or monitoring callback executed for this review.",
+    "Fixture source declaration does not prove delivery, successful parsing, eligible mark application, successful proof read, or completed quality publication within the deadline.",
+    "No missing endpoint fix, timing change, market restamp, fallback fixture or predicate weakening proposed.",
+    "Root single original Ready-return observer remains next causal evidence."
+  ],
+  "inputs_before": {
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_service.py": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1",
+    "tests/unit/service/test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "tests/unit/service/test_native_paper_order_records.py": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+    "tests/unit/ctl/test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/support.py": "89948f83eec0a6a7ea3ff6ac9c2ff65804f6907b640b437be592594f9fefaa9c",
+    "src/trader/admin/ctl/market_real_wiring.py": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+    "src/trader/admin/ctl/clock_service.py": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+    "src/trader/adapters/binance/client.py": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "tests/unit/binance_market/rest_data/exchange_info_fapi.json": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+    "tests/unit/binance_market/rest_data/exchange_info_dapi.json": "249cd5a56daa3ab0bd9402d4cdae3c5841776414e1d12c6ebb854eca9068a4ff",
+    "tests/unit/binance_market/rest_data/book_tickers_fapi.json": "f906d36642c3063cf6ce96bca1354a57274ec6f83fbce5fb2b2639abe1d56313",
+    "tests/unit/binance_market/rest_data/book_tickers_dapi.json": "ede4d5726700e52a1f4bc891e6828598480aef922b2655b2314ec7b6a616ddfb",
+    "tests/unit/binance_market/rest_data/premium_index_fapi.json": "a83f048c2f37417e06468c6aa2a0d866473860f6965c91e290f9ec7977cd2f26",
+    "tests/unit/binance_market/rest_data/premium_index_dapi.json": "4c2ecf28dcf2086ee2bfda21ee217b804634363d4a57c23f1bcebaa3fffc7eac",
+    "tests/unit/binance_market/data/mark_arrays.json.gz": "4194441ec1a590ff4c936b0e8496af3b68ddb7f82c478b49633afd3f5191ce79"
+  },
+  "inputs_after": {
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_service.py": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1",
+    "tests/unit/service/test_native_paper_initial_state.py": "a186d5ec34bf2955c606b2c961facc5dde3aa51e0723f02b0b77935206b28846",
+    "tests/unit/service/test_native_paper_order_records.py": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295",
+    "tests/unit/ctl/test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/unit/binance_market/support.py": "89948f83eec0a6a7ea3ff6ac9c2ff65804f6907b640b437be592594f9fefaa9c",
+    "src/trader/admin/ctl/market_real_wiring.py": "4dd3cbfeaa1c4e5ca78fa687a1469ee62fca563095297139170b4fa3b46df5d9",
+    "src/trader/admin/ctl/clock_service.py": "f86e851b22f8172c1db4b94d37b071fcfc24509ba0307cc3438e198bb8ad42ba",
+    "src/trader/adapters/binance/client.py": "a2eb1eb443a537acf849b1bdede91a40da85706266cc07c24bce34e46f770b45",
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "tests/unit/binance_market/rest_data/exchange_info_fapi.json": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+    "tests/unit/binance_market/rest_data/exchange_info_dapi.json": "249cd5a56daa3ab0bd9402d4cdae3c5841776414e1d12c6ebb854eca9068a4ff",
+    "tests/unit/binance_market/rest_data/book_tickers_fapi.json": "f906d36642c3063cf6ce96bca1354a57274ec6f83fbce5fb2b2639abe1d56313",
+    "tests/unit/binance_market/rest_data/book_tickers_dapi.json": "ede4d5726700e52a1f4bc891e6828598480aef922b2655b2314ec7b6a616ddfb",
+    "tests/unit/binance_market/rest_data/premium_index_fapi.json": "a83f048c2f37417e06468c6aa2a0d866473860f6965c91e290f9ec7977cd2f26",
+    "tests/unit/binance_market/rest_data/premium_index_dapi.json": "4c2ecf28dcf2086ee2bfda21ee217b804634363d4a57c23f1bcebaa3fffc7eac",
+    "tests/unit/binance_market/data/mark_arrays.json.gz": "4194441ec1a590ff4c936b0e8496af3b68ddb7f82c478b49633afd3f5191ce79"
+  },
+  "activities": {
+    "source_or_docs_changes": false,
+    "tests_or_runtime": false,
+    "imports": false,
+    "cache_evidence_only": true
+  }
+}

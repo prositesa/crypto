@@ -1,0 +1,34 @@
+--- helper.ce91.py
++++ helper.orphan.py
+@@ -10,6 +10,7 @@
+ import csv
+ import hashlib
+ import importlib.util
++import importlib.machinery
+ import io
+ import json
+ import marshal
+@@ -204,7 +205,22 @@
+     if path.parent.name != "__pycache__":
+         return authenticate_pyc(path, root, verified_sources)
+     source, optimize = source_of_pyc(path)
+-    require(source in verified_sources, "editable cache lacks authenticated source")
++    if source not in verified_sources:
++        # Normal FileFinder tries .py/.pyw and legacy .pyc, never the tagged
++        # __pycache__ entry itself. Check every actual Windows source suffix:
++        # .py absence alone is insufficient because .pyw shares the cache name.
++        require(tuple(importlib.machinery.SOURCE_SUFFIXES) == (".py", ".pyw"),
++                "unqualified SourceFileLoader suffixes")
++        candidates = [source.with_suffix(suffix) for suffix in importlib.machinery.SOURCE_SUFFIXES]
++        require(all(absent(candidate, root) for candidate in candidates),
++                "present source candidate lacks authentication")
++        info = metadata(path, root)
++        require(stat.S_ISREG(info.st_mode), "nonregular orphan bytecode")
++        return {"status": "ORPHAN_TAGGED_INACTIVE", "source_candidates_absent": [
++                    candidate.relative_to(root).as_posix() for candidate in candidates],
++                "source_suffixes": list(importlib.machinery.SOURCE_SUFFIXES),
++                "cache_size": info.st_size, "cache_mtime_ns": info.st_mtime_ns,
++                "bytecode_payload_read": False, "source_loader_sha256": loader_sha256}
+     info = metadata(path, root)
+     require(stat.S_ISREG(info.st_mode), "nonregular editable bytecode")
+     with path.open("rb") as stream:

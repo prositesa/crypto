@@ -1,0 +1,161 @@
+{
+  "status": "PREPARED_FOR_ROOT_REVIEW_NOT_ADOPTED",
+  "helper_sha256": "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d",
+  "driver": "TAIL_ONLY_v5.py",
+  "driver_sha256": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+  "changed_existing": [
+    "capture",
+    "qualify_editable_pyc"
+  ],
+  "new_functions": [
+    "qualify_editable_caches"
+  ],
+  "added_import": "importlib.machinery",
+  "driver_delta": "helperpin only from b223; retains static61reuse and everycurrentselectedcacheSHA comparison",
+  "freshness_scope": "intentionally retains fresh config/startup/fullRsrc RAW preparation; not a new e129 cache-only consumer",
+  "controls": [
+    {
+      "status": "PASS_PUBLIC_INERT_ONLY",
+      "helper_sha256": "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d",
+      "checks": [
+        {
+          "control": "both_source_suffixes_absent_orphan_body_never_opened",
+          "pass": true
+        },
+        {
+          "control": "present_pyw_cannot_be_waived",
+          "pass": true
+        },
+        {
+          "control": "present_unqualified_py_cannot_be_waived",
+          "pass": true
+        },
+        {
+          "control": "legacy_orphan_has_no_tagged_cache_exception",
+          "pass": true
+        },
+        {
+          "control": "foreign_tag_not_waived",
+          "pass": true
+        },
+        {
+          "control": "unexpected_source_suffix_refused",
+          "pass": true
+        },
+        {
+          "control": "later_bad_cache_still_fails",
+          "pass": true
+        },
+        {
+          "control": "incremental_checkpoint_preserves_prior_classification_and_exact_failure",
+          "pass": true
+        },
+        {
+          "control": "successful_cache_batch_preserves_old_failed_checkpoint",
+          "pass": true
+        },
+        {
+          "control": "existing_raw_census_includes_pyw",
+          "pass": true
+        }
+      ],
+      "count": 10,
+      "actual_capture": false,
+      "actual_package_import": false,
+      "payload_execution": false
+    },
+    {
+      "status": "PASS_PUBLIC_INERT_ONLY",
+      "helper_sha256": "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d",
+      "checks": [
+        {
+          "control": "stale_timestamp_header_only_classification",
+          "pass": true
+        },
+        {
+          "control": "stale_timestamp_cpython_rejects_before_unmarshal",
+          "pass": true
+        },
+        {
+          "control": "stale_size_header_only_classification",
+          "pass": true
+        },
+        {
+          "control": "stale_size_cpython_rejects_before_unmarshal",
+          "pass": true
+        },
+        {
+          "control": "valid_timestamp_header_malicious_code_still_refused",
+          "pass": true
+        },
+        {
+          "control": "valid_timestamp_header_keeps_strict_authentication",
+          "pass": true
+        },
+        {
+          "control": "hash_mode_1_never_uses_stale_exception",
+          "pass": true
+        },
+        {
+          "control": "hash_mode_3_never_uses_stale_exception",
+          "pass": true
+        },
+        {
+          "control": "legacy_cache_timestamp_mismatch_remains_strict",
+          "pass": true
+        },
+        {
+          "control": "unqualified_loader_pin_refused",
+          "pass": true
+        },
+        {
+          "control": "missing_authenticated_source_refused",
+          "pass": true
+        }
+      ],
+      "count": 11,
+      "actual_project_body_read": false,
+      "actual_package_import": false,
+      "product_execution": false,
+      "code_objects_compared_not_executed": true
+    },
+    {
+      "status": "PASS_PUBLIC_FILEFINDER_RESOLUTION_CONTROLS_NO_CODE_EXECUTED",
+      "checks": [
+        "tagged_cache_without_source_not_found",
+        "legacy_cache_without_source_is_found_and_must_remain_strict",
+        "new_source_changes_resolution_and_must_not_be_waived",
+        "source_less_package_cache_yields_namespace_only_not_bytecode_loader"
+      ],
+      "count": 4,
+      "actual_source_loader_file_sha256": "3562b2fe92d20c72c29d21614c354703989974cb9cd867b57c56d2f0484c0dd9",
+      "source_suffixes": [
+        ".py",
+        ".pyw"
+      ],
+      "bytecode_suffixes": [
+        ".pyc"
+      ],
+      "limitations": [
+        "normal fixed FileFinder import only; direct arbitrary file loaders excluded by pinned caller closure",
+        "source-present or legacy.pyc cases retain strict authentication"
+      ]
+    }
+  ],
+  "new_runtime_executions": false,
+  "files": {
+    "ALTERNATE_SOURCE_METADATA.json": "457e1875dd24fbc37d04c676b24b59a4b74b6042cc894848dd84cedb31e62e6d",
+    "CACHE_FORMS_AND_PYW.json": "3a440f577384b54008480fa69e08ab4a5e4d72074f620755c5b8b61f1d5015b1",
+    "DIFF_FINAL_FROM_CE91.patch": "0616eb535c93b6a005ce9a4d4ecf36c65ef7cee0d01f510f4eb017b520f4851b",
+    "DIFF_FROM_CE91.patch": "ab3416b4fb0d94c07d4f922f6a97c092deaf09df0dcd5807652795279be6715a",
+    "FILEFINDER_CONTROLS.json": "6881c8a894d63880e2681295e947ce35706b9f124803dd49b278730b9b1397ad",
+    "FIRST_FAILURE.json": "6f49e66a473b7ee1bb7500adc8d7a436b75c05b077fb205cbec7738290a61075",
+    "INERT_ORPHAN_CONTROLS.py": "0da066d98e9e8ac5da076f93c80a1ab2c6914ba2bcf0f29270039a41ca1fa16f",
+    "INERT_ORPHAN_RESULT.json": "24e78f980e66ac50b100fc705790c943d72bdcd3ddcc8633c2191b66c23af9aa",
+    "INERT_STALE_REGRESSION.py": "8d3c9e5b9b5c66d8086b7af6ce626ce7ab58f17600d2cf6f050e01d3eaccf07f",
+    "INERT_STALE_REGRESSION_RESULT.json": "c6fa80c0ea086939461be3985f88bae1a5e3aee9cdd7ba01a83c4092507bf9bc",
+    "PROPOSED_DELEGATED_INPUTS.py": "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d",
+    "PROPOSED_INITIAL_696.py": "696cd308465097b388e293b2dd09933e15f982319206ab06df9ef8232d609acd",
+    "TAIL_ONLY_v5.py": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c"
+  }
+}

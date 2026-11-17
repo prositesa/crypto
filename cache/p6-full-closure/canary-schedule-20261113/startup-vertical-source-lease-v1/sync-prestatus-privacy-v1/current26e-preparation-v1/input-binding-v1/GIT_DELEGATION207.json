@@ -1,0 +1,108 @@
+{
+  "status": "BOUNDED_GIT_DELEGATION207_MEASURED_NOT_PG_RELEASE",
+  "source": {
+    "head": "34324696eb8c6ef037863ff17c610078d63f221a",
+    "tree": "e01dcd4a6e9c53efe274f7e83e5554478cdd8ebc"
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-cut207-26e",
+  "calls": [
+    {
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "stdout_sha256": "52319689b617e625e76c9511d9892b1391a3be4447789d6d81c0fd229ef42282",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "exit": 0,
+      "stdout_sha256": "791d33c3dcc73c9c0060f4d17920619b26db1d5960a7a7016e7eb127eeab2f3a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "config",
+        "--name-only",
+        "--get-regexp",
+        "^(diff\\.external|core\\.attributesfile)$"
+      ],
+      "exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "check-attr",
+        "-z",
+        "--cached",
+        "--all",
+        "--",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a4e2945c9ad1bd16d2bed6055cdfaf2dad715ad5662b928a948484102c760549",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "stdout_sha256": "52319689b617e625e76c9511d9892b1391a3be4447789d6d81c0fd229ef42282",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "exit": 0,
+      "stdout_sha256": "791d33c3dcc73c9c0060f4d17920619b26db1d5960a7a7016e7eb127eeab2f3a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_history_and_physical_qualification": "separate existing207 proofs; no repeated RAW",
+  "no_gate_or_tests": true,
+  "context_before": {
+    "head": "34324696eb8c6ef037863ff17c610078d63f221a",
+    "tree": "e01dcd4a6e9c53efe274f7e83e5554478cdd8ebc",
+    "index_sha256": "791d33c3dcc73c9c0060f4d17920619b26db1d5960a7a7016e7eb127eeab2f3a"
+  },
+  "context_after": {
+    "head": "34324696eb8c6ef037863ff17c610078d63f221a",
+    "tree": "e01dcd4a6e9c53efe274f7e83e5554478cdd8ebc",
+    "index_sha256": "791d33c3dcc73c9c0060f4d17920619b26db1d5960a7a7016e7eb127eeab2f3a"
+  },
+  "environment_nonempty": {
+    "GIT_EXTERNAL_DIFF": false,
+    "GIT_DIFF_OPTS": false,
+    "GIT_CONFIG_COUNT": false,
+    "GIT_CONFIG_PARAMETERS": false,
+    "GIT_CONFIG_SYSTEM": false,
+    "GIT_CONFIG_GLOBAL": false
+  },
+  "external_key_names": [],
+  "effective_changed_test_attributes": [
+    [
+      "tests/unit/scaffold/test_sync_state.py",
+      "text",
+      "auto"
+    ],
+    [
+      "tests/unit/scaffold/test_sync_state.py",
+      "eol",
+      "lf"
+    ]
+  ],
+  "attribute_raw_sha256": "a4e2945c9ad1bd16d2bed6055cdfaf2dad715ad5662b928a948484102c760549"
+}

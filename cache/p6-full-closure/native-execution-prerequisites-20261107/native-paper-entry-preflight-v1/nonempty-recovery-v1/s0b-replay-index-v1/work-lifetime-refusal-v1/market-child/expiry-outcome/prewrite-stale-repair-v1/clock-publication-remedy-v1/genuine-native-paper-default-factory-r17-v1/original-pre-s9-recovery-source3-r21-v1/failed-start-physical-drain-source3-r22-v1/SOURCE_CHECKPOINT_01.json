@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_WIP_NO_CHECKS",
+  "at": "2026-11-17T10:48:15.411707+00:00",
+  "notes": [
+    "Original _close body remains lexical; added creator start gate only allows body to proceed after original Task issuance.",
+    "Existing _ISSUED weak row gains terminal Task weakref; existing requests retains actual Task during physical work.",
+    "Public close original guard prefix retained; new private drain duplicates own guard rather than moves old body.",
+    "Pending excludes only exact issued closeTask; old pending operation semantics preserved.",
+    "No Source/runtime test imports or checks run."
+  ],
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "c99216a3654907a5ae8304266c0e961e68531d58a7d654e5b671b70b7dc561d6",
+      "bytes": 71079
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "sha256": "0fca5fd2a7afa251f7cf75cf3a3861e91c70e8266488fc33c308fc2e3b3e4335",
+      "bytes": 124088
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+      "bytes": 78635
+    }
+  ]
+}

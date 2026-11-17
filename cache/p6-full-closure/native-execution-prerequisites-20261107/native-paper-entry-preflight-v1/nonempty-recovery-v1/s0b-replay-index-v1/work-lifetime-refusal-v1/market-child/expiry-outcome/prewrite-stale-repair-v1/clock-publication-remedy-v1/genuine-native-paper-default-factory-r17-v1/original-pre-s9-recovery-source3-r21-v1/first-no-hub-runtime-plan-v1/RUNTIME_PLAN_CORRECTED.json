@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-17T10:22:24.292383+00:00",
+  "status": "NO_STRICT_NO_HUB_POSITIVE_EXISTS_IN_CURRENT_NEW7",
+  "supersedes": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\first-no-hub-runtime-plan-v1\\RUNTIME_PLAN.json",
+    "sha256": "4b1f035869f6139c14d06ad7093bd36bf77fb3bbcf58a1eacd5358b909b5da27",
+    "disposition": "Initial NoHub label was incomplete at transitive fixture level. Preserved historical only; do not dispatch from it."
+  },
+  "source3_final_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\SOURCE_FREEZE.json",
+    "sha256": "f5bdea60ecc64b2dc64625388662ad589304cbb278d9b5c0cd5ea29918ec85ca"
+  },
+  "source3_files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\src\\trader\\sys\\service\\paper_service.py",
+      "prior_sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "sha256": "406a13a5b826c202bd20f89334d3d9b6b5de589a1ccd52761f1409cdd359cc81",
+      "bytes": 121216
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\src\\trader\\sys\\service\\paper_execution.py",
+      "prior_sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "bytes": 65862
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+      "prior_sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+      "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+      "bytes": 78635
+    }
+  ],
+  "test_file": {
+    "logical_path": "tests/unit/service/test_default_paper_execution.py",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+    "prior_sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+    "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+    "bytes": 78635
+  },
+  "strict_first_scope": [],
+  "earliest_existing_conditional_positive": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+  "conditional_positive_explanation": "The GENESIS test does not call NativePaperExecution.start, native Hub.wait_until_ready, submit or ENTRY, and remains the smallest new original Service/pre-S9 resume positive. But _unstarted_recovery_service invokes original service_cases._public, which starts and watches the ORIGINAL public Hub and refreshes funding before yielding. It therefore cannot be represented as a fully NoHub run. Root may choose it explicitly with that dependency; this plan grants no launch.",
+  "actual_helper_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_service.py",
+    "sha256": "0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1",
+    "function": "_public",
+    "line": 112,
+    "AST_sha256": "dedaa970fccd53d6af69a1883e5932b6fa00d618eeae90290df13d4327eedfe1",
+    "required_calls": [
+      {
+        "line": 169,
+        "call": "public.hub.watch"
+      },
+      {
+        "line": 163,
+        "call": "source._bundle.market.fetch_instrument_risk"
+      },
+      {
+        "line": 164,
+        "call": "public.hub.start"
+      },
+      {
+        "line": 179,
+        "call": "warm.refresh"
+      }
+    ]
+  },
+  "classification": {
+    "genesis_positive1": "Requires original public Hub/listing/funding warm-up; avoids new operational native Hub readiness",
+    "task_replacement_negative3": "Same public fixture dependency; no new operational native Hub start",
+    "staged_getter_negative1": "Same public fixture dependency; no new operational native Hub start",
+    "CREATED_SENT2": "Requires original public fixture AND new native Hub readiness/actual ENTRY to create persisted rows; defer until genuine readiness cause fixed"
+  },
+  "literal_AST": {
+    "selector_exists": true,
+    "line": 1591,
+    "literal_params": null,
+    "reserved_request": false,
+    "whole_file_cases": 50,
+    "new_cases": 7,
+    "helpers": {
+      "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication": {
+        "line": 1591,
+        "AST_sha256": "91533509daa4ac2ea902a219311a0a7a1c07d96292d094d9dcd3f67007fc549f"
+      },
+      "_unstarted_recovery_service": {
+        "line": 1473,
+        "AST_sha256": "6fb0b917bf1f2862f3c295c94f2b1565866f934c66d3206275eb7a2fad4128da"
+      },
+      "_observe_original_recovery_order": {
+        "line": 1532,
+        "AST_sha256": "239c5bae10976155bdea6dd5781341d66cf56c8ce79d22959f10295f67842d2f"
+      }
+    }
+  },
+  "new_cases": 7,
+  "all_file_cases": 50,
+  "no_new_test_authored": true,
+  "no_jobs_or_source_edits": true,
+  "remaining": "Root decision on explicitly conditional positive; finalSource3 integration/sourceidentity and governedrun stillrequired. No type/source result is runtime orphase acceptance."
+}

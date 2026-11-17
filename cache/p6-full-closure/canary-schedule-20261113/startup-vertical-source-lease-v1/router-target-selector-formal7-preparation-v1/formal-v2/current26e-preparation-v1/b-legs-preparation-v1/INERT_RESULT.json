@@ -1,0 +1,56 @@
+{
+  "status": "PASS_PUBLIC_INERT_ORCHESTRATION_ONLY",
+  "source_sha256": "97ff1db3b4520e8aa49fe4c3427275c2c3571d3986529b1e1005af117327b21f",
+  "checks": [
+    {
+      "control": "only_two_B_jobs_overlap_max_one_per_platform",
+      "pass": true
+    },
+    {
+      "control": "old_A_not_rerun_and_component_join_not_claimed",
+      "pass": true
+    },
+    {
+      "control": "two_fresh_copies_metadata_first_and_raw_before_after",
+      "pass": true
+    },
+    {
+      "control": "only_test3_measured_with_current_frozen_labels",
+      "pass": true
+    },
+    {
+      "control": "unqualified_A_reuse_blocks_before_materialization",
+      "pass": true
+    },
+    {
+      "control": "test2_or_other_native_target_release_refused",
+      "pass": true
+    },
+    {
+      "control": "new_B_controller_source_C0_required",
+      "pass": true
+    },
+    {
+      "control": "failure_before_native_start_keeps_test3_unrun_without_ssh",
+      "pass": true
+    },
+    {
+      "control": "primary_failure_and_all_after_source_errors_preserved",
+      "pass": true
+    },
+    {
+      "control": "already_running_other_B_finishes_after_failure_and_sampler_drains_before_post",
+      "pass": true
+    },
+    {
+      "control": "prior_current_label_receipt_preserved_not_overwritten",
+      "pass": true
+    }
+  ],
+  "count": 11,
+  "actual_git": false,
+  "ssh": false,
+  "docker": false,
+  "pytest": false,
+  "actual_capture": false
+}

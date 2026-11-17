@@ -1,0 +1,94 @@
+{
+  "base_sha256": "ff04549e912649496a65fbb10eb4f3741f943698cd48c749af88ce487b34c269",
+  "edits": [
+    [
+      "p5-factory-declared-stats7-a",
+      "p5-birth8-positive3-native-a"
+    ],
+    [
+      "p5-factory-declared-stats7/",
+      "p5-birth8-positive3-native/"
+    ],
+    [
+      "DIAG-P5-FACTORY-DECLARED-STATS7-A",
+      "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A"
+    ],
+    [
+      "==2593",
+      "==2596"
+    ],
+    [
+      "==2592",
+      "==2595"
+    ],
+    [
+      "2593metadata2592",
+      "2596metadata2595"
+    ],
+    [
+      "assert all(before[\"files\"][name][\"sha256\"]==row[\"after_sha256\"] for name,row in EXPECTED_FILES.items())",
+      "assert all(before[\"files\"][name][\"sha256\"]==value for name,value in EXPECTED_AFTER.items())"
+    ],
+    [
+      "assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823'",
+      "assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304'"
+    ],
+    [
+      "assert before['files']['src/trader/sys/service/paper_service.py']['sha256']=='b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9'",
+      "assert before['files']['src/trader/sys/service/paper_service.py']['sha256']=='fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774'"
+    ],
+    [
+      "SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call', 'tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap')",
+      "SELECTORS=('tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent', 'tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent', 'tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state')"
+    ],
+    [
+      "    name,function=selector.split('::');raw=(F/name).read_bytes();module=ast.parse(raw.decode('utf-8'))\n    nodes=[n for n in module.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==function];assert len(nodes)==1",
+      "    name,selected=selector.split('::');function,case_mark,case=selected.partition('[')\n    assert not case_mark or case.endswith(']')\n    raw=(F/name).read_bytes();module=ast.parse(raw.decode('utf-8'))\n    nodes=[n for n in module.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==function];assert len(nodes)==1"
+    ],
+    [
+      "    literal_inputs[selector]={'line':nodes[0].lineno,'sha256':sha(raw),'cases':count};total_cases+=count",
+      "    if case_mark:\n        assert len(nodes[0].decorator_list)==1\n        assert case[:-1] in ast.literal_eval(nodes[0].decorator_list[0].args[1])\n        count=1\n    literal_inputs[selector]={'line':nodes[0].lineno,'sha256':sha(raw),'cases':count};total_cases+=count"
+    ],
+    [
+      "assert len(literal_inputs)==5 and total_cases==7",
+      "assert len(literal_inputs)==3 and total_cases==3"
+    ],
+    [
+      "'expected_cases':7",
+      "'expected_cases':3"
+    ],
+    [
+      "'source_freeze':INTEGRATION['fixture_pair_freeze']",
+      "'input_join':INTEGRATION['input_join_sha256']"
+    ],
+    [
+      "'actual_type2':INTEGRATION['actual_type2']",
+      "'actual_type3':INTEGRATION['actual_type3']"
+    ],
+    [
+      "'independent_review':INTEGRATION['factory_independent_review']",
+      "'independent_review':INTEGRATION['source_review']"
+    ],
+    [
+      "ONLY_FACTORY_ORIGINAL_FAILED1_UNRUN6_DECLARED_STATS_FIXTURE_NO_OLD9_REPLAY",
+      "FIRST_GENUINE_NATIVE_POSITIVES3"
+    ],
+    [
+      "'--diagnostic','pytest','--leg','A','--label',LABEL,'--','--maxfail=1'",
+      "'--diagnostic','router-pytest','--leg','A','--label',LABEL,'--','-x'"
+    ],
+    [
+      "EXPECTED_FILES={'tests/unit/ctl/test_stage_a_wiring.py': {'after_sha256': 'fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9', 'before_sha256': '97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'}, 'tests/unit/service/test_native_paper_inputs.py': {'after_sha256': '20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823', 'before_sha256': 'f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194'}}\nassert INTEGRATION[\"files\"]==EXPECTED_FILES\nassert INTEGRATION['fixture_pair_freeze']=='2786f529073f796d268fe4a014ae1781021501d6e56754b862cdb0ccda370da5'\nassert INTEGRATION['actual_type2']=='115d353193febc2b4f063953828a8f9ea9b10b511500b377db273e86af2548b5'\nassert INTEGRATION['retirement_freeze']=='42924ff0d6b80c1609edbbb09f51f547eb71923596eace3af967934c572d2d1b'\nassert INTEGRATION['factory_freeze']=='4f3de9f545948d6a5127b0c38f2eb6f4b711f084a0dfdcd3aa92238a8ab76a6c'\nassert INTEGRATION['factory_independent_review']=='e2f4f60b2591f0780153fa1393eb8a10c8428f423a0f6db5da7e5a22bdf16e05'\nassert INTEGRATION['physical_integration_source_only'] is True",
+      "EXPECTED_AFTER={'src/trader/sys/service/execution_bootstrap.py': '247f3ee677c1c3513dbe8421b84ca69a2ad3209f6b531fb77456166da23fb6be', 'src/trader/sys/service/paper_execution.py': '01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24', 'src/trader/sys/service/paper_service.py': 'fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774', 'tests/unit/service/test_default_paper_bootstrap.py': 'e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a', 'tests/unit/service/test_default_paper_execution.py': '5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b', 'tests/unit/service/test_default_paper_full_path.py': '3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b', 'tests/unit/service/test_native_paper_inputs.py': '6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304', 'tests/unit/service/test_native_paper_service.py': '0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1'}\nassert {n:r[\"after\"][\"sha256\"] for n,r in INTEGRATION[\"files\"].items()}==EXPECTED_AFTER\nassert INTEGRATION['input_join_sha256']=='271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64'\nassert INTEGRATION['actual_type3']=='692b23e69af2bce7be801935c28ce7f3e8ec65b3f1648bc8f9d7d36a842f0fc6'\nassert INTEGRATION['source_review']=='fe81921ea80054f04b0ecf61b9d2e5bb00a0fe3023923e0838b446d7cf263291'\nassert INTEGRATION['metadata_count']==2596 and INTEGRATION['public_count']==2595\nassert INTEGRATION['physical_integration_source_only'] is True"
+    ]
+  ],
+  "new_AST_case_selection_only_after_literal_membership": true,
+  "protected_name_before_IO_and_public_only_checkout_held": true,
+  "runner_sha256": "a61b2baa1ad8ac02c09151e1f94a1beb9747a9dec4a694749d381c37d82c10e1",
+  "runtime": "UNRUN",
+  "source_counts": {
+    "metadata": 2596,
+    "public_RAW": 2595
+  },
+  "whole_raw_inverse": true
+}

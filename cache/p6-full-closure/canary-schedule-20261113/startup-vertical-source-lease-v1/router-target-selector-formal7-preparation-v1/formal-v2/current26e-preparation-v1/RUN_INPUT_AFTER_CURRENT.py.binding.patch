@@ -1,0 +1,16 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\RUN_INPUT_AFTER5.py
++++ RUN_INPUT_AFTER_CURRENT.py
+@@ -4,10 +4,10 @@
+ import json
+ import subprocess
+ 
+-P = Path(__file__).parent
+-D = P / "source-cut-v1"
++P = Path(__file__).parent.parent
++D = Path(__file__).parent
+ parser = argparse.ArgumentParser()
+-parser.add_argument("label", choices=("INPUT_AFTER5",))
++parser.add_argument("label", choices=("INPUT_AFTER26E",))
+ args = parser.parse_args()
+ frozen = json.loads((D / "FROZEN.json").read_text(encoding="utf-8"))
+ helper = P / "DELEGATED_INPUTS.py"

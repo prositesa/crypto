@@ -1,0 +1,219 @@
+{
+  "at": "2026-11-17T09:43:25.594950+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "status": "OPEN1_SOURCE_ONLY",
+  "freeze": "1d6750a9528f6d62d652a1a96fd090d56f6df1eab7f53f1292a15a0645b4ec9e",
+  "inputs": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before_sha256": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+      "after_sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "whole_RAW_inverse_verified": true,
+      "whole_modules_parsed_without_execution": true,
+      "unchanged_original_top_definitions": [
+        "NativePaperServiceUnavailableError",
+        "NativePaperServiceRecoveryHeldError",
+        "_Inputs",
+        "_Provider",
+        "_check_function_role",
+        "_providers",
+        "_raw_storage",
+        "_transport_current",
+        "_borrowed_current",
+        "_runtime_metadata",
+        "_runtime_operation",
+        "_source_operation",
+        "_source_load",
+        "_financial_policy",
+        "_runtime_construct",
+        "_clock_provider",
+        "_clock_operation",
+        "_clock_construct",
+        "_observed",
+        "_execution_market_present",
+        "_service_execution_owner",
+        "_complete_service_execution_operations",
+        "_native_input_roles",
+        "_native_input_functions_current",
+        "_complete_native_input_entries",
+        "_complete_native_input_constructor",
+        "_native_input_registration",
+        "_complete_native_engine_selector",
+        "_complete_native_input_core",
+        "_complete_native_preview_owner",
+        "_complete_service_birth_finish",
+        "_complete_service_child_lookup",
+        "_complete_service_birth",
+        "NativePaperServiceOperations",
+        "_NativePaperServiceCompletion",
+        "_construct_original_parts",
+        "_service_bridge_operation",
+        "_service_read_origin",
+        "_complete_service_hub_reads",
+        "_complete_native_store_custody",
+        "_complete_service_child_storage"
+      ],
+      "changed_original_top_definitions": [
+        "NativePaperService",
+        "_quiesce_service_preview_inputs",
+        "_service_quote_inputs",
+        "_close_service_execution",
+        "_complete_service_lifetime",
+        "_complete_native_paper_service"
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "after_sha256": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb",
+      "whole_RAW_inverse_verified": true,
+      "whole_modules_parsed_without_execution": true,
+      "unchanged_original_top_definitions": [
+        "NativePaperExecutionUnavailable",
+        "_original_system_ledger",
+        "_hold_system_ledger",
+        "_registered",
+        "_UnavailableLegacySettlement",
+        "_NativeUncertainty",
+        "_NativeOccupancy",
+        "_task_finished",
+        "_execution_cleanup_resume",
+        "_execution_resume",
+        "_exception_test",
+        "_is_resume_function",
+        "_optional_verdict",
+        "_hold_execution_definition",
+        "_selected_parts",
+        "_construct_execution",
+        "_require_object",
+        "_owner_current",
+        "_require_execution",
+        "_execution_state",
+        "_execution_definition",
+        "_make_execution_metadata"
+      ],
+      "changed_original_top_definitions": [
+        "NativePaperExecution"
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "after_sha256": "18b021a1e32c8f96ee24498e08bedf67e061e5c58d8bd1304964da6e61fee28c",
+      "whole_RAW_inverse_verified": true,
+      "whole_modules_parsed_without_execution": true,
+      "unchanged_original_top_definitions": [
+        "_owner_case",
+        "_extra_key_profile",
+        "_extra_key_market",
+        "_same_eth_aggregate",
+        "test_service_constructs_same_preview_primary_without_starting_or_writing",
+        "test_owner_start_uses_actual_native_hub_and_all_selected_keys",
+        "test_cancelled_start_observer_retains_actual_hub_task_until_released",
+        "test_foreign_execution_inputs_refuse_before_donated_getter_and_restore",
+        "test_original_market_call_is_outside_read_scope_and_before_intake",
+        "_genuine_market_peer",
+        "_actual_new_intent",
+        "test_real_market_observation_precedes_original_intake_and_keeps_same_financial_owner",
+        "test_same_issued_owner_replacement_refuses_before_donor_and_restores",
+        "test_original_constructor_code_donation_refuses_before_body_and_restores",
+        "_pause_request_market",
+        "test_real_market_observer_cancel_keeps_worker_and_close_until_original_release",
+        "_original_watch_calls",
+        "test_all_selected_keys_reach_original_watch_without_reference_pair_selection",
+        "test_real_events_remain_dirty_while_original_market_lock_is_held",
+        "_service_ingress",
+        "test_service_ingress_refuses_owner_helper_donation_before_any_callback",
+        "test_empty_original_selection_refuses_before_hub_start_and_restores",
+        "test_all_selected_membership_changes_refuse_and_restore",
+        "test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+        "test_original_settings_preparation_uses_same_retained_intake_parent",
+        "_donate_after_original_market",
+        "test_actual_market_return_refuses_changed_owner_helper_before_donor",
+        "test_absent_builtin_alias_refuses_before_original_service_callback",
+        "test_issued_parts_replacement_refuses_before_its_quotes_property",
+        "test_issued_request_ledger_swap_refuses_and_retains_actual_pending_work",
+        "test_actual_subscription_swap_refuses_before_donated_closed_property",
+        "_fail_detached_request",
+        "_detached_failure_scenario",
+        "test_detached_request_failure_remains_until_original_close_consumes_it",
+        "_exception_leaves",
+        "test_two_actual_selected_keys_start_and_publish_without_subset",
+        "_donate_after_original_quiesce",
+        "_cleanup_donation_scenario",
+        "test_post_quiesce_cleanup_donation_refuses_before_original_actor_release",
+        "_donate_on_original_gather_outcome",
+        "test_original_gather_builtin_donation_preserves_failure_and_refuses_before_donor",
+        "_market_projection_donor",
+        "test_original_market_projection_refuses_donation_before_service_start",
+        "_actual_system_events",
+        "_system_ledger_donor",
+        "_donate_after_original_boot",
+        "_system_boot_donation_case",
+        "test_original_boot_return_refuses_system_helper_donation_and_restores"
+      ],
+      "changed_original_top_definitions": []
+    }
+  ],
+  "prior_R2": "b5f34e061c7333855ae5d169aab54e7e8cdbfff860d94fb34781e50bfd1a5f48",
+  "closed_findings": [
+    {
+      "id": "PRES9-R2-01",
+      "disposition": "CLOSED_SOURCE",
+      "basis": "_quiesce_service_preview_inputs authenticates actual registered preview state, obtains state.parts.quotes, passes samequote to originalrequire, awaits actualpreview.quiesce andreturnsquote. Serviceclose retainsreturnedquote fororiginalnativequotequiesce, including partial stage before executioncreated."
+    },
+    {
+      "id": "PRES9-R2-02",
+      "disposition": "CLOSED_SOURCE",
+      "basis": "Both new staged hub reads now firstcall existing original Store-provider native_source. Original runtime.py902-917 validatescanonical declaration, exactMarketRuntimekind andfullruntimeimage beforedescriptor; returnedSource mustIS sameSource/preview.parts.market. No newissuer orfirst-usekind."
+    }
+  ],
+  "findings": [
+    {
+      "id": "PRES9-FINAL-01",
+      "file": "src/trader/sys/service/paper_execution.py",
+      "lines": [
+        491,
+        493,
+        505,
+        1117
+      ],
+      "cause": "_recover_before_s9 nowholds originalTask in issued _requests and correctlyrefuses field replacement; however _close stillalso gathers live self._recovery even when it is not an owned ledgerTask. The replacementis therefore rejectedforrecovery butadoptedforretirement.",
+      "repro": "During genuine original recoveryTask start replace only owner._recovery with a foreignpendingTask, including caller S that awaits Service.start/thenService.close. OriginalTask finishes, fieldISguardraises andleaves originalTask inrequests. Serviceclose ->Executionclose ->_close gathers foreignS from self._recovery and can wait forever/cycle whileS awaitsServiceclose. No registry/financial/root changes.",
+      "test_gap": "foreign_done currentcontrol supplies a Task alreadyfinished, so gatherreturns anddoesnotexercise foreignpending/caller debt. running_field setsNone, whichis filteredout.",
+      "minimum_fix": "RecoverTask is already in original _requests until genuineawait+reauthsuccess. Do not include unowned live _recovery in retirementTasklist; drain onlyactualownedledger task, preserve failures/cancellation andforeignTask untouched. Add same-source pendingforeign field replacement control withboundedcleanup.",
+      "claim_limit": "Source-only lifetime defect, not evidence of financialadmission or runtimefailure."
+    }
+  ],
+  "positive_scope": [
+    "Sixpublicgetters remainNone before unchangedS9+configurationACTIVE publication; normalINGRESS requires unpublished _execution andrefuses.",
+    "Original contextentry createsbutdoesnotstartHub; noHubIO added beforeS9.",
+    "Recovery calls actualcensed ExecEngine.resume, original engine records/Taskscope, originalCREATED noTX2 NOT_SENT andSENTUNKNOWN paths. No alternatevenue/fakeACK/clock/config grant.",
+    "OriginalS9try/refusal andactivation retained; no old Source/Store/Native ABI expansion.",
+    "43 original testfunction cases remain ASTheld; six new literal cases parsed, no request parameter."
+  ],
+  "newcases": [
+    {
+      "name": "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+      "line": 1591,
+      "cases": 1
+    },
+    {
+      "name": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+      "line": 1717,
+      "cases": 2
+    },
+    {
+      "name": "test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original",
+      "line": 1776,
+      "cases": 2
+    },
+    {
+      "name": "test_original_staged_market_refuses_getter_before_original_hub_read",
+      "line": 1858,
+      "cases": 1
+    }
+  ],
+  "no_runtime_or_typecheck_or_source_edits": true,
+  "remaining": "Author notified of finalTaskretirement finding; await newimmutabledelta. NativeSource8ReadyFalse remainsindependentUNKNOWN."
+}

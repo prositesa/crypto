@@ -1,0 +1,19 @@
+{
+  "status": "TEMPLATE_ONLY_NOT_AN_EXECUTION_RELEASE",
+  "required_status": "ROOT_RELEASE_CAPTURE207_AFTER_PG206_TERMINAL_AND_AFTER",
+  "source": {
+    "head": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+    "tree": "51fd0c2a1f18844531e71af71469d5be4ed912fe"
+  },
+  "contract_sha256": "e32610a8c6536322e22d5aa1f3339920930239e30f0581ce96c5c95c8ae9f7c0",
+  "wrapper_sha256": "6780b97387ccb1a9c5da8acaa51a483af974d09f77e4c85db6dbb448e765b09c",
+  "required_fields": [
+    "label",
+    "pg206_terminal.path",
+    "pg206_terminal.sha256",
+    "pg206_after_input.path",
+    "pg206_after_input.sha256",
+    "pg206_after_input.qualified_by_root=true"
+  ],
+  "purpose": "Scheduling handoff only. Root must observe terminal206 plus independently qualify its AFTER before creating a pinned release. No206 acceptance transfers to207."
+}

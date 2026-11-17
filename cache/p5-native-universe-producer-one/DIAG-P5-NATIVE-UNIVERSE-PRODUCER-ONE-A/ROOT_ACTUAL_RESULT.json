@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-17T10:49:42.992975+00:00",
+  "label": "DIAG-P5-NATIVE-UNIVERSE-PRODUCER-ONE-A",
+  "head": "8b083289ff9cde5b7044c06f1ad65eec7b60791d",
+  "tree": "e3decb382c4423fff9824d0ef97dc5b89e234f0e",
+  "source2596meta2595RAWexact": true,
+  "wrapper_exit": 1,
+  "pytest_step_exit": 1,
+  "pytest_report_exit_status": 1,
+  "outcomes": {
+    "failed": 1
+  },
+  "expected_cases": 1,
+  "producer_packets": [],
+  "producer_parse_errors": [],
+  "producer_marker_count": 0,
+  "producer_extra_markers": 0,
+  "unreported_selected_case_count": 0,
+  "unique_failed_or_errored_ids": [
+    "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+  ],
+  "native_reported_head": "unknown",
+  "source_identity_basis": "original outer receipt and full before/after public source; native inner reported head retained separately",
+  "pins": {
+    "receipt.json": {
+      "sha256": "a84f1b0effcfae6f25eb4615d263c733b146e281cec5004c635cbbd9a2d80b44",
+      "bytes": 1619
+    },
+    "OUTER.stdout.log": {
+      "sha256": "38c43693913b4c1825f7257232c91de8215c914d4a3e80a58896ea03fcbdf05e",
+      "bytes": 3132
+    },
+    "OUTER.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "summary.json": {
+      "sha256": "b0aac6f48b7e24fc24c1b3f9b51f5016385f54046e9949c811e248fb9c98fe23",
+      "bytes": 2601
+    },
+    "router-result.json": {
+      "sha256": "a17c00e93d46609ae4cdb0e4402e39140ebeae79938d04e92ab92ab6a473ab90",
+      "bytes": 1696
+    },
+    "router-pytest-A.log": {
+      "sha256": "ae09f9ad4dba750b7b9757cc95265938c2822e6028f7ca98238bf3b8680a1134",
+      "bytes": 9520
+    },
+    "observed-results.json": {
+      "sha256": "5ac4c319ae554861e891834c861b9d82a2faf097c41d156b51a3dc951411a106",
+      "bytes": 934
+    },
+    "failures.json": {
+      "sha256": "aee76acea4ac7ed978437b7fe34cc502592b7e7e1e1cf059f8286fd89c91c63e",
+      "bytes": 709
+    }
+  },
+  "original_summary_present": true,
+  "native_complete": true,
+  "original_router_host": "root@172.31.0.3",
+  "original_router_run": "/data/test-runs/DIAG-P5-NATIVE-UNIVERSE-PRODUCER-ONE-A-20261117T104721Z",
+  "original_cleanup_removed": true,
+  "cleanup_proven": true,
+  "cleanup_status": "ORIGINAL_RUNNER_CONFIRMED_REMOVED",
+  "original_failures": [
+    {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "fingerprint": "cef3b3ced638afe2a5a94a74ea02ed076dfcb24a6e151929516ba33d258f265d",
+      "lines": [
+        "E                       AssertionError: assert <class 'NoneType'> is NativePaperExecution",
+        "E                        +  where <class 'NoneType'> = type(None)",
+        "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_SERVICE_LIFETIME_CHANGED"
+      ]
+    }
+  ],
+  "summary_findings": [
+    "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+    "new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+  ],
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "phase5": "OPEN",
+  "limits": "Original native runner only. Early target/transport refusal may have no summary or test report; retain full outer logs and unknown counts. No RouterOS, retry, emulation, manual SSH or product .2 actions."
+}

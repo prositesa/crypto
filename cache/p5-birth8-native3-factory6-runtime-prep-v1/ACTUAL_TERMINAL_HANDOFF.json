@@ -1,0 +1,82 @@
+{
+  "source_head": "d2bf8681852126979f084447bdf9e77ae8118a32",
+  "source_tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+  "results": {
+    "native3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "49f9b222d815e2d73d678568405e8a00d524dad02566e80e0df7a4c75ee62c77",
+      "outcomes": {
+        "error": 1,
+        "failed": 1
+      },
+      "unreported_selected_case_count": 2,
+      "source_identity": true,
+      "cleanup": true,
+      "pins": {
+        "receipt.json": {
+          "sha256": "9db2cab9ec1fa043fd0e856414fe3433cad9ee5f77d0d09ebac096457b7091e3",
+          "bytes": 2023
+        },
+        "OUTER.stdout.log": {
+          "sha256": "96db5dc51e7ca3527fe2662749afd132b61b1ff6305f379e96c765ff3c1ea6f9",
+          "bytes": 3114
+        },
+        "OUTER.stderr.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "summary.json": {
+          "sha256": "a21bb5de757d230e5c208f01db30ce5508a35d6e3288236f8d855b54d278af16",
+          "bytes": 15400
+        },
+        "router-result.json": {
+          "sha256": "61a38f5e3600f4bab5e3cb74ea6e1aa20ac633edfe79fa78be79da9bd4ab06a2",
+          "bytes": 13920
+        },
+        "router-pytest-A.log": {
+          "sha256": "f5473f9526ac5e52c906d504dd7da46748613894385b1b544d55a60509aaf96b",
+          "bytes": 52063
+        },
+        "observed-results.json": {
+          "sha256": "af9efa3a2c2671bf55e4d3c7f997430f00b3f57fb04d293990856182dcb0cab5",
+          "bytes": 12828
+        },
+        "failures.json": {
+          "sha256": "062bcb1870196f302c91d835a3448fd4453e8cb051ad1d936721935ea37bd0d3",
+          "bytes": 12603
+        }
+      }
+    },
+    "factory6": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-factory-failed6\\DIAG-P5-BIRTH8-FACTORY-FAILED6-A\\ROOT_ACTUAL_RESULT.json",
+      "sha256": "fec838b270f8d3a3ac96253c045a7dfaf28913f95a58f27b8401db47aa91677d",
+      "outcomes": {
+        "passed": 6
+      },
+      "unreported_selected_case_count": 0,
+      "source_identity": true,
+      "cleanup": true,
+      "pins": {
+        "receipt.json": {
+          "sha256": "10013b9950908b5106f574b5d5148216b4ff103620d4a6e1f19fd2620768ebde",
+          "bytes": 1905
+        },
+        "summary.json": {
+          "sha256": "fed5df0c65b9d3dae69bee393a9f6ad584aabc6c0b966346a0dadaac11338da8",
+          "bytes": 761
+        },
+        "pytest-A.log": {
+          "sha256": "d337e5d820c4639864fc8f81d5dda5a5eaef05dcd2767ada4155b069bd058132",
+          "bytes": 1786
+        }
+      }
+    }
+  },
+  "native_result_interpretation": "Actual original aarch64 Linux run: same first case failed plus teardown error; two distinct later selectors unrun. Native summary head unknown preserved separately from strict original outer source receipt.",
+  "factory_interpretation": "All six remaining cases passed; no passed funding rerun.",
+  "initial_archiver_refusal": "R1 native summary head comparison refused; original summaries/logs already saved. R2 only corrected metadata handling/counting; no additional SSH or native execution.",
+  "runtime_processes": "BOTH_TERMINAL",
+  "product_source_changes": false,
+  "retry": false,
+  "phase5": "OPEN"
+}

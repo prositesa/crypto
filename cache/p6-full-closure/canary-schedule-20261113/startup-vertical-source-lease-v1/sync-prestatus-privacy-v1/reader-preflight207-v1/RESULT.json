@@ -1,0 +1,567 @@
+{
+  "status": "METADATA_READER_ELIGIBLE_ONLY_NOT_PG_OR_INPUT_RELEASE",
+  "commands": [
+    {
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e80ca283235980bc1655e4840272a45c946edb2ef1526b9a30c3bc29a0d4cd67",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "merge-base",
+        "origin/main",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stdout_sha256": "efa4f72da65a7b892a6cd9b434c7f2ed8bc894a27eb025e0e42f9ed086e96243",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/main"
+      ],
+      "exit": 0,
+      "stdout_sha256": "56b94fdaf29b0b261e1ccb36864b73f2a90c6ed2b7bd1d10b861f0dceae96641",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "exit": 0,
+      "stdout_sha256": "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "rev-list",
+        "--parents",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03..c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "af0c0c78cba64fb50128ed4a712829d8afce3e2d2d4a165083261d80862dbdf1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "129b86602c337a2809112fc023463fd9d1b77ba8"
+      ],
+      "exit": 0,
+      "stdout_sha256": "143efa8330ad379d30a1aa4e88e72816b07dc929943fec31fb2ce0e8e1185d8f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "66e66c9a70e5126b00077e928acf7e1b62019bfd"
+      ],
+      "exit": 0,
+      "stdout_sha256": "9da4385146db6c6db15c8ad2a30109e2e6ebda8b74ec03195ba5e17594e601e7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "75adaa1d4589b04df6dda3e01ee71d047aebe654"
+      ],
+      "exit": 0,
+      "stdout_sha256": "17133ffea464edafa4c1cc1ab5484711967f1a274ea9ad16a8270a6b91a075f4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46"
+      ],
+      "exit": 0,
+      "stdout_sha256": "5bf2768e3e7b7029f339d33ef1885b77d79243d834bc838f7cde835a9838dfe9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e4e3c1621b96c56c2ef73a2be0f7b3bc170574f203a53a7d136cef92c935c165",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e8eb4e540f672fc8a424e24a5f38b5d585bef05503aaa1555963e44b5ac8854c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "d133152c79bbe57e6a9d89dda32566d1ada96d7c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "258f44b4dea3cb7b2da74d6a87ea1d13b48ff52871fe3598226404908df8a4bd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "e69c5ee4ee49ed8c08f777c118694bfcda1876a7"
+      ],
+      "exit": 0,
+      "stdout_sha256": "91bd7a7aa365ff41ded02ab3bc41a76738303b64fb7fa82f10a3716b928f62b8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "--no-renames",
+        "--raw",
+        "-z",
+        "--no-abbrev",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+        "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "89f2d338fe639d672ee6a046a298d6c38ed1f4b1e64a3a50708dbb3f8b5834d9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "--raw",
+        "-z",
+        "--no-abbrev",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+        "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "89f2d338fe639d672ee6a046a298d6c38ed1f4b1e64a3a50708dbb3f8b5834d9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "log",
+        "--no-renames",
+        "--raw",
+        "-z",
+        "--no-abbrev",
+        "--format=",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03..c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1bbd21b680c9d94d43988a782da6afc3809e255351ebaa6fd27766933444e63b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "log",
+        "--raw",
+        "-z",
+        "--no-abbrev",
+        "--format=",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03..c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "1bbd21b680c9d94d43988a782da6afc3809e255351ebaa6fd27766933444e63b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "log",
+        "--raw",
+        "--no-abbrev",
+        "--format=",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03..c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "f29d840e093d0e98a446079760844d7ccd06ed3f009a614c38f0ab12f74c1f34",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "diff",
+        "--name-only",
+        "--diff-filter=AMR",
+        "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+        "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+      ],
+      "exit": 0,
+      "stdout_sha256": "552ca0dca60b077125fd73a7a9c8574441e20bbdb729d33712696b3a20df25f7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-tree",
+        "-r",
+        "-z",
+        "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3"
+      ],
+      "exit": 0,
+      "stdout_sha256": "a4cb638cb71d81a397b1989ed90837c8a927da582fbeab103b13696e7a3dc434",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "rev-parse",
+        "HEAD",
+        "origin/main",
+        "HEAD^{tree}"
+      ],
+      "exit": 0,
+      "stdout_sha256": "e80ca283235980bc1655e4840272a45c946edb2ef1526b9a30c3bc29a0d4cd67",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "merge-base",
+        "origin/main",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stdout_sha256": "efa4f72da65a7b892a6cd9b434c7f2ed8bc894a27eb025e0e42f9ed086e96243",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-remote",
+        "--refs",
+        "origin",
+        "refs/heads/main"
+      ],
+      "exit": 0,
+      "stdout_sha256": "56b94fdaf29b0b261e1ccb36864b73f2a90c6ed2b7bd1d10b861f0dceae96641",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "exit": 0,
+      "stdout_sha256": "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "PG_executed": false,
+  "tests_executed": false,
+  "status_or_blob_reader_executed": false,
+  "physical_RAW_repeated": false,
+  "context_before": {
+    "head": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+    "origin_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "merge_base": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "tree": "51fd0c2a1f18844531e71af71469d5be4ed912fe",
+    "index_sha256": "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67"
+  },
+  "context_after": {
+    "head": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+    "origin_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "merge_base": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "tree": "51fd0c2a1f18844531e71af71469d5be4ed912fe",
+    "index_sha256": "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67"
+  },
+  "reused_parser_sha256": "0c79d0e16325104cde656bcbe574ee21eb9ac1ee160a01e31cb32cd17dc996fe",
+  "original_tool_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/mistakes-ledger.md",
+    "scripts/sync_state.py",
+    "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "python_inputs": [
+    "scripts/sync_state.py",
+    "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "range_commits": [
+    [
+      "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+      "d133152c79bbe57e6a9d89dda32566d1ada96d7c"
+    ],
+    [
+      "d133152c79bbe57e6a9d89dda32566d1ada96d7c",
+      "75adaa1d4589b04df6dda3e01ee71d047aebe654"
+    ],
+    [
+      "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "e69c5ee4ee49ed8c08f777c118694bfcda1876a7"
+    ],
+    [
+      "e69c5ee4ee49ed8c08f777c118694bfcda1876a7",
+      "66e66c9a70e5126b00077e928acf7e1b62019bfd"
+    ],
+    [
+      "66e66c9a70e5126b00077e928acf7e1b62019bfd",
+      "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46"
+    ],
+    [
+      "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46",
+      "129b86602c337a2809112fc023463fd9d1b77ba8"
+    ],
+    [
+      "129b86602c337a2809112fc023463fd9d1b77ba8",
+      "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"
+    ]
+  ],
+  "parent_edges": [
+    {
+      "commit": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+      "parent": "d133152c79bbe57e6a9d89dda32566d1ada96d7c",
+      "changed": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "d133152c79bbe57e6a9d89dda32566d1ada96d7c",
+      "parent": "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "changed": [
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "parent": "e69c5ee4ee49ed8c08f777c118694bfcda1876a7",
+      "changed": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "e69c5ee4ee49ed8c08f777c118694bfcda1876a7",
+      "parent": "66e66c9a70e5126b00077e928acf7e1b62019bfd",
+      "changed": [
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "66e66c9a70e5126b00077e928acf7e1b62019bfd",
+      "parent": "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46",
+      "changed": [
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "scripts/sync_state.py"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46",
+      "parent": "129b86602c337a2809112fc023463fd9d1b77ba8",
+      "changed": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "docs/spec/mistakes-ledger.md",
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    },
+    {
+      "commit": "129b86602c337a2809112fc023463fd9d1b77ba8",
+      "parent": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+      "changed": [
+        "docs/HANDOFF.md"
+      ],
+      "topology": "M_ONLY_NO_RENAME_CANDIDATES"
+    }
+  ],
+  "tree_closure": [
+    {
+      "commit": "129b86602c337a2809112fc023463fd9d1b77ba8",
+      "count": 2487,
+      "metadata_sha256": "143efa8330ad379d30a1aa4e88e72816b07dc929943fec31fb2ce0e8e1185d8f"
+    },
+    {
+      "commit": "66e66c9a70e5126b00077e928acf7e1b62019bfd",
+      "count": 2487,
+      "metadata_sha256": "9da4385146db6c6db15c8ad2a30109e2e6ebda8b74ec03195ba5e17594e601e7"
+    },
+    {
+      "commit": "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "count": 2487,
+      "metadata_sha256": "17133ffea464edafa4c1cc1ab5484711967f1a274ea9ad16a8270a6b91a075f4"
+    },
+    {
+      "commit": "7ccce8b8a4ad8a1fa65150ade3ccd7c2892b6c46",
+      "count": 2487,
+      "metadata_sha256": "5bf2768e3e7b7029f339d33ef1885b77d79243d834bc838f7cde835a9838dfe9"
+    },
+    {
+      "commit": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+      "count": 2487,
+      "metadata_sha256": "e4e3c1621b96c56c2ef73a2be0f7b3bc170574f203a53a7d136cef92c935c165"
+    },
+    {
+      "commit": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+      "count": 2487,
+      "metadata_sha256": "e8eb4e540f672fc8a424e24a5f38b5d585bef05503aaa1555963e44b5ac8854c"
+    },
+    {
+      "commit": "d133152c79bbe57e6a9d89dda32566d1ada96d7c",
+      "count": 2487,
+      "metadata_sha256": "258f44b4dea3cb7b2da74d6a87ea1d13b48ff52871fe3598226404908df8a4bd"
+    },
+    {
+      "commit": "e69c5ee4ee49ed8c08f777c118694bfcda1876a7",
+      "count": 2487,
+      "metadata_sha256": "91bd7a7aa365ff41ded02ab3bc41a76738303b64fb7fa82f10a3716b928f62b8"
+    }
+  ],
+  "historical_batch_ids": [
+    "00951998e9aec3a3d3a5f782dfda7db52affd374",
+    "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8",
+    "1918d3330cfce9d08c1c7367faa69ce448049fea",
+    "1b8159858edb4cffb88046139f23e4fce9929bdb",
+    "34907a0561dd478344ded2a32ee2da5fe5de5e26",
+    "482da2007b451438e7b85f7a5c68c1f851a89f98",
+    "4af10c888f9b5ff1ee8c4894d941c61364ae22c1",
+    "53dc18c270c71290794e1829d6033e4d22ea74b3",
+    "64c26eee52d5eb71d1422eb0ad50a80a59fe0102",
+    "655a86baaf10051f79e59da31a624a99bcf8d4e7",
+    "77445b835a65e497e792e9b30af1092b667dcdea",
+    "88d2e294bb7841db9416dc2787f3b81e0c5f5f68",
+    "924d88c58160414ad920e18283a95fb38260b3a8",
+    "9a047ae7bf8fb849d323432f2b16a4c7e7d95699",
+    "9a40cd07494b20bb861957ed5e3044683d6081ed",
+    "a026abe06b2f0a495204e819b78f2133fff09bd3",
+    "a443a1316452344fcca2affee14d93342bd4d361",
+    "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce",
+    "ade36351f3d22917da99d9c70c073d3acb8f4b46",
+    "b16dba15562a0a56ddbf683607b0ec5a13976862",
+    "ba0a356c97b2ef397fc9c4272f08f6303347f066",
+    "c639e4cb572ccc972a1930972c636bc0952b7498",
+    "ccfbdae73a81f3173fbfe2f248b83dd5552899bc",
+    "d11bc4854755e0a8e14f205c3ece248c34bb7b07",
+    "d3b24207b3d0469731b8094e7fb4894dfac3feaa",
+    "d4b0eb9140d402d013e41740250a5489696647e4",
+    "f6f0f32fe5aedaa029d09fdcf91a2fe6108d8992",
+    "fa60f9015fdbae09133f5e5f986b62553915b1e0"
+  ],
+  "history_rows": 23,
+  "previous_RAW_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\cut207-source-c2a3-v1\\RAW.json",
+    "sha256": "5790bdf2c6ad1aeb6d641c8d346e25aa8621a83b395ae658b7df0fb6e758f865",
+    "count": 2487
+  },
+  "comparison206": {
+    "contract_source": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "contract_tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "python_inputs": [
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py"
+    ],
+    "same_editable_src_entries": 725,
+    "config_metadata": {
+      "deps/locks/core.lock": {
+        "207": "4a405b63b9802373433d12060c78a2775551abb4",
+        "206": "4a405b63b9802373433d12060c78a2775551abb4",
+        "equal": true
+      },
+      "deps/locks/ctl.lock": {
+        "207": "db8a29317aa7d080d5e03f720110c231c44c3e5d",
+        "206": "db8a29317aa7d080d5e03f720110c231c44c3e5d",
+        "equal": true
+      },
+      "deps/locks/dash.lock": {
+        "207": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d",
+        "206": "8091f3ab19b8ce3c7194c51721f5d62f0643fb6d",
+        "equal": true
+      },
+      "deps/locks/harness.lock": {
+        "207": "f816303403beb263ddc594ba64da2af8a42f25e1",
+        "206": "f816303403beb263ddc594ba64da2af8a42f25e1",
+        "equal": true
+      },
+      "deps/locks/lab.lock": {
+        "207": "8e18e98aff27d83a359d979ecf2b7672481c5b8d",
+        "206": "8e18e98aff27d83a359d979ecf2b7672481c5b8d",
+        "equal": true
+      },
+      "deps/locks/safebox.lock": {
+        "207": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+        "206": "b493a833de4fb7b435ce5515c527a50406d8d4aa",
+        "equal": true
+      },
+      "deps/locks/shim.lock": {
+        "207": "d5d217b3f2c796b3331c706b5f52395180cd1a80",
+        "206": "d5d217b3f2c796b3331c706b5f52395180cd1a80",
+        "equal": true
+      },
+      "pyproject.toml": {
+        "207": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "206": "e556bbaa8dd23bb46555824a88fa2dd1a83df1cf",
+        "equal": true
+      }
+    },
+    "config_ancestors207": [
+      "scripts",
+      "tests",
+      "tests/unit",
+      "tests/unit/scaffold"
+    ],
+    "config_ancestors206": [
+      "scripts",
+      "tests",
+      "tests/unit",
+      "tests/unit/scaffold"
+    ],
+    "same_config_ancestors": true,
+    "startup_roots": "Same external paths by producer definition; worktree-local root changes to207. Physical/startup/package acceptance is NOT inherited.",
+    "roles": "metadata/git_delegation/frozen/windows_input/reader_admission all must bind207; only existing source207 RAW and this metadata are prepared."
+  },
+  "recommendation": "UNCHANGED42_CANDIDATE: protected history is absent for207 actual base/range; do not choose private e642 solely for old-history7. HOLD until207-specific delegated inputs, Git delegation and reader admission are reviewed.",
+  "limitations": [
+    "No PG/Linux/sync",
+    "No delegated package/startup/config cache physical qualification",
+    "No input acceptance inherited from206",
+    "No new untracked/reparse physical inventory; saved RAW is reused",
+    "No default patch/textconv/attribute reader admission yet"
+  ]
+}

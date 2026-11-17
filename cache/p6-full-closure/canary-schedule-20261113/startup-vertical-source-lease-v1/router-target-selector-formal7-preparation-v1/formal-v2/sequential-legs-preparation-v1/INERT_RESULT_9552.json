@@ -1,0 +1,53 @@
+{
+  "status": "PASS_PUBLIC_INERT_ORCHESTRATION_ONLY",
+  "source_sha256": "9552e0d57650bed81e30eadc54e31434c5d91fe9fa481bb698875e34ae7aeedc",
+  "controls": [
+    {
+      "control": "platform_chains_overlap_but_each_platform_is_serial",
+      "pass": true
+    },
+    {
+      "control": "original_run_job_records_and_labels_preserved",
+      "pass": true
+    },
+    {
+      "control": "four_fresh_copies_screen_metadata_before_materialization_and_capture_both_sides",
+      "pass": true
+    },
+    {
+      "control": "early_x86_failure_leaves_unused_targets_unrun_without_ssh",
+      "pass": true
+    },
+    {
+      "control": "primary_failure_survives_multiple_source_after_errors",
+      "pass": true
+    },
+    {
+      "control": "known_native_failure_stops_unstarted_next_legs_before_post_cleanup",
+      "pass": true
+    },
+    {
+      "control": "running_other_platform_finishes_and_failed_native_still_drains_and_posts",
+      "pass": true
+    },
+    {
+      "control": "parallel_native_release_is_rejected_before_git_or_ssh",
+      "pass": true
+    },
+    {
+      "control": "independent_sequence_review_required_separate_from_old_driver_review",
+      "pass": true
+    },
+    {
+      "control": "owned_sampler_uses_ten_seconds_and_signals_stop_on_sample_failure",
+      "pass": true
+    }
+  ],
+  "count": 10,
+  "project_git": false,
+  "ssh": false,
+  "docker": false,
+  "pytest": false,
+  "actual_capture": false,
+  "original_dispatcher_unmodified": true
+}

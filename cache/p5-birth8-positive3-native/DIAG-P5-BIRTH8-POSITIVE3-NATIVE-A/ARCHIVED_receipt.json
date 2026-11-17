@@ -1,0 +1,42 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-birth8-positive3-native-a",
+ "label": "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent",
+  "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+ ],
+ "before": {
+  "utc": "2026-11-17T09:29:06Z",
+  "head": "d2bf8681852126979f084447bdf9e77ae8118a32",
+  "tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "47edb6dca220430c0023eb22775da614173c422a7d223b3f3ba6d7f97cadeb01"
+ },
+ "after": {
+  "utc": "2026-11-17T09:31:16Z",
+  "head": "d2bf8681852126979f084447bdf9e77ae8118a32",
+  "tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "47edb6dca220430c0023eb22775da614173c422a7d223b3f3ba6d7f97cadeb01"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

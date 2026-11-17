@@ -1,0 +1,83 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\QUALIFY_INPUT_BEFORE5.py
++++ QUALIFY_INPUT_CURRENT.py
+@@ -5,8 +5,8 @@
+ import os
+ import subprocess
+ 
+-P = Path(__file__).parent
+-D = P / "source-cut-v1"
++P = Path(__file__).parent.parent
++D = Path(__file__).parent
+ R = Path("C:/Users/NSDAA/CRYPTO")
+ 
+ def read(path):
+@@ -22,11 +22,11 @@
+ frozen = read(D / "FROZEN.json")
+ source = frozen["source"]
+ work = Path(frozen["worktree"])
+-captured = read(D / "INPUT_BEFORE5_RESULT.json")
++captured = read(D / "INPUT_BEFORE26E_RESULT.json")
+ assert captured["status"] == "CAPTURE_COMPLETE_REQUIRES_SOURCE_REVIEW" and captured["exit"] == 0
+ assert captured["source"] == source and captured["helper_unchanged"] is True
+ assert captured["helper_sha256"] == "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d"
+-actual_path = D / "INPUT_BEFORE5.json"
++actual_path = D / "INPUT_BEFORE26E.json"
+ assert captured["output_sha256"] == hashlib.sha256(actual_path.read_bytes()).hexdigest()
+ actual = read(actual_path)
+ assert actual["status"] == "FINITE_DELEGATION_INPUTS_CAPTURED_NOT_STANDALONE_READER_C0"
+@@ -39,20 +39,20 @@
+ namespace = actual["bytecode_namespaces"]
+ assert len(namespace["all_static_distributions"]) == 61
+ assert namespace["completed_journal_sha256"] == "ec1b658ecc1019bf191a519a3f00027b00b175269db3a76b093f8ea0e22ba460"
+-assert namespace["tail_contract_sha256"] == pin(D / "ORPHAN_TAIL_CONTRACT.json")["sha256"]
++assert namespace["tail_contract_sha256"] == pin(D / "TAIL_CONTRACT.json")["sha256"]
+ assert namespace["current_cache_sha_matches"] + len(namespace["reauthenticated_current_caches"]) == 1160
+-assert captured["driver_sha256"] == "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c"
+-metadata_path = P / "reader-preflight-v1/results/CURRENT206_BA89/RESULT.json"
++assert captured["driver_sha256"] == "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69"
++metadata_path = D / "reader-preflight-v1/results/CURRENT206_41A7/RESULT.json"
+ metadata = read(metadata_path)
+ assert metadata["status"] == "METADATA_ELIGIBLE_ONLY_NOT_C0_OR_PG"
+ assert metadata["primary_error"] is None and not metadata["finalization_errors"]
+ assert metadata["count"] == source["count"]
+ assert all(metadata["source"][key] == source[key] for key in ("head", "tree"))
+-assert metadata["source"]["origin_main"] == metadata["source"]["merge_base"] == "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"
+-git_context = read(P / "GIT_DELEGATION.json")
++assert metadata["source"]["origin_main"] == metadata["source"]["merge_base"] == "26e25763635393fbf231bfbbd94b194acb3bc5be"
++git_context = read(D / "GIT_DELEGATION.json")
+ assert git_context["status"] == "BOUNDED_GIT_DELEGATION_CONTEXT_QUALIFIED" and git_context["worktree"] == str(work)
+ assert not any(git_context["environment_nonempty"].values()) and not git_context["external_key_names"]
+-lease = read(P / "STATIC_INPUT_LEASE.json")
++lease = read(D / "STATIC_INPUT_LEASE.json")
+ assert lease["status"] == "ATTESTED_NONBYTECODE_INPUT_LEASE" and lease["source"] == source
+ assert lease["bytecode_immutable"] is False and lease["no_intervening_execution_claim"] is False
+ tools = {"run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+@@ -66,22 +66,23 @@
+     assert value == expected
+ qualified_path = D / "CURRENT_INPUT_QUALIFICATION.json"
+ save(qualified_path, {"status": "QUALIFIED_CURRENT_DELEGATION_BEFORE", "source": source, "exit": 0,
+-                     "invocation": pin(D / "INPUT_BEFORE5_RESULT.json"), "capture": pin(actual_path),
+-                     "lease": pin(P / "STATIC_INPUT_LEASE.json"), "source_review": pin(P / "delegated-inputs-orphan-rsrc-v1/root-independent-review-v1/RESULT.json"),
++                     "invocation": pin(D / "INPUT_BEFORE26E_RESULT.json"), "capture": pin(actual_path),
++                     "lease": pin(D / "STATIC_INPUT_LEASE.json"), "source_review": pin(P / "delegated-inputs-orphan-rsrc-v1/root-independent-review-v1/RESULT.json"),
++                     "binding_review": pin(D / "ROOT_BINDING_REVIEW.json"),
+                      "qualification": "Current records and source identity checked; static facts reused under body lease; every reused bytecode SHA rechecked and changed bytecode authenticated; only tagged flags0 stale timestamp caches classified inactive through pinned current CPython SourceLoader.",
+                      "after_pg_input_qualification_required": True})
+ admission_path = D / "READER_ADMISSION.json"
+ save(admission_path, {"status": "CLOSED_C0", "source": source, "original_tools": tools,
+                      "origin_main": metadata["source"]["origin_main"], "default_merge_base": metadata["source"]["merge_base"],
+                      "metadata": pin(metadata_path), "physical_before": pin(D / "BEFORE.metadata.json"),
+-                     "physical_hashes": pin(D / "BEFORE.hashes.json"), "git_delegation": pin(P / "GIT_DELEGATION.json"),
++                     "physical_hashes": pin(D / "BEFORE.hashes.json"), "git_delegation": pin(D / "GIT_DELEGATION.json"),
+                      "windows_delegation": pin(qualified_path),
+                      "reader_families": ["42-01", "42-02", "42-03", "42-04", "42-05", "42-06", "42-07", "42-08", "42-09", "42-10", "42-11", "D01-01", "D01-02", "TOOLS-01", "TOOLS-02", "845-01"],
+-                     "fixed_method": "Original reader inventory5c3f6aed; current/base/all12history-parent trees, literal OIDs, actual raw/default Git scope, all physical files, actual external static/runtime/cache/config inputs are joined.",
++                     "fixed_method": f"Original reader inventory5c3f6aed; current/base/all{len(metadata['tree_closure'])}history-parent trees, literal OIDs, actual raw/default Git scope, all physical files, actual external static/runtime/cache/config inputs are joined.",
+                      "future_gates_not_accepted": True})
+ release_path = D / "PG_RELEASE.json"
+ save(release_path, {"status": "CLOSED_C0_FOR_ORIGINAL_DEFAULT_PG", "source": source,
+-                   "required_evidence": {"metadata": pin(metadata_path), "git_delegation": pin(P / "GIT_DELEGATION.json"),
++                   "required_evidence": {"metadata": pin(metadata_path), "git_delegation": pin(D / "GIT_DELEGATION.json"),
+                                          "frozen": pin(D / "FROZEN.json"), "windows_input": pin(qualified_path),
+                                          "reader_admission": pin(admission_path)}})
+ print(json.dumps({"status": "CLOSED_C0_BEFORE_DEFAULT_PG", "source": source,

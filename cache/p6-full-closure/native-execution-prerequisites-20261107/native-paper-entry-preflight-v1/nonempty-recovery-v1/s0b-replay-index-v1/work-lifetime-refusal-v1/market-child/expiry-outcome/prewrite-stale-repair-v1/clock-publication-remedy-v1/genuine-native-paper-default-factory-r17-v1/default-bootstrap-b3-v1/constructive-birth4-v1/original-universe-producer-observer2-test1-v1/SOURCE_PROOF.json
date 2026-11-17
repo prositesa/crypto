@@ -1,0 +1,96 @@
+{
+  "task": "Original producer observation 2, source-only test helper",
+  "changed_paths": [
+    "tests/unit/service/test_default_paper_execution.py"
+  ],
+  "product_context": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+    "src/trader/sys/service/paper_execution.py": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+    "src/trader/sys/service/paper_service.py": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774"
+  },
+  "unchanged_product": true,
+  "lease": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\P5_ORIGINAL_UNIVERSE_PRODUCER_OBSERVATION2_TEST1_CACHE_LEASE_20261117.json",
+    "sha256": "2409be6d13c302a94d57091a9c7e99e2595d58e858a6525cbbd5b13bedbe57a0"
+  },
+  "event_roles": [
+    {
+      "code": "UniverseRefresher.read_once",
+      "events": [
+        "PY_RETURN",
+        "PY_UNWIND"
+      ],
+      "output": "original bool or fixed exception class category"
+    },
+    {
+      "code": "BinanceMarketClient._fail",
+      "events": [
+        "PY_RETURN"
+      ],
+      "output": "exact original MarketRestError; prefix classified to USD_M/COIN_M only, fixed enum identity label, four native-int-or-None fields; no original message emitted"
+    },
+    {
+      "code": "UniverseTracker.update",
+      "events": [
+        "PY_RETURN",
+        "PY_UNWIND"
+      ],
+      "output": "exact UniverseUpdate original slot getters captured before await; fixed venue identity + bool initial, or exception category"
+    },
+    {
+      "code": "MarketSession._guard",
+      "events": [
+        "EXCEPTION_HANDLED"
+      ],
+      "output": "fixed exception category only; applies to all session jobs, never inferred specifically universe"
+    },
+    {
+      "code": "MarketHub.wait_until_ready",
+      "events": [
+        "PY_START"
+      ],
+      "output": "snapshot metadata only; solely original first wait binds native original session children tuple"
+    }
+  ],
+  "task_label_proof": {
+    "running_loop_and_native_C_lookup": "captured before observer yield; require BuiltinFunctionType and __self__ is _asyncio; _thread.get_ident similarly checked and retained",
+    "same_thread": "event_task compares retained native thread id before calling C current_task(loop); other thread or unavailable metadata -> None/UNATTRIBUTED",
+    "native_children": "original owner native kind before _hub; actual Hub native kind before _session; original session native kind validated before _children access. At sole wait entry, require native list, 1..16 items and exact native _asyncio.Task kind; freeze native tuple.",
+    "comparison": "only task is owned identity scan; no Task hash/equality/await/result/cancel, no Python _current_tasks",
+    "pre_wait_rows": "retain bounded Task object references alongside scalar data, then detach with final original-child identity comparison; allows original early producer events to be correctly labeled after the child snapshot",
+    "invalid": "missing/kind mismatch/capture failure/multiple waits retains invalid snapshot and no PAPER labels",
+    "not_a_grant": "task labels go to test output only; no value handed back to product"
+  },
+  "caps": {
+    "producer_code_roles": 4,
+    "snapshot_code": 1,
+    "per_role": 8,
+    "total_rows_max": 32,
+    "required_maximum": 40,
+    "seen_overflow_invalid": "explicit per-role tuples",
+    "callback_errors": "explicit count",
+    "unattributed_rows": "explicit count plus each row label"
+  },
+  "lifetime": {
+    "arm": "only first original test wraps its unchanged start_execution await; other 26 test function ASTs and all original 43 cases retained",
+    "retirement": "each original local mask/global mask restored, callback displacement identity checked, mask getters verify before tool free, complete tool table compared; known metadata/API failures counted while restoration continues",
+    "first_error": "original active exception captured through retained sys.exception; restoration errors never replace an active original failure; successful path asserts restoration. Output suppression applies only to safe diagnostic emission.",
+    "no_capture": "no frames, locals, traceback, current market/health/clock/accessor refresh or new HTTP",
+    "safe_output": "only fixed role/event/category labels, bool/int/None, bounded immutable tuples; no Task/error/source repr, bodies, URL, headers or credentials"
+  },
+  "optional_inner_code": "NOT_NEEDED: original _fail returns MarketRestError carrying required safe fault/status/retry/code fields, so no ReadClient Code instrumented",
+  "source_status": "READY_FOR_INDEPENDENT_SOURCE_REVIEW_AND_ROOT_STRICT1; no self C0",
+  "type": "UNRUN",
+  "runtime": "UNRUN",
+  "prior_failures_retained": [
+    "INITIAL_AUTHORING_FAILURE.json",
+    "ruff-r1.stdout.txt",
+    "ruff-r2.stdout.txt",
+    "FORMAT_CHECK_STDIN_EXIT1.json"
+  ],
+  "static_notes": "stdin format --check yielded exit1 with no text despite repeat-format identical; retained result. Actual exact short copy format --check passed; full configured Ruff and AST/compile passed."
+}

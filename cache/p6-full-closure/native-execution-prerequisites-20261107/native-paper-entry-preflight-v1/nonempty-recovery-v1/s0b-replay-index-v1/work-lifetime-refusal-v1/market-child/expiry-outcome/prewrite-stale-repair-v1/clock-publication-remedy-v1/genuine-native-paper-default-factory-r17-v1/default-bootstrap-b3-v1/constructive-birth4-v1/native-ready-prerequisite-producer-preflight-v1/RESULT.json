@@ -1,0 +1,434 @@
+{
+  "task": "Independent read-only original ReadyFalse producer/call-order preflight",
+  "disposition": "SOURCE_ONLY: no causal dependency on A4 late explicit watch or paired financial MARKET found among the six readiness prerequisites; actual failed prerequisite remains UNKNOWN",
+  "actual_failed_run": {
+    "source_commit": "d2bf8681852126979f084447bdf9e77ae8118a32",
+    "tree": "26d5274522a8e8b6b993fdebf7cb317601558c86",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A\\ROOT_ACTUAL_RESULT.json",
+    "result_sha256": "49f9b222d815e2d73d678568405e8a00d524dad02566e80e0df7a4c75ee62c77",
+    "log_sha256": "f5473f9526ac5e52c906d504dd7da46748613894385b1b544d55a60509aaf96b",
+    "observation": "ready.ready False, fixed PAPER_EXECUTION_NATIVE_HUB_UNAVAILABLE; missing values not present in retained log; first selector fail plus teardown error, two unrun"
+  },
+  "original_readiness_definition": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+    "lines": [
+      1085,
+      1117
+    ],
+    "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+  },
+  "six_row_map": [
+    {
+      "prerequisite": "listing:USD_M",
+      "ready_predicate": "UniverseTracker.listing(USD_M) is not None",
+      "producer": "MarketHub._run_universe -> UniverseRefresher.step -> read_once -> original MarketRest.fetch_listing; Store.set_listing then UniverseTracker.update",
+      "external_input": "/fapi/v1/exchangeInfo",
+      "completion_point": "UniverseTracker.update stores the actual Listing at _listings[venue] (line 315); no explicit watch needed",
+      "activation": "universe SessionJob is created by MarketSession._run before MarketHub.start returns; it can run throughout wait_until_ready",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            758,
+            760,
+            836,
+            842,
+            1087,
+            1088
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\refresh.py",
+          "lines": [
+            167,
+            174,
+            175,
+            200
+          ],
+          "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\universe.py",
+          "lines": [
+            291,
+            315
+          ],
+          "sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+          "lines": [
+            381,
+            386
+          ],
+          "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+        }
+      ]
+    },
+    {
+      "prerequisite": "listing:COIN_M",
+      "ready_predicate": "UniverseTracker.listing(COIN_M) is not None",
+      "producer": "MarketHub._run_universe -> UniverseRefresher.step -> read_once -> original MarketRest.fetch_listing; Store.set_listing then UniverseTracker.update",
+      "external_input": "/dapi/v1/exchangeInfo",
+      "completion_point": "UniverseTracker.update stores the actual Listing at _listings[venue] (line 315); no explicit watch needed",
+      "activation": "universe SessionJob is created by MarketSession._run before MarketHub.start returns; it can run throughout wait_until_ready",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            758,
+            760,
+            836,
+            842,
+            1087,
+            1088
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\refresh.py",
+          "lines": [
+            167,
+            174,
+            175,
+            200
+          ],
+          "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\universe.py",
+          "lines": [
+            291,
+            315
+          ],
+          "sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+          "lines": [
+            381,
+            386
+          ],
+          "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+        }
+      ]
+    },
+    {
+      "prerequisite": "mark_heartbeat",
+      "ready_predicate": "MarketStateStore.counters.marks_applied > 0 (one applied mark anywhere; not one per registered PAPER key)",
+      "producer": "Either FrameIngest handles a decoded MarkPriceEvents frame and calls Store.apply_mark, or independent MarkFallback.run/step/poll_once supplies original premiumIndex rows; _apply_one_mark increments the counter",
+      "external_input": "Unconditional ALL_MARK_PRICES FSTREAM universe stream; fallback /fapi/v1/premiumIndex and /dapi/v1/premiumIndex for listed venues",
+      "completion_point": "_apply_one_mark passes listed-family/age/order checks and increments marks_applied at state.py:661",
+      "activation": "universe job calls _begin_streaming after listings/patience, enables original automatic watch and original plans/supervisor; ALL_MARK_PRICES is added before the watched-symbol loop. marks fallback job starts with the other jobs, waits actual dead_after_ns and a listing, then polls.",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            680,
+            688,
+            697,
+            758,
+            766,
+            1145,
+            1180
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\subscriptions.py",
+          "lines": [
+            181,
+            205
+          ],
+          "sha256": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\ingest.py",
+          "lines": [
+            202,
+            215
+          ],
+          "sha256": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\refresh.py",
+          "lines": [
+            420,
+            481
+          ],
+          "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\state.py",
+          "lines": [
+            603,
+            669
+          ],
+          "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+        }
+      ]
+    },
+    {
+      "prerequisite": "proof:USD_M",
+      "ready_predicate": "After that venue has a Listing, Reconciler.proven(venue) must be true; no proof item is emitted while that listing is absent (the listing prerequisite still blocks)",
+      "producer": "Reconciler.run -> step for each listed, due venue -> reconcile_once -> original all-symbol MarketRest.fetch_book_tickers",
+      "external_input": "/fapi/v1/ticker/bookTicker",
+      "completion_point": "After successful original read, unchanged Store epoch and _take, _last_success[venue] is set at reconcile.py:602. This readiness test is successful venue read, not a proof for every watched symbol.",
+      "activation": "reconcile SessionJob starts before readiness wait; step depends on Listing and own retry schedule, not A4 watch",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            762,
+            1092,
+            1095
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\reconcile.py",
+          "lines": [
+            444,
+            446,
+            561,
+            607
+          ],
+          "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+          "lines": [
+            480,
+            485
+          ],
+          "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+        }
+      ]
+    },
+    {
+      "prerequisite": "proof:COIN_M",
+      "ready_predicate": "After that venue has a Listing, Reconciler.proven(venue) must be true; no proof item is emitted while that listing is absent (the listing prerequisite still blocks)",
+      "producer": "Reconciler.run -> step for each listed, due venue -> reconcile_once -> original all-symbol MarketRest.fetch_book_tickers",
+      "external_input": "/dapi/v1/ticker/bookTicker",
+      "completion_point": "After successful original read, unchanged Store epoch and _take, _last_success[venue] is set at reconcile.py:602. This readiness test is successful venue read, not a proof for every watched symbol.",
+      "activation": "reconcile SessionJob starts before readiness wait; step depends on Listing and own retry schedule, not A4 watch",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            762,
+            1092,
+            1095
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\reconcile.py",
+          "lines": [
+            444,
+            446,
+            561,
+            607
+          ],
+          "sha256": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+          "lines": [
+            480,
+            485
+          ],
+          "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+        }
+      ]
+    },
+    {
+      "prerequisite": "first_verdicts",
+      "ready_predicate": "VerdictPublisher.passes > 0",
+      "producer": "MarketHub._run_publisher immediately calls VerdictPublisher.run_pass on its independent publish job, then publishes returned PassResult",
+      "external_input": "Actual current MarketHub data/quality graph. No requirement that a symbol exists or that final/global quality permits an entry.",
+      "completion_point": "run_pass builds global judgment even for empty snapshots, publishes original quality graph, reads the resulting global judgment and increments _passes at publisher.py:479. Exceptions can prevent completion; no such exception/cause is inferred here.",
+      "activation": "publish SessionJob starts before readiness wait; no explicit watch or financial actor callback triggers the first pass",
+      "requires_A4_explicit_watch": false,
+      "requires_A4_paired_financial_MARKET": false,
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            766,
+            847,
+            851,
+            1097,
+            1098
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\publisher.py",
+          "lines": [
+            423,
+            489,
+            496,
+            516,
+            631,
+            655
+          ],
+          "sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\state.py",
+          "lines": [
+            269,
+            300,
+            949,
+            979
+          ],
+          "sha256": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\admin\\ctl\\market_source.py",
+          "lines": [
+            431,
+            439,
+            1387,
+            1391
+          ],
+          "sha256": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b"
+        }
+      ]
+    }
+  ],
+  "actual_A4_order": {
+    "sequence": [
+      "NativePaperExecution._start computes its one deadline",
+      "await same Hub.start (jobs up, no data readiness promise)",
+      "await same Hub.wait_until_ready with remaining deadline",
+      "false Ready returns fixed refusal; _start_market is not reached",
+      "only on Ready true: _start_market explicitly watches registered keys, subscribes events, waits selected key data",
+      "then original _observe_market invokes paired financial observe_flat_market or refresh_market"
+    ],
+    "refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\sys\\service\\paper_execution.py",
+        "lines": [
+          496,
+          547,
+          555,
+          588,
+          723,
+          745
+        ],
+        "sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+        "lines": [
+          385,
+          405,
+          445,
+          459,
+          722,
+          734
+        ],
+        "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+      }
+    ]
+  },
+  "automatic_producer_order": "MarketHub owns _auto_watch=True initially. Its universe job reads original listings, calls _begin_streaming, applies configured/reference watch before original supervisor.start. SubscriptionManager always includes ALL_MARK_PRICES before iterating watched symbols. Thus postponing caller watch does not postpone the original universe mark producer.",
+  "factory_comparison": {
+    "actual_pass": "same d2bf source, six Factory cases passed (Root receipt fec838b2); reuse only bounded Factory evidence",
+    "scope": "_factory_case calls Hub.start, waits only USD_M listing, then explicitly watches BTC. It does NOT wait for all six readiness conditions. Therefore Factory PASS does not establish all A4 readiness prerequisites on either platform.",
+    "refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_inputs.py",
+        "lines": [
+          137,
+          183
+        ],
+        "sha256": "6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+        "lines": [
+          59,
+          98,
+          442,
+          477
+        ],
+        "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_order_records.py",
+        "lines": [
+          896,
+          911
+        ],
+        "sha256": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+      }
+    ]
+  },
+  "no_inferred_cause": [
+    "No missing prerequisite selected without the original Ready.missing observation",
+    "No clock/network/platform cause inferred",
+    "No publisher failure inferred merely because publish job can restart after exceptions",
+    "No source fix, alternate fixture, guard waiver or financial restamp proposed"
+  ],
+  "next_observation": "Root observer must record exact returned original Readiness.ready and Readiness.missing from original wait_until_ready PY_RETURN in the same first real case. Use that finite observation to choose the producer path; do not re-run broader acceptance now.",
+  "scope_limits": "Read-only source preflight. Not a runtime pass, Source3 preS9 acceptance, first PAPER acceptance, or Phase 5 closure. Protected bootstrap names/OIDs never read.",
+  "source_before": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/subscriptions.py": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+    "src/trader/marketdata/ingest.py": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader/adapters/binance/market_endpoints.py": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+    "src/trader/adapters/binance/endpoints.py": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+    "src/trader/admin/ctl/market_source.py": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader/sys/service/paper_execution.py": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_inputs.py": "6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304",
+    "tests/unit/service/test_native_paper_order_records.py": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+  },
+  "source_after": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/reconcile.py": "b60f0141ec1afda1a287b6bfbff6181e43669ad913aa91c36a9c1d79925c3b97",
+    "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/subscriptions.py": "77f7c93a271e5cda051e1ff16a62d4e7286b3c8850e5968177398fc5a5ce1cd8",
+    "src/trader/marketdata/ingest.py": "211fa8001a34659ee5611e47dc5b10313cebad6a9f900475a2fdbdf7d9cea85c",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader/adapters/binance/market_endpoints.py": "8b9accd9e4dcb796df9ff035babd739cdc3b6da4ad772d32b145848e2419b5c1",
+    "src/trader/adapters/binance/endpoints.py": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1",
+    "src/trader/admin/ctl/market_source.py": "a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader/sys/service/paper_execution.py": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_inputs.py": "6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304",
+    "tests/unit/service/test_native_paper_order_records.py": "504991413c2778b9dc0d46ca3990d9dc8717b4cf1914851421c2010a1e0db295"
+  },
+  "activity": {
+    "product_imports": false,
+    "runtime_or_tests": false,
+    "source_edits": false,
+    "git_or_docs_edits": false,
+    "cache_output_only": true
+  }
+}

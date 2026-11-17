@@ -1,0 +1,111 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -5,8 +5,8 @@
+ import asyncio
+ import json
+ import sys
+-from contextlib import asynccontextmanager, contextmanager, nullcontext, suppress
+-from types import FunctionType, MemberDescriptorType
++from contextlib import asynccontextmanager, contextmanager, nullcontext
++from types import FunctionType
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+@@ -24,7 +24,7 @@
+ from tests.unit.service import test_native_paper_service as service_cases
+ from tests.unit.service import test_native_paper_system_journal as system_cases
+ from trader.execution.settings_writes import SettingsVerdict
+-from trader.marketdata.session import MarketHub, Readiness
++from trader.marketdata.session import MarketHub
+ from trader.risk.memory_store import InvalidCommit
+ from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_config import NativePaperConfigurationOwner
+@@ -48,79 +48,11 @@
+ from trader_domain.venues import InstrumentKey
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import AsyncIterator, Callable, Iterator
++    from collections.abc import AsyncIterator, Iterator
+     from pathlib import Path
+     from threading import Event
+-    from types import CodeType
+ 
+     from trader.store.connection import WriterConnection
+-
+-
+-@contextmanager
+-def _observe_native_readiness_return() -> Iterator[None]:
+-    """Record only the original readiness return, after its actual bounded wait."""
+-    operation = MarketHub.wait_until_ready
+-    code = operation.__code__
+-    readiness_kind = Readiness
+-    ready_slot: MemberDescriptorType = vars(readiness_kind)["ready"]
+-    missing_slot: MemberDescriptorType = vars(readiness_kind)["missing"]
+-    ready_get = ready_slot.__get__
+-    missing_get = missing_slot.__get__
+-    categories = (
+-        "listing:USD_M",
+-        "listing:COIN_M",
+-        "mark_heartbeat",
+-        "proof:USD_M",
+-        "proof:COIN_M",
+-        "first_verdicts",
+-    )
+-    rows: list[tuple[str, bool | None, tuple[str, ...]]] = []
+-    seen = 0
+-    monitor = sys.monitoring
+-    emit, represent = print, repr
+-    output_failure = suppress(BaseException)
+-    before = tuple(monitor.get_tool(index) for index in range(6))
+-    tool = next(index for index, name in enumerate(before) if name is None)
+-
+-    def returned(actual: CodeType, _offset: int, value: object) -> None:
+-        nonlocal seen
+-        if actual is not code:
+-            return
+-        seen += 1
+-        if len(rows) == 4:
+-            return
+-        if type(value) is not readiness_kind:
+-            rows.append(("INVALID_TYPE", None, ()))
+-            return
+-        ready: object = ready_get(value, readiness_kind)
+-        missing: object = missing_get(value, readiness_kind)
+-        if (
+-            (ready is True or ready is False)
+-            and type(missing) is tuple
+-            and len(missing) <= 6
+-            and all(type(item) is str and item in categories for item in missing)
+-        ):
+-            rows.append(("READINESS", ready, missing))
+-        else:
+-            rows.append(("INVALID_FIELDS", None, ()))
+-
+-    local = monitor.get_local_events(tool, code)
+-    previous: Callable[..., object] | None = None
+-    registered = False
+-    monitor.use_tool_id(tool, "original-native-readiness-return")
+-    try:
+-        previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+-        registered = True
+-        monitor.set_local_events(tool, code, local | monitor.events.PY_RETURN)
+-        yield
+-    finally:
+-        monitor.set_local_events(tool, code, local)
+-        if registered:
+-            monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+-        monitor.free_tool_id(tool)
+-        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+-        with output_failure:
+-            emit("NATIVE_READINESS_RETURN", represent((seen, seen - len(rows), tuple(rows))))
+ 
+ 
+ @asynccontextmanager
+@@ -160,7 +92,6 @@
+                     with (
+                         _genuine_market_peer(initial, service) if declared else nullcontext(),
+                         _extra_key_market(initial, monkeypatch) if two_keys else nullcontext(),
+-                        _observe_native_readiness_return(),
+                     ):
+                         yield service, owner
+                 finally:

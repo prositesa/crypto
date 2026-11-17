@@ -1,0 +1,39 @@
+{
+  "scope": "read-only proposal; no source edits or new checks",
+  "actual_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-attempt2\\RESULT.json",
+    "sha256": "da71862457e84c54545daf8c0b73139fa17a0f37fe1c09a7c9131e101f6af8b9"
+  },
+  "stdout": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-attempt2\\MYPY.stdout.txt",
+    "sha256": "12a54983590d787ebbdfadacef11efd768711af57d5f55974d986f6dba3ebe93"
+  },
+  "stderr": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-attempt2\\MYPY.stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "groups": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-attempt2\\ERROR_GROUPS.json",
+    "sha256": "70926515ab5a50f413f8e8cfedff588aa588d6ece2e17b00736c868a0b6d29ff"
+  },
+  "proposals": [
+    {
+      "file": "src/trader/sys/service/execution_bootstrap.py",
+      "current_sha256": "a083bb38b221a1ad48ed6bce034c53b3d8df851af08058029aabadab8d470359",
+      "line": 1103,
+      "actual_error": "Left operand of \"or\" is always false [redundant-expr]",
+      "edit": "Remove only added or not isinstance(fn, FunctionType); retain original exact type(fn) is not FunctionType as first guard and fields same-object tuple narrowing."
+    },
+    {
+      "file": "tests/unit/service/test_native_paper_service.py",
+      "current_sha256": "c4e29419a3272be747e259a87ebe6ba4e1eb55d4d8724ba6b39b4fe4e5faa7ec",
+      "line": 1624,
+      "actual_error": "Argument 1 has incompatible type \"NativePaperService | None\"; expected \"NativePaperService\" [arg-type]",
+      "edit": "After existing assert service is not None bind a fresh explicitly typed close_service: NativePaperService = service; use only this same-object alias for existing finally close. Keep child identity assert and all oracles unchanged."
+    }
+  ],
+  "other_targeted_files": "0 diagnostics in same RED run; no standalone pass claim",
+  "context_only2": "not retargeted",
+  "source_changes": false,
+  "new_jobs": false
+}

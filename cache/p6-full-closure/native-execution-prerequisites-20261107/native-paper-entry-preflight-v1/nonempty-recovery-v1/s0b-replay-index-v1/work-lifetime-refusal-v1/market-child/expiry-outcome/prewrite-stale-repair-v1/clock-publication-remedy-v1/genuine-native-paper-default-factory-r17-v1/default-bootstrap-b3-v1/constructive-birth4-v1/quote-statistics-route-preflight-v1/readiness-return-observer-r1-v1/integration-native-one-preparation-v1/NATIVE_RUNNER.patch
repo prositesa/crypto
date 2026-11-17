@@ -1,0 +1,58 @@
+--- original_native3.py
++++ run_native_readiness_one.py
+@@ -18,16 +18,18 @@
+ HEAD=INTEGRATION['source_head']
+ TREE=INTEGRATION['source_tree']
+ assert all(type(value) is str and len(value)==40 and all(c in '0123456789abcdef' for c in value) for value in (HEAD,TREE))
+-EXPECTED_AFTER={'src/trader/sys/service/execution_bootstrap.py': '247f3ee677c1c3513dbe8421b84ca69a2ad3209f6b531fb77456166da23fb6be', 'src/trader/sys/service/paper_execution.py': '01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24', 'src/trader/sys/service/paper_service.py': 'fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774', 'tests/unit/service/test_default_paper_bootstrap.py': 'e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a', 'tests/unit/service/test_default_paper_execution.py': '5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b', 'tests/unit/service/test_default_paper_full_path.py': '3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b', 'tests/unit/service/test_native_paper_inputs.py': '6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304', 'tests/unit/service/test_native_paper_service.py': '0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1'}
+-assert {n:r["after"]["sha256"] for n,r in INTEGRATION["files"].items()}==EXPECTED_AFTER
+-assert INTEGRATION['input_join_sha256']=='271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64'
+-assert INTEGRATION['actual_type3']=='692b23e69af2bce7be801935c28ce7f3e8ec65b3f1648bc8f9d7d36a842f0fc6'
+-assert INTEGRATION['source_review']=='fe81921ea80054f04b0ecf61b9d2e5bb00a0fe3023923e0838b446d7cf263291'
++EXPECTED_AFTER={'src/trader/sys/service/execution_bootstrap.py': '247f3ee677c1c3513dbe8421b84ca69a2ad3209f6b531fb77456166da23fb6be', 'src/trader/sys/service/paper_execution.py': '01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24', 'src/trader/sys/service/paper_service.py': 'fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774', 'tests/unit/service/test_default_paper_bootstrap.py': 'e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a', 'tests/unit/service/test_default_paper_execution.py': '15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69', 'tests/unit/service/test_default_paper_full_path.py': '3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b', 'tests/unit/service/test_native_paper_inputs.py': '6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304', 'tests/unit/service/test_native_paper_service.py': '0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1'}
++assert INTEGRATION['path']=='tests/unit/service/test_default_paper_execution.py'
++assert INTEGRATION['before_sha256']=='5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b'
++assert INTEGRATION['after_sha256']=='15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69'
++assert INTEGRATION['source_freeze']=='32c35d37e20aa65f77b188991d6f068df425f30860bfb0a7c48b361d8a04380f'
++assert INTEGRATION['actual_type1']=='d59dc7b07595fb61c43cbe01edad8444882a2b0b5f6d2cebc8eaf5b58db30439'
++assert INTEGRATION['source_review']=='4fc437cca3f1b377eb72c50664fad46707d6faba36ed085a61f542bc78842a14'
+ assert INTEGRATION['metadata_count']==2596 and INTEGRATION['public_count']==2595
+ assert INTEGRATION['physical_integration_source_only'] is True
+-F=R/'.claude/worktrees/p5-birth8-positive3-native-a'
+-N=R/'.cache/p5-birth8-positive3-native/DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A'
+-LABEL='DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A'
++F=R/'.claude/worktrees/p5-native-readiness-return-one-a'
++N=R/'.cache/p5-native-readiness-return-one/DIAG-P5-NATIVE-READINESS-RETURN-ONE-A'
++LABEL='DIAG-P5-NATIVE-READINESS-RETURN-ONE-A'
+ WRAPPER=R/'_wf/claude-85437152/run_with_receipt.py'
+ WSHA='845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db'
+ GATE_SHA='f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee'
+@@ -120,7 +122,7 @@
+ assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304'
+ assert before['files']['src/trader/sys/service/paper_service.py']['sha256']=='fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774'
+ bsha=dump('BEFORE.json',before)
+-SELECTORS=('tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent', 'tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent', 'tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state')
++SELECTORS=('tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent',)
+ literal_inputs={};total_cases=0
+ for selector in SELECTORS:
+     name,selected=selector.split('::');function,case_mark,case=selected.partition('[')
+@@ -140,8 +142,8 @@
+         assert case[:-1] in ast.literal_eval(nodes[0].decorator_list[0].args[1])
+         count=1
+     literal_inputs[selector]={'line':nodes[0].lineno,'sha256':sha(raw),'cases':count};total_cases+=count
+-assert len(literal_inputs)==3 and total_cases==3
+-dump('START.json',{'head':HEAD,'tree':TREE,'worktree':str(F),'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':3,'maxfail':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'FIRST_GENUINE_NATIVE_POSITIVES3','integration_receipt_path':str(INTEGRATION_PATH),'integration_receipt_sha256':sha(INTEGRATION_RAW),'input_join':INTEGRATION['input_join_sha256'],'actual_type3':INTEGRATION['actual_type3'],'independent_review':INTEGRATION['source_review'],'prior_actual_candle68':'779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6','prior_scope':'14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design'})
++assert len(literal_inputs)==1 and total_cases==1
++dump('START.json',{'head':HEAD,'tree':TREE,'worktree':str(F),'label':LABEL,'selectors':literal_inputs,'literal_request_absent':True,'expected_cases':1,'maxfail':1,'wrapper_sha256':WSHA,'gate_sha256':GATE_SHA,'scope':'TEMPORARY_ORIGINAL_READINESS_RETURN_FIRST_FAILED_CASE_ONLY','integration_receipt_path':str(INTEGRATION_PATH),'integration_receipt_sha256':sha(INTEGRATION_RAW),'source_freeze':INTEGRATION['source_freeze'],'actual_type1':INTEGRATION['actual_type1'],'independent_review':INTEGRATION['source_review'],'prior_actual_candle68':'779a539a6d5a1baa14277f15b06900e99aad8d4996d90dfd4704b3c90c2e4cd6','prior_scope':'14PASS54FAIL retained; no full68 or54 replay; first same-Code ValueError has no branch by design'})
+ with (N/'OUTER.stdout.log').open('xb') as out,(N/'OUTER.stderr.log').open('xb') as err:
+     child=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(WRAPPER),str(F),LABEL,'--diagnostic','router-pytest','--leg','A','--label',LABEL,'--','-x',*SELECTORS],cwd=R,env=env,stdout=out,stderr=err)
+     dump('PROCESS.json',{'workflow_pid':os.getpid(),'receipt_pid':child.pid})
+@@ -149,7 +151,7 @@
+     code=child.wait()
+ after=capture();asha=dump('AFTER.json',after)
+ exact=before==after and sha(WRAPPER.read_bytes())==WSHA and sha(INTEGRATION_PATH.read_bytes())==sha(INTEGRATION_RAW)
+-dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2596metadata2595public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','expected_cases':3,'maxfail':1,'protected_aliases_before_content_io':[PROTECTED],'protected_index_metadata_omission':'skip-worktree; absent; no physical or source byte credit; original wrapper clean guard unchanged','original_governed_runner_unchanged':True})
++dump('OUTER_RESULT.json',{'head':HEAD,'tree':TREE,'label':LABEL,'process_exit':code,'all2596metadata2595public_RAW_before_after_exact':exact,'before_sha256':bsha,'after_sha256':asha,'wrapper_sha256':WSHA,'stdout_sha256':sha((N/'OUTER.stdout.log').read_bytes()),'stderr_sha256':sha((N/'OUTER.stderr.log').read_bytes()),'scope':'DIAGNOSTIC_NOT_QUALIFYING','phase5':'OPEN','expected_cases':1,'maxfail':1,'protected_aliases_before_content_io':[PROTECTED],'protected_index_metadata_omission':'skip-worktree; absent; no physical or source byte credit; original wrapper clean guard unchanged','original_governed_runner_unchanged':True})
+ print('TERMINAL',code,'ALL_PUBLIC_IDENTITY',exact,flush=True)
+ print('FULL_ARTIFACTS',str(F/'.cache/linux-gate'/LABEL/'run-0001/summary.json'),str(F/'.cache/linux-gate'/LABEL/'run-0001/pytest-A.log'),flush=True)
+ assert exact

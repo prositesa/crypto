@@ -1,0 +1,6 @@
+{
+  "status": "PUBLIC_HARNESS_FAILURE_PRESERVED",
+  "error": "mutation was injected before victim copy, so a consistent new snapshot correctly passed",
+  "correction": "inject after final destination file hash so post-copy source hash must detect drift",
+  "actual_artifact_copy": false
+}

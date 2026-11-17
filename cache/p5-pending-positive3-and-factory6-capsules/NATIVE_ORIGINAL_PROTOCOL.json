@@ -1,0 +1,27 @@
+{
+  "cleanup": "original _clean in _router_run finally; summary.router.removed must be true; no manual cleanup/lease release",
+  "flags": [
+    "-x"
+  ],
+  "gate_sha256": "f1084718a26a97e6b8dd25d10110e58a47904b47a158337b33c40cb8e904dcee",
+  "logs": [
+    "router-pytest-A.log",
+    "router-result.json",
+    "summary.json",
+    "observed-results.json",
+    "failures.json"
+  ],
+  "method_AST_sha256": {
+    "_clean": "344ff559c0a21322cafbce6ea3139b243e0b7e09247b5c9632f3ec5ad7d31ff5",
+    "_fetch_result": "2581be4b1491f19674094bbd43ffd0c11fc355e1063f054757ed18b9060f603e",
+    "_router_run": "4a4db5f6ebea43f9eef48f0d04c188ce1793a2f60969d3c24aad0df46e20c4ec",
+    "_run_child": "bbd531d0bafcd0f382b8a802f7cd120b50a4c66077306fe85714760d73ace62f",
+    "router_main": "ed159bbf09b8664b8b04fa5bb4e521d1521faa0c52b938ce8abdc854c8917c2c",
+    "snapshot_refusal": "866cd69ff1128e80be08d162e0fbbeb1cc21199ee44d7a095585dabf12c42e17",
+    "validate_router_pytest_args": "d6241f172081e843beb4ad5e4b2c41916725ab0554b8b5bd3058465ce7d6f228",
+    "write_pack": "b3950f98ec7aa760bc11aaad3eeb328c76e6f03afa97a500e8435a7c9634340a"
+  },
+  "narrowed_floor": 1,
+  "snapshot_protected_boundary": "SECRET_NAMES bootstrap.toml refused before lstat/read in write_pack",
+  "wrapper_sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db"
+}

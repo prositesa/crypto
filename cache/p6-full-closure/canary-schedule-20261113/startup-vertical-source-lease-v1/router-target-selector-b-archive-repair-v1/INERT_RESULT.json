@@ -1,0 +1,65 @@
+{
+  "status": "PASS_PUBLIC_INERT_ONLY",
+  "helper_sha256": "6b0591b09352621895497fa0cb928862040050601b1df3a15c14558bfade408e",
+  "checks": [
+    {
+      "control": "both_processes_must_be_terminal_before_copy",
+      "pass": true
+    },
+    {
+      "control": "complete_long_source_copy_to_short_destination_with_original_pure_receipt_checks",
+      "pass": true
+    },
+    {
+      "control": "both_original_records_including_qualified_false_preserved",
+      "pass": true
+    },
+    {
+      "control": "full_census_including_empty_directories_no_skips",
+      "pass": true
+    },
+    {
+      "control": "no_overwrite_or_reuse_of_output",
+      "pass": true
+    },
+    {
+      "control": "destination_max_path_guard",
+      "pass": true
+    },
+    {
+      "control": "protected_name_before_any_stat",
+      "pass": true
+    },
+    {
+      "control": "ref_failure_not_masked_as_archive_repair",
+      "pass": true
+    },
+    {
+      "control": "other_archive_error_refused",
+      "pass": true
+    },
+    {
+      "control": "native_sample_or_cleanup_error_refused",
+      "pass": true
+    },
+    {
+      "control": "source_hash_fence_detects_same_metadata_mutation",
+      "pass": true
+    },
+    {
+      "control": "failed_copy_partials_and_manifest_facts_remain_preserved",
+      "pass": true
+    },
+    {
+      "control": "reparse_artifact_refused_before_payload",
+      "pass": true
+    },
+    {
+      "control": "hardlinked_artifact_refused_before_payload",
+      "pass": true
+    }
+  ],
+  "count": 14,
+  "actual_source_artifact_copy": false,
+  "actual_tests_git_ssh_docker": false
+}

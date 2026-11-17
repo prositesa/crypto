@@ -1,0 +1,128 @@
+{
+  "at": "2026-11-17T10:21:56.051165+00:00",
+  "status": "READONLY_PLAN_ONLY_NOT_LAUNCHED",
+  "recommended_first_scope": [
+    "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication"
+  ],
+  "planned_cases": 1,
+  "source3_final_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\SOURCE_FREEZE.json",
+    "sha256": "f5bdea60ecc64b2dc64625388662ad589304cbb278d9b5c0cd5ea29918ec85ca"
+  },
+  "test_file": {
+    "logical_path": "tests/unit/service/test_default_paper_execution.py",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+    "prior_sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+    "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+    "bytes": 78635
+  },
+  "source3_files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\src\\trader\\sys\\service\\paper_service.py",
+      "prior_sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "sha256": "406a13a5b826c202bd20f89334d3d9b6b5de589a1ccd52761f1409cdd359cc81",
+      "bytes": 121216
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\src\\trader\\sys\\service\\paper_execution.py",
+      "prior_sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "bytes": 65862
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\typing-r3-v1\\candidate\\tests\\unit\\service\\test_default_paper_execution.py",
+      "prior_sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+      "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+      "bytes": 78635
+    }
+  ],
+  "AST_checks": {
+    "selector_exists": true,
+    "line": 1591,
+    "literal_params": null,
+    "reserved_request": false,
+    "whole_file_cases": 50,
+    "new_cases": 7,
+    "helpers": {
+      "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication": {
+        "line": 1591,
+        "AST_sha256": "91533509daa4ac2ea902a219311a0a7a1c07d96292d094d9dcd3f67007fc549f"
+      },
+      "_unstarted_recovery_service": {
+        "line": 1473,
+        "AST_sha256": "6fb0b917bf1f2862f3c295c94f2b1565866f934c66d3206275eb7a2fad4128da"
+      },
+      "_observe_original_recovery_order": {
+        "line": 1532,
+        "AST_sha256": "239c5bae10976155bdea6dd5781341d66cf56c8ce79d22959f10295f67842d2f"
+      }
+    }
+  },
+  "first_scope_reason": "This actual new positive constructs the original Service/Store/public graph, invokes Service.start, witnesses original ExecEngine.resume then unchanged S9 via real Code events, requires public runtime/clock/market/quotes/preview/execution None during recovery, and requires the same original quotes/preview/owner after publication. It has no start_execution, submit, evaluate, Hub.start or wait_until_ready path. Original clock calibration/financial HTTP preparation remains real; NoHub does not mean no I/O.",
+  "original_guard_evidence": [
+    "Observer requires actual resume Code once and actual restore_startup_risk Code thereafter",
+    "At S9 entry actual recovery Task must be done, not cancelled, and result consumed",
+    "Observer rejects any original dispatch._write call during recovery/S9",
+    "Actual Hub.running and Execution.started remainFalse; no fake READY or Root/DTO replacement",
+    "Second Service.start returns same actual runtime; preview/execution identity held",
+    "Original Service.close and underlying Store/public contexts retire in finally"
+  ],
+  "new7_classification": [
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+      "kind": "NoHub positive GENESIS",
+      "first_run": true
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[CREATED]",
+      "kind": "Requires actual Hub readiness and ENTRY to create persisted input",
+      "first_run": false
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "Requires actual Hub readiness and ENTRY to create persisted input",
+      "first_run": false
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original[running_field]",
+      "kind": "NoHub negative/retirement control",
+      "first_run": false
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original[running_caller]",
+      "kind": "NoHub negative/retirement control",
+      "first_run": false
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original[foreign_done]",
+      "kind": "NoHub negative/retirement control",
+      "first_run": false
+    },
+    {
+      "case": "tests/unit/service/test_default_paper_execution.py::test_original_staged_market_refuses_getter_before_original_hub_read",
+      "kind": "NoHub negative getter control",
+      "first_run": false
+    }
+  ],
+  "next_order": [
+    "Root integrate exact reviewed Source3 and qualify current physicalsource/gates. No test selector exists in physicalSource8 alone.",
+    "Run only recommended first1 through existing governed source-qualified runner, with actuallabelabsence/receipt/CLEAN/identity checks; do not run old43 or all50.",
+    "If actual NoHub first1 passes, consider newNoHub negative4 separately under same actual source; no result inferred now.",
+    "CREATED/SENT2 remain blocked on genuine Hub/ENTRY prerequisite or separately qualified actualfixture. Do not weaken readiness or fabricate inputrows."
+  ],
+  "remaining_conditions": [
+    "Root exact integrated Source3 HEAD/tree/map before and after run",
+    "Source/type completion is scoped only; all7 tests are currently UNRUN",
+    "Native ReadyFalse cause remains UNKNOWN and is not modified by this plan",
+    "No ARM emulation or runtime permission inferred; execution target belongs Root existing governance"
+  ],
+  "evidence_reuse": {
+    "semantic_C0": "b5979ca14bcd1c267981aeb28d9396f79dfc3b71239b176f8c98e08304524c42",
+    "typing_delta_C0": "9df8ff0bd69b35b4b2847c3f0bbd68cd1e38f9e26490e1f5b62367c7ff0cdc6c",
+    "actual_failed2_PASS": "293ac6a78807588e8ccbdc8f2b217b0506d9c86f5c513de06619ab634840e5e3"
+  },
+  "no_source_edits_no_jobs_no_Git": true
+}

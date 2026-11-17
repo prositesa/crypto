@@ -1,0 +1,11 @@
+--- helper.b31.py
++++ helper.v2.py
+@@ -218,7 +218,7 @@
+         source_info = metadata(source, root)
+         old_mtime, old_size = struct.unpack("<II", header[8:16])
+         current_mtime = int(source_info.st_mtime) & 0xFFFFFFFF
+-        current_size = len(source_data)
++        current_size = len(source_data) & 0xFFFFFFFF
+         if old_mtime != current_mtime or old_size != current_size:
+             return {"status": "STALE_INACTIVE", "mode": "timestamp", "optimize": optimize,
+                     "header_sha256": digest(header), "header_mtime": old_mtime, "header_size": old_size,

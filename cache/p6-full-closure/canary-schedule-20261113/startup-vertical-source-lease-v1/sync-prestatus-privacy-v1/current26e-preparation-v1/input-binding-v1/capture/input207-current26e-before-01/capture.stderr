@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\sync-prestatus-privacy-v1\current26e-preparation-v1\input-binding-v1\driver\TAIL_ONLY207.py", line 146, in <module>
+    run(args.worktree, args.output, args.contract, args.contract_sha256)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\sync-prestatus-privacy-v1\current26e-preparation-v1\input-binding-v1\driver\TAIL_ONLY207.py", line 129, in run
+    module.capture(work, pending, completed_distribution=(packages, caches, namespace))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\sync-prestatus-privacy-v1\current26e-preparation-v1\input-binding-v1\DELEGATED_INPUTS.py", line 771, in capture
+    result["editable_compiled_caches"] = qualify_editable_caches(pycs, R, verified_src, loader_sha256, output.with_suffix(".editable-cache-progress.jsonl"))
+                                         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\sync-prestatus-privacy-v1\current26e-preparation-v1\input-binding-v1\DELEGATED_INPUTS.py", line 250, in qualify_editable_caches
+    stream = checkpoint.open("xb")
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\input-binding-v1\\capture\\input207-current26e-before-01\\INPUT_BEFORE207.pending.editable-cache-progress.jsonl'

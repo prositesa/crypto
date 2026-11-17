@@ -1,0 +1,127 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --maxfail=1 tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap
+.F
+=================================== FAILURES ===================================
+_ test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_funding_code_donation_at_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70aee7268ef0>
+target = 'core_guard'
+
+    @pytest.mark.parametrize("target", ["funding", "core_guard", "store_canonical"])
+    def test_funding_code_donation_at_original_quote_return_refuses_before_funding_call(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+    ) -> None:
+        async def scenario() -> None:
+            async with _factory_case(tmp_path, monkeypatch, ready_quotes=True) as service:
+                preview = service.preview_inputs
+                assert preview is not None
+                original = (
+                    NativePaperFunding.refresh
+                    if target == "funding"
+                    else paper_service._native_inputs_core_current
+                    if target == "core_guard"
+                    else store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL
+                )
+                assert isinstance(original, FunctionType)
+                original_code = original.__code__
+                quote_code = NativeMarketQuotes.refresh.__code__
+                returned: list[object] = []
+    
+                async def donor(*_args: object, **_kwargs: object) -> None:
+                    raise AssertionError("post-quote donated Funding callback ran")
+    
+                assert donor.__closure__ is None
+                donated_code = (
+                    donor.__code__
+                    if target == "store_canonical"
+                    else donor.__code__.replace(co_freevars=original_code.co_freevars)
+                )
+                monitor = sys.monitoring
+                before = tuple(monitor.get_tool(index) for index in range(6))
+                tool = next(index for index, name in enumerate(before) if name is None)
+                monitor.use_tool_id(tool, "native-paper-funding-post-quote")
+    
+                def completed(_code: CodeType, _offset: int, result: object) -> None:
+                    returned.append(result)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", donor)
+                    else:
+                        monkeypatch.setattr(original, "__code__", donated_code)
+    
+                previous = monitor.register_callback(tool, monitor.events.PY_RETURN, completed)
+                try:
+                    monitor.set_local_events(tool, quote_code, monitor.events.PY_RETURN)
+                    with (
+                        _count_original_reads((donated_code,)) as calls,
+                        pytest.raises(
+                            NativePaperServiceUnavailableError,
+                            match=(
+                                "PAPER_INPUTS_ORIGINAL_ENTRY_GRAPH_REQUIRED"
+                                if target == "funding"
+                                else "PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED"
+                                if target == "core_guard"
+                                else "PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED"
+                            ),
+                        ),
+                    ):
+                        await preview.ports.refresh((service_cases.BTC,))
+                    assert len(returned) == 1
+                    assert donated_code not in calls
+                    assert service_cases.BTC.symbol in preview.parts.quotes._cache
+                finally:
+                    monitor.set_local_events(tool, quote_code, 0)
+                    monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+                    monitor.free_tool_id(tool)
+                    monkeypatch.setattr(original, "__code__", original_code)
+                    if target == "store_canonical":
+                        monkeypatch.setattr(
+                            store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", original
+                        )
+                    assert tuple(monitor.get_tool(index) for index in range(6)) == before
+                await preview.ports.refresh((service_cases.BTC,))
+                assert preview.ports.funding(service_cases.BTC) is not None
+    
+>       run_async(scenario())
+
+tests/unit/service/test_native_paper_inputs.py:1046: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:1029: in scenario
+    await preview.ports.refresh((service_cases.BTC,))
+src/trader/sys/service/paper_inputs.py:354: in refresh
+    await _quote_operation(parts, "refresh")(parts.quotes, key)
+src/trader/risk/native_paper.py:6534: in refresh
+    await refresh(self, key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_code = <code object refresh at 0x70aee3574db0, file "/work/src/trader/risk/native_paper.py", line 6532>
+_offset = 62, result = None
+
+    def completed(_code: CodeType, _offset: int, result: object) -> None:
+        returned.append(result)
+        if target == "store_canonical":
+            monkeypatch.setattr(store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", donor)
+        else:
+>           monkeypatch.setattr(original, "__code__", donated_code)
+E           DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)
+
+tests/unit/service/test_native_paper_inputs.py:1011: DeprecationWarning
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 21.90s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T09:13:01.149566+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 279416, "steps": {"snapshot": {"exit": 0, "seconds": 27.0, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 24.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]", "kind": "failed", "fingerprint": "390678b94b51a59419af632c135646b3e198526566fb34093ae6a5427a00b576", "lines": ["E           DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"]}], "skips": {}, "skip_ids": {}}}}}

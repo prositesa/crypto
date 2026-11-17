@@ -1,0 +1,99 @@
+{
+  "status": "SOURCE_STATIC_AND_PROJECTION_PASS_RUNTIME_TYPE_UNRUN",
+  "files": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "before_sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "after_sha256": "8ee4bd6edcec6c98854bd71e193f61b1cd8561ce6cd4123a103978525dd4ca21",
+      "original_functions": 52,
+      "old_changed_functions": [
+        "NativePaperExecution.__init__",
+        "NativePaperExecution._current",
+        "NativePaperExecution._start_market",
+        "NativePaperExecution.pending",
+        "NativePaperExecution.close",
+        "NativePaperExecution._close"
+      ],
+      "old_unchanged_functions": 46,
+      "new_definitions": [
+        "NativePaperExecution._drain",
+        "_execution_retirement_task"
+      ],
+      "whole_ast_projection_to_f5": true
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "before_sha256": "406a13a5b826c202bd20f89334d3d9b6b5de589a1ccd52761f1409cdd359cc81",
+      "after_sha256": "4097089096455bf7016b2b4b109ed734eeb2962b2c841aa327fe53ae21e83c30",
+      "original_functions": 79,
+      "old_changed_functions": [
+        "_close_service_execution"
+      ],
+      "old_unchanged_functions": 78,
+      "new_definitions": [],
+      "whole_ast_projection_to_f5": true
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "before_sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+      "after_sha256": "8f60d502a515cc18bf9343c55d89a2d9f5f6b7ef4b513792a01e8ad656d09f9d",
+      "original_functions": 108,
+      "old_changed_functions": [],
+      "old_unchanged_functions": 108,
+      "new_definitions": [
+        "_actual_retirement_returns",
+        "_actual_retirement_returns.returned",
+        "_fail_after_actual_hub_start",
+        "_fail_after_actual_hub_start.returned",
+        "_failed_start_retirement_scenario",
+        "_foreign_close_task",
+        "_foreign_close_task.foreign",
+        "test_cancelled_close_observer_retains_original_drain_task",
+        "test_cancelled_close_observer_retains_original_drain_task.scenario",
+        "test_completed_original_close_result_survives_public_field_substitution",
+        "test_completed_original_close_result_survives_public_field_substitution.scenario",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error.scenario",
+        "test_original_close_task_survives_live_field_substitution",
+        "test_original_close_task_survives_live_field_substitution.scenario"
+      ],
+      "whole_ast_projection_to_f5": true
+    }
+  ],
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+      "cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": "damage",
+          "values": [
+            "pending",
+            "current",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+      "cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_completed_original_close_result_survives_public_field_substitution",
+      "cases": 1,
+      "parametrize": []
+    }
+  ],
+  "old50_case_AST_held": true,
+  "new6_cases": 6,
+  "total_cases_from_prior50": 56,
+  "notable_debt": "Public close creator/join tail structurally split into private drain; scoped H acceptance remains pending. No claim of no oldbodymove. Exact physical _close remains in-place.",
+  "static_sha256": "35d4804d4493a87cd6c2df5ad2dd5b7378a8c1ed93524de23721ca26bef584b9"
+}

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\delegated-inputs-rsrc-tail-v1\TAIL_ONLY_v4.py", line 145, in <module>
+    run(args.worktree, args.output, args.contract, args.contract_sha256)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\delegated-inputs-rsrc-tail-v1\TAIL_ONLY_v4.py", line 128, in run
+    module.capture(work, pending, completed_distribution=(packages, caches, namespace))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 714, in capture
+    result["editable_compiled_caches"] = {path.relative_to(R).as_posix(): qualify_editable_pyc(path, R, verified_src, loader_sha256) for path in sorted(pycs)}
+                                                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 207, in qualify_editable_pyc
+    require(source in verified_sources, "editable cache lacks authenticated source")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 48, in require
+    raise RuntimeError(message)
+RuntimeError: editable cache lacks authenticated source

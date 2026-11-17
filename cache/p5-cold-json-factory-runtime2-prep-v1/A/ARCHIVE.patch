@@ -1,0 +1,24 @@
+--- archive_candle_failed53_home.py
++++ archive_cold_json_restored1.py
+@@ -13,9 +13,9 @@
+ import tokenize
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-F=R/'.claude/worktrees/p5-candle-failed53-home-a'
+-N=R/'.cache/p5-candle-failed53-home/DIAG-P5-CANDLE-FAILED53-HOME-A'
+-LABEL='DIAG-P5-CANDLE-FAILED53-HOME-A'
++F=R/'.claude/worktrees/p5-cold-json-restored1-a'
++N=R/'.cache/p5-cold-json-restored1/DIAG-P5-COLD-JSON-RESTORED1-A'
++LABEL='DIAG-P5-COLD-JSON-RESTORED1-A'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ assert len(sys.argv)==2 and sys.argv[1]=='--root-archive-terminal'
+ start=json.loads((N/'START.json').read_bytes())
+@@ -26,7 +26,7 @@
+ assert before['metadata_count']==2593 and before['public_RAW_count']==2592
+ assert before['files']['deploy/router/bootstrap.toml']['physical']=='UNREAD_UNQUALIFIED_NO_HASH_CREDIT'
+ assert start['label']==outer['label']==LABEL
+-assert start['expected_cases']==outer['expected_cases']==53
++assert start['expected_cases']==outer['expected_cases']==1
+ assert start['head']==outer['head']==before['head']
+ assert start['tree']==outer['tree']==before['tree']
+ base=F/'.cache/linux-gate'/LABEL

@@ -1,0 +1,21 @@
+--- capturer206-final6f377
++++ capturer207-binding
+@@ -32,8 +32,7 @@
+ PACKAGES = ("mypy", "mypy_extensions", "typing_extensions", "librt", "ast_serialize", "pathspec",
+             "pydantic", "pydantic_core", "typing_inspection", "annotated_types", "ruff",
+             "setuptools", "pywin32")
+-CHANGED3 = ("scripts/linux_gate.py", "tests/unit/scaffold/test_linux_gate.py",
+-            "tests/unit/scaffold/test_linux_gate_router.py")
++CHANGED3 = ("scripts/sync_state.py", "tests/unit/scaffold/test_sync_state.py")
+ ENV_PATHS = ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE", "PYTHONSAFEPATH",
+              "MYPYPATH", "MYPY_CACHE_DIR", "MYPY_TEST_PREFIX", "MYPY_NUM_WORKERS", "MYPY_CONFIG_FILE_DIR",
+              "MYPY_FORCE_UPPERCASE_BUILTINS", "RUFF_CACHE_DIR", "RUFF_OUTPUT_FORMAT", "XDG_CONFIG_HOME",
+@@ -706,7 +705,7 @@
+ 
+ 
+ def capture(work, output, resume=None, completed_distribution=None):
+-    require(work.is_absolute() and work.parent == R / ".claude/worktrees", "unowned frozen worktree")
++    require(work.is_absolute() and work == Path("C:/Users/NSDAA/CRYPTO/.cache/p56-sync-prestatus-cut207-c2a3"), "unowned frozen worktree")
+     component(work.name)
+     require(output.is_absolute() and output.is_relative_to(P) and ".." not in output.relative_to(P).parts, "unowned evidence output")
+     environment = {name: bool(os.environ.get(name)) for name in ENV_PATHS}

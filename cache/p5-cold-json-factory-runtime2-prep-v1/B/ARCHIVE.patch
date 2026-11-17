@@ -1,0 +1,15 @@
+--- archive_factory_failed7_home.py
++++ archive_factory_declared_stats7.py
+@@ -13,9 +13,9 @@
+ import tokenize
+ 
+ R=Path('C:/Users/NSDAA/CRYPTO')
+-F=R/'.claude/worktrees/p5-factory-failed7-home-a'
+-N=R/'.cache/p5-factory-failed7-home/DIAG-P5-FACTORY-FAILED7-HOME-A'
+-LABEL='DIAG-P5-FACTORY-FAILED7-HOME-A'
++F=R/'.claude/worktrees/p5-factory-declared-stats7-a'
++N=R/'.cache/p5-factory-declared-stats7/DIAG-P5-FACTORY-DECLARED-STATS7-A'
++LABEL='DIAG-P5-FACTORY-DECLARED-STATS7-A'
+ sha=lambda b:hashlib.sha256(b).hexdigest()
+ assert len(sys.argv)==2 and sys.argv[1]=='--root-archive-terminal'
+ start=json.loads((N/'START.json').read_bytes())

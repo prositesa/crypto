@@ -1,0 +1,34 @@
+{
+  "status": "SOURCE3_BATCH_C0_CURRENT_DOC_INPUTS_REVIEWED_RUNTIME_JOIN_PENDING",
+  "reviewer": "Root nonauthor",
+  "source": {
+    "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "count": 2487
+  },
+  "source3_sha256": {
+    "scripts/linux_gate.py": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc",
+    "tests/unit/scaffold/test_linux_gate.py": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8",
+    "tests/unit/scaffold/test_linux_gate_router.py": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc"
+  },
+  "reused_source_review_sha256": "713731c2e96f872602c6607a472d4de30db70e4d094af5a0d072debc6bb2ce8f",
+  "current_main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+  "original_gate_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+  "same_default_merge_base": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+  "current_main_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "all_other_main_input_entries_equal": 2485,
+  "metadata_proof_sha256": "2345cc1e1069af6d271195f228066a848d4d3188ff4a887983120cbb26bac765",
+  "decision_review": "Read c187-to4da and4da-to26e readme diffs. Only account-budget98%-handover and no-prearranged-handover-plan clarification added; Phase5/6 product scope, targets, privilege, paid/LIVE limits, locks/grants/config/source remain unchanged.",
+  "source_review": "Closed-source targets/host/port, propagation, inner refusal, container-local locking/cleanup and causal tests remain exactly the reviewed3 files; third companion was claimed/adopted before formal checks.",
+  "limitations": [
+    "This closes source3 batch review, not full runtime/current-main qualification",
+    "Actual16-reader administrative-doc predicate subcheck/current-defaultPG join remain pending",
+    "OriginalA source-clean gate receipts are retained; strict ref-failed wrapper remains UNQUALIFIED and is not relabeled",
+    "NativeA is still running; B legs not started; no three-heavy or wholephase acceptance",
+    "Current26e ordinary docjoin/claim and exact finalhead bridge required before merge"
+  ],
+  "next": "Prepare current26e doc cut without changing live ba89/tools; qualify exact reader/config bindings and fresh current-defaultPG, inspect A receipts plus docbridge for permitted reuse, then required B legs and final verified-merge packet"
+}

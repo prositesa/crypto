@@ -1,0 +1,40 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-readiness-return-one-a",
+ "label": "DIAG-P5-NATIVE-READINESS-RETURN-ONE-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-NATIVE-READINESS-RETURN-ONE-A",
+  "--",
+  "-x",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-17T09:57:09Z",
+  "head": "971fa35dd6e08717e0c4b7d69b3afb4594fc0fb2",
+  "tree": "c39f1e08ce79307fcc78cdbdc8a662115a966409",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5ac094e7fca0fe8e2b25466f0003109c9bbe22c3fec8c14b24b13b15724c20e2"
+ },
+ "after": {
+  "utc": "2026-11-17T09:59:08Z",
+  "head": "971fa35dd6e08717e0c4b7d69b3afb4594fc0fb2",
+  "tree": "c39f1e08ce79307fcc78cdbdc8a662115a966409",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5ac094e7fca0fe8e2b25466f0003109c9bbe22c3fec8c14b24b13b15724c20e2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest error in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-P5-NATIVE-READINESS-RETURN-ONE-A: router pytest-A: 3 strict finding(s); pytest-A {'error': 1, 'failed': 1}; .cache/linux-gate/DIAG-P5-NATIVE-READINESS-RETURN-ONE-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

@@ -1,0 +1,31 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/time",
+  "params": {},
+  "captured_utc": "2026-10-15T23:08:20.964Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:20 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Content-Length": "53",
+   "Connection": "close",
+   "CF-Ray": "a4b27c30dbce52c7-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "GET /api/v5/public/time on openapi.okx.com: data[0].ts string ms.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105700964,
+  "local_recv_ms": 1792105701396,
+  "rtt_ms": 432.5,
+  "original_body_bytes": 53,
+  "body_vs_wire": "byte-identical",
+  "server_minus_local_mid_ms": -1098.0
+ },
+ "body": {"code":"0","data":[{"ts":"1792105700082"}],"msg":""}
+}

@@ -1,0 +1,112 @@
+{
+  "at": "2026-11-17T09:43:08.892900+00:00",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+      "after": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "bytes": 121018,
+      "unchanged_functions": 63,
+      "changed_scope": [
+        "NativePaperService.__init__",
+        "NativePaperService._close",
+        "NativePaperService._start",
+        "_close_service_execution",
+        "_complete_native_paper_service",
+        "_complete_service_lifetime",
+        "_quiesce_service_preview_inputs",
+        "_service_quote_inputs"
+      ],
+      "entire_module_AST_inverse": true,
+      "whole_RAW_inverse": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "after": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb",
+      "bytes": 65878,
+      "unchanged_functions": 49,
+      "changed_scope": [
+        "NativePaperExecution.__init__",
+        "NativePaperExecution._close"
+      ],
+      "entire_module_AST_inverse": true,
+      "whole_RAW_inverse": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "after": "18b021a1e32c8f96ee24498e08bedf67e061e5c58d8bd1304964da6e61fee28c",
+      "bytes": 78131,
+      "unchanged_functions": 88,
+      "changed_scope": [],
+      "entire_module_AST_inverse": true,
+      "whole_RAW_inverse": true
+    }
+  ],
+  "original_S9_try_AST_exact": true,
+  "old_market_context_bind_sequence_AST_exact_after_staged_field_and_return_projection": true,
+  "public_gate": "Old runtime/clock/market/quote/preview/execution/getter and ingress bodies unchanged; fields remainNone until _publish after S9/config. No bool grants.",
+  "physical_retirement": "Only original _requests ledger is joined; never live mutable _recovery field. RecoveryTask is retained in that original set until real shielded completion+reauth; field mismatch keeps real Task for close. Current-caller replacement control proves no self-await cycle.",
+  "staged_cleanup": "Original core_current returns actual registeredstate.parts.quotes before unchanged NativeInputs guard/quiesce; works beforepublication/afterpartialctor.",
+  "market_getter": "Original Store wiring native_source canonical/kind/runtime_image checks run before any new stagedMarket.hub read. SameSource identity required.",
+  "old_tests": 43,
+  "new_tests": 7,
+  "total_file_cases": 50,
+  "new_case_rows": [
+    {
+      "name": "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+      "line": 1591,
+      "cases": 1,
+      "new": true
+    },
+    {
+      "name": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+      "line": 1717,
+      "cases": 2,
+      "new": true
+    },
+    {
+      "name": "test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original",
+      "line": 1779,
+      "cases": 3,
+      "new": true
+    },
+    {
+      "name": "test_original_staged_market_refuses_getter_before_original_hub_read",
+      "line": 1869,
+      "cases": 1,
+      "new": true
+    }
+  ],
+  "normalizer_note": "Initial general recursive inverse normalizer replaced nested scopes incorrectly; explicit intended-scope inverse corrected withoutcandidatechange.",
+  "mypy": "UNRUN",
+  "runtime": "UNRUN",
+  "prior_r1_projection_sha256": "dfcf3334da5fe1787bbb1167438a9dec11742c9c195c2232efe18ca733d5802b",
+  "rows_replaced": [
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\src\\trader\\sys\\service\\paper_service.py",
+      "sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "bytes": 121018,
+      "before_sha256": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+      "prior_r1_sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662"
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\src\\trader\\sys\\service\\paper_execution.py",
+      "sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "bytes": 65862,
+      "before_sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "prior_r1_sha256": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb"
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\tests\\unit\\service\\test_default_paper_execution.py",
+      "sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+      "bytes": 78577,
+      "before_sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "prior_r1_sha256": "18b021a1e32c8f96ee24498e08bedf67e061e5c58d8bd1304964da6e61fee28c"
+    }
+  ]
+}

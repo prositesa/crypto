@@ -1,0 +1,84 @@
+--- DELEGATED_INPUTS.5347.py
++++ DELEGATED_INPUTS.stale.py
+@@ -189,6 +189,43 @@
+     expected = compile(source_data, code.co_filename, "exec", dont_inherit=True, optimize=optimize)
+     require(code == expected, "pyc compiled body differs from authenticated source")
+     return {"sha256": digest(data), "source_sha256": digest(source_data), "mode": "hash" if flags & 1 else "timestamp", "optimize": optimize}
++
++
++CPYTHON_SOURCE_LOADER_SHA256 = "3562b2fe92d20c72c29d21614c354703989974cb9cd867b57c56d2f0484c0dd9"
++
++
++def qualify_editable_pyc(path, root, verified_sources, loader_sha256):
++    """Only stale timestamp-tagged caches can avoid reading their inactive body.
++
++    The pinned SourceLoader validates timestamp/size before _compile_bytecode.
++    Legacy, valid-header, hash-mode and unknown caches retain strict auth.
++    """
++    require(loader_sha256 == CPYTHON_SOURCE_LOADER_SHA256, "unqualified CPython source loader")
++    if path.parent.name != "__pycache__":
++        return authenticate_pyc(path, root, verified_sources)
++    source, optimize = source_of_pyc(path)
++    require(source in verified_sources, "editable cache lacks authenticated source")
++    info = metadata(path, root)
++    require(stat.S_ISREG(info.st_mode), "nonregular editable bytecode")
++    with path.open("rb") as stream:
++        header = stream.read(16)
++    after = metadata(path, root)
++    require((info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) ==
++            (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns), "editable cache changed during header read")
++    if len(header) == 16 and header[:4] == importlib.util.MAGIC_NUMBER and struct.unpack("<I", header[4:8])[0] == 0:
++        source_data = safe_file(source, root)
++        require(digest(source_data) == verified_sources[source], "editable source changed")
++        source_info = metadata(source, root)
++        old_mtime, old_size = struct.unpack("<II", header[8:16])
++        current_mtime = int(source_info.st_mtime) & 0xFFFFFFFF
++        current_size = len(source_data)
++        if old_mtime != current_mtime or old_size != current_size:
++            return {"status": "STALE_INACTIVE", "mode": "timestamp", "optimize": optimize,
++                    "header_sha256": digest(header), "header_mtime": old_mtime, "header_size": old_size,
++                    "current_source_mtime": current_mtime, "current_source_size": current_size,
++                    "source_sha256": verified_sources[source], "bytecode_payload_read": False,
++                    "source_loader_sha256": loader_sha256}
++    return authenticate_pyc(path, root, verified_sources)
+ 
+ 
+ def git(tree, *args):
+@@ -610,7 +647,7 @@
+     return "ABSENT"
+ 
+ 
+-def capture(work, output, resume=None):
++def capture(work, output, resume=None, completed_distribution=None):
+     require(work.is_absolute() and work.parent == R / ".claude/worktrees", "unowned frozen worktree")
+     component(work.name)
+     require(output.is_absolute() and output.is_relative_to(P) and ".." not in output.relative_to(P).parts, "unowned evidence output")
+@@ -630,7 +667,12 @@
+         result["startup"][name] = digest(safe_file(SITE / name, V))
+     require(safe_file(SITE / "__editable__.trader_desktop-0.0.0.dev0.pth", V).decode("utf-8").strip().replace("\\", "/") == R.as_posix() + "/src", "editable source moved")
+     result["optional_orjson"] = optional_orjson(candidates)
+-    result["packages"], result["compiled_caches"], result["bytecode_namespaces"] = distribution_capture(candidates, output.with_suffix(".package-progress.jsonl"), resume=resume)
++    if completed_distribution is None:
++        result["packages"], result["compiled_caches"], result["bytecode_namespaces"] = distribution_capture(candidates, output.with_suffix(".package-progress.jsonl"), resume=resume)
++    else:
++        require(resume is None, "two distribution admission paths")
++        result["packages"], result["compiled_caches"], result["bytecode_namespaces"] = completed_distribution
++        result["distribution_reuse"] = "REVIEWED_COMPLETED_JOURNAL_TAIL_ONLY"
+     if resume is not None:
+         result["reuse"] = {"contract_sha256": resume["contract_sha256"],
+                            "prior_journal_sha256": resume["contract"]["journal_sha256"],
+@@ -663,7 +705,13 @@
+                 pycs.add(path)
+             elif path.suffix in IMPORT_SUFFIXES or path.name == "py.typed":
+                 require(path in verified_src, "untracked editable import input")
+-    result["editable_compiled_caches"] = {path.relative_to(R).as_posix(): authenticate_pyc(path, R, verified_src) for path in sorted(pycs)}
++    loader_sha256 = digest(safe_file(BASE / "Lib/importlib/_bootstrap_external.py", BASE))
++    require(loader_sha256 == CPYTHON_SOURCE_LOADER_SHA256, "CPython source loader drift")
++    result["editable_source_loader_sha256"] = loader_sha256
++    # Durable completed-tail checkpoint before any editable-cache classification.
++    with output.with_suffix(".tail-inputs.json").open("xb") as stream:
++        stream.write((json.dumps({**result, "status": "TAIL_INPUTS_COMPLETE_EDITABLE_CACHE_CLASSIFICATION_PENDING"}, indent=2) + "\n").encode("utf-8"))
++    result["editable_compiled_caches"] = {path.relative_to(R).as_posix(): qualify_editable_pyc(path, R, verified_src, loader_sha256) for path in sorted(pycs)}
+     require(src_rows(R) == actual and src_rows(work) == frozen, "src metadata changed during capture")
+     component(output.name)
+     require(stat.S_ISDIR(metadata(output.parent, P).st_mode), "evidence parent is not a directory")

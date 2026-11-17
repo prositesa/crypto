@@ -1,0 +1,54 @@
+[
+  {
+    "path": "src/trader/sys/service/paper_service.py",
+    "sha256": "406a13a5b826c202bd20f89334d3d9b6b5de589a1ccd52761f1409cdd359cc81",
+    "checks": [
+      {
+        "args": [
+          "check",
+          "--output-format",
+          "json"
+        ],
+        "exit": 0,
+        "stdout": "[]",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "format",
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "compile": true
+  },
+  {
+    "path": "tests/unit/service/test_default_paper_execution.py",
+    "sha256": "452d576f49882e53796f598e766bd41f1ca6c943f59bd07976bd25a9f5159a28",
+    "checks": [
+      {
+        "args": [
+          "check",
+          "--output-format",
+          "json"
+        ],
+        "exit": 0,
+        "stdout": "[]",
+        "stderr": ""
+      },
+      {
+        "args": [
+          "format",
+          "--check"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "compile": true
+  }
+]

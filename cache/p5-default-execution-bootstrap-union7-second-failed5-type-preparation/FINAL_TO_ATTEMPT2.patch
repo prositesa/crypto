@@ -1,0 +1,14 @@
+--- attempt1
++++ attempt2
+@@ -3,9 +3,10 @@
+ import ast, hashlib, json, os, re, stat, subprocess, sys, time
+ R = Path('C:/Users/NSDAA/CRYPTO')
+ W = R/'.claude/worktrees/wf_716d3a0b-6d1-1'
+-D = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type')
++D = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-attempt2')
+ P = Path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-default-execution-bootstrap-union7-second-failed5-type-preparation\\INPUT_JOIN_FINAL.json')
+ sha = lambda b: hashlib.sha256(b).hexdigest()
++digest = sha
+ env = dict(os.environ, GIT_OPTIONAL_LOCKS='0')
+ def xp(value):
+     path = Path(value)

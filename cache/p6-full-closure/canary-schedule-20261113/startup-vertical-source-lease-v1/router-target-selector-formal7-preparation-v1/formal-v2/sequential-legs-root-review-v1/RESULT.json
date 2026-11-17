@@ -1,0 +1,43 @@
+{
+  "status": "CLOSED_C0",
+  "reviewer": "Root nonauthor",
+  "sequence_driver_sha256": "3e1ff32fb3f972f7ed141da242560920537f0be5fc1281bbcb24a946408ddc5b",
+  "original_driver_sha256": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+  "source": {
+    "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "count": 2487
+  },
+  "platform_chains": {
+    "x86": [
+      "x86A",
+      "x86B"
+    ],
+    "native": [
+      "armA",
+      "armB"
+    ]
+  },
+  "review_packet_sha256": "764e909cce6023326afdc00ceec7d2575d3432f43465af73291f35bc546695ed",
+  "reviewed": [
+    "Pinned unchanged f4 qualification/capture/run_job/metrics/ref/tool functions reused",
+    "Original qualify accepts source-qualified queue with one native job; controller further enforces native max1",
+    "Two independent platform chains may overlap; each platform remains serial",
+    "Shared stop prevents subsequent admissions after failure and owned active chains/samplers drain",
+    "Only baselined native target receives post observation; first error preserved across cleanup",
+    "Four fresh metadata-screened source copies and before/after source/ref/tool fences",
+    "Original official845 receipt and native cleanup/result qualification retained",
+    "No duplicate canonical receipt labels or whole-phase acceptance"
+  ],
+  "controls": {
+    "reported_and_read": 15,
+    "executed_by_root": false
+  },
+  "limits": [
+    "Source C0 only; four actual leg results remain UNRUN",
+    "Native.3 belongs to P5; armA=test2/.4 then armB=test3/.5 only",
+    "No three-heavy acceptance or gate-scope waiver",
+    "Final readiness still requires exact source/delegate evidence, all required legs, integrated review and verified merge"
+  ],
+  "next": "Seal release with this pin and existing qualified PG/AFTER plus actual Root-P5 resource queue, then dispatch without further approval"
+}

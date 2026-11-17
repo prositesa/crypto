@@ -1,0 +1,433 @@
+{
+  "status": "PREPARED_BINDINGS_ONLY_NOT_EXECUTED",
+  "scripts": {
+    "QUALIFY_INPUT_CURRENT.py": {
+      "sha256": "b0c20b09648c911c9458d33f11b7beba3ce810dbf91b5a40baecbd96c3fbc8f0",
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\QUALIFY_INPUT_BEFORE5.py",
+      "original_sha256": "95aafd35a086f29d25ff4622d939a5445c08c3b9b0d0c079f00a87f6113b048c",
+      "inverse_byte_exact": true,
+      "syntax_compiles": true,
+      "replacements": [
+        {
+          "old": "P = Path(__file__).parent",
+          "new": "P = Path(__file__).parent.parent",
+          "count": 1
+        },
+        {
+          "old": "D = P / \"source-cut-v1\"",
+          "new": "D = Path(__file__).parent",
+          "count": 1
+        },
+        {
+          "old": "INPUT_BEFORE5",
+          "new": "INPUT_BEFORE26E",
+          "count": 3
+        },
+        {
+          "old": "ORPHAN_TAIL_CONTRACT.json",
+          "new": "TAIL_CONTRACT.json",
+          "count": 1
+        },
+        {
+          "old": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+          "new": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69",
+          "count": 1
+        },
+        {
+          "old": "P / \"reader-preflight-v1/results/CURRENT206_BA89/RESULT.json\"",
+          "new": "D / \"reader-preflight-v1/results/CURRENT206_41A7/RESULT.json\"",
+          "count": 1
+        },
+        {
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+          "count": 1
+        },
+        {
+          "old": "P / \"GIT_DELEGATION.json\"",
+          "new": "D / \"GIT_DELEGATION.json\"",
+          "count": 3
+        },
+        {
+          "old": "P / \"STATIC_INPUT_LEASE.json\"",
+          "new": "D / \"STATIC_INPUT_LEASE.json\"",
+          "count": 2
+        },
+        {
+          "old": "                     \"qualification\":",
+          "new": "                     \"binding_review\": pin(D / \"ROOT_BINDING_REVIEW.json\"),\n                     \"qualification\":",
+          "count": 1
+        },
+        {
+          "old": "\"fixed_method\": \"Original reader inventory5c3f6aed; current/base/all12history-parent trees,",
+          "new": "\"fixed_method\": f\"Original reader inventory5c3f6aed; current/base/all{len(metadata['tree_closure'])}history-parent trees,",
+          "count": 1
+        }
+      ],
+      "ast_changes": [
+        {
+          "path": "Module.body[6].value.value",
+          "old": {
+            "type": "Call",
+            "source": "Path(__file__)"
+          },
+          "new": {
+            "type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[7].value",
+          "old": {
+            "type": "BinOp",
+            "source": "P / 'source-cut-v1'"
+          },
+          "new": {
+            "type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[15].value.args[0].right.value",
+          "old": "INPUT_BEFORE5_RESULT.json",
+          "new": "INPUT_BEFORE26E_RESULT.json"
+        },
+        {
+          "path": "Module.body[19].value.right.value",
+          "old": "INPUT_BEFORE5.json",
+          "new": "INPUT_BEFORE26E.json"
+        },
+        {
+          "path": "Module.body[32].test.comparators[0].value.args[0].right.value",
+          "old": "ORPHAN_TAIL_CONTRACT.json",
+          "new": "TAIL_CONTRACT.json"
+        },
+        {
+          "path": "Module.body[34].test.comparators[0].value",
+          "old": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+          "new": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69"
+        },
+        {
+          "path": "Module.body[35].value.left.id",
+          "old": "P",
+          "new": "D"
+        },
+        {
+          "path": "Module.body[35].value.right.value",
+          "old": "reader-preflight-v1/results/CURRENT206_BA89/RESULT.json",
+          "new": "reader-preflight-v1/results/CURRENT206_41A7/RESULT.json"
+        },
+        {
+          "path": "Module.body[41].test.comparators[1].value",
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+        },
+        {
+          "path": "Module.body[42].value.args[0].left.id",
+          "old": "P",
+          "new": "D"
+        },
+        {
+          "path": "Module.body[45].value.args[0].left.id",
+          "old": "P",
+          "new": "D"
+        },
+        {
+          "path": "Module.body[52].value.args[1].keys",
+          "old_length": 9,
+          "new_length": 10,
+          "old": [
+            {
+              "type": "Constant",
+              "source": "'status'"
+            },
+            {
+              "type": "Constant",
+              "source": "'source'"
+            },
+            {
+              "type": "Constant",
+              "source": "'exit'"
+            },
+            {
+              "type": "Constant",
+              "source": "'invocation'"
+            },
+            {
+              "type": "Constant",
+              "source": "'capture'"
+            },
+            {
+              "type": "Constant",
+              "source": "'lease'"
+            },
+            {
+              "type": "Constant",
+              "source": "'source_review'"
+            },
+            {
+              "type": "Constant",
+              "source": "'qualification'"
+            },
+            {
+              "type": "Constant",
+              "source": "'after_pg_input_qualification_required'"
+            }
+          ],
+          "new": [
+            {
+              "type": "Constant",
+              "source": "'status'"
+            },
+            {
+              "type": "Constant",
+              "source": "'source'"
+            },
+            {
+              "type": "Constant",
+              "source": "'exit'"
+            },
+            {
+              "type": "Constant",
+              "source": "'invocation'"
+            },
+            {
+              "type": "Constant",
+              "source": "'capture'"
+            },
+            {
+              "type": "Constant",
+              "source": "'lease'"
+            },
+            {
+              "type": "Constant",
+              "source": "'source_review'"
+            },
+            {
+              "type": "Constant",
+              "source": "'binding_review'"
+            },
+            {
+              "type": "Constant",
+              "source": "'qualification'"
+            },
+            {
+              "type": "Constant",
+              "source": "'after_pg_input_qualification_required'"
+            }
+          ]
+        },
+        {
+          "path": "Module.body[52].value.args[1].values",
+          "old_length": 9,
+          "new_length": 10,
+          "old": [
+            {
+              "type": "Constant",
+              "source": "'QUALIFIED_CURRENT_DELEGATION_BEFORE'"
+            },
+            {
+              "type": "Name",
+              "source": "source"
+            },
+            {
+              "type": "Constant",
+              "source": "0"
+            },
+            {
+              "type": "Call",
+              "source": "pin(D / 'INPUT_BEFORE5_RESULT.json')"
+            },
+            {
+              "type": "Call",
+              "source": "pin(actual_path)"
+            },
+            {
+              "type": "Call",
+              "source": "pin(P / 'STATIC_INPUT_LEASE.json')"
+            },
+            {
+              "type": "Call",
+              "source": "pin(P / 'delegated-inputs-orphan-rsrc-v1/root-independent-review-v1/RESULT.json')"
+            },
+            {
+              "type": "Constant",
+              "source": "'Current records and source identity checked; static facts reused under body lease; every reused bytecode SHA rechecked and changed bytecode authenticated; only tagged flags0 stale timestamp caches classified inactive through pinned current CPython SourceLoader.'"
+            },
+            {
+              "type": "Constant",
+              "source": "True"
+            }
+          ],
+          "new": [
+            {
+              "type": "Constant",
+              "source": "'QUALIFIED_CURRENT_DELEGATION_BEFORE'"
+            },
+            {
+              "type": "Name",
+              "source": "source"
+            },
+            {
+              "type": "Constant",
+              "source": "0"
+            },
+            {
+              "type": "Call",
+              "source": "pin(D / 'INPUT_BEFORE26E_RESULT.json')"
+            },
+            {
+              "type": "Call",
+              "source": "pin(actual_path)"
+            },
+            {
+              "type": "Call",
+              "source": "pin(D / 'STATIC_INPUT_LEASE.json')"
+            },
+            {
+              "type": "Call",
+              "source": "pin(P / 'delegated-inputs-orphan-rsrc-v1/root-independent-review-v1/RESULT.json')"
+            },
+            {
+              "type": "Call",
+              "source": "pin(D / 'ROOT_BINDING_REVIEW.json')"
+            },
+            {
+              "type": "Constant",
+              "source": "'Current records and source identity checked; static facts reused under body lease; every reused bytecode SHA rechecked and changed bytecode authenticated; only tagged flags0 stale timestamp caches classified inactive through pinned current CPython SourceLoader.'"
+            },
+            {
+              "type": "Constant",
+              "source": "True"
+            }
+          ]
+        },
+        {
+          "path": "Module.body[54].value.args[1].values[8].args[0].left.id",
+          "old": "P",
+          "new": "D"
+        },
+        {
+          "path": "Module.body[54].value.args[1].values[11]",
+          "old": {
+            "type": "Constant",
+            "source": "'Original reader inventory5c3f6aed; current/base/all12history-parent trees, literal OIDs, actual raw/default Git scope, all physical files, actual external static/runtime/cache/config inputs are joined.'"
+          },
+          "new": {
+            "type": "JoinedStr",
+            "source": "f\"Original reader inventory5c3f6aed; current/base/all{len(metadata['tree_closure'])}history-parent trees, literal OIDs, actual raw/default Git scope, all physical files, actual external static/runtime/cache/config inputs are joined.\""
+          }
+        },
+        {
+          "path": "Module.body[56].value.args[1].values[2].values[1].args[0].left.id",
+          "old": "P",
+          "new": "D"
+        }
+      ]
+    },
+    "QUALIFY_DEFAULT_PG_CURRENT.py": {
+      "sha256": "7c919468802e0d18fa805e68883e84cb17ec67c82cf271d1358ced850c707b26",
+      "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\QUALIFY_DEFAULT_PG_V2.py",
+      "original_sha256": "4381e24610db8d11f3a501f17526048fd1e0b41e36d7072feeab68b6fa0aee50",
+      "inverse_byte_exact": true,
+      "syntax_compiles": true,
+      "replacements": [
+        {
+          "old": "P = Path(__file__).parent",
+          "new": "P = Path(__file__).parent.parent",
+          "count": 1
+        },
+        {
+          "old": "D = P / \"source-cut-v1\"",
+          "new": "D = Path(__file__).parent",
+          "count": 1
+        },
+        {
+          "old": "INPUT_BEFORE5",
+          "new": "INPUT_BEFORE26E",
+          "count": 2
+        },
+        {
+          "old": "INPUT_AFTER5",
+          "new": "INPUT_AFTER26E",
+          "count": 5
+        },
+        {
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+          "count": 1
+        }
+      ],
+      "ast_changes": [
+        {
+          "path": "Module.body[5].value.value",
+          "old": {
+            "type": "Call",
+            "source": "Path(__file__)"
+          },
+          "new": {
+            "type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[6].value",
+          "old": {
+            "type": "BinOp",
+            "source": "P / 'source-cut-v1'"
+          },
+          "new": {
+            "type": "Attribute",
+            "source": "Path(__file__).parent"
+          }
+        },
+        {
+          "path": "Module.body[15].value.args[0].right.value",
+          "old": "INPUT_AFTER5_RESULT.json",
+          "new": "INPUT_AFTER26E_RESULT.json"
+        },
+        {
+          "path": "Module.body[19].test.comparators[0].value.args[0].right.value",
+          "old": "INPUT_AFTER5.json",
+          "new": "INPUT_AFTER26E.json"
+        },
+        {
+          "path": "Module.body[20].value.args[0].right.value",
+          "old": "INPUT_BEFORE5.json",
+          "new": "INPUT_BEFORE26E.json"
+        },
+        {
+          "path": "Module.body[21].value.args[0].right.value",
+          "old": "INPUT_AFTER5.json",
+          "new": "INPUT_AFTER26E.json"
+        },
+        {
+          "path": "Module.body[30].value.args[1].values[2].args[0].right.value",
+          "old": "INPUT_AFTER5_RESULT.json",
+          "new": "INPUT_AFTER26E_RESULT.json"
+        },
+        {
+          "path": "Module.body[30].value.args[1].values[3].args[0].right.value",
+          "old": "INPUT_AFTER5.json",
+          "new": "INPUT_AFTER26E.json"
+        },
+        {
+          "path": "Module.body[30].value.args[1].values[4].args[0].right.value",
+          "old": "INPUT_BEFORE5.json",
+          "new": "INPUT_BEFORE26E.json"
+        },
+        {
+          "path": "Module.body[38].test.comparators[0].value",
+          "old": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+          "new": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+        }
+      ]
+    }
+  },
+  "unchanged_helper_review": "P/delegated-inputs-orphan-rsrc-v1/root-independent-review-v1/RESULT.json retained",
+  "binding_review": "D/ROOT_BINDING_REVIEW.json added to qualified result only, per requested schema",
+  "fixed_method": "history-tree count now len(metadata[tree_closure]), never hardcoded12",
+  "existing_source_and_status_checks": "unchanged except explicit identity/path bindings",
+  "actual_input_or_pg_execution": false,
+  "imports_or_git_or_network": false
+}

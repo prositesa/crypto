@@ -1,0 +1,1325 @@
+{
+  "status": "BOUNDED_DOC_READER_SUBCHECK_NOT_FINAL_ADMISSION",
+  "doc_delta_manifest_sha256": "a0525286cd143b30a945b7c5043d2888d2f3200d5188c915b1e3a3d5175ed5ed",
+  "doc_shapes": {
+    "docs/HANDOFF.md": {
+      "pins": {
+        "current26e": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-docbridge-v1\\current26e-HANDOFF.md",
+          "sha256": "3201ff151678f2a64a7cf7b0c49f837bdcb9e2bd884bf63b647439c5c2902e1b",
+          "bytes": 1483022
+        },
+        "basec187": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-docbridge-v1\\basec187-HANDOFF.md",
+          "sha256": "fcd482a8dad7b1e471366c7a7407173aa15e5d8f8067ed9e08ab55c938d0b90c",
+          "bytes": 1480965
+        }
+      },
+      "old_bytes_prefix_preserved": false,
+      "line_edits": [
+        {
+          "tag": "insert",
+          "old_start": 8,
+          "old_end": 8,
+          "new_start": 8,
+          "new_end": 9
+        },
+        {
+          "tag": "insert",
+          "old_start": 127,
+          "old_end": 127,
+          "new_start": 128,
+          "new_end": 129
+        }
+      ],
+      "added_text_sha256": null,
+      "content_role": "administrative conditional stop/handover instruction; not an executable config"
+    },
+    "docs/spec/readme-answers.md": {
+      "pins": {
+        "current26e": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-docbridge-v1\\current26e-readme-answers.md",
+          "sha256": "85762df9302e87b3d3f84beb88dc62c50b23c23d44a37e54b9f825c77d82ba53",
+          "bytes": 349277
+        },
+        "basec187": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-docbridge-v1\\basec187-readme-answers.md",
+          "sha256": "bf64d456331199bc965c9c0b2026ba15722849949f9fdbb4565cf02bd0d43660",
+          "bytes": 346713
+        }
+      },
+      "old_bytes_prefix_preserved": true,
+      "line_edits": [
+        {
+          "tag": "insert",
+          "old_start": 2100,
+          "old_end": 2100,
+          "new_start": 2100,
+          "new_end": 2109
+        }
+      ],
+      "added_text_sha256": "c7b841e6de324d8cb8f792d30f4b06e81e116c2565a7ce4066286648930ed237",
+      "content_role": "administrative conditional stop/handover instruction; not an executable config"
+    }
+  },
+  "fixed_tool_pins": {
+    "pregate.py": {
+      "sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+      "lines": 488
+    },
+    "self_oracle_guard.py": {
+      "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+      "lines": 666
+    },
+    "run_with_receipt.py": {
+      "sha256": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+      "lines": 87
+    },
+    "DISPATCHER.py": {
+      "sha256": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+      "lines": 515
+    }
+  },
+  "reader_inventory_sha256": "5c3f6aed5f7afb429dba3e0584db8e6dff448f53d6ab567d9c9aeaed69be4986",
+  "reader_family_ids": [
+    "42-01",
+    "42-02",
+    "42-03",
+    "42-04",
+    "42-05",
+    "42-06",
+    "42-07",
+    "42-08",
+    "42-09",
+    "42-10",
+    "42-11",
+    "D01-01",
+    "D01-02",
+    "TOOLS-01",
+    "TOOLS-02",
+    "845-01"
+  ],
+  "test_ast_files_checked": 38,
+  "test_ast_checks": [
+    {
+      "file": "tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/contracts.py",
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/encoding.py",
+      "sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/exec_static.py",
+      "sha256": "0332cd077f5f7d992e64c0bb80f501e1e41814f5c9e417c9cd4bcc926da946a6",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/hygiene.py",
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 125,
+          "call": "(lock_directory / f\"{group}.lock\").read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/rules/linter.py",
+      "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 160,
+          "call": "SRC_ROOT.rglob(\"__init__.py\")"
+        },
+        {
+          "line": 168,
+          "call": "(root / \"pyproject.toml\").open(\"rb\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/rules/mojibake.py",
+      "sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/plans_static.py",
+      "sha256": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/scope.py",
+      "sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "doc_references": [
+        {
+          "line": 1248,
+          "kind": "literal_or_diagnostic_message",
+          "excerpt": "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02"
+        }
+      ],
+      "file_io_calls": [
+        {
+          "line": 1748,
+          "call": "init.read_bytes()"
+        },
+        {
+          "line": 1756,
+          "call": "package_directory.glob(\"*.py\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/rules/scope_brain.py",
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/scope_kr.py",
+      "sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "doc_references": [
+        {
+          "line": 1,
+          "kind": "docstring",
+          "excerpt": "The scope table of the Kraken build (.cache/kr-design/PLAN.md, task KR0).\n\nThe Kraken plan adds Kraken Derivatives as the fourth venue beside Binance, Bybit and OKX (the\nuser's decision of 2026-10-16, docs/spec/readme-an"
+        }
+      ],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/scope_mv.py",
+      "sha256": "b352b7698c5ec6cf11b7d33e4aeaa11d1f26e1927ee7075799ab050483d05c2e",
+      "doc_references": [
+        {
+          "line": 1,
+          "kind": "docstring",
+          "excerpt": "The scope table of the multi-venue build (.cache/mv-design/PLAN.md, task MV0).\n\nThe multi-venue plan builds the Bybit and OKX adapters beside the Binance one (the user's decision\nof 2026-10-16, docs/spec/readme-answers.m"
+        }
+      ],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/scope_sb.py",
+      "sha256": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6",
+      "doc_references": [
+        {
+          "line": 1,
+          "kind": "docstring",
+          "excerpt": "The scope table of the safe box (.cache/si-design/PLAN.md, task SI0).\n\nThe SAFE BOX plan creates the package ``trader_safebox`` (the signing layer and the ceiling guard,\nreadme-answers rows \"What 'isolated' means for the"
+        }
+      ],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 69,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 41,
+          "call": "top.rglob(\"*.py\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/rules/vault_crypto.py",
+      "sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 106,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_ctl_risk_scope.py",
+      "sha256": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 65,
+          "call": "SRC_ROOT.rglob(\"*.py\")"
+        },
+        {
+          "line": 74,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_exec_static.py",
+      "sha256": "734dcd6942f0fac06a6def6131a2d7cbd808366ef2f06c7a49a72e9921fc5c42",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 450,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 410,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 461,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 415,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 496,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 654,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 790,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 921,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 1066,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 474,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 485,
+          "call": "path.read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_import_contracts.py",
+      "sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 98,
+          "call": "(PROJECT_ROOT / \"pyproject.toml\").open(\"rb\")"
+        },
+        {
+          "line": 585,
+          "call": "producer.read_bytes()"
+        },
+        {
+          "line": 568,
+          "call": "plugin.read_bytes()"
+        },
+        {
+          "line": 579,
+          "call": "init.read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_import_contracts_mv.py",
+      "sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 41,
+          "call": "(PROJECT_ROOT / \"pyproject.toml\").open(\"rb\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_import_contracts_sb.py",
+      "sha256": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 44,
+          "call": "SRC_ROOT.rglob(\"__init__.py\")"
+        },
+        {
+          "line": 72,
+          "call": "directory.glob(\"*.py\")"
+        },
+        {
+          "line": 89,
+          "call": "directory.rglob(\"*.py\")"
+        },
+        {
+          "line": 73,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 90,
+          "call": "path.read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_plans_static.py",
+      "sha256": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/architecture/test_process_boundaries.py",
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 73,
+          "call": "CLOCK_MODULE.read_bytes()"
+        },
+        {
+          "line": 119,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 133,
+          "call": "path.read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_risk_static.py",
+      "sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 297,
+          "call": "(base / DOMAIN_ROOT).glob(DOMAIN_RISK_PATTERN)"
+        },
+        {
+          "line": 580,
+          "call": "(PROJECT_ROOT / DOMAIN_ROOT / module).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1182,
+          "call": "domain.glob(pattern)"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_source_text.py",
+      "sha256": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 18,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_status_current_scope.py",
+      "sha256": "9e51aaff5520838cb36349567bfff2d0a92bc200c494072c41489b300e658885",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 32,
+          "call": "(SRC_ROOT / \"trader/sys/service/brain_status_rpc.py\").read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_tripwires.py",
+      "sha256": "9e3affa5e808ac3cc3344180e674bac92ffb7d0816b29213cdb7380fc0133e07",
+      "doc_references": [
+        {
+          "line": 1810,
+          "kind": "literal_or_diagnostic_message",
+          "excerpt": "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02"
+        }
+      ],
+      "file_io_calls": [
+        {
+          "line": 844,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/venue_ports.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 850,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/venue_ports.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 904,
+          "call": "(packages[\"trader.adapters.paper\"] / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1277,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/user_events.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1829,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/exec_journal.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2204,
+          "call": "(SRC_ROOT / \"trader_domain/recon_model.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2239,
+          "call": "(SRC_ROOT / \"trader_domain/recon_model.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2442,
+          "call": "(PROJECT_ROOT / grant.path).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2454,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/base/sbox_client.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2849,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/base/face_context.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2857,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/binance/trade_endpoints.py\").read_text(\n        encoding=\"utf-8\"\n    )"
+        },
+        {
+          "line": 2883,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/binance_write.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2884,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/binance/trade_face.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2905,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/binance/trade_face.py\").read_text(\n        encoding=\"utf-8\"\n    )"
+        },
+        {
+          "line": 2989,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/venue_write_binding.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2995,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/venue_write_binding.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3015,
+          "call": "(SRC_ROOT / \"trader/sys/service/__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3085,
+          "call": "(SRC_ROOT / \"trader/adapters/base/face_context.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3097,
+          "call": "(SRC_ROOT / \"trader/adapters/binance/trade_face.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3316,
+          "call": "(PROJECT_ROOT / target).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3501,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/exchange.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3502,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/scripts.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3562,
+          "call": "(SRC_ROOT / \"trader_safebox/ledger.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 387,
+          "call": "(SRC_ROOT / \"trader_safebox/ledger.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 502,
+          "call": "(directory / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 561,
+          "call": "(directory / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 902,
+          "call": "(packages[name] / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 943,
+          "call": "(SRC_ROOT / name.replace(\".\", \"/\") / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1051,
+          "call": "(SRC_ROOT / name.replace(\".\", \"/\") / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1168,
+          "call": "(SRC_ROOT / \"trader_domain/recon_model.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1171,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/exchange.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1172,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/scripts.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1199,
+          "call": "(SRC_ROOT / name.replace(\".\", \"/\") / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1234,
+          "call": "(SRC_ROOT / name.replace(\".\", \"/\") / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1249,
+          "call": "(SRC_ROOT / name.replace(\".\", \"/\") / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2823,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/base/face_context.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2826,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/binance/trade_endpoints.py\").read_text(\n            encoding=\"utf-8\"\n        )"
+        },
+        {
+          "line": 2831,
+          "call": "(PROJECT_ROOT / \"src/trader/adapters/binance/trade_face.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2834,
+          "call": "(PROJECT_ROOT / \"src/trader_domain/binance_write.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3055,
+          "call": "(_packages()[name] / \"__init__.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3492,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/exchange.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3493,
+          "call": "(SRC_ROOT / \"trader/adapters/sim/scripts.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 3556,
+          "call": "(SRC_ROOT / row.path.removeprefix(\"src/\")).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1272,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2484,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 277,
+          "call": "SRC_ROOT.rglob(\"__init__.py\")"
+        },
+        {
+          "line": 321,
+          "call": "path.read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_venue_static.py",
+      "sha256": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 711,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1095,
+          "call": "(PROJECT_ROOT / _RISK_VERIFY).read_bytes()"
+        },
+        {
+          "line": 1367,
+          "call": "PROJECT_ROOT.joinpath(_RISK_INPUTS).read_bytes()"
+        },
+        {
+          "line": 1442,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1359,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 1413,
+          "call": "PROJECT_ROOT.joinpath(label).read_bytes()"
+        },
+        {
+          "line": 705,
+          "call": "root.glob(pattern)"
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_working_limits_writers.py",
+      "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 1028,
+          "call": "(PROJECT_ROOT / RISK_STATE).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1177,
+          "call": "(PROJECT_ROOT / label).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1201,
+          "call": "(PROJECT_ROOT / label).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1010,
+          "call": "(PROJECT_ROOT / RISK_STATE).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1116,
+          "call": "(PROJECT_ROOT / module).read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/safebox/gate/test_si5c_system.py",
+      "sha256": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84",
+      "doc_references": [
+        {
+          "line": 654,
+          "kind": "docstring",
+          "excerpt": "The plan's entry point in its own process (as sbox runs: its own heap and threads,\n    switch interval 0.001), never inside the test runner's process. The p99 limit is 5 ms\n    (readme-answers 2026-10-31 SI5 p99 5 ms (us"
+        }
+      ],
+      "file_io_calls": [
+        {
+          "line": 292,
+          "call": "(ROOT / \"src/trader_safebox/data/egress.toml\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 321,
+          "call": "(ROOT / \"src/trader_safebox\").rglob(\"*.py\")"
+        },
+        {
+          "line": 322,
+          "call": "path.read_text(\"utf-8\")"
+        },
+        {
+          "line": 189,
+          "call": "Path(\"/proc/self/fd\").iterdir()"
+        },
+        {
+          "line": 221,
+          "call": "Path(\"/proc/self/fd\").iterdir()"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate.py",
+      "sha256": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 244,
+          "call": "(PROJECT_ROOT / \"scripts\" / \"linux-runner.Dockerfile\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 113,
+          "call": "(target / \"pkg\" / \"mod.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 258,
+          "call": "(PROJECT_ROOT / \"deps\" / \"lock-manifest.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 734,
+          "call": "report.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 892,
+          "call": "(run_dir / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 897,
+          "call": "(run_dir / \"observed-results.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 900,
+          "call": "(run_dir / \"failures.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 921,
+          "call": "(run_dir / \"observed-results.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 923,
+          "call": "(run_dir / \"failures.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1129,
+          "call": "(PROJECT_ROOT / \"tests\").rglob(\"*.py\")"
+        },
+        {
+          "line": 1131,
+          "call": "path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 796,
+          "call": "report.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 107,
+          "call": "target.rglob(\"*\")"
+        },
+        {
+          "line": 1189,
+          "call": "exception_file.read_text(encoding=\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate_router.py",
+      "sha256": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc",
+      "doc_references": [
+        {
+          "line": 1,
+          "kind": "docstring",
+          "excerpt": "The router target of the Linux gate (scripts/linux_gate.py; user decision of 2026-10-29,\nreadme-answers \"Tests on the router itself, never emulated\").\n\nNothing here reaches the router: the ssh/scp runner is a fake that r"
+        },
+        {
+          "line": 1479,
+          "kind": "docstring",
+          "excerpt": "readme-answers 2026-10-29 \"Tests on the router itself, never emulated\": every part of a\n    router run (both legs and the spot check) gives its children the marker with the exact value;\n    no Docker leg environment has "
+        }
+      ],
+      "file_io_calls": [
+        {
+          "line": 745,
+          "call": "(PROJECT_ROOT / \"scripts\" / \"linux-runner.Dockerfile\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1530,
+          "call": "(PROJECT_ROOT / \"scripts\" / \"linux_gate.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1586,
+          "call": "(PROJECT_ROOT / \"scripts\" / \"linux_gate.py\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2052,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 2053,
+          "call": "os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)"
+        },
+        {
+          "line": 2079,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 2080,
+          "call": "os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)"
+        },
+        {
+          "line": 456,
+          "call": "gzip.open(pack)"
+        },
+        {
+          "line": 459,
+          "call": "tarfile.open(pack)"
+        },
+        {
+          "line": 515,
+          "call": "(tmp_path / gate.ROUTER_LOCK_NAME).read_bytes()"
+        },
+        {
+          "line": 642,
+          "call": "(runs / gate.ROUTER_LOCK_NAME).read_bytes()"
+        },
+        {
+          "line": 762,
+          "call": "tarfile.open(runs / run / gate.ROUTER_PACK)"
+        },
+        {
+          "line": 836,
+          "call": "(runs / RUN / gate.ROUTER_RESULT).read_text(\"utf-8\")"
+        },
+        {
+          "line": 851,
+          "call": "(part / \"work\" / \"src\" / \"x.py\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 859,
+          "call": "(runs / RUN / gate.ROUTER_OWNER).read_text(\"utf-8\")"
+        },
+        {
+          "line": 861,
+          "call": "(runs / gate.ROUTER_LOCK_NAME).read_bytes()"
+        },
+        {
+          "line": 868,
+          "call": "(runs / second / gate.ROUTER_RESULT).read_text(\"utf-8\")"
+        },
+        {
+          "line": 886,
+          "call": "(runs / RUN / gate.ROUTER_RESULT).read_text(\"utf-8\")"
+        },
+        {
+          "line": 906,
+          "call": "(runs / RUN / gate.ROUTER_RESULT).read_text(\"utf-8\")"
+        },
+        {
+          "line": 911,
+          "call": "(runs / RUN / gate.ROUTER_RESULT).read_text(\"utf-8\")"
+        },
+        {
+          "line": 1343,
+          "call": "(laptop / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1469,
+          "call": "(laptop / \"observed-results.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1512,
+          "call": "(laptop / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1706,
+          "call": "tarfile.open(base / gate.ROUTER_PACK)"
+        },
+        {
+          "line": 1723,
+          "call": "(base / gate.ROUTER_RESULT).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 1730,
+          "call": "(runs / gate.ROUTER_LOCK_NAME).read_bytes()"
+        },
+        {
+          "line": 1783,
+          "call": "result.read_bytes()"
+        },
+        {
+          "line": 1905,
+          "call": "target.read_bytes()"
+        },
+        {
+          "line": 1920,
+          "call": "linked.read_bytes()"
+        },
+        {
+          "line": 1953,
+          "call": "tarfile.open(pack, \"w:gz\")"
+        },
+        {
+          "line": 1966,
+          "call": "tarfile.open(pack, \"w:gz\")"
+        },
+        {
+          "line": 1978,
+          "call": "tarfile.open(pack, \"w:gz\")"
+        },
+        {
+          "line": 2153,
+          "call": "(directory / \"summary.json\").read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2352,
+          "call": "(gate.ROOT / name).read_bytes()"
+        },
+        {
+          "line": 2516,
+          "call": "(PROJECT_ROOT / name).read_bytes()"
+        },
+        {
+          "line": 2589,
+          "call": "public.read_bytes()"
+        },
+        {
+          "line": 2590,
+          "call": "alias.read_bytes()"
+        },
+        {
+          "line": 2661,
+          "call": "job_path.read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 2675,
+          "call": "(gate.ROOT / name).read_bytes()"
+        },
+        {
+          "line": 2999,
+          "call": "(laptop / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 458,
+          "call": "pack.read_bytes()"
+        },
+        {
+          "line": 555,
+          "call": "(tmp_path / gate.ROUTER_LOCK_NAME).read_text(\"utf-8\")"
+        },
+        {
+          "line": 716,
+          "call": "marker.read_text(\"utf-8\")"
+        },
+        {
+          "line": 1775,
+          "call": "result.read_bytes()"
+        },
+        {
+          "line": 2037,
+          "call": "(tmp_path / gate.ROUTER_LOCK_NAME).read_bytes()"
+        },
+        {
+          "line": 2068,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 2087,
+          "call": "path.read_bytes()"
+        },
+        {
+          "line": 2088,
+          "call": "(tmp_path / \"retained-old\").read_bytes()"
+        },
+        {
+          "line": 2381,
+          "call": "cache.read_bytes()"
+        },
+        {
+          "line": 639,
+          "call": "scratch.iterdir()"
+        },
+        {
+          "line": 694,
+          "call": "tmp_path.iterdir()"
+        },
+        {
+          "line": 1064,
+          "call": "side.private.iterdir()"
+        },
+        {
+          "line": 1251,
+          "call": "tarfile.open(cwd / argv[-2])"
+        },
+        {
+          "line": 1422,
+          "call": "(laptop / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 1458,
+          "call": "(laptop / \"summary.json\").read_text(\"utf-8\")"
+        },
+        {
+          "line": 2409,
+          "call": "foreign.read_bytes()"
+        },
+        {
+          "line": 527,
+          "call": "(tmp_path / gate.ROUTER_LOCK_NAME).read_text(\"utf-8\")"
+        },
+        {
+          "line": 630,
+          "call": "scratch.iterdir()"
+        },
+        {
+          "line": 633,
+          "call": "private.iterdir()"
+        },
+        {
+          "line": 852,
+          "call": "part.iterdir()"
+        },
+        {
+          "line": 858,
+          "call": "private.iterdir()"
+        },
+        {
+          "line": 884,
+          "call": "(tmp_path / \"private\" / leg).iterdir()"
+        },
+        {
+          "line": 978,
+          "call": "(runs / gate.ROUTER_LOCK_NAME).read_text(\"utf-8\")"
+        },
+        {
+          "line": 1050,
+          "call": "side.private.iterdir()"
+        },
+        {
+          "line": 1051,
+          "call": "side.scratch.iterdir()"
+        },
+        {
+          "line": 1053,
+          "call": "(side.private / leg).iterdir()"
+        },
+        {
+          "line": 1062,
+          "call": "elsewhere.iterdir()"
+        },
+        {
+          "line": 3086,
+          "call": "run_dir.iterdir()"
+        },
+        {
+          "line": 2250,
+          "call": "(gate.ROOT / \"scripts\" / name).read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate_serial.py",
+      "sha256": "c3c924538eee57481c19c2b1d0e5423c0329b32512a9d4bd3b99ce14c22a0b14",
+      "doc_references": [],
+      "file_io_calls": []
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "sha256": "211cce078016e36f70a5caa1e114e23d16775403ddca45cb07819e3418ae8668",
+      "doc_references": [],
+      "file_io_calls": [
+        {
+          "line": 155,
+          "call": "target.read_bytes()"
+        },
+        {
+          "line": 500,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 514,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 529,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 551,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 585,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 712,
+          "call": "os.open(\"/proc\", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 744,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)"
+        },
+        {
+          "line": 787,
+          "call": "os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)"
+        },
+        {
+          "line": 158,
+          "call": "target.read_bytes()"
+        },
+        {
+          "line": 807,
+          "call": "Path(control.__file__).read_text(encoding=\"utf-8\")"
+        },
+        {
+          "line": 504,
+          "call": "target.read_bytes()"
+        },
+        {
+          "line": 520,
+          "call": "(foreign / \"foreign\").read_bytes()"
+        },
+        {
+          "line": 542,
+          "call": "outside.read_bytes()"
+        },
+        {
+          "line": 799,
+          "call": "foreign.read_bytes()"
+        },
+        {
+          "line": 800,
+          "call": "(tmp_path / \"metadata/policy.lock\").read_bytes()"
+        },
+        {
+          "line": 575,
+          "call": "(root / \"foreign\").read_bytes()"
+        },
+        {
+          "line": 23,
+          "call": "(gate.ROOT / \"scripts\" / name).read_bytes()"
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/scaffold/test_root_namespace_view.py",
+      "sha256": "ad52d3747bbae33478d0a9117e9b30406a1c09b3a270f2169eeb2323d180a5ce",
+      "doc_references": [],
+      "file_io_calls": []
+    }
+  ],
+  "direct_changed_doc_io_calls": [],
+  "literal_doc_references": [
+    {
+      "file": "tests/architecture/rules/scope.py",
+      "line": 1248,
+      "kind": "literal_or_diagnostic_message",
+      "excerpt": "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02"
+    },
+    {
+      "file": "tests/architecture/rules/scope_kr.py",
+      "line": 1,
+      "kind": "docstring",
+      "excerpt": "The scope table of the Kraken build (.cache/kr-design/PLAN.md, task KR0).\n\nThe Kraken plan adds Kraken Derivatives as the fourth venue beside Binance, Bybit and OKX (the\nuser's decision of 2026-10-16, docs/spec/readme-an"
+    },
+    {
+      "file": "tests/architecture/rules/scope_mv.py",
+      "line": 1,
+      "kind": "docstring",
+      "excerpt": "The scope table of the multi-venue build (.cache/mv-design/PLAN.md, task MV0).\n\nThe multi-venue plan builds the Bybit and OKX adapters beside the Binance one (the user's decision\nof 2026-10-16, docs/spec/readme-answers.m"
+    },
+    {
+      "file": "tests/architecture/rules/scope_sb.py",
+      "line": 1,
+      "kind": "docstring",
+      "excerpt": "The scope table of the safe box (.cache/si-design/PLAN.md, task SI0).\n\nThe SAFE BOX plan creates the package ``trader_safebox`` (the signing layer and the ceiling guard,\nreadme-answers rows \"What 'isolated' means for the"
+    },
+    {
+      "file": "tests/architecture/test_tripwires.py",
+      "line": 1810,
+      "kind": "literal_or_diagnostic_message",
+      "excerpt": "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02"
+    },
+    {
+      "file": "tests/safebox/gate/test_si5c_system.py",
+      "line": 654,
+      "kind": "docstring",
+      "excerpt": "The plan's entry point in its own process (as sbox runs: its own heap and threads,\n    switch interval 0.001), never inside the test runner's process. The p99 limit is 5 ms\n    (readme-answers 2026-10-31 SI5 p99 5 ms (us"
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate_router.py",
+      "line": 1,
+      "kind": "docstring",
+      "excerpt": "The router target of the Linux gate (scripts/linux_gate.py; user decision of 2026-10-29,\nreadme-answers \"Tests on the router itself, never emulated\").\n\nNothing here reaches the router: the ssh/scp runner is a fake that r"
+    },
+    {
+      "file": "tests/unit/scaffold/test_linux_gate_router.py",
+      "line": 1479,
+      "kind": "docstring",
+      "excerpt": "readme-answers 2026-10-29 \"Tests on the router itself, never emulated\": every part of a\n    router run (both legs and the spot check) gives its children the marker with the exact value;\n    no Docker leg environment has "
+    }
+  ],
+  "architecture_code_roots": [
+    "src",
+    "tests",
+    "scripts",
+    "tools"
+  ],
+  "proven_unchanged": [
+    {
+      "predicate": "42 current/base/history body selection",
+      "basis": "Original42 lines256-263 derive merge_base from origin then all base reads use merge_base; on fixed ba89 and common basec187 (parent-qualified), current tracked bytes and base..HEAD range remain fixed. It never directly reads the new origin doc blobs.",
+      "boundary": "Assumes independently held current metadata/common-base proof; not a new Git invocation."
+    },
+    {
+      "predicate": "42 delegated lint/type inputs",
+      "basis": "Changed Python only (lines265,289-296); the two modified files are .md. Ruff/Mypy toolchain and all source/config bytes remain separately qualified."
+    },
+    {
+      "predicate": "42 content scans",
+      "basis": "Current changed SHA/pin checks may hash frozen HF as opaque bytes (line322); stale text scan reads .py/.toml/.json only (378); affected/async/guard readers select tests/Python only (387-429). Frozen HF/readme bytes did not change."
+    },
+    {
+      "predicate": "d01 oracle",
+      "basis": "Pinned helper parses supplied test Python and current tracked module candidates ending .py or /__init__.py; no HF/readme parser."
+    },
+    {
+      "predicate": "affected7 direct assertions",
+      "basis": "38 source-pinned Python ASTs checked. No direct HANDOFF/readme/*.md read call. References are docstrings/comments or fixed diagnostic citations. Architecture discovery CODE_ROOTS excludes docs and selects *.py."
+    },
+    {
+      "predicate": "845 receipt scope",
+      "basis": "Original845 derives merge-base(origin/main,HEAD) and delegates same42; receipt source/index guards remain hard. Same common base does not erase origin change in the outer controller."
+    }
+  ],
+  "changed_or_unproven": [
+    {
+      "predicate": "f4 actual origin equality",
+      "status": "CHANGED_AND_ALREADY_FAILED",
+      "basis": "check_refs line243 compares exact origin/main to release origin;26e/4da differ fromc187. The administrative meaning of the diff does not satisfy that comparison."
+    },
+    {
+      "predicate": "human operator authorization",
+      "status": "NEW_CONDITIONAL_WORKFLOW_RULE",
+      "basis": "Readme append and HF insertions add 2%-remaining stop/handover-to-Claude rule; this is not treated as no behavioral change to assistant work policy."
+    },
+    {
+      "predicate": "transitive or future source selection",
+      "status": "NOT_PROVEN_BY_THIS_SUBCHECK",
+      "basis": "No whole-repository scan, new default-PG run, dynamic import execution or future merged-source review performed. Existing16-family C0 and new exactref/delegation fences remain required."
+    },
+    {
+      "predicate": "whole-component acceptance",
+      "status": "NOT_ADMITTED",
+      "basis": "Currentf4refviolation preserved; A raw outcomes and B UNRUN status are separate artifacts."
+    }
+  ],
+  "no_imports_tests_or_git": true,
+  "tool_or_product_edits": false
+}

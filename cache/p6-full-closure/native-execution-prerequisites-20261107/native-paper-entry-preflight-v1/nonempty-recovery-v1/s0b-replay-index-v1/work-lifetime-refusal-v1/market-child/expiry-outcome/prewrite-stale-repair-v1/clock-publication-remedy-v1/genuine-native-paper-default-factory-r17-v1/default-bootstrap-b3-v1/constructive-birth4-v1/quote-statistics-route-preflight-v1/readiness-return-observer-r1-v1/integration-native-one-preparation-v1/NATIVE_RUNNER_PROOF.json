@@ -1,0 +1,53 @@
+{
+  "old_sha256": "a61b2baa1ad8ac02c09151e1f94a1beb9747a9dec4a694749d381c37d82c10e1",
+  "new_sha256": "4e5f16180a2a40ded10f24c33735b4b89a3e832e7559980d12f57dbaec6c4ce8",
+  "whole_raw_inverse": true,
+  "changes": [
+    [
+      "p5-birth8-positive3-native-a",
+      "p5-native-readiness-return-one-a"
+    ],
+    [
+      "p5-birth8-positive3-native/",
+      "p5-native-readiness-return-one/"
+    ],
+    [
+      "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "DIAG-P5-NATIVE-READINESS-RETURN-ONE-A"
+    ],
+    [
+      "SELECTORS=('tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent', 'tests/unit/service/test_default_paper_execution.py::test_original_settings_preparation_uses_same_retained_intake_parent', 'tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state')",
+      "SELECTORS=('tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent',)"
+    ],
+    [
+      "assert len(literal_inputs)==3 and total_cases==3",
+      "assert len(literal_inputs)==1 and total_cases==1"
+    ],
+    [
+      "'expected_cases':3",
+      "'expected_cases':1"
+    ],
+    [
+      "'input_join':INTEGRATION['input_join_sha256']",
+      "'source_freeze':INTEGRATION['source_freeze']"
+    ],
+    [
+      "'actual_type3':INTEGRATION['actual_type3']",
+      "'actual_type1':INTEGRATION['actual_type1']"
+    ],
+    [
+      "FIRST_GENUINE_NATIVE_POSITIVES3",
+      "TEMPORARY_ORIGINAL_READINESS_RETURN_FIRST_FAILED_CASE_ONLY"
+    ],
+    [
+      "EXPECTED_AFTER={'src/trader/sys/service/execution_bootstrap.py': '247f3ee677c1c3513dbe8421b84ca69a2ad3209f6b531fb77456166da23fb6be', 'src/trader/sys/service/paper_execution.py': '01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24', 'src/trader/sys/service/paper_service.py': 'fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774', 'tests/unit/service/test_default_paper_bootstrap.py': 'e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a', 'tests/unit/service/test_default_paper_execution.py': '5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b', 'tests/unit/service/test_default_paper_full_path.py': '3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b', 'tests/unit/service/test_native_paper_inputs.py': '6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304', 'tests/unit/service/test_native_paper_service.py': '0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1'}\nassert {n:r[\"after\"][\"sha256\"] for n,r in INTEGRATION[\"files\"].items()}==EXPECTED_AFTER\nassert INTEGRATION['input_join_sha256']=='271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64'\nassert INTEGRATION['actual_type3']=='692b23e69af2bce7be801935c28ce7f3e8ec65b3f1648bc8f9d7d36a842f0fc6'\nassert INTEGRATION['source_review']=='fe81921ea80054f04b0ecf61b9d2e5bb00a0fe3023923e0838b446d7cf263291'\nassert INTEGRATION['metadata_count']==2596 and INTEGRATION['public_count']==2595\nassert INTEGRATION['physical_integration_source_only'] is True",
+      "EXPECTED_AFTER={'src/trader/sys/service/execution_bootstrap.py': '247f3ee677c1c3513dbe8421b84ca69a2ad3209f6b531fb77456166da23fb6be', 'src/trader/sys/service/paper_execution.py': '01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24', 'src/trader/sys/service/paper_service.py': 'fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774', 'tests/unit/service/test_default_paper_bootstrap.py': 'e4be0b9a41057d43ec08666b01cf9e0d26277d9bb6193d8136509ac82301b66a', 'tests/unit/service/test_default_paper_execution.py': '15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69', 'tests/unit/service/test_default_paper_full_path.py': '3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b', 'tests/unit/service/test_native_paper_inputs.py': '6e528234e1ebece5024351c5a2840b2b9a768c511da10155e6a2a1f5b8c55304', 'tests/unit/service/test_native_paper_service.py': '0fadac417442e653e1947596e58dd8d02b5b2090236ab3ae696df8649fefafd1'}\nassert INTEGRATION['path']=='tests/unit/service/test_default_paper_execution.py'\nassert INTEGRATION['before_sha256']=='5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b'\nassert INTEGRATION['after_sha256']=='15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69'\nassert INTEGRATION['source_freeze']=='32c35d37e20aa65f77b188991d6f068df425f30860bfb0a7c48b361d8a04380f'\nassert INTEGRATION['actual_type1']=='d59dc7b07595fb61c43cbe01edad8444882a2b0b5f6d2cebc8eaf5b58db30439'\nassert INTEGRATION['source_review']=='4fc437cca3f1b377eb72c50664fad46707d6faba36ed085a61f542bc78842a14'\nassert INTEGRATION['metadata_count']==2596 and INTEGRATION['public_count']==2595\nassert INTEGRATION['physical_integration_source_only'] is True"
+    ]
+  ],
+  "selectors": [
+    "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+  ],
+  "expected_cases": 1,
+  "request": 0,
+  "runtime": "UNRUN"
+}

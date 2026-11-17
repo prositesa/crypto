@@ -1,0 +1,24 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\RUN_DEFAULT_PG.py
++++ RUN_DEFAULT_PG_CURRENT.py
+@@ -7,8 +7,8 @@
+ import subprocess
+ import time
+ 
+-P = Path(__file__).parent
+-D = P / "source-cut-v1"
++P = Path(__file__).parent.parent
++D = Path(__file__).parent
+ 
+ 
+ def pin(path):
+@@ -27,8 +27,8 @@
+     cut = frozen["source"]
+     assert release["source"] == cut
+     work = Path(frozen["worktree"])
+-    expected = {"origin_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+-                "default_merge_base": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"}
++    expected = {"origin_main": "26e25763635393fbf231bfbbd94b194acb3bc5be",
++                "default_merge_base": "26e25763635393fbf231bfbbd94b194acb3bc5be"}
+     module.check_refs(cut, expected)
+     roles = release["required_evidence"]
+     assert set(roles) == {"metadata", "git_delegation", "frozen", "windows_input", "reader_admission"}

@@ -1,0 +1,54 @@
+{
+  "before": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+  "after": "15243c1f0012013b944c98ff14d7f3f5068a897f7f6f9cab97f7e0eeca08db69",
+  "whole_RAW_inverse": true,
+  "only_added_helper": "_observe_native_readiness_return",
+  "only_changed_original_function": "_owner_case (one context manager appended)",
+  "all_original_test_function_AST_and_assertions_unchanged": true,
+  "original_tests": 27,
+  "original_literal_cases": 43,
+  "all_original_other_functions_AST_unchanged": true,
+  "observer_original_Code": "MarketHub.wait_until_ready.__code__",
+  "data_reads": "Readiness native slots ready/missing only after exact original result-kind check; one read each",
+  "known_categories": [
+    "listing:USD_M",
+    "listing:COIN_M",
+    "mark_heartbeat",
+    "proof:USD_M",
+    "proof:COIN_M",
+    "first_verdicts"
+  ],
+  "bounded_rows": 4,
+  "overflow": "seen - len(rows) emitted explicitly",
+  "monitor_cleanup": "retain old local events; register within try; restore callback when successfully installed; free own tool; verify original six tool names",
+  "output": "one primitive repr line after monitoring restore, own emitter errors suppressed without replacing subject failure",
+  "no_Clock_Root_readiness_calls_or_IO_graph_change": true,
+  "compile_only": true,
+  "inverse_literals": [
+    [
+      "from contextlib import asynccontextmanager, contextmanager, nullcontext, suppress",
+      "from contextlib import asynccontextmanager, contextmanager, nullcontext"
+    ],
+    [
+      "from types import FunctionType, MemberDescriptorType",
+      "from types import FunctionType"
+    ],
+    [
+      "from trader.marketdata.session import MarketHub, Readiness",
+      "from trader.marketdata.session import MarketHub"
+    ],
+    [
+      "    from collections.abc import AsyncIterator, Callable, Iterator",
+      "    from collections.abc import AsyncIterator, Iterator"
+    ],
+    [
+      "    from types import CodeType\n",
+      ""
+    ],
+    [
+      "                        _observe_native_readiness_return(),\n",
+      ""
+    ]
+  ],
+  "helper_RAW": "@contextmanager\ndef _observe_native_readiness_return() -> Iterator[None]:\n    \"\"\"Record only the original readiness return, after its actual bounded wait.\"\"\"\n    operation = MarketHub.wait_until_ready\n    code = operation.__code__\n    readiness_kind = Readiness\n    ready_slot: MemberDescriptorType = vars(readiness_kind)[\"ready\"]\n    missing_slot: MemberDescriptorType = vars(readiness_kind)[\"missing\"]\n    ready_get = ready_slot.__get__\n    missing_get = missing_slot.__get__\n    categories = (\n        \"listing:USD_M\",\n        \"listing:COIN_M\",\n        \"mark_heartbeat\",\n        \"proof:USD_M\",\n        \"proof:COIN_M\",\n        \"first_verdicts\",\n    )\n    rows: list[tuple[str, bool | None, tuple[str, ...]]] = []\n    seen = 0\n    monitor = sys.monitoring\n    emit, represent = print, repr\n    output_failure = suppress(BaseException)\n    before = tuple(monitor.get_tool(index) for index in range(6))\n    tool = next(index for index, name in enumerate(before) if name is None)\n\n    def returned(actual: CodeType, _offset: int, value: object) -> None:\n        nonlocal seen\n        if actual is not code:\n            return\n        seen += 1\n        if len(rows) == 4:\n            return\n        if type(value) is not readiness_kind:\n            rows.append((\"INVALID_TYPE\", None, ()))\n            return\n        ready: object = ready_get(value, readiness_kind)\n        missing: object = missing_get(value, readiness_kind)\n        if (\n            (ready is True or ready is False)\n            and type(missing) is tuple\n            and len(missing) <= 6\n            and all(type(item) is str and item in categories for item in missing)\n        ):\n            rows.append((\"READINESS\", ready, missing))\n        else:\n            rows.append((\"INVALID_FIELDS\", None, ()))\n\n    local = monitor.get_local_events(tool, code)\n    previous: Callable[..., object] | None = None\n    registered = False\n    monitor.use_tool_id(tool, \"original-native-readiness-return\")\n    try:\n        previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)\n        registered = True\n        monitor.set_local_events(tool, code, local | monitor.events.PY_RETURN)\n        yield\n    finally:\n        monitor.set_local_events(tool, code, local)\n        if registered:\n            monitor.register_callback(tool, monitor.events.PY_RETURN, previous)\n        monitor.free_tool_id(tool)\n        assert tuple(monitor.get_tool(index) for index in range(6)) == before\n        with output_failure:\n            emit(\"NATIVE_READINESS_RETURN\", represent((seen, seen - len(rows), tuple(rows))))\n\n\n"
+}

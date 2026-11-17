@@ -1,0 +1,86 @@
+{
+  "at": "2026-11-17T09:42:47.894710+00:00",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    }
+  ],
+  "reused_service": "STATIC9 byteexact",
+  "mypy": "UNRUN",
+  "runtime": "UNRUN"
+}

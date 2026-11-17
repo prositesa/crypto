@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-17T09:11:35.686230+00:00",
+  "label": "DIAG-P5-COLD-JSON-RESTORED1-A",
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23",
+  "status": "TERMINAL_ORIGINAL_ARTIFACTS_AND_SOURCE_IDENTITY_HELD",
+  "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+  "outcomes": {
+    "passed": 1
+  },
+  "expected_cases": 1,
+  "maxfail": 1,
+  "unreported_selected_case_count": 0,
+  "wrapper_exit": 0,
+  "pytest_step_exit": 0,
+  "pytest_report_exit_status": 0,
+  "exit_values_preserved_separately": true,
+  "seconds": 10.5,
+  "pins": {
+    "receipt.json": {
+      "sha256": "f22f94b59cf3257799ffb060bd21fd3bb7da77fb1feba7c517b375af7b4603a6",
+      "bytes": 1210
+    },
+    "summary.json": {
+      "sha256": "618e140f5ff0b38a95cee4d24ccb6c31a3bcf1809f841b8466e553eb6206fd7f",
+      "bytes": 758
+    },
+    "pytest-A.log": {
+      "sha256": "8d4f3042f328708ef5143a5c6df24f49bba70ee21a952cb10b6b758745772c54",
+      "bytes": 1132
+    }
+  },
+  "source2593meta2592RAWexact": true,
+  "cleanup_probe": {
+    "command": [
+      "docker",
+      "ps",
+      "-a",
+      "--filter",
+      "label=trader.linux-gate.label=DIAG-P5-COLD-JSON-RESTORED1-A",
+      "--format",
+      "{{.ID}}"
+    ],
+    "stdout": "",
+    "exit": 0,
+    "label_function_AST_sha256": "ffa6c1c7373ccabc915ac04d24e858dfa69f4d8ebbfe5fd9ee42a8c1b5883b99"
+  },
+  "bounded_original_raise_rows": [],
+  "bounded_parse_errors": [],
+  "explicit_marker_lines": 0,
+  "rows_overflow": false,
+  "original_failures": [],
+  "interpretation_limit": "Explicit post-cleanup rows only. First occurrence has no earlier branch. Only subsequent same Code occurrence may supply last branch; absent/invalid/overflowed rows stay unknown. Literal diagnostic DATA and compile-only source positions do not prove predicate values or Source authenticity. No frames/locals/Root/Clock/product calls.",
+  "phase5": "OPEN"
+}

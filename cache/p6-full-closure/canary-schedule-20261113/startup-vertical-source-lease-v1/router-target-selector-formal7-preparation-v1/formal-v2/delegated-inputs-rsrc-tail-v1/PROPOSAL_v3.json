@@ -1,0 +1,102 @@
+{
+  "status": "PREPARED_FOR_ROOT_REVIEW_NOT_ADOPTED",
+  "helper": "PROPOSED_DELEGATED_INPUTS_v2.py",
+  "helper_sha256": "ce91ab8f78d9f9d7a9848380b66743137a4f66d3253916af286f45f9aec8102b",
+  "driver": "TAIL_ONLY_v4.py",
+  "driver_sha256": "b223deafde71d882046cd435b6daa7a1c1695db48439e8f469a8320a2e7a8798",
+  "diff": "d07128e9c0c1d53a4a65396d6f9010f33f58e268477520ab3dea566c34412588",
+  "changes_vs_b31": "current_size = len(source_data) & 0xFFFFFFFF",
+  "driver_changes_vs_f9": "helper pin only",
+  "controls": {
+    "INERT_STALE_RESULT_v2.json": {
+      "status": "PASS_PUBLIC_INERT_ONLY",
+      "helper_sha256": "ce91ab8f78d9f9d7a9848380b66743137a4f66d3253916af286f45f9aec8102b",
+      "checks": [
+        {
+          "control": "stale_timestamp_header_only_classification",
+          "pass": true
+        },
+        {
+          "control": "stale_timestamp_cpython_rejects_before_unmarshal",
+          "pass": true
+        },
+        {
+          "control": "stale_size_header_only_classification",
+          "pass": true
+        },
+        {
+          "control": "stale_size_cpython_rejects_before_unmarshal",
+          "pass": true
+        },
+        {
+          "control": "valid_timestamp_header_malicious_code_still_refused",
+          "pass": true
+        },
+        {
+          "control": "valid_timestamp_header_keeps_strict_authentication",
+          "pass": true
+        },
+        {
+          "control": "hash_mode_1_never_uses_stale_exception",
+          "pass": true
+        },
+        {
+          "control": "hash_mode_3_never_uses_stale_exception",
+          "pass": true
+        },
+        {
+          "control": "legacy_cache_timestamp_mismatch_remains_strict",
+          "pass": true
+        },
+        {
+          "control": "unqualified_loader_pin_refused",
+          "pass": true
+        },
+        {
+          "control": "missing_authenticated_source_refused",
+          "pass": true
+        }
+      ],
+      "count": 11,
+      "actual_project_body_read": false,
+      "actual_package_import": false,
+      "product_execution": false,
+      "code_objects_compared_not_executed": true
+    },
+    "INERT_TAIL_CACHE_RESULT_v2.json": {
+      "status": "PASS_PUBLIC_INERT_ONLY",
+      "driver_sha256": "b223deafde71d882046cd435b6daa7a1c1695db48439e8f469a8320a2e7a8798",
+      "checks": [
+        {
+          "control": "tail_contract_excludes_bytecode_immutability_assumption",
+          "pass": true
+        },
+        {
+          "control": "tail_same_current_pyc_sha_reuses_compile_proof",
+          "pass": true
+        },
+        {
+          "control": "tail_changed_valid_pyc_authenticates_only_changed_file",
+          "pass": true
+        },
+        {
+          "control": "tail_changed_forged_pyc_refused",
+          "pass": true
+        }
+      ],
+      "count": 4,
+      "actual_capture": false,
+      "actual_package_imports": false
+    },
+    "INERT_SIZE_MASK_RESULT.json": {
+      "status": "PASS_PUBLIC_INERT_ONLY",
+      "control": "source_size_uint32_wrap_cannot_falsely_classify_stale",
+      "old_helper_exposes_error": true,
+      "new_helper_preserves_strict_auth": true,
+      "allocated_large_source": false,
+      "helper_sha256": "ce91ab8f78d9f9d7a9848380b66743137a4f66d3253916af286f45f9aec8102b"
+    }
+  },
+  "total_controls": 16,
+  "actual_capture": false
+}

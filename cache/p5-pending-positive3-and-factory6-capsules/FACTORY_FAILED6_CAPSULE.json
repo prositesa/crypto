@@ -1,0 +1,47 @@
+{
+  "case_selector_preflight_requirement": "Strip [case] only for finding original FunctionDef, then verify exact literal target case membership before count1; preserve every original test assertion.",
+  "literal_cases": 6,
+  "maxfail": 1,
+  "must_revalidate_AST_on_fixed_fixture": true,
+  "mutable_barriers": {
+    "fixed_fixture_sha256": null,
+    "review_result_sha256": null,
+    "root_runtime_release": false,
+    "source_head": null,
+    "source_tree": null,
+    "type_result_sha256": null
+  },
+  "no_other_prior_passes_replayed": true,
+  "original_command_tail": [
+    "--diagnostic",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "PENDING_UNIQUE_ROOT_LABEL",
+    "--",
+    "--maxfail=1",
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+    "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+  ],
+  "passed_excluded": [
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]"
+  ],
+  "previous_actual_result": "3b5e59d78e4c0744782b295f9056b9ec97a05c59b2f1abd2209188abd4290472",
+  "previous_test_source": "20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823",
+  "request": 0,
+  "runtime": "UNRUN",
+  "selectors": [
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+    "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+    "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+    "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+  ],
+  "status": "UNBOUND_PENDING_SYNC_DONOR_FIXTURE_INTEGRATION"
+}

@@ -1,0 +1,71 @@
+{
+  "status": "VERIFIED_COMMITTED_HF_ONLY_CARRIER_BRIDGE",
+  "frozen_head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+  "carrier_head": "7ced57f2c3d41dc0e9e792c10829130986a6a4e9",
+  "carrier_tree": "df9ac6a7a4177cbb0c02497585e70dd286c42fb9",
+  "origin_main": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+  "counts": {
+    "frozen": 2487,
+    "carrier": 2487,
+    "origin": 2487
+  },
+  "changed_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "source3": {
+    "scripts/linux_gate.py": {
+      "git_oid": "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0",
+      "same_frozen_blob": true,
+      "qualified_sha256": "589348cda3576975d39c8f3353e5a8be073bffdc6e3a7c48bfe1951f6a05d8dc"
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "git_oid": "606bac3b4ad8d6f8fdd22a117ea13961a1800977",
+      "same_frozen_blob": true,
+      "qualified_sha256": "d9e9284c7423f8cdeccae5221ad92d22ed8072907d147f4ef5176d7b3a382de8"
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "git_oid": "c7bf5b54932368dd8d1f31de9435844cabf2a13d",
+      "same_frozen_blob": true,
+      "qualified_sha256": "c39c147290550bb32ed3bf1d54a6e128bc5c5ef90f20a81911e166fa145fcfbc"
+    }
+  },
+  "main_docs": {
+    "AGENTS.md": {
+      "carrier_oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce",
+      "frozen_oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce",
+      "origin_oid": "ad13a2d6feb18d56cd3d8dc9b81d8a77d88826ce",
+      "same_frozen_and_origin": true
+    },
+    "docs/spec/readme-answers.md": {
+      "carrier_oid": "24ae61de6737d39f7c0ac38884696a5625fed0b0",
+      "frozen_oid": "24ae61de6737d39f7c0ac38884696a5625fed0b0",
+      "origin_oid": "24ae61de6737d39f7c0ac38884696a5625fed0b0",
+      "same_frozen_and_origin": true
+    },
+    "docs/spec/mistakes-ledger.md": {
+      "carrier_oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8",
+      "frozen_oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8",
+      "origin_oid": "05f3a0196c2eb19141e39c1eda4f69c090fbdfc8",
+      "same_frozen_and_origin": true
+    },
+    "docs/evidence/phase-5/report.md": {
+      "carrier_oid": "ae0d1f83a346e2561bcc9165babd90e8602260f4",
+      "frozen_oid": "ae0d1f83a346e2561bcc9165babd90e8602260f4",
+      "origin_oid": "ae0d1f83a346e2561bcc9165babd90e8602260f4",
+      "same_frozen_and_origin": true
+    }
+  },
+  "all_main_docs_same_frozen_and_current_origin": true,
+  "index_matches_carrier_head": true,
+  "metadata_sha256": {
+    "frozen": "a4cb638cb71d81a397b1989ed90837c8a927da582fbeab103b13696e7a3dc434",
+    "carrier": "54e409c304cdb39651a95a560f5a8c9a68d96c004c7e3a33739b0bdc2a328068",
+    "origin": "e4e3c1621b96c56c2ef73a2be0f7b3bc170574f203a53a7d136cef92c935c165"
+  },
+  "index_sha256": "36cd6d7ea6584cc7cd757a11571977b45e88d6747ce759fa2821f2cc16e64e45",
+  "body_reads": 0,
+  "physical_worktree_claim": "Not inspected; this bridge proves committed/index identities only. Frozen full RAW evidence remains separate.",
+  "git_mutations": false,
+  "status_or_diff_commands": false,
+  "forbidden_oid_rejected_before_body": true
+}

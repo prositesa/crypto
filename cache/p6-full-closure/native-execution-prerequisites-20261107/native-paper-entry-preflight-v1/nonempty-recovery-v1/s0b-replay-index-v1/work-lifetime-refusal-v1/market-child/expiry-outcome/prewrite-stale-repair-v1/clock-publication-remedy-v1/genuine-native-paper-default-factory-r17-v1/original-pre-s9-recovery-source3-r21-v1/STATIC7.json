@@ -1,0 +1,84 @@
+{
+  "at": "2026-11-17T09:39:03.123845+00:00",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "b804bde0bf76ab9f24c931efa46e1866acadd5e4ae4e5fa32fb08f8beccd3721",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 1,
+          "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 76,\n      \"row\": 1724\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 1724\n    },\n    \"message\": \"Too many statements (56 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 1724,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 23,\n      \"row\": 1727\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 15,\n      \"row\": 1727\n    },\n    \"message\": \"Too many statements (54 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 1727,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT012\",\n    \"end_location\": {\n      \"column\": 54,\n      \"row\": 1790\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 1732\n    },\n    \"message\": \"`pytest.raises()` block should contain a single simple statement\",\n    \"name\": \"pytest-raises-with-multiple-statements\",\n    \"noqa_row\": 1732,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-with-multiple-statements\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PT012\",\n    \"end_location\": {\n      \"column\": 54,\n      \"row\": 1844\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 1813\n    },\n    \"message\": \"`pytest.raises()` block should contain a single simple statement\",\n    \"name\": \"pytest-raises-with-multiple-statements\",\n    \"noqa_row\": 1813,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-with-multiple-statements\"\n  }\n]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    }
+  ],
+  "no_Mypy_runtime": true
+}

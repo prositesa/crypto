@@ -1100,7 +1100,6 @@ def _paper_child_roles_current(roles: tuple[_PaperChildRole, ...]) -> tuple[Func
         fn, code, home, cells, values, defaults, keywords = fields
         if (
             type(fn) is not FunctionType
-            or not isinstance(fn, FunctionType)
             or type(values) is not tuple
             or fn.__code__ is not code
             or fn.__globals__ is not home

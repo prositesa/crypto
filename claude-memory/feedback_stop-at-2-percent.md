@@ -1,11 +1,11 @@
 ---
 name: feedback_stop-at-2-percent
-description: "Weekly quota: agents at full speed; at 98% of the all-models window hand EVERYTHING to Codex in one HANDOFF entry and stop all work (user 2026-11-12, HANDOVER-AT-98-20261112)"
+description: "Weekly quota: at 98% hand EVERYTHING to Codex in one HANDOFF entry and stop (HANDOVER-AT-98-20261112); reverse since 2026-11-17: Codex at 98% hands everything to Claude, who carries all work for ~a week"
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 85437152-55c0-479b-ac80-6607b16cd72c
-  modified: 2026-11-12T11:00:18.541Z
+  modified: 2026-11-17T09:54:59.796Z
 ---
 
 User 2026-10-31: «لما يبقى من رصيدك الأسبوعي ٢ بالميه فقط وقف كل شي وسو ورابين وتسليم واضح وضوح الشمس لكوديكس مع برومبت واضح لكوديكس عشان مايعيد الفحوصات».
@@ -26,3 +26,5 @@ User 2026-11-12 (readme-answers RESET-AT-99-20261112): «عندي ريسيت م�
 User 2026-11-12 (LATEST, readme-answers HANDOVER-AT-98-20261112, supersedes RESET-AT-99 and ends NO-HANDOVER-NOW at that point): «لما توصل ٩٨٪ سلم كل شي سويته لكوديكس ووقف كل شي وصلت له». At 98% of the weekly all-models window: write ONE handover entry in docs/HANDOFF.md (every lane and branch, the PRIMARY receiver branch and its leases, design rounds, measurements with receipts, open questions, exact next step of each item), push what is finished, then stop every workflow, Docker leg and background job, and stop. Check usage often as it nears 98% (about 21%/hour with all lanes running).
 
 User 2026-11-13 (readme-answers SAVE-EVERY-LETTER-20261113): «لازم ماينعاد كل شي سويته تحفظه كل حرف». Before the handover stop, put EVERY piece of work on GitHub so nothing is redone: every commit on a claude/* branch (diagnostic or superseded ones under names that say so), the lanes record branch with agent results and cut-off WIP, design/decision files, receipts and the run logs copied from frozen worktrees into the canonical .cache (worktree .cache does not sync), workflow scripts copied into _wf (the session folder does not sync), memory; then run sync_state.py sync and name every location in the handover entry.
+
+User 2026-11-17 (readme-answers CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117), the REVERSE direction: «اي لما يكون رصيده الأسبوعي المتبقي ٢٪؜ قله يوقف كل شي ويسلمك كل شي». When CODEX reaches 98% of its weekly window it stops everything and hands everything to Claude in one HANDOFF entry; Claude then carries ALL work (every phase in its turn, the three test containers) for about a week, continuing Codex's same work in place without replaying its passed checks. Asked of Root/Codex on main 4da83b1f7c, clarified 26e2576363: «لاتحدد وش بتسوي لانك ماتدري كوديكس وين يوقف وايش ينجز ... وتكمل المراحل لين تقفلها كامل مع الحاويات». Do NOT announce or record a plan in advance: nobody knows where Codex stops. At his 2% Claude takes over EVERYTHING from wherever he stopped, reads his handover entry and the live state first, then closes every phase completely with the test containers. Claude's own 98% rule still applies: with Codex stopped, at 98% Claude records everything in HANDOFF and waits for its Thursday reset or the user (nobody to hand to).

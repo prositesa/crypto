@@ -1,0 +1,25 @@
+{
+  "status": "PASS_PUBLIC_INERT_ONLY",
+  "driver_sha256": "b223deafde71d882046cd435b6daa7a1c1695db48439e8f469a8320a2e7a8798",
+  "checks": [
+    {
+      "control": "tail_contract_excludes_bytecode_immutability_assumption",
+      "pass": true
+    },
+    {
+      "control": "tail_same_current_pyc_sha_reuses_compile_proof",
+      "pass": true
+    },
+    {
+      "control": "tail_changed_valid_pyc_authenticates_only_changed_file",
+      "pass": true
+    },
+    {
+      "control": "tail_changed_forged_pyc_refused",
+      "pass": true
+    }
+  ],
+  "count": 4,
+  "actual_capture": false,
+  "actual_package_imports": false
+}

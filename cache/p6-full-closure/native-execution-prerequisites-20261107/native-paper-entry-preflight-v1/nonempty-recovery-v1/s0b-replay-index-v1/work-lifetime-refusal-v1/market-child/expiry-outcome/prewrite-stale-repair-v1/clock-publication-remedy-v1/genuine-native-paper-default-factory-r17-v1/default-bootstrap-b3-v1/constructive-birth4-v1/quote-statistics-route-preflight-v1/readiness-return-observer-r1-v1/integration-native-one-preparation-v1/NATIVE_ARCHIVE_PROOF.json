@@ -1,0 +1,41 @@
+{
+  "base_sha256": "416320b84fb64b079aa1baa19481c33e83976d4effbc0ba7683802a5c720d962",
+  "new_sha256": "3cf8c8fdee9e7c9d162b105291729ebaf99875ca9414dae7abba9254392800db",
+  "changes": [
+    [
+      "from pathlib import Path",
+      "from pathlib import Path\nimport ast"
+    ],
+    [
+      "p5-birth8-positive3-native-a",
+      "p5-native-readiness-return-one-a"
+    ],
+    [
+      "p5-birth8-positive3-native/",
+      "p5-native-readiness-return-one/"
+    ],
+    [
+      "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "DIAG-P5-NATIVE-READINESS-RETURN-ONE-A"
+    ],
+    [
+      "start['expected_cases']==3",
+      "start['expected_cases']==1"
+    ],
+    [
+      "max(0,3-len(nonpassing_ids))",
+      "max(0,1-len(nonpassing_ids))"
+    ],
+    [
+      "outcomes=={'passed':3}",
+      "outcomes=={'passed':1}"
+    ],
+    [
+      "'expected_cases':3",
+      "'expected_cases':1"
+    ]
+  ],
+  "new_parser": "def parse_readiness_line(line):\n    prefix = \"NATIVE_READINESS_RETURN \"\n    assert line.startswith(prefix) and len(line) <= 4096\n    value = ast.literal_eval(line[len(prefix):])\n    assert type(value) is tuple and len(value) == 3\n    seen, overflow, rows = value\n    assert type(seen) is int and type(overflow) is int and seen >= 0 and overflow >= 0\n    assert type(rows) is tuple and len(rows) <= 4 and overflow == seen - len(rows)\n    known = (\"listing:USD_M\", \"listing:COIN_M\", \"mark_heartbeat\", \"proof:USD_M\", \"proof:COIN_M\", \"first_verdicts\")\n    for row in rows:\n        assert type(row) is tuple and len(row) == 3\n        status, ready, missing = row\n        assert type(status) is str and status in (\"READINESS\", \"INVALID_TYPE\", \"INVALID_FIELDS\")\n        assert type(missing) is tuple and len(missing) <= 6\n        if status == \"READINESS\":\n            assert type(ready) is bool and all(type(x) is str and x in known for x in missing)\n        else:\n            assert ready is None and missing == ()\n    return {\"seen\": seen, \"overflow\": overflow, \"rows\": rows}\n\nreadiness_packets = []\nreadiness_errors = []\nreadiness_marker_count = 0\nnative_log = (N/'ARCHIVED_router-pytest-A.log').read_text(encoding='utf-8') if 'router-pytest-A.log' in pins else ''\nfor line_number, line in enumerate(native_log.splitlines(), 1):\n    if not line.startswith('NATIVE_READINESS_RETURN '):\n        continue\n    readiness_marker_count += 1\n    if len(readiness_packets) >= 4:\n        continue\n    try:\n        readiness_packets.append({'log_line': line_number, **parse_readiness_line(line)})\n    except (SyntaxError, ValueError, TypeError, AssertionError) as error:\n        if len(readiness_errors) < 4:\n            readiness_errors.append({'log_line': line_number, 'type': type(error).__name__})\n",
+  "pure_parser_good_and_invalid_controls": true,
+  "no_runtime_or_SSH": true
+}

@@ -1,0 +1,11 @@
+--- reviewed07f9
++++ current26e-capturer
+@@ -705,7 +705,7 @@
+ 
+ 
+ def capture(work, output, resume=None, completed_distribution=None):
+-    require(work.is_absolute() and work == Path("C:/Users/NSDAA/CRYPTO/.cache/p56-sync-prestatus-cut207-c2a3"), "unowned frozen worktree")
++    require(work.is_absolute() and work == Path("C:/Users/NSDAA/CRYPTO/.cache/p56-sync-prestatus-cut207-26e"), "unowned frozen worktree")
+     component(work.name)
+     require(output.is_absolute() and output.is_relative_to(P) and ".." not in output.relative_to(P).parts, "unowned evidence output")
+     environment = {name: bool(os.environ.get(name)) for name in ENV_PATHS}

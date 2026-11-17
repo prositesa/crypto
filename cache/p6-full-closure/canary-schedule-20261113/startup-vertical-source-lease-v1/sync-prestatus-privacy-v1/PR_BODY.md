@@ -1,0 +1,11 @@
+A registered legacy worktree can carry a protected blob under a public-looking name. The synchronizer previously ran Git status before the later WIP filter, allowing physical inspection too early.
+
+Screen raw HEAD/tree/index names and object IDs before physical operations. Discover untracked files with name-first filtering and Git ignore rules, then use tracked-only status. Preserve unsafe worktrees and refs with explicit UNQUALIFIED/PARTIAL reporting while eligible public WIP remains publishable. Known protected merge-history and outgoing object IDs also fail closed.
+
+Validation: configured Ruff/Mypy pass. Original frozen Windows inert run on 7ccce8b8 had 30 passes, one malformed-metadata decoder failure and one setup error. The decoder-only fix on 66e66c9a passed the exact failed control with source/index/import identities held; the original 30 were not replayed. The public-WIP control remains unqualified: existing Windows Git fixture setup failed before its body and requires unchanged Linux execution. Original failures are retained. Independent review then found Windows trailing-dot/space aliases and permissive metadata framing; those repairs passed twelve new controls on frozen75adaa1d45 and eight final framing controls on frozenc2a3e78c6, with source/index/input/origin identities held. Earlier passing controls were reused, not replayed.
+
+Root integrated independent source review is SOURCE_C0 on c2a3e78c6, with all three findings closed and existing test definitions unchanged. A fresh detached cut of that exact source has 2,487 public RAW files equal to Git blobs, stable HEAD/index and exact reviewed inputs.
+
+Pending: qualify shared42 or private e642 tool/package readers specifically on this PR207 cut, then shared pre-gate affected scope and authoritative affected Linux checks. No PR206 acceptance is inherited. This draft does not release actual sync: fetch/read_remote and historical Git delta handling remain unqualified, as does full WIP/mirror continuity. No canonical source, lock, protected content or router changes.
+
+Evidence: existing startup-vertical-source-lease-v1/sync-prestatus-privacy-v1 packet (REVIEW_READY.json, INERT32 and FIX1 receipts). Root owns actual release and final verified merge.

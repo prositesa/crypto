@@ -1,0 +1,204 @@
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:134:47
+    |
+132 |             (asyncio.CancelledError, "CancelledError"),
+133 |         )
+134 |         self.fault_labels = self.native_tuple(((fault, fault.value) for fault in MarketRestFault))
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |         self.venues = ((ContractVenue.USD_M, "USD_M"), (ContractVenue.COIN_M, "COIN_M"))
+136 |         self.venue_slot, self.initial_slot = (
+    |
+help: Remove extraneous parentheses
+    |
+133 |         )
+    -         self.fault_labels = self.native_tuple(((fault, fault.value) for fault in MarketRestFault))
+134 +         self.fault_labels = self.native_tuple((fault, fault.value) for fault in MarketRestFault)
+135 |         self.venues = ((ContractVenue.USD_M, "USD_M"), (ContractVenue.COIN_M, "COIN_M"))
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:151:41
+    |
+149 |             sys.exception,
+150 |         )
+151 |         self.before = self.native_tuple((self.monitor.get_tool(index) for index in range(6)))
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+152 |         self.tool = self.next_item(
+153 |             (index for index, value in self.enumerate_items(self.before) if value is None)
+    |
+help: Remove extraneous parentheses
+    |
+150 |         )
+    -         self.before = self.native_tuple((self.monitor.get_tool(index) for index in range(6)))
+151 +         self.before = self.native_tuple(self.monitor.get_tool(index) for index in range(6))
+152 |         self.tool = self.next_item(
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:156:13
+    |
+154 |           )
+155 |           self.local_masks = self.native_tuple(
+156 | /             (
+157 | |                 (code, self.monitor.get_local_events(self.tool, code))
+158 | |                 for code in (*self.codes, self.ready_code)
+159 | |             )
+    | |_____________^
+160 |           )
+161 |           self.global_mask = self.monitor.get_events(self.tool)
+    |
+help: Remove extraneous parentheses
+    |
+155 |         self.local_masks = self.native_tuple(
+    -             (
+156 +             
+157 |                 (code, self.monitor.get_local_events(self.tool, code))
+158 |                 for code in (*self.codes, self.ready_code)
+    -             )
+159 +             
+160 |         )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:215:36
+    |
+213 |             (name for kind, name in self.fault_labels if fault is kind), "UNKNOWN_FAULT"
+214 |         )
+215 |         values = self.native_tuple((self.dict_get(fields, name) for name in self.optional_fields))
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+216 |         if self.any_item(
+217 |             (value is not None and self.native_type(value) is not int for value in values)
+    |
+help: Remove extraneous parentheses
+    |
+214 |         )
+    -         values = self.native_tuple((self.dict_get(fields, name) for name in self.optional_fields))
+215 +         values = self.native_tuple(self.dict_get(fields, name) for name in self.optional_fields)
+216 |         if self.any_item(
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:217:13
+    |
+215 |         values = self.native_tuple((self.dict_get(fields, name) for name in self.optional_fields))
+216 |         if self.any_item(
+217 |             (value is not None and self.native_type(value) is not int for value in values)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+218 |         ):
+219 |             return ("INVALID_ERROR_FIELDS",)
+    |
+help: Remove extraneous parentheses
+    |
+216 |         if self.any_item(
+    -             (value is not None and self.native_type(value) is not int for value in values)
+217 +             value is not None and self.native_type(value) is not int for value in values
+218 |         ):
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:272:30
+    |
+270 |                 return
+271 |             copied = self.native_tuple(children)
+272 |             if self.any_item((self.native_type(task) is not self.task_kind for task in copied)):
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+273 |                 self.snapshot = "INVALID_TASK_KIND"
+274 |                 return
+    |
+help: Remove extraneous parentheses
+    |
+271 |             copied = self.native_tuple(children)
+    -             if self.any_item((self.native_type(task) is not self.task_kind for task in copied)):
+272 +             if self.any_item(self.native_type(task) is not self.task_kind for task in copied):
+273 |                 self.snapshot = "INVALID_TASK_KIND"
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:276:16
+    |
+274 |                 return
+275 |             self.paper_tasks, self.snapshot = (copied, "CAPTURED_ORIGINAL_CHILDREN")
+276 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+277 |             self.callback_errors += 1
+278 |             self.snapshot = "CAPTURE_FAILED"
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:288:16
+    |
+286 |         try:
+287 |             self.record(role, "RETURN", value)
+288 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+289 |             self.callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:296:16
+    |
+294 |         try:
+295 |             self.record(0 if actual is self.codes[0] else 2, "UNWIND", error)
+296 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+297 |             self.callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:304:16
+    |
+302 |         try:
+303 |             self.record(3, "HANDLED", error)
+304 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+305 |             self.callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:313:16
+    |
+311 |                 return
+312 |             operation(*arguments)
+313 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+314 |             self.restoration_errors += 1
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:342:31
+    |
+340 |         self.restore(self.monitor.free_tool_id, self.tool)
+341 |         tool_restored = (
+342 |             self.native_tuple((self.monitor.get_tool(index) for index in range(6))) == self.before
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+343 |         )
+344 |         detached = self.native_tuple(
+    |
+help: Remove extraneous parentheses
+    |
+341 |         tool_restored = (
+    -             self.native_tuple((self.monitor.get_tool(index) for index in range(6))) == self.before
+342 +             self.native_tuple(self.monitor.get_tool(index) for index in range(6)) == self.before
+343 |         )
+    |
+
+extraneous-parentheses: [*] Avoid extraneous parentheses
+   --> tests\unit\service\test_default_paper_execution.py:367:43
+    |
+365 |                         self.callback_errors,
+366 |                         self.native_tuple(self.seen),
+367 |                         self.native_tuple((self.seen[i] - self.retained[i] for i in range(4))),
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+368 |                         self.native_tuple(self.invalid),
+369 |                         self.restoration_errors,
+    |
+help: Remove extraneous parentheses
+    |
+366 |                         self.native_tuple(self.seen),
+    -                         self.native_tuple((self.seen[i] - self.retained[i] for i in range(4))),
+367 +                         self.native_tuple(self.seen[i] - self.retained[i] for i in range(4)),
+368 |                         self.native_tuple(self.invalid),
+    |
+
+Found 13 errors.
+[*] 8 fixable with the `--fix` option.

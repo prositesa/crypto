@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-17T09:21:30.604780+00:00",
+  "plan_sha256": "271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64",
+  "runner_sha256": "bbe201974c2ae05c397957d6a1cd42360d39be7cf5513e430c2ccc19d6863371",
+  "source_c0_sha256": "fe81921ea80054f04b0ecf61b9d2e5bb00a0fe3023923e0838b446d7cf263291",
+  "compiled_without_execution": true,
+  "held_helpers_AST_exact": [
+    "xp",
+    "git",
+    "load_exact",
+    "save",
+    "_delegate_safe_component",
+    "_delegate_source_name",
+    "_delegate_native_entry",
+    "capture_root_delegate"
+  ],
+  "digest_alias_held": "digest = sha",
+  "targets3": [
+    "src/trader/sys/service/execution_bootstrap.py",
+    "tests/unit/service/test_native_paper_service.py",
+    "tests/unit/service/test_native_paper_inputs.py"
+  ],
+  "context5": [
+    "src/trader/sys/service/paper_execution.py",
+    "src/trader/sys/service/paper_service.py",
+    "tests/unit/service/test_default_paper_bootstrap.py",
+    "tests/unit/service/test_default_paper_execution.py",
+    "tests/unit/service/test_default_paper_full_path.py"
+  ],
+  "overlay8": 8,
+  "effective2115": 2115,
+  "tools1686": true,
+  "root_src704_pth_fences": "Exact original helper AST, checked again before/after actual tool",
+  "F821": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\pyproject.toml",
+      "--select",
+      "F821",
+      "--stdin-filename",
+      "run_type3_FINAL.py",
+      "-"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "output_absent": true,
+  "expected_head": "8899073bd9e86095c0e6e196b3206f73801101d0",
+  "expected_tree": "83e9864656e66b6e68529295de32fbf0c1d31919",
+  "no_job_execution_yet": true
+}

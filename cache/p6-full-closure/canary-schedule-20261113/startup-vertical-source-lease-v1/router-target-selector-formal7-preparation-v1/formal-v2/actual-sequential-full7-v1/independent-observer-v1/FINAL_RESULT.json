@@ -1,0 +1,105 @@
+{
+  "status": "INDEPENDENT_OBSERVER_TERMINAL_RAW_A_PASSES_OVERALL_UNQUALIFIED",
+  "controller_result_sha256": "f849e7cb1f69b0024179ffecb202a1feb59fabd302b0147f0bd6faf8ede75689",
+  "raw_results": {
+    "x86A": {
+      "passed": 1982,
+      "approved_skipped": 1
+    },
+    "armA": {
+      "passed": 1983,
+      "skipped": 0,
+      "target": "test2"
+    }
+  },
+  "source_fences": {
+    "x86A": {
+      "full_raw_before_after_equal": true,
+      "raw_count": 2487,
+      "all_source3_exact": true,
+      "metadata_rows_equal": true,
+      "metadata_row_count": 2487,
+      "index_digest_equal": true,
+      "source_head_tree_count_equal": true
+    },
+    "x86B": {
+      "full_raw_before_after_equal": true,
+      "raw_count": 2487,
+      "all_source3_exact": true,
+      "metadata_rows_equal": true,
+      "metadata_row_count": 2487,
+      "index_digest_equal": true,
+      "source_head_tree_count_equal": true
+    },
+    "armA": {
+      "full_raw_before_after_equal": true,
+      "raw_count": 2487,
+      "all_source3_exact": true,
+      "metadata_rows_equal": true,
+      "metadata_row_count": 2487,
+      "index_digest_equal": true,
+      "source_head_tree_count_equal": true
+    },
+    "armB": {
+      "full_raw_before_after_equal": true,
+      "raw_count": 2487,
+      "all_source3_exact": true,
+      "metadata_rows_equal": true,
+      "metadata_row_count": 2487,
+      "index_digest_equal": true,
+      "source_head_tree_count_equal": true
+    }
+  },
+  "source_artifact_pins": {
+    "x86A-before.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "x86A-before.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "x86A-after.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "x86A-after.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "x86B-before.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "x86B-before.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "x86B-after.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "x86B-after.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "armA-before.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "armA-before.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "armA-after.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "armA-after.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "armB-before.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "armB-before.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd",
+    "armB-after.metadata.json": "3af32ee107d1c644ebe44587752640a56d475b9601899d27418bec8e864c2457",
+    "armB-after.hashes.json": "34a44c95f0a5007145ee9aadf284a649190fb4598e191d536dc65757310d66bd"
+  },
+  "unused_legs": {
+    "x86B": {
+      "process_artifact_absent": true,
+      "job_status": "UNRUN"
+    },
+    "armB": {
+      "process_artifact_absent": true,
+      "job_status": "UNRUN"
+    }
+  },
+  "native_A_cleanup_verified": true,
+  "owned_chains_drained": true,
+  "native_sample_errors": [],
+  "observed_failure": "origin/main changed from released c187; bothoriginalrun_job outcomes are unqualified; nooverallGREEN claimed",
+  "controller_primary_error": {
+    "type": "RuntimeError",
+    "message": "x86A original job unqualified"
+  },
+  "controller_finalization_errors": [
+    {
+      "tool_or_ref": {
+        "type": "RuntimeError",
+        "message": "origin drift"
+      }
+    }
+  ],
+  "component_acceptance": false,
+  "whole_phase_acceptance": false,
+  "proofs": {
+    "X86A_PRELIMINARY.json": "431cd845deeaab5f1ddf885e84b872ac740bbd399a06c1731e1d5c385a98fa70",
+    "ARM_A_PRELIMINARY.json": "5a0b2ee990faf64e101a8f391fc7f41cf5a354d1af803edde4110df09c55141c",
+    "X86A_SNAPSHOT_METADATA.json": "e72d133d4a5b20e42c743aa0ca8377d53bb61c7f5a1a25f51ff4bfe4af313a68"
+  },
+  "observer_actions": "Read created receipts/reports/metrics/source-fence artifacts only; no Git/SSH/Docker/test invocation or process intervention."
+}

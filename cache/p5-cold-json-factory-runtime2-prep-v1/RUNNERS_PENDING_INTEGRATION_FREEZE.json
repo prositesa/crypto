@@ -1,0 +1,54 @@
+{
+  "old52_and_old9_not_replayed": true,
+  "packets": {
+    "A": {
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-cold-json-factory-runtime2-prep-v1\\A\\archive_cold_json_restored1.py",
+        "sha256": "6ca645cc0ac292c2719e7befca30be44cc1b0785cf3304e85ed736d36db72741"
+      },
+      "expected_cases": 1,
+      "label": "DIAG-P5-COLD-JSON-RESTORED1-A",
+      "maxfail": 1,
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-cold-json-restored1\\DIAG-P5-COLD-JSON-RESTORED1-A",
+      "proof_sha256": "a6894dd4dc9b9729bd6560e2897dccd5c8186e2e82084425655e41675e013382",
+      "runner": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-cold-json-factory-runtime2-prep-v1\\A\\run_cold_json_restored1.py",
+        "sha256": "a3e2c021a893808cdc4929064aa1826966a62b92b723b4bd81053482ea60bde9"
+      },
+      "selector_sha256": "8ad5e2cdedb0ed17b4d6e981173f9744bdd13866c4f0f80d199355773c2f7adc",
+      "state": "AWAIT_EXACT_ROOT_INTEGRATION_RECEIPT_NO_EXECUTION",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-cold-json-restored1-a"
+    },
+    "B": {
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-cold-json-factory-runtime2-prep-v1\\B\\archive_factory_declared_stats7.py",
+        "sha256": "2b13f3939b6d159aff9f3eb59ba52d6f12dea864d5b4782d0fe767c68da79aaf"
+      },
+      "expected_cases": 7,
+      "label": "DIAG-P5-FACTORY-DECLARED-STATS7-A",
+      "maxfail": 1,
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-factory-declared-stats7\\DIAG-P5-FACTORY-DECLARED-STATS7-A",
+      "proof_sha256": "13cd73aff42cd926686ca772ceab5993f13c186ea8583a864a4323b469abfec7",
+      "runner": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-cold-json-factory-runtime2-prep-v1\\B\\run_factory_declared_stats7.py",
+        "sha256": "ff04549e912649496a65fbb10eb4f3741f943698cd48c749af88ce487b34c269"
+      },
+      "selector_sha256": "38a1ef797e7449abbe32f581ae7d8c1a8ebdb616632287e3207aa36da804e9e5",
+      "state": "AWAIT_EXACT_ROOT_INTEGRATION_RECEIPT_NO_EXECUTION",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-declared-stats7-a"
+    }
+  },
+  "parallel_execution": "Only later explicit Root release and original Docker resource/lock availability; otherwise sequential",
+  "schema_sha256": "eb0efc34148626fcfe1ea53ba621d69e1624ad2decb4ac5436a19b710af844be",
+  "source_fixtures": {
+    "tests/unit/ctl/test_stage_a_wiring.py": {
+      "after_sha256": "fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9",
+      "before_sha256": "97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "after_sha256": "20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823",
+      "before_sha256": "f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194"
+    }
+  },
+  "status": "PREPARED_SOURCE_ONLY_PENDING_ROOT_HEAD_SCHEMA_CONFIRMATION"
+}

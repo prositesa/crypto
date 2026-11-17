@@ -1,0 +1,22 @@
+--- r1/tests/unit/service/test_default_paper_execution.py
++++ r2/tests/unit/service/test_default_paper_execution.py
+@@ -284,7 +284,18 @@
+             data = (value,) if value is True or value is False else ("INVALID_RETURN",)
+         else:
+             data = self.rest_failure(value) if role == 1 else self.updated(value)
+-        if data and self.native_type(data[0]) is str and self.starts(data[0], "INVALID"):
++        if (
++            data
++            and self.native_type(data[0]) is str
++            and data[0]
++            in (
++                "INVALID_RETURN",
++                "INVALID_ERROR",
++                "INVALID_ERROR_DATA",
++                "INVALID_ERROR_FIELDS",
++                "INVALID_UPDATE",
++            )
++        ):
+             self.invalid[role] += 1
+         self.rows.append((role, event, self.event_task(), data))
+         self.retained[role] += 1

@@ -1,0 +1,42 @@
+{
+  "input_join": "271fc21a5e238f92a4b99e9dbb93288d7150e052b1f8b0ec1d8738fefac16c64",
+  "integration": "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59",
+  "packets": {
+    "factory6": {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\factory6\\run.py",
+        "--root-execute-integrated",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\native-execution-birth8-factory20-integration-20261117-v1\\SOURCE_INTEGRATION.json",
+        "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59"
+      ],
+      "expected_cases": 6,
+      "label": "DIAG-P5-BIRTH8-FACTORY-FAILED6-A",
+      "mode": "DockerA",
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-factory-failed6\\DIAG-P5-BIRTH8-FACTORY-FAILED6-A",
+      "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\factory6\\run.py",
+      "runner_sha256": "0ba4c1885b39702198e055782b7ee57e6d3d9f5639fa7b9c9e08cfdcffb6fc04",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-birth8-factory-failed6-a"
+    },
+    "native3": {
+      "argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\native3\\run.py",
+        "--root-execute-integrated",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p5-primary-receiver\\root-takeover-20261113\\native-execution-birth8-factory20-integration-20261117-v1\\SOURCE_INTEGRATION.json",
+        "3a1134637fb0a99ad60d697432bd85262944dd2508aa6bf82873d232da9dce59"
+      ],
+      "expected_cases": 3,
+      "label": "DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "mode": "native.3",
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-positive3-native\\DIAG-P5-BIRTH8-POSITIVE3-NATIVE-A",
+      "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-birth8-native3-factory6-runtime-prep-v1\\native3\\run.py",
+      "runner_sha256": "a61b2baa1ad8ac02c09151e1f94a1beb9747a9dec4a694749d381c37d82c10e1",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-birth8-positive3-native-a"
+    }
+  },
+  "preparation_failure": "initial script quoting SyntaxError occurred before execution/files; no runtime or source effects",
+  "status": "RUNNERS_FROZEN_ARCHIVES_NEXT"
+}

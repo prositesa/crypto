@@ -1,0 +1,32 @@
+{
+  "result_sha256": "635ce952687f530cd006dda8619087ec8cbd75bdadc7e70bada76a901386aa35",
+  "groups": {
+    "src/trader/sys/service/paper_execution.py": [],
+    "src/trader/sys/service/paper_service.py": [
+      {
+        "line": 908,
+        "kind": "error",
+        "message": "\"object\" object is not iterable  [misc]"
+      },
+      {
+        "line": 909,
+        "kind": "error",
+        "message": "Cannot determine type of \"state\"  [has-type]"
+      },
+      {
+        "line": 912,
+        "kind": "error",
+        "message": "Returning Any from function declared to return \"NativeQuoteInputs | None\"  [no-any-return]"
+      }
+    ],
+    "tests/unit/service/test_default_paper_execution.py": [
+      {
+        "line": 1705,
+        "kind": "error",
+        "message": "Incompatible types in assignment (expression has type \"NativePaperExecution | None\", variable has type \"NativePaperExecution\")  [assignment]"
+      }
+    ]
+  },
+  "identity": true,
+  "no_autorepair": true
+}

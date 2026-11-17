@@ -1,0 +1,40 @@
+--- r2/src/trader/sys/service/paper_service.py
++++ typing/src/trader/sys/service/paper_service.py
+@@ -1395,7 +1395,10 @@
+     owned: Callable[..., object],
+     original: Callable[..., dict[str, object]],
+ ) -> tuple[
+-    Callable[..., object],
++    Callable[
++        ...,
++        tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]],
++    ],
+     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
+     Callable[[object], object],
+ ]:
+@@ -1822,7 +1825,10 @@
+     Callable[[NativePaperService, _Inputs], None],
+     Callable[..., _Inputs | None],
+     Callable[[], None],
+-    Callable[..., object],
++    Callable[
++        ...,
++        tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]],
++    ],
+     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
+     Callable[[NativePaperService], NativePaperInputs | None],
+     Callable[[object], object],
+--- r2/tests/unit/service/test_default_paper_execution.py
++++ typing/tests/unit/service/test_default_paper_execution.py
+@@ -1702,8 +1702,9 @@
+                     owner = staged[2]
+                 else:
+                     assert await service.start() is service.runtime
+-                    owner = service._execution
+-                    assert owner is not None
++                    started_owner = service._execution
++                    assert started_owner is not None
++                    owner = started_owner
+             assert len(rows) == 1
+             assert rows[0][2] is owner
+             await _check_original_recovery_result(owner, state, saved)

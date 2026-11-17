@@ -1,0 +1,22 @@
+{
+  "status": "PASS_PUBLIC_FILEFINDER_RESOLUTION_CONTROLS_NO_CODE_EXECUTED",
+  "checks": [
+    "tagged_cache_without_source_not_found",
+    "legacy_cache_without_source_is_found_and_must_remain_strict",
+    "new_source_changes_resolution_and_must_not_be_waived",
+    "source_less_package_cache_yields_namespace_only_not_bytecode_loader"
+  ],
+  "count": 4,
+  "actual_source_loader_file_sha256": "3562b2fe92d20c72c29d21614c354703989974cb9cd867b57c56d2f0484c0dd9",
+  "source_suffixes": [
+    ".py",
+    ".pyw"
+  ],
+  "bytecode_suffixes": [
+    ".pyc"
+  ],
+  "limitations": [
+    "normal fixed FileFinder import only; direct arbitrary file loaders excluded by pinned caller closure",
+    "source-present or legacy.pyc cases retain strict authentication"
+  ]
+}

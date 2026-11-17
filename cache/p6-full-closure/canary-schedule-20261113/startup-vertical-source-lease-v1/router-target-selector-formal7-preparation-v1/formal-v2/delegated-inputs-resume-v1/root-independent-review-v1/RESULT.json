@@ -1,0 +1,43 @@
+{
+  "status": "SOURCE_C0_BOUNDED_RESUME_DELTA",
+  "reviewer": "Root nonauthor",
+  "source_sha256": "5347bd1b854a9a53531984b6f14e5bf2ee0fc134667ae48d36d37bf112b6f3ff",
+  "base_sha256": "db9c85b3ef8fb0729a5ba19119afabe0e89552caec200a12709b3eb7cae766f6",
+  "changed_definitions": [
+    "authenticate_pyc",
+    "capture",
+    "classify_bytecode",
+    "distribution_capture"
+  ],
+  "new_definitions": [
+    "input_metadata_stamp",
+    "load_resume",
+    "require_source_filename",
+    "reuse_static"
+  ],
+  "lease_sha256": "726bdb03803df38fe3ee1384cd9be85b910b8e1f38945de08a151a78787f8de5",
+  "controls": {
+    "reported_and_read": 8,
+    "executed_by_root": false,
+    "sha256": "fee8fcbe7f8f02806fe2cc9711bd307307944b007dfd25616c66329ff4bb2767"
+  },
+  "closed": [
+    "Same-source lexical co_filename normalization rejects escape/protected/ambiguous names before access and retains compiled-code equality",
+    "Scripts role follows fixed actual -m mypy import paths rather than wheel RECORD ownership",
+    "Static reuse is pinned to original complete failed journal, current RECORD manifest, and attested nonbytecode-input lease",
+    "Each current pyc is read and SHA checked before compile-proof reuse; changed cache is individually authenticated",
+    "Selected caches join current metadata fence; optional paired resume preserves full AFTER mode",
+    "False global no-execution and bytecode-immutability predicates removed"
+  ],
+  "limits": [
+    "SOURCE review only; actual capture UNRUN",
+    "not whole reader-C0 or gate PASS",
+    "Rsrc strict authentication unchanged; actual source/delegate BEFORE-AFTER and DEFAULT PG still required",
+    "all failed captures and previous proposals retained"
+  ],
+  "review_orchestration_failure": {
+    "first_attempt": "Wrong lease evidence parent in Root review orchestration; failed before result write",
+    "corrected": "Read exact formal-v2/STATIC_INPUT_LEASE.json and verified its published SHA; no product/gate execution"
+  },
+  "next": "Adopt exact helper, bind exact reviewed lease contract, execute remaining capture, then judge full reader closure before DEFAULT PG"
+}

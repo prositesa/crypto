@@ -1,0 +1,111 @@
+{
+  "status": "PREPARED_BINDING_ADDENDUM_NOT_EXECUTED",
+  "file": "RUN_TAIL_CAPTURE_CURRENT.py",
+  "sha256": "68e3e510f5cc4f61862168edeb80997b22bd7667b2c2d9eed31ed9051bbf2f7d",
+  "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\RUN_TAIL_CAPTURE_V5.py",
+  "original_sha256": "e6f0d854586c04c08764ff255b3a16fdac66b90b2cac0322c47287e4612237f7",
+  "inverse_byte_exact": true,
+  "syntax_compiles": true,
+  "original_unchanged": true,
+  "replacements": [
+    {
+      "old": "P = Path(__file__).parent",
+      "new": "P = Path(__file__).parent.parent",
+      "count": 1
+    },
+    {
+      "old": "D = P / \"source-cut-v1\"",
+      "new": "D = Path(__file__).parent",
+      "count": 1
+    },
+    {
+      "old": "driver = P / \"delegated-inputs-orphan-rsrc-v1/TAIL_ONLY_v5.py\"",
+      "new": "driver = D / \"TAIL_ONLY_CURRENT.py\"",
+      "count": 1
+    },
+    {
+      "old": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+      "new": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69",
+      "count": 1
+    },
+    {
+      "old": "ORPHAN_TAIL_CONTRACT.json",
+      "new": "TAIL_CONTRACT.json",
+      "count": 1
+    },
+    {
+      "old": "INPUT_BEFORE5",
+      "new": "INPUT_BEFORE26E",
+      "count": 4
+    }
+  ],
+  "ast_changes": [
+    {
+      "path": "Module.body[4].value.value",
+      "old": {
+        "ast_type": "Call",
+        "source": "Path(__file__)"
+      },
+      "new": {
+        "ast_type": "Attribute",
+        "source": "Path(__file__).parent"
+      }
+    },
+    {
+      "path": "Module.body[5].value",
+      "old": {
+        "ast_type": "BinOp",
+        "source": "P / 'source-cut-v1'"
+      },
+      "new": {
+        "ast_type": "Attribute",
+        "source": "Path(__file__).parent"
+      }
+    },
+    {
+      "path": "Module.body[8].value.left.id",
+      "old": "P",
+      "new": "D"
+    },
+    {
+      "path": "Module.body[8].value.right.value",
+      "old": "delegated-inputs-orphan-rsrc-v1/TAIL_ONLY_v5.py",
+      "new": "TAIL_ONLY_CURRENT.py"
+    },
+    {
+      "path": "Module.body[11].test.comparators[0].value",
+      "old": "914464f1110abd0df389aab21dabd7ea216d0ae7e473032c5a27f7d45cb8428c",
+      "new": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69"
+    },
+    {
+      "path": "Module.body[12].value.right.value",
+      "old": "ORPHAN_TAIL_CONTRACT.json",
+      "new": "TAIL_CONTRACT.json"
+    },
+    {
+      "path": "Module.body[13].value.right.value",
+      "old": "INPUT_BEFORE5.json",
+      "new": "INPUT_BEFORE26E.json"
+    },
+    {
+      "path": "Module.body[17].value.func.value.right.value",
+      "old": "INPUT_BEFORE5.stdout",
+      "new": "INPUT_BEFORE26E.stdout"
+    },
+    {
+      "path": "Module.body[18].value.func.value.right.value",
+      "old": "INPUT_BEFORE5.stderr",
+      "new": "INPUT_BEFORE26E.stderr"
+    },
+    {
+      "path": "Module.body[20].value.func.value.right.value",
+      "old": "INPUT_BEFORE5_RESULT.json",
+      "new": "INPUT_BEFORE26E_RESULT.json"
+    }
+  ],
+  "P": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2",
+  "D": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1",
+  "driver_sha256": "c50ce6f2a0d8f14bcf34d35c936177ec710f02ae2a55d2e3ee5e46abe7119f69",
+  "output_label": "INPUT_BEFORE26E",
+  "no_inputs_or_pg_executed": true
+}

@@ -1,0 +1,529 @@
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -102,6 +102,8 @@
+     _CleanupErrors = tuple[type[BaseExceptionGroup[BaseException]], tuple[type[BaseException], ...]]
+ 
+ 
++_RETIREMENT_ANCHOR = object()
++
+ _ISSUED: weakref.WeakKeyDictionary[
+     NativePaperExecution, tuple[weakref.ReferenceType[object] | None, ...]
+ ] = weakref.WeakKeyDictionary()
+@@ -302,7 +304,7 @@
+         self._startup = self._recovery = None
+         self._events: asyncio.Task[None] | None = None
+         self._market: asyncio.Task[None] | None = None
+-        self._closing: asyncio.Task[None] | None = None
++        self._closing: asyncio.Task[tuple[BaseException, ...]] | None = None
+         self._requests: set[asyncio.Task[object]] = set()
+         self._dirty, self._observed_dirty = 0, -1
+         self._last_error: BaseException | None = None
+@@ -386,6 +388,7 @@
+                 )
+             ),
+             None,
++            None,
+         )
+ 
+     def _current(self, *, retiring: bool = False) -> None:
+@@ -415,10 +418,10 @@
+         )
+         if (
+             expected is None
+-            or len(expected) != len(values)
++            or len(expected) != len(values) + 1
+             or any(
+                 (None if reference is None else reference()) is not value
+-                for reference, value in zip(expected, values, strict=True)
++                for reference, value in zip(expected[:-1], values, strict=True)
+             )
+         ):
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_UNISSUED_OWNER")
+@@ -614,7 +617,7 @@
+             len(self._keys) * 4 + 3,
+             FeedPolicy.CONFLATE_BY_KEY,
+         )
+-        _ISSUED[self] = (*_ISSUED[self][:-1], weakref.ref(self._subscription))
++        _ISSUED[self] = (*_ISSUED[self][:-2], weakref.ref(self._subscription), _ISSUED[self][-1])
+         self._events = self._loop.create_task(self._read_events(held, guard))
+         self._events.add_done_callback(_task_finished)
+         await self._wait_public_keys(deadline, held, guard)
+@@ -1053,7 +1056,9 @@
+     @property
+     def pending(self) -> int:
+         _owner_current(self, retiring=True)
+-        return sum(not task.done() for task in self._requests)
++        reference = _ISSUED[self][-1]
++        retirement = None if reference is None else reference()
++        return sum(task is not retirement and not task.done() for task in self._requests)
+ 
+     async def close(self) -> None:
+         held = _hold_execution_definition()
+@@ -1076,18 +1081,89 @@
+         ):
+             raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+         resume(held, self, retiring=True, error=error)
+-        if self._closing is None:
++        errors = await NativePaperExecution._drain(self)
++        if errors:
++            raise BaseExceptionGroup("PAPER execution retained operation failures", errors)
++
++    async def _drain(self) -> tuple[BaseException, ...]:
++        """Return prior errors only after this owner's original physical retirement."""
++        held = _hold_execution_definition()
++        candidate: object = _execution_resume
++        if not _is_resume_function(candidate):
++            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        guard: _ResumeExecution = (
++            candidate,
++            candidate.__code__,
++            candidate.__globals__,
++            NativePaperExecutionUnavailable,
++        )
++        resume, resume_code, resume_home, error = guard
++        if (
++            resume.__code__ is not resume_code
++            or resume.__globals__ is not resume_home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        resume(held, self, retiring=True, error=error)
++        issued = _ISSUED[self]
++        reference = issued[-1]
++        storage = object.__getattribute__(self, "__dict__")
++        anchored = storage.get(_RETIREMENT_ANCHOR)
++        changed = False
++        if reference is None:
++            if anchored is not None:
++                raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
++            changed = self._closing is not None
+             self._closed = True
+-            self._closing = self._loop.create_task(self._close(held, guard, self._requests))
+-            self._closing.add_done_callback(_task_finished)
+-        await asyncio.shield(self._closing)
++            start: asyncio.Future[None] = self._loop.create_future()
++            closing = self._loop.create_task(
++                NativePaperExecution._close(self, held, guard, self._requests, start)
++            )
++            # The already-issued row owns this exact Task, before any callback
++            # or awaited retirement. The existing requests set retains its work.
++            _ISSUED[self] = (*issued[:-1], weakref.ref(closing))
++            storage[_RETIREMENT_ANCHOR] = closing
++            self._requests.add(closing)
++            if not changed:
++                self._closing = closing
++            closing.add_done_callback(_task_finished)
++            start.set_result(None)
++        else:
++            retained = reference()
++            if type(retained) is not asyncio.Task or anchored is not retained:
++                raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
++            closing = retained
++            changed = self._closing is not closing
++        result: tuple[BaseException, ...] = await asyncio.shield(closing)
++        if (
++            resume.__code__ is not resume_code
++            or resume.__globals__ is not resume_home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        resume(held, self, retiring=True, error=error)
++        reference = _ISSUED[self][-1]
++        if (
++            changed
++            or self._closing is not closing
++            or storage.get(_RETIREMENT_ANCHOR) is not closing
++            or reference is None
++            or reference() is not closing
++        ):
++            raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
++        return result
+ 
+     async def _close(
+         self,
+         held: _HeldExecution,
+         guard: _ResumeExecution,
+         requests: set[asyncio.Task[object]],
+-    ) -> None:
++        start: asyncio.Future[None],
++    ) -> tuple[BaseException, ...]:
+         resume, resume_code, resume_home, error = guard
+         errors: list[BaseException] = []
+         cleanup_guard, cleanup_code, cleanup_home = held[2][:3]
+@@ -1100,6 +1176,17 @@
+         ):
+             raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+         resume(held, self, retiring=True, error=error)
++        await asyncio.shield(start)
++        if (
++            resume.__code__ is not resume_code
++            or resume.__globals__ is not resume_home
++            or resume.__closure__ is not None
++            or resume.__defaults__ is not None
++            or resume.__kwdefaults__ is not None
++        ):
++            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
++        resume(held, self, retiring=True, error=error)
++        retirement = _execution_retirement_task(self)
+         native_isinstance, native_base = isinstance, BaseException
+         original_exception = _exception_test(native_isinstance, native_base)
+ 
+@@ -1115,7 +1202,7 @@
+             dict.fromkeys(
+                 task
+                 for task in (self._startup, self._events, self._market, *requests)
+-                if task is not None
++                if task is not None and task is not retirement
+             )
+         )
+         if tasks:
+@@ -1137,7 +1224,11 @@
+                 )
+             raise error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")
+         cleanup_guard(held, self, guard, errors, failure_types)
+-        if self._recovery is not None or self._startup is not None or requests:
++        if (
++            self._recovery is not None
++            or self._startup is not None
++            or any(task is not retirement for task in requests)
++        ):
+             try:
+                 await NativePaperFinancialSource.quiesce_economic(self._financial)
+             except native_base as failure:
+@@ -1165,8 +1256,7 @@
+         self._admission.close()
+         self._settings.close()
+         self._prices.close()
+-        if errors:
+-            raise native_group("PAPER execution retained operation failures", errors)
++        return tuple(errors)
+ 
+ 
+ def _execution_cleanup_resume(
+@@ -1226,6 +1316,15 @@
+                     raise error("PAPER_EXECUTION_RETAINED_DEFINITION_CHANGED")
+     held[1][0]()
+     held[0][0](owner, retiring=retiring)
++
++
++def _execution_retirement_task(owner: NativePaperExecution) -> asyncio.Task[object]:
++    _owner_current(owner, retiring=True)
++    retirement = asyncio.current_task()
++    reference = _ISSUED[owner][-1]
++    if retirement is None or reference is None or reference() is not retirement:
++        raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
++    return retirement
+ 
+ 
+ def _exception_test(
+@@ -1553,6 +1652,7 @@
+     ("start", NativePaperExecution.start),
+     ("recover", vars(NativePaperExecution)["_recover_before_s9"]),
+     ("close", NativePaperExecution.close),
++    ("drain", vars(NativePaperExecution)["_drain"]),
+     ("require", _require_execution),
+     ("state", _execution_state),
+     ("submit", NativePaperExecution.submit),
+--- a/src/trader/sys/service/paper_service.py
++++ b/src/trader/sys/service/paper_service.py
+@@ -1060,7 +1060,10 @@
+     execution = _raw_storage(owner).get("_execution") if staged is None else staged[2]
+     if execution is not None:
+         try:
+-            await _service_execution_operation("close")(execution)
++            retained: tuple[BaseException, ...] = await _service_execution_operation("drain")(
++                execution
++            )
++            errors.extend(retained)
+         except BaseException as failure:
+             errors.append(failure)
+             raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -5,7 +5,7 @@
+ import asyncio
+ import json
+ import sys
+-from contextlib import asynccontextmanager, contextmanager, nullcontext
++from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
+ from types import FunctionType
+ from typing import TYPE_CHECKING
+ 
+@@ -36,6 +36,7 @@
+ from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
+ from trader.sys.power.boot import read_boot_id
+ from trader.sys.service import paper_execution, paper_financial_source, paper_service
++from trader.sys.service.paper_clock import NativePaperClockBundle
+ from trader.sys.service.paper_entry import NativePaperEntryAdmission
+ from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
+ from trader.sys.service.paper_runtime import NativePaperRuntime
+@@ -1890,3 +1891,265 @@
+         assert str(retired) == "PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED"
+ 
+     run_async(scenario())
++
++
++@contextmanager
++def _fail_after_actual_hub_start(
++    owner: NativePaperExecution, failure: RuntimeError
++) -> Iterator[list[bool]]:
++    """Fail the original retained Task only after its real Hub startup returns."""
++    code = MarketHub.start.__code__
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(tools) if name is None)
++    local = monitor.get_local_events(tool, code)
++    seen: list[bool] = []
++
++    def returned(actual: object, _offset: int, _value: object) -> None:
++        if actual is code and not seen and sys._getframe(1).f_locals.get("self") is owner._hub:
++            seen.append(True)
++            raise failure
++
++    monitor.use_tool_id(tool, "failed-original-hub-start-task")
++    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
++    try:
++        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield seen
++    finally:
++        monitor.set_local_events(tool, code, local)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++@contextmanager
++def _actual_retirement_returns(
++    service: NativePaperService, owner: NativePaperExecution
++) -> Iterator[list[tuple[str, object]]]:
++    """Observe only completed original cleanup, never a mutable closed flag."""
++    targets = (
++        ("execution", NativePaperExecution._close.__code__, owner),
++        ("hub", MarketHub.stop.__code__, owner._hub),
++        ("contexts", AsyncExitStack.aclose.__code__, service._contexts),
++        ("clock", NativePaperClockBundle.quiesce.__code__, service._clock),
++        ("runtime", NativePaperRuntime.close.__code__, service._runtime),
++    )
++    monitor = sys.monitoring
++    tools = tuple(monitor.get_tool(index) for index in range(6))
++    tool = next(index for index, name in enumerate(tools) if name is None)
++    local = tuple((code, monitor.get_local_events(tool, code)) for _, code, _ in targets)
++    rows: list[tuple[str, object]] = []
++
++    def returned(actual: object, _offset: int, value: object) -> None:
++        instance = sys._getframe(1).f_locals.get("self")
++        for label, code, expected in targets:
++            if actual is code and instance is expected:
++                assert len(rows) < len(targets)
++                rows.append((label, value))
++
++    monitor.use_tool_id(tool, "actual-native-retirement-returns")
++    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
++    try:
++        for _label, code, _expected in targets:
++            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
++        yield rows
++    finally:
++        for code, events in local:
++            monitor.set_local_events(tool, code, events)
++        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
++        monitor.free_tool_id(tool)
++        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
++
++
++async def _failed_start_retirement_scenario(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: RuntimeError
++) -> None:
++    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++        with (
++            _fail_after_actual_hub_start(owner, failure) as seen,
++            pytest.raises(RuntimeError) as started,
++        ):
++            await service.start_execution()
++        assert started.value is failure
++        assert seen == [True]
++        original_start = owner._startup
++        assert original_start is not None
++        assert original_start.exception() is failure
++        with _actual_retirement_returns(service, owner) as returned:
++            with pytest.raises(BaseExceptionGroup) as public:
++                await owner.close()
++            assert tuple(_exception_leaves(public.value)) == (failure,)
++            original_close = owner._closing
++            assert original_close is not None
++            assert original_close.result() == (failure,)
++            assert not owner._requests
++            with pytest.raises(RuntimeError) as retired:
++                await service.close()
++            assert retired.value is failure
++            assert owner._closing is original_close
++        assert [label for label, _value in returned] == [
++            "execution",
++            "hub",
++            "contexts",
++            "clock",
++            "runtime",
++        ]
++        assert returned[0][1] == (failure,)
++        assert service._runtime_job is not None
++        assert service._runtime_job.physical_reaped
++
++
++def test_failed_actual_start_drains_borrowers_and_preserves_original_error(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        failure = RuntimeError("actual original Hub.start return failure")
++        with pytest.raises(RuntimeError) as final:
++            await _failed_start_retirement_scenario(tmp_path, monkeypatch, failure)
++        assert final.value is failure
++
++    run_async(scenario())
++
++
++@asynccontextmanager
++async def _foreign_close_task(
++    *, done: bool
++) -> AsyncIterator[tuple[asyncio.Task[None], list[bool]]]:
++    leave = asyncio.Event()
++    calls: list[bool] = []
++
++    async def foreign() -> None:
++        await leave.wait()
++        calls.append(True)
++
++    task = asyncio.create_task(foreign())
++    try:
++        if done:
++            leave.set()
++            await task
++        yield task, calls
++    finally:
++        leave.set()
++        await task
++
++
++@pytest.mark.parametrize("damage", ["pending", "current", "done"])
++def test_original_close_task_survives_live_field_substitution(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    async def scenario() -> None:
++        async with (
++            _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner),
++            _foreign_close_task(done=damage == "done") as (foreign_task, calls),
++        ):
++            await service.start_execution()
++            observer = None
++            actual_close = None
++            try:
++                with _pause_request_market(owner) as (entered, release):
++                    intent = _actual_new_intent(owner)
++                    deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                    pending = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                    try:
++                        assert await asyncio.to_thread(
++                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                        )
++                        observer = asyncio.create_task(owner.close())
++                        await asyncio.sleep(0)
++                        actual_close = owner._closing
++                        assert actual_close is not None
++                        assert actual_close in owner._requests
++                        replacement = (
++                            asyncio.current_task() if damage == "current" else foreign_task
++                        )
++                        assert replacement is not None
++                        monkeypatch.setattr(owner, "_closing", replacement)
++                        assert not observer.done()
++                    finally:
++                        release.set()
++                    await pending
++                    with pytest.raises(
++                        NativePaperExecutionUnavailable,
++                        match="PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED",
++                    ):
++                        await observer
++                assert actual_close.done()
++                assert actual_close.result() == ()
++                assert not owner._requests
++                if damage != "done":
++                    assert not foreign_task.done()
++                    assert calls == []
++            finally:
++                if actual_close is not None:
++                    monkeypatch.setattr(owner, "_closing", actual_close)
++                if observer is not None and not observer.done():
++                    await observer
++            await owner.close()
++            assert owner._closing is actual_close
++
++    run_async(scenario())
++
++
++def test_cancelled_close_observer_retains_original_drain_task(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            with _pause_request_market(owner) as (entered, release):
++                intent = _actual_new_intent(owner)
++                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                pending = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                try:
++                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    observer = asyncio.create_task(owner.close())
++                    await asyncio.sleep(0)
++                    actual_close = owner._closing
++                    assert actual_close is not None
++                    observer.cancel()
++                    with pytest.raises(asyncio.CancelledError):
++                        await observer
++                    assert actual_close in owner._requests
++                    assert not actual_close.done()
++                    assert not actual_close.cancelled()
++                    assert service.market_runtime is not None
++                finally:
++                    release.set()
++                await pending
++                await owner.close()
++                assert owner._closing is actual_close
++                assert actual_close.result() == ()
++                assert not owner._requests
++
++    run_async(scenario())
++
++
++def test_completed_original_close_result_survives_public_field_substitution(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (_service, owner):
++            await owner.close()
++            actual_close = owner._closing
++            assert actual_close is not None
++            assert actual_close.result() == ()
++            assert not owner._requests
++            leave = asyncio.Event()
++            foreign = asyncio.create_task(leave.wait())
++            try:
++                monkeypatch.setattr(owner, "_closing", foreign)
++                with pytest.raises(
++                    NativePaperExecutionUnavailable,
++                    match="PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED",
++                ):
++                    await owner.close()
++                assert not foreign.done()
++                assert actual_close.result() == ()
++            finally:
++                monkeypatch.setattr(owner, "_closing", actual_close)
++                leave.set()
++                await foreign
++            await owner.close()
++            assert owner._closing is actual_close
++
++    run_async(scenario())

@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-17T09:39:38.507782+00:00",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 0,
+          "stdout": "[]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "1c31a1f15374f026974d238a139219553369e34f773f2f789574436c2a53b1f9",
+      "checks": [
+        {
+          "args": [
+            "check",
+            "--output-format",
+            "json"
+          ],
+          "exit": 1,
+          "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"SIM117\",\n    \"end_location\": {\n      \"column\": 23,\n      \"row\": 1793\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 17,\n      \"row\": 1786\n    },\n    \"message\": \"Use a single `with` statement with multiple contexts instead of nested `with` statements\",\n    \"name\": \"multiple-with-statements\",\n    \"noqa_row\": 1786,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/multiple-with-statements\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"SIM117\",\n    \"end_location\": {\n      \"column\": 23,\n      \"row\": 1866\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_716d3a0b-6d1-1\\\\tests\\\\unit\\\\service\\\\test_default_paper_execution.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 17,\n      \"row\": 1863\n    },\n    \"message\": \"Use a single `with` statement with multiple contexts instead of nested `with` statements\",\n    \"name\": \"multiple-with-statements\",\n    \"noqa_row\": 1863,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/multiple-with-statements\"\n  }\n]",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "format",
+            "--check"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      ],
+      "compile": true
+    }
+  ],
+  "mypy": "UNRUN",
+  "runtime": "UNRUN"
+}

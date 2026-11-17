@@ -1,0 +1,182 @@
+{
+  "status": "FIXED_COMMIT_METADATA_COMPARISON_REFS_HELD",
+  "commits": {
+    "current26e": "26e25763635393fbf231bfbbd94b194acb3bc5be",
+    "old4da": "4da83b1f7c861010c6b55ee8cb8e6ee65d3d9ec4",
+    "basec187": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+    "frozenba89": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3"
+  },
+  "parents": {
+    "current26e": [
+      "26e25763635393fbf231bfbbd94b194acb3bc5be",
+      "4da83b1f7c861010c6b55ee8cb8e6ee65d3d9ec4"
+    ],
+    "old4da": [
+      "4da83b1f7c861010c6b55ee8cb8e6ee65d3d9ec4",
+      "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"
+    ],
+    "basec187": [
+      "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+      "ca17c2cd193bcecc2613697f897cb3c145985f14"
+    ],
+    "frozenba89": [
+      "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+      "a13bfc5ed28d5029afb7343af3f76a6c9c3eb0f9"
+    ]
+  },
+  "counts": {
+    "current26e": 2487,
+    "old4da": 2487,
+    "basec187": 2487,
+    "frozenba89": 2487
+  },
+  "comparisons": {
+    "current26e_vs_basec187": {
+      "changed_paths": [
+        "docs/HANDOFF.md",
+        "docs/spec/readme-answers.md"
+      ],
+      "changes": [
+        {
+          "path": "docs/HANDOFF.md",
+          "left": [
+            "100644",
+            "da6d8b2e647542d4aa575682eb3e02855e9c2f9f"
+          ],
+          "right": [
+            "100644",
+            "64c26eee52d5eb71d1422eb0ad50a80a59fe0102"
+          ]
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "left": [
+            "100644",
+            "0d1874fb7c1ca016715ab018d1ecef520bba6aa4"
+          ],
+          "right": [
+            "100644",
+            "24ae61de6737d39f7c0ac38884696a5625fed0b0"
+          ]
+        }
+      ],
+      "unchanged_count": 2485
+    },
+    "current26e_vs_old4da": {
+      "changed_paths": [
+        "docs/HANDOFF.md",
+        "docs/spec/readme-answers.md"
+      ],
+      "changes": [
+        {
+          "path": "docs/HANDOFF.md",
+          "left": [
+            "100644",
+            "da6d8b2e647542d4aa575682eb3e02855e9c2f9f"
+          ],
+          "right": [
+            "100644",
+            "c2ff7cc1fb16e021d8a721b4ef1b4f0581eb90a3"
+          ]
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "left": [
+            "100644",
+            "0d1874fb7c1ca016715ab018d1ecef520bba6aa4"
+          ],
+          "right": [
+            "100644",
+            "90e1352ee62dc98ea27db74584e5022015bcfebb"
+          ]
+        }
+      ],
+      "unchanged_count": 2485
+    },
+    "frozenba89_vs_current26e": {
+      "changed_paths": [
+        "docs/HANDOFF.md",
+        "docs/spec/readme-answers.md",
+        "scripts/linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py"
+      ],
+      "changes": [
+        {
+          "path": "docs/HANDOFF.md",
+          "left": [
+            "100644",
+            "504947f1d891ce9cc223c919e231f5a31a0d5dc1"
+          ],
+          "right": [
+            "100644",
+            "da6d8b2e647542d4aa575682eb3e02855e9c2f9f"
+          ]
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "left": [
+            "100644",
+            "24ae61de6737d39f7c0ac38884696a5625fed0b0"
+          ],
+          "right": [
+            "100644",
+            "0d1874fb7c1ca016715ab018d1ecef520bba6aa4"
+          ]
+        },
+        {
+          "path": "scripts/linux_gate.py",
+          "left": [
+            "100644",
+            "fee589ec3a1e8be99f7150f76bb8ad764fff6cc0"
+          ],
+          "right": [
+            "100644",
+            "020da99f85adac2b4e8687dc5eb42655d2d24c7c"
+          ]
+        },
+        {
+          "path": "tests/unit/scaffold/test_linux_gate.py",
+          "left": [
+            "100644",
+            "606bac3b4ad8d6f8fdd22a117ea13961a1800977"
+          ],
+          "right": [
+            "100644",
+            "6a95d563e136ffb7aed12ffe5baa1afef71e0266"
+          ]
+        },
+        {
+          "path": "tests/unit/scaffold/test_linux_gate_router.py",
+          "left": [
+            "100644",
+            "c7bf5b54932368dd8d1f31de9435844cabf2a13d"
+          ],
+          "right": [
+            "100644",
+            "126595b364533869c31f6b69800b48239c2d55a6"
+          ]
+        }
+      ],
+      "unchanged_count": 2482
+    }
+  },
+  "before_refs": {
+    "HEAD": "1ffcef96dd803da402e7fcc5d75ca67856eb077e",
+    "origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "after_refs": {
+    "HEAD": "1ffcef96dd803da402e7fcc5d75ca67856eb077e",
+    "origin/main": "26e25763635393fbf231bfbbd94b194acb3bc5be"
+  },
+  "origin_matches26e": true,
+  "metadata_sha256": {
+    "current26e": "21180590fa9f489f56793b42ffe4292f3e98f0b3c812a24109001bf218098130",
+    "old4da": "9954c7f33e1ac35a540e7aa18698ce53b4445d34d46736f3876deb1404d85a4b",
+    "basec187": "e4e3c1621b96c56c2ef73a2be0f7b3bc170574f203a53a7d136cef92c935c165",
+    "frozenba89": "a4cb638cb71d81a397b1989ed90837c8a927da582fbeab103b13696e7a3dc434"
+  },
+  "body_reads": 0,
+  "git_mutations": false,
+  "status_or_diff_commands": false
+}

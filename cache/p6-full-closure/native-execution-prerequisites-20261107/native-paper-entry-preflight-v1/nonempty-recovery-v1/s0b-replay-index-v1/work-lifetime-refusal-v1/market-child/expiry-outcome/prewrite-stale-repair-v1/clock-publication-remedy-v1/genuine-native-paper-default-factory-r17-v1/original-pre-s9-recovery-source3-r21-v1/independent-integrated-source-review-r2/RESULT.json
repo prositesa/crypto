@@ -1,0 +1,103 @@
+{
+  "at": "2026-11-17T09:44:12.349308+00:00",
+  "reviewer": "/root/native_quote_integrated_review",
+  "status": "CLOSED0_SOURCE_ONLY",
+  "open_findings": 0,
+  "scope": "One integrated Source3 pre-S9 batch, final residual review reusing unchanged full R1/R2 analysis. No type/runtime acceptance.",
+  "freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\SOURCE_FREEZE_FINAL.json",
+    "sha256": "8495e8e9df7409f3ecd3812d8620790d41ef040744ae7de76b33ce07cfc0c315"
+  },
+  "inputs": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "r1_sha256": "3810b9f4275fff64f8fcb52f234d94ba178643ac2b061aa46efa89659dc75662",
+      "before_sha256": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+      "whole_RAW_inverse_verified": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\src\\trader\\sys\\service\\paper_service.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "sha256": "9e4fb77e48a51d61f3f7fa5fd1e9a215a04862e5fca921ad8bffbd728211183f",
+      "r1_sha256": "96b06c5c1ef704dbc5e268d7a8e8ede770b1f933de9523f1b05354027b8b70eb",
+      "before_sha256": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "whole_RAW_inverse_verified": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\src\\trader\\sys\\service\\paper_execution.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "sha256": "c589b610c5dd279e0012a8034cd632654d1a35922190fc78e72c49603cb44488",
+      "r1_sha256": "18b021a1e32c8f96ee24498e08bedf67e061e5c58d8bd1304964da6e61fee28c",
+      "before_sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "whole_RAW_inverse_verified": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\freeze-r2\\delivery\\tests\\unit\\service\\test_default_paper_execution.py"
+    }
+  ],
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\independent-integrated-source-review-r1\\RESULT.json",
+    "sha256": "d0f140964d1d24fca4c145d109326578cb4c01238c48782886daae9f036cb9bb"
+  },
+  "closed_findings": [
+    {
+      "id": "PRES9-R2-01",
+      "basis": "Final Service retains actual issued preview quote for quiesce before/publication and partial stage; original lower quote/runtime checks preserved. Service bytes unchanged from independently reviewed R1 repair."
+    },
+    {
+      "id": "PRES9-R2-02",
+      "basis": "Final original Store native_source validates exact MarketRuntime/currentimage before every new staged hub access, then sameSource binding checked. Service unchanged R1."
+    },
+    {
+      "id": "PRES9-FINAL-01",
+      "basis": "Only production residual change removes mutable self._recovery from _close gather tuple. Actual recovery remains in original identity-held _requests until successful await+reauth+fieldIS. On mismatch actual Task stays in ledger for physicalclose; foreignfieldTask is not awaited."
+    }
+  ],
+  "residual_control": {
+    "case": "running_caller",
+    "basis": "Original ExecEngine.resume PY_START replaces only recovery field with actual current outer caller Task; realTask is already proven in original request ledger. Recovery refuses mismatch. Same Service.close must complete, original ledger becomesempty, actual caller remains current and notdone. Previously this formed the caller->close->foreigncaller cycle. No fake financial DTO or alternateEngine."
+  },
+  "integrated_source_findings_closed": [
+    "Private stagedtuple andcontext retained until exact same recovery finishes, originalS9/configactivate run, then same objects published with no await between fieldwrites.",
+    "Original public runtime/clock getters remain gated by _market; quote/preview/execution fields stayNone beforepublication; public entry/settings API requires published execution.",
+    "Original market context constructs without Hub.start; no new Hub/network or financial sample added by pre-S9 staging.",
+    "Original context/config/repository and current Source5/Store/Native ownership remain unchanged; metadata association permits PENDING construction but confers no activation.",
+    "New recover operation itself and original ExecEngine.resume are included in existing full class/function census. Postawait full guard before fieldIS/S9 retained.",
+    "CREATED/SENT setup reaches original TX1/TX2 boundaries through actual same Service/engine; recovery observer forbids original dispatch write; original false/unknown/held assertions retained."
+  ],
+  "test_evidence": {
+    "original_cases": 43,
+    "new_cases": 7,
+    "total_cases": 50,
+    "original_top_function_AST_all_held": true,
+    "reserved_request_absent": true,
+    "new_rows": [
+      {
+        "name": "test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication",
+        "line": 1591,
+        "cases": 1
+      },
+      {
+        "name": "test_original_service_recovers_same_file_created_and_holds_sent_before_s9",
+        "line": 1717,
+        "cases": 2
+      },
+      {
+        "name": "test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original",
+        "line": 1779,
+        "cases": 3
+      },
+      {
+        "name": "test_original_staged_market_refuses_getter_before_original_hub_read",
+        "line": 1869,
+        "cases": 1
+      }
+    ]
+  },
+  "limitations": [
+    "All new Source3 type and Linux/native runtime checks remain Root work. No runtime execution/import/probe by reviewer.",
+    "Source8 native ReadyFalse reason remains independent UNKNOWN; this review does not fix it or grant firstENTRY success.",
+    "FullPhase5/6 acceptance, authoritative gates, deployment and verifiedmerge remain open."
+  ],
+  "source_edits": false,
+  "tests_or_Mypy_run": false
+}

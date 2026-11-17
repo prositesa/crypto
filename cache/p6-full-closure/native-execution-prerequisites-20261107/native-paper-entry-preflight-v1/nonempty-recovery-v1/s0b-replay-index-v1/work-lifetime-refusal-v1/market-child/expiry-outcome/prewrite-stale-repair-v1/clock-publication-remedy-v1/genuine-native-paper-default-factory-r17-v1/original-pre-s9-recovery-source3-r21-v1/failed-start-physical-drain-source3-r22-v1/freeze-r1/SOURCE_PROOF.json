@@ -1,0 +1,90 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "proofs": [
+    {
+      "logical_path": "src/trader/sys/service/paper_execution.py",
+      "changed_original_functions": [
+        "NativePaperExecution.__init__",
+        "NativePaperExecution._current",
+        "NativePaperExecution._start_market",
+        "NativePaperExecution.pending",
+        "NativePaperExecution.close",
+        "NativePaperExecution._close"
+      ],
+      "unchanged_functions_RAW_AST": 46,
+      "new_functions": [
+        "NativePaperExecution._drain",
+        "_execution_retirement_task"
+      ],
+      "whole_module_AST_inverse": true
+    },
+    {
+      "logical_path": "src/trader/sys/service/paper_service.py",
+      "changed_original_functions": [
+        "_close_service_execution"
+      ],
+      "unchanged_functions_RAW_AST": 78,
+      "new_functions": [],
+      "whole_module_AST_inverse": true
+    },
+    {
+      "logical_path": "tests/unit/service/test_default_paper_execution.py",
+      "changed_original_functions": [],
+      "unchanged_functions_RAW_AST": 108,
+      "new_functions": [
+        "_actual_retirement_returns",
+        "_actual_retirement_returns.returned",
+        "_fail_after_actual_hub_start",
+        "_fail_after_actual_hub_start.returned",
+        "_failed_start_retirement_scenario",
+        "_foreign_close_task",
+        "_foreign_close_task.foreign",
+        "test_cancelled_close_observer_retains_original_drain_task",
+        "test_cancelled_close_observer_retains_original_drain_task.scenario",
+        "test_completed_original_close_result_survives_public_field_substitution",
+        "test_completed_original_close_result_survives_public_field_substitution.scenario",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+        "test_failed_actual_start_drains_borrowers_and_preserves_original_error.scenario",
+        "test_original_close_task_survives_live_field_substitution",
+        "test_original_close_task_survives_live_field_substitution.scenario"
+      ],
+      "whole_module_AST_inverse": true
+    }
+  ],
+  "original50_testcases_unchanged": true,
+  "new6_case_AST": [
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_failed_actual_start_drains_borrowers_and_preserves_original_error",
+      "cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_original_close_task_survives_live_field_substitution",
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": "damage",
+          "values": [
+            "pending",
+            "current",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_cancelled_close_observer_retains_original_drain_task",
+      "cases": 1,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_default_paper_execution.py::test_completed_original_close_result_survives_public_field_substitution",
+      "cases": 1,
+      "parametrize": []
+    }
+  ],
+  "request_reserved_names": [],
+  "structural_debt": "Public close creator/join tail is split into private drain; H acceptance remains OPEN. Physical _close stays in place; extra gate/self-task exclusion/local immutable error return are explicit.",
+  "runtime": "UNRUN",
+  "mypy": "UNRUN"
+}

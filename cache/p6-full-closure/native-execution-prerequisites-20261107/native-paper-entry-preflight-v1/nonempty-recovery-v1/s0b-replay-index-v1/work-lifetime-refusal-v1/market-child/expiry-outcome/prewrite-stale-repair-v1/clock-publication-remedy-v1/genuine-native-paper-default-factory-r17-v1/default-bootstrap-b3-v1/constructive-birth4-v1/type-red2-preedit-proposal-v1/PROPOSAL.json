@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-17T09:15:19.019617+00:00",
+  "status": "READONLY_PREEDIT_PROPOSAL_AWAITING_ROOT_RECORDED_RELEASE",
+  "actual_result": "da71862457e84c54545daf8c0b73139fa17a0f37fe1c09a7c9131e101f6af8b9",
+  "changes": [
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "before_sha256": "a083bb38b221a1ad48ed6bce034c53b3d8df851af08058029aabadab8d470359",
+      "exact_removal": "            or not isinstance(fn, FunctionType)\n",
+      "reason": "The preceding exact type(fn) is not FunctionType guard remains first; reaching the removed operand already proves the actual native FunctionType. Preserve object tuple view and every other guard/operand/order."
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "before_sha256": "c4e29419a3272be747e259a87ebe6ba4e1eb55d4d8724ba6b39b4fe4e5faa7ec",
+      "function": "test_original_service_birth_holds_return_primitive_cells",
+      "after_existing_non_none_assert": "            owned_service: NativePaperService = service\n",
+      "finally_replacement": "                await operations.close(owned_service)\n",
+      "reason": "Capture the SAME original constructor result before operations.child(parent) is service causes Mypy to refine RHS service as optional. This is not a new owner or cast. Original None assertion, identity oracle, calls==[], callback restoration and close timing remain."
+    }
+  ],
+  "source_edits": false,
+  "held_Service": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+  "held_FullPathTest": "3c94b4bd0b8f3fcbaaf2a43d06c338d4f64409258b18e9e2c4f552236365f63b",
+  "constraints": "No Mypy/runtime/physicalW/Git/docs changes. No new Any/cast/ignore. Apply only after Root recorded release."
+}

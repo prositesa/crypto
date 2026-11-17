@@ -1,0 +1,44 @@
+{
+  "status": "ATTESTED_NONBYTECODE_INPUT_LEASE",
+  "source": {
+    "head": "41a7dcedfafbb21a93f618e206925989a8153444",
+    "tree": "b8a630efb05eee4eac333963ae540b37483fa6bd",
+    "count": 2487
+  },
+  "prior_capture_interval_start_utc": "2026-11-17T08:57:00Z",
+  "project_owner_facts": [
+    {
+      "owner": "Root-P5",
+      "reported": "No virtual-environment package or RECORD installation/edit and no intentional cache deletion or edit since 08:57. Mypy was used for two tests; Python may have created bytecode automatically."
+    },
+    {
+      "owner": "Root-P6",
+      "reported": "Canonical main/src and virtual-environment package bodies/RECORDs remain unmodified by this owner."
+    },
+    {
+      "owner": "PR207 repair owner through Root",
+      "reported": "No virtual-environment modification since the interval began; its Python commands use -I -B."
+    }
+  ],
+  "ongoing_lease": "Owners keep canonical src, installed non-bytecode package bodies and RECORD files fixed for PR206 input qualification and default PG; new work must coordinate before changing those inputs.",
+  "bytecode_immutable": false,
+  "no_intervening_execution_claim": false,
+  "reuse_boundary": "Reuse only authenticated static package facts under this recorded lease and exact current RECORD manifests. Read each current bytecode body and compare its digest before reusing its earlier compilation proof; individually authenticate any changed body.",
+  "authority": "Existing human-directed Phase5/6 coordination and immediate PR206 integration priority; this records owner facts and imposes no new product permission.",
+  "continuation_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\current26e-preparation-v1\\ROOT_BINDING_REVIEW.json",
+    "sha256": "d51c94a99cc2386de6bd489a8d90268ca5faceb8e54d69db78ee8fa37e3d51ac"
+  },
+  "prior_lease": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\STATIC_INPUT_LEASE.json",
+    "sha256": "726bdb03803df38fe3ee1384cd9be85b910b8e1f38945de08a151a78787f8de5"
+  },
+  "continuation_scope": {
+    "status": "CONTINUES_FOR_SAME_PR206_CURRENT_DOC_CUT",
+    "original_sha256": "726bdb03803df38fe3ee1384cd9be85b910b8e1f38945de08a151a78787f8de5",
+    "scope": "Canonical R/src and installed nonbytecode package bodies/RECORDs remain fixed under ongoing owner coordination; no changes by Root, PR207 owner or Root-P5 beyond isolated W/cache/main administrative docs reported.",
+    "bytecode_immutable": false,
+    "no_intervening_execution_claim": false,
+    "current_pyc_sha_and_changed_only_reauthentication_required": true
+  }
+}

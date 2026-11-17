@@ -1,0 +1,245 @@
+{
+  "task": "Producer observer 2 read-only feasibility, before any source claim",
+  "recommended_disposition": "UNATTRIBUTED bounded original-code event DATA is feasible. Exact PAPER-task correlation is NOT established under the no-current-accessor restriction; do not label those rows PAPER-owned.",
+  "baseline": {
+    "retired_observer1_original_test": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_default_paper_execution.py",
+      "lines": [
+        59,
+        98,
+        442,
+        477,
+        790,
+        816
+      ],
+      "sha256": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b"
+    },
+    "root_retirement_commit": "70f5373233133562f0a1c5c9ed49eae5be6d3dd3",
+    "source3_annotation_repair": "separate cache scope; no source3 file edited here"
+  },
+  "previous_causal_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\default-bootstrap-b3-v1\\constructive-birth4-v1\\native-ready-three-missing-causal-preflight-v1\\RESULT.json",
+    "sha256": "2f581b8ba6a3823b86437ddd964a013b273feb8b3091d58fa02366cff10d080e",
+    "facts": "one original Ready return: absent USD_M/COIN_M listing and mark counter zero; underlying producer cause not emitted"
+  },
+  "task_correlation": {
+    "passive_snapshot_possible": "The test can hold its genuine PAPER hub/session DATA before start_execution. At the sole original wait_until_ready PY_START, Hub.start has awaited MarketSession.start; _run populated _children and set entered. Native list-copy of those original Task identities is a passive ownership snapshot, not a source grant.",
+    "snapshot_refs": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+        "lines": [
+          385,
+          405,
+          445,
+          459,
+          722,
+          734
+        ],
+        "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+      }
+    ],
+    "missing_link": "Monitoring callbacks carry Code, instruction offset and event DATA only, not self/current Task. Original public Hub and PAPER Hub share the exact same code objects and event loop. A child Task identity set does not associate a later code event with any Task.",
+    "rejected_shortcut": "Do not infer task from event order, function name, coroutine Code, first event, matching time, or shared peer URL. Do not read frames/locals/tracebacks. Do not adopt a fresh matching task map as authority.",
+    "current_task_alternative": "A retained native _asyncio.current_task with preheld actual loop could perform a read-only identity comparison per event, but it is an additional live current-task accessor. Root must explicitly permit and source-qualify that exception before code; it is not included in recommended plan.",
+    "raw_python_map_rejected": "The local Python source shows _current_tasks for the Python implementation, then imports C current_task/_enter_task/_leave_task. Therefore reading the Python _current_tasks dict is not established as the C accelerator current state and must not be used as a substitute.",
+    "support_only_host_source": {
+      "path": "C:\\Python314\\Lib\\asyncio\\tasks.py",
+      "sha256": "3dc29324a51ba1d7a08b17c03a778b72dbb2921e66ee491f68cf6505837bc552",
+      "lines": [
+        37,
+        41,
+        1068,
+        1070,
+        1083,
+        1105,
+        1118,
+        1144
+      ],
+      "limitation": "read-only host source reference, not an executed native Linux 3.14.8 qualification or proof of private C state"
+    },
+    "plan_default": "No new Task accessor. All event rows carry attribution=UNATTRIBUTED. No unnecessary task snapshot is needed when it cannot be joined to events."
+  },
+  "observer_scope": {
+    "selector": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+    "entry_scope": "existing _owner_case context after original Service.start and declared peer installation, around unchanged start_execution; same original assertions/deadline/cleanup",
+    "source_changes_allowed_by_this_packet": false,
+    "next_authoring": "Root must record a test-only observer lease/selected attribution contract before implementation."
+  },
+  "original_event_plan": [
+    {
+      "role": "LISTING_READ_ONCE",
+      "operation": "UniverseRefresher.read_once",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\refresh.py",
+          "lines": [
+            175,
+            205
+          ],
+          "sha256": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433"
+        }
+      ],
+      "local_events": [
+        "PY_START",
+        "PY_RETURN"
+      ],
+      "global_filtered_events": [
+        "PY_UNWIND"
+      ],
+      "callback_signatures": {
+        "PY_START": "(code, instruction_offset)",
+        "PY_RETURN": "(code, instruction_offset, return_value)",
+        "PY_UNWIND": "(code, instruction_offset, exception)"
+      },
+      "return_data": "Only exact native True or False, otherwise INVALID_RETURN. False is the original caught MarketRestError path; True occurs after original tracker update and listing hook. No venue is available from this bool; never infer one by alternating order.",
+      "failure_data": "Escaped exception category from an explicitly retained class-identity label list; all other kinds OTHER_EXCEPTION. No message, repr, traceback or args.",
+      "attribution": "UNATTRIBUTED"
+    },
+    {
+      "role": "TRANSLATED_REST_FAILURE",
+      "operation": "BinanceMarketClient._fail",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\adapters\\binance\\market_client.py",
+          "lines": [
+            808,
+            827
+          ],
+          "sha256": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader_domain\\market_ports.py",
+          "lines": [
+            384,
+            411
+          ],
+          "sha256": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978"
+        }
+      ],
+      "local_events": [
+        "PY_RETURN"
+      ],
+      "global_filtered_events": [],
+      "callback_signatures": {
+        "PY_RETURN": "(code, instruction_offset, return_value)"
+      },
+      "return_data": "Require exact original MarketRestError native kind. Read original exception args via retained native descriptor, only to classify a single exact string prefix exchange_info: or coin_m_exchange_info:; emit USD_M/COIN_M label only, never message text. Match fault by identity against retained MarketRestFault members, emit fixed enum labels. Optional http_status/retry_after_ns/asked_wait_s/exchange_code must be exact int or None; no URLs, headers, bodies, credentials. If descriptor/layout/values differ emit UNKNOWN_DATA. Non-listing failures count separately without field output.",
+      "failure_data": "No manufactured error and no _fail invocation by observer.",
+      "attribution": "UNATTRIBUTED: a matching listing failure can belong to either original Hub"
+    },
+    {
+      "role": "TRACKER_UPDATE",
+      "operation": "UniverseTracker.update",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\universe.py",
+          "lines": [
+            103,
+            114,
+            291,
+            338
+          ],
+          "sha256": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373"
+        }
+      ],
+      "local_events": [
+        "PY_START",
+        "PY_RETURN"
+      ],
+      "global_filtered_events": [
+        "PY_UNWIND"
+      ],
+      "callback_signatures": {
+        "PY_START": "(code, instruction_offset)",
+        "PY_RETURN": "(code, instruction_offset, return_value)",
+        "PY_UNWIND": "(code, instruction_offset, exception)"
+      },
+      "return_data": "Require exact original frozen-slot UniverseUpdate. Prehold actual native slot descriptors before await; read venue by identity against original USD_M/COIN_M enum members and initial as exact bool. Do not copy records/changes/symbols/Root.",
+      "failure_data": "Same fixed exception-category labels only.",
+      "attribution": "UNATTRIBUTED"
+    },
+    {
+      "role": "SESSION_JOB_HANDLED",
+      "operation": "MarketSession._guard",
+      "refs": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\src\\trader\\marketdata\\session.py",
+          "lines": [
+            471,
+            481
+          ],
+          "sha256": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d"
+        }
+      ],
+      "local_events": [],
+      "global_filtered_events": [
+        "EXCEPTION_HANDLED"
+      ],
+      "callback_signatures": {
+        "EXCEPTION_HANDLED": "(code, instruction_offset, exception)"
+      },
+      "return_data": "None. This event reports the original caught exception rather than calling any health/diagnostic getter.",
+      "failure_data": "Fixed exception-category label only; no message or traceback. This code guards all jobs of both Hubs, so do not label it universe/PAPER.",
+      "attribution": "UNATTRIBUTED_ANY_MARKET_JOB"
+    }
+  ],
+  "mechanism_evidence": {
+    "PY_UNWIND_signature": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_contract_prices.py",
+      "lines": [
+        708,
+        729
+      ],
+      "sha256": "64dff78a475bb60cbc34d115479a549b6c743cd9e72362626328d8fc57172827"
+    },
+    "EXCEPTION_HANDLED_signature_and_global_only_filter": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_716d3a0b-6d1-1\\tests\\unit\\service\\test_native_paper_primary_effect_receiver.py",
+      "lines": [
+        2658,
+        2664,
+        2687,
+        2718
+      ],
+      "sha256": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6"
+    },
+    "restriction": "Reuse event signature/mask restoration only. The latter existing observer uses frames elsewhere: explicitly DO NOT reuse those frame/locals/traceback reads."
+  },
+  "caps_and_retirement": {
+    "code_roles": 4,
+    "retained_row_cap": 32,
+    "per_role_row_cap": 8,
+    "outside_cap": "integer counts and overflow flag only; no unbounded payload list",
+    "before_first_await": "Hold exact original code objects, original native primitives, error kind/enum identity tables, slot/args descriptors and output formatter. Capture current tool/masks/callbacks before changes.",
+    "global_events": "PY_UNWIND and EXCEPTION_HANDLED only as required by original API; first callback action rejects every Code outside fixed role set before any event DATA access. No LINE/BRANCH tracing.",
+    "on_every_exit": "Restore previous global and local masks and callbacks, release only acquired tool id, prove original tool tuple; preserve first product exception and do not turn diagnostic output into a result.",
+    "no_mutation": "No modified method/class/global/frame/Root/clock/data callback, no retry or producer call by observer, no additional market/health/readiness accessor."
+  },
+  "interpretation_limits": [
+    "Captured failure code/venue identifies original function output, not a PAPER task until an approved task join exists.",
+    "No event does not prove no HTTP attempt: cap, earlier failure, owner or missing instrumentation must stay explicit.",
+    "This observer is diagnostic only, not a source repair or gate."
+  ],
+  "inputs_before": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_contract_prices.py": "64dff78a475bb60cbc34d115479a549b6c743cd9e72362626328d8fc57172827",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6"
+  },
+  "inputs_after": {
+    "src/trader/marketdata/session.py": "fa14f436f7949e98da929a58dce803ed980dfb6b35f46cfd76e1e5d37aefa56d",
+    "src/trader/marketdata/refresh.py": "49871f1016911ceed1d87ed95259dbc59b9849f8f90de115ff60383c1e186433",
+    "src/trader/marketdata/universe.py": "371874fffd589444c6fbe365a71018c5b22e426893fbb9d2faad991f629d9373",
+    "src/trader/adapters/binance/market_client.py": "0354c27d958ef7efba458ac78aaab973cbabf76533a9e17055aac9bced0050f6",
+    "src/trader_domain/market_ports.py": "e193a093453407443a0bc486a812ca75b0418677eda73ba929d1ebdbe761f978",
+    "tests/unit/service/test_default_paper_execution.py": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+    "tests/unit/service/test_native_paper_contract_prices.py": "64dff78a475bb60cbc34d115479a549b6c743cd9e72362626328d8fc57172827",
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": "7ee352201d44f36c2d4bc588930c2e4ed1bbc09660cd04aa4b2028ed081a61a6"
+  },
+  "source_changes": false,
+  "runtime": false,
+  "imports": false
+}

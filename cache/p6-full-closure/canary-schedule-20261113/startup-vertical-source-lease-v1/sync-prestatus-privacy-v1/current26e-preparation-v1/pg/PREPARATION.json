@@ -1,0 +1,76 @@
+{
+  "status": "PG207_DISPATCH_SOURCE_PREPARED_NOT_EXECUTED",
+  "source": {
+    "head": "34324696eb8c6ef037863ff17c610078d63f221a",
+    "tree": "e01dcd4a6e9c53efe274f7e83e5554478cdd8ebc",
+    "count": 2487
+  },
+  "guard_sha256": "5e27783f8f9fab70693873679e456feac85949edff088a0cfd0d1bf27499f946",
+  "dispatcher_sha256": "f5fe00ce90002e09c35b296eca6b48b154ac67fea48938f412590bb34d8d6d45",
+  "upstream_guard_sha256": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+  "upstream_dispatcher_sha256": "16051aeb2468e4979b530d8c07117ee7f373890a939ee11f5700ca0cf4521fea",
+  "helper_functions_AST_exact": [
+    "require",
+    "sha",
+    "save",
+    "error_record",
+    "git",
+    "safe_name",
+    "metadata",
+    "capture",
+    "pinned_bytes",
+    "pinned_json",
+    "check_tools",
+    "check_refs"
+  ],
+  "source_profile_only": {
+    "scripts/sync_state.py": "c0605db73378d921fb00cd751253a374b2af46a4bc97c2e01f59b6e382466719",
+    "tests/unit/scaffold/test_sync_state.py": "ec60d2aef62df6c63560b1e0929bd57e07e103c5412f9df47c3ccd889c41cc7b"
+  },
+  "original_tools": {
+    "run_with_receipt.py": "845695485b40e79b69cfa258260bb698f6058bab58610603cee364f03132d3db",
+    "pregate.py": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+    "self_oracle_guard.py": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58"
+  },
+  "default_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\sync-prestatus-privacy-v1\\current26e-preparation-v1\\pg\\pregate.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p56-sync-prestatus-cut207-26e"
+  ],
+  "path_utf16_units": {
+    "RUN_DEFAULT_PG207.py": 182,
+    "FROZEN.json": 173,
+    "BEFORE.hashes.json": 180,
+    "BEFORE.metadata.json": 182,
+    "DISPATCH_BEFORE.zip": 181,
+    "DISPATCH_BEFORE.metadata.json": 191,
+    "DISPATCH_BEFORE.hashes.json": 189,
+    "DEFAULT_PG_START.json": 183,
+    "DEFAULT_PG_PROCESS.json": 185,
+    "DEFAULT_PG_RESULT.json": 184,
+    "DEFAULT_PG.stdout": 179,
+    "DEFAULT_PG.stderr": 179,
+    "AFTER.zip": 171,
+    "AFTER.metadata.json": 181,
+    "AFTER.hashes.json": 179,
+    "PG_RELEASE.json": 177,
+    "READER_ADMISSION.json": 183
+  },
+  "max_path": 191,
+  "holds": [
+    "Root source review of extracted helpers + default wrapper",
+    "Current207 reader admission and exact five-role release",
+    "No execution near98percent without explicit stop/cleanup/handoff"
+  ],
+  "stop_handoff": "Before launch leave exact PROCESS.json path, frozen cut and controller ownership. At required stop target only recorded owned child tree, let controller retain exit/AFTER checks; any interrupted/unqualified outcome stays explicit. No PID or run exists yet.",
+  "role_schema_bindings": [
+    "Consumes actual current207 metadata.status/context_before/tree_closure count, plus context_after equality",
+    "Consumes actual current207 Git measurement status",
+    "Consumes actual current207 verified input status; no artifact is relabelled as206",
+    "Still requires independently closed reader_admission and exact source/tools before launch"
+  ]
+}

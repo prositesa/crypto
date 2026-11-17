@@ -1,0 +1,147 @@
+{
+  "status": "PREPARED_ONLY_FOR_INDEPENDENT_REVIEW_NO_PROJECT_EXECUTION",
+  "controller_sha256": "3e1ff32fb3f972f7ed141da242560920537f0be5fc1281bbcb24a946408ddc5b",
+  "original_dispatcher_sha256": "f4d6ff4d9ee27eb3b9390776d879a6a52f60e54971af977984ff41150876b209",
+  "original_qualify_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\DISPATCHER.py",
+  "source": {
+    "head": "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3",
+    "tree": "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823",
+    "count": 2487
+  },
+  "platform_chains": {
+    "x86": [
+      "x86A",
+      "x86B"
+    ],
+    "native": [
+      "armA",
+      "armB"
+    ]
+  },
+  "fields": {
+    "release.driver_sha256": "original f4d6ff4d pin unchanged",
+    "release.sequence_driver_sha256": "3e1ff32fb3f972f7ed141da242560920537f0be5fc1281bbcb24a946408ddc5b",
+    "release.sequence_driver_review": "pinned CLOSED_C0 record with sequence_driver_sha256,original_driver_sha256,source,platform_chains",
+    "release.sequence_run_id": "lowercase alphanumeric/hyphen unique id,1..24 chars",
+    "queue.native_max_parallel": 1,
+    "queue.x86_max_parallel": 1,
+    "queue.platform_chains": {
+      "x86": [
+        "x86A",
+        "x86B"
+      ],
+      "native": [
+        "armA",
+        "armB"
+      ]
+    },
+    "queue.platform_chains_may_overlap": true,
+    "queue.native_targets": [
+      "test2",
+      "test3"
+    ]
+  },
+  "reused_unchanged_functions": [
+    "qualify",
+    "capture",
+    "check_selectors",
+    "run_job",
+    "remote_metrics",
+    "check_metrics",
+    "events",
+    "check_refs",
+    "check_tools",
+    "metadata",
+    "git",
+    "lock_key",
+    "pinned_json",
+    "pinned_bytes"
+  ],
+  "validation": {
+    "status": "PASS_PUBLIC_INERT_ORCHESTRATION_ONLY",
+    "source_sha256": "3e1ff32fb3f972f7ed141da242560920537f0be5fc1281bbcb24a946408ddc5b",
+    "controls": [
+      {
+        "control": "platform_chains_overlap_but_each_platform_is_serial",
+        "pass": true
+      },
+      {
+        "control": "original_run_job_records_and_labels_preserved",
+        "pass": true
+      },
+      {
+        "control": "four_fresh_copies_screen_metadata_before_materialization_and_capture_both_sides",
+        "pass": true
+      },
+      {
+        "control": "early_x86_failure_leaves_unused_targets_unrun_without_ssh",
+        "pass": true
+      },
+      {
+        "control": "primary_failure_survives_multiple_source_after_errors",
+        "pass": true
+      },
+      {
+        "control": "known_native_failure_stops_unstarted_next_legs_before_post_cleanup",
+        "pass": true
+      },
+      {
+        "control": "running_other_platform_finishes_and_failed_native_still_drains_and_posts",
+        "pass": true
+      },
+      {
+        "control": "parallel_native_release_is_rejected_before_git_or_ssh",
+        "pass": true
+      },
+      {
+        "control": "independent_sequence_review_required_separate_from_old_driver_review",
+        "pass": true
+      },
+      {
+        "control": "prior_formal_receipt_is_preserved_and_blocks_duplicate_label",
+        "pass": true
+      },
+      {
+        "control": "unexpected_job_exception_does_not_leave_false_running_status",
+        "pass": true
+      },
+      {
+        "control": "unresolved_owned_chain_blocks_source_after_capture",
+        "pass": true
+      },
+      {
+        "control": "sampler_not_drained_blocks_post_metrics_and_next_native",
+        "pass": true
+      },
+      {
+        "control": "stop_after_baseline_prevents_job_but_keeps_bounded_post_observation",
+        "pass": true
+      },
+      {
+        "control": "owned_sampler_uses_ten_seconds_and_signals_stop_on_sample_failure",
+        "pass": true
+      }
+    ],
+    "count": 15,
+    "project_git": false,
+    "ssh": false,
+    "docker": false,
+    "pytest": false,
+    "actual_capture": false,
+    "original_dispatcher_unmodified": true
+  },
+  "limitations": [
+    "No actual PG qualification or gate execution performed here.",
+    "A chain can overlap the other platform; each platform has at most one job.",
+    "Only baselined native targets receive post metrics; unused targets remain UNRUN.",
+    "A prior canonical formal receipt blocks duplicate labels without changing prior bytes."
+  ],
+  "preserved_preparation_error": "One empty apply_patch hunk targeted a nonexistent path and was rejected before mutation; corrected control patch and all15controls passed.",
+  "files": {
+    "INERT_CONTROLS.py": "0261ea37c1d2f470ad26c3c5b4d49ee0ea5da30f42458ca8d68cda687fc77c83",
+    "INERT_RESULT.json": "57502fd3fb58e7cedd4819195b51a0c1fbe7d910a6e66c62d54d386e39770d16",
+    "INERT_RESULT_9552.json": "4ca8f955f376893f1e12cbf447353dea6ac4ed0fca12d5d1b69c2e35ad40a008",
+    "INITIAL_ALL_SERIAL_NOT_ADOPTED.py": "d5ac16ce06aa2c6ab6638a869a8e692e4ffdf962169f9af27aca29a4e9a63768",
+    "INITIAL_TWO_CHAIN_9552.py": "9552e0d57650bed81e30eadc54e31434c5d91fe9fa481bb698875e34ae7aeedc"
+  }
+}

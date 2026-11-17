@@ -1,0 +1,40 @@
+^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_inputs.py:1029: in scenario
+    await preview.ports.refresh((service_cases.BTC,))
+src/trader/sys/service/paper_inputs.py:354: in refresh
+    await _quote_operation(parts, "refresh")(parts.quotes, key)
+src/trader/risk/native_paper.py:6534: in refresh
+    await refresh(self, key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_code = <code object refresh at 0x70aee3574db0, file "/work/src/trader/risk/native_paper.py", line 6532>
+_offset = 62, result = None
+
+    def completed(_code: CodeType, _offset: int, result: object) -> None:
+        returned.append(result)
+        if target == "store_canonical":
+            monkeypatch.setattr(store_runtime, "_PAPER_SERVICE_PROVIDER_CANONICAL", donor)
+        else:
+>           monkeypatch.setattr(original, "__code__", donated_code)
+E           DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)
+
+tests/unit/service/test_native_paper_inputs.py:1011: DeprecationWarning
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 21.90s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T09:13:01.149566+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 279416, "steps": {"snapshot": {"exit": 0, "seconds": 27.0, "tail": "{\"files\": 2593, \"directories\": 203, \"skipped\": 0}", "files": 2593, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 24.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]", "kind": "failed", "fingerprint": "390678b94b51a59419af632c135646b3e198526566fb34093ae6a5427a00b576", "lines": ["E           DeprecationWarning: Assigning a code object of non-matching type is deprecated (e.g., from a generator to a plain function)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]
+RED DIAG-P5-FACTORY-DECLARED-STATS7-A: pytest-A: 2 finding(s)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 4aeb5ec70 DIAG-P5-FACTORY-DECLARED-STATS7-A (DIAGNOSTIC, not qualifying)

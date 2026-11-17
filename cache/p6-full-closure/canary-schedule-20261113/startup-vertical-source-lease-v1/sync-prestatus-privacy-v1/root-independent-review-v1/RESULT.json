@@ -1,0 +1,127 @@
+{
+  "status": "SOURCE_C0_BOUNDED_PRESTATUS_FENCE",
+  "reviewer": "Root nonauthor",
+  "source_commit": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+  "base_commit": "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03",
+  "files": {
+    "scripts/sync_state.py": "c0605db73378d921fb00cd751253a374b2af46a4bc97c2e01f59b6e382466719",
+    "tests/unit/scaffold/test_sync_state.py": "ec60d2aef62df6c63560b1e0929bd57e07e103c5412f9df47c3ccd889c41cc7b",
+    "AGENTS.md": "7bc9123657448c34d4d6ddc574d0e0a3cc58f145beba3cf1f3a5670759633501",
+    "docs/spec/mistakes-ledger.md": "b63820fd613d014f686395d4284fb7bd1bb2d97943f2d1ffa863b1140da60417",
+    "docs/HANDOFF.md": "aa20857c82265d37378abfcf84821bd868885fc17b670f0515b2954427e75556"
+  },
+  "existing_test_definitions_unchanged": true,
+  "new_literal_selectors": {
+    "functions": 17,
+    "cases": 52,
+    "reserved_request": false,
+    "tests": [
+      {
+        "name": "test_prestatus_metadata_refuses_before_any_physical_access",
+        "cases": 6
+      },
+      {
+        "name": "test_prestatus_metadata_unsupported_is_unqualified",
+        "cases": 6
+      },
+      {
+        "name": "test_prestatus_metadata_allows_public_and_refuses_moving_head",
+        "cases": 1
+      },
+      {
+        "name": "test_prestatus_untracked_names_precede_stat_and_preserve_public_ignore_rules",
+        "cases": 1
+      },
+      {
+        "name": "test_prestatus_public_link_or_read_failure_keeps_wip_unqualified",
+        "cases": 4
+      },
+      {
+        "name": "test_prestatus_enumeration_and_ignore_errors_are_not_empty_success",
+        "cases": 2
+      },
+      {
+        "name": "test_prestatus_consumers_deny_metadata_before_physical_commands",
+        "cases": 5
+      },
+      {
+        "name": "test_prestatus_partial_publish_preserves_public_wip_and_existing_unsafe_ref",
+        "cases": 1
+      },
+      {
+        "name": "test_prestatus_code_push_refuses_protected_or_unknown_outgoing_metadata",
+        "cases": 3
+      },
+      {
+        "name": "test_prestatus_push_keeps_nonforced_ref_and_disables_thin_delta_search",
+        "cases": 1
+      },
+      {
+        "name": "test_prestatus_merge_history_is_metadata_only_and_refuses_known_object",
+        "cases": 2
+      },
+      {
+        "name": "test_prestatus_windows_alias_metadata_refuses_without_physical_access",
+        "cases": 4
+      },
+      {
+        "name": "test_prestatus_windows_alias_scanner_refuses_before_entry_query",
+        "cases": 2
+      },
+      {
+        "name": "test_prestatus_windows_alias_cache_filter_needs_no_stat",
+        "cases": 2
+      },
+      {
+        "name": "test_prestatus_malformed_ignore_output_preserves_unknown_public_wip",
+        "cases": 4
+      },
+      {
+        "name": "test_prestatus_tree_index_reject_empty_or_duplicate_records",
+        "cases": 6
+      },
+      {
+        "name": "test_prestatus_empty_tree_or_index_metadata_remains_supported",
+        "cases": 2
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "finding": "Windows trailing dot/space spelling reached metadata/scanner/cache entry queries",
+      "resolved_in": "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "status": "CLOSED"
+    },
+    {
+      "id": "R2",
+      "finding": "Truncated/contradictory ignore output could drop public WIP",
+      "resolved_in": "75adaa1d4589b04df6dda3e01ee71d047aebe654",
+      "status": "CLOSED"
+    },
+    {
+      "id": "R3",
+      "finding": "Raw metadata split_z discarded empty framing records",
+      "resolved_in": "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c",
+      "status": "CLOSED"
+    }
+  ],
+  "reviewed": [
+    "NAME/OID refusal precedes physical status/add/read-tree",
+    "Name-first public discovery preserves original Git ignore eligibility",
+    "Unsupported links/entries/read errors remain explicit refusal",
+    "Known protected outgoing object and merge ancestry refusal use metadata only",
+    "Refused WIP/refs retained; PARTIAL/nonzero instead of clean",
+    "Existing tests/assertions unchanged"
+  ],
+  "evidence_reuse": "Author 30 original inert PASS + corrected decoder 1 + review fixes 12 + framing 8; Root did not execute these tests. Preserve each exact source binding.",
+  "limits": [
+    "Public-WIP scratch case retains Windows setup error and requires actual Linux",
+    "No default PG or authoritative Linux acceptance from this source review",
+    "Fetch/read_remote and historical Git delta handling UNQUALIFIED",
+    "Unknown physical aliases are not discovered by content/stat/hash",
+    "Actual sync and full mirror acceptance withheld; no phase completion or main merge"
+  ],
+  "review_orchestration_failure": "Initial Root selector counter attempted literal_eval of payload expressions. Corrected to count AST List/Tuple elements without evaluating payloads; no product/test execution.",
+  "next": "Qualified pre-gate on this cut, actual affected Linux including public-WIP case, then verified-merge queue; actual sync stays withheld"
+}

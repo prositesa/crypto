@@ -1,0 +1,18 @@
+{
+ "label": "DIAG-P5-NATIVE-UNIVERSE-PRODUCER-ONE-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "cef3b3ced638afe2a5a94a74ea02ed076dfcb24a6e151929516ba33d258f265d",
+   "lines": [
+    "E                       AssertionError: assert <class 'NoneType'> is NativePaperExecution",
+    "E                        +  where <class 'NoneType'> = type(None)",
+    "E           trader.sys.service.paper_service.NativePaperServiceUnavailableError: PAPER_SERVICE_LIFETIME_CHANGED"
+   ]
+  }
+ ]
+}

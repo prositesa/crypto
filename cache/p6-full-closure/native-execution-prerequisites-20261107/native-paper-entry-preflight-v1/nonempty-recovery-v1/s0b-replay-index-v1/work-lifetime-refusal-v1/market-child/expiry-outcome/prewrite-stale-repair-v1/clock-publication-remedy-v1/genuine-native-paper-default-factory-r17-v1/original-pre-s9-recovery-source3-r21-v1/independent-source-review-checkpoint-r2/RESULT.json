@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-17T09:38:19.448484+00:00",
+  "status": "OPEN2_ON_IMMUTABLE_R2_NEW_DERIVATIVE_PENDING",
+  "reviewer": "/root/native_quote_integrated_review",
+  "checkpoint_sha256": "5291a33b9b512cb5a21cd62c86ecf09be79f4b3873ad801c02704e07f8d1b1b0",
+  "source_files": [
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "before": "fd0762092301ed933e6bb3dc3db039d79e0ead8c16cc36f7db785e404f895774",
+      "sha256": "1fb68ebe16db333cddb824963b1633c8805e5a77bcbeda86f4eca2c60cb862db",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\source-checkpoint-r2\\source\\src\\trader\\sys\\service\\paper_service.py"
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "before": "01b706e61c7f3e7dac6e8c1d84dd44c119a8c2f8342d03325dda700f738f2b24",
+      "sha256": "d98a9f1926d0c2f147253a26bd9ae0c5fc4cf1ce23a4b62fd8baec685123f8f4",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\source-checkpoint-r2\\source\\src\\trader\\sys\\service\\paper_execution.py"
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "before": "5748615aab5e47c2d2d6efae9f56a54be393f66a8869b7847bedb1fb4276ce3b",
+      "sha256": "678b82fd01ee525a00852d1de723a4e1df6203167a12362a985f04fc791a8bbe",
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\native-execution-prerequisites-20261107\\native-paper-entry-preflight-v1\\nonempty-recovery-v1\\s0b-replay-index-v1\\work-lifetime-refusal-v1\\market-child\\expiry-outcome\\prewrite-stale-repair-v1\\clock-publication-remedy-v1\\genuine-native-paper-default-factory-r17-v1\\original-pre-s9-recovery-source3-r21-v1\\source-checkpoint-r2\\source\\tests\\unit\\service\\test_default_paper_execution.py"
+    }
+  ],
+  "scope": "Integrated new pre-S9 Source3 delta; previous Source8 controls/census reused. No author edits/types/runtime/probes.",
+  "findings": [
+    {
+      "id": "PRES9-R2-01",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        842,
+        905,
+        909
+      ],
+      "kind": "Definite staged retirement failure",
+      "cause": "Staging registers the actual preview in original Service origins but intentionally leaves published _quote_inputs=None. _close obtains staged state, then unchanged _quiesce_service_preview_inputs obtains registered preview and passes published None quote to require_native_paper_inputs. Original lower paper_inputs1414 compares state.parts.quotes is not quotes and refuses before preview.quiesce. It also affects partial stage after preview registration before execution constructor succeeds.",
+      "repro": "Genuine Service stages preview; original pre-S9 S9 refusal or observerclose/cancel while staged; close reaches quote=None check. No donor/fake data needed.",
+      "minimum": "Use same issued staged/registered preview quote for retirement, preserve original lower checks and actual quote/context/clock/runtime drain.",
+      "author_reply": "Accepted; derivative repair claimed, not reviewed yet."
+    },
+    {
+      "id": "PRES9-R2-02",
+      "file": "src/trader/sys/service/paper_service.py",
+      "lines": [
+        968,
+        972,
+        983
+      ],
+      "kind": "New staged field read before native-kind/identity validation",
+      "cause": "_staged_service_inputs reads _staged_market then uses only _execution_market_present (value is not None) before market.hub. Replace only newly private staged_market field with an object exposing hub property while original stagedtuple/Service/preview stayreal; property executes before _service_execution_operation require can reject/check its result.",
+      "repro": "At genuine suspended pre-S9 recovery or immediately before _staged_service_inputs, set only _staged_market to hub-property donor returning original Hub. _service_inputs and preview guard do not authenticate that new wrapper field.",
+      "minimum": "Authenticate actual earlier-produced staged market/kind before its first property; retain same original context association, no new issuer/registry or first-observed kind authority."
+    }
+  ],
+  "r2_recovery_task_note": "R2 _recovery field is not itself held in ISSUED or original request ledger, so replacing it can skip/rescope original recovery/close. Author independently reports new original _requests-ledger retention in upcoming derivative; review actual final delta before disposition, not a closed claim.",
+  "bounded_positive_source_facts": [
+    "Six public getters see None until original S9+configuration activation publishes nativefields; no await inside final publication assignments.",
+    "_stage_inputs enters original paper_runtime context that constructs but does not startHub; actual ExecEngine.resume path itself does not call Hub.start.",
+    "Original _configuration_association is metadata-only (paper_prepared1718+), no ACTIVE gate; existing plan/actor construction checked for same runtime/Source association rather than presumed invalid solely because pre-S9.",
+    "Original CREATED/SENT test seams use _handoff_committed afterTX1 and dispatch._write after actualclaim_sent/TX2; no replacement writer or manufactured ACK."
+  ],
+  "required_remaining": "Review authorfinal3 including accepted retirementfix, staged getterfix and exact recoveryTask custody/donorcontrols; no sourceC0 onR2.",
+  "actual_native_failure_separate": "ReadyFalse cause remainsUNKNOWN in Source8; this new preS9 candidate was not used in that run."
+}

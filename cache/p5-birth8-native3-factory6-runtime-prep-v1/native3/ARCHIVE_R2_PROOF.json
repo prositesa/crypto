@@ -1,0 +1,11 @@
+{
+  "original_archive_sha256": "d6574a5933422ed4665da5fc709869834ecf0d84be7be40a156c5db855e577b7",
+  "new_archive_sha256": "416320b84fb64b079aa1baa19481c33e83976d4effbc0ba7683802a5c720d962",
+  "changes": [
+    "preserve original native inner head unknown separately while still requiring exact original outer fullsource receipt",
+    "count same-case failure+teardown-error once; current firstcase -x leaves2unrun",
+    "reuse only byte-identical original artifacts copied before R1 assertion"
+  ],
+  "actual_R1_failure": "native summary head unknown; no other checks failed before it",
+  "no_runtime_or_SSH_repeat": true
+}

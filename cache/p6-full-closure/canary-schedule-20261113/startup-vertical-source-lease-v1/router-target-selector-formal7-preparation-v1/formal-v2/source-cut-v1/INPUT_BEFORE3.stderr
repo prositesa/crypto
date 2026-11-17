@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 691, in <module>
+    capture(args.worktree, args.output, resume=resume)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 666, in capture
+    result["editable_compiled_caches"] = {path.relative_to(R).as_posix(): authenticate_pyc(path, R, verified_src) for path in sorted(pycs)}
+                                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 178, in authenticate_pyc
+    require(modified == int(info.st_mtime) & 0xFFFFFFFF and size == len(source_data), "pyc source metadata mismatch")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\DELEGATED_INPUTS.py", line 48, in require
+    raise RuntimeError(message)
+RuntimeError: pyc source metadata mismatch

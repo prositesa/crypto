@@ -1,0 +1,77 @@
+{
+  "all_original_helper_function_AST_unchanged": true,
+  "archive_changes": [
+    [
+      "p5-factory-failed7-home-a",
+      "p5-factory-declared-stats7-a"
+    ],
+    [
+      "p5-factory-failed7-home/",
+      "p5-factory-declared-stats7/"
+    ],
+    [
+      "DIAG-P5-FACTORY-FAILED7-HOME-A",
+      "DIAG-P5-FACTORY-DECLARED-STATS7-A"
+    ]
+  ],
+  "changes": [
+    [
+      "p5-factory-failed7-home-a",
+      "p5-factory-declared-stats7-a"
+    ],
+    [
+      "p5-factory-failed7-home/",
+      "p5-factory-declared-stats7/"
+    ],
+    [
+      "DIAG-P5-FACTORY-FAILED7-HOME-A",
+      "DIAG-P5-FACTORY-DECLARED-STATS7-A"
+    ],
+    [
+      "assert INTEGRATION['path']=='src/trader/admin/ctl/market_source.py'\nassert INTEGRATION['before_sha256']=='f2ff92b46ea4c376096ca627e5ffe9b31a38ee47528a483030e850585d5d75da'\nassert INTEGRATION['after_sha256']=='a07cf40e0deb6d82af7a1d2aee6c8d1b6a233a3796169796e8329e9d49ba026b'\nassert INTEGRATION['source_freeze']=='38502f0d4a88eb59fdaf32480eb59548358b763a30845ac54e29a18849d9896c'\nassert INTEGRATION['actual_type1']=='8681ba138c5e84112270bd9c8a00faf079ae9c1adea45c2702c91b1bc890e431'\nassert INTEGRATION['independent_review']=='4b93fe0373b290b9445bd860d9f05aedc0a86a405a4fc710222a623db36f34e1'\nassert INTEGRATION['physical_integration_source_only'] is True",
+      "EXPECTED_FILES={'tests/unit/ctl/test_stage_a_wiring.py': {'after_sha256': 'fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9', 'before_sha256': '97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'}, 'tests/unit/service/test_native_paper_inputs.py': {'after_sha256': '20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823', 'before_sha256': 'f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194'}}\nassert INTEGRATION[\"files\"]==EXPECTED_FILES\nassert INTEGRATION['fixture_pair_freeze']=='2786f529073f796d268fe4a014ae1781021501d6e56754b862cdb0ccda370da5'\nassert INTEGRATION['actual_type2']=='115d353193febc2b4f063953828a8f9ea9b10b511500b377db273e86af2548b5'\nassert INTEGRATION['retirement_freeze']=='42924ff0d6b80c1609edbbb09f51f547eb71923596eace3af967934c572d2d1b'\nassert INTEGRATION['factory_freeze']=='4f3de9f545948d6a5127b0c38f2eb6f4b711f084a0dfdcd3aa92238a8ab76a6c'\nassert INTEGRATION['factory_independent_review']=='e2f4f60b2591f0780153fa1393eb8a10c8428f423a0f6db5da7e5a22bdf16e05'\nassert INTEGRATION['physical_integration_source_only'] is True"
+    ],
+    [
+      "SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call', 'tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap')",
+      "SELECTORS=('tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call', 'tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh', 'tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap')"
+    ],
+    [
+      "assert before['files'][INTEGRATION['path']]['sha256']==INTEGRATION['after_sha256']",
+      "assert all(before[\"files\"][name][\"sha256\"]==row[\"after_sha256\"] for name,row in EXPECTED_FILES.items())"
+    ],
+    [
+      "assert before['files']['tests/unit/ctl/test_stage_a_wiring.py']['sha256']=='97493cba4df6f3046a159c0b51c40a4ffade58bbb4ab12cbadfcea6d1e16b200'",
+      "assert before['files']['tests/unit/ctl/test_stage_a_wiring.py']['sha256']=='fd2c2f9e9d2e72e7224a8021f2f274b46160b50d3d56ce5bc17ea7e77497f8d9'"
+    ],
+    [
+      "'source_freeze':INTEGRATION['source_freeze']",
+      "'source_freeze':INTEGRATION['fixture_pair_freeze']"
+    ],
+    [
+      "'actual_type1':INTEGRATION['actual_type1']",
+      "'actual_type2':INTEGRATION['actual_type2']"
+    ],
+    [
+      "'independent_review':INTEGRATION['independent_review']",
+      "'independent_review':INTEGRATION['factory_independent_review']"
+    ],
+    [
+      "assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='f1bc7e7f88b2766a2a1fb499d16f14d8ffc6595b47ace8c1edeb0c280cc21194'",
+      "assert before['files']['tests/unit/service/test_native_paper_inputs.py']['sha256']=='20b620208cdab41a195340ec5494514fe5821848ca57142cb9a5acca18588823'"
+    ],
+    [
+      "FACTORY_ORIGINAL_FAILED1_UNRUN6_NO_OLD9_REPLAY",
+      "ONLY_FACTORY_ORIGINAL_FAILED1_UNRUN6_DECLARED_STATS_FIXTURE_NO_OLD9_REPLAY"
+    ]
+  ],
+  "expected_cases": 7,
+  "integration_HEAD": "PENDING_ROOT_RECEIPT",
+  "maxfail": 1,
+  "no_deadline_or_product_guard_changes": true,
+  "public2593_metadata2592_RAW_original845_f108_no_protected_IO_preserved": true,
+  "runtime": "UNRUN",
+  "source_archive": "a77b2c187e423712b1853a8f06a269e5a89412f765026547eb0ba54611f90c94",
+  "source_runner": "7320a47ccdbc7aae190c5883f285707747c133da73013b8129b2ee708d493bfa",
+  "whole_archive_RAW_inverse": true,
+  "whole_runner_RAW_inverse": true
+}

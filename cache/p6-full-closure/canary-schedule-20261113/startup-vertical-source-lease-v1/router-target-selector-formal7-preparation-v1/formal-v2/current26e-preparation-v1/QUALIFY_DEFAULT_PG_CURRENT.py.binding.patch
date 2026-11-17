@@ -1,0 +1,51 @@
+--- C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\canary-schedule-20261113\startup-vertical-source-lease-v1\router-target-selector-formal7-preparation-v1\formal-v2\QUALIFY_DEFAULT_PG_V2.py
++++ QUALIFY_DEFAULT_PG_CURRENT.py
+@@ -4,8 +4,8 @@
+ import importlib.util
+ import json
+ 
+-P = Path(__file__).parent
+-D = P / "source-cut-v1"
++P = Path(__file__).parent.parent
++D = Path(__file__).parent
+ 
+ def read(path):
+     return json.loads(path.read_text(encoding="utf-8"))
+@@ -25,13 +25,13 @@
+ assert raw["exit"] == 0 and raw["primary_error"] is None and not raw["after_errors"]
+ assert raw["source"] == source and raw["source_before_after_equal"] is True
+ assert raw["tool_sha256"] == "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9"
+-after_operation = read(D / "INPUT_AFTER5_RESULT.json")
++after_operation = read(D / "INPUT_AFTER26E_RESULT.json")
+ assert after_operation["status"] == "CAPTURE_COMPLETE_REQUIRES_SOURCE_REVIEW" and after_operation["exit"] == 0
+ assert after_operation["source"] == source and after_operation["helper_unchanged"] is True
+ assert after_operation["helper_sha256"] == "6f377657426ce8e1e18f8af5522b2de60eb1e384a5e7d51be46f54b08989116d"
+-assert after_operation["output_sha256"] == pin(D / "INPUT_AFTER5.json")["sha256"]
+-before = read(D / "INPUT_BEFORE5.json")
+-after = read(D / "INPUT_AFTER5.json")
++assert after_operation["output_sha256"] == pin(D / "INPUT_AFTER26E.json")["sha256"]
++before = read(D / "INPUT_BEFORE26E.json")
++after = read(D / "INPUT_AFTER26E.json")
+ assert after["status"] == "FINITE_DELEGATION_INPUTS_CAPTURED_NOT_STANDALONE_READER_C0"
+ immutable = ("python", "environment_nonempty", "venv_cfg_sha256", "packages", "startup", "optional_orjson",
+              "configuration", "startup_absence", "src")
+@@ -50,8 +50,8 @@
+             assert earlier[name]["source_sha256"] == later[name]["source_sha256"]
+ after_path = D / "AFTER_INPUT_QUALIFICATION.json"
+ save(after_path, {"status": "QUALIFIED_CURRENT_DELEGATION_AFTER", "source": source,
+-                  "operation": pin(D / "INPUT_AFTER5_RESULT.json"), "input": pin(D / "INPUT_AFTER5.json"),
+-                  "before_input": pin(D / "INPUT_BEFORE5.json"), "immutable_inputs_equal": list(immutable),
++                  "operation": pin(D / "INPUT_AFTER26E_RESULT.json"), "input": pin(D / "INPUT_AFTER26E.json"),
++                  "before_input": pin(D / "INPUT_BEFORE26E.json"), "immutable_inputs_equal": list(immutable),
+                   "mutable_cache_changes_revalidated": cache_changes, "bytecode_immutable_claim": False})
+ stdout = (D / "DEFAULT_PG.stdout").read_text(encoding="utf-8")
+ emitted = [line.removeprefix("PREGATE-AFFECTED ") for line in stdout.splitlines() if line.startswith("PREGATE-AFFECTED ")]
+@@ -62,7 +62,7 @@
+             "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_root_namespace_view.py"]
+ assert scope == expected
+ adapted = dict(raw)
+-assert raw["origin_main"] == "c1870cc3b6a8b1e290a5520550bd27fa74c1ea03"
++assert raw["origin_main"] == "26e25763635393fbf231bfbbd94b194acb3bc5be"
+ adapted["default_origin_main"] = raw["origin_main"]
+ adapted["source_record"] = pin(D / "DEFAULT_PG_RESULT.json")
+ adapted["schema_adapter"] = {"default_origin_main": "origin_main", "other_fields_changed": False}

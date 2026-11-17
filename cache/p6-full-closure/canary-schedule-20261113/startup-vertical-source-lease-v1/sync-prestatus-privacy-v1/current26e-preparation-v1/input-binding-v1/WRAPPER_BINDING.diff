@@ -1,0 +1,57 @@
+--- reviewed6780
++++ current26e-wrapper
+@@ -10,23 +10,23 @@
+ 
+ P = Path(__file__).parent
+ R = Path("C:/Users/NSDAA/CRYPTO")
+-F = R / ".cache/p56-sync-prestatus-cut207-c2a3"
++F = R / ".cache/p56-sync-prestatus-cut207-26e"
+ P206 = R / ".cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/router-target-selector-formal7-preparation-v1/formal-v2"
+ E = P.parent
+-HEAD = "c2a3e78c6dfb3c6cc12811e27e8f2815c8f8362c"
+-TREE = "51fd0c2a1f18844531e71af71469d5be4ed912fe"
+-INDEX = "6e05f873344c41b587129ba950725ce9c51da7c64b3a481cbc733096f6a4cc67"
+-CONTRACT_SHA = "e32610a8c6536322e22d5aa1f3339920930239e30f0581ce96c5c95c8ae9f7c0"
++HEAD = "34324696eb8c6ef037863ff17c610078d63f221a"
++TREE = "e01dcd4a6e9c53efe274f7e83e5554478cdd8ebc"
++INDEX = "791d33c3dcc73c9c0060f4d17920619b26db1d5960a7a7016e7eb127eeab2f3a"
++CONTRACT_SHA = "f58adebeaa482834981a26d1d3473ebc1e4d967fb115cf22d96dd6f1ce4cf9b3"
+ LEASE_SHA = "726bdb03803df38fe3ee1384cd9be85b910b8e1f38945de08a151a78787f8de5"
+ PINS = {
+-    P / "DELEGATED_INPUTS.py": "07f9e77fa536bac33c9430876af3181858ff39ad26bbad733903f8ed6761b9d6",
+-    P / "driver/TAIL_ONLY207.py": "ca9b0072ac28781b66b4ac7579194abf84e05f98c9fadde737587745bbbd2934",
+-    P / "root-independent-review-v1/RESULT.json": "f03fa2ae2c212ff3d7086a63db06530f96592c486beed0030500a1efaec4fea1",
++    P / "DELEGATED_INPUTS.py": "5d6e4a2d987ffad9d6f08a5aee9b1dbef3f1346fff0e0ea1d040804fbd8f235c",
++    P / "driver/TAIL_ONLY207.py": "b35f68976df75ee99da58449a7ca93754ef5ac8ce82e07e025bdc120ba3ff888",
++    P / "root-binding-review-v1/RESULT.json": "9c24215199cf23bedf7a4c1a058cd10628c2af18042ba94612189a930cb6c86c",
+     P / "TAIL_CONTRACT207.json": CONTRACT_SHA,
+     P206 / "STATIC_INPUT_LEASE.json": LEASE_SHA,
+-    E / "cut207-source-c2a3-v1/RAW.json": "5790bdf2c6ad1aeb6d641c8d346e25aa8621a83b395ae658b7df0fb6e758f865",
+-    E / "reader-preflight207-v1/RESULT.json": "6ddcf6cc2cd0c6cd525efddfbde34a5d78a782921f84a420bc56c207bbd6b076",
+-    P / "GIT_DELEGATION207.json": "4884cd8a3b6fd92413d3e526c7f62b52529b3346cc5c5cd606743d3c56a816c6",
++    E / "RAW.json": "79e911dfed61c25fbff4d91ee3c2154353ee45fda971c67897f62a4c7e173637",
++    E / "RESULT.json": "c42415ca68acedde294e9d8c0317fe9d7c174869a46f63fce28fdb7ff0cb8751",
++    P / "GIT_DELEGATION207.json": "a47bd637c9ba0c7f66f3f6508b36e3322631b96137a7da54f00d699703e0d975",
+ }
+ INPUT_NAMES = ("scripts/sync_state.py", "tests/unit/scaffold/test_sync_state.py", "pyproject.toml", ".gitattributes")
+ ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "PYTHONDONTWRITEBYTECODE": "1"}
+@@ -64,7 +64,7 @@
+     require(digest(index) == INDEX, "index moved")
+     held = {str(path): digest(path.read_bytes()) for path in PINS}
+     require(held == {str(path): value for path, value in PINS.items()}, "pinned tool/contract/evidence changed")
+-    raw_rows = json.loads((E / "cut207-source-c2a3-v1/RAW.json").read_text(encoding="utf-8"))
++    raw_rows = json.loads((E / "RAW.json").read_text(encoding="utf-8"))
+     expected = {row["path"]: row["sha256"] for row in raw_rows if row["path"] in INPUT_NAMES}
+     require(set(expected) == set(INPUT_NAMES), "missing recorded source input")
+     actual = {name: digest(F.joinpath(*name.split("/")).read_bytes()) for name in INPUT_NAMES}
+@@ -81,8 +81,8 @@
+     terminal = pinned_json(release["pg206_terminal"], P206)
+     require(type(terminal.get("exit")) is int and type(terminal.get("ended_utc_ns")) is int, "PG206 is not terminal")
+     require(terminal.get("source_before_after_equal") is True and terminal.get("after_errors") == [], "PG206 source terminal proof incomplete")
+-    require(terminal.get("source", {}).get("head") == "ba89f2ecc668a007fc9ac7c1502e3b19c045b7e3"
+-            and terminal.get("source", {}).get("tree") == "1b1bd8c7d6273422a23c63e1a1e6bb80610c7823", "PG206 terminal source differs")
++    require(terminal.get("source", {}).get("head") == "41a7dcedfafbb21a93f618e206925989a8153444"
++            and terminal.get("source", {}).get("tree") == "b8a630efb05eee4eac333963ae540b37483fa6bd", "PG206 terminal source differs")
+     after = release["pg206_after_input"]
+     require(after.get("qualified_by_root") is True, "Root AFTER qualification required")
+     pinned_json(after, P206)

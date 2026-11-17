@@ -1617,10 +1617,11 @@ def test_original_service_birth_holds_return_primitive_cells(
                 keys=(BTC,),
             )
             assert service is not None
+            owned_service: NativePaperService = service
             try:
                 assert operations.child(parent) is service
                 assert calls == []
             finally:
-                await operations.close(service)
+                await operations.close(owned_service)
 
     run_async(scenario())

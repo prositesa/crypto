@@ -1,0 +1,89 @@
+complex-structure: `_observe_original_universe_producers` is too complex (40 > 12)
+  --> tests\unit\service\test_default_paper_execution.py:65:5
+   |
+64 | @contextmanager
+65 | def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterator[None]:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 |     """Observe original producer DATA; task identities label rows and grant nothing."""
+67 |     row_limit, child_limit = 8, 16
+   |
+
+too-many-statements: Too many statements (133 > 50)
+  --> tests\unit\service\test_default_paper_execution.py:65:5
+   |
+64 | @contextmanager
+65 | def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterator[None]:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 |     """Observe original producer DATA; task identities label rows and grant nothing."""
+67 |     row_limit, child_limit = 8, 16
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:216:16
+    |
+214 |                 return
+215 |             paper_tasks, snapshot = copied, "CAPTURED_ORIGINAL_CHILDREN"
+216 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+217 |             callback_errors += 1
+218 |             snapshot = "CAPTURE_FAILED"
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:229:16
+    |
+227 |         try:
+228 |             record(role, "RETURN", value)
+229 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+230 |             callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:238:16
+    |
+236 |         try:
+237 |             record(0 if actual is codes[0] else 2, "UNWIND", error)
+238 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+239 |             callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:247:16
+    |
+245 |         try:
+246 |             record(3, "HANDLED", error)
+247 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+248 |             callback_errors += 1
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_default_paper_execution.py:270:16
+    |
+268 |                 return
+269 |             operation(*arguments)
+270 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+271 |             restoration_errors += 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_default_paper_execution.py:323:13
+    |
+321 |             )
+322 |         if original_failure is None:
+323 |             assert not restoration_errors and tool_restored
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+322 |         if original_failure is None:
+    -             assert not restoration_errors and tool_restored
+323 +             assert not restoration_errors
+324 +             assert tool_restored
+325 |
+    |
+
+Found 8 errors.
+[*] 1 fixable with the `--fix` option.

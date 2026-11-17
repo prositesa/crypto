@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-17T10:50:35.361188+00:00",
+  "results": [
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "step": "format",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_execution.py",
+      "step": "check",
+      "exit": 1,
+      "stdout": "complex-structure: `_close` is too complex (13 > 12)\n    --> src\\trader\\sys\\service\\paper_execution.py:1160:15\n     |\n1158 |         return result\n1159 |\n1160 |     async def _close(\n     |               ^^^^^^\n1161 |         self,\n1162 |         held: _HeldExecution,\n     |\n\nFound 1 error.\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "step": "format",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "step": "check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "step": "format",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "step": "check",
+      "exit": 1,
+      "stdout": "pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n    --> tests\\unit\\service\\test_default_paper_execution.py:1969:9\n     |\n1967 |       async def scenario() -> None:\n1968 |           failure = RuntimeError(\"actual original Hub.start return failure\")\n1969 | /         with pytest.raises(RuntimeError) as final:\n1970 | |             async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):\n1971 | |                 with _fail_after_actual_hub_start(owner, failure) as seen:\n1972 | |                     with pytest.raises(RuntimeError) as started:\n1973 | |                         await service.start_execution()\n1974 | |                 assert started.value is failure\n1975 | |                 assert seen == [True]\n1976 | |                 original_start = owner._startup\n1977 | |                 assert original_start is not None\n1978 | |                 assert original_start.exception() is failure\n1979 | |                 with _actual_retirement_returns(service, owner) as returned:\n1980 | |                     with pytest.raises(BaseExceptionGroup) as public:\n1981 | |                         await owner.close()\n1982 | |                     assert tuple(_exception_leaves(public.value)) == (failure,)\n1983 | |                     original_close = owner._closing\n1984 | |                     assert original_close is not None\n1985 | |                     assert original_close.result() == (failure,)\n1986 | |                     assert not owner._requests\n1987 | |                     with pytest.raises(RuntimeError) as retired:\n1988 | |                         await service.close()\n1989 | |                     assert retired.value is failure\n1990 | |                     assert owner._closing is original_close\n1991 | |                 assert [label for label, _value in returned] == [\n1992 | |                     \"execution\",\n1993 | |                     \"hub\",\n1994 | |                     \"contexts\",\n1995 | |                     \"clock\",\n1996 | |                     \"runtime\",\n1997 | |                 ]\n1998 | |                 assert returned[0][1] == (failure,)\n1999 | |                 assert service._runtime_job is not None\n2000 | |                 assert service._runtime_job.physical_reaped\n     | |___________________________________________________________^\n2001 |           assert final.value is failure\n     |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n    --> tests\\unit\\service\\test_default_paper_execution.py:1971:17\n     |\n1969 |           with pytest.raises(RuntimeError) as final:\n1970 |               async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):\n1971 | /                 with _fail_after_actual_hub_start(owner, failure) as seen:\n1972 | |                     with pytest.raises(RuntimeError) as started:\n     | |________________________________________________________________^\n1973 |                           await service.start_execution()\n1974 |                   assert started.value is failure\n     |\nhelp: Combine `with` statements\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n    --> tests\\unit\\service\\test_default_paper_execution.py:2006:36\n     |\n2006 | @pytest.mark.parametrize(\"damage\", (\"pending\", \"current\", \"done\", \"completed_owner\"))\n     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2007 | def test_original_close_task_survives_live_field_substitution(\n2008 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str\n     |\nhelp: Use `list` for parameter values\n\ntoo-many-statements: Too many statements (60 > 50)\n    --> tests\\unit\\service\\test_default_paper_execution.py:2007:5\n     |\n2006 | @pytest.mark.parametrize(\"damage\", (\"pending\", \"current\", \"done\", \"completed_owner\"))\n2007 | def test_original_close_task_survives_live_field_substitution(\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2008 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str\n2009 | ) -> None:\n     |\n\ntoo-many-statements: Too many statements (58 > 50)\n    --> tests\\unit\\service\\test_default_paper_execution.py:2010:15\n     |\n2008 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str\n2009 | ) -> None:\n2010 |     async def scenario() -> None:\n     |               ^^^^^^^^\n2011 |         async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):\n2012 |             await service.start_execution()\n     |\n\nFound 5 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+      "stderr": ""
+    }
+  ]
+}

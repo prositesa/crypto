@@ -1,0 +1,24 @@
+{
+  "whole_RAW_inverse": true,
+  "entire_AST_inverse": true,
+  "only_changed_function": "test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+  "other_functions_exact": 28,
+  "test_functions_exact": 19,
+  "asserts_before": 167,
+  "asserts_after": 168,
+  "all_original_asserts_payloads_monitor_finally_deadlines_held": true,
+  "source_kind": {
+    "ServiceSHA": "b1971cd06b835ebc6e2ae3e011d4ce220aaf58e904f5b89004f45b02b3a0e6c9",
+    "core_kind": "FunctionDef",
+    "core_line": 1249,
+    "factory_return": "(core_current, construct_inputs, for_engine)",
+    "module_tuple_assignment": "_register_service, _service_inputs, _service_holders_current, _native_inputs_core_current, _native_inputs_construct, _native_inputs_for_service, _native_inputs_for_engine = _complete_service_lifetime()",
+    "FundingSHA": "469fd48790711bc1dcdc4b0ca11dee3e09045176055a6b908129afd0cc7774cb",
+    "funding_kind": "AsyncFunctionDef",
+    "funding_line": 684
+  },
+  "selection": "sync Code for literal core_guard only; async Code unchanged for funding and store_canonical; co_freevars replacement preserved",
+  "closure_none_explicit_for_both": true,
+  "old20b620external_route_entire_RAW_outside_setup_held": true,
+  "proof_preparation_correction": "AST tuple return checked structurally rather than unparse string prefix; no candidate change"
+}

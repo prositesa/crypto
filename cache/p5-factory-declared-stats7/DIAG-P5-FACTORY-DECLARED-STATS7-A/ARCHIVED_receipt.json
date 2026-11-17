@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-factory-declared-stats7-a",
+ "label": "DIAG-P5-FACTORY-DECLARED-STATS7-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-FACTORY-DECLARED-STATS7-A",
+  "--",
+  "--maxfail=1",
+  "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call",
+  "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+  "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap"
+ ],
+ "before": {
+  "utc": "2026-11-17T09:12:56Z",
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "4a8f3a1b6cea58f399a1145721925770f1845a68b681337b2e24f9fe873adb69"
+ },
+ "after": {
+  "utc": "2026-11-17T09:13:55Z",
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "4a8f3a1b6cea58f399a1145721925770f1845a68b681337b2e24f9fe873adb69"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+  "RED DIAG-P5-FACTORY-DECLARED-STATS7-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

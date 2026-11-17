@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-cold-json-restored1-a",
+ "label": "DIAG-P5-COLD-JSON-RESTORED1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-COLD-JSON-RESTORED1-A",
+  "--",
+  "--maxfail=1",
+  "tests/unit/ctl/test_stage_a_wiring.py::test_cold_original_context_completion_refuses_foreign_preseed_and_remains_usable"
+ ],
+ "before": {
+  "utc": "2026-11-17T09:10:08Z",
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "4a8f3a1b6cea58f399a1145721925770f1845a68b681337b2e24f9fe873adb69"
+ },
+ "after": {
+  "utc": "2026-11-17T09:11:22Z",
+  "head": "4aeb5ec706a375cc21fcb7e39e519459cff56e62",
+  "tree": "5d31ca5cb0e91bd47684f10793e7b8b9902dab23",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "4a8f3a1b6cea58f399a1145721925770f1845a68b681337b2e24f9fe873adb69"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-COLD-JSON-RESTORED1-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

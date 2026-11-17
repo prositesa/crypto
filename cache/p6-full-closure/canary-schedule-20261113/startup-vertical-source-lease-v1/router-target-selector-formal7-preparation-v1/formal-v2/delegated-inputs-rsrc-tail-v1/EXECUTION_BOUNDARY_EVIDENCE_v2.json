@@ -1,0 +1,496 @@
+{
+  "status": "SOURCE_BOUNDARY_EVIDENCE_FOR_INDEPENDENT_REVIEW_NOT_C0",
+  "rsrc_top_level_names": [
+    "trader",
+    "trader_ctl",
+    "trader_dash",
+    "trader_domain",
+    "trader_harness",
+    "trader_lab",
+    "trader_safebox",
+    "trader_shim"
+  ],
+  "fixed_reader_literal_import_roots": [
+    "__future__",
+    "_imp",
+    "_io",
+    "_typeshed",
+    "_warnings",
+    "abc",
+    "argparse",
+    "ast",
+    "collections",
+    "concurrent",
+    "configparser",
+    "contextlib",
+    "enum",
+    "functools",
+    "gc",
+    "gettext",
+    "hashlib",
+    "heapq",
+    "importlib",
+    "io",
+    "json",
+    "librt",
+    "marshal",
+    "mypy",
+    "mypy_extensions",
+    "nt",
+    "os",
+    "pathlib",
+    "pathspec",
+    "platform",
+    "posix",
+    "pydantic",
+    "pywin32_system32",
+    "re",
+    "site",
+    "stat",
+    "subprocess",
+    "sys",
+    "sysconfig",
+    "textwrap",
+    "threading",
+    "time",
+    "tokenize",
+    "tomli",
+    "tomllib",
+    "traceback",
+    "types",
+    "typing",
+    "warnings",
+    "winreg"
+  ],
+  "intersection": [],
+  "sources": {
+    "pregate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\pregate.py",
+      "sha256": "42f09de2ed39fcfc74b8e9bc51a6e4c424839bcb1abd65dec5f89db8a07d2ae9",
+      "imports": [
+        "ast",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "tomllib"
+      ],
+      "dynamic_execution_calls": [
+        {
+          "line": 231,
+          "call": "exec(compile(data, str(helper), \"exec\"), namespace)"
+        }
+      ],
+      "excerpts": []
+    },
+    "mypy_entry": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\__main__.py",
+      "sha256": "840aa28b6bf1e448b3c0c7373b3c98cdecbdb53e81fefc48abe875ebdf56dcdd",
+      "imports": [
+        "__future__",
+        "mypy.errors",
+        "mypy.fscache",
+        "mypy.main",
+        "mypy.util",
+        "os",
+        "sys",
+        "traceback"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": []
+    },
+    "mypy_main": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\main.py",
+      "sha256": "9e1834e757aa23be2711d947cf328a2a50672b51ec5f54b7cf0ac01f16d23a01",
+      "imports": [
+        "__future__",
+        "_typeshed",
+        "argparse",
+        "collections",
+        "collections.abc",
+        "gettext",
+        "io",
+        "mypy",
+        "mypy.config_parser",
+        "mypy.defaults",
+        "mypy.error_formatter",
+        "mypy.errors",
+        "mypy.find_sources",
+        "mypy.fscache",
+        "mypy.memprofile",
+        "mypy.modulefinder",
+        "mypy.options",
+        "mypy.split_namespace",
+        "mypy.version",
+        "os",
+        "platform",
+        "subprocess",
+        "sys",
+        "textwrap",
+        "time",
+        "typing"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": []
+    },
+    "mypy_build": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\build.py",
+      "sha256": "3c84562db48c479b92bb2c6d1eb54c2b49c0a435f570c24053c3234c44f59fbd",
+      "imports": [
+        "__future__",
+        "collections",
+        "collections.abc",
+        "concurrent.futures",
+        "contextlib",
+        "gc",
+        "heapq",
+        "importlib",
+        "json",
+        "librt.internal",
+        "mypy",
+        "mypy.cache",
+        "mypy.checker",
+        "mypy.config_parser",
+        "mypy.defaults",
+        "mypy.error_formatter",
+        "mypy.errorcodes",
+        "mypy.errors",
+        "mypy.fixup",
+        "mypy.freetree",
+        "mypy.fscache",
+        "mypy.graph_utils",
+        "mypy.indirection",
+        "mypy.ipc",
+        "mypy.known_modules",
+        "mypy.messages",
+        "mypy.metastore",
+        "mypy.modulefinder",
+        "mypy.modules_state",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.parse",
+        "mypy.partially_defined",
+        "mypy.plugin",
+        "mypy.plugins.default",
+        "mypy.refinfo",
+        "mypy.renaming",
+        "mypy.report",
+        "mypy.semanal",
+        "mypy.semanal_main",
+        "mypy.semanal_pass1",
+        "mypy.server.deps",
+        "mypy.server.target",
+        "mypy.stats",
+        "mypy.stubinfo",
+        "mypy.types",
+        "mypy.typestate",
+        "mypy.util",
+        "mypy.version",
+        "os",
+        "platform",
+        "re",
+        "stat",
+        "subprocess",
+        "sys",
+        "textwrap",
+        "threading",
+        "time",
+        "types",
+        "typing"
+      ],
+      "dynamic_execution_calls": [
+        {
+          "line": 688,
+          "call": "importlib.import_module(module_name)"
+        }
+      ],
+      "excerpts": [
+        {
+          "name": "load_plugins_from_config",
+          "first_line": 638,
+          "last_line": 727,
+          "source": "def load_plugins_from_config(\r\n    options: Options, errors: Errors, stdout: TextIO\r\n) -> tuple[list[Plugin], dict[str, str]]:\r\n    \"\"\"Load all configured plugins.\r\n\r\n    Return a list of all the loaded plugins from the config file.\r\n    The second return value is a snapshot of versions/hashes of loaded user\r\n    plugins (for cache validation).\r\n    \"\"\"\r\n    import importlib\r\n\r\n    snapshot: dict[str, str] = {}\r\n\r\n    if not options.config_file:\r\n        return [], snapshot\r\n\r\n    line = find_config_file_line_number(options.config_file, \"mypy\", \"plugins\")\r\n    if line == -1:\r\n        line = 1  # We need to pick some line number that doesn't look too confusing\r\n\r\n    def plugin_error(message: str) -> NoReturn:\r\n        errors.report(line, 0, message)\r\n        errors.raise_error(use_stdout=False)\r\n\r\n    custom_plugins: list[Plugin] = []\r\n    errors.set_file(options.config_file, None, options)\r\n    for plugin_path in options.plugins:\r\n        func_name = \"plugin\"\r\n        plugin_dir: str | None = None\r\n        if \":\" in os.path.basename(plugin_path):\r\n            plugin_path, func_name = plugin_path.rsplit(\":\", 1)\r\n        if plugin_path.endswith(\".py\"):\r\n            # Plugin paths can be relative to the config file location.\r\n            plugin_path = os_path_join(os.path.dirname(options.config_file), plugin_path)\r\n            if not os.path.isfile(plugin_path):\r\n                plugin_error(f'Can\\'t find plugin \"{plugin_path}\"')\r\n            # Use an absolute path to avoid populating the cache entry\r\n            # for 'tmp' during tests, since it will be different in\r\n            # different tests.\r\n            plugin_dir = os.path.abspath(os.path.dirname(plugin_path))\r\n            fnam = os.path.basename(plugin_path)\r\n            module_name = fnam[:-3]\r\n            sys.path.insert(0, plugin_dir)\r\n        elif re.search(r\"[\\\\/]\", plugin_path):\r\n            fnam = os.path.basename(plugin_path)\r\n            plugin_error(f'Plugin \"{fnam}\" does not have a .py extension')\r\n        else:\r\n            module_name = plugin_path\r\n\r\n        try:\r\n            module = importlib.import_module(module_name)\r\n        except Exception as exc:\r\n            plugin_error(f'Error importing plugin \"{plugin_path}\": {exc}')\r\n        finally:\r\n            if plugin_dir is not None:\r\n                assert sys.path[0] == plugin_dir\r\n                del sys.path[0]\r\n\r\n        if not hasattr(module, func_name):\r\n            plugin_error(\r\n                'Plugin \"{}\" does not define entry point function \"{}\"'.format(\r\n                    plugin_path, func_name\r\n                )\r\n            )\r\n\r\n        try:\r\n            plugin_type = getattr(module, func_name)(__version__)\r\n        except Exception:\r\n            print(f\"Error calling the plugin(version) entry point of {plugin_path}\\n\", file=stdout)\r\n            raise  # Propagate to display traceback\r\n\r\n        if not isinstance(plugin_type, type):\r\n            plugin_error(\r\n                'Type object expected as the return value of \"plugin\"; got {!r} (in {})'.format(\r\n                    plugin_type, plugin_path\r\n                )\r\n            )\r\n        if not issubclass(plugin_type, Plugin):\r\n            plugin_error(\r\n                'Return value of \"plugin\" must be a subclass of \"mypy.plugin.Plugin\" '\r\n                \"(in {})\".format(plugin_path)\r\n            )\r\n        try:\r\n            custom_plugins.append(plugin_type(options))\r\n            snapshot[module_name] = take_module_snapshot(module)\r\n        except Exception:\r\n            print(f\"Error constructing plugin instance of {plugin_type.__name__}\\n\", file=stdout)\r\n            raise  # Propagate to display traceback\r\n\r\n    return custom_plugins, snapshot"
+        },
+        {
+          "name": "load_plugins",
+          "first_line": 730,
+          "last_line": 749,
+          "source": "def load_plugins(\r\n    options: Options, errors: Errors, stdout: TextIO, extra_plugins: Sequence[Plugin]\r\n) -> tuple[Plugin, dict[str, str]]:\r\n    \"\"\"Load all configured plugins.\r\n\r\n    Return a plugin that encapsulates all plugins chained together. Always\r\n    at least include the default plugin (it's last in the chain).\r\n    The second return value is a snapshot of versions/hashes of loaded user\r\n    plugins (for cache validation).\r\n    \"\"\"\r\n    custom_plugins, snapshot = load_plugins_from_config(options, errors, stdout)\r\n\r\n    custom_plugins += extra_plugins\r\n\r\n    default_plugin: Plugin = DefaultPlugin(options)\r\n    if not custom_plugins:\r\n        return default_plugin, snapshot\r\n\r\n    # Custom plugins take precedence over the default plugin.\r\n    return ChainedPlugin(options, custom_plugins + [default_plugin]), snapshot"
+        },
+        {
+          "name": "parse_file",
+          "first_line": 1265,
+          "last_line": 1292,
+          "source": "def parse_file(\r\n        self,\r\n        id: str,\r\n        path: str,\r\n        source: str | None,\r\n        options: Options,\r\n        raw_data: FileRawData | None = None,\r\n    ) -> MypyFile:\r\n        \"\"\"Parse the source of a file with the given name.\r\n\r\n        Raise CompileError if there is a parse error.\r\n        \"\"\"\r\n        t0 = time.time()\r\n        if raw_data:\r\n            # If possible, deserialize from known binary data instead of parsing from scratch.\r\n            tree = load_from_raw(path, id, raw_data, self.errors, options)\r\n        else:\r\n            tree = parse(source, path, id, self.errors, options=options)\r\n        tree._fullname = id\r\n        if self.stats_enabled:\r\n            with self.stats_lock:\r\n                self.add_stats(\r\n                    files_parsed=1,\r\n                    modules_parsed=int(not tree.is_stub),\r\n                    stubs_parsed=int(tree.is_stub),\r\n                    parse_time=time.time() - t0,\r\n                )\r\n        return tree"
+        },
+        {
+          "name": "get_source",
+          "first_line": 3186,
+          "last_line": 3209,
+          "source": "def get_source(self) -> str:\r\n        \"\"\"Get module source and parse inline mypy configurations.\"\"\"\r\n        manager = self.manager\r\n        t0 = time_ref()\r\n\r\n        with self.wrap_context():\r\n            source = self.source\r\n            if self.path and source is None:\r\n                with self.handle_file_read_errors():\r\n                    path = manager.maybe_swap_for_shadow_path(self.path)\r\n                    source = decode_python_encoding(manager.fscache.read(path))\r\n                    self.source_hash = manager.fscache.hash_digest(path)\r\n            elif self.path and manager.fscache.isdir(self.path):\r\n                source = \"\"\r\n                self.source_hash = \"\"\r\n            else:\r\n                assert source is not None\r\n                self.source_hash = compute_hash(source)\r\n\r\n            self.parse_inline_configuration(source)\r\n\r\n            self.size_hint = len(source) + MIN_SIZE_HINT\r\n        self.time_spent_us += time_spent_us(t0)\r\n        return source"
+        },
+        {
+          "name": "parse_file_inner",
+          "first_line": 3234,
+          "last_line": 3242,
+          "source": "def parse_file_inner(self, source: str | None, raw_data: FileRawData | None = None) -> None:\r\n        t0 = time_ref()\r\n        # Error handling here matches get_source(), since in case of an error in\r\n        # the new parser we fall back to reading the file manually ourselves.\r\n        with self.handle_file_read_errors():\r\n            self.tree = self.manager.parse_file(\r\n                self.id, self.xpath, source, options=self.options, raw_data=raw_data\r\n            )\r\n        self.time_spent_us += time_spent_us(t0)"
+        },
+        {
+          "name": "parse_file",
+          "first_line": 3244,
+          "last_line": 3319,
+          "source": "def parse_file(self, *, temporary: bool = False, raw_data: FileRawData | None = None) -> None:\r\n        \"\"\"Parse file and run first pass of semantic analysis.\r\n\r\n        Everything done here is local to the file. Don't depend on imported\r\n        modules in any way. Logic here should be kept in sync with BuildManager.parse_all().\r\n        \"\"\"\r\n        self.needs_parse = False\r\n        tree = self.tree\r\n        if tree is not None:\r\n            # The file was already parsed.\r\n            return\r\n\r\n        if not self.options.native_parser or raw_data is None and self.requires_read():\r\n            source = self.get_source()\r\n        else:\r\n            source = None\r\n        manager = self.manager\r\n        # Can we reuse a previously parsed AST? This avoids redundant work in daemon.\r\n        if self.id not in manager.ast_cache:\r\n            self.manager.log(f\"Parsing {self.xpath} ({self.id})\")\r\n            ignore_errors = self.ignore_all or self.options.ignore_errors\r\n            if ignore_errors:\r\n                self.manager.errors.ignored_files.add(self.xpath)\r\n            with self.wrap_context():\r\n                manager.errors.set_file(self.xpath, self.id, options=self.options)\r\n                if raw_data is not None:\r\n                    # Apply inline mypy config before deserialization, since\r\n                    # some options (e.g. implicit_optional) affect how the\r\n                    # AST is built during deserialization.\r\n                    self.source_hash = raw_data.source_hash\r\n                    self.apply_inline_configuration(raw_data.mypy_comments)\r\n                self.parse_file_inner(source, raw_data)\r\n                assert self.tree is not None\r\n                # New parser returns serialized trees that need to be de-serialized.\r\n                if self.tree.raw_data is not None:\r\n                    assert raw_data is None\r\n                    # Same as above, apply inline configuration first.\r\n                    self.source_hash = self.tree.raw_data.source_hash\r\n                    self.apply_inline_configuration(self.tree.raw_data.mypy_comments)\r\n                    self.tree = load_from_raw(\r\n                        self.xpath,\r\n                        self.id,\r\n                        self.tree.raw_data,\r\n                        manager.errors,\r\n                        self.options,\r\n                        imports_only=bool(self.manager.workers),\r\n                    )\r\n                if manager.errors.is_blockers():\r\n                    manager.log(\"Bailing due to parse errors\")\r\n                    manager.errors.raise_error()\r\n            # Make a copy of any errors produced during parse time so that\r\n            # fine-grained mode can repeat them when the module is\r\n            # reprocessed.\r\n            self.early_errors = list(manager.errors.error_info_map.get(self.xpath, []))\r\n            self.semantic_analysis_pass1()\r\n        else:\r\n            # Reuse a cached AST\r\n            manager.log(f\"Using cached AST for {self.xpath} ({self.id})\")\r\n            self.tree, self.early_errors, source_hash = manager.ast_cache[self.id]\r\n            self.source_hash = source_hash\r\n\r\n        assert self.tree is not None\r\n        if not temporary:\r\n            manager.modules[self.id] = self.tree\r\n            self.check_blockers()\r\n\r\n        manager.ast_cache[self.id] = (self.tree, self.early_errors, self.source_hash)\r\n        assert self.tree is not None\r\n        if self.tree.raw_data is not None:\r\n            # Size of serialized tree is a better proxy for file complexity than\r\n            # file size, so we use that when possible. Note that we rely on lucky\r\n            # coincidence that serialized tree size has same order of magnitude as\r\n            # file size, so we don't need any normalization factor in situations\r\n            # where parsed and cached files are mixed.\r\n            self.size_hint = len(self.tree.raw_data.defs) + MIN_SIZE_HINT\r\n        self.setup_errors()"
+        }
+      ]
+    },
+    "mypy_parse": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\parse.py",
+      "sha256": "2916345004b6ee748c2f9760d3bbcd88b8cecd719d067b295d5d47c7f43f2585",
+      "imports": [
+        "__future__",
+        "librt.internal",
+        "mypy",
+        "mypy.cache",
+        "mypy.errors",
+        "mypy.fastparse",
+        "mypy.nativeparse",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.types",
+        "re"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "parse",
+          "first_line": 15,
+          "last_line": 57,
+          "source": "def parse(\r\n    source: str | bytes | None,\r\n    fnam: str,\r\n    module: str | None,\r\n    errors: Errors,\r\n    options: Options,\r\n    eager: bool = False,\r\n) -> MypyFile:\r\n    \"\"\"Parse a source file, without doing any semantic analysis.\r\n\r\n    Return the parse tree, use the errors object to report parse errors.\r\n    The python_version (major, minor) option determines the Python syntax variant.\r\n\r\n    New parser returns empty tree with serialized data. To get the full tree and\r\n    the parse errors, use eager=True.\r\n\r\n    `source` must not be `None` if the old parser is used. The new parser will read and\r\n    parse contents from path `fnam` if `source` is `None`.\r\n    \"\"\"\r\n    if options.native_parser:\r\n        import mypy.nativeparse\r\n\r\n        ignore_errors = options.ignore_errors or fnam in errors.ignored_files\r\n        # If errors are ignored, we can drop many function bodies to speed up type checking.\r\n        strip_function_bodies = ignore_errors and not options.preserve_asts\r\n        tree, _, _ = mypy.nativeparse.native_parse(\r\n            fnam, options, source, skip_function_bodies=strip_function_bodies\r\n        )\r\n        # Set is_stub based on file extension\r\n        tree.is_stub = fnam.endswith(\".pyi\")\r\n        # Note: tree.imports is populated directly by load_from_raw() with deserialized\r\n        # import metadata, so we don't need to collect imports via AST traversal\r\n        if eager and tree.raw_data is not None:\r\n            tree = load_from_raw(fnam, module, tree.raw_data, errors, options)\r\n        return tree\r\n\r\n    if source is None:\r\n        raise ValueError(\"Source cannot be `None` when using the old parser\")\r\n    if options.transform_source is not None:\r\n        source = options.transform_source(source)\r\n    import mypy.fastparse\r\n\r\n    return mypy.fastparse.parse(source, fnam=fnam, module=module, errors=errors, options=options)"
+        }
+      ]
+    },
+    "mypy_fastparse": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\fastparse.py",
+      "sha256": "ce222c0a841dbec920d81ca86ec53c2498ca91ae898bf9a50dd782e289685995",
+      "imports": [
+        "__future__",
+        "ast",
+        "collections.abc",
+        "mypy",
+        "mypy.errors",
+        "mypy.message_registry",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.patterns",
+        "mypy.reachability",
+        "mypy.sharedparse",
+        "mypy.traverser",
+        "mypy.types",
+        "mypy.util",
+        "re",
+        "sys",
+        "typing",
+        "warnings"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "parse",
+          "first_line": 187,
+          "last_line": 274,
+          "source": "def parse(\r\n    source: str | bytes,\r\n    fnam: str,\r\n    module: str | None,\r\n    errors: Errors,\r\n    options: Options | None = None,\r\n) -> MypyFile:\r\n    \"\"\"Parse a source file, without doing any semantic analysis.\r\n\r\n    Return the parse tree. If errors is not provided, raise ParseError\r\n    on failure. Otherwise, use the errors object to report parse errors.\r\n    \"\"\"\r\n    ignore_errors = (options is not None and options.ignore_errors) or (\r\n        fnam in errors.ignored_files\r\n    )\r\n    # If errors are ignored, we can drop many function bodies to speed up type checking.\r\n    strip_function_bodies = ignore_errors and (options is None or not options.preserve_asts)\r\n\r\n    if options is None:\r\n        options = Options()\r\n    errors.set_file(fnam, module, options=options)\r\n    is_stub_file = fnam.endswith(\".pyi\")\r\n    if ignore_errors:\r\n        feature_version = sys.version_info[1]\r\n    elif is_stub_file:\r\n        feature_version = defaults.PYTHON3_VERSION[1]\r\n    else:\r\n        assert options.python_version[0] >= 3\r\n        feature_version = options.python_version[1]\r\n    if options.python_version[0] == 3 and options.python_version[1] > feature_version:\r\n        feature_version = options.python_version[1]\r\n    try:\r\n        # Disable\r\n        # - deprecation warnings for 'invalid escape sequence' (Python 3.11 and below)\r\n        # - syntax warnings for 'invalid escape sequence' (3.12+) and 'return in finally' (3.14+)\r\n        with warnings.catch_warnings():\r\n            warnings.filterwarnings(\"ignore\", category=DeprecationWarning)\r\n            warnings.filterwarnings(\"ignore\", category=SyntaxWarning)\r\n            ast = ast3_parse(source, fnam, \"exec\", feature_version=feature_version)\r\n\r\n        tree = ASTConverter(\r\n            options=options,\r\n            is_stub=is_stub_file,\r\n            errors=errors,\r\n            strip_function_bodies=strip_function_bodies,\r\n            path=fnam,\r\n        ).visit(ast)\r\n\r\n    except RecursionError as e:\r\n        # For very complex expressions it is possible to hit recursion limit\r\n        # before reaching a leaf node.\r\n        # Should reject at top level instead at bottom, since bottom would already\r\n        # be at the threshold of the recursion limit, and may fail again later.\r\n        # E.G. x1+x2+x3+...+xn -> BinOp(left=BinOp(left=BinOp(left=...\r\n        try:\r\n            # But to prove that is the cause of this particular recursion error,\r\n            # try to walk the tree using builtin visitor\r\n            ast3.NodeVisitor().visit(ast)\r\n        except RecursionError:\r\n            errors.report(\r\n                -1, -1, \"Source expression too complex to parse\", blocker=False, code=codes.MISC\r\n            )\r\n\r\n            tree = MypyFile([], [], False, {})\r\n\r\n        else:\r\n            # re-raise original recursion error if it *can* be unparsed,\r\n            # maybe this is some other issue that shouldn't be silenced/misdirected\r\n            raise e\r\n\r\n    except SyntaxError as e:\r\n        message = e.msg\r\n        if feature_version > sys.version_info.minor and message.startswith(\"invalid syntax\"):\r\n            python_version_str = f\"{options.python_version[0]}.{options.python_version[1]}\"\r\n            message += f\"; you likely need to run mypy using Python {python_version_str} or newer\"\r\n        errors.report(\r\n            e.lineno if e.lineno is not None else -1,\r\n            e.offset,\r\n            re.sub(\r\n                r\"^(\\s*\\w)\", lambda m: m.group(1).upper(), message\r\n            ),  # Standardizing error message\r\n            blocker=True,\r\n            code=codes.SYNTAX,\r\n        )\r\n        tree = MypyFile([], [], False, {})\r\n\r\n    assert isinstance(tree, MypyFile)\r\n    return tree"
+        }
+      ]
+    },
+    "mypy_modulefinder": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\modulefinder.py",
+      "sha256": "33a4516c268d1069c55e2cb3a7fc94a506deb6a37a0f8954c29ce5a191557c63",
+      "imports": [
+        "__future__",
+        "ast",
+        "collections",
+        "enum",
+        "functools",
+        "mypy",
+        "mypy.errors",
+        "mypy.fscache",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.stubinfo",
+        "mypy.util",
+        "os",
+        "pathspec",
+        "pathspec.patterns.gitignore",
+        "re",
+        "subprocess",
+        "sys",
+        "typing"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "get_search_dirs",
+          "first_line": 846,
+          "last_line": 881,
+          "source": "def get_search_dirs(python_executable: str | None) -> tuple[list[str], list[str]]:\r\n    \"\"\"Find package directories for given python. Guaranteed to return absolute paths.\r\n\r\n    This runs a subprocess call, which generates a list of the directories in sys.path.\r\n    To avoid repeatedly calling a subprocess (which can be slow!) we\r\n    lru_cache the results.\r\n    \"\"\"\r\n\r\n    if python_executable is None:\r\n        return ([], [])\r\n    elif python_executable == sys.executable:\r\n        # Use running Python's package dirs\r\n        sys_path, site_packages = pyinfo.getsearchdirs()\r\n    else:\r\n        # Use subprocess to get the package directory of given Python\r\n        # executable\r\n        env = {**dict(os.environ), \"PYTHONSAFEPATH\": \"1\"}\r\n        try:\r\n            sys_path, site_packages = ast.literal_eval(\r\n                subprocess.check_output(\r\n                    [python_executable, pyinfo.__file__, \"getsearchdirs\"],\r\n                    env=env,\r\n                    stderr=subprocess.PIPE,\r\n                ).decode()\r\n            )\r\n        except subprocess.CalledProcessError as err:\r\n            print(err.stderr)\r\n            print(err.stdout)\r\n            raise\r\n        except OSError as err:\r\n            assert err.errno is not None\r\n            reason = os.strerror(err.errno)\r\n            raise CompileError(\r\n                [f\"mypy: Invalid python executable '{python_executable}': {reason}\"]\r\n            ) from err\r\n    return sys_path, site_packages"
+        }
+      ]
+    },
+    "mypy_pyinfo": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\pyinfo.py",
+      "sha256": "4b74f31e0f108643284b18d61896b05aa97bbb3a80857f48385fd4627c1311ef",
+      "imports": [
+        "__future__",
+        "os",
+        "site",
+        "sys",
+        "sysconfig",
+        "types"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "getsearchdirs",
+          "first_line": 69,
+          "last_line": 70,
+          "source": "def getsearchdirs() -> tuple[list[str], list[str]]:\r\n    return (getsyspath(), getsitepackages())"
+        }
+      ]
+    },
+    "mypy_plugin": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\mypy\\plugin.py",
+      "sha256": "6a89386e8d7ba8a8723620701a0d6f1f0d72dcb6bacab151ebb402ecfbd9fe33",
+      "imports": [
+        "__future__",
+        "abc",
+        "collections.abc",
+        "mypy.errorcodes",
+        "mypy.errors",
+        "mypy.lookup",
+        "mypy.message_registry",
+        "mypy.messages",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.tvar_scope",
+        "mypy.types",
+        "mypy_extensions",
+        "typing"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": []
+    },
+    "pydantic_plugin": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\mypy.py",
+      "sha256": "ca99e187b867f8bfa693ab16e0272b755d82e65c8ccdc33a153063db51ae7ec1",
+      "imports": [
+        "__future__",
+        "collections.abc",
+        "configparser",
+        "mypy.errorcodes",
+        "mypy.expandtype",
+        "mypy.nodes",
+        "mypy.options",
+        "mypy.plugin",
+        "mypy.plugins.common",
+        "mypy.semanal",
+        "mypy.server.trigger",
+        "mypy.state",
+        "mypy.type_visitor",
+        "mypy.typeops",
+        "mypy.types",
+        "mypy.typevars",
+        "mypy.util",
+        "mypy.version",
+        "pydantic._internal",
+        "pydantic.version",
+        "sys",
+        "tomli",
+        "tomllib",
+        "typing",
+        "warnings"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "plugin",
+          "first_line": 113,
+          "last_line": 125,
+          "source": "def plugin(version: str) -> type[Plugin]:\n    \"\"\"`version` is the mypy version string.\n\n    We might want to use this to print a warning if the mypy version being used is\n    newer, or especially older, than we expect (or need).\n\n    Args:\n        version: The mypy version string.\n\n    Return:\n        The Pydantic mypy plugin type.\n    \"\"\"\n    return PydanticPlugin"
+        },
+        {
+          "name": "PydanticPlugin",
+          "first_line": 128,
+          "last_line": 212,
+          "source": "class PydanticPlugin(Plugin):\n    \"\"\"The Pydantic mypy plugin.\"\"\"\n\n    def __init__(self, options: Options) -> None:\n        self.plugin_config = PydanticPluginConfig(options)\n        self._plugin_data = self.plugin_config.to_data()\n        super().__init__(options)\n\n    def get_base_class_hook(self, fullname: str) -> Callable[[ClassDefContext], None] | None:\n        \"\"\"Update Pydantic model class.\"\"\"\n        sym = self.lookup_fully_qualified(fullname)\n        if sym and isinstance(sym.node, TypeInfo):  # pragma: no branch\n            # No branching may occur if the mypy cache has not been cleared\n            if sym.node.has_base(BASEMODEL_FULLNAME):\n                return self._pydantic_model_class_maker_callback\n        return None\n\n    def get_metaclass_hook(self, fullname: str) -> Callable[[ClassDefContext], None] | None:\n        \"\"\"Update Pydantic `ModelMetaclass` definition.\"\"\"\n        if fullname == MODEL_METACLASS_FULLNAME:\n            return self._pydantic_model_metaclass_marker_callback\n        return None\n\n    def get_method_hook(self, fullname: str) -> Callable[[MethodContext], Type] | None:\n        \"\"\"Adjust return type of `from_orm` method call.\"\"\"\n        if fullname.endswith('.from_orm'):\n            return from_attributes_callback\n        return None\n\n    def get_dynamic_class_hook(self, fullname: str) -> Callable[[DynamicClassDefContext], None] | None:\n        \"\"\"Recognize `create_model()` calls as dynamic BaseModel subclasses.\"\"\"\n        if fullname == CREATE_MODEL_FULLNAME:\n            return self._pydantic_create_model_callback\n        return None\n\n    def report_config_data(self, ctx: ReportConfigContext) -> dict[str, Any]:\n        \"\"\"Return all plugin config data.\n\n        Used by mypy to determine if cache needs to be discarded.\n        \"\"\"\n        return self._plugin_data\n\n    def _pydantic_model_class_maker_callback(self, ctx: ClassDefContext) -> None:\n        transformer = PydanticModelTransformer(ctx.cls, ctx.reason, ctx.api, self.plugin_config)\n        transformer.transform()\n\n    def _pydantic_model_metaclass_marker_callback(self, ctx: ClassDefContext) -> None:\n        \"\"\"Reset dataclass_transform_spec attribute of ModelMetaclass.\n\n        Let the plugin handle it. This behavior can be disabled\n        if 'debug_dataclass_transform' is set to True', for testing purposes.\n        \"\"\"\n        if self.plugin_config.debug_dataclass_transform:\n            return\n        info_metaclass = ctx.cls.info.declared_metaclass\n        assert info_metaclass, \"callback not passed from 'get_metaclass_hook'\"\n        if getattr(info_metaclass.type, 'dataclass_transform_spec', None):\n            info_metaclass.type.dataclass_transform_spec = None\n\n    def _pydantic_create_model_callback(self, ctx: DynamicClassDefContext) -> None:\n        \"\"\"Make variables assigned from `create_model()` usable as types by mypy.\"\"\"\n        # Determine the base class from __base__ argument if provided\n        base_fullname = BASEMODEL_FULLNAME\n        for arg_name, arg_expr in zip(ctx.call.arg_names, ctx.call.args):\n            if arg_name == '__base__' and isinstance(arg_expr, RefExpr) and arg_expr.node is not None:\n                if isinstance(arg_expr.node, TypeInfo):\n                    base_fullname = arg_expr.node.fullname\n                elif isinstance(arg_expr.node, Var) and isinstance(arg_expr.node.type, Instance):\n                    base_fullname = arg_expr.node.type.type.fullname\n\n        base_sym = ctx.api.lookup_fully_qualified_or_none(base_fullname)\n        if base_sym is None or not isinstance(base_sym.node, TypeInfo):\n            # Fall back to BaseModel\n            base_sym = ctx.api.lookup_fully_qualified_or_none(BASEMODEL_FULLNAME)\n            if base_sym is None or not isinstance(base_sym.node, TypeInfo):\n                return\n\n        base_info = base_sym.node\n        base_instance = fill_typevars(base_info)\n        assert isinstance(base_instance, Instance)\n\n        info = ctx.api.basic_new_typeinfo(ctx.name, base_instance, ctx.call.line)\n        info.metaclass_type = base_info.metaclass_type\n\n        ctx.api.add_symbol_table_node(ctx.name, SymbolTableNode(MDEF, info))"
+        }
+      ]
+    },
+    "pywin32_bootstrap": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\win32\\lib\\pywin32_bootstrap.py",
+      "sha256": "fd31f27bc85a6b9c974670838b6eefafb32991be4a9f840f96a4f5524df3b3c3",
+      "imports": [
+        "os",
+        "pywin32_system32"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": []
+    },
+    "cpython_import_loader": {
+      "path": "C:\\Python314\\Lib\\importlib\\_bootstrap_external.py",
+      "sha256": "3562b2fe92d20c72c29d21614c354703989974cb9cd867b57c56d2f0484c0dd9",
+      "imports": [
+        "_imp",
+        "_io",
+        "_warnings",
+        "importlib.metadata",
+        "importlib.readers",
+        "marshal",
+        "nt",
+        "posix",
+        "sys",
+        "tokenize",
+        "winreg"
+      ],
+      "dynamic_execution_calls": [],
+      "excerpts": [
+        {
+          "name": "_validate_timestamp_pyc",
+          "first_line": 457,
+          "last_line": 482,
+          "source": "def _validate_timestamp_pyc(data, source_mtime, source_size, name,\r\n                            exc_details):\r\n    \"\"\"Validate a pyc against the source last-modified time.\r\n\r\n    *data* is the contents of the pyc file. (Only the first 16 bytes are\r\n    required.)\r\n\r\n    *source_mtime* is the last modified timestamp of the source file.\r\n\r\n    *source_size* is None or the size of the source file in bytes.\r\n\r\n    *name* is the name of the module being imported. It is used for logging.\r\n\r\n    *exc_details* is a dictionary passed to ImportError if it raised for\r\n    improved debugging.\r\n\r\n    An ImportError is raised if the bytecode is stale.\r\n\r\n    \"\"\"\r\n    if _unpack_uint32(data[8:12]) != (source_mtime & 0xFFFFFFFF):\r\n        message = f'bytecode is stale for {name!r}'\r\n        _bootstrap._verbose_message('{}', message)\r\n        raise ImportError(message, **exc_details)\r\n    if (source_size is not None and\r\n        _unpack_uint32(data[12:16]) != (source_size & 0xFFFFFFFF)):\r\n        raise ImportError(f'bytecode is stale for {name!r}', **exc_details)"
+        },
+        {
+          "name": "get_code",
+          "first_line": 826,
+          "last_line": 909,
+          "source": "def get_code(self, fullname):\r\n        \"\"\"Concrete implementation of InspectLoader.get_code.\r\n\r\n        Reading of bytecode requires path_stats to be implemented. To write\r\n        bytecode, set_data must also be implemented.\r\n\r\n        \"\"\"\r\n        source_path = self.get_filename(fullname)\r\n        source_mtime = None\r\n        source_bytes = None\r\n        source_hash = None\r\n        hash_based = False\r\n        check_source = True\r\n        try:\r\n            bytecode_path = cache_from_source(source_path)\r\n        except NotImplementedError:\r\n            bytecode_path = None\r\n        else:\r\n            try:\r\n                st = self.path_stats(source_path)\r\n            except OSError:\r\n                pass\r\n            else:\r\n                source_mtime = int(st['mtime'])\r\n                try:\r\n                    data = self.get_data(bytecode_path)\r\n                except OSError:\r\n                    pass\r\n                else:\r\n                    exc_details = {\r\n                        'name': fullname,\r\n                        'path': bytecode_path,\r\n                    }\r\n                    try:\r\n                        flags = _classify_pyc(data, fullname, exc_details)\r\n                        bytes_data = memoryview(data)[16:]\r\n                        hash_based = flags & 0b1 != 0\r\n                        if hash_based:\r\n                            check_source = flags & 0b10 != 0\r\n                            if (_imp.check_hash_based_pycs != 'never' and\r\n                                (check_source or\r\n                                 _imp.check_hash_based_pycs == 'always')):\r\n                                source_bytes = self.get_data(source_path)\r\n                                source_hash = _imp.source_hash(\r\n                                    _imp.pyc_magic_number_token,\r\n                                    source_bytes,\r\n                                )\r\n                                _validate_hash_pyc(data, source_hash, fullname,\r\n                                                   exc_details)\r\n                        else:\r\n                            _validate_timestamp_pyc(\r\n                                data,\r\n                                source_mtime,\r\n                                st['size'],\r\n                                fullname,\r\n                                exc_details,\r\n                            )\r\n                    except (ImportError, EOFError):\r\n                        pass\r\n                    else:\r\n                        _bootstrap._verbose_message('{} matches {}', bytecode_path,\r\n                                                    source_path)\r\n                        return _compile_bytecode(bytes_data, name=fullname,\r\n                                                 bytecode_path=bytecode_path,\r\n                                                 source_path=source_path)\r\n        if source_bytes is None:\r\n            source_bytes = self.get_data(source_path)\r\n        code_object = self.source_to_code(source_bytes, source_path)\r\n        _bootstrap._verbose_message('code object from {}', source_path)\r\n        if (not sys.dont_write_bytecode and bytecode_path is not None and\r\n                source_mtime is not None):\r\n            if hash_based:\r\n                if source_hash is None:\r\n                    source_hash = _imp.source_hash(_imp.pyc_magic_number_token,\r\n                                                   source_bytes)\r\n                data = _code_to_hash_pyc(code_object, source_hash, check_source)\r\n            else:\r\n                data = _code_to_timestamp_pyc(code_object, source_mtime,\r\n                                              len(source_bytes))\r\n            try:\r\n                self._cache_bytecode(source_path, bytecode_path, data)\r\n            except NotImplementedError:\r\n                pass\r\n        return code_object"
+        }
+      ]
+    },
+    "pinned_oracle_helper": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\canary-schedule-20261113\\startup-vertical-source-lease-v1\\router-target-selector-formal7-preparation-v1\\formal-v2\\self_oracle_guard.py",
+      "sha256": "d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58",
+      "imports": [
+        "ast",
+        "hashlib",
+        "pathlib",
+        "re",
+        "sys"
+      ],
+      "dynamic_execution_calls": []
+    }
+  },
+  "limitations": [
+    "Literal imports alone do not close all transitive dynamic imports. Installed Mypy parser/plugin call-flow and fixed pydantic plugin configuration must be reviewed together.",
+    "Ruff is the previously qualified standalone executable under fixed check/format arguments; its source is not present in this venv.",
+    "Documentation latest2.4.1 is supporting semantics only; installed2.4.0 source is the evidence above."
+  ],
+  "primary_docs": [
+    "https://mypy.readthedocs.io/en/stable/getting_started.html",
+    "https://mypy.readthedocs.io/en/stable/extending_mypy.html"
+  ],
+  "alternative_stale_rule": "Only normal tagged __pycache__ with authenticated current .py and flags0 timestamp/size mismatch is inactive under CPython SourceLoader.get_code; keep legacy, matching timestamp and unchecked hash caches under strict authentication.",
+  "pregate_exec_boundary": "Original42 executes only its independently pinned d01 in-memory oracle helper; the helper parses subject AST and has no project-module import or dynamic execution call. This is explicitly included, not mislabeled as no exec."
+}

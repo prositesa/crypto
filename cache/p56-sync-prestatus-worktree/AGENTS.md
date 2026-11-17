@@ -902,3 +902,8 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 - Independent test oracles (Phase8, 2026-11-17): never derive a fixture, expected row or boundary from the subject constant/function it guards without an independent literal or recomputation and an executed biting control. The shared pre-gate now checks added direct constant/private-size uses through its source-pinned AST helper; explicit enum identity uses are distinct from serialized values. Only reachable collected pins count. This narrow static check supplements integrated review and runtime tests; it does not prove dynamic purity or phase acceptance.
 
 - A static oracle guard must distinguish an actual invocation input from an expected result. Any finite exception binds the exact producer, independent consuming controls, import reference and AST site; a path/name-only or generic control-flow exemption is insufficient. Preserve the refusal and make a changed producer/consumer lose that proof.
+
+- Before a Windows run, count UTF-16 units of EVERY final output leaf, pending copy,
+  journal, log and archive path, not only its parent directory. Keep ordinary paths
+  below the measured host limit; use a short unique run label before launch. Preserve
+  an actual overlong-path failure and revalidate unfinished dynamic input fences on retry.

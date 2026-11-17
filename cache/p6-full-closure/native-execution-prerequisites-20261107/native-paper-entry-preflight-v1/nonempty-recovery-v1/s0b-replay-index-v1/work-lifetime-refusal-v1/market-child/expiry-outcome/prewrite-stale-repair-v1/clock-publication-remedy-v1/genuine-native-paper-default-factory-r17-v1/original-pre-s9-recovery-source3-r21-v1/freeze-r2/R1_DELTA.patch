@@ -1,0 +1,95 @@
+--- r1/src/trader/sys/service/paper_execution.py
++++ r2/src/trader/sys/service/paper_execution.py
+@@ -1114,7 +1114,7 @@
+         tasks = tuple(
+             dict.fromkeys(
+                 task
+-                for task in (self._recovery, self._startup, self._events, self._market, *requests)
++                for task in (self._startup, self._events, self._market, *requests)
+                 if task is not None
+             )
+         )
+--- r1/tests/unit/service/test_default_paper_execution.py
++++ r2/tests/unit/service/test_default_paper_execution.py
+@@ -1736,13 +1736,13 @@
+     tool = next(index for index, value in enumerate(before) if value is None)
+     code = (
+         ExecEngine.resume.__code__
+-        if mutation == "running_field"
++        if mutation != "foreign_done"
+         else paper_execution._construct_execution.__code__
+     )
+ 
+     def changed(actual: object, _offset: int, *result: object) -> None:
+         assert actual is code
+-        if mutation == "running_field":
++        if mutation != "foreign_done":
+             staged = service._staged_inputs
+             assert staged is not None
+             owner = staged[2]
+@@ -1750,7 +1750,10 @@
+             assert task is not None
+             assert any(task is item for item in owner._requests)
+             tasks.append(task)
+-            owner._recovery = None
++            if mutation == "running_field":
++                owner._recovery = None
++            else:
++                monkeypatch.setattr(owner, "_recovery", foreign)
+         else:
+             returned = result[0]
+             assert type(returned) is NativePaperExecution
+@@ -1758,7 +1761,7 @@
+             monkeypatch.setattr(owner, "_recovery", foreign)
+         found.append(owner)
+ 
+-    event = monitor.events.PY_START if mutation == "running_field" else monitor.events.PY_RETURN
++    event = monitor.events.PY_START if mutation != "foreign_done" else monitor.events.PY_RETURN
+     monitor.use_tool_id(tool, "original-recovery-task-replacement")
+     previous = monitor.register_callback(tool, event, changed)
+     local = monitor.get_local_events(tool, code)
+@@ -1772,13 +1775,17 @@
+         assert tuple(monitor.get_tool(index) for index in range(6)) == before
+ 
+ 
+-@pytest.mark.parametrize("mutation", ["running_field", "foreign_done"])
++@pytest.mark.parametrize("mutation", ["running_field", "running_caller", "foreign_done"])
+ def test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+ ) -> None:
+     async def scenario() -> None:
+-        foreign = asyncio.create_task(asyncio.sleep(0))
+-        await foreign
++        if mutation == "running_caller":
++            foreign = asyncio.current_task()
++            assert foreign is not None
++        else:
++            foreign = asyncio.create_task(asyncio.sleep(0))
++            await foreign
+         retired: NativePaperExecutionUnavailable | None = None
+         found: list[NativePaperExecution] = []
+         try:
+@@ -1795,7 +1802,7 @@
+                 ):
+                     await service.start()
+                 assert len(found) == 1
+-                if mutation == "running_field":
++                if mutation != "foreign_done":
+                     assert len(tasks) == 1
+                     assert tasks[0].done()
+                 else:
+@@ -1810,8 +1817,12 @@
+         assert not found[0]._requests
+         assert found[0]._closing is not None
+         assert found[0]._closing.done()
+-        assert foreign.done()
+-        assert not foreign.cancelled()
++        if mutation == "running_caller":
++            assert foreign is asyncio.current_task()
++            assert not foreign.done()
++        else:
++            assert foreign.done()
++            assert not foreign.cancelled()
+ 
+     run_async(scenario())
+ 

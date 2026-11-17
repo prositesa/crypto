@@ -5,6 +5,7 @@ from __future__ import annotations
 import _asyncio
 import _thread
 import asyncio
+import faulthandler
 import json
 import sys
 from contextlib import asynccontextmanager, contextmanager, nullcontext, suppress
@@ -1214,12 +1215,37 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
 
             seen_before, started = exchange_info_seen(), loop.time()
             sampler = asyncio.create_task(lag_sampler())
+            loop_thread = f'0x{_thread.get_ident():016x}'
+            stack_path = tmp_path / 'diag3-stacks.txt'
+            stack_file = stack_path.open('w', encoding='utf-8')
+            faulthandler.dump_traceback_later(2.0, repeat=True, file=stack_file)
             try:
                 with _observe_original_universe_producers(owner):
                     await service.start_execution()
             finally:
+                faulthandler.cancel_dump_traceback_later()
+                stack_file.close()
                 sampler.cancel()
                 await asyncio.gather(sampler, return_exceptions=True)
+                dumps, current, block = [], None, []
+                for raw in stack_path.read_text(encoding='utf-8', errors='replace').splitlines():
+                    if raw.startswith(('Thread 0x', 'Current thread 0x')):
+                        if current is not None:
+                            dumps.append((current, block))
+                        current, block = raw, []
+                    elif raw.startswith('  File ') and current is not None:
+                        where = raw.strip().split('/work/', 1)[-1].replace('File ', '')
+                        block.append(where)
+                if current is not None:
+                    dumps.append((current, block))
+                mine = [(head, frames) for head, frames in dumps if loop_thread in head]
+                print('DIAG3_LOOP_THREAD', loop_thread, 'samples', len(mine), 'all_blocks', len(dumps), flush=True)
+                for index, (head, frames) in enumerate(mine):
+                    holder = 'GIL' if head.startswith('Current thread') else 'wait'
+                    print('DIAG3_SAMPLE', index, holder, ' <- '.join(frames[:14]), flush=True)
+                for head, frames in dumps:
+                    if head.startswith('Current thread') and loop_thread not in head:
+                        print('DIAG3_OTHER_GIL', ' <- '.join(frames[:8]), flush=True)
                 print(
                     'DIAG2_TIMING',
                     {

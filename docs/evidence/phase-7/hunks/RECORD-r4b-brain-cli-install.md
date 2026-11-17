@@ -1,6 +1,6 @@
 # RECORD r4b: B10 IMAGE CLI bundle verifier and tree installer (new-file hunk set)
 
-Status: DELIVERED AS HUNKS ONLY, updated in round 5 (slice r5a). Every test is
+Status: DELIVERED AS HUNKS ONLY, updated in round 6 (slice r6a). Every test is
 **UNRUN-PENDING-LINUX**. The evidence in this record is static only: git apply, ruff, ruff
 format, mypy, `pregate.py --check-controls` and an AST census, run in scratch worktrees on the
 Windows host (no pytest, no product-code execution). The first draft of this record also cited
@@ -19,12 +19,12 @@ Plan reference: `.cache/brain-design/PLAN.md` B10 "CLI bundles" (lines 1112-1117
 producer and installer must use this exact versioned algorithm"); report.md round 2 pins; the
 r4c intake contract in [README.md](README.md) ("Intake contract").
 
-## The hunk set (round 5)
+## The hunk set (current round 6)
 
 | patch | target (new file) | patch SHA256 | applied blob | applied file SHA256 | lines |
 |---|---|---|---|---|---|
 | `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` | `d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941` | `0a8c058997afd355fa2f13191c0993064cc84f8e` | `9205413daef33effe65680aab187f811d65d8f3735f3dd546d54e3dfd5d01616` | 945 |
-| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` | `d391d6bec982b0bc85a4e73b7789528abf4976fd5f4fd8f229e83938083a91d4` | `086bdd1f2bfb8cca8c8aeb3a98faf35d1833f20a` | `2f9448735fb94a3e4bff00aab2d86e36f68cd9a4223ce8e3f2ad24039eb97744` | 1964 |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` | `9fcff95e33ab4cddf72ea26b4bcf9d88c031c3d3f8cc4d15426cae640bdadac7` | `8eaa721060fbba06147075635435f1f391c289cd` | `cafafcdf07c73247d1407366ea2e66475dd1c6284517adc339aff92df12c3cf4` | 2083 |
 
 Superseded round-4 identities (history only): module patch `a856a284...d028`, blob
 `ee593f104a`, 745 lines; test patch `8cd3a22c...fb3b`, blob `2208425e72`, 1171 lines.
@@ -39,8 +39,8 @@ Hunk index entries (the content rule 9 asks of `hunks/README.md`, which carries 
   head, so both patches are pure new-file diffs; no existing line is removed or changed.
 - Open branches in `open_branch_files.txt` that change either target path: none.
 - Tests covering the module: `tests/unit/deploy/test_brain_cli_install.py` (this hunk set),
-  33 test functions, 112 cases by static count of the parametrize lists, plus the explicit
-  native root mode `--root-native-cli-install` with 47 named native controls. All
+  36 test functions, 120 cases by static count of the parametrize lists, plus the explicit
+  native root mode `--root-native-cli-install` with 48 named native controls. All
   UNRUN-PENDING-LINUX.
 
 ## Consumed inputs and their open branches (measured, read only)
@@ -349,11 +349,11 @@ that should turn that control RED (lesson 81); none was executed.
 | INSTALL_TARGET_RACE | test_publication_never_replaces_an_existing_name (+ _native_race) | replace renameat2 NOREPLACE by os.rename |
 | INSTALL_IO | _native_io_cleanup | drop the OSError mapping |
 | LIST_PARENT | test_listing_refuses_an_unprotected_bin_root (+ test_bin_root_walk_refuses_open_path_shapes, test_bin_root_walk_maps_an_unopenable_root and the listing calls of the native parent cases) | drop the `_directory` check in list_installed; the walk-clause mutants of the sweep table |
-| INTAKE_PARENT | test_intake_entries_are_exactly_deploy_owned (+ native `_native_intake_parent_refusals`) | drop the type, owner, group or mode clause of `_deploy_owned` (the type-file, owner-directory, mode-directory rows). Natively: delete the `_deploy_owned` call on the releases descriptor (foreign-owned releases installs), the call in `_intake_directory` (0755 version installs), `O_NOFOLLOW` (the symlinked intake installs), the `_intake_open` mapping (missing version becomes INTAKE_IO), the `_walk` loop check (0775 ancestor becomes INSTALL_TREE_DIGEST) |
-| INTAKE_FILE | test_intake_entries_are_exactly_deploy_owned (+ native `_native_intake_file_refusals`) | drop each clause of `_deploy_owned`: type (FIFO row), owner, group, mode 0644 and 0600, the file-link clause (links-file row); applying the link clause to directories turns the directory and releases rows RED. Natively: mode 0644 and second link install; `O_NOFOLLOW` dropped from `_INTAKE_FILE_FLAGS` follows the link to a valid bundle and installs; the FIFO with the type clause dropped is read empty (INTAKE_BYTES); `O_NONBLOCK` dropped blocks the open until the 10 s watchdog fails the run; the `_intake_open` mapping dropped turns the missing record into INTAKE_IO |
-| INTAKE_SIZE | _native_intake_read_refusals | drop `before.st_size > maximum`: the bound+1 bytes are read and the binding refuses INTAKE_BYTES |
+| INTAKE_PARENT | test_intake_directory_maps_open_and_owner_refusals + test_intake_entries_are_exactly_deploy_owned (+ native `_native_intake_parent_refusals`) | drop the type, owner, group or mode clause of `_deploy_owned` (the type-file, owner-directory, group-directory and mode-directory rows). Natively: delete the `_deploy_owned` call on the releases descriptor (foreign-owned releases installs), the call in `_intake_directory` (0755 version installs), `O_NOFOLLOW` (the symlinked intake installs), the `_intake_open` mapping (missing version becomes INTAKE_IO), the `_walk` loop check (0775 ancestor becomes INSTALL_TREE_DIGEST) |
+| INTAKE_FILE | test_intake_file_maps_open_and_owner_refusals + test_intake_entries_are_exactly_deploy_owned (+ native `_native_intake_file_refusals`) | drop each clause of `_deploy_owned`: type (FIFO row), owner, group, mode 0644 and 0600, the file-link clause (links-file row); applying the link clause to directories turns the directory and releases rows RED. Natively: mode 0644 and second link install; `O_NOFOLLOW` dropped from `_INTAKE_FILE_FLAGS` follows the link to a valid bundle and installs; the FIFO with the type clause dropped is read empty (INTAKE_BYTES); `O_NONBLOCK` dropped blocks the open until the 10 s watchdog fails the run; the `_intake_open` mapping dropped turns the missing record into INTAKE_IO |
+| INTAKE_SIZE | _native_intake_read_refusals and _native_intake_record_size | drop `before.st_size > maximum`: bundle bound+1 is read and refuses INTAKE_BYTES; record `_MAX_RECORD+1` is read and refuses INTAKE_RECORD |
 | INTAKE_CHANGED | _native_intake_read_refusals | drop the stamp comparison: the bundle grown by one byte during the read is read as size + 1 bytes and refuses INTAKE_BYTES |
-| INTAKE_IO | _native_intake_read_refusals | drop the `except OSError` of `_read_intake`: the injected EIO escapes raw |
+| INTAKE_IO | test_read_intake_maps_parent_and_read_refusals + _native_intake_read_refusals | drop the `except OSError` of `_read_intake`: the injected EIO escapes raw |
 | INTAKE_RECORD | test_intake_record_is_closed_canonical_and_bound_to_the_request (21 rows; + native other-state record) | one row per clause, each canonical except its own property: `v` value, `v` type (true), provider, version, state, digest fullmatch (uppercase, short), digest type (int: raw TypeError), size type (float), size lower and upper bound, field set (extra field; missing field raises a raw KeyError), dict type (an array of the six names: raw TypeError), canonical bytes (spaced, unsorted, no LF, CRLF), the ValueError mapping (non-ASCII, not JSON), the RecursionError mapping (deep nesting, see UNMEASURED) |
 | INTAKE_BYTES | test_intake_binding_refuses_other_bytes | drop the size comparison: the appended and the shortened bundle refuse INTAKE_DIGEST instead |
 | INTAKE_DIGEST | test_intake_binding_refuses_other_bytes (+ native same-size changed byte) | drop the digest comparison: the flipped bundle of the same size is accepted (natively it then reaches verify_bundle and refuses GZIP_INVALID) |
@@ -405,7 +405,7 @@ synthetic pins. In order:
   `install_from_intake`: CLI_TREE_INSTALLED with the pin and the builder content, the intake
   unchanged; the rerun is CLI_TREE_ALREADY_INSTALLED; the listing INSTALLED.
 
-Its 47 control names are printed in one JSON report. Which runner executes it natively is
+Its current 48 control names are printed in one JSON report (47 before round 6). Which runner executes it natively is
 Root's choice: `scripts/linux_gate.py router-pytest --root-control` accepts only `si9-fd3`,
 `sbox-installed-role` and `sbox-installed-metadata` on main (lines 1899-1900), so no existing
 runner mode starts it; no router or Docker leg ran here.
@@ -432,3 +432,56 @@ hunk, Root's integration of both hunks after the Phase 5/6 input and role qualif
 root invocation point of `install_from_intake`, the census hunks above, cli-activate (BLOCKED,
 see README.md), account custody, sign-in, canary, B12, phase gates, integrated review, merge and
 release. No gate, phase or native GREEN is claimed.
+
+## Round 6 r6a continuation (2026-11-17)
+
+Owner: Codex P7 01a1e726-55ac / win-naji, installer-control helper. Continues the stopped
+`claude/p07-intake-controls-r6a` at `0eb40fd6b48ab87676304630aea007ffb550fb2f` under Root's
+Phase 7 continuation claim. Only this record and the existing test hunk change; the 945-line
+installer hunk is byte-identical. The round-5 identities and results above remain historical.
+
+The source-only review MINORs are now addressed by these unrun controls:
+
+- `test_intake_directory_maps_open_and_owner_refusals` (2 cases) calls the real
+  `_intake_directory` with an open failure and a wrong-owner descriptor. Changing either
+  caller's `INTAKE_PARENT` code makes its exact-code assertion fail; a retained descriptor
+  is recorded in `held`, so the enclosing owner can close it.
+- `test_intake_file_maps_open_and_owner_refusals` (2 cases) calls the real `_intake_file`
+  with those failure sites and asserts `INTAKE_FILE`, plus closure of the descriptor opened
+  before the owner refusal. This covers each call site's code instead of supplying the
+  expected code directly to `_deploy_owned`.
+- `test_read_intake_maps_parent_and_read_refusals` (3 cases) exercises the releases walk,
+  releases-owner check and a held read's OSError. It asserts `INTAKE_PARENT` or `INTAKE_IO`
+  at the original sites and their descriptor retirement. The walk double explicitly binds
+  the caller's original code; the read uses the actual original outer error mapping.
+- The existing `_deploy_owned` table gains `group-directory`, the missing concrete
+  directory-group witness. Its original body and all original cases remain unchanged.
+- `_native_intake_record_size` writes exactly `_MAX_RECORD+1` bytes to the existing real
+  producer's `record.json`, checks the actual size, requires `INTAKE_SIZE` without effects,
+  restores the original bytes and rechecks the whole intake. Dropping the size guard reaches
+  the parser and returns `INTAKE_RECORD` instead. It is distinct from the kept bundle cap
+  control. Native control count is now 48.
+- `_native_cli_install_main` checks `/` and `/run` by `lstat` before `mkdtemp`: both must be
+  actual directories owned by uid 0 at 0711 or 0755, the original ancestor modes. A failure
+  is `ROOT_NATIVE_INFRA`, never a product refusal or an implicit chmod of the environment.
+
+Static proof: all 101 original top-level definitions are unchanged except the existing
+owner-table decorator (one added row, original function body intact) and the native main's
+new preconditions/call. Four new definitions; the three refusal-map entries now point at
+their new call-site controls, while their original controls remain present. 36 pytest
+functions / 120 cases by literal
+AST count; every literal parametrize name excludes reserved `request`. Ruff and formatting
+pass using the actual target path via `--stdin-filename`; no test or product module was
+imported or executed on Windows. The first lint used a scratch `.cache` pathname and missed
+the existing test-file overrides; that refusal, the two subsequent source lint findings
+and a too-narrow proof expectation are preserved with the corrected outputs.
+
+Evidence: `.cache/p7-claude-provider/continuation-20261108/r6a-intake-controls/` holds the
+original bytes, proposed test source, `STATIC_PROOF.json`, and command outputs. Strict
+mypy with the ten explicit transitive source inputs passed (`Success: no issues found in
+10 source files`). The earlier two incomplete-input attempts failed on eight missing-import
+/type findings and stay preserved; they are not product failures. The earlier 1521-pass Linux A/B and
+native B receipts cover the lane's original 3-path scope, not this unapplied test hunk.
+All eight added ordinary cases and the added native control remain UNRUN-PENDING-LINUX;
+Root must assemble the r4c intake and installer hunks before affected checks. Native root
+runner selection, actual install, activation and whole-phase acceptance remain OPEN.

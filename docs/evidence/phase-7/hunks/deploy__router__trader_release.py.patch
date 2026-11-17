@@ -1,8 +1,7 @@
 diff --git a/deploy/router/trader_release.py b/deploy/router/trader_release.py
-index 4286f1cce..09466b83c 100644
 --- a/deploy/router/trader_release.py
 +++ b/deploy/router/trader_release.py
-@@ -5,6 +5,9 @@ The deployed caller must be installed/bound by ROOT. Python ports below are
+@@ -5,6 +5,9 @@
  composition seams, not authentication proofs: synthetic unit observations never
  establish a native UID, selfcheck, LIVE posture or runtime readiness. This module
  accepts no key, provider, shell, source-path or arbitrary command argument.
@@ -10,9 +9,18 @@ index 4286f1cce..09466b83c 100644
 +CLI_PROVIDERS table, whose bundle is stored as DATA for the root installer and is
 +never unpacked, installed or executed here.
  """
- 
+
  from __future__ import annotations
-@@ -55,6 +58,20 @@ _PREFIX_PROBE: Final = (
+@@ -25,7 +28,7 @@
+ from contextlib import contextmanager
+ from dataclasses import dataclass, fields
+ from pathlib import Path
+-from typing import TYPE_CHECKING, BinaryIO, Final, Protocol
++from typing import TYPE_CHECKING, BinaryIO, Final, NoReturn, Protocol
+
+ from deploy.router import release_manifest as rm
+
+@@ -55,6 +58,20 @@
      "raise SystemExit(0 if pathlib.Path(sys.prefix).resolve()=="
      "pathlib.Path(sys.argv[1]).resolve() else 78)"
  )
@@ -30,23 +38,23 @@ index 4286f1cce..09466b83c 100644
 +_CLI_FIELDS: Final = frozenset(
 +    {"v", "provider", "version", "bundle_sha256", "bundle_bytes", "state"}
 +)
- 
- 
+
+
  class ReleaseError(ValueError):
-@@ -71,6 +88,12 @@ def _version(value: object) -> str:
+@@ -69,6 +86,12 @@
+
+ def _version(value: object) -> str:
      return rm.flat_name(rm.release_version(value))
- 
- 
++
++
 +def _cli_provider(value: object) -> str:
 +    if type(value) is not str or value not in CLI_PROVIDERS:
 +        raise ReleaseError("CLI_PROVIDER_REFUSED")
 +    return value
-+
-+
+
+
  def command(text: object) -> tuple[str, ...]:
-     """Exact SSH original-command grammar, without shlex or a shell."""
-     if type(text) is not str or len(text) > MAX_COMMAND:
-@@ -86,6 +109,7 @@ def command(text: object) -> tuple[str, ...]:
+@@ -86,6 +109,7 @@
          ("logs",),
          ("backup",),
          ("pair",),
@@ -54,21 +62,23 @@ index 4286f1cce..09466b83c 100644
      ):
          return words
      if words[0] == "have" and 1 < len(words) <= rm.MAX_MEMBERS + 1:
-@@ -102,6 +126,10 @@ def command(text: object) -> tuple[str, ...]:
+@@ -101,6 +125,10 @@
+         and re.fullmatch(r"[1-9][0-9]{0,2}", words[2])
          and int(words[2]) <= MAX_RECORDS
      ):
-         return words
++        return words
 +    if len(words) == TRIPLE and words[0] == "cli-install":
 +        _cli_provider(words[1])
 +        _version(words[2])
-+        return words
+         return words
      raise ReleaseError("COMMAND_REFUSED")
- 
- 
-@@ -531,6 +559,128 @@ def _binary_hash(candidate: Directory) -> str:
+
+@@ -529,6 +557,215 @@
+     finally:
+         for child in reversed(opened):
              child.close()
- 
- 
++
++
 +def _cli_child(parent: Directory, name: str) -> Directory | None:
 +    """Open an existing fixed intake child; a link, file or foreign owner is refused."""
 +    return parent.child(name) if name in parent.names() else None
@@ -131,6 +141,100 @@ index 4286f1cce..09466b83c 100644
 +        candidate.close()
 +
 +
++def _cli_close(stage: Directory) -> None:
++    """One close attempt: a failed close never retries a potentially reused descriptor."""
++    descriptor, stage.fd = stage.fd, -1
++    if descriptor >= 0:
++        try:
++            os.close(descriptor)
++        except BaseException as error:
++            error.add_note("CLI_INTAKE_DESCRIPTOR_CLOSE_UNKNOWN")
++            raise
++
++
++@dataclass(frozen=True, slots=True)
++class _CliIntakeFailure:
++    """Closed nonsecret failure evidence carried only by the original intake error."""
++
++    phase: str
++    stage: str
++    version: str
++    identity: tuple[int, int]
++    cleanup_failed: bool
++    descriptor_state: str
++
++    def result(self) -> dict[str, object]:
++        return {
++            "state": "HOLD",
++            "reason": "CLI_INTAKE_UNCONFIRMED",
++            "installed": "UNKNOWN",
++            "intake": self.phase,
++            "stage": self.stage,
++            "version": self.version,
++            "identity": list(self.identity),
++            "cleanup_failed": self.cleanup_failed,
++            "descriptor": self.descriptor_state,
++        }
++
++
++def _cli_failed(
++    versions: Directory,
++    stage: Directory,
++    name: str,
++    version: str,
++    identity: tuple[int, int],
++    primary: BaseException,
++) -> NoReturn:
++    """Preserve the first failure and distinguish own-stage cleanup from published uncertainty."""
++    errors: list[BaseException] = []
++    descriptor_unknown = "CLI_INTAKE_DESCRIPTOR_CLOSE_UNKNOWN" in getattr(primary, "__notes__", ())
++    try:
++        _cli_close(stage)
++    except BaseException as error:  # noqa: BLE001 - retain cleanup cancellation beside first failure.
++        errors.append(error)
++        descriptor_unknown = True
++    state = "IDENTITY_UNKNOWN"
++    try:
++        versions.check()
++        try:
++            published = os.stat(version, dir_fd=versions.fd, follow_symlinks=False)
++        except FileNotFoundError:
++            published = None
++        if published is not None and _identity(published) == identity:
++            # renameat2 can succeed before its fsync fails. Never remove that final name.
++            state = "PUBLISHED_DURABILITY_UNKNOWN"
++        else:
++            try:
++                current = os.stat(name, dir_fd=versions.fd, follow_symlinks=False)
++            except FileNotFoundError:
++                current = None
++            if current is not None and _identity(current) == identity:
++                state = "CLEANUP_PENDING"
++                _remove(versions, name, identity)
++                state = "REMOVED"
++    except BaseException as error:  # noqa: BLE001 - retain cleanup cancellation beside first failure.
++        errors.append(error)
++    evidence = _CliIntakeFailure(
++        state,
++        name,
++        version,
++        identity,
++        bool(errors),
++        "CLOSE_UNKNOWN" if descriptor_unknown else "CLOSE_ATTEMPTED",
++    )
++    # Keep the original exception object/type for local callers, including cancellation.
++    # main reads this exact private type and serializes only its closed data fields.
++    primary.__dict__["_cli_intake_failure"] = evidence
++    primary.add_note(
++        "CLI_INTAKE_FAILURE " + json.dumps(evidence.result(), sort_keys=True, separators=(",", ":"))
++    )
++    if errors:
++        if primary.__cause__ is not None:
++            errors.insert(0, primary.__cause__)
++        raise primary from BaseExceptionGroup("CLI_INTAKE_CLEANUP_FAILED", errors)
++    raise primary
++
++
 +def _cli_write(versions: Directory, provider: str, version: str, data: bytes) -> dict[str, object]:
 +    """Write bundle and record once into a fresh stage, then publish it by no-replace rename."""
 +    row: dict[str, object] = {
@@ -149,17 +253,10 @@ index 4286f1cce..09466b83c 100644
 +        content = (json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
 +        stage.write(CLI_RECORD, content)
 +        os.fsync(stage.fd)
-+    except BaseException:
-+        stage.close()
-+        _remove(versions, name, identity)
-+        raise
-+    finally:
-+        stage.close()
-+    try:
++        _cli_close(stage)
 +        _rename_new(versions, name, version)
-+    except ReleaseError:
-+        _remove(versions, name, identity)
-+        raise
++    except BaseException as error:  # noqa: BLE001 - cleanup then re-raise the exact first failure.
++        _cli_failed(versions, stage, name, version, identity, error)
 +    return row
 +
 +
@@ -189,15 +286,13 @@ index 4286f1cce..09466b83c 100644
 +                candidate.close()
 +    finally:
 +        versions.close()
-+
-+
+
+
  @dataclass(slots=True)
- class Receiver:
-     root: Directory
-@@ -843,6 +993,43 @@ class Receiver:
+@@ -843,6 +1080,43 @@
                      candidate.close()
          return {"have": wanted, "scope": "ARTIFACT_BYTES_ONLY"}
- 
+
 +    def cli_install(self, provider: str, version: str, data: bytes) -> dict[str, object]:
 +        """Record one CLI bundle for the root installer; never unpack, install or run it."""
 +        provider, version = _cli_provider(provider), _version(version)
@@ -235,10 +330,27 @@ index 4286f1cce..09466b83c 100644
 +                    intake.close()
 +        return {"cli_bundles": bundles, "installed": "UNKNOWN", "incomplete_intake": incomplete}
 +
- 
+
  def native_root() -> Directory:
      if sys.platform != "linux" or os.geteuid() != DEPLOY_UID or RELEASE_GROUP not in os.getgroups():
-@@ -871,12 +1058,18 @@ def main() -> int:
+@@ -858,8 +1132,16 @@
+     return Directory(RELEASES, DEPLOY_UID, RELEASE_GROUP)
+
+
++def _command_failure(words: tuple[str, ...], error: BaseException) -> str:
++    evidence = getattr(error, "_cli_intake_failure", None)
++    if words and words[0] == "cli-install" and type(evidence) is _CliIntakeFailure:
++        return json.dumps(evidence.result(), sort_keys=True, separators=(",", ":")) + "\n"
++    return '{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n'
++
++
+ def main() -> int:
+     root = None
++    words: tuple[str, ...] = ()
+     try:
+         words = command(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
+         root = native_root()
+@@ -871,15 +1153,21 @@
              result = receiver.listing()
          elif words[0] == "have":
              result = receiver.have(words[1:])
@@ -255,5 +367,10 @@ index 4286f1cce..09466b83c 100644
 +        if result.get("state") == CLI_PENDING:
 +            return 78
          return 78 if result.get("state") in {"STAGED", "HOLD"} else 0
-     except (OSError, ValueError, subprocess.SubprocessError):
-         sys.stdout.write('{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n')
+-    except (OSError, ValueError, subprocess.SubprocessError):
+-        sys.stdout.write('{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n')
++    except (OSError, ValueError, subprocess.SubprocessError) as error:
++        sys.stdout.write(_command_failure(words, error))
+         return 78
+     finally:
+         if root is not None:

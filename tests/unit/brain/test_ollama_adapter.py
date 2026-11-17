@@ -717,3 +717,24 @@ async def test_cleanup_timeout_uses_remaining_original_monotonic_budget(
     async with adapter:
         assert type(await adapter.generate(_call())) is ollama.LocalReply
     assert budgets == [55.0, 2.0, 5]
+
+
+@pytest.mark.asyncio
+async def test_failed_retained_cleanup_can_be_retried_by_explicit_owner() -> None:
+    body = Body((_data(),), close_error=OSError("retained close fails"))
+    adapter = ollama.OllamaAdapter(
+        _limits(), ManualClock(1), transport=ClosingTransport(body, fail=False)
+    )
+    result = await adapter.generate(_call())
+    assert isinstance(result, ollama.LocalFailure)
+    assert result.cleanup_failed
+    with pytest.raises(OSError, match="retained close fails"):
+        await adapter.aclose()
+    assert body.closed == 2
+    body.close_error = None
+    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+        await adapter.aclose()
+    assert body.closed == 3
+    refused = await adapter.generate(_call())
+    assert isinstance(refused, ollama.LocalFailure)
+    assert refused.reason is BrainReason.DISABLED

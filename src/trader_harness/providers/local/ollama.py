@@ -692,13 +692,12 @@ class OllamaAdapter:
         except BaseException:
             self._cleanup_failed = True
             raise
-        else:
-            self._closed = True
         finally:
             self._busy = False
         if error is not None:
             self._cleanup_failed = True
             raise error
+        self._closed = True
         if prior_debt:
             raise RuntimeError("LOCAL_CLEANUP_INCOMPLETE")
 

@@ -134,8 +134,13 @@ def _gz(data: bytes) -> bytes:
     return out.getvalue()
 
 
-def _archive(wrapper: bytes, platform: bytes, manifest: bytes) -> bytes:
+def _archive(
+    wrapper: bytes, platform: bytes, manifest: bytes, decoded: bytes | None = None
+) -> bytes:
     rows = [(WRAPPER, wrapper), (PLATFORM, platform), (MANIFEST, manifest)]
+    if decoded is not None:
+        rows.append(("artifact/grok-linux-arm64.elf", decoded))
+        rows.sort()
     result = b"".join(_entry(name, 0o644, payload, 0) for name, payload in rows) + bytes(1024)
     return result + bytes(-len(result) % 10240)
 
@@ -255,9 +260,9 @@ def _write(built: Built, content: bytes) -> Path:
     return path
 
 
-def _refused(path: Path, reason: str) -> None:
+def _refused(path: Path, reason: str, *, with_decoded_binary: bool = False) -> None:
     with pytest.raises(QualificationError, match=f"^{reason}$"):
-        verifier.verify_bundle(path)
+        verifier.verify_bundle(path, with_decoded_binary=with_decoded_binary)
 
 
 def test_independent_fixture_matches_real_builder_and_verifies(built: Built) -> None:
@@ -675,3 +680,244 @@ def test_cli_success_and_failure_are_data_only(
     missing = built.root / "private-name-that-must-not-be-echoed"
     assert verifier.main(["--bundle", str(missing)]) == 1
     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "INPUT_INVALID"}
+
+
+# Independent, non-executable fixture: measured HOST DATA header plus a literal body.
+# Neither this input nor its expected serialized trees comes from a producer helper.
+DECODED_HEADER = bytes.fromhex(
+    "7f454c460201010000000000000000000200b70001000000006b3a020000000040000000"
+    "00000000a89f93090000000000000000400038000a00400015001400"
+)
+DECODED = DECODED_HEADER + b"synthetic decoded fixture: no executable body\n"
+DECODED_HASH = "77f8ac8947dc284498acd45b4cd255ec7543973f72ce15bc166dbc079cd45d14"
+LOGICAL_BYTES = (
+    b'{"files":[{"bytes":110,"mode":"0555","path":"bin/grok","sha256":'
+    b'"77f8ac8947dc284498acd45b4cd255ec7543973f72ce15bc166dbc079cd45d14"}],'
+    b'"format":"trader.cli-tree.v1"}\n'
+)
+INSTALLED_BYTES = (
+    b'["brain.cli.tree.v1",[["bin","dir",493,0,null],["bin/grok","file",365,110,'
+    b'"77f8ac8947dc284498acd45b4cd255ec7543973f72ce15bc166dbc079cd45d14"]]]'
+)
+
+
+@pytest.fixture
+def decoded_built(built: Built, monkeypatch: pytest.MonkeyPatch) -> Built:
+    assert len(DECODED) == 110
+    assert _hash(DECODED) == DECODED_HASH
+    monkeypatch.setattr(builder, "DECODED_BYTES", 110)
+    monkeypatch.setattr(builder, "DECODED_SHA256", DECODED_HASH)
+    manifest = copy.deepcopy(built.manifest)
+    manifest.update(
+        {
+            "decoded_binary_path": "artifact/grok-linux-arm64.elf",
+            "decoded_binary_measured": True,
+            "decoded_binary_bytes": 110,
+            "decoded_binary_sha256": DECODED_HASH,
+            "decoded_elf_header": DECODED_HEADER.hex(),
+            "decoded_provenance": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+            "artifact_preparation_complete": True,
+            "tree_inventory": [
+                {
+                    "bytes": 110,
+                    "mode": "0555",
+                    "path": "bin/grok",
+                    "sha256": DECODED_HASH,
+                }
+            ],
+            "tree_sha256": "f162f30c7fee265426f0eaa5328f845582f84bea6c0d461d93510a2441449232",
+            "candidate_installed_tree_inventory": [
+                ["bin", "dir", 493, 0, None],
+                ["bin/grok", "file", 365, 110, DECODED_HASH],
+            ],
+            "candidate_installed_tree_sha256": (
+                "319d3be63eb00ff7d74e79053e6d8ca28622aa86dbdcb6bddc14a65510871eba"
+            ),
+            "open_reason": "INSTALLATION_AND_RUNTIME_OPEN",
+            "install_plan": {
+                "kind": "DATA_ONLY",
+                "provider": "grok_cli",
+                "binary_name": "grok",
+                "bin_dir": "/data/bin/grok_cli/1.0.52/bin",
+                "target": "/data/bin/grok_cli/1.0.52/bin/grok",
+                "mode": "0555",
+                "source": "artifact/grok-linux-arm64.elf",
+                "sha256": DECODED_HASH,
+            },
+        }
+    )
+    archive = _archive(built.wrapper, built.platform, _json(manifest), DECODED)
+    bundle = _gz(archive)
+    path = built.root / "independent-decoded.bundle"
+    path.write_bytes(bundle)
+    return Built(built.root, path, bundle, archive, manifest, built.wrapper, built.platform)
+
+
+def test_independent_decoded_fixture_builder_and_verifier_agree(decoded_built: Built) -> None:
+    value = decoded_built
+    wpath, ppath, dpath = [value.root / name for name in ("w.tgz", "p.tgz", "d.data")]
+    wpath.write_bytes(value.wrapper)
+    ppath.write_bytes(value.platform)
+    dpath.write_bytes(DECODED)
+    produced = value.root / "produced-decoded.bundle"
+    builder.build_bundle(wpath, ppath, produced, decoded_binary=dpath)
+    assert produced.read_bytes() == value.bundle
+    before = {p.name: p.read_bytes() for p in value.root.iterdir()}
+    report = verifier.verify_bundle(value.path, with_decoded_binary=True)
+    expected = {
+        "status": "BUNDLE_VERIFIED_RUNTIME_OPEN",
+        "format": "trader.cli-bundle.v1",
+        "provider": "grok_cli",
+        "version": "1.0.52",
+        "bundle_bytes": len(value.bundle),
+        "bundle_sha256": _hash(value.bundle),
+        "tar_bytes": len(value.archive),
+        "tar_sha256": _hash(value.archive),
+        "artifact_bytes": len(value.platform),
+        "artifact_sha256": _hash(value.platform),
+        "payload_bytes": len(PAYLOAD),
+        "payload_sha256": _hash(PAYLOAD),
+        "payload_encoding": "brotli",
+        "tree_sha256": "f162f30c7fee265426f0eaa5328f845582f84bea6c0d461d93510a2441449232",
+        "candidate_installed_tree_sha256": (
+            "319d3be63eb00ff7d74e79053e6d8ca28622aa86dbdcb6bddc14a65510871eba"
+        ),
+        "installed_tree_format": "brain.cli.tree.v1",
+        "installed_tree_measured": False,
+        "decoded_binary_measured": True,
+        "decoded_binary_bytes": 110,
+        "decoded_binary_sha256": DECODED_HASH,
+        "decoded_elf_header": DECODED_HEADER.hex(),
+        "decoded_provenance": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+        "artifact_preparation_complete": True,
+        "installable": False,
+        "open_reason": "INSTALLATION_AND_RUNTIME_OPEN",
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+        "install_plan": {
+            "kind": "DATA_ONLY",
+            "provider": "grok_cli",
+            "binary_name": "grok",
+            "bin_dir": "/data/bin/grok_cli/1.0.52/bin",
+            "target": "/data/bin/grok_cli/1.0.52/bin/grok",
+            "mode": "0555",
+            "source": "artifact/grok-linux-arm64.elf",
+            "sha256": DECODED_HASH,
+        },
+    }
+    assert report == expected
+    assert {p.name: p.read_bytes() for p in value.root.iterdir()} == before
+    assert verifier.DECODED_STATUS == "BUNDLE_VERIFIED_RUNTIME_OPEN"
+    assert (
+        _json({"format": "trader.cli-tree.v1", "files": value.manifest["tree_inventory"]})
+        == LOGICAL_BYTES
+    )
+    assert (
+        _hash(LOGICAL_BYTES) == "f162f30c7fee265426f0eaa5328f845582f84bea6c0d461d93510a2441449232"
+    )
+    assert (
+        json.dumps(
+            ["brain.cli.tree.v1", value.manifest["candidate_installed_tree_inventory"]],
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode("ascii")
+        == INSTALLED_BYTES
+    )
+    assert (
+        _hash(INSTALLED_BYTES) == "319d3be63eb00ff7d74e79053e6d8ca28622aa86dbdcb6bddc14a65510871eba"
+    )
+
+
+def test_each_mode_rejects_the_other_layout(built: Built, decoded_built: Built) -> None:
+    _refused(built.path, "TAR_MEMBER_SIZE", with_decoded_binary=True)
+    _refused(decoded_built.path, "TAR_CANONICAL_HEADER")
+
+
+@pytest.mark.parametrize(
+    ("field", "replacement", "reason"),
+    [
+        ("decoded_binary_sha256", "0" * 64, "MANIFEST_MISMATCH"),
+        ("decoded_binary_bytes", 111, "MANIFEST_MISMATCH"),
+        ("decoded_binary_path", "artifact/other.elf", "MANIFEST_MISMATCH"),
+        ("tree_sha256", "0" * 64, "MANIFEST_MISMATCH"),
+        ("candidate_installed_tree_sha256", "0" * 64, "MANIFEST_MISMATCH"),
+        ("decoded_provenance", "LINUX_RUNTIME_ACCEPTED", "DECODED_BINARY_STATE"),
+        ("decoded_binary_measured", 1, "DECODED_BINARY_STATE"),
+        ("artifact_preparation_complete", 1, "DECODED_BINARY_STATE"),
+        ("installable", True, "RUNTIME_STATE"),
+        ("installed_tree_measured", True, "RUNTIME_STATE"),
+        ("installed", True, "RUNTIME_STATE"),
+        ("executed", True, "RUNTIME_STATE"),
+        ("signature_verified", True, "RUNTIME_STATE"),
+    ],
+)
+def test_decoded_manifest_cannot_supply_pins_or_claim_runtime(
+    decoded_built: Built, field: str, replacement: object, reason: str
+) -> None:
+    value = decoded_built
+    manifest = copy.deepcopy(value.manifest)
+    manifest[field] = replacement
+    archive = _archive(value.wrapper, value.platform, _json(manifest), DECODED)
+    _refused(_write(value, _gz(archive)), reason, with_decoded_binary=True)
+
+
+@pytest.mark.parametrize("kind", ["digest", "size", "header"])
+def test_embedded_decoded_payload_is_independently_requalified(
+    decoded_built: Built, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    data = bytearray(DECODED)
+    if kind == "size":
+        data += b"x"
+        reason = "TAR_MEMBER_SIZE"
+    elif kind == "digest":
+        data[-1] ^= 1
+        reason = "DECODED_SHA256"
+    else:
+        data[20] ^= 1
+        monkeypatch.setattr(builder, "DECODED_SHA256", _hash(bytes(data)))
+        reason = "DECODED_ELF"
+    value = decoded_built
+    archive = _archive(value.wrapper, value.platform, _json(value.manifest), bytes(data))
+    _refused(_write(value, _gz(archive)), reason, with_decoded_binary=True)
+
+
+def test_decoded_layout_bounds_are_literal_and_enforced(decoded_built: Built) -> None:
+    value = decoded_built
+    tar_bound = len(value.wrapper) + len(value.platform) + 110 + 65536 + 20480
+    bundle_bound = tar_bound + tar_bound // 512 + 1048576
+    assert verifier._tar_limit(with_decoded_binary=True) == tar_bound
+    assert verifier._bundle_limit(with_decoded_binary=True) == bundle_bound
+    _refused(_write(value, bytes(bundle_bound)), "GZIP_ENVELOPE", with_decoded_binary=True)
+    _refused(_write(value, bytes(bundle_bound + 1)), "INPUT_SIZE", with_decoded_binary=True)
+    _refused(_write(value, _gz(bytes(tar_bound + 1))), "TAR_SIZE", with_decoded_binary=True)
+
+
+def test_decoded_manifest_equality_real_mutant(decoded_built: Built) -> None:
+    value = decoded_built
+    manifest = copy.deepcopy(value.manifest)
+    manifest["tree_sha256"] = "0" * 64
+    path = _write(value, _gz(_archive(value.wrapper, value.platform, _json(manifest), DECODED)))
+    _refused(path, "MANIFEST_MISMATCH", with_decoded_binary=True)
+    source = Path(verifier.__file__).read_text(encoding="utf-8")
+    old = "if raw != _canonical(expected):"
+    assert source.count(old) == 1
+    name = "scripts.deploy._decoded_manifest_mutant"
+    module = _mutant(source.replace(old, "if False:"), name)
+    try:
+        result = module.verify_bundle(path, with_decoded_binary=True)
+        assert result["status"] == "BUNDLE_VERIFIED_RUNTIME_OPEN"
+    finally:
+        del sys.modules[name]
+
+
+def test_decoded_cli_is_explicit(decoded_built: Built, capsys: pytest.CaptureFixture[str]) -> None:
+    assert verifier.main(["--bundle", str(decoded_built.path), "--with-decoded-binary"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "BUNDLE_VERIFIED_RUNTIME_OPEN"
+    assert report["installable"] is False
+    assert verifier.main(["--bundle", str(decoded_built.path)]) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "status": "REFUSED",
+        "reason": "TAR_CANONICAL_HEADER",
+    }

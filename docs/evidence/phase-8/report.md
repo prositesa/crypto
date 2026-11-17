@@ -1,50 +1,80 @@
-# Phase 8: Gemini, local model, Grok and Kimi providers — acceptance report
+# Phase 8: six providers and local models — acceptance report
 
-Status: **OPEN**, not accepted and not complete. Owner: as recorded in the `docs/HANDOFF.md`
-work-board row "Phase 8 Gemini provider continuation" (at this lane base: Claude 85437152 agent
-lane p8, taking over from Codex p78-20261108 with its saved source preserved, machine win-naji;
-resumed 2026-11-12 for development work under decision PARALLEL-PHASES-7-20-20261112 in
-`docs/spec/readme-answers.md`). Phase 8 acceptance still follows the full acceptance of Phases 5
-and 6 (and its formal closure follows Phase 7's); nothing in this report is a phase-acceptance,
-merge-readiness or GREEN-gate claim beyond the exact measurements it names.
-Earlier owners, kept as history: ROOT Codex01a187fc / win-naji (user, 2026-10-30); Codex
-p78-20261108 under the user mandate of 2026-11-08.
-This report distinguishes the retained provider foundation from complete runtime acceptance.
+Status: **OPEN — development active; final acceptance incomplete.** Owner: Root Codex
+`01a1e732-45cb / win-naji`, continuing the released Claude854 p8/8b/8c work under
+P8-FULL-CLOSURE-20261117. The old 2026-11-08 development pause is superseded. Source ownership,
+required gates, integrated review, verified merges and deployment still apply; full Phases 5
+and 6 and formal Phase 7 acceptance remain prerequisites. No whole-phase or main-merge claim
+follows from the component evidence below.
 
-## Scope
+## Current source and evidence, 2026-11-17
 
-Phase 8 covers six providers, as decided by the user and recorded in
-`docs/spec/readme-answers.md` (decisions GROK-P8-20261109, KIMI-P8-20261109 and
-P8-CODEX-COPILOT-LLAMA-20261112; read them there, they are not copied here). The last decision is
-on `origin/main` (section "2026-11-12 - Codex and Copilot join Phase 8; a Meta Llama local model
-is wanted", commit `324e565f0`) and is not yet on this lane's base:
+The same `claude/p08-lane` source now includes the retained Grok controls (`c19b95bf2`), Codex
+run-kind and stream corrections (`1bd7f715f`), read-only Grok verifier (`a0e4f99da`), its exact
+size-boundary control (`35de38b05`), and isolated agy CLI import repair (`ef7f038250`). These
+are branch integrations, not verified merges to `main`. PR53 and PR143 remain part of the
+review/acceptance work. The authoritative current work board is `docs/HANDOFF.md`.
 
-1. Gemini (`agy_cli`);
-2. the local model (Ollama, provider id `ollama`): Qwen, with Meta Llama beside it;
-3. Grok (the official Grok Build CLI, `grok_cli`);
-4. Kimi (the official Kimi Code CLI, `kimi_cli`);
-5. Codex (ChatGPT through the official Codex CLI 0.162.1, `codex_cli`);
-6. Copilot (the official GitHub Copilot CLI 1.0.95, `copilot_cli`).
+- On the unchanged retained lane `e3d88f4e0`, Linux legs A and B each passed **9,621** with
+  clean, unchanged source receipts. `TAKEOVER.json` binds the two receipt
+  hashes. That result is reused for that source; it does not qualify the later corrections.
+  No Phase 8 router leg has run.
+- The first real offline build attempt, `P8-ACTUAL-BUNDLES-A682`, was **RED** on frozen
+  `a682d299e8`: the isolated agy entrypoint raised `ModuleNotFoundError: scripts` before input
+  parsing. Snapshot/install succeeded; source, index and driver identities stayed fixed.
+  It produced no bundle and none of the later provider builds started. Evidence:
+  `.cache/phase8-kimi-assignment-20261106/continuation-20261117/actual-build/FIRST_FAILURE.json`.
+- `ef7f038250` repairs that direct isolated entrypoint and adds a real-process control. Ruff,
+  format and strict mypy passed; source review is approved in `REVIEW_AGY_CLI_IMPORT.json`.
+  Runtime qualification of the repair and the six-artifact double build are **UNRUN**.
+- The Grok verifier source review in `REVIEW_GROK_VERIFIER.json` is approved with one bounded
+  size-control finding; `35de38b05` supplies that control. Current affected Linux qualification
+  follows Root's current pre-gate after the shared full-gate resource is released. Earlier
+  static passes and `FINAL_SELECTORS.json` preserve their own exact source identities.
+- The self-derived-oracle checker remains a **held candidate**. The 31 AST and four loader
+  selfchecks are not adoption: actual-source audit still reports 12 enum-table findings plus
+  two transitive-pin findings, and constructor-analysis limits remain under review. The
+  active shared pre-gate is unchanged. See `guard/`.
+- PR53's artifact qualifier has retained **A41,100 + B41,100** on source `921eef3db0`, with
+  same-source review and vendor evidence recorded in the historical section below. Those
+  qualified component results and original failures remain intact, with no replay or upgrade
+  to the current provider/runtime scope.
 
-The plan tasks are `.cache/brain-design/PLAN.md` B13 (providers wave 2: Codex, Grok and Copilot),
-B14 (providers wave 3: Kimi and the local model) and B10 (the offline CLI bundles). Every scope
-item stays under the AGENTS.md
-section 2 phase-completeness rule and the COMPONENT-PHASE-EXIT-20261108 checklist: a component
-pass or a merged branch is not phase acceptance.
+All relative evidence names in this section are under the canonical
+`.cache/phase8-kimi-assignment-20261106/continuation-20261117/` unless a full project-relative
+path is shown. Original cache records and review/failure receipts are preserved.
 
-Per-provider state on lane head `c6f4576836c5b7f57c99ae113056ae2ecf386801`
-(`origin/claude/p08-lane`):
+## Scope and current provider state
 
-| Provider | State |
-|---|---|
-| Gemini (`agy_cli`) | Retained foundation and artifact/bundle tooling; see the Gemini sections below (unchanged historical evidence). |
-| Grok (`grok_cli`) | Spec, parsers, fixtures, prep and L0/L1 status report exist (host evidence only); no native, router or runtime acceptance. |
-| Kimi (`kimi_cli`) | Nothing implemented; blocked (see below). |
-| Local model (Ollama) | Nothing implemented; blocked (see below). |
-| Codex (`codex_cli`) | At lane head `be4aaacf3`: spec, parsers, 28 fixtures, prep, L0/L1 status report and the offline B10 bundle builder exist; static pre-gate only, every test UNRUN-PENDING-LINUX; a 4-hunk correction patch (two stale `CODEX_SPEC.unverified` entries, the `CODEX_SPEC` docstring and the stale dead-token capture name at `brain_specs.py:670`) waits in `hunks/codex-copilot/`. No Linux, router or runtime acceptance. See [codex-copilot.md](codex-copilot.md). |
-| Copilot (`copilot_cli`) | At lane head `be4aaacf3`: only the pinned artifact (canonical `.cache/p8-cli-artifacts/`, outside the repository) and its row in the offline B10 bundle builder; O2 NOT CAPTURED, so no spec, parser, fixture, prep or status exists. See [codex-copilot.md](codex-copilot.md). |
+The effective brain plan is `.cache/brain-design/PLAN.md` B10/B13/B14 (SHA256
+`0b990ed7e9893675b4855a37992e328b795a8c2efad1e03d796a7762717dd216`), with
+GROK-P8-20261109, KIMI-P8-20261109, P8-CODEX-COPILOT-LLAMA-20261112,
+EXIT-NAMES-P7-P8-20261113 and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113. Provider scope is Gemini,
+Grok, Kimi, Codex, Copilot and local Ollama, with Qwen and Meta Llama beside it.
 
-## Grok (`grok_cli`)
+| Provider | Source delivered | Acceptance still open |
+|---|---|---|
+| Gemini (`agy_cli`) | Retained spec/parser/prep/status foundation, pinned agy qualifier, deterministic builder and read-only verifier; direct CLI import repair on `ef7f038250`. | Repaired-entrypoint runtime and current actual double build; installed tree/pin migration, runner/IMAGE/portal integration, new-version captures and final acceptance. |
+| Grok (`grok_cli`) | Spec/parser/corpus/prep/status, npm artifact qualifier and bundle candidate, read-only verifier and independent controls. | Decoded binary/tree remain unmeasured and candidate explicitly noninstallable; current Linux/native checks, runner wiring, quota captures, installed path and canary. |
+| Kimi (`kimi_cli`) | Pinned Kimi 2.1.1 row in the single `build_pinned_cli_bundle.py` producer and `verify_pinned_cli_bundle.py`; source bundle work exists. | No captured provider corpus, spec/parser/prep or accepted runtime. Actual double build, key/scope/profile/runner integration, subscription renewal and sign-in at acceptance. |
+| Codex (`codex_cli`) | Spec/parser/prep, 28-fixture corpus, L0/L1 report, fake-process replay/M§80 controls, pinned bundle producer/verifier; run-kind stdin and stream review corrections. | Current Linux/native qualification, actual double build/tree pin, held spec hunk and runner integration, missing exact-argv/auth/quota captures and canary. |
+| Copilot (`copilot_cli`) | Pinned Copilot 1.0.95 row in the same bundle producer/verifier. | O2 capture absent; no accepted spec/parser/corpus/prep/status/profile. Actual double build, provider/runtime integration and acceptance remain open. |
+| Local Ollama (Qwen + Meta Llama) | Llama qualifier, `build_ollama_model_bundle.py` and `verify_ollama_model_bundle.py`; pinned Llama artifacts retained. Qwen remains in scope. | No accepted `providers/local/ollama.py` or local-model parser/runtime. Qwen/server inputs, actual builds, network/scope/role integration, per-model native memory/speed measurements and BR6 selection remain open. |
+
+The user signs in to all providers once through the official portal when Phases 7/8 reach
+acceptance; no early sign-in or Kimi-renewal request is implied. The full current gates, target
+hardware checks, integrated independent review, verified main merges, release/deployment,
+shared memory/HANDOFF and every allocated component obligation are required before closure.
+User-only LIVE or RouterOS actions are not granted by this continuation.
+
+## Historical evidence retained below
+
+The following dated checkpoints preserve the original findings, failures, passes and limits.
+Their pending/paused statements describe that checkpoint only; the current sections above
+supersede stale ownership, development-pause and “nothing implemented” statements. Successful
+component checks remain reusable only on their qualified inputs.
+
+## Historical provider checkpoint, 2026-11-12: Grok (`grok_cli`)
 
 ### What exists on the lane
 
@@ -92,9 +122,10 @@ mapped to CLI_ERROR with a captured string); native fake-CLI process replay on L
 release-channel tree pin (B10); official sign-in relayed by the portal and a canary on the router
 (the user's act); the complete gates, integrated review, verified merge and release.
 
-## Kimi (`kimi_cli`)
+## Historical provider checkpoint, 2026-11-12: Kimi (`kimi_cli`)
 
-Nothing is implemented for Kimi in Phase 8: no `ProviderSpec` or `SPECS` row, no parser, no
+At this historical checkpoint, the Kimi provider runtime was absent: no `ProviderSpec` or
+`SPECS` row, no parser, no
 fixture and no `trader_harness/providers/kimi` package. Its configuration row is still
 `ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14)` at `src/trader/config/keys.py:491`.
 Exact blockers:
@@ -111,9 +142,10 @@ Exact blockers:
 - KIMI-ENDED-20261109: the Kimi subscription has ended; if the provider uses the same
   subscription, renewing it is the user's act, and sign-in and canary stay with the user.
 
-## Local model (Ollama)
+## Historical provider checkpoint, 2026-11-12: local model (Ollama)
 
-Nothing is implemented for the local model in Phase 8. `src/trader_harness/providers/local/`
+At this historical checkpoint, the local-model runtime was absent.
+`src/trader_harness/providers/local/`
 holds only its 6-line `__init__.py` docstring; there is no `ollama.py`, no grant row, no
 supervisor service, no spec row and no capture. Exact blockers:
 
@@ -214,7 +246,7 @@ The architecture precheck preserved **1234 passed + 1 failed** (rawe878813b). Th
 
 The first router attempt packed zero files from the ignored export (INFRA, rawf5ee8a36; no tests). The qualified retry bound the real existing worktree HEAD/index to the byte-exact frozen source for tracked inventory; no Git metadata was fabricated. Initial architecture directory-selector rejection was preflight only; both are retained separately.
 
-## Current merge qualification
+## Historical artifact merge qualification
 
 Frozen source **09aeaf8179aaa4627215edabb919594da19a57dc**,1636 files, ZIP
 `7a26c7d787a5e103a23179898b634c23842289564867a57e0af0ccbd64076d90`.
@@ -232,12 +264,12 @@ runtime, pin migration, release/deployment and formal acceptance remain OPEN.
 
 A development diagnostic on frozen09a found that a JSON integer with5000digits, within the64KiB manifest cap, raises Python's integer-conversion ValueError outside the closed diagnostic. This is not a request to raise that limit. A regression is added before repair; native Linux confirmation is pending. Gate09a remains on its original source and cannot qualify this new concern or any later repair.
 
-### Current JSON repair checkpoint
+### Historical JSON repair checkpoint
 
 Frozen bac286a03 confirmed the new concern on native Linux: **1 failed + 6 passed**, rawa9534ec0, all identities held. Gate09a was stopped only for its two verified own frozen-source containers; its tools and partial logs remain preserved and no GREEN is claimed. The repair retains explicit custom JSON refusals and routes generic ValueError to MANIFEST_JSON; no size or integer-conversion limit is raised. Static checks/AST pass; repaired51 native x86/router, actual vendor requalification, final review delta and a fresh complete gate are pending.
 
 
-### Current retained result, 2026-10-30: complete artifact-tool gate GREEN; Phase 8 deferred
+### Historical qualified result, 2026-10-30: artifact-tool gate GREEN; Phase 8 deferred
 
 The already-running authoritative `P8-ARTIFACT-GATE-921` completed on frozen
 `921eef3db0e2a0bd03dbb6ed30765680ac6648de`: **A41100 + B41100 passed**, zero
@@ -260,7 +292,7 @@ this result. Full Phase 8, including real runtime/Core/portal/target/release acc
 remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
 PR source before merge; this retained source gate does not qualify future changed inputs.
 
-### Current independent B10 CLI bundle builder, 2026-11-06
+### Historical independent B10 CLI bundle builder, 2026-11-06
 
 The user/Root assigned Kimi Code the independent Phase 8 continuation. PR53's status was
 reconciled with the terminal evidence above without changing its executable/test inputs. The
@@ -302,7 +334,7 @@ integration, full changed-input B10/P8 gates, integrated independent review, ver
 release/deployment remain OPEN. No LIVE, paid call, sign-in, RouterOS or phase acceptance.
 
 
-## Current Codex continuation and independent review, 2026-11-08
+## Historical Codex continuation and independent review, 2026-11-08
 
 Decision P78-CODEX-CONTINUATION-20261108 starts both phases now, preserving their actual
 dependencies and every acceptance requirement. Original PR143 source `8aacb18fc` and all
@@ -331,7 +363,7 @@ Current pregate/affected native checks, integrated train/full gates, verified me
 runtime/installation/activation/B12/release/phase-exit requirements remain OPEN.
 
 
-### Current consumed IMAGE tree contract and builder delta
+### Historical consumed IMAGE tree contract and builder delta
 
 Source-contract measurement found an actual producer/consumer difference: protected IMAGE
 `ff528ede3c033f7fc7953ddf6813228613dc63f1:deploy/router/brain_root_policy.py::tree_sha256`
@@ -359,7 +391,11 @@ Current pregate, affected native2paths, original E01 source-identity debt and fu
 remain OPEN; no old result is retroactively upgraded.
 
 
-## User pause, 2026-11-08 05:36 UTC
+## Historical user pause, 2026-11-08 05:36 UTC (superseded)
+
+This pause was superseded for development by PARALLEL-PHASES-7-20-20261112 and the explicit
+P8-FULL-CLOSURE-20261117 continuation. The following is its historical state, not an active
+stop instruction. Prior phase acceptance requirements still apply.
 
 The user stopped Phase7/8 work until full Phases5/6 complete. Source and all original
 failures/results remain preserved. Current clean pregate is STATIC GREEN only; its

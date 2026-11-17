@@ -1,0 +1,37 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p5-native-bootstrap-data-a",
+ "label": "DIAG-P5-NATIVE-BOOTSTRAP-DATA-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "run",
+  "--label",
+  "DIAG-P5-NATIVE-BOOTSTRAP-DATA-A",
+  "--",
+  "python",
+  "-I",
+  "-c",
+  "import ast,base64,builtins,hashlib,json,platform,stat,sys,sysconfig\nfrom pathlib import Path\nassert sys.version_info[:3]==(3,14,8) and sys.implementation.name=='cpython' and platform.machine()=='x86_64'\nnative_type=().__class__.__class__\nnative_dict={}.__class__\nmodule_kind=native_type(sys)\nassert native_type(module_kind) is native_type and module_kind.__mro__==(module_kind,object)\nassert module_kind.__flags__ & (1<<8) and not module_kind.__flags__ & (1<<9)\nmodule_storage=module_kind.__dict__['__dict__']\nsys_home=module_storage.__get__(sys,module_kind)\nbuiltins_home=module_storage.__get__(builtins,module_kind)\nassert native_type(sys_home) is native_dict and native_type(builtins_home) is native_dict\ncache=sys_home['modules'];assert native_type(cache) is native_dict\nboot=cache['_frozen_importlib'];assert native_type(boot) is module_kind\nboot_home=module_storage.__get__(boot,module_kind)\nspec_kind=boot_home['ModuleSpec'];loader=boot_home['BuiltinImporter']\nassert native_type(spec_kind) is native_type and spec_kind.__mro__==(spec_kind,object)\nassert all(base.__dict__.get('__getattribute__',object.__getattribute__) is object.__getattribute__ and '__getattr__' not in base.__dict__ and '_initializing' not in base.__dict__ for base in spec_kind.__mro__)\nspec=sys_home['__spec__'];assert native_type(spec) is spec_kind\nspec_home=object.__getattribute__(spec,'__dict__');assert native_type(spec_home) is native_dict\nimporter=builtins_home['__import__'];assert native_type(importer) is native_type([].append)\nassert importer.__self__ is builtins and importer.__name__=='__import__'\ninitial_present='_initializing' in spec_home\ninitial=spec_home.get('_initializing',False)\nassert native_type(initial) is bool and initial is False\ninitial_importing_builtins=globals()['__builtins__']\nassert initial_importing_builtins is builtins or initial_importing_builtins is builtins_home\nassert cache['sys'] is sys and cache['builtins'] is builtins and cache['_frozen_importlib'] is boot\nassert sys_home['__loader__'] is spec_home['loader'] is loader\nassert spec_home['name']=='sys' and spec_home['origin']=='built-in'\nassert sys.flags.isolated==1 and sys.flags.ignore_environment==1\nargv=tuple(sys.orig_argv)\nassert len(argv)==4 and argv[1:3]==('-I','-c')\nxoptions=sys_home['_xoptions'];assert native_type(xoptions) is native_dict and all(native_type(k) is str for k in xoptions)\nassert 'importtime' not in xoptions\nbefore=(module_kind,sys_home,builtins_home,cache,boot,boot_home,spec_kind,loader,spec,spec_home,importer,initial_present,initial,initial_importing_builtins,tuple(xoptions))\nroot=Path(sysconfig.get_path('stdlib')).resolve();source_path=root/'importlib'/'_bootstrap.py'\nassert stat.S_ISREG(source_path.lstat().st_mode) and not source_path.is_symlink()\nassert source_path.resolve().parent==root/'importlib'\nsource=source_path.read_bytes();ast.parse(source.decode('utf-8'),filename=str(source_path))\nafter=(native_type(sys),module_storage.__get__(sys,module_kind),module_storage.__get__(builtins,module_kind),sys_home['modules'],cache['_frozen_importlib'],module_storage.__get__(boot,module_kind),boot_home['ModuleSpec'],boot_home['BuiltinImporter'],sys_home['__spec__'],object.__getattribute__(spec,'__dict__'),builtins_home['__import__'],'_initializing' in spec_home,spec_home.get('_initializing',False),globals()['__builtins__'],tuple(sys_home['_xoptions']))\nassert all(a is b for a,b in zip(before[:14],after[:14],strict=True)) and before[14]==after[14]\nassert cache['sys'] is sys and cache['builtins'] is builtins and sys_home['__loader__'] is spec_home['loader'] is loader\nassert spec_home['name']=='sys' and spec_home['origin']=='built-in' and source_path.read_bytes()==source\nfacts={'isolated':sys.flags.isolated,'ignore_environment':sys.flags.ignore_environment,'fixed_argv_prefix':list(argv[1:3]),'fixed_argv_length':len(argv),'xoption_keys':sorted(xoptions),'importtime_present':False,'native_module_kind_mro_immutable':True,'native_import_kind_name_self':True,'native_cache_original_sys_builtins_frozen':True,'importing_builtins_original':True,'native_original_module_spec_class_mro':True,'spec_original_object_getattribute_no_getattr_initializing_descriptor':True,'initializing_present':initial_present,'initializing_value':initial,'spec_name':'sys','spec_origin':'built-in','original_builtin_importer_spec_loader_join':True,'all_metadata_pointer_joins_before_after_exact':True,'source_file_before_after_exact':True}\nprint('NATIVE_BOOTSTRAP_SOURCE_DATA '+json.dumps({'python':list(sys.version_info[:3]),'implementation':sys.implementation.name,'machine':platform.machine(),'facts':facts,'source_file':{'original_path':str(source_path),'sha256':hashlib.sha256(source).hexdigest(),'bytes':len(source),'utf8_base64':base64.b64encode(source).decode('ascii')},'limits':'Additional platform bootstrap metadata and source DATA only; no target import/importer call/audit probe/product/scanner/test execution; observations are not native/import/definition effect proof, ARM or phase acceptance'},sort_keys=True))\n"
+ ],
+ "before": {
+  "utc": "2026-11-17T00:50:01Z",
+  "head": "728eb914894c75f79c0d9c050ecfb8d3e88b5c27",
+  "tree": "e25caceb26b34b9a9eba975dc77f6fa4f8b6ac95",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "9f2eb6edd52cd29eeeff040c7898098efe898401b7422cee7598685effa66a79"
+ },
+ "after": {
+  "utc": "2026-11-17T00:50:56Z",
+  "head": "728eb914894c75f79c0d9c050ecfb8d3e88b5c27",
+  "tree": "e25caceb26b34b9a9eba975dc77f6fa4f8b6ac95",
+  "status_porcelain": [],
+  "tracked_files": 2593,
+  "tracked_index_sha256": "9f2eb6edd52cd29eeeff040c7898098efe898401b7422cee7598685effa66a79"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5-NATIVE-BOOTSTRAP-DATA-A: run"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

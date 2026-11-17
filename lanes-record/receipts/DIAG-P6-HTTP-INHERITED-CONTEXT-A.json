@@ -1,0 +1,41 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-http-inherited-context-a",
+ "label": "DIAG-P6-HTTP-INHERITED-CONTEXT-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P6-HTTP-INHERITED-CONTEXT-A",
+  "--",
+  "tests/unit/dash/test_app.py",
+  "tests/unit/dash/test_security.py",
+  "tests/unit/dash/test_http_reads.py",
+  "tests/unit/dash/test_http_disable.py",
+  "tests/unit/dash/test_http_healthz.py",
+  "tests/unit/dash/test_assets.py::test_actual_original_project_wheel_contains_all_six_exact_public_asset_bytes"
+ ],
+ "before": {
+  "utc": "2026-11-17T00:54:05Z",
+  "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+  "tree": "5a271187ccca14e59b0f68e6d865602c803cef35",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "834ed50eaed142d83fc7a322c4a82af04a3625cc97d2e28dabe52da885ab2894"
+ },
+ "after": {
+  "utc": "2026-11-17T00:57:25Z",
+  "head": "7553ce504936b35a2a5a734f54c2d2fda5e51ae8",
+  "tree": "5a271187ccca14e59b0f68e6d865602c803cef35",
+  "status_porcelain": [],
+  "tracked_files": 2553,
+  "tracked_index_sha256": "834ed50eaed142d83fc7a322c4a82af04a3625cc97d2e28dabe52da885ab2894"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-HTTP-INHERITED-CONTEXT-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

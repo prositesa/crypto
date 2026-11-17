@@ -2064,3 +2064,8 @@ Run one frozen, qualified job at a time through the official router-pytest/route
 ## 2026-11-17 - Continue Phase 7 through full closure
 
 The user asks «انه المرحلة سبعه حتى الإغلاق الكامل شوف وين وصلت ومع فحوصات كلاودي وووو». Decision P7-FULL-CLOSURE-20261117: Codex continues the released Phase7 Claude-provider lane and its unfinished work through full closure, first reconciling Claude's existing Linux and router evidence and reusing valid passes. This is continuation authority, not a waiver of prior5/6 acceptance, phase gates, independent integrated review, verified merge, required deployment, source ownership or the SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 user-only sign-in rule. Root-P5/P6 retain their shared production and test resources; P7 resumes its disjoint buildable work without another routine handover request.
+
+
+## 2026-11-17 - Continue Phase 8 through final closure
+
+The user asks «اكمل المرحلة ٨ حتى الإغلاق النهائي». Decision P8-FULL-CLOSURE-20261117: Codex resumes the same saved Phase8 Gemini/Grok/Kimi/Codex/Copilot/local-model work, including Claude854 lanes p8/8b/8c and PR53/143, and continues through full closure with existing evidence reused. This supersedes the old pause for development of the released Phase8 scope. Prior5/6 and formal7 acceptance, disjoint ownership, original full gates, integrated independent review, verified merges, required release/deployment and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 still apply. No early provider sign-in, paid call, LIVE, RouterOS action, or takeover of Root-P5/P6 held files/test capacity is implied.

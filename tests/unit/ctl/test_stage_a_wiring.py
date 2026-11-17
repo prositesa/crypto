@@ -9,7 +9,6 @@ import asyncio
 import json
 import subprocess
 import sys
-from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
@@ -68,9 +67,6 @@ from trader_domain.risk_stats import VolQuality, clusters
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Iterator
-    from types import CodeType
-
     from trader.marketdata.history import HistoryReport
     from trader_domain.risk_inputs import AccountState, FeeRates
     from trader_domain.risk_limits import RiskMethod
@@ -247,82 +243,6 @@ def _fresh_history_plan(tier: HistoryTier, bundle: Any, clock: SystemClock) -> A
     return plan_history((tier,), fresh_now_ms, uncertainty_ms=fresh_uncertainty_ms)
 
 
-@contextmanager
-def _original_history_raises() -> (
-    "Iterator[list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]]]"
-):
-    """Retain native ValueError DATA and the last later branch in that exact code."""
-    filenames = (
-        CandleStore.add_history.__code__.co_filename,
-        BinanceMarketSource._source_complete.__code__.co_filename,
-    )
-    rows: list[tuple[str, int, tuple[str, ...], tuple[int, int] | None]] = []
-    local_events: dict[CodeType, int] = {}
-    last_branch: dict[CodeType, tuple[int, int]] = {}
-    monitor = sys.monitoring
-    emit = print
-    represent = repr
-    output_failure = suppress(BaseException)
-    branch_names = ("BRANCH_LEFT", "BRANCH_RIGHT")
-    branch_left: object = getattr(monitor.events, branch_names[0])
-    branch_right: object = getattr(monitor.events, branch_names[1])
-    integer = int
-    assert type(branch_left) is integer
-    assert type(branch_right) is integer
-    branches = branch_left | branch_right
-    before = tuple(monitor.get_tool(index) for index in range(6))
-    tool = next(index for index, name in enumerate(before) if name is None)
-    monitor.use_tool_id(tool, "original-candle-history-raises")
-    events = monitor.get_events(tool)
-
-    def branched(code: "CodeType", offset: int, destination: int) -> None:
-        if code in local_events:
-            last_branch[code] = (offset, destination)
-
-    def raised(code: "CodeType", offset: int, error: BaseException) -> None:
-        if (
-            len(rows) < 32
-            and code.co_filename in filenames
-            and type(error) is ValueError
-            and all(type(value) is str for value in error.args)
-        ):
-            rows.append((code.co_qualname, offset, error.args, last_branch.pop(code, None)))
-            if code not in local_events and len(local_events) < 8:
-                local_events[code] = monitor.get_local_events(tool, code)
-                monitor.set_local_events(tool, code, local_events[code] | branches)
-
-    previous: list[tuple[int, Callable[..., object] | None]] = []
-    try:
-        for event, callback in (
-            (monitor.events.RAISE, raised),
-            (branch_left, branched),
-            (branch_right, branched),
-        ):
-            previous.append((event, monitor.register_callback(tool, event, callback)))
-        monitor.set_events(tool, events | monitor.events.RAISE)
-        yield rows
-    finally:
-        monitor.set_events(tool, events)
-        for code, original in local_events.items():
-            monitor.set_local_events(tool, code, original)
-            assert monitor.get_local_events(tool, code) == original
-        for event, saved_callback in previous:
-            monitor.register_callback(tool, event, saved_callback)
-        monitor.free_tool_id(tool)
-        assert tuple(monitor.get_tool(index) for index in range(6)) == before
-        with output_failure:
-            emit("CANDLE_HISTORY_RAISE_ROWS", represent(rows))
-
-
-async def _observed_original_history(
-    work: "Awaitable[HistoryReport]",
-) -> "tuple[HistoryReport, tuple[tuple[str, int, tuple[str, ...], tuple[int, int] | None], ...]]":
-    """Await the same original history coroutine once inside the detached DATA observer."""
-    with _original_history_raises() as rows:
-        report = await work
-    return report, tuple(rows)
-
-
 def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
     clock = SystemClock()
     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
@@ -397,10 +317,8 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
 
             for _ in range(2):
-                report, history_raises = await _observed_original_history(
-                    hub._candle_keeper._bootstrap.run(plan, venues)
-                )
-                assert report.complete, (report, _history_failure_context(bundle), history_raises)
+                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+                assert report.complete, (report, _history_failure_context(bundle))
                 assert report.pages_fetched > 0
                 assert report.bars_rejected == report.beyond_end == 0
                 refreshed = _fresh_history_plan(tier, bundle, clock)

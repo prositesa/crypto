@@ -6,7 +6,7 @@ import asyncio
 import subprocess
 import sys
 import threading
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from dataclasses import replace
 from pathlib import Path
 from types import FunctionType
@@ -24,6 +24,7 @@ from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service.test_native_paper_financial_source import actual_core
 from tests.unit.service.test_native_paper_fresh_bootstrap import _note_original_funding_pair_failure
 from tests.unit.service.test_native_paper_initial_state import observe_original_setup_failure
+from tests.unit.service.test_native_paper_order_records import _declared_quote_statistics_peer
 from trader.risk import engine as risk_engine
 from trader.risk import inputs as risk_inputs
 from trader.risk.inputs import CollectorUnavailable
@@ -154,25 +155,32 @@ async def _factory_case(
                 wiring=wiring,
                 keys=(service_cases.BTC,),
             )
-            try:
-                with _note_original_funding_pair_failure(), observe_original_setup_failure():
-                    assert type(await service.start()) is NativePaperRuntime
-                if ready_quotes:
-                    market = service.market_runtime
-                    assert market is not None
-                    await market.hub.start()
-                    deadline = rig.clock.monotonic_ns() + service_cases.FUNCTIONAL_NS
-                    while market.hub.listing(ContractVenue.USD_M) is None:
-                        assert rig.clock.monotonic_ns() < deadline, "original listing unavailable"
-                        await asyncio.sleep(0.02)
-                    watched = market.hub.watch((service_cases.BTC.symbol,))
-                    assert service_cases.BTC.symbol in (*watched.added, *watched.already)
-                    assert not watched.unknown
-                    assert not watched.not_trading
-                    assert not watched.over_limit
-                yield service
-            finally:
-                await service.close()
+            with (
+                _declared_quote_statistics_peer((rig, streams, settings, store))
+                if ready_quotes
+                else nullcontext()
+            ):
+                try:
+                    with _note_original_funding_pair_failure(), observe_original_setup_failure():
+                        assert type(await service.start()) is NativePaperRuntime
+                    if ready_quotes:
+                        market = service.market_runtime
+                        assert market is not None
+                        await market.hub.start()
+                        deadline = rig.clock.monotonic_ns() + service_cases.FUNCTIONAL_NS
+                        while market.hub.listing(ContractVenue.USD_M) is None:
+                            assert rig.clock.monotonic_ns() < deadline, (
+                                "original listing unavailable"
+                            )
+                            await asyncio.sleep(0.02)
+                        watched = market.hub.watch((service_cases.BTC.symbol,))
+                        assert service_cases.BTC.symbol in (*watched.added, *watched.already)
+                        assert not watched.unknown
+                        assert not watched.not_trading
+                        assert not watched.over_limit
+                    yield service
+                finally:
+                    await service.close()
 
 
 async def _wait_subject_event[T](event: asyncio.Event, subject: asyncio.Task[T]) -> None:

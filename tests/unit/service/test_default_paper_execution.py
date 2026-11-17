@@ -257,7 +257,7 @@ class _OriginalUniverseProducerObservation:
             value is not None and self.native_type(value) is not int for value in values
         ):
             return ("INVALID_ERROR_FIELDS",)
-        return (operation, label, *values)
+        return (operation, label, arguments[0], *values)
 
     def updated(self, value: object) -> tuple[object, ...]:
         if (
@@ -447,6 +447,9 @@ def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterato
         observation.close(observation.active_exception())
 
 
+_DIAG_RIGS: list[object] = []
+
+
 @asynccontextmanager
 async def _owner_case(
     tmp_path: Path,
@@ -456,6 +459,7 @@ async def _owner_case(
     two_keys: bool = False,
 ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        _DIAG_RIGS.append(rig)
         assert isinstance(rig.clock, SystemClock)
         async with (
             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
@@ -1191,8 +1195,45 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
 ) -> None:
     async def scenario() -> None:
         async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
-            with _observe_original_universe_producers(owner):
-                await service.start_execution()
+            rig = _DIAG_RIGS[-1]
+            loop = asyncio.get_running_loop()
+            lags: list[float] = []
+
+            def exchange_info_seen() -> tuple[int, int]:
+                futures, coin_m = getattr(rig, 'futures'), getattr(rig, 'coin_m')
+                return (
+                    len(futures.requests_for('/fapi/v1/exchangeInfo')),
+                    len(coin_m.requests_for('/dapi/v1/exchangeInfo')) if coin_m is not None else -1,
+                )
+
+            async def lag_sampler() -> None:
+                while True:
+                    began = loop.time()
+                    await asyncio.sleep(0.05)
+                    lags.append(loop.time() - began - 0.05)
+
+            seen_before, started = exchange_info_seen(), loop.time()
+            sampler = asyncio.create_task(lag_sampler())
+            try:
+                with _observe_original_universe_producers(owner):
+                    await service.start_execution()
+            finally:
+                sampler.cancel()
+                await asyncio.gather(sampler, return_exceptions=True)
+                print(
+                    'DIAG2_TIMING',
+                    {
+                        'elapsed_s': round(loop.time() - started, 3),
+                        'exchange_info_requests_before': seen_before,
+                        'exchange_info_requests_after': exchange_info_seen(),
+                        'lag_samples': len(lags),
+                        'lag_max_s': round(max(lags), 3) if lags else None,
+                        'lag_over_0_5_s': sum(1 for lag in lags if lag > 0.5),
+                        'lag_over_1_s': sum(1 for lag in lags if lag > 1.0),
+                        'lag_top5_s': sorted((round(lag, 3) for lag in lags), reverse=True)[:5],
+                    },
+                    flush=True,
+                )
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)

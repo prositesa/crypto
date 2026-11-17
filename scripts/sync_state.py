@@ -3128,7 +3128,7 @@ def _screen_code_push(git: Git, sha: str) -> None:
     screen_worktree_tree(git, sha)
     outgoing = (
         git.must("rev-list", "--objects", "--no-object-names", sha, "--not", "--remotes=origin")
-        .decode("ascii")
+        .decode("ascii", "replace")
         .splitlines()
     )
     if any(not SHA_RE.fullmatch(oid) for oid in outgoing):

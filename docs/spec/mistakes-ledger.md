@@ -417,3 +417,10 @@ qualification, independent review and actual sync release are separate pending s
 Actual fetch/read_remote and historical Git delta handling remain outside this bounded
 qualification; no real sync is released. Known protected merge ancestry is refused through
 object-ID metadata before Git can read a historical merge base.
+
+The first frozen INERT32 on 7ccce8b8 retained 30 passes, one decoder failure and one
+Windows Git fixture setup error (NtCreateDirectoryObject denial). A non-ASCII metadata
+line raised UnicodeDecodeError outside the explicit refusal type. The narrow fix replaces
+invalid ASCII before the unchanged strict object-ID validator rejects it; only that failed
+control is rerun. The public-WIP control remains unexecuted for unchanged Linux qualification,
+not a pass or a reason to weaken its fixture/assertions. Original results stay preserved.

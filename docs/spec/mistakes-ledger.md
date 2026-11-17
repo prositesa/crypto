@@ -847,3 +847,16 @@ both native AST declaration kinds, requires the single synchronous original and 
 parameters, and adds paired type-parameter, async-duplicate and async-only mutants. No product,
 original grant or actual HTTP payload changed. Static/source review and actual runtime remain
 separate; the public-template alias blocker still prevents new full-snapshot gate preparation.
+### 2026-11-14 Root: two market metadata observers assumed an unexecuted call and live return local
+
+Original LinuxA FIRST46 on a886cb93 was RED44PASS2FAIL/CLEAN, result586b559e. The positive
+observer saw the explicit FULL query but NORMAL validation uses direct SQLite operations;
+both original writer opens had already occurred. The new final-Clock control read Future.result
+self at its return event, after Python3.14 had explicitly cleared it, and failed before arming
+the intended fault. The test-only repair queries both genuine returned writers on their worker
+thread and correlates the exact original Future call with its actual return and caller. Existing
+FULL/NORMAL values, poison, primary identity, retirement and no-resurrection assertions remain;
+all product source bytes and other44 passed case inputs remain held. Runtime repair is UNRUN
+at this source change. Original log and fixture bytes remain in
+.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/
+native-market-schema-actual2-test1-repair-v1; original failure receipt is never relabelled GREEN.

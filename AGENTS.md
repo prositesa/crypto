@@ -1062,3 +1062,11 @@ same-RAW causal proof. Correct the fixture without adding permissions or changin
 A finite decorated selector keeps the original empty type-parameter guard and complete
 sync-plus-async duplicate-name census. Permit only its exact original decorator, and
 require the selected original synchronous declaration; causal controls cover each guard.
+
+2026-11-14 actual market observer failures: Observe each native writer mode on the original
+WriterConnection.open return, on its owning thread; a particular higher-level query call is not
+evidence that every mode ran that query. Preserve real FULL then NORMAL values and close/reader
+checks. Python 3.14 Future.result clears its own self before its return profile event: retain the
+exact Future and cancellation object at the original call event, correlate them with the genuine
+caller at return, clear the retained pair, then inject the one-shot Clock fault. Do not weaken
+production currentness, poisoning, deadlines or cleanup to repair an observer.

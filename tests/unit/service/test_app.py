@@ -7,13 +7,14 @@ import io
 import json
 import os
 import stat
+import sys
 import weakref
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 from threading import Event, get_ident
-from types import SimpleNamespace
+from types import FrameType, SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -51,9 +52,13 @@ from trader.store import (
     DatabaseSettings,
     SqliteGrade,
     SqliteGradeRecord,
+    Store,
     SynchronousMode,
     core_database_settings,
+    market_database_settings,
 )
+from trader.store.market_schema import MarketSchemaOwner
+from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app, brain
 from trader.sys.service.entry_admission import NativeEntryAdmission
@@ -86,6 +91,7 @@ from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
+    from trader.store.writer_thread import WriterThread
     from trader_domain.market_ports import MarketRest, Waiter
     from trader_domain.venue_ports import VenueWrites
 
@@ -116,6 +122,14 @@ class FakeStore:
         self.database, self.waited = settings, wait_for_dead_holder
         self.events.append("store.open")
         return object()
+
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> object:
+        # Existing isolated service DATA port, never a native SchemaFact healthy witness.
+        if settings.path.name != "market.db" or wait_for_dead_holder is not True:
+            raise ValueError("isolated market startup contract refused")
+        return None
 
     def grade(self) -> SqliteGradeRecord:
         return SqliteGradeRecord(
@@ -966,3 +980,157 @@ def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
             asyncio.run(case())
     finally:
         original(store)
+
+
+def test_actual_s1_opens_and_observes_market_metadata_before_server_and_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual Store/S1 metadata order; market/server/vault unit seams supply no native authority."""
+    config = settings_at(tmp_path)
+    clock = ManualClock(1_800_000_000_000_000_000)
+    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    events: list[str] = []
+    observed: list[SchemaFact] = []
+    owners: list[MarketSchemaOwner] = []
+    stop = asyncio.Event()
+    original_heartbeat = app.Heartbeat.write
+
+    def server(
+        hub: PublicMarketHub,
+        health: Callable[[], CoreHealth],
+        *,
+        path: Path,
+        socket_gid: int,
+        allowed_uids: frozenset[int],
+    ) -> FakeServer:
+        del hub, path, socket_gid, allowed_uids
+        fact = actual.market_schema_fact()
+        assert type(fact) is SchemaFact
+        assert fact.database_name == "market.db"
+        assert fact.version == 5
+        assert health().service_state == "STARTING"
+        owner = actual._market
+        assert type(owner) is MarketSchemaOwner
+        observed.append(fact)
+        owners.append(owner)
+        return FakeServer(events, health)
+
+    def stop_after_native_heartbeat(heartbeat: app.Heartbeat, sample: CoreHealth) -> None:
+        original_heartbeat(heartbeat, sample)
+        stop.set()
+
+    monkeypatch.setattr(app.Heartbeat, "write", stop_after_native_heartbeat)
+    ports = replace(make_ports(events, clock=clock), store=actual, server_factory=server)
+    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+    assert len(observed) == len(owners) == 1
+    assert owners[0].closed
+    assert all(not thread.is_alive() for thread in owners[0]._executor._threads)
+    assert actual._closed
+    assert actual._market is None
+
+
+def _observe_s1_market_failure(
+    actual: ExecutionStoreRuntime,
+    cores: "list[WriterThread]",
+    markets: list[MarketSchemaOwner],
+    primaries: list[MigrationError],
+) -> Callable[[FrameType, str, object], None]:
+    """Observe only original declaring frames; never supply a fake fact or source result."""
+    core_source = ExecutionStoreRuntime.open_writer.__code__
+    open_market_source = ExecutionStoreRuntime.open_market_schema.__code__
+    close_source = MarketSchemaOwner.close.__code__
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        if (
+            event == "return"
+            and frame.f_code is core_source
+            and frame.f_locals.get("self") is actual
+            and actual._core is not None
+        ):
+            cores.append(actual._core)
+        if event == "call" and frame.f_code is close_source:
+            owner = frame.f_locals.get("self")
+            if type(owner) is MarketSchemaOwner:
+                markets.append(owner)
+                caller = frame.f_back
+                for _ in range(3):
+                    if caller is None:
+                        break
+                    if (
+                        caller.f_code is open_market_source
+                        and caller.f_locals.get("self") is actual
+                    ):
+                        primary = caller.f_locals.get("primary")
+                        if type(primary) is MigrationError:
+                            primaries.append(primary)
+                        break
+                    caller = caller.f_back
+
+    return observe
+
+
+def _make_original_legacy_market(config: Settings, clock: ManualClock) -> DatabaseSettings:
+    normal = market_database_settings(config.bootstrap.data_path())
+    full = normal.model_copy(update={"synchronous": SynchronousMode.FULL})
+    with Store(clock) as original:
+        writer = original.open_writer(full)
+        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
+        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
+    return normal
+
+
+@pytest.mark.parametrize("cleanup_failure", [False, True])
+def test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool
+) -> None:
+    config = settings_at(tmp_path)
+    clock = ManualClock(1_800_000_000_000_000_000)
+    normal = _make_original_legacy_market(config, clock)
+    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    events: list[str] = []
+    ports = replace(make_ports(events, clock=clock), store=actual)
+    original_market_close = MarketSchemaOwner.close
+    previous = sys.getprofile()
+    primaries: list[MigrationError] = []
+    cores: list[WriterThread] = []
+    markets: list[MarketSchemaOwner] = []
+    attempts: list[MarketSchemaOwner] = []
+    secondary = OSError("injected after actual failed-market retirement")
+
+    def close_after_actual_retirement(owner: MarketSchemaOwner) -> None:
+        original_market_close(owner)
+        attempts.append(owner)
+        if cleanup_failure:
+            raise secondary
+
+    sys.setprofile(_observe_s1_market_failure(actual, cores, markets, primaries))
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(MarketSchemaOwner, "close", close_after_actual_retirement)
+            with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY") as caught:
+                asyncio.run(app.run_service(config, ports))
+    finally:
+        sys.setprofile(previous)
+    assert len(primaries) == 1
+    assert caught.value is primaries[0]
+    assert len(cores) == len(markets) == len(attempts) == 1
+    assert all(not thread.is_alive() for thread in cores[0]._executor._threads)
+    assert markets[0].closed
+    assert all(not thread.is_alive() for thread in markets[0]._executor._threads)
+    assert "server.start" not in events
+    assert "hub.start" not in events
+    assert "vault.close" in events
+    stream = cast("io.StringIO", ports.log._stream)
+    assert not any(
+        json.loads(line).get("state") == "RUNNING" for line in stream.getvalue().splitlines()
+    )
+    if cleanup_failure:
+        assert caught.value.__cause__ is secondary
+        assert actual._market_retirement_failure is secondary
+        assert actual._close_failure is secondary
+    else:
+        assert actual._market is None
+    with Store(clock) as old:
+        reader = old.open_reader(normal)
+        assert reader.query("SELECT value FROM retained_fact") == [("retained",)]
+        assert reader.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []

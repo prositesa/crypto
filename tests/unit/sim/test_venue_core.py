@@ -1196,3 +1196,79 @@ def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> No
     )
     assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
     assert engine.quantity == 0
+
+
+def _market_profile(
+    original: VenueProfile, *, minimum: str, maximum: str, step: str
+) -> VenueProfile:
+    fields = {name: getattr(original, name) for name in VenueProfile.model_fields}
+    fields.update(
+        market_minimum_quantity=D(minimum),
+        market_maximum_quantity=D(maximum),
+        market_quantity_step=D(step),
+    )
+    return VenueProfile.model_validate(fields, strict=True)
+
+
+def test_market_quantity_bound_does_not_clamp_a_valid_limit_order() -> None:
+    supplied = _market_profile(profile(), minimum="0.001", maximum="120", step="0.001")
+    engine, _ = core(supplied)
+    engine.observe(frame(asks=(("101", "200"),)))
+    quantity = D(121)
+    assert supplied.minimum_quantity <= quantity <= supplied.maximum_quantity
+    assert quantity % supplied.quantity_step == 0
+    limit = engine.accept(order(supplied, quantity="121", price="98", tif=TimeInForce.GTC))
+    assert limit.status is OrderStatus.NEW
+    assert limit.request.quantity == quantity
+    assert not limit.fills
+    before = dict(engine.orders), engine.wallet, engine.collateral, engine.quantity
+    with pytest.raises(ValueError, match=r"^quantity violates the explicit native filters$"):
+        engine.accept(order(supplied, serial=2, quantity="121"))
+    assert (dict(engine.orders), engine.wallet, engine.collateral, engine.quantity) == before
+
+
+def test_market_quantity_inclusive_upper_boundary_uses_the_original_fill_model() -> None:
+    supplied = _market_profile(profile(), minimum="0.001", maximum="120", step="0.001")
+    engine, _ = core(supplied)
+    engine.observe(frame(asks=(("101", "200"),)))
+    result = engine.accept(order(supplied, quantity="120"))
+    assert result.status is OrderStatus.FILLED
+    assert result.executed_quantity == D(120)
+    assert result.request.quantity == D(120)
+    assert engine.quantity == D(120)
+
+
+@pytest.mark.parametrize("quantity", ["1", "2.25"])
+def test_market_minimum_and_step_refuse_before_any_order_or_money_effect(quantity: str) -> None:
+    supplied = _market_profile(profile(), minimum="2", maximum="120", step="0.5")
+    value = D(quantity)
+    assert supplied.minimum_quantity <= value <= supplied.maximum_quantity
+    assert value % supplied.quantity_step == 0
+    engine, _ = core(supplied)
+    engine.observe(frame())
+    before = dict(engine.orders), engine.wallet, engine.collateral, engine.quantity
+    with pytest.raises(ValueError, match=r"^quantity violates the explicit native filters$"):
+        engine.accept(order(supplied, quantity=quantity))
+    assert (dict(engine.orders), engine.wallet, engine.collateral, engine.quantity) == before
+
+
+@pytest.mark.parametrize("quantity", ["0.5", "1001"])
+def test_market_filters_do_not_remove_the_original_general_lot_rules(quantity: str) -> None:
+    original = profile()
+    fields = {name: getattr(original, name) for name in VenueProfile.model_fields}
+    fields.update(quantity_step=D(1), minimum_quantity=D(1))
+    supplied = _market_profile(
+        VenueProfile.model_validate(fields, strict=True), minimum="0.1", maximum="2000", step="0.1"
+    )
+    value = D(quantity)
+    assert supplied.market_minimum_quantity is not None
+    assert supplied.market_maximum_quantity is not None
+    assert supplied.market_quantity_step is not None
+    assert supplied.market_minimum_quantity <= value <= supplied.market_maximum_quantity
+    assert value % supplied.market_quantity_step == 0
+    engine, _ = core(supplied)
+    engine.observe(frame())
+    with pytest.raises(ValueError, match=r"^quantity violates the explicit native filters$"):
+        engine.accept(order(supplied, quantity=quantity))
+    assert engine.orders == {}
+    assert engine.quantity == 0

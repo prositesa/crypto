@@ -610,6 +610,19 @@ class VenueCore:
                 or request.quantity % p.quantity_step
             ):
                 raise ValueError("quantity violates the explicit native filters")
+            market_min = p.market_minimum_quantity
+            market_max = p.market_maximum_quantity
+            market_step = p.market_quantity_step
+            if request.order_type is OrderKind.MARKET and (
+                market_min is not None or market_max is not None or market_step is not None
+            ):
+                if market_min is None or market_max is None or market_step is None:
+                    raise ValueError("market quantity filters must be supplied together")
+                if (
+                    not market_min <= request.quantity <= market_max
+                    or request.quantity % market_step
+                ):
+                    raise ValueError("quantity violates the explicit native filters")
             if request.price is not None and request.price % p.price_tick:
                 raise ValueError("limit price violates the explicit tick")
             if self.inverse and request.quantity % 1:

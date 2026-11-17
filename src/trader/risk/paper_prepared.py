@@ -32,6 +32,7 @@ from trader.risk.memory_store import (
 from trader.risk.native_paper import NativePaperPublisher, NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner, _native_configuration_source
 from trader.risk.prepared import _fingerprint
+from trader.store import runtime as _collector_store
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
@@ -59,6 +60,20 @@ if TYPE_CHECKING:
         tuple[object, ...],
         tuple[object, ...] | None,
         dict[str, Any] | None,
+    ]
+    type _CollectionFunctionRole = tuple[
+        FunctionType,
+        CodeType,
+        object,
+        tuple[CellType, ...] | None,
+        tuple[object, ...],
+        tuple[object, ...] | None,
+        object,
+        tuple[tuple[str, object], ...],
+    ]
+    type _RuntimeCollectionRows = tuple[tuple[str, _CollectionFunctionRole], ...]
+    type _StoreCollectionPublication = tuple[
+        ModuleType, dict[str, object], tuple[object, ...], tuple[_CollectionFunctionRole, ...]
     ]
     type _PreparedLeases = dict[
         int, tuple[weakref.ReferenceType[NativePaperPreparedEntry], _Capture]
@@ -293,12 +308,171 @@ def _runtime_storage(metadata: _RuntimeMetadata, runtime: object) -> dict[str, o
     return storage
 
 
+def _runtime_collection_snapshot(
+    expected_constructor: FunctionType,
+    modules: dict[str, ModuleType] = sys.modules,
+    kind: Callable[[object], type[object]] = type,
+    module_kind: type[ModuleType] = ModuleType,
+    function_kind: type[FunctionType] = FunctionType,
+) -> _RuntimeCollectionRows:
+    tuple_of: type[tuple[object, ...]] = ().__class__
+    items_of: type[tuple[tuple[str, object], ...]] = ().__class__
+    rows_of: type[_RuntimeCollectionRows] = ().__class__
+    module = modules.get("trader.sys.service.paper_runtime")
+    if module is None or kind(module) is not module_kind:
+        raise InvalidCommit("PAPER_PREPARATION_CANONICAL_MODULE_REQUIRED")
+    runtime_home = module.__dict__
+    rows: list[tuple[str, _CollectionFunctionRole]] = []
+    for name in (
+        "_OPEN_FROM_STORE",
+        "_REQUIRE_STORE_ORIGIN",
+        "_COLLECTOR_STORE_ORIGIN",
+        "_STORE_OPEN_PAPER",
+    ):
+        candidate = runtime_home[name]
+        if kind(candidate) is not function_kind:
+            raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_STORAGE_REQUIRED")
+        fn: FunctionType = candidate
+        if name == "_STORE_OPEN_PAPER" and fn is not expected_constructor:
+            raise InvalidCommit("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+        rows.append(
+            (
+                name,
+                (
+                    fn,
+                    fn.__code__,
+                    fn.__globals__,
+                    fn.__closure__,
+                    tuple_of(cell.cell_contents for cell in fn.__closure__ or ()),
+                    fn.__defaults__,
+                    fn.__kwdefaults__,
+                    items_of((fn.__kwdefaults__ or {}).items()),
+                ),
+            )
+        )
+    return rows_of(rows)
+
+
+def _runtime_collection_current(
+    rows: _RuntimeCollectionRows,
+    modules: dict[str, ModuleType] = sys.modules,
+    kind: Callable[[object], type[object]] = type,
+    module_kind: type[ModuleType] = ModuleType,
+    function_kind: type[FunctionType] = FunctionType,
+) -> bool:
+    checks_of: type[tuple[bool, ...]] = ().__class__
+    module = modules.get("trader.sys.service.paper_runtime")
+    if module is None or kind(module) is not module_kind:
+        return False
+    runtime_home = module.__dict__
+    for name, row in rows:
+        candidate, code, home, cells, values, defaults, keywords, items = row
+        fn: FunctionType = candidate
+        if (
+            kind(fn) is not function_kind
+            or runtime_home.get(name) is not candidate
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or (fn.__closure__ or ()).__len__() != values.__len__()
+            or True
+            in checks_of(
+                cell.cell_contents is not original.__next__()
+                for original in (values.__iter__(),)
+                for cell in fn.__closure__ or ()
+            )
+            or (fn.__kwdefaults__ or {}).__len__() != items.__len__()
+            or True
+            in checks_of((fn.__kwdefaults__ or {}).get(key) is not value for key, value in items)
+        ):
+            return False
+    return True
+
+
+def _complete_runtime_collection_boundary() -> tuple[
+    FunctionType,
+    _PreparedFunction,
+    Callable[[FunctionType], _RuntimeCollectionRows],
+    Callable[[_RuntimeCollectionRows], bool],
+    FunctionType,
+    type[tuple[object, ...]],
+]:
+    tuple_of: type[tuple[object, ...]] = ().__class__
+    original_store = _earlier_store_publication()
+    original_constructor = original_store[3][1][0]
+    collection_bindings = (
+        ("_runtime_collection_snapshot", _runtime_collection_snapshot),
+        ("_runtime_collection_current", _runtime_collection_current),
+    )
+    collection_roles = (
+        tuple(
+            (
+                fn,
+                fn.__code__,
+                fn.__globals__,
+                fn.__closure__,
+                tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+                fn.__defaults__,
+                fn.__kwdefaults__,
+                tuple((fn.__kwdefaults__ or {}).items()),
+            )
+            for _, fn in collection_bindings
+        )
+        + original_store[3]
+    )
+    collection_home = globals()
+    collection_snapshot, collection_current = collection_bindings[0][1], collection_bindings[1][1]
+
+    def current() -> bool:
+        for name, fn in collection_bindings:
+            if collection_home.get(name) is not fn:
+                return False
+        for fn, code, home, cells, values, defaults, keywords, items in collection_roles:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or (fn.__closure__ or ()).__len__() != values.__len__()
+                or True
+                in tuple_of(
+                    cell.cell_contents is not original.__next__()
+                    for original in (values.__iter__(),)
+                    for cell in fn.__closure__ or ()
+                )
+                or (fn.__kwdefaults__ or {}).__len__() != items.__len__()
+                or True
+                in tuple_of((fn.__kwdefaults__ or {}).get(key) is not value for key, value in items)
+            ):
+                return False
+        return True
+
+    function: object = current
+    if not isinstance(function, FunctionType):
+        raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+    role: _PreparedFunction = (
+        function,
+        function.__code__,
+        function.__globals__,
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+        function.__defaults__,
+        function.__kwdefaults__,
+    )
+    return function, role, collection_snapshot, collection_current, original_constructor, tuple_of
+
+
 def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completion owns the finite optional SYSTEM foreign-role witness, never another grant registry.
     Callable[[], _RuntimeMetadata], Callable[[_RuntimeMetadata], bool]
 ]:
     # Closed successful defining-completion origins, not a public register(type,
     # callbacks) hook. A separately constructed capsule has no issued origin.
-    issued: weakref.WeakSet[_RuntimeMetadata] = weakref.WeakSet()
+    issued: weakref.WeakKeyDictionary[_RuntimeMetadata, _RuntimeCollectionRows] = (
+        weakref.WeakKeyDictionary()
+    )
     systems: weakref.WeakKeyDictionary[
         _RuntimeMetadata,
         tuple[tuple[_Surface, ...] | None, tuple[tuple[object, ...], ...]],
@@ -306,17 +480,29 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
     queries: weakref.WeakKeyDictionary[
         _RuntimeMetadata, tuple[object, tuple[tuple[object, ...], ...]]
     ] = weakref.WeakKeyDictionary()
+    (
+        collection_check,
+        collection_check_role,
+        collection_snapshot,
+        collection_current,
+        original_constructor,
+        tuple_of,
+    ) = _complete_runtime_collection_boundary()
     metadata_kind = _RuntimeMetadata
-    query_slot = cast("MemberDescriptorType", vars(metadata_kind)["query_boot"])
-    system_slot = cast("MemberDescriptorType", vars(metadata_kind)["system_worker"])
+    query_slot, system_slot = (
+        cast("MemberDescriptorType", vars(metadata_kind)["query_boot"]),
+        cast("MemberDescriptorType", vars(metadata_kind)["system_worker"]),
+    )
     surface_kind = _Surface
     surface_slots = tuple(
         cast("MemberDescriptorType", vars(surface_kind)[name])
         for name in ("cls", "mro", "slots", "functions")
     )
-    surface_layout = tuple(vars(surface_kind).items())
-    surface_mro = surface_kind.__mro__
-    surface_check = surface_kind.check
+    surface_layout, surface_mro, surface_check = (
+        tuple(vars(surface_kind).items()),
+        surface_kind.__mro__,
+        surface_kind.check,
+    )
     surface_code, surface_globals = surface_check.__code__, surface_check.__globals__
 
     def system_snapshot(
@@ -398,14 +584,45 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
         )
 
     def declare() -> _RuntimeMetadata:
+        if (
+            collection_check.__code__ is not collection_check_role[1]
+            or collection_check.__globals__ is not collection_check_role[2]
+            or collection_check.__closure__ is not collection_check_role[3]
+            or collection_check.__defaults__ is not collection_check_role[5]
+            or collection_check.__kwdefaults__ is not collection_check_role[6]
+            or True
+            in tuple_of(
+                cell.cell_contents is not original.__next__()
+                for original in (collection_check_role[4].__iter__(),)
+                for cell in collection_check.__closure__ or ()
+            )
+            or not collection_check()
+        ):
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
         result = _capture_runtime_declaration()
         systems[result] = system_snapshot(system_slot.__get__(result, metadata_kind))
         queries[result] = query_snapshot(query_slot.__get__(result, metadata_kind))
-        issued.add(result)
+        issued[result] = collection_snapshot(original_constructor)
         return result
 
     def contains(metadata: _RuntimeMetadata) -> bool:  # noqa: PLR0911 -- Refuse each changed original field before any affected getter/call.
-        if metadata not in issued:
+        if (
+            metadata not in issued
+            or collection_check.__code__ is not collection_check_role[1]
+            or collection_check.__globals__ is not collection_check_role[2]
+            or collection_check.__closure__ is not collection_check_role[3]
+            or collection_check.__defaults__ is not collection_check_role[5]
+            or collection_check.__kwdefaults__ is not collection_check_role[6]
+            or True
+            in tuple_of(
+                cell.cell_contents is not original.__next__()
+                for original in (collection_check_role[4].__iter__(),)
+                for cell in collection_check.__closure__ or ()
+            )
+            or not collection_check()
+        ):
+            return False
+        if not collection_current(issued[metadata]):
             return False
         if not query_current(metadata):
             return False
@@ -454,9 +671,6 @@ def _make_runtime_declaration() -> tuple[  # noqa: C901 -- One defining completi
     return declare, contains
 
 
-_declare_native_paper_preparation_runtime, _runtime_metadata_issued = _make_runtime_declaration()
-
-
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class _EngineMetadata:
     surface: _Surface
@@ -502,7 +716,7 @@ def _declare_native_paper_entry_engine() -> _EngineMetadata:
     retained = vars(cls).get("_retained_entry_root")
     if type(retained) is not FunctionType or retained.__globals__ is not vars(module):
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
-    surface = _surface(cls, ("_prepared_original_carrier",))
+    surface = _surface(cls, ("_prepared_original_carrier", "_native_collection_carrier"))
     if dict(surface.slots).get("_retained_entry_root") is not retained:
         raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_REVALIDATION_REQUIRED")
     return _EngineMetadata(surface, retained)
@@ -613,6 +827,148 @@ def _prepared_engine_carrier_current(surface: _Surface | None) -> None:
         raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
 
 
+def _earlier_store_publication() -> _StoreCollectionPublication:
+    native_type: Callable[[object], type[object]] = ().__class__.__class__
+    # Earlier parent-issued Store publication, never a matching first-consumer export.
+    parent_metadata = _operating_metadata
+    if parent_metadata is None or type(parent_metadata) is not tuple:
+        raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    declaration_role = parent_metadata[5][0][1]
+    completed = (
+        value
+        for name, value in zip(
+            declaration_role[0].__code__.co_freevars, declaration_role[4], strict=True
+        )
+        if name == "completed"
+    ).__next__()
+    nominated = completed.get("store")
+    if type(nominated) is not parent_metadata[2]:
+        raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    publication: _StoreCollectionPublication = completed["store"]
+    retained_publication: _StoreCollectionPublication = publication
+    if publication is not nominated or tuple.__len__(retained_publication) != len(
+        ("module", "home", "declaration", "roles")
+    ):
+        raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    original_roles = retained_publication[3]
+    for fn, code, home, cells, values, defaults, keywords, items in original_roles:
+        if (
+            native_type(fn) is not FunctionType
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or len(fn.__closure__ or ()) != len(values)
+            or any(
+                cell.cell_contents is not value
+                for cell, value in zip(fn.__closure__ or (), values, strict=True)
+            )
+            or len(fn.__kwdefaults__ or {}) != len(items)
+            or any((fn.__kwdefaults__ or {}).get(key) is not value for key, value in items)
+        ):
+            raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    return retained_publication
+
+
+def _complete_engine_collection_selector() -> tuple[FunctionType, _PreparedFunction]:
+    store_module, store_home, store_declaration, original_roles = _earlier_store_publication()
+    store_canonical = original_roles[0][0]
+    held_canonical: FunctionType = store_canonical
+    store_selector = original_roles[2][0]
+    if (
+        store_module is not _collector_store
+        or vars(store_module) is not store_home
+        or store_home.get("_PAPER_SERVICE_OPEN_ORIGINALS") is not store_declaration
+        or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not store_canonical
+    ):
+        raise InvalidCommit("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    held_canonical(store_declaration)
+    defining_operations = (held_canonical, store_selector, _runtime_storage)
+    defining_roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(cell.cell_contents for cell in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+            tuple((fn.__kwdefaults__ or {}).items()),
+        )
+        for fn in defining_operations
+    )
+    native_type, native_function, native_tuple = type, FunctionType, tuple
+    native_any, native_zip, native_len, native_vars = any, zip, len, vars
+    runtime_storage = _runtime_storage
+
+    def collection_for_engine(engine: object) -> object:
+        # This function is held/censed by the SAME earlier Engine metadata completion.
+        for fn, code, home, cells, values, defaults, keywords, items in defining_roles:
+            if (
+                native_type(fn) is not native_function
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or native_len(fn.__closure__ or ()) != native_len(values)
+                or native_any(
+                    cell.cell_contents is not value
+                    for cell, value in native_zip(fn.__closure__ or (), values, strict=True)
+                )
+                or native_len(fn.__kwdefaults__ or {}) != native_len(items)
+                or native_any(
+                    (fn.__kwdefaults__ or {}).get(key) is not value for key, value in items
+                )
+            ):
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+        if (
+            native_vars(store_module) is not store_home
+            or store_home.get("_PAPER_SERVICE_OPEN_ORIGINALS") is not store_declaration
+            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not store_canonical
+        ):
+            raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+        held_canonical(store_declaration)
+        selected = store_selector(engine)
+        if selected is None:
+            return None
+        if native_type(selected) is not native_tuple or native_len(selected) != native_len(
+            ("preview", "runtime", "repository", "collect")
+        ):
+            raise InvalidCommit("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        preview, runtime, repository, collect = selected
+        runtime_module = _module("trader.sys.service.paper_runtime")
+        runtime_home = native_vars(runtime_module)
+        metadata = runtime_home.get("_NATIVE_PAPER_PREPARATION_METADATA")
+        if metadata is None or native_type(metadata) is not _RuntimeMetadata:
+            raise InvalidCommit("PAPER_PREPARATION_RUNTIME_METADATA_REQUIRED")
+        retained_metadata: _RuntimeMetadata = metadata
+        storage = runtime_storage(retained_metadata, runtime)
+        store = retained_metadata.store_origin(runtime)
+        if (
+            runtime_home["_COLLECTOR_STORE_ORIGIN"](runtime, store_selector) is not store
+            or storage.get("repository") is not repository
+            or storage.get("_startup_result") is not repository
+        ):
+            raise InvalidCommit("PAPER_INPUTS_SAME_RUNTIME_REQUIRED")
+        return preview, collect
+
+    collection_function: object = collection_for_engine
+    if type(collection_function) is not FunctionType:
+        raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+    collection_role = (
+        collection_function,
+        collection_function.__code__,
+        collection_function.__globals__,
+        collection_function.__closure__,
+        tuple(cell.cell_contents for cell in collection_function.__closure__ or ()),
+        collection_function.__defaults__,
+        collection_function.__kwdefaults__,
+    )
+    return collection_function, collection_role
+
+
 def _make_engine_completion(
     registry_current: FunctionType,
     registry_role: _PreparedFunction,
@@ -628,6 +984,7 @@ def _make_engine_completion(
         _EngineMetadata,
         tuple[weakref.ReferenceType[_Surface], weakref.ReferenceType[FunctionType]],
     ] = weakref.WeakKeyDictionary()
+    collection_function, collection_role = _complete_engine_collection_selector()
     constructor = _declare_native_paper_entry_engine
     code, namespace, metadata_type = constructor.__code__, constructor.__globals__, _EngineMetadata
     completed = False
@@ -962,6 +1319,7 @@ def _make_engine_completion(
             raise InvalidCommit("PAPER_PREPARATION_ORIGINAL_ENGINE_REQUIRED")
         type.__setattr__(kind, "prepare_paper_entry", actual_entry)
         type.__setattr__(kind, "_prepared_original_carrier", _prepared_engine_carrier(actual_entry))
+        type.__setattr__(kind, "_native_collection_carrier", MethodType(collection_function, ()))
         completed = True
         result: _EngineMetadata = constructor()
         if type(result) is not metadata_type:
@@ -1230,6 +1588,7 @@ def _make_engine_completion(
                 or native_type(actual_native_current) is not native_function
             )
             or (actual_native_current(), False)[1]
+            or (not verifier(collection_function, collection_role))
         ):
             raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
         if type(metadata) is not metadata_type:
@@ -1688,6 +2047,9 @@ _prepared_registry_current, _registry_current_role = _make_prepared_registry_cur
     _operating_origin
 )
 del _make_prepared_registry_current
+
+
+_declare_native_paper_preparation_runtime, _runtime_metadata_issued = _make_runtime_declaration()
 
 
 def _single_use_prepared_builder[**P, T](builder: Callable[P, T]) -> Callable[P, T]:

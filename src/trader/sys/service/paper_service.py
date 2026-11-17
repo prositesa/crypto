@@ -10,12 +10,14 @@ this interface.
 from __future__ import annotations
 
 import asyncio
+import sys
 import weakref
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from types import FunctionType, GetSetDescriptorType, MappingProxyType
 from typing import TYPE_CHECKING, cast
 
+from trader import risk as _custody_parent
 from trader.admin.ctl import clock_service, market_real_wiring, market_source, paper_clock_binding
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
@@ -866,6 +868,10 @@ def _service_quote_inputs(
     return runtime
 
 
+type _NativeInputOriginRow = tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
+type _NativeInputOriginTable = weakref.WeakKeyDictionary[object, _NativeInputOriginRow]
+
+
 type _NativeInputFunctionRole = tuple[
     FunctionType,
     CodeType,
@@ -999,10 +1005,7 @@ def _complete_native_input_entries(
 
 
 def _complete_native_input_constructor(
-    origins: weakref.WeakKeyDictionary[
-        NativePaperService,
-        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
-    ],
+    origins: _NativeInputOriginTable,
     owned: Callable[..., object],
     input_home: dict[str, Any],
     preview_kind: type,
@@ -1011,6 +1014,12 @@ def _complete_native_input_constructor(
     entry_current: Callable[[object | None], None],
 ) -> Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs]:
     state_kind = input_home["NativePaperInputState"]
+    engine_kind = input_home["RiskEngine"]
+    engine_mro = engine_kind.__mro__
+    engine_layout = tuple(
+        (name, vars(engine_kind).get(name))
+        for name in ("__dict__", "__getattribute__", "__getattr__", "__hash__", "__eq__")
+    )
     constructor = input_home["construct_native_paper_inputs"]
 
     def construct_inputs(
@@ -1032,7 +1041,15 @@ def _complete_native_input_constructor(
         values = tuple(slot.__get__(state, state_kind) for _, slot in state_slots)
         if values[0] is not parts or fields.get("parts") is not parts:
             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_PARTS_REQUIRED")
+        engine = fields.get("risk")
+        if (
+            type(engine) is not engine_kind
+            or engine_kind.__mro__ != engine_mro
+            or any(vars(engine_kind).get(name) is not value for name, value in engine_layout)
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENGINE_REQUIRED")
         origins[service] = (registration[0], weakref.ref(preview), state, values)
+        origins[engine] = (registration[0], weakref.ref(preview), weakref.ref(service), None)
         fields["_construction"] = None
         return cast("NativePaperInputs", preview)
 
@@ -1040,10 +1057,7 @@ def _complete_native_input_constructor(
 
 
 def _native_input_registration(
-    origins: weakref.WeakKeyDictionary[
-        NativePaperService,
-        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
-    ],
+    origins: _NativeInputOriginTable,
     preview_or_port: object,
 ) -> (
     tuple[
@@ -1053,6 +1067,8 @@ def _native_input_registration(
 ):
     found = None
     for service, registration in tuple(origins.items()):
+        if type(service) is not NativePaperService:
+            continue
         reference, actual_state, values = registration[1:]
         if reference is None or actual_state is None or values is None:
             continue
@@ -1065,15 +1081,55 @@ def _native_input_registration(
     return found
 
 
-def _complete_native_input_core(
-    origins: weakref.WeakKeyDictionary[
-        NativePaperService,
-        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
+def _complete_native_engine_selector(
+    origins: _NativeInputOriginTable,
+    core_current: Callable[
+        ..., tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]]
     ],
+    engine_kind: type,
+    preview_kind: type,
+    preview_storage: GetSetDescriptorType,
+) -> Callable[[object], object]:
+    engine_storage = vars(engine_kind)["__dict__"]
+    collect_original = vars(preview_kind)["collect"]
+
+    def for_engine(engine: object) -> object:
+        registration = None
+        native_items: type[tuple[tuple[object, _NativeInputOriginRow], ...]] = ().__class__
+        for owner, row in native_items(origins.items()):
+            if owner is engine:
+                registration = row
+                break
+        if registration is None:
+            return None
+        if type(engine) is not engine_kind or registration[3] is not None:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_ENGINE_REQUIRED")
+        service = registration[2]()
+        preview = registration[1]()
+        if type(service) is not NativePaperService or type(preview) is not preview_kind:
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_ISSUED_SERVICE_OWNER_REQUIRED")
+        _, state, _entry = core_current(preview)
+        fields = engine_storage.__get__(engine, engine_kind)
+        preview_fields = preview_storage.__get__(preview, preview_kind)
+        if (
+            fields.get("_source") is not preview
+            or fields.get("_repository") is not state.repository
+            or preview_fields.get("risk") is not engine
+        ):
+            raise NativePaperServiceUnavailableError("PAPER_INPUTS_SAME_ENGINE_SOURCE_REQUIRED")
+        return preview, state.parts.runtime, state.repository, collect_original
+
+    return for_engine
+
+
+def _complete_native_input_core(
+    origins: _NativeInputOriginTable,
     owned: Callable[..., object],
     original: Callable[..., dict[str, object]],
 ) -> tuple[
-    Callable[..., object], Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs]
+    Callable[..., object],
+    Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
+    Callable[[object], object],
 ]:
     absent = object()
     input_home = vars(paper_inputs)
@@ -1108,6 +1164,10 @@ def _complete_native_input_core(
     state_slots = tuple((name, vars(state_kind)[name]) for name in state_names)
     parts_runtime = vars(parts_kind)["runtime"]
     core_fields = (
+        (
+            input_home["RiskEngine"],
+            ("__dict__", "__getattribute__", "__getattr__", "__hash__", "__eq__"),
+        ),
         (
             preview_kind,
             (
@@ -1152,17 +1212,46 @@ def _complete_native_input_core(
         vars(NativePaperRiskRepository)["capture_source_async"],
         vars(NativePaperRiskRepository)["read"],
         native_paper_projection,
+        input_home["_retain_service_core_current"],
     )
     core_roles = _native_input_roles(core_functions)
     entry_current = _complete_native_input_entries(input_home, absent, base, state_slots)
+    core_primitives = tuple(
+        (name, input_home.get(name, absent))
+        for name in (
+            "sys",
+            "asyncio",
+            "FunctionType",
+            "ModuleType",
+            "MappingProxyType",
+            "cast",
+            "CollectorUnavailable",
+            "_retain_service_core_current",
+            "RiskEngine",
+            "type",
+            "vars",
+            "len",
+            "isinstance",
+            "tuple",
+            "any",
+            "zip",
+            "next",
+            "object",
+            "dict",
+            "list",
+            "set",
+            "getattr",
+        )
+    )
     runtime_metadata = _runtime_metadata()
     runtime_kind, runtime_storage = runtime_metadata.runtime.cls, runtime_metadata.storage
 
     def core_current(
         preview_or_port: object,
-    ) -> tuple[object, object, Callable[[object | None], None]]:
+    ) -> tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]]:
         if (
             not _native_input_functions_current(core_roles)
+            or any(input_home.get(name) is not value for name, value in core_primitives)
             or any(scope.get(name) is not fn for scope, name, fn in core_bindings)
             or any(
                 kind.__mro__ != mro
@@ -1208,6 +1297,10 @@ def _complete_native_input_core(
             raise NativePaperServiceUnavailableError("PAPER_INPUTS_ORIGINAL_CORE_CHAIN_REQUIRED")
         return service, state, entry_current
 
+    for_engine = _complete_native_engine_selector(
+        origins, core_current, input_home["RiskEngine"], preview_kind, preview_storage
+    )
+
     construct_inputs = _complete_native_input_constructor(
         origins,
         owned,
@@ -1217,13 +1310,11 @@ def _complete_native_input_core(
         state_slots,
         entry_current,
     )
-    return core_current, construct_inputs
+    return core_current, construct_inputs, for_engine
 
 
 def _complete_native_preview_owner(
-    origins: weakref.WeakKeyDictionary[
-        NativePaperService, tuple[weakref.ReferenceType[_Inputs], Any, Any, Any]
-    ],
+    origins: _NativeInputOriginTable,
     owned: Callable[..., object],
 ) -> Callable[[NativePaperService], NativePaperInputs | None]:
     def preview_owned(owner: NativePaperService) -> NativePaperInputs | None:
@@ -1246,6 +1337,7 @@ def _complete_service_lifetime() -> tuple[
     Callable[..., object],
     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
     Callable[[NativePaperService], NativePaperInputs | None],
+    Callable[[object], object],
 ]:
     """This class's constructor identity; it confers no financial permission."""
     kind = NativePaperService
@@ -1339,10 +1431,7 @@ def _complete_service_lifetime() -> tuple[
         )
         for _name, fn in quote_bindings
     )
-    origins: weakref.WeakKeyDictionary[
-        NativePaperService,
-        tuple[weakref.ReferenceType[_Inputs], Any, Any, Any],
-    ] = weakref.WeakKeyDictionary()
+    origins: _NativeInputOriginTable = weakref.WeakKeyDictionary()
     attempted: weakref.WeakSet[NativePaperService] = weakref.WeakSet()
 
     def holders_current() -> None:
@@ -1420,16 +1509,27 @@ def _complete_service_lifetime() -> tuple[
 
     preview_owned = _complete_native_preview_owner(origins, owned)
 
-    core_current, construct_inputs = _complete_native_input_core(origins, owned, original)
+    core_current, construct_inputs, for_engine = _complete_native_input_core(
+        origins, owned, original
+    )
     quote_bindings = (
         *quote_bindings,
         ("_native_inputs_construct", construct_inputs),
         ("_native_inputs_core_current", core_current),
         ("_native_inputs_for_service", preview_owned),
+        ("_native_inputs_for_engine", for_engine),
     )
     quote_roles = _native_input_roles(tuple(fn for _, fn in quote_bindings))
 
-    return register, owned, holders_current, core_current, construct_inputs, preview_owned
+    return (
+        register,
+        owned,
+        holders_current,
+        core_current,
+        construct_inputs,
+        preview_owned,
+        for_engine,
+    )
 
 
 (
@@ -1439,6 +1539,7 @@ def _complete_service_lifetime() -> tuple[
     _native_inputs_core_current,
     _native_inputs_construct,
     _native_inputs_for_service,
+    _native_inputs_for_engine,
 ) = _complete_service_lifetime()
 
 
@@ -1673,11 +1774,167 @@ def _complete_service_hub_reads() -> Callable[[MarketHub], NativePaperHubReads]:
 _service_hub_reads = _complete_service_hub_reads()
 
 
+def _complete_native_store_custody() -> Callable[[], None]:
+    original_error = NativePaperServiceUnavailableError
+    custody_native_type: Callable[[object], type[object]] = ().__class__.__class__
+    custody_native_metaclass: object = ().__class__.__class__
+    custody_native_tuple: type[tuple[object, ...]] = ().__class__
+    custody_sys = (lambda: None).__globals__.get("sys")
+    custody_module_kind = custody_native_type(custody_sys)
+    if (
+        custody_native_type(custody_module_kind) is not custody_native_metaclass
+        or custody_module_kind.__name__ != "module"
+        or custody_module_kind.__flags__ & (1 << 9)
+        or not custody_module_kind.__flags__ & (1 << 8)
+        or custody_module_kind.__mro__ != (custody_module_kind, ().__class__.__base__)
+        or custody_sys is not sys
+        or custody_native_type(custody_sys.__dict__.get("_getframe")) is not [].append.__class__
+        or custody_sys.__dict__["_getframe"].__self__ is not custody_sys
+        or custody_native_type(custody_modules := custody_sys.__dict__.get("modules"))
+        is not {}.__class__
+        or custody_native_type(_custody_parent) is not custody_module_kind
+        or custody_modules.get("trader.risk") is not _custody_parent
+        or custody_native_type(custody_native := custody_modules.get("trader.risk.native_paper"))
+        is not custody_module_kind
+    ):
+        raise original_error("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+    custody_parent_home = _custody_parent.__dict__
+    custody_parent_metadata = custody_parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+    if (
+        custody_native_type(custody_parent_metadata) is not custody_native_tuple
+        or custody_parent_metadata.__len__()
+        != ("module", "home", "kind", "mro", "image", "operations", "helpers").__len__()
+        or custody_native.__dict__.get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
+        is not custody_parent_metadata
+        or custody_parent_metadata[0] is not _custody_parent
+        or custody_parent_metadata[1] is not custody_parent_home
+        or custody_parent_home.get("_NativeOperatingExecutionOrigin")
+        is not custody_parent_metadata[2]
+        or custody_native_type(custody_parent_metadata[2]) is not custody_native_metaclass
+        or custody_native_type(custody_parent_metadata[3]) is not custody_native_tuple
+        or custody_native_type(custody_parent_metadata[4]) is not custody_native_tuple
+        or custody_native_type(custody_parent_metadata[6]) is not custody_native_tuple
+        or custody_parent_metadata[2].__mro__ != custody_parent_metadata[3]
+        or True
+        in custody_native_tuple(
+            custody_native_type(pair) is not custody_native_tuple
+            or pair.__len__() != ("name", "value").__len__()
+            or custody_native_type(pair[0]) is not "".__class__
+            for pair in custody_parent_metadata[4]
+        )
+        or True
+        in custody_native_tuple(
+            custody_parent_metadata[2].__dict__.get(name) is not value
+            for name, value in custody_parent_metadata[4]
+        )
+        or custody_native_type(custody_parent_metadata[5]) is not custody_native_tuple
+        or custody_parent_metadata[5].__len__() != ("declare", "require").__len__()
+    ):
+        raise original_error("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+    if True in custody_native_tuple(
+        custody_native_type(pair) is not custody_native_tuple
+        or pair.__len__() != ("name", "role").__len__()
+        or custody_native_type(pair[0]) is not "".__class__
+        or custody_native_type(pair[1]) is not custody_native_tuple
+        or pair[1].__len__()
+        != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+        or custody_parent_home.get(pair[0]) is not pair[1][0]
+        for pair in custody_parent_metadata[5]
+    ):
+        raise original_error("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+    for custody_role in (
+        *(custody_pair[1] for custody_pair in custody_parent_metadata[5]),
+        *custody_parent_metadata[6],
+    ):
+        if (
+            custody_native_type(custody_role) is not custody_native_tuple
+            or custody_role.__len__()
+            != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+            or custody_native_type(custody_role[0]) is not (lambda: None).__class__
+            or custody_role[0].__code__ is not custody_role[1]
+            or custody_role[0].__globals__ is not custody_role[2]
+            or custody_role[2] is not custody_parent_home
+            or custody_role[0].__closure__ is not custody_role[3]
+            or custody_native_type(custody_role[4]) is not custody_native_tuple
+            or (custody_role[0].__closure__ or ()).__len__() != custody_role[4].__len__()
+            or True
+            in custody_native_tuple(
+                custody_cell.cell_contents is not custody_values.__next__()
+                for custody_values in (custody_role[4].__iter__(),)
+                for custody_cell in custody_role[0].__closure__ or ()
+            )
+            or custody_role[0].__defaults__ is not None
+            or custody_role[0].__kwdefaults__ is not None
+            or custody_role[5] is not None
+            or custody_role[6] is not None
+            or custody_native_type(custody_role[7]) is not custody_native_tuple
+            or custody_role[7].__len__() != 0
+        ):
+            raise original_error("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+    declare_role = custody_parent_metadata[5][0][1]
+    completed = (
+        value
+        for name, value in zip(declare_role[0].__code__.co_freevars, declare_role[4], strict=True)
+        if name == "completed"
+    ).__next__()
+    publication = completed.get("store")
+    if (
+        custody_native_type(publication) is not custody_parent_metadata[2]
+        or custody_native_tuple.__len__(publication)
+        != ("module", "home", "declaration", "roles").__len__()
+    ):
+        raise original_error("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+    store_module, store_home, store_declaration, store_roles = publication
+
+    def store_current() -> None:
+        if (
+            completed.get("store") is not publication
+            or custody_modules.get("trader.store.runtime") is not store_module
+            or store_home.get("_PAPER_SERVICE_OPEN_ORIGINALS") is not store_declaration
+            or store_home.get("_PAPER_SERVICE_PROVIDER_CANONICAL") is not store_roles[0][0]
+        ):
+            raise original_error("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+        for fn, code, home, cells, values, defaults, keywords, items in store_roles:
+            if (
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                or (fn.__closure__ or ()).__len__() != values.__len__()
+                or True
+                in custody_native_tuple(
+                    cell.cell_contents is not original.__next__()
+                    for original in (values.__iter__(),)
+                    for cell in fn.__closure__ or ()
+                )
+                or (fn.__kwdefaults__ or {}).__len__() != items.__len__()
+                or True
+                in custody_native_tuple(
+                    (fn.__kwdefaults__ or {}).get(key) is not value for key, value in items
+                )
+            ):
+                raise original_error("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+        store_roles[0][0](store_declaration)
+
+    return store_current
+
+
 def _complete_native_paper_service() -> tuple[
     _NativePaperServiceCompletion,
     Callable[[object], NativePaperServiceOperations],
 ]:
     namespace = globals()
+    store_current = _complete_native_store_custody()
+    store_role = (
+        store_current,
+        store_current.__code__,
+        store_current.__globals__,
+        store_current.__closure__,
+        tuple(cell.cell_contents for cell in store_current.__closure__ or ()),
+        store_current.__defaults__,
+        store_current.__kwdefaults__,
+    )
     kind, operations_kind = NativePaperService, NativePaperServiceOperations
     absent = object()
     layouts = tuple(
@@ -1732,6 +1989,7 @@ def _complete_native_paper_service() -> tuple[
         ("_service_read_origin", _service_read_origin),
         ("_native_inputs_construct", _native_inputs_construct),
         ("_native_inputs_for_service", _native_inputs_for_service),
+        ("_native_inputs_for_engine", _native_inputs_for_engine),
         ("_native_inputs_core_current", _native_inputs_core_current),
         ("_native_input_roles", _native_input_roles),
         ("_native_input_registration", _native_input_registration),
@@ -1739,7 +1997,9 @@ def _complete_native_paper_service() -> tuple[
         ("_complete_native_input_entries", _complete_native_input_entries),
         ("_complete_native_input_constructor", _complete_native_input_constructor),
         ("_complete_native_input_core", _complete_native_input_core),
+        ("_complete_native_engine_selector", _complete_native_engine_selector),
         ("_complete_native_preview_owner", _complete_native_preview_owner),
+        ("_complete_native_store_custody", _complete_native_store_custody),
     )
     core_operation = _native_inputs_core_current
     core_helpers = tuple(
@@ -1811,7 +2071,56 @@ def _complete_native_paper_service() -> tuple[
     )
     completion = tuple.__new__(_NativePaperServiceCompletion, ())
 
+    primitive_bindings = tuple(
+        (name, namespace.get(name, absent))
+        for name in (
+            "type",
+            "vars",
+            "len",
+            "isinstance",
+            "tuple",
+            "any",
+            "zip",
+            "next",
+            "object",
+            "dict",
+            "list",
+            "set",
+            "getattr",
+            "FunctionType",
+            "weakref",
+            "asyncio",
+            "cast",
+            "paper_inputs",
+            "paper_financial_source",
+            "NativePaperServiceUnavailableError",
+        )
+    )
+    original_error = NativePaperServiceUnavailableError
+
     def require(candidate: object) -> NativePaperServiceOperations:
+        tuple_of: type[tuple[object, ...]] = ().__class__
+        fn, code, home, cells, custody_values, defaults, keywords = store_role
+        if (
+            fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not keywords
+            or (fn.__closure__ or ()).__len__() != custody_values.__len__()
+            or True
+            in tuple_of(
+                cell.cell_contents is not original.__next__()
+                for original in (custody_values.__iter__(),)
+                for cell in fn.__closure__ or ()
+            )
+        ):
+            raise original_error("PAPER_INPUTS_STORE_DEFINING_COMPLETION_REQUIRED")
+        store_current()
+        if True in tuple_of(
+            namespace.get(name, absent) is not value for name, value in primitive_bindings
+        ):
+            raise original_error("PAPER_SERVICE_ORIGINAL_DEFINING_OPERATION_REQUIRED")
         if (
             candidate is not completion
             or namespace.get("_NATIVE_PAPER_SERVICE_COMPLETION") is not completion

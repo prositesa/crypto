@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
 from threading import RLock
+from types import MethodType
 from typing import TYPE_CHECKING
 
+from trader import risk as _store_risk_parent
 from trader.store import Store
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.errors import StoreError, StoreRefusal
@@ -525,11 +528,13 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType  # noqa: PLC0415
     from typing import Any, cast  # noqa: PLC0415 -- Fixed metadata only, not input validation or a new grant.
 
+    native_type, native_tuple, native_vars, native_len, native_zip = type, tuple, vars, len, zip
+    native_any, native_method, native_range = any, MethodType, range
     declaration_kind = _PaperServiceProviderDeclaration
     completed: dict[str, _PaperServiceProviderDeclaration] = {}
 
     def function_role(operation: object) -> tuple[object, ...]:
-        if type(operation) is not FunctionType:
+        if native_type(operation) is not FunctionType or operation.__class__ is not FunctionType:
             raise ValueError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
         cells = operation.__closure__
         return (
@@ -537,7 +542,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             operation.__code__,
             operation.__globals__,
             cells,
-            tuple(cell.cell_contents for cell in cells or ()),
+            native_tuple(cell.cell_contents for cell in cells or ()),
         )
 
     absent = object()
@@ -555,49 +560,54 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
         return (
             owner_kind,
             owner_kind.__mro__,
-            tuple((name, vars(owner_kind).get(name, absent)) for name in names),
+            native_tuple((name, native_vars(owner_kind).get(name, absent)) for name in names),
         )
 
     def current_image(image: tuple[object, ...]) -> None:
         owner_kind, mro, raw_slots = image
-        if type(owner_kind) is not type or owner_kind.__mro__ != mro:
+        if (
+            native_type(owner_kind) is not native_type or owner_kind.__class__ is not type
+        ) or owner_kind.__mro__ != mro:
             raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
-        namespace = vars(owner_kind)
-        if type(raw_slots) is not tuple:
+        namespace = native_vars(owner_kind)
+        if native_type(raw_slots) is not native_tuple or raw_slots.__class__ is not tuple:
             raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
         slots = cast("tuple[tuple[str, object], ...]", raw_slots)
-        if any(namespace.get(name, absent) is not original for name, original in slots):
+        if native_any(namespace.get(name, absent) is not original for name, original in slots):
             raise ValueError("PAPER_SERVICE_PROVIDER_DEFINITION_CHANGED")
 
     def current_function(role: tuple[object, ...]) -> None:
         operation, code, namespace, cells, raw_values = role
         values = cast("tuple[object, ...]", raw_values)
         if (
-            type(operation) is not FunctionType
+            (native_type(operation) is not FunctionType or operation.__class__ is not FunctionType)
             or operation.__code__ is not code
             or operation.__globals__ is not namespace
             or operation.__closure__ is not cells
-            or len(operation.__closure__ or ()) != len(values)
-            or any(
+            or native_len(operation.__closure__ or ()) != native_len(values)
+            or native_any(
                 cell.cell_contents is not value
-                for cell, value in zip(operation.__closure__ or (), values, strict=True)
+                for cell, value in native_zip(operation.__closure__ or (), values, strict=True)
             )
         ):
             raise ValueError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
 
     def canonical(declaration: _PaperServiceProviderDeclaration) -> None:
-        width = len(
+        width = native_len(
             ("tag", "namespace", "exported", "image", "definitions", "operations", "checker")
         )
-        if type(declaration) is not declaration_kind or tuple.__len__(declaration) != width:
+        if (
+            native_type(declaration) is not declaration_kind
+            or native_tuple.__len__(declaration) != width
+        ):
             raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
         tag, raw_namespace, exported, raw_image, raw_definitions, raw_operations, _checker = (
-            tuple.__getitem__(declaration, index) for index in range(width)
+            native_tuple.__getitem__(declaration, index) for index in native_range(width)
         )
         if (
-            type(tag) is not str
+            (native_type(tag) is not str or tag.__class__ is not str)
             or completed.get(tag) is not declaration
-            or type(raw_namespace) is not dict
+            or (native_type(raw_namespace) is not dict or raw_namespace.__class__ is not dict)
             or raw_namespace.get(exported) is not declaration
         ):
             raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
@@ -622,7 +632,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
     ) -> _PaperServiceProviderDeclaration:
         if tag in completed or exported in namespace:
             raise ValueError("PAPER_SERVICE_PROVIDER_ALREADY_COMPLETED")
-        declaration = tuple.__new__(
+        declaration = native_tuple.__new__(
             declaration_kind,
             (
                 tag,
@@ -637,17 +647,93 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
         completed[tag] = declaration
         return declaration
 
+    # Defined by the SAME completed provider owner, before Runtime imports its constructor.
+    store_kind = ExecutionStoreRuntime
+    store_storage = native_vars(store_kind)["__dict__"]
+    original_repository = native_vars(store_kind)["open_paper_repository"]
+    original_repository_role = function_role(original_repository)
+    constructor_defaults = original_repository.__kwdefaults__
+    constructor_keywords = native_tuple((constructor_defaults or {}).items())
+
+    def collector_for_engine(engine: object) -> object:
+        # Only this original owner's issued row may select the actual Service bridge.
+        declaration = completed.get("STORE")
+        if declaration is None:
+            raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        canonical(declaration)
+        bridge_declaration = completed.get("SERVICE_BRIDGE")
+        if bridge_declaration is None:
+            return None
+        canonical(bridge_declaration)
+        operations = native_tuple.__getitem__(bridge_declaration, 5)
+        if native_type(operations) is not native_tuple or operations.__class__ is not tuple:
+            raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        require_bridge = (role[0] for name, role in operations if name == "require").__next__()
+        service_operations = require_bridge(bridge_declaration)
+        service_home = service_operations.constructor.__globals__
+        return service_home["_native_inputs_for_engine"](engine)
+
+    collector_role = (
+        collector_for_engine,
+        collector_for_engine.__code__,
+        collector_for_engine.__globals__,
+        collector_for_engine.__closure__,
+        native_tuple(cell.cell_contents for cell in collector_for_engine.__closure__ or ()),
+        collector_for_engine.__defaults__,
+        collector_for_engine.__kwdefaults__,
+    )
+
+    def open_repository(
+        owner: ExecutionStoreRuntime,
+        *,
+        financial_policy: PaperFinancialPolicy | None = None,
+        financial_source: PaperFinancialSource | None = None,
+    ) -> PaperRepository:
+        declaration = completed.get("STORE")
+        if declaration is None:
+            raise ValueError("PAPER_SERVICE_PROVIDER_COMPLETION_REQUIRED")
+        canonical(declaration)
+        current_function(original_repository_role)
+        if (
+            original_repository.__defaults__ is not None
+            or original_repository.__kwdefaults__ is not constructor_defaults
+            or native_len(original_repository.__kwdefaults__ or {})
+            != native_len(constructor_keywords)
+            or native_any(
+                (original_repository.__kwdefaults__ or {}).get(name) is not value
+                for name, value in constructor_keywords
+            )
+            or native_type(owner) is not store_kind
+        ):
+            raise ValueError("PAPER_SERVICE_PROVIDER_OPERATION_CHANGED")
+        paper: PaperRepository = original_repository(
+            owner, financial_policy=financial_policy, financial_source=financial_source
+        )
+        canonical(declaration)
+        current_function(original_repository_role)
+        # Constructor result transport, not a public register/first-use receipt.
+        storage = store_storage.__get__(owner, store_kind)
+        storage["_paper_input_constructor_origin"] = native_method(
+            collector_for_engine, (owner, paper, collector_role, declaration)
+        )
+        return paper
+
+    native_type.__setattr__(store_kind, "open_paper_repository", open_repository)
+
     def declare_open() -> _PaperServiceProviderDeclaration:
         owner_kind = ExecutionStoreRuntime
-        image = class_image(owner_kind, ("open_paper", "clock"))
-        storage = vars(owner_kind).get("__dict__")
-        original = vars(owner_kind).get("open_paper")
-        if type(storage) is not GetSetDescriptorType or type(original) is not FunctionType:
+        image = class_image(owner_kind, ("open_paper", "open_paper_repository", "clock"))
+        storage = native_vars(owner_kind).get("__dict__")
+        original = native_vars(owner_kind).get("open_paper")
+        if (
+            native_type(storage) is not GetSetDescriptorType
+            or storage.__class__ is not GetSetDescriptorType
+        ) or (native_type(original) is not FunctionType or original.__class__ is not FunctionType):
             raise ValueError("PAPER_SERVICE_ORIGINAL_STORE_DEFINITION_REQUIRED")
 
         def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
             canonical(declaration)
-            if type(owner) is not owner_kind:
+            if native_type(owner) is not owner_kind:
                 raise ValueError("PAPER_SERVICE_ORIGINAL_STORE_REQUIRED")
             return storage.__get__(owner, owner_kind)
 
@@ -664,17 +750,21 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             globals(),
             "_PAPER_SERVICE_OPEN_ORIGINALS",
             image,
-            (function_role(original),),
-            (("fields", function_role(fields)), ("open", function_role(open_paper))),
+            (function_role(original), function_role(open_repository)),
+            (
+                ("fields", function_role(fields)),
+                ("open", function_role(open_paper)),
+                ("collector", function_role(collector_for_engine)),
+            ),
         )
 
     def declare_parts() -> _PaperServiceProviderDeclaration:
         module = sys.modules.get("trader.admin.ctl.clock_service")
-        if type(module) is not ModuleType:
+        if native_type(module) is not ModuleType or module.__class__ is not ModuleType:
             raise ValueError("PAPER_SERVICE_CLOCK_DEFINING_MODULE_REQUIRED")
-        namespace = vars(module)
+        namespace = native_vars(module)
         owner_kind = namespace.get("BinanceNativeClockParts")
-        if type(owner_kind) is not type:
+        if native_type(owner_kind) is not native_type or owner_kind.__class__ is not type:
             raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_DEFINITION_REQUIRED")
         image = class_image(
             owner_kind,
@@ -691,22 +781,34 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
                 "_handler",
             ),
         )
-        storage = vars(owner_kind).get("__dict__")
+        storage = native_vars(owner_kind).get("__dict__")
         constructor, configuration = (
-            vars(owner_kind).get(name) for name in ("__init__", "clock_config")
+            native_vars(owner_kind).get(name) for name in ("__init__", "clock_config")
         )
         if (
-            type(storage) is not GetSetDescriptorType
-            or type(constructor) is not FunctionType
-            or type(configuration) is not property
-            or type(configuration.fget) is not FunctionType
+            (
+                native_type(storage) is not GetSetDescriptorType
+                or storage.__class__ is not GetSetDescriptorType
+            )
+            or (
+                native_type(constructor) is not FunctionType
+                or constructor.__class__ is not FunctionType
+            )
+            or (
+                native_type(configuration) is not property
+                or configuration.__class__ is not property
+            )
+            or (
+                native_type(configuration.fget) is not FunctionType
+                or configuration.fget.__class__ is not FunctionType
+            )
         ):
             raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_DEFINITION_REQUIRED")
         getter = configuration.fget
 
         def parts(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
             canonical(declaration)
-            if type(owner) is not owner_kind:
+            if native_type(owner) is not owner_kind:
                 raise ValueError("PAPER_SERVICE_ORIGINAL_PARTS_REQUIRED")
             return getter(owner), storage.__get__(owner, owner_kind)
 
@@ -732,11 +834,11 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
 
     def declare_wiring() -> _PaperServiceProviderDeclaration:  # noqa: C901 -- Preserve original fixed completion and add its native DATA holder/slot fence.
         module = sys.modules.get("trader.admin.ctl.market_real_wiring")
-        if type(module) is not ModuleType:
+        if native_type(module) is not ModuleType or module.__class__ is not ModuleType:
             raise ValueError("PAPER_SERVICE_WIRING_DEFINING_MODULE_REQUIRED")
-        namespace = vars(module)
+        namespace = native_vars(module)
         owner_kind = namespace.get("BinanceMarketWiring")
-        if type(owner_kind) is not type:
+        if native_type(owner_kind) is not native_type or owner_kind.__class__ is not type:
             raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_DEFINITION_REQUIRED")
         image = class_image(
             owner_kind,
@@ -748,21 +850,29 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
                 "_allow_plaintext_loopback",
             ),
         )
-        storage, original = (vars(owner_kind).get(name) for name in ("__dict__", "paper_runtime"))
-        if type(storage) is not GetSetDescriptorType or type(original) is not FunctionType:
+        storage, original = (
+            native_vars(owner_kind).get(name) for name in ("__dict__", "paper_runtime")
+        )
+        if (
+            native_type(storage) is not GetSetDescriptorType
+            or storage.__class__ is not GetSetDescriptorType
+        ) or (native_type(original) is not FunctionType or original.__class__ is not FunctionType):
             raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_DEFINITION_REQUIRED")
-        generator = vars(original).get("__wrapped__")
-        if type(generator) is not FunctionType or not any(
-            cell.cell_contents is generator for cell in original.__closure__ or ()
-        ):
+        generator = native_vars(original).get("__wrapped__")
+        if (
+            native_type(generator) is not FunctionType or generator.__class__ is not FunctionType
+        ) or not native_any(cell.cell_contents is generator for cell in original.__closure__ or ()):
             raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_GENERATOR_REQUIRED")
 
         runtime_module = sys.modules.get("trader.admin.ctl.market_wiring")
-        if type(runtime_module) is not ModuleType:
+        if (
+            native_type(runtime_module) is not ModuleType
+            or runtime_module.__class__ is not ModuleType
+        ):
             raise ValueError("PAPER_SERVICE_MARKET_RUNTIME_DEFINING_MODULE_REQUIRED")
-        runtime_namespace = vars(runtime_module)
+        runtime_namespace = native_vars(runtime_module)
         runtime_kind = runtime_namespace.get("MarketRuntime")
-        if type(runtime_kind) is not type:
+        if native_type(runtime_kind) is not native_type or runtime_kind.__class__ is not type:
             raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
         runtime_image = class_image(
             runtime_kind,
@@ -778,9 +888,12 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
                 "native_source",
             ),
         )
-        native_slot = vars(runtime_kind).get("native_source")
+        native_slot = native_vars(runtime_kind).get("native_source")
         if (
-            type(native_slot) is not MemberDescriptorType
+            (
+                native_type(native_slot) is not MemberDescriptorType
+                or native_slot.__class__ is not MemberDescriptorType
+            )
             or native_slot.__objclass__ is not runtime_kind
             or native_slot.__name__ != "native_source"
         ):
@@ -791,7 +904,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
             if (
                 sys.modules.get("trader.admin.ctl.market_wiring") is not runtime_module
                 or runtime_namespace.get("MarketRuntime") is not runtime_kind
-                or type(owner) is not runtime_kind
+                or native_type(owner) is not runtime_kind
             ):
                 raise ValueError("PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED")
             current_image(runtime_image)  # Original holder/slot before any descriptor execution.
@@ -805,7 +918,7 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
 
         def fields(declaration: _PaperServiceProviderDeclaration, owner: object) -> object:
             canonical(declaration)
-            if type(owner) is not owner_kind:
+            if native_type(owner) is not owner_kind:
                 raise ValueError("PAPER_SERVICE_ORIGINAL_WIRING_REQUIRED")
             return storage.__get__(owner, owner_kind)
 
@@ -830,16 +943,19 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
 
     def declare_service_bridge() -> _PaperServiceProviderDeclaration:
         module = sys.modules.get("trader.admin.ctl.paper_clock_binding")
-        if type(module) is not ModuleType:
+        if native_type(module) is not ModuleType or module.__class__ is not ModuleType:
             raise ValueError("PAPER_SERVICE_BRIDGE_DEFINING_MODULE_REQUIRED")
-        namespace = vars(module)
+        namespace = native_vars(module)
         owner_kind = namespace.get("_PaperServiceCompletionBridge")
         bridge = namespace.get("_require_paper_service_completion")
         declaring = namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION")
         if (
-            type(owner_kind) is not type
-            or type(bridge) is not FunctionType
-            or type(declaring) is not FunctionType
+            (native_type(owner_kind) is not native_type or owner_kind.__class__ is not type)
+            or (native_type(bridge) is not FunctionType or bridge.__class__ is not FunctionType)
+            or (
+                native_type(declaring) is not FunctionType
+                or declaring.__class__ is not FunctionType
+            )
         ):
             raise ValueError("PAPER_SERVICE_ORIGINAL_BRIDGE_REQUIRED")
 
@@ -885,3 +1001,102 @@ _NATIVE_OPERATING_STORE_HEALTH_DEFINITION = (
     _NATIVE_OPERATING_STORE_HEALTH.__code__,
     _NATIVE_OPERATING_STORE_HEALTH.__globals__,
 )
+
+
+# Publish only from this actual defining frame through the EXISTING original parent issuer.
+_store_native_type: Callable[[object], type[object]] = ().__class__.__class__
+_store_type_of: Callable[[object], type[object]] = _store_native_type
+_store_native_tuple: type[tuple[object, ...]] = ().__class__
+_store_sys = (lambda: None).__globals__.get("sys")
+_store_module_kind = _store_type_of(_store_sys)
+if (
+    _store_type_of(_store_module_kind) is not _store_native_type
+    or _store_module_kind.__name__ != "module"
+    or _store_module_kind.__flags__ & (1 << 9)
+    or not _store_module_kind.__flags__ & (1 << 8)
+    or _store_module_kind.__mro__ != (_store_module_kind, ().__class__.__base__)
+    or _store_sys is not sys
+    or _store_type_of(_store_sys.__dict__.get("_getframe")) is not [].append.__class__
+    or _store_sys.__dict__["_getframe"].__self__ is not _store_sys
+    or _store_type_of(_store_modules := _store_sys.__dict__.get("modules")) is not {}.__class__
+    or _store_type_of(_store_risk_parent) is not _store_module_kind
+    or _store_modules.get("trader.risk") is not _store_risk_parent
+    or _store_type_of(_store_native := _store_modules.get("trader.risk.native_paper"))
+    is not _store_module_kind
+):
+    raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+_store_parent_home = _store_risk_parent.__dict__
+_store_parent_metadata = _store_parent_home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+if (
+    _store_type_of(_store_parent_metadata) is not _store_native_tuple
+    or _store_parent_metadata.__len__()
+    != ("module", "home", "kind", "mro", "image", "operations", "helpers").__len__()
+    or _store_native.__dict__.get("_NATIVE_OPERATING_EXECUTION_PARENT_METADATA")
+    is not _store_parent_metadata
+    or _store_parent_metadata[0] is not _store_risk_parent
+    or _store_parent_metadata[1] is not _store_parent_home
+    or _store_parent_home.get("_NativeOperatingExecutionOrigin") is not _store_parent_metadata[2]
+    or _store_type_of(_store_parent_metadata[2]) is not _store_native_type
+    or _store_type_of(_store_parent_metadata[3]) is not _store_native_tuple
+    or _store_type_of(_store_parent_metadata[4]) is not _store_native_tuple
+    or _store_type_of(_store_parent_metadata[6]) is not _store_native_tuple
+    or _store_parent_metadata[2].__mro__ != _store_parent_metadata[3]
+    or True
+    in _store_native_tuple(
+        _store_type_of(pair) is not _store_native_tuple
+        or pair.__len__() != ("name", "value").__len__()
+        or _store_type_of(pair[0]) is not "".__class__
+        for pair in _store_parent_metadata[4]
+    )
+    or True
+    in _store_native_tuple(
+        _store_parent_metadata[2].__dict__.get(name) is not value
+        for name, value in _store_parent_metadata[4]
+    )
+    or _store_type_of(_store_parent_metadata[5]) is not _store_native_tuple
+    or _store_parent_metadata[5].__len__() != ("declare", "require").__len__()
+):
+    raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+if True in _store_native_tuple(
+    _store_type_of(pair) is not _store_native_tuple
+    or pair.__len__() != ("name", "role").__len__()
+    or _store_type_of(pair[0]) is not "".__class__
+    or _store_type_of(pair[1]) is not _store_native_tuple
+    or pair[1].__len__()
+    != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+    for pair in _store_parent_metadata[5]
+):
+    raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+for _store_name, _store_role in _store_parent_metadata[5]:
+    if _store_parent_home.get(_store_name) is not _store_role[0]:
+        raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+for _store_role in (
+    *(_store_pair[1] for _store_pair in _store_parent_metadata[5]),
+    *_store_parent_metadata[6],
+):
+    if (
+        _store_type_of(_store_role) is not _store_native_tuple
+        or _store_role.__len__()
+        != ("fn", "code", "home", "cells", "values", "defaults", "keywords", "items").__len__()
+        or _store_type_of(_store_role[0]) is not (lambda: None).__class__
+        or _store_role[0].__code__ is not _store_role[1]
+        or _store_role[0].__globals__ is not _store_role[2]
+        or _store_role[2] is not _store_parent_home
+        or _store_role[0].__closure__ is not _store_role[3]
+        or _store_type_of(_store_role[4]) is not _store_native_tuple
+        or (_store_role[0].__closure__ or ()).__len__() != _store_role[4].__len__()
+        or True
+        in _store_native_tuple(
+            _store_cell.cell_contents is not _store_values.__next__()
+            for _store_values in (_store_role[4].__iter__(),)
+            for _store_cell in _store_role[0].__closure__ or ()
+        )
+        or _store_role[0].__defaults__ is not None
+        or _store_role[0].__kwdefaults__ is not None
+        or _store_role[5] is not None
+        or _store_role[6] is not None
+        or _store_type_of(_store_role[7]) is not _store_native_tuple
+        or _store_role[7].__len__() != 0
+    ):
+        raise RuntimeError("PAPER_INPUTS_STORE_DEFINING_PARENT_REQUIRED")
+_NATIVE_PAPER_INPUT_STORE_ORIGIN = _store_parent_metadata[5][0][1][0]()

@@ -212,11 +212,300 @@ class PreviewSource(Protocol):
 
 
 async def _collect_preview_packet(
-    source: PreviewSource,
+    engine: "RiskEngine",
     intent: TradeIntent,
     stamp: AdmissionStamp,
     offline_guard: GuardSelection | None,
 ) -> PreviewPacket:
+    def native_collection_source() -> tuple[PreviewSource, FunctionType] | None:
+        native_kinds: tuple[object, object] = (().__class__.__class__, (lambda: None).__class__)
+        if (
+            (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+            or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+            or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+            or (
+                (module_kind := ModuleType) is None
+                or native_type(module_kind) is not native_kinds[0]
+            )
+            or (not module_kind.__flags__ & 1 << 8)
+            or module_kind.__flags__ & 1 << 9
+            or (module_kind.__name__ != "module")
+            or (module_kind.__mro__.__len__() != ("module", "object").__len__())
+            or (module_kind.__mro__[1] is not ().__class__.__base__)
+            or (
+                (sys_module := defining_home.get("sys")) is None
+                or sys_module is not sys
+                or native_type(sys_module) is not module_kind
+            )
+            or (
+                (sys_frame := sys_module.__dict__.get("_getframe")) is None
+                or native_type(sys_frame) is not [].append.__class__
+            )
+            or (sys_frame.__name__ != "_getframe")
+            or (sys_frame.__self__ is not sys_module)
+            or (
+                (module_cache := sys_module.__dict__.get("modules")) is None
+                or native_type(module_cache) is not {}.__class__
+            )
+            or (
+                (canonical_source := module_cache.get("trader.risk.paper_prepared")) is None
+                or native_type(canonical_source) is not module_kind
+            )
+            or (
+                (canonical_parent := module_cache.get("trader.risk")) is None
+                or native_type(canonical_parent) is not module_kind
+            )
+            or (
+                (canonical_native := module_cache.get("trader.risk.native_paper")) is None
+                or native_type(canonical_native) is not module_kind
+            )
+            or (
+                (preparation_home := canonical_source.__dict__) is None
+                or native_type(preparation_home) is not {}.__class__
+            )
+            or (
+                native_type(_prepare_native_paper_entry) is not (native_function := native_kinds[1])
+            )
+            or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+            or (
+                (source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__")) is None
+                or native_type(source_body) is not native_function
+            )
+            or (source_body.__globals__ is not preparation_home)
+            or (
+                "_operating_parent" not in preparation_home
+                or preparation_home["_operating_parent"] is not canonical_parent
+            )
+            or (
+                "_operating_native_module" not in preparation_home
+                or preparation_home["_operating_native_module"] is not canonical_native
+            )
+            or ("_operating_metadata" not in preparation_home)
+            or (
+                (parent_metadata := preparation_home["_operating_metadata"]) is None
+                or native_type(parent_metadata) is not native_tuple
+            )
+            or (
+                parent_metadata.__len__()
+                != (
+                    "module",
+                    "namespace",
+                    "kind",
+                    "mro",
+                    "image",
+                    "operations",
+                    "helpers",
+                ).__len__()
+            )
+            or (
+                "_NATIVE_OPERATING_EXECUTION_PARENT_METADATA" not in canonical_native.__dict__
+                or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"]
+                is not parent_metadata
+            )
+            or (
+                "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in canonical_native.__dict__
+                or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_ORIGIN"]
+                is not preparation_home.get("_operating_origin")
+            )
+            or (
+                "ModuleType" not in preparation_home
+                or native_type(parent_metadata[0]) is not preparation_home["ModuleType"]
+            )
+            or (
+                (parent_home := parent_metadata[1]) is None
+                or native_type(parent_home) is not {}.__class__
+            )
+            or (parent_metadata[0] is not canonical_parent)
+            or (parent_home is not canonical_parent.__dict__)
+            or (parent_metadata[0].__dict__ is not parent_home)
+            or (
+                "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+                or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"] is not parent_metadata
+            )
+            or (
+                "_operating_parent" not in preparation_home
+                or parent_metadata[0] is not preparation_home["_operating_parent"]
+            )
+            or (
+                "_operating_home" not in preparation_home
+                or parent_home is not preparation_home["_operating_home"]
+            )
+            or (native_type(parent_metadata[5]) is not native_tuple)
+            or (parent_metadata[5].__len__() != ("declare", "require").__len__())
+            or (native_type(parent_metadata[6]) is not native_tuple)
+            or (parent_metadata[6].__len__() != ("check", "role").__len__())
+            or (
+                True
+                in native_tuple(
+                    native_type(pair) is not native_tuple
+                    or pair.__len__() != ("name", "role").__len__()
+                    or native_type(pair[0]) is not "".__class__
+                    or (native_type(pair[1]) is not native_tuple)
+                    or (
+                        pair[1].__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                    )
+                    or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+                    for pair in parent_metadata[5]
+                )
+            )
+            or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+            or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+            or (
+                True
+                in native_tuple(
+                    native_type(role) is not native_tuple
+                    or role.__len__()
+                    != (
+                        "function",
+                        "code",
+                        "globals",
+                        "closure",
+                        "cells",
+                        "defaults",
+                        "keywords",
+                        "items",
+                    ).__len__()
+                    or native_type(role[0]) is not native_function
+                    or (role[0].__code__ is not role[1])
+                    or (role[0].__globals__ is not role[2])
+                    or (role[0].__closure__ is not role[3])
+                    or (native_type(role[4]) is not native_tuple)
+                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                    or (
+                        True
+                        in native_tuple(
+                            cell.cell_contents is not values.__next__()
+                            for values in (role[4].__iter__(),)
+                            for cell in role[0].__closure__ or ()
+                        )
+                    )
+                    or (role[0].__defaults__ is not None)
+                    or (role[0].__kwdefaults__ is not None)
+                    or (role[5] is not None)
+                    or (role[6] is not None)
+                    or (native_type(role[7]) is not native_tuple)
+                    or (role[7].__len__() != 0)
+                    for role in native_tuple(pair[1] for pair in parent_metadata[5])
+                    + parent_metadata[6]
+                )
+            )
+            or (
+                "_operating_origin" not in preparation_home
+                or (native_origin := parent_metadata[5][1][1][0]())
+                is not preparation_home["_operating_origin"]
+            )
+            or (native_type(native_origin) is not parent_metadata[2])
+            or (
+                "ModuleType" not in preparation_home
+                or native_type(native_module := native_origin[0])
+                is not preparation_home["ModuleType"]
+            )
+            or (native_module is not canonical_native)
+            or (
+                (native_home := native_origin[1]) is None
+                or native_type(native_home) is not {}.__class__
+            )
+            or (native_module.__dict__ is not native_home)
+            or (
+                "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in native_home
+                or native_home["_NATIVE_OPERATING_EXECUTION_ORIGIN"] is not native_origin
+            )
+            or (
+                "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+                or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"] is not native_origin[2]
+            )
+            or (native_type(native_origin[3]) is not native_tuple)
+            or (native_origin[3].__len__() != ("check", "require").__len__())
+            or (
+                True
+                in native_tuple(
+                    native_type(role) is not native_tuple
+                    or role.__len__()
+                    != (
+                        "function",
+                        "code",
+                        "globals",
+                        "closure",
+                        "cells",
+                        "defaults",
+                        "keywords",
+                        "items",
+                    ).__len__()
+                    or native_type(role[0]) is not native_function
+                    or (role[0].__code__ is not role[1])
+                    or (role[0].__globals__ is not role[2])
+                    or (role[0].__closure__ is not role[3])
+                    or (native_type(role[4]) is not native_tuple)
+                    or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                    or (
+                        True
+                        in native_tuple(
+                            cell.cell_contents is not values.__next__()
+                            for values in (role[4].__iter__(),)
+                            for cell in role[0].__closure__ or ()
+                        )
+                    )
+                    or (role[0].__defaults__ is not None)
+                    or (role[0].__kwdefaults__ is not None)
+                    or (role[5] is not None)
+                    or (role[6] is not None)
+                    or (native_type(role[7]) is not native_tuple)
+                    or (role[7].__len__() != 0)
+                    for role in native_origin[3]
+                )
+            )
+            or (
+                "_system_execution_originals" not in native_home
+                or native_home["_system_execution_originals"] is not native_origin[3][0][0]
+            )
+            or (
+                "_require_native_paper_system_execution" not in native_home
+                or native_home["_require_native_paper_system_execution"]
+                is not native_origin[3][1][0]
+            )
+            or (native_origin[3][0][0]() is not None)
+            or (
+                (
+                    actual_native_current := native_origin[3][1][0](
+                        native_origin[2], "_operating_preparation_current"
+                    )
+                )
+                is None
+                or native_type(actual_native_current) is not native_function
+            )
+            or (actual_native_current(), False)[1]
+        ):
+            raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+        origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+        if origin is None:
+            raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+        surface = origin[0]
+        carrier = (
+            value for name, value in surface.slots if name == "_native_collection_carrier"
+        ).__next__()
+        if native_type(carrier) is not preparation_home["MethodType"]:
+            raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+        if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+            raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+        result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(engine)
+        return result
+
+    native_collection = native_collection_source()
+    if native_collection is not None:
+        native_source, collect_original = native_collection
+        packet: PreviewPacket = await collect_original(native_source, intent, stamp)
+        return packet
+    source: PreviewSource = object.__getattribute__(engine, "_source")
     if offline_guard is not None and type(source) is RiskCollector:
         return await source.collect_preview(intent, stamp, offline_guard=offline_guard)
     return await source.collect(intent, stamp)
@@ -1276,6 +1565,296 @@ class RiskEngine:
         """INV-20: no lock and no entry fact. None when the collected position makes the
         intent an increase (a widening MOVE_PROTECTION), which the caller then admits.
         Committed under ``under`` (None: the intent's evaluation; a recheck's otherwise)."""
+
+        def native_collection_source() -> tuple[PreviewSource, FunctionType] | None:
+            native_kinds: tuple[object, object] = (
+                ().__class__.__class__,
+                (lambda: None).__class__,
+            )
+            if (
+                (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+                or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+                or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                or (
+                    (module_kind := ModuleType) is None
+                    or native_type(module_kind) is not native_kinds[0]
+                )
+                or (not module_kind.__flags__ & 1 << 8)
+                or module_kind.__flags__ & 1 << 9
+                or (module_kind.__name__ != "module")
+                or (module_kind.__mro__.__len__() != ("module", "object").__len__())
+                or (module_kind.__mro__[1] is not ().__class__.__base__)
+                or (
+                    (sys_module := defining_home.get("sys")) is None
+                    or sys_module is not sys
+                    or native_type(sys_module) is not module_kind
+                )
+                or (
+                    (sys_frame := sys_module.__dict__.get("_getframe")) is None
+                    or native_type(sys_frame) is not [].append.__class__
+                )
+                or (sys_frame.__name__ != "_getframe")
+                or (sys_frame.__self__ is not sys_module)
+                or (
+                    (module_cache := sys_module.__dict__.get("modules")) is None
+                    or native_type(module_cache) is not {}.__class__
+                )
+                or (
+                    (canonical_source := module_cache.get("trader.risk.paper_prepared")) is None
+                    or native_type(canonical_source) is not module_kind
+                )
+                or (
+                    (canonical_parent := module_cache.get("trader.risk")) is None
+                    or native_type(canonical_parent) is not module_kind
+                )
+                or (
+                    (canonical_native := module_cache.get("trader.risk.native_paper")) is None
+                    or native_type(canonical_native) is not module_kind
+                )
+                or (
+                    (preparation_home := canonical_source.__dict__) is None
+                    or native_type(preparation_home) is not {}.__class__
+                )
+                or (
+                    native_type(_prepare_native_paper_entry)
+                    is not (native_function := native_kinds[1])
+                )
+                or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+                or (
+                    (source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__")) is None
+                    or native_type(source_body) is not native_function
+                )
+                or (source_body.__globals__ is not preparation_home)
+                or (
+                    "_operating_parent" not in preparation_home
+                    or preparation_home["_operating_parent"] is not canonical_parent
+                )
+                or (
+                    "_operating_native_module" not in preparation_home
+                    or preparation_home["_operating_native_module"] is not canonical_native
+                )
+                or ("_operating_metadata" not in preparation_home)
+                or (
+                    (parent_metadata := preparation_home["_operating_metadata"]) is None
+                    or native_type(parent_metadata) is not native_tuple
+                )
+                or (
+                    parent_metadata.__len__()
+                    != (
+                        "module",
+                        "namespace",
+                        "kind",
+                        "mro",
+                        "image",
+                        "operations",
+                        "helpers",
+                    ).__len__()
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_PARENT_METADATA" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_ORIGIN"]
+                    is not preparation_home.get("_operating_origin")
+                )
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(parent_metadata[0]) is not preparation_home["ModuleType"]
+                )
+                or (
+                    (parent_home := parent_metadata[1]) is None
+                    or native_type(parent_home) is not {}.__class__
+                )
+                or (parent_metadata[0] is not canonical_parent)
+                or (parent_home is not canonical_parent.__dict__)
+                or (parent_metadata[0].__dict__ is not parent_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+                    or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_operating_parent" not in preparation_home
+                    or parent_metadata[0] is not preparation_home["_operating_parent"]
+                )
+                or (
+                    "_operating_home" not in preparation_home
+                    or parent_home is not preparation_home["_operating_home"]
+                )
+                or (native_type(parent_metadata[5]) is not native_tuple)
+                or (parent_metadata[5].__len__() != ("declare", "require").__len__())
+                or (native_type(parent_metadata[6]) is not native_tuple)
+                or (parent_metadata[6].__len__() != ("check", "role").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(pair) is not native_tuple
+                        or pair.__len__() != ("name", "role").__len__()
+                        or native_type(pair[0]) is not "".__class__
+                        or (native_type(pair[1]) is not native_tuple)
+                        or (
+                            pair[1].__len__()
+                            != (
+                                "function",
+                                "code",
+                                "globals",
+                                "closure",
+                                "cells",
+                                "defaults",
+                                "keywords",
+                                "items",
+                            ).__len__()
+                        )
+                        or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+                        for pair in parent_metadata[5]
+                    )
+                )
+                or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+                or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_tuple(pair[1] for pair in parent_metadata[5])
+                        + parent_metadata[6]
+                    )
+                )
+                or (
+                    "_operating_origin" not in preparation_home
+                    or (native_origin := parent_metadata[5][1][1][0]())
+                    is not preparation_home["_operating_origin"]
+                )
+                or (native_type(native_origin) is not parent_metadata[2])
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(native_module := native_origin[0])
+                    is not preparation_home["ModuleType"]
+                )
+                or (native_module is not canonical_native)
+                or (
+                    (native_home := native_origin[1]) is None
+                    or native_type(native_home) is not {}.__class__
+                )
+                or (native_module.__dict__ is not native_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in native_home
+                    or native_home["_NATIVE_OPERATING_EXECUTION_ORIGIN"] is not native_origin
+                )
+                or (
+                    "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+                    or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"]
+                    is not native_origin[2]
+                )
+                or (native_type(native_origin[3]) is not native_tuple)
+                or (native_origin[3].__len__() != ("check", "require").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_origin[3]
+                    )
+                )
+                or (
+                    "_system_execution_originals" not in native_home
+                    or native_home["_system_execution_originals"] is not native_origin[3][0][0]
+                )
+                or (
+                    "_require_native_paper_system_execution" not in native_home
+                    or native_home["_require_native_paper_system_execution"]
+                    is not native_origin[3][1][0]
+                )
+                or (native_origin[3][0][0]() is not None)
+                or (
+                    (
+                        actual_native_current := native_origin[3][1][0](
+                            native_origin[2], "_operating_preparation_current"
+                        )
+                    )
+                    is None
+                    or native_type(actual_native_current) is not native_function
+                )
+                or (actual_native_current(), False)[1]
+            ):
+                raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+            origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+            if origin is None:
+                raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+            surface = origin[0]
+            carrier = (
+                value for name, value in surface.slots if name == "_native_collection_carrier"
+            ).__next__()
+            if native_type(carrier) is not preparation_home["MethodType"]:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+            return result
+
         repository = self._repository
         request_hash = content_hash(original)
         attempt = 0
@@ -1285,9 +1864,17 @@ class RiskEngine:
             try:
                 snapshot = _increasing_view(repository, original.book)
                 stage = "collection"
-                packet = await self._source.collect(
-                    _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
-                )
+
+                native_collection = native_collection_source()
+                if native_collection is None:
+                    packet = await self._source.collect(
+                        _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
+                    )
+                else:
+                    native_source, collect_original = native_collection
+                    packet = await collect_original(
+                        native_source, _model(TradeIntent, original), _copied_stamp(snapshot.stamp)
+                    )
                 stage = "binding"
                 _bind(packet, request_hash, snapshot.stamp, original.book)
                 if classify_effect(original, packet.inputs) is not IntentEffect.RISK_REDUCING:
@@ -1382,6 +1969,296 @@ class RiskEngine:
         """One attempt under the lock: expire, collect at a fresh stamp, then judge the bound
         packet. A view that moved during the attempt (the root was replaced) is collected again,
         so the committed decision rests on the root current at its commit."""
+
+        def native_collection_source() -> tuple[PreviewSource, FunctionType] | None:
+            native_kinds: tuple[object, object] = (
+                ().__class__.__class__,
+                (lambda: None).__class__,
+            )
+            if (
+                (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+                or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+                or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                or (
+                    (module_kind := ModuleType) is None
+                    or native_type(module_kind) is not native_kinds[0]
+                )
+                or (not module_kind.__flags__ & 1 << 8)
+                or module_kind.__flags__ & 1 << 9
+                or (module_kind.__name__ != "module")
+                or (module_kind.__mro__.__len__() != ("module", "object").__len__())
+                or (module_kind.__mro__[1] is not ().__class__.__base__)
+                or (
+                    (sys_module := defining_home.get("sys")) is None
+                    or sys_module is not sys
+                    or native_type(sys_module) is not module_kind
+                )
+                or (
+                    (sys_frame := sys_module.__dict__.get("_getframe")) is None
+                    or native_type(sys_frame) is not [].append.__class__
+                )
+                or (sys_frame.__name__ != "_getframe")
+                or (sys_frame.__self__ is not sys_module)
+                or (
+                    (module_cache := sys_module.__dict__.get("modules")) is None
+                    or native_type(module_cache) is not {}.__class__
+                )
+                or (
+                    (canonical_source := module_cache.get("trader.risk.paper_prepared")) is None
+                    or native_type(canonical_source) is not module_kind
+                )
+                or (
+                    (canonical_parent := module_cache.get("trader.risk")) is None
+                    or native_type(canonical_parent) is not module_kind
+                )
+                or (
+                    (canonical_native := module_cache.get("trader.risk.native_paper")) is None
+                    or native_type(canonical_native) is not module_kind
+                )
+                or (
+                    (preparation_home := canonical_source.__dict__) is None
+                    or native_type(preparation_home) is not {}.__class__
+                )
+                or (
+                    native_type(_prepare_native_paper_entry)
+                    is not (native_function := native_kinds[1])
+                )
+                or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+                or (
+                    (source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__")) is None
+                    or native_type(source_body) is not native_function
+                )
+                or (source_body.__globals__ is not preparation_home)
+                or (
+                    "_operating_parent" not in preparation_home
+                    or preparation_home["_operating_parent"] is not canonical_parent
+                )
+                or (
+                    "_operating_native_module" not in preparation_home
+                    or preparation_home["_operating_native_module"] is not canonical_native
+                )
+                or ("_operating_metadata" not in preparation_home)
+                or (
+                    (parent_metadata := preparation_home["_operating_metadata"]) is None
+                    or native_type(parent_metadata) is not native_tuple
+                )
+                or (
+                    parent_metadata.__len__()
+                    != (
+                        "module",
+                        "namespace",
+                        "kind",
+                        "mro",
+                        "image",
+                        "operations",
+                        "helpers",
+                    ).__len__()
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_PARENT_METADATA" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_ORIGIN"]
+                    is not preparation_home.get("_operating_origin")
+                )
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(parent_metadata[0]) is not preparation_home["ModuleType"]
+                )
+                or (
+                    (parent_home := parent_metadata[1]) is None
+                    or native_type(parent_home) is not {}.__class__
+                )
+                or (parent_metadata[0] is not canonical_parent)
+                or (parent_home is not canonical_parent.__dict__)
+                or (parent_metadata[0].__dict__ is not parent_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+                    or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_operating_parent" not in preparation_home
+                    or parent_metadata[0] is not preparation_home["_operating_parent"]
+                )
+                or (
+                    "_operating_home" not in preparation_home
+                    or parent_home is not preparation_home["_operating_home"]
+                )
+                or (native_type(parent_metadata[5]) is not native_tuple)
+                or (parent_metadata[5].__len__() != ("declare", "require").__len__())
+                or (native_type(parent_metadata[6]) is not native_tuple)
+                or (parent_metadata[6].__len__() != ("check", "role").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(pair) is not native_tuple
+                        or pair.__len__() != ("name", "role").__len__()
+                        or native_type(pair[0]) is not "".__class__
+                        or (native_type(pair[1]) is not native_tuple)
+                        or (
+                            pair[1].__len__()
+                            != (
+                                "function",
+                                "code",
+                                "globals",
+                                "closure",
+                                "cells",
+                                "defaults",
+                                "keywords",
+                                "items",
+                            ).__len__()
+                        )
+                        or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+                        for pair in parent_metadata[5]
+                    )
+                )
+                or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+                or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_tuple(pair[1] for pair in parent_metadata[5])
+                        + parent_metadata[6]
+                    )
+                )
+                or (
+                    "_operating_origin" not in preparation_home
+                    or (native_origin := parent_metadata[5][1][1][0]())
+                    is not preparation_home["_operating_origin"]
+                )
+                or (native_type(native_origin) is not parent_metadata[2])
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(native_module := native_origin[0])
+                    is not preparation_home["ModuleType"]
+                )
+                or (native_module is not canonical_native)
+                or (
+                    (native_home := native_origin[1]) is None
+                    or native_type(native_home) is not {}.__class__
+                )
+                or (native_module.__dict__ is not native_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in native_home
+                    or native_home["_NATIVE_OPERATING_EXECUTION_ORIGIN"] is not native_origin
+                )
+                or (
+                    "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+                    or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"]
+                    is not native_origin[2]
+                )
+                or (native_type(native_origin[3]) is not native_tuple)
+                or (native_origin[3].__len__() != ("check", "require").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_origin[3]
+                    )
+                )
+                or (
+                    "_system_execution_originals" not in native_home
+                    or native_home["_system_execution_originals"] is not native_origin[3][0][0]
+                )
+                or (
+                    "_require_native_paper_system_execution" not in native_home
+                    or native_home["_require_native_paper_system_execution"]
+                    is not native_origin[3][1][0]
+                )
+                or (native_origin[3][0][0]() is not None)
+                or (
+                    (
+                        actual_native_current := native_origin[3][1][0](
+                            native_origin[2], "_operating_preparation_current"
+                        )
+                    )
+                    is None
+                    or native_type(actual_native_current) is not native_function
+                )
+                or (actual_native_current(), False)[1]
+            ):
+                raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+            origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+            if origin is None:
+                raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+            surface = origin[0]
+            carrier = (
+                value for name, value in surface.slots if name == "_native_collection_carrier"
+            ).__next__()
+            if native_type(carrier) is not preparation_home["MethodType"]:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+            return result
+
         repository = self._repository
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
 
@@ -1395,9 +2272,17 @@ class RiskEngine:
         try:
             root, expected = _stamp(repository, original.book)
             stage = "collection"
-            packet = await self._source.collect(
-                _model(TradeIntent, original), _copied_stamp(expected)
-            )
+
+            native_collection = native_collection_source()
+            if native_collection is None:
+                packet = await self._source.collect(
+                    _model(TradeIntent, original), _copied_stamp(expected)
+                )
+            else:
+                native_source, collect_original = native_collection
+                packet = await collect_original(
+                    native_source, _model(TradeIntent, original), _copied_stamp(expected)
+                )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
@@ -1740,6 +2625,296 @@ class RiskEngine:
         """Stamp, refuse a prior whose reservation is neither RESERVED nor EXPIRED (D10), and
         collect with the SAME source. A collection that fails on an unmoved root cannot show
         the prior still holds: it is refused, recorded and the prior revoked."""
+
+        def native_collection_source() -> tuple[PreviewSource, FunctionType] | None:
+            native_kinds: tuple[object, object] = (
+                ().__class__.__class__,
+                (lambda: None).__class__,
+            )
+            if (
+                (native_type := _PREPARED_NATIVE_TYPE) is not ().__class__.__class__
+                or (native_tuple := _PREPARED_NATIVE_TUPLE) is not ().__class__
+                or native_type(defining_home := (lambda: None).__globals__) is not {}.__class__
+                or (
+                    (module_kind := ModuleType) is None
+                    or native_type(module_kind) is not native_kinds[0]
+                )
+                or (not module_kind.__flags__ & 1 << 8)
+                or module_kind.__flags__ & 1 << 9
+                or (module_kind.__name__ != "module")
+                or (module_kind.__mro__.__len__() != ("module", "object").__len__())
+                or (module_kind.__mro__[1] is not ().__class__.__base__)
+                or (
+                    (sys_module := defining_home.get("sys")) is None
+                    or sys_module is not sys
+                    or native_type(sys_module) is not module_kind
+                )
+                or (
+                    (sys_frame := sys_module.__dict__.get("_getframe")) is None
+                    or native_type(sys_frame) is not [].append.__class__
+                )
+                or (sys_frame.__name__ != "_getframe")
+                or (sys_frame.__self__ is not sys_module)
+                or (
+                    (module_cache := sys_module.__dict__.get("modules")) is None
+                    or native_type(module_cache) is not {}.__class__
+                )
+                or (
+                    (canonical_source := module_cache.get("trader.risk.paper_prepared")) is None
+                    or native_type(canonical_source) is not module_kind
+                )
+                or (
+                    (canonical_parent := module_cache.get("trader.risk")) is None
+                    or native_type(canonical_parent) is not module_kind
+                )
+                or (
+                    (canonical_native := module_cache.get("trader.risk.native_paper")) is None
+                    or native_type(canonical_native) is not module_kind
+                )
+                or (
+                    (preparation_home := canonical_source.__dict__) is None
+                    or native_type(preparation_home) is not {}.__class__
+                )
+                or (
+                    native_type(_prepare_native_paper_entry)
+                    is not (native_function := native_kinds[1])
+                )
+                or (native_type(_prepare_native_paper_entry.__dict__) is not {}.__class__)
+                or (
+                    (source_body := _prepare_native_paper_entry.__dict__.get("__wrapped__")) is None
+                    or native_type(source_body) is not native_function
+                )
+                or (source_body.__globals__ is not preparation_home)
+                or (
+                    "_operating_parent" not in preparation_home
+                    or preparation_home["_operating_parent"] is not canonical_parent
+                )
+                or (
+                    "_operating_native_module" not in preparation_home
+                    or preparation_home["_operating_native_module"] is not canonical_native
+                )
+                or ("_operating_metadata" not in preparation_home)
+                or (
+                    (parent_metadata := preparation_home["_operating_metadata"]) is None
+                    or native_type(parent_metadata) is not native_tuple
+                )
+                or (
+                    parent_metadata.__len__()
+                    != (
+                        "module",
+                        "namespace",
+                        "kind",
+                        "mro",
+                        "image",
+                        "operations",
+                        "helpers",
+                    ).__len__()
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_PARENT_METADATA" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_PARENT_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in canonical_native.__dict__
+                    or canonical_native.__dict__["_NATIVE_OPERATING_EXECUTION_ORIGIN"]
+                    is not preparation_home.get("_operating_origin")
+                )
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(parent_metadata[0]) is not preparation_home["ModuleType"]
+                )
+                or (
+                    (parent_home := parent_metadata[1]) is None
+                    or native_type(parent_home) is not {}.__class__
+                )
+                or (parent_metadata[0] is not canonical_parent)
+                or (parent_home is not canonical_parent.__dict__)
+                or (parent_metadata[0].__dict__ is not parent_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA" not in parent_home
+                    or parent_home["_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA"]
+                    is not parent_metadata
+                )
+                or (
+                    "_operating_parent" not in preparation_home
+                    or parent_metadata[0] is not preparation_home["_operating_parent"]
+                )
+                or (
+                    "_operating_home" not in preparation_home
+                    or parent_home is not preparation_home["_operating_home"]
+                )
+                or (native_type(parent_metadata[5]) is not native_tuple)
+                or (parent_metadata[5].__len__() != ("declare", "require").__len__())
+                or (native_type(parent_metadata[6]) is not native_tuple)
+                or (parent_metadata[6].__len__() != ("check", "role").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(pair) is not native_tuple
+                        or pair.__len__() != ("name", "role").__len__()
+                        or native_type(pair[0]) is not "".__class__
+                        or (native_type(pair[1]) is not native_tuple)
+                        or (
+                            pair[1].__len__()
+                            != (
+                                "function",
+                                "code",
+                                "globals",
+                                "closure",
+                                "cells",
+                                "defaults",
+                                "keywords",
+                                "items",
+                            ).__len__()
+                        )
+                        or (pair[0] not in parent_home or parent_home[pair[0]] is not pair[1][0])
+                        for pair in parent_metadata[5]
+                    )
+                )
+                or (parent_metadata[5][0][0] != "_declare_native_operating_execution_origin")
+                or (parent_metadata[5][1][0] != "_require_native_operating_execution_origin")
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_tuple(pair[1] for pair in parent_metadata[5])
+                        + parent_metadata[6]
+                    )
+                )
+                or (
+                    "_operating_origin" not in preparation_home
+                    or (native_origin := parent_metadata[5][1][1][0]())
+                    is not preparation_home["_operating_origin"]
+                )
+                or (native_type(native_origin) is not parent_metadata[2])
+                or (
+                    "ModuleType" not in preparation_home
+                    or native_type(native_module := native_origin[0])
+                    is not preparation_home["ModuleType"]
+                )
+                or (native_module is not canonical_native)
+                or (
+                    (native_home := native_origin[1]) is None
+                    or native_type(native_home) is not {}.__class__
+                )
+                or (native_module.__dict__ is not native_home)
+                or (
+                    "_NATIVE_OPERATING_EXECUTION_ORIGIN" not in native_home
+                    or native_home["_NATIVE_OPERATING_EXECUTION_ORIGIN"] is not native_origin
+                )
+                or (
+                    "_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION" not in native_home
+                    or native_home["_NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION"]
+                    is not native_origin[2]
+                )
+                or (native_type(native_origin[3]) is not native_tuple)
+                or (native_origin[3].__len__() != ("check", "require").__len__())
+                or (
+                    True
+                    in native_tuple(
+                        native_type(role) is not native_tuple
+                        or role.__len__()
+                        != (
+                            "function",
+                            "code",
+                            "globals",
+                            "closure",
+                            "cells",
+                            "defaults",
+                            "keywords",
+                            "items",
+                        ).__len__()
+                        or native_type(role[0]) is not native_function
+                        or (role[0].__code__ is not role[1])
+                        or (role[0].__globals__ is not role[2])
+                        or (role[0].__closure__ is not role[3])
+                        or (native_type(role[4]) is not native_tuple)
+                        or ((role[0].__closure__ or ()).__len__() != role[4].__len__())
+                        or (
+                            True
+                            in native_tuple(
+                                cell.cell_contents is not values.__next__()
+                                for values in (role[4].__iter__(),)
+                                for cell in role[0].__closure__ or ()
+                            )
+                        )
+                        or (role[0].__defaults__ is not None)
+                        or (role[0].__kwdefaults__ is not None)
+                        or (role[5] is not None)
+                        or (role[6] is not None)
+                        or (native_type(role[7]) is not native_tuple)
+                        or (role[7].__len__() != 0)
+                        for role in native_origin[3]
+                    )
+                )
+                or (
+                    "_system_execution_originals" not in native_home
+                    or native_home["_system_execution_originals"] is not native_origin[3][0][0]
+                )
+                or (
+                    "_require_native_paper_system_execution" not in native_home
+                    or native_home["_require_native_paper_system_execution"]
+                    is not native_origin[3][1][0]
+                )
+                or (native_origin[3][0][0]() is not None)
+                or (
+                    (
+                        actual_native_current := native_origin[3][1][0](
+                            native_origin[2], "_operating_preparation_current"
+                        )
+                    )
+                    is None
+                    or native_type(actual_native_current) is not native_function
+                )
+                or (actual_native_current(), False)[1]
+            ):
+                raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+            origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
+            if origin is None:
+                raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
+            surface = origin[0]
+            carrier = (
+                value for name, value in surface.slots if name == "_native_collection_carrier"
+            ).__next__()
+            if native_type(carrier) is not preparation_home["MethodType"]:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            if surface.cls.__dict__.get("_native_collection_carrier") is not carrier:
+                raise InvalidCommit("PAPER_INPUTS_EARLIER_SERVICE_ROOT_REQUIRED")
+            result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
+            return result
+
         repository = self._repository
         stage = "snapshot"
         root: object = None
@@ -1752,9 +2927,17 @@ class RiskEngine:
             if phase is not None and phase not in _RECHECKABLE:
                 return self._recheck_refusal(original, phase.value)
             stage = "collection"
-            packet = await self._source.collect(
-                _model(TradeIntent, original), _copied_stamp(expected)
-            )
+
+            native_collection = native_collection_source()
+            if native_collection is None:
+                packet = await self._source.collect(
+                    _model(TradeIntent, original), _copied_stamp(expected)
+                )
+            else:
+                native_source, collect_original = native_collection
+                packet = await collect_original(
+                    native_source, _model(TradeIntent, original), _copied_stamp(expected)
+                )
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
@@ -1800,7 +2983,7 @@ class RiskEngine:
             supplied_stamp = _copied_stamp(expected)
             stage = "collection"
             packet = await _collect_preview_packet(
-                self._source, supplied_intent, supplied_stamp, offline_guard
+                self, supplied_intent, supplied_stamp, offline_guard
             )
             stage = "binding"
             _bind(packet, request_hash, expected, original.book)
@@ -2556,7 +3739,9 @@ async def _read_native_paper_setting_inputs(
     deadline = min(deadline_ns, now + wait * 1_000_000)
     root, expected = _stamp(repository, RiskBook.PAPER)
     async with _setting_asyncio.timeout((deadline - now) / 1_000_000_000):
-        packet = await source.collect(_model(TradeIntent, original), _copied_stamp(expected))
+        packet = await _collect_preview_packet(
+            engine, _model(TradeIntent, original), _copied_stamp(expected), None
+        )
     try:
         unchanged = _require_native_paper_setting_read(_NATIVE_PAPER_SETTING_READ_COMPLETION)
     except ValueError as error:
@@ -2628,6 +3813,7 @@ def _complete_native_paper_setting_read() -> _SettingCallable[[RiskEngine], _Set
         (name, operation, operation.__code__, operation.__globals__)
         for name in (
             "_read_native_paper_setting_inputs",
+            "_collect_preview_packet",
             "_model",
             "_stamp",
             "_copied_stamp",
@@ -2659,6 +3845,14 @@ def _complete_native_paper_setting_read() -> _SettingCallable[[RiskEngine], _Set
                 namespace.get(name) is not operation
                 or operation.__code__ is not code
                 or operation.__globals__ is not original_globals
+                or (
+                    name == "_collect_preview_packet"
+                    and (
+                        operation.__closure__ is not None
+                        or operation.__defaults__ is not None
+                        or operation.__kwdefaults__ is not None
+                    )
+                )
                 for name, operation, code, original_globals in operations
             )
         ):

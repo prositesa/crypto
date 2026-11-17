@@ -13,7 +13,7 @@ import weakref
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from threading import Event, Thread
-from types import FunctionType
+from types import FunctionType, MethodType
 from typing import TYPE_CHECKING, cast
 
 from trader.config.keys import EXEC_REPORT_WAIT_MS, PHASE_5_JOURNAL_KEYS
@@ -72,6 +72,7 @@ class _StorePaperOrigin:
     paper: PaperRepository
     writer: WriterThread
     clock: Clock
+    collector: MethodType
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,11 +83,63 @@ class _StoreOpenRequest:
     clock: Clock
 
 
+def _complete_store_collector_origin(
+    require_original: Callable[[NativePaperRuntime], ExecutionStoreRuntime],
+) -> Callable[[NativePaperRuntime, FunctionType], ExecutionStoreRuntime]:
+    native_type, native_method, native_tuple = type, MethodType, tuple
+    native_storage = object.__getattribute__
+    native_len, native_error = len, RuntimeError
+
+    def collector_original(
+        runtime: NativePaperRuntime, selector: FunctionType
+    ) -> ExecutionStoreRuntime:
+        store = require_original(runtime)
+        retained_store: ExecutionStoreRuntime = store
+        origin: _StorePaperOrigin | None = native_storage(runtime, "_store_paper_origin")
+        if origin is None:
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+        carrier = origin.collector
+        if native_type(carrier) is not native_method or carrier.__class__ is not MethodType:
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_COLLECTOR_REQUIRED")
+        raw = carrier.__self__
+        if (
+            (native_type(raw) is not native_tuple or raw.__class__ is not tuple)
+            or native_len(raw) != native_len(("store", "paper", "role", "declaration"))
+            or raw[0] is not store
+            or raw[1] is not origin.paper
+            or carrier.__func__ is not selector
+            or (native_type(raw[2]) is not native_tuple or raw[2].__class__ is not tuple)
+            or native_len(raw[2])
+            != native_len(("fn", "code", "home", "cells", "values", "defaults", "keywords"))
+            or raw[2][0] is not selector
+        ):
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_COLLECTOR_REQUIRED")
+        return retained_store
+
+    return collector_original
+
+
 def _make_store_paper_origin() -> tuple[
     Callable[[NativePaperRuntime], PaperRepository],
     Callable[[NativePaperRuntime], ExecutionStoreRuntime],
+    Callable[[NativePaperRuntime, FunctionType], ExecutionStoreRuntime],
 ]:
     """Closed actual constructor result registry, never a caller-supplied receipt."""
+    native_type, native_method, native_tuple = type, MethodType, tuple
+    native_storage = object.__getattribute__
+    native_ref = weakref.ref
+    native_len, native_any, native_zip, native_error = len, any, zip, RuntimeError
+    constructor = _STORE_OPEN_PAPER
+    constructor_role = (
+        constructor,
+        constructor.__code__,
+        constructor.__globals__,
+        constructor.__closure__,
+        tuple(cell.cell_contents for cell in constructor.__closure__ or ()),
+        constructor.__defaults__,
+        constructor.__kwdefaults__,
+        tuple((constructor.__kwdefaults__ or {}).items()),
+    )
     resolver = _require_native_paper_system_execution
     resolver_token = _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION
     resolver_code, resolver_scope = resolver.__code__, resolver.__globals__
@@ -94,18 +147,21 @@ def _make_store_paper_origin() -> tuple[
     resolver_cells = tuple(cell.cell_contents for cell in resolver_closure or ())
     resolver_defaults, resolver_kwdefaults = resolver.__defaults__, resolver.__kwdefaults__
     issued: weakref.WeakKeyDictionary[
-        NativePaperRuntime, weakref.ReferenceType[_StorePaperOrigin]
+        NativePaperRuntime,
+        tuple[weakref.ReferenceType[_StorePaperOrigin], weakref.ReferenceType[MethodType]],
     ] = weakref.WeakKeyDictionary()
 
     def open_original(runtime: NativePaperRuntime) -> PaperRepository:
-        if type(runtime) is not NativePaperRuntime or issued.get(runtime) is not None:
-            raise RuntimeError("PAPER_RUNTIME_STORE_OPEN_ALREADY_ISSUED")
+        if native_type(runtime) is not NativePaperRuntime or issued.get(runtime) is not None:
+            raise native_error("PAPER_RUNTIME_STORE_OPEN_ALREADY_ISSUED")
         store = runtime._store  # noqa: SLF001 -- Closed owner/actual constructor result registry.
         request = runtime._store_request  # noqa: SLF001
         if (
-            type(store) is not ExecutionStoreRuntime
+            store is None
+            or native_type(store) is not ExecutionStoreRuntime
             or runtime._closed  # noqa: SLF001
-            or type(request) is not _StoreOpenRequest
+            or request is None
+            or native_type(request) is not _StoreOpenRequest
             or request.store is not store
             or request.clock is not runtime._clock  # noqa: SLF001
             or request.policy is not runtime._open_policy  # noqa: SLF001
@@ -113,16 +169,50 @@ def _make_store_paper_origin() -> tuple[
             or store.clock is not runtime._clock  # noqa: SLF001
             or ExecutionStoreRuntime.open_paper_repository is not _STORE_OPEN_PAPER
         ):
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
-        paper = _STORE_OPEN_PAPER(
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+        fn, code, home, cells, values, defaults, keywords, items = constructor_role
+        if (
+            fn is not constructor
+            or _STORE_OPEN_PAPER is not constructor
+            or constructor.__code__ is not code
+            or constructor.__globals__ is not home
+            or constructor.__closure__ is not cells
+            or constructor.__defaults__ is not defaults
+            or constructor.__kwdefaults__ is not keywords
+            or native_len(constructor.__closure__ or ()) != native_len(values)
+            or native_any(
+                cell.cell_contents is not value
+                for cell, value in native_zip(constructor.__closure__ or (), values, strict=True)
+            )
+            or native_len(constructor.__kwdefaults__ or {}) != native_len(items)
+            or native_any(
+                (constructor.__kwdefaults__ or {}).get(key) is not value for key, value in items
+            )
+        ):
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_OPEN_REQUIRED")
+        paper: PaperRepository = constructor(
             store,
             financial_policy=request.policy,
             financial_source=request.source,
         )
-        origin = _StorePaperOrigin(store, paper, paper.owner, runtime._clock)  # noqa: SLF001
+        held: PaperRepository = paper
+        transport = native_storage(store, "__dict__").get("_paper_input_constructor_origin")
+        if transport is None or (
+            native_type(transport) is not native_method or transport.__class__ is not MethodType
+        ):
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+        raw = transport.__self__
+        if (
+            (native_type(raw) is not native_tuple or raw.__class__ is not tuple)
+            or native_len(raw) != native_len(("store", "paper", "role", "declaration"))
+            or raw[0] is not store
+            or raw[1] is not paper
+        ):
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+        origin = _StorePaperOrigin(store, held, held.owner, runtime._clock, transport)  # noqa: SLF001
         runtime._store_paper_origin = origin  # noqa: SLF001
-        issued[runtime] = weakref.ref(origin)
-        return paper
+        issued[runtime] = (native_ref(origin), native_ref(transport))
+        return held
 
     def require_original(runtime: NativePaperRuntime) -> ExecutionStoreRuntime:
         if (
@@ -133,18 +223,19 @@ def _make_store_paper_origin() -> tuple[
             or resolver.__closure__ is not resolver_closure
             or resolver.__defaults__ is not resolver_defaults
             or resolver.__kwdefaults__ is not resolver_kwdefaults
-            or any(
+            or native_any(
                 cell.cell_contents is not value
-                for cell, value in zip(resolver_closure or (), resolver_cells, strict=True)
+                for cell, value in native_zip(resolver_closure or (), resolver_cells, strict=True)
             )
         ):
-            raise RuntimeError("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_CHANGED")
+            raise native_error("PAPER_PROTECTION_ORIGINAL_SOURCE_RESOLVER_CHANGED")
         witness = issued.get(runtime)
         origin = runtime._store_paper_origin  # noqa: SLF001
         if (
             witness is None
             or origin is None
-            or witness() is not origin
+            or witness[0]() is not origin
+            or origin.collector is not witness[1]()
             or origin.store is not runtime._store  # noqa: SLF001
             or origin.paper is not runtime._paper  # noqa: SLF001
             or origin.paper is not runtime._opened_paper  # noqa: SLF001
@@ -154,13 +245,15 @@ def _make_store_paper_origin() -> tuple[
             or origin.store.clock is not origin.clock
             or origin.writer.clock is not origin.clock
         ):
-            raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
+            raise native_error("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
         return origin.store
 
-    return open_original, require_original
+    collector_original = _complete_store_collector_origin(require_original)
+
+    return open_original, require_original, collector_original
 
 
-_OPEN_FROM_STORE, _REQUIRE_STORE_ORIGIN = _make_store_paper_origin()
+_OPEN_FROM_STORE, _REQUIRE_STORE_ORIGIN, _COLLECTOR_STORE_ORIGIN = _make_store_paper_origin()
 
 
 @dataclass(frozen=True, slots=True)

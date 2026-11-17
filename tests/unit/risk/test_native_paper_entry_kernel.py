@@ -8,12 +8,16 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.unit.execution.test_journal_model import make_record
+from tests.unit.marketdata.support import run_async
+from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.support import TRADE_ID
+from tests.unit.risk.test_engine_app import Source, _unchanged, _witness, _world
 from tests.unit.risk.test_paper_native_issuer import (
     _native_decision_calculation_data,
     _paper_dispatch_record,
 )
 from tests.unit.risk.test_reservations import _reserved, _spec
+from trader.risk import engine as engine_module
 from trader.risk import paper_prepared as prepared_module
 from trader.risk.memory_store import (
     Committed,
@@ -245,3 +249,24 @@ def test_unissued_entry_loan_shell_cannot_acquire_or_retire_closed_registry() ->
         "_build_entry_finish",
     ):
         assert name not in namespace
+
+
+def test_unowned_legacy_engine_keeps_original_collection_without_native_financial_join() -> None:
+    async def scenario() -> None:
+        case = entry_case()
+        repository, clock, time_source = _world(case)
+        source = Source(case)
+        engine = engine_module.RiskEngine(repository, source)
+        snapshot = repository.read(case[0].book)
+        assert snapshot is not None
+        before = _witness(repository, clock, time_source)
+        packet = await engine_module._collect_preview_packet(engine, case[0], snapshot.stamp, None)
+        assert source.calls == 1
+        assert source.seen_intent is case[0]
+        assert source.seen_stamp is snapshot.stamp
+        assert packet.inputs is case[1]
+        assert packet.limits is case[2]
+        assert packet.policy is case[5]
+        _unchanged(before, repository, clock, time_source)
+
+    run_async(scenario())

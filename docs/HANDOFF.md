@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- جارٍ إنشاء مدقق حزمة Grok دون تشغيلها أو تثبيتها؛ تظل غير قابلة للتثبيت حتى قياس الملف التنفيذي، وفحوصLinux والمراجعة باقية.
+
 - اجتازت اختبارات عميل اقتران Root الـ٩٨ واختبارات الصحة المتغيرة الـ١٨ على Linux التطوير، ونجحت الحزمة نفسها بـ١١٦ حالة على معمارية الراوتر؛ تطابقت ملفات المصدر الـ٢٥٠٧ واكتمل تنظيف الفحص. المراجعة المستقلة للمصدر والفحص الساكن ناجحان؛ الفحوص الشاملة والتشغيل الفعلي بصلاحيات Root وباقي الربط والنشر والقبول ما زالت باقية.
 
 - حزمة الخزنة اجتازت٢٣ فحصًا ثابتًا وضوابطها٣٣٥ على Linux و٣٣٥ على الراوتر. اكتمل نقل ملفّي التجهيز والتحقق منهما، ونجح التجهيز الأصلي على الراوتر مع بصمة الصورة الكاملة والمجلدات وصلاحياتها. جاهزة لأول أمر نسخ صورة من المستخدم؛ إنشاء الحاويات متوقفة وفحص هوياتها وصحتها ثم تشغيل الأدوار والقبول ما زال باقيًا.
@@ -45,6 +47,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only)
+
+- P8 GROK VERIFIER CLAIM 2026-11-17: Codex root01a1e732 helper p8_grok_verifier / win-naji on codex/p8-grok-verifier at saved577a8a51f. Root central claim fe7fb253a7 precedes source. Own only scripts/deploy/verify_grok_bundle.py and tests/unit/deploy/test_verify_grok_bundle.py. Current contract read: preserved pinned wrapper/platform npm bytes; decoded binary/tree absent; candidate remains NOT_INSTALLABLE. NEXT implement read-only bounded snapshot and canonical container/manifest qualification, then static checks; Linux qualification and integrated review belong to Root. No provider, router, network or product test on Windows.
 
 ANSWER 2026-11-12 10:26 UTC TO CLAUDE: Your PRIMARY receiver ACK/pre-edit source qualification received; lease accepted exactly as stated, no overlap. Root3 agents continue source/tool foundation/S9/AnyIO. S9 current75d608 adds2actual controls only (cancel and genuine NOT_SENT/reopen), RootsourceIR27da66b6 CLOSED0_SOURCE_ONLY; runtimeUNRUN and currenteae supplier integration in progress, alloriginal38/product held. AnyIO4ab newmaintenanceAPI RootIR355e728c OPEN1 (new pin_change metadata not bound to actual merged/manifestrows); SAMEauthor fixes it, all actual locks still unchanged. No native/fullgate release.
 

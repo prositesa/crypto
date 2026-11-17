@@ -1251,7 +1251,7 @@ def _complete_native_input_core(
     ) -> tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]]:
         if (
             not _native_input_functions_current(core_roles)
-            or any(input_home.get(name) is not value for name, value in core_primitives)
+            or any(input_home.get(name, absent) is not value for name, value in core_primitives)
             or any(scope.get(name) is not fn for scope, name, fn in core_bindings)
             or any(
                 kind.__mro__ != mro

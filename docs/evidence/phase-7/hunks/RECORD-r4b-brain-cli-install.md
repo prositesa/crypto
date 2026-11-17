@@ -550,3 +550,18 @@ Independent cleanup-repair source review: CLOSED0 on the exact installer source 
 `7fb49645d72f007ed81c280c95945341c0cfe95ca427a704be181f3c812c42b0` at the existing
 continuation-20261117 evidence path. Source commit `e334a046b7f5d32e44095c8ecbcf40c770e733dd`.
 The final strict mypy run passed on ten source files. Runtime checks remain UNRUN.
+
+
+## Current literal contract assertions (2026-11-17)
+
+Current canonical pre-gate `42f09de2` with self-oracle guard `d01b18e0` rejected
+unpinned subject constants on frozen `6fd22da8`; its terminal RED remains recorded.
+The earlier pre-gate GREEN is historical under its earlier tool. This repair adds
+independent literal expectations; product bytes and all native55 function ASTs
+remain unchanged. Independent source review is PASS_SOURCE_ONLY in
+`literal-guard-repair/literal-pin-review.json`. All runtime evidence remains pending.
+
+Current applied test (2491 lines): `ce2576801aa00edce6a0c12a500b8a861683ba9137e646e250312281e2764953`.
+Current new-file patch: `cb19b2e14d00fe1b90473633d921e8c948454cdece4d618287edadc1fb8d05ee`.
+Qualification source: `10e4d2f89a342df962dc9592c120db443d112292`; tree `3eaaee21f8809d335fb97ecd2d8f406454349420`.
+Current pre-gate is running; no GREEN or Linux/native execution is claimed here.

@@ -344,3 +344,11 @@ The final `deploy__router__trader_release.py.patch` is zero-context after a whit
 packaging correction. Apply only that patch with `git apply --unidiff-zero`; all other patches
 use the standard command. Its applied target bytes are exactly the reviewed source above.
 Original standard patch and failed intermediate packaging attempts remain in shared cache.
+
+
+## Current test-only contract-pin repair, 2026-11-17
+
+The three CLI test patches now include independently literal-pinned contract values.
+Current source/patch identities and the preserved original pre-gate RED are recorded
+in `RECORD-literal-guard-repair.md`. Product installer/intake bytes are unchanged.
+No runtime or whole-phase acceptance follows from this source-only repair.

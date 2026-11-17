@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_release_tool_cli.py b/tests/unit/deploy/test_release_tool_cli.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..0ae8a027815022a0fa86edf2166a010993a2e5a4
+index 0000000000000000000000000000000000000000..1bacf290bb8f208c849bcd5f215bf2b48ec0ecad
 --- /dev/null
 +++ b/tests/unit/deploy/test_release_tool_cli.py
-@@ -0,0 +1,1109 @@
+@@ -0,0 +1,1118 @@
 +# Standalone deploy tests retain the accepted namespace convention.
 +# ruff: noqa: INP001
 +"""B10 deploy-side CLI bundle intake: actual temporary IO, no unpack, install or execution.
@@ -1113,3 +1113,12 @@ index 0000000000000000000000000000000000000000..0ae8a027815022a0fa86edf2166a0109
 +    monkeypatch.setattr(fcntl, "flock", flock)
 +    release.Receiver(root, NoCommands(), None, None).cli_install(PROVIDER, VERSION, PAYLOAD)
 +    assert flags == [fcntl.LOCK_EX | fcntl.LOCK_NB]
++
++
++def test_original_contract_constants_are_literal_pinned() -> None:
++    """Keep fixture values independent of the subject code under test."""
++    assert release.CLI_BUNDLE == "bundle.tar.gz"
++    assert release.CLI_RECORD == "record.json"
++    assert frozenset({"claude_cli"}) == release.CLI_PROVIDERS
++    assert release.CLI_INTAKE == "cli-intake"
++    assert rm.MAX_NAME == 100

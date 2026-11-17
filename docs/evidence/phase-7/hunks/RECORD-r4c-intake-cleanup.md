@@ -140,3 +140,18 @@ The final patch uses zero context (`git apply --unidiff-zero`) to avoid whitespa
 context markers under the repository whitespace check. Applied source remains exactly
 4792c874; final patch SHA256 `a2425ae5748a770c5bb12dcb725879478224f49ac0e69517a51753067b699557`. Intermediate
 whitespace/EOF preparation refusals are preserved; no source or assertion changed.
+
+
+## Current literal contract assertions (2026-11-17)
+
+Current canonical pre-gate `42f09de2` with self-oracle guard `d01b18e0` rejected
+unpinned subject constants on frozen `6fd22da8`; its terminal RED remains recorded.
+The earlier pre-gate GREEN is historical under its earlier tool. This repair adds
+independent literal expectations; product bytes and all native55 function ASTs
+remain unchanged. Independent source review is PASS_SOURCE_ONLY in
+`literal-guard-repair/literal-pin-review.json`. All runtime evidence remains pending.
+
+Current applied test (1118 lines): `260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168`.
+Current new-file patch: `087613cb553bc2ad753ffb64044cce8b5a6a5cd10a291ac2ade1f24b80d4387c`.
+Qualification source: `10e4d2f89a342df962dc9592c120db443d112292`; tree `3eaaee21f8809d335fb97ecd2d8f406454349420`.
+Current pre-gate is running; no GREEN or Linux/native execution is claimed here.

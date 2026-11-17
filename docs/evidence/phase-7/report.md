@@ -550,3 +550,19 @@ resource boundary. The original generic Directory methods and non-CLI commands a
 Source review `a2434a54` is CLOSED0; Ruff/format and strictMypy2 pass on the final source/test.
 All12 patches assemble to exactly the reviewed installer and intake bytes. Repaired runtime
 scope is still UNRUN and waits for the Phase6 full gate's resource release; no new P7 job runs.
+
+
+### Current guard repair and continuation
+
+The current pre-gate rejected unpinned subject constants on the earlier frozen
+source; this RED is preserved and not replaced by the old tool's GREEN. The three
+CLI test hunks now add 29 literal contract assertions; one old path comparison
+is strengthened with `/data/releases`. Independent source review passed, no old
+controls were removed and product/native55 ASTs are unchanged. Exact identities
+are in `hunks/RECORD-literal-guard-repair.md`. Frozen `10e4d2f89a342df962dc9592c120db443d112292`
+is undergoing current pre-gate; Linux A/B remains queued behind Phase6.
+
+Parallel cache-only work implements the closed original native55 runner and the
+explicit original Root installer invocation; both require review and owner-qualified
+integration. No production/activation, account sign-in, phase acceptance or merge
+is claimed. Full Phase7 remains OPEN and work continues without routine handover.

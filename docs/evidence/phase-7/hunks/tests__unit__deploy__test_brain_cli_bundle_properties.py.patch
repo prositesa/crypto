@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_bundle_properties.py b/tests/unit/deploy/test_brain_cli_bundle_properties.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..1a15056c6f4d49abc011974a15274e66b513f649
+index 0000000000000000000000000000000000000000..d36c5c06b840f9e9b3e905e36501c8e36df0500a
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_bundle_properties.py
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,298 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""Bounded byte properties for the IMAGE verifier; synthetic approvals only.
 +
@@ -248,3 +248,57 @@ index 0000000000000000000000000000000000000000..1a15056c6f4d49abc011974a15274e66
 +        assert path.read_bytes() == payload
 +
 +    check()
++
++
++def test_original_contract_constants_are_literal_pinned() -> None:
++    """Keep fixture values independent of the subject code under test."""
++    assert builder.ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
++    assert builder.MANIFEST_MEMBER == "manifest.json"
++    assert (
++        frozenset(
++            {
++                "INSTALL_INPUT",
++                "MANIFEST_BINDING",
++                "TAR_TRUNCATED",
++                "ELF_TARGET",
++                "INTAKE_FILE",
++                "TAR_TRAILING_DATA",
++                "INTAKE_SIZE",
++                "INTAKE_CHANGED",
++                "TAR_HEADER",
++                "INTAKE_IO",
++                "TAR_MEMBER_META",
++                "LIST_PARENT",
++                "INSTALL_BUSY",
++                "INSTALL_IO",
++                "INTAKE_PARENT",
++                "TAR_SIZE",
++                "INSTALL_TARGET_DIFFERS",
++                "BUNDLE_INPUT",
++                "ARTIFACT_SIZE",
++                "INTAKE_DIGEST",
++                "GZIP_TRUNCATED",
++                "INSTALL_NOT_ROOT",
++                "CLI_INSTALL_HANDOFF_HELD",
++                "BUNDLE_SIZE",
++                "TAR_DIGEST",
++                "ELF_HEADER",
++                "INSTALL_TARGET_RACE",
++                "TAR_MEMBER_SET",
++                "ARTIFACT_DIGEST",
++                "GZIP_INVALID",
++                "INSTALL_TREE_DIGEST",
++                "GZIP_SECOND_MEMBER",
++                "INSTALL_PARENT",
++                "GZIP_TRAILING_BYTES",
++                "MANIFEST_INVALID",
++                "INTAKE_RECORD",
++                "TAR_MEMBER_TYPE",
++                "INTAKE_BYTES",
++                "BUNDLE_NOT_APPROVED",
++                "GZIP_ENVELOPE",
++                "TAR_NOT_USTAR",
++            }
++        )
++        == install.REFUSALS
++    )

@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..899613e78a910e73d5965556aa1f783474dd4c3e
+index 0000000000000000000000000000000000000000..7f010679b04a6a238c4b6f453ded37a19a7ab19e
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_install.py
-@@ -0,0 +1,2463 @@
+@@ -0,0 +1,2491 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""IMAGE CLI bundle verifier and tree installer controls (B10).
 +
@@ -1045,7 +1045,7 @@ index 0000000000000000000000000000000000000000..899613e78a910e73d5965556aa1f7834
 +    assert install.CLI_PENDING == release.CLI_PENDING
 +    assert install._CLI_FIELDS == release._CLI_FIELDS
 +    assert install.CLI_GZIP_HEADER == release.CLI_GZIP_HEADER == install.GZIP_HEADER
-+    assert install._RELEASES == release.RELEASES
++    assert str(install._RELEASES) == str(release.RELEASES) == "/data/releases"
 +    assert (install._INTAKE_OWNER, install._INTAKE_GROUP) == (
 +        release.DEPLOY_UID,
 +        release.RELEASE_GROUP,
@@ -2467,3 +2467,31 @@ index 0000000000000000000000000000000000000000..899613e78a910e73d5965556aa1f7834
 +    if sys.argv[1:] != ["--root-native-cli-install"]:
 +        raise RuntimeError("explicit --root-native-cli-install fixture mode required")
 +    _native_cli_install_main()
++
++
++def test_original_contract_constants_are_literal_pinned() -> None:
++    """Keep fixture values independent of the subject code under test."""
++    assert install.TREE_FORMAT == "brain.cli.tree.v1"
++    assert builder.INSTALLED_TREE_FORMAT == "brain.cli.tree.v1"
++    assert install.GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++    assert verifier.GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++    assert install.CLI_BUNDLE == "bundle.tar.gz"
++    assert release.CLI_BUNDLE == "bundle.tar.gz"
++    assert install.CLI_RECORD == "record.json"
++    assert release.CLI_RECORD == "record.json"
++    assert install.CLI_PENDING == "ROOT_INSTALL_PENDING"
++    assert release.CLI_PENDING == "ROOT_INSTALL_PENDING"
++    assert install.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++    assert release.CLI_GZIP_HEADER == b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"
++    assert str(release.RELEASES) == "/data/releases"
++    assert release.DEPLOY_UID == 1003
++    assert release.RELEASE_GROUP == 1004
++    assert builder.ARTIFACT_MEMBER == "artifact/claude_linux_arm64"
++    assert builder.MANIFEST_MEMBER == "manifest.json"
++    assert install.MANIFEST_MEMBER == "manifest.json"
++    assert (
++        builder.APPROVED_SHA256
++        == "24caa9e6ff13bf227049a2626f1c816fc895023050f0ec3b12dbf14d897367e0"
++    )
++    assert builder.BUNDLE_FORMAT == "trader.cli-bundle.v1"
++    assert install.BUNDLE_FORMAT == "trader.cli-bundle.v1"

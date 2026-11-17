@@ -1,9 +1,9 @@
 diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d1833f20a
+index 0000000000000000000000000000000000000000..8eaa721060fbba06147075635435f1f391c289cd
 --- /dev/null
 +++ b/tests/unit/deploy/test_brain_cli_install.py
-@@ -0,0 +1,1964 @@
+@@ -0,0 +1,2083 @@
 +# ruff: noqa: INP001 - standalone deploy-test namespace, no new package marker.
 +"""IMAGE CLI bundle verifier and tree installer controls (B10).
 +
@@ -1086,6 +1086,13 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +            id="group-file",
 +        ),
 +        pytest.param(
++            _details(stat.S_IFDIR, 0o750, gid=1003, links=2),
++            stat.S_IFDIR,
++            0o750,
++            "INTAKE_PARENT",
++            id="group-directory",
++        ),
++        pytest.param(
 +            _details(stat.S_IFREG, 0o644), stat.S_IFREG, 0o640, "INTAKE_FILE", id="mode-0644"
 +        ),
 +        pytest.param(
@@ -1118,6 +1125,94 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +    with pytest.raises(install.CliInstallError) as caught:
 +        install._deploy_owned(details, kind, mode, code=code)
 +    assert caught.value.code == code
++
++
++@pytest.mark.parametrize("site", ["open", "owner"])
++def test_intake_directory_maps_open_and_owner_refusals(
++    site: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # Mutant: change either caller's code="INTAKE_PARENT" to another closed code.
++    held: list[int] = []
++    details = _details(stat.S_IFDIR, 0o750, uid=0)
++
++    def opening(_name: str, _flags: int, *, dir_fd: int) -> int:
++        assert dir_fd == 31
++        if site == "open":
++            raise OSError(errno.ENOENT, "synthetic missing directory")
++        return 41
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "open", opening)
++        patch.setattr(os, "fstat", lambda _descriptor: details)
++        with pytest.raises(install.CliInstallError, match=r"^INTAKE_PARENT$") as caught:
++            install._intake_directory(31, VERSION, held)
++    assert caught.value.__cause__ is None
++    assert held == ([] if site == "open" else [41])
++
++
++@pytest.mark.parametrize("site", ["open", "owner"])
++def test_intake_file_maps_open_and_owner_refusals(
++    site: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # Mutant: change either caller's code="INTAKE_FILE" to another closed code.
++    closed: list[int] = []
++    details = _details(stat.S_IFREG, 0o640, uid=0)
++
++    def opening(_name: str, _flags: int, *, dir_fd: int) -> int:
++        assert dir_fd == 31
++        if site == "open":
++            raise OSError(errno.ENOENT, "synthetic missing file")
++        return 41
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "open", opening)
++        patch.setattr(os, "fstat", lambda _descriptor: details)
++        patch.setattr(os, "close", closed.append)
++        with pytest.raises(install.CliInstallError, match=r"^INTAKE_FILE$") as caught:
++            install._intake_file(31, install.CLI_RECORD, install._MAX_RECORD)
++    assert caught.value.__cause__ is None
++    assert closed == ([] if site == "open" else [41])
++
++
++@pytest.mark.parametrize("site", ["walk", "owner", "read"])
++def test_read_intake_maps_parent_and_read_refusals(
++    built: Built, site: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    # Mutants: change the walk/release-owner code, or remove the OSError -> INTAKE_IO map.
++    assert _row().tar_sha256 == built.report["tar_sha256"]
++    closed: list[int] = []
++    details = _details(stat.S_IFDIR, 0o755, uid=0 if site == "owner" else 1003)
++
++    def walk(path: Path, *, code: str) -> int:
++        assert path == install._RELEASES
++        assert code == "INTAKE_PARENT"
++        if site == "walk":
++            raise install.CliInstallError(code)
++        return 41
++
++    def directory(parent: int, name: str, held: list[int]) -> int:
++        assert parent == 41
++        assert name in (install.CLI_INTAKE, PROVIDER, VERSION)
++        assert held == [41]
++        return 41
++
++    def failing_read(directory: int, name: str, maximum: int) -> bytes:
++        assert directory == 41
++        assert name == install.CLI_RECORD
++        assert maximum == install._MAX_RECORD
++        raise OSError(errno.EIO, "synthetic read failure")
++
++    expected = "INTAKE_IO" if site == "read" else "INTAKE_PARENT"
++    with monkeypatch.context() as patch:
++        patch.setattr(install, "_walk", walk)
++        patch.setattr(install, "_intake_directory", directory)
++        patch.setattr(install, "_intake_file", failing_read)
++        patch.setattr(os, "fstat", lambda _descriptor: details)
++        patch.setattr(os, "close", closed.append)
++        with pytest.raises(install.CliInstallError, match=f"^{expected}$") as caught:
++            install._read_intake(PROVIDER, VERSION, _row())
++    assert caught.value.__cause__ is None
++    assert closed == ([] if site == "walk" else [41])
 +
 +
 +def test_install_from_intake_refuses_nonroot_before_any_effect(tmp_path: Path) -> None:
@@ -1175,11 +1270,11 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +    "INSTALL_TARGET_RACE": "test_publication_never_replaces_an_existing_name",
 +    "INSTALL_IO": "_native_io_cleanup",
 +    "LIST_PARENT": "test_listing_refuses_an_unprotected_bin_root",
-+    "INTAKE_PARENT": "test_intake_entries_are_exactly_deploy_owned",
-+    "INTAKE_FILE": "test_intake_entries_are_exactly_deploy_owned",
++    "INTAKE_PARENT": "test_intake_directory_maps_open_and_owner_refusals",
++    "INTAKE_FILE": "test_intake_file_maps_open_and_owner_refusals",
 +    "INTAKE_SIZE": "_native_intake_read_refusals",
 +    "INTAKE_CHANGED": "_native_intake_read_refusals",
-+    "INTAKE_IO": "_native_intake_read_refusals",
++    "INTAKE_IO": "test_read_intake_maps_parent_and_read_refusals",
 +    "INTAKE_RECORD": "test_intake_record_is_closed_canonical_and_bound_to_the_request",
 +    "INTAKE_BYTES": "test_intake_binding_refuses_other_bytes",
 +    "INTAKE_DIGEST": "test_intake_binding_refuses_other_bytes",
@@ -1893,6 +1988,19 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +    ]
 +
 +
++def _native_intake_record_size(releases: Path, bin_root: Path, built: Built) -> list[str]:
++    # The record has its own cap. Removing its bound admits the bytes to the JSON
++    # parser and changes the refusal to INTAKE_RECORD, so the code assertion bites.
++    _intake, _version, _bundle, record = _intake_paths(releases)
++    original = record.read_bytes()
++    record.write_bytes(b" " * (install._MAX_RECORD + 1))
++    assert record.lstat().st_size == install._MAX_RECORD + 1
++    _intake_refused(releases, bin_root, "INTAKE_SIZE")
++    record.write_bytes(original)
++    _assert_intake(releases, built.bundle)
++    return ["actual_intake_record_over_bound_refused"]
++
++
 +def _native_intake_install(releases: Path, bin_root: Path, built: Built) -> list[str]:
 +    pin = _row().installed_tree_sha256
 +    target = bin_root / PROVIDER / VERSION
@@ -1921,6 +2029,16 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +def _native_cli_install_main() -> None:
 +    if sys.platform != "linux" or os.geteuid() != 0:
 +        raise RuntimeError("ROOT_NATIVE_INFRA: actual Linux root required")
++    # Measure the ambient ancestors before creating any fixture: the installer requires
++    # both to be real root-owned directories at one of these two fixed modes.
++    for ancestor in (Path("/"), Path("/run")):
++        details = ancestor.lstat()
++        if (
++            not stat.S_ISDIR(details.st_mode)
++            or details.st_uid != 0
++            or stat.S_IMODE(details.st_mode) not in (0o711, 0o755)
++        ):
++            raise RuntimeError(f"ROOT_NATIVE_INFRA: unprotected ancestor {ancestor}")
 +    root = Path(tempfile.mkdtemp(prefix="brain-cli-install-fixture-", dir="/run"))
 +    root.chmod(0o755)
 +    try:
@@ -1947,6 +2065,7 @@ index 0000000000000000000000000000000000000000..086bdd1f2bfb8cca8c8aeb3a98faf35d
 +            controls += _native_intake_parent_refusals(root, releases, bin_root)
 +            controls += _native_intake_file_refusals(root, releases, bin_root)
 +            controls += _native_intake_read_refusals(releases, bin_root, built)
++            controls += _native_intake_record_size(releases, bin_root, built)
 +            controls += _native_intake_install(releases, bin_root, built)
 +        print(  # noqa: T201 - explicit supplemental native report.
 +            json.dumps(

@@ -1469,7 +1469,7 @@ def red(check: Callable[[ModuleType], None], module: ModuleType) -> bool:
     """True when ``check`` fails on ``module``."""
     try:
         check(module)
-    except Exception:  # noqa: BLE001 - any failure of the control is RED
+    except (Exception, pytest.fail.Exception):  # noqa: BLE001 - assertion failures kill mutants
         return True
     return False
 

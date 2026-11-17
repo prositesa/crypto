@@ -853,6 +853,54 @@ class AccountStatusReportV1(WireModel):
         return self
 
 
+CURRENT_STATUS_OPERATION_VERSION: Final = 2
+
+
+def _current_status_operation_version(value: object) -> int:
+    if type(value) is not int or value != CURRENT_STATUS_OPERATION_VERSION:
+        raise ValueError("only native integer current STATUS operation version2 is spoken")
+    return value
+
+
+CurrentStatusOperationVersion = Annotated[
+    StrictInt, BeforeValidator(_current_status_operation_version)
+]
+
+
+class AccountStatusCheckV2(WireModel):
+    """Current-account STATUS DATA only; no sign-in, permit or execution authority."""
+
+    operation_version: CurrentStatusOperationVersion
+    account_id: AccountId
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+
+
+class AccountStatusReportV2(WireModel):
+    """Closed current-account result DATA, never a native completed receipt."""
+
+    operation_version: CurrentStatusOperationVersion
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    installed: StrictBool
+    cli_version: VersionText | None
+    tree_sha256: Sha256Hex | None
+    version_ok: StrictBool | None
+    signed_in: StrictBool | None
+    auth_method: WireCode | None
+    reason: BrainReason | None
+    observed_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        ProviderStatusReport.model_validate(
+            {name: getattr(self, name) for name in ProviderStatusReport.model_fields}, strict=True
+        )
+        return self
+
+
 # Distinct HUMAN account-operation DATA. Native producers own all authority.
 AccountOperationPurpose = Literal["LOGOUT", "REMOVE"]
 AccountOperationReason = Literal[
@@ -1308,6 +1356,13 @@ _ACCOUNT_STATUS_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = Mapping
     }
 )
 
+_CURRENT_ACCOUNT_STATUS_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
+    {
+        LinkVerb.ACCOUNT_CHECK: AccountStatusCheckV2,
+        LinkVerb.STATUS_REPORT: AccountStatusReportV2,
+    }
+)
+
 _PURPOSE_OF_VERB: Final[Mapping[LinkVerb, CallPurpose]] = MappingProxyType(
     {LinkVerb.CALL_REQUEST: CallPurpose.DECISION, LinkVerb.PROBE_CANARY: CallPurpose.PROBE}
 )
@@ -1353,6 +1408,7 @@ class LinkFrame:
         if not isinstance(verb, LinkVerb) or (
             type(self.body) is not LINK_BODY_MODELS[verb]
             and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+            and type(self.body) is not _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
             and not (
                 verb is LinkVerb.SIGNOUT
                 and type(self.body)
@@ -1380,6 +1436,8 @@ def _status_body_bound(data: bytes) -> None:
 
 def _status_encode_body(verb: LinkVerb, body: WireModel) -> dict[str, object]:
     model = _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+    if type(body) is _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb):
+        model = _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
     if model is None or type(body) is not model:
         raise FrameError(FrameFault.BAD_BODY, "the STATUS body is not the model of the verb")
     data: dict[str, object] = dict(body.__dict__)
@@ -1449,7 +1507,10 @@ def encode_frame(frame: LinkFrame) -> bytes:
     }:
         LinkFrame.__post_init__(frame)
         body = _account_operation_encode(frame.body)
-    elif isinstance(frame.body, (AccountStatusCheckV1, AccountStatusReportV1)):
+    elif isinstance(
+        frame.body,
+        (AccountStatusCheckV1, AccountStatusReportV1, AccountStatusCheckV2, AccountStatusReportV2),
+    ):
         LinkFrame.__post_init__(frame)
         body = _status_encode_body(frame.verb, frame.body)
     else:
@@ -1525,6 +1586,11 @@ def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
         except ValidationError as exc:
             raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
     operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
+    if (
+        type(body.get("operation_version")) is int
+        and body["operation_version"] == CURRENT_STATUS_OPERATION_VERSION
+    ):
+        operation = _CURRENT_ACCOUNT_STATUS_BODY_MODELS.get(verb)
     model = LINK_BODY_MODELS[verb] if operation is None else operation
     data = canonical_bytes(body)
     if operation is not None:

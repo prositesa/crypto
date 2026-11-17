@@ -923,3 +923,6 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
   journal, log and archive path, not only its parent directory. Keep ordinary paths
   below the measured host limit; use a short unique run label before launch. Preserve
   an actual overlong-path failure and revalidate unfinished dynamic input fences on retry.
+- A deterministic current-status operation ID consumes exact frozen metadata DATA, revalidating every strict native primitive at hash consumption even after construction. The value object and matching ID grant no STATUS, current receipt, Root, execution or trigger authority. Keep each paired codec/version separate and old validators exact. Any changed SafeBox file and newly added SafeBox test move with their exact FILE hash rows in the same ordinary source commit; preserve other row kinds, order, PIN bindings and lock values.
+
+- Git porcelain status is a fixed-column record: preserve its leading spaces and split raw lines before reading the path. Trim scalar hashes only, never the complete status output. A parsing/ownership refusal stops before staging; preserve the raw observation and verify the empty index before correcting the orchestration.

@@ -424,3 +424,7 @@ line raised UnicodeDecodeError outside the explicit refusal type. The narrow fix
 invalid ASCII before the unchanged strict object-ID validator rejects it; only that failed
 control is rerun. The public-WIP control remains unexecuted for unchanged Linux qualification,
 not a pass or a reason to weaken its fixture/assertions. Original results stay preserved.
+
+The exact formerly failing non-ASCII control passed once on fresh frozen66e66c9a70
+(0.25s), with HEAD/index/four input hashes and module origins unchanged. The original
+30 passes were reused; no fresh32/full-gate result or Windows setup-error correction is claimed.

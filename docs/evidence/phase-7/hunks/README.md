@@ -15,25 +15,27 @@ native window, a provider run, a sign-in or phase acceptance.
 
 | Patch | Target path | Base commit | Blob on base | Open branches changing the file | Covering tests | Slice |
 |---|---|---|---|---|---|---|
-| `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c |
+| `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row), `test_brain_cli_install.py` (intake fixture). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c |
 | `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c |
 | `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, round 5 r5a |
 | `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 33 test functions, 112 items, plus the native root mode `--root-native-cli-install` (47 named controls) | r4b, round 5 r5a |
+
+| `deploy__router__Dockerfile.patch` | `deploy/router/Dockerfile` | `e5db4c059501e2168758daa4c4664ac25f57e7e4` | see RECORD-r5b | held Phase 5/6 image owner | image/entrypoint controls | r5b |
+| `deploy__router__.dockerignore.patch` | `deploy/router/.dockerignore` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | image-context controls | r5b |
+| `scripts__deploy__build_image_context.py.patch` | `scripts/deploy/build_image_context.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | `test_image_context.py` | r5b |
+| `scripts__container_checks.py.patch` | `scripts/container_checks.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | `test_container_checks.py` | r5b |
+| `tests__unit__deploy__test_image_context.py.patch` | `tests/unit/deploy/test_image_context.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself | r5b |
+| `tests__unit__deploy__test_entrypoint_static.py.patch` | `tests/unit/deploy/test_entrypoint_static.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself, including r6b transitive loader/ancestor | r5b/r6b |
+| `tests__unit__deploy__test_container_checks.py.patch` | `tests/unit/deploy/test_container_checks.py` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | itself | r5b |
 
 The two brain_cli_install rows are delivered (r4b in round 4, extended by r5a in round 5). Their
 record, with every measurement, design note and the code/control/mutant table, is
 [RECORD-r4b-brain-cli-install.md](RECORD-r4b-brain-cli-install.md). Measured in round 5:
 
-- Both patches are pure new-file diffs; both paths are absent on origin/main `c809013a9` and on
-  the lane head `cbde3ecff`.
-- `git apply --check -v` and `git apply -v` are clean on `c809013a9` and on `cbde3ecff` with the
-  two r4c patches above applied first. The applied files are blob
-  `0a8c058997afd355fa2f13191c0993064cc84f8e` (module, 945 lines, SHA256
-  `9205413daef33effe65680aab187f811d65d8f3735f3dd546d54e3dfd5d01616`) and blob
-  `086bdd1f2bfb8cca8c8aeb3a98faf35d1833f20a` (tests, 1964 lines, SHA256
-  `2f9448735fb94a3e4bff00aab2d86e36f68cd9a4223ce8e3f2ad24039eb97744`). Patch SHA256s:
-  `d7bd757417cb6e69c8152c152f87470ee6bb0ecc44e389f9a591b3d82d6e8941` (module) and
-  `d391d6bec982b0bc85a4e73b7789528abf4976fd5f4fd8f229e83938083a91d4` (tests).
+- Both patches are pure new-file diffs. Current patch/applied hashes and counts belong
+  to [RECORD-r4b-brain-cli-install.md](RECORD-r4b-brain-cli-install.md); the current census
+  identities belong to [RECORD-r5b-image-census.md](RECORD-r5b-image-census.md). Those records
+  are authoritative when a later control changes a hunk. Earlier hashes remain in Git history.
 - The test hunk needs, before it, the lane builder and verifier (`scripts/deploy/
   build_claude_bundle.py`, `verify_claude_bundle.py`) and the r4c `trader_release.py` patch:
   it binds the IMAGE copies of the intake constants to `trader_release` (lesson 10) and writes
@@ -106,11 +108,11 @@ main) and `tests/unit/deploy/test_brain_runner_release_access.py` (`612efdbe` th
    DATA. Its test hunk needs step 1 and the lane builder and verifier applied first. Who invokes
    `install_from_intake` as root stays HELD: `main(["install"])` and `install_from_handoff()`
    still refuse `CLI_INSTALL_HANDOFF_HELD`.
-3. **Image census, slice r5b** (planned, not in this round): copy `trader_release.py` and
-   `brain_cli_install.py` into the image (`ROUTER_FILES` in
-   `scripts/deploy/build_image_context.py` lines 44-66, `deploy/router/.dockerignore`, the
-   `Dockerfile` COPY rows), point the deploy `ForceCommand` at `trader_release.py`, and add the
-   `scripts/container_checks.py` rows, with the tests that pin those censuses.
+3. **Image census, slice r5b** (delivered as seven patches below): copy only
+   `brain_cli_install.py` into the image, update `ROUTER_FILES`, `.dockerignore`, the
+   Dockerfile COPY row and the `scripts/container_checks.py` source/baked sets with their
+   tests. `trader_release.py` stays out of this image change. The deploy `ForceCommand`
+   and release-channel invocation remain with the Phase 5/6 owner.
 
 `cli-activate` (L0 probe, lockdown probe, canary, `brain.cli.activate` through core) is BLOCKED,
 measured on origin/main `c809013a9`: no CLI consumes a `current` link. `deciders.toml` line 25

@@ -384,15 +384,14 @@ docs/spec/readme-answers.md.
 
 ## Native route, as measured in scripts/linux_gate.py
 
-Read from the source at origin/main 81162dc26 (the lane copy is identical): `router-pytest`
-takes `--leg A|B` (required), `--label`, `--root-control` (si9-fd3, sbox-installed-role or
-sbox-installed-metadata) and the remainder after `--` (node ids under tests/ plus -k, -m, -x,
--q, -v only); `router-gate` takes `--label` only. There is NO target selector: the host is
-`ROUTER_TEST_HOST` (root@172.31.0.3) or test_host/test_port of the deploy manifest, and
-`target_problems` refuses every target whose host name is not `trader-test`. trader-test2 and
-trader-test3 stay unusable until the closed test/test2/test3 selector and its measured
-parallel probe are accepted; until then at most 2 native jobs run at a time. trader-vps is
-never a target. The test containers run the TEST-ONLY image 0.1.3, not the B10 brain image.
+Source rechecked at origin/main `273df2b858` on 2026-11-17. `router-pytest` takes
+`--leg A|B`, `--label`, `--root-control` (si9-fd3, sbox-installed-role or
+sbox-installed-metadata) and its validated test arguments; `router-gate` takes `--label`.
+There is no target selector or native CLI-installer root control. The target is the
+configured throwaway `trader-test` container (172.31.0.3), and the runner rejects the
+product container. One native job runs at a time. Root-P6 currently owns that queue;
+P7 submits no native job under the present claim. Historical test2/test3 proposals are
+not an available route. Read the current HANDOFF for image/version and capacity facts.
 
 | Plan rehearsal item | Native route today | State |
 |---|---|---|
@@ -418,8 +417,8 @@ never a target. The test containers run the TEST-ONLY image 0.1.3, not the B10 b
    delegated to the assistants" (2026-11-05) an assistant may deploy only source whose gates are
    GREEN on that exact source, through the official tools; creating or starting the brain
    container stays his RouterOS act.
-6. Sign in to Claude from the portal (Brains, then Claude, then add account, then sign in), then
-   test.
+6. At the acceptance step only, sign in once through the portal
+   (SIGNIN-AT-P7-P8-ACCEPTANCE-20261113), then run the prepared account check and canary.
 7. Enable Claude: the chip shows its plan's status; he confirms.
 8. Set the models.
 9. Enable the early brain at the ramp (C33).
@@ -438,7 +437,7 @@ GO LIVE and any LIVE money stay his own act; B12 is read-only and does not inclu
 | the RouterOS log shows transitions only | the running pair |
 | market data is unaffected | the running pair; trader-vps holds the production archive and tape and is never a test target |
 
-Exact blockers, measured at origin/main 81162dc26:
+Exact blockers, rechecked at origin/main `273df2b858` (2026-11-17):
 
 - `trader_release.py` `command()` accepts status, list, install, rollback, logs, backup, pair,
   have <digests>, activate <version> and prune --keep N: there is no cli-install, cli-activate
@@ -461,3 +460,17 @@ Exact blockers, measured at origin/main 81162dc26:
 2. Root integrates the Phase 7 hunks after the 5/6 input and role qualification.
 3. B6-B11 and HB1-HB5; B10 with its bundle, tree pin and cli-install; then B12.
 4. Then the user acts above, in their order, and the acceptance items on the router.
+
+## Current bounded check evidence (2026-11-17)
+
+On lane source `0eb40fd6b`, the two existing Linux affected-scope legs each passed 1,521
+cases. The existing router B run also passed 1,521 with its run directory removed, but
+its receipt is explicitly `DIAGNOSTIC_NOT_QUALIFYING`. It is retained target-hardware
+measurement, not phase or root-installer acceptance. The three paths are architecture,
+the bundle builder tests and the offline verifier tests. They do not include the unapplied
+installer/census hunks. No passed scope is replayed solely to refresh this document.
+
+The underlying build-context source still counts 21 router files, 30 total inputs; the
+proposed census adds the installer. The earlier count sentence above is retained under
+its original owner's lease; it is not used as current acceptance evidence. Current hunk
+hashes and applied-source identities are the two RECORD files in the hunk index.

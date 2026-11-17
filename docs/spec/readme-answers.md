@@ -1946,3 +1946,21 @@ Decision DOCUMENT-EVERY-ACTION-20261113: the user reaffirmed documenting everyth
 ### 2026-11-13 — Execution feedback and clock clarification
 
 User reaffirmed continuing Phase5 closure and objected to repeated discovery/status narration without completion. Keep detailed actions and failures in existing evidence/HANDOFF, report concrete completed results/blockers briefly, and own assistant-authored test setup errors. Clarification: the observed changing Root.clock is an internal time-synchronization snapshot, distinct from changing market prices and from executable Clock identity. Normal market/clock publications continue; stale decisions must be handled through the original bounded/no-effect path only when actual origin/lifetime is authenticated. This feedback grants no Clock, risk, timeout, financial, gate, LIVE or acceptance waiver. Phase5 is still OPEN until all required acceptance completes.
+
+
+## 2026-11-17 - Stop phases 7 through 20 until phases 5 and 6 close
+
+Decision PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117. The user explicitly ordered:
+
+1. «وقّف شغل المراحل7إلى20، واحفظحالتهافيHANDOFF، وكمّلهابعدإغلاق5و6».
+2. «الطريقالكاملللمرحلة5أولويةأولىولهأولدورعلىالراوتر».
+3. «المرحلة6تكملوالأولويةللييخدمالطريقالكامل».
+4. «ادمجتفعيلالحاوياتالثلاثفورًا لأنهيسرعالاثنين».
+
+This supersedes all earlier Phase7-20 continuation and parallel-development permissions while Phases5/6 remain open. Stop their source work, tests, builds, provider actions and helpers now; only preserving existing state, HANDOFF, commits and sync is permitted. Preserve every branch, pending patch, artifact and failure. Resume those same saved phases after full closure of5/6 under the existing ordered-continuation instruction; no new routine handover question is required. Explicit provider opt-ins, sign-in and LIVE restrictions remain unchanged.
+
+The full protected Phase5 path (startup, one PAPER order, durable save, restart, correct recovery) has first priority and the first available qualified native router run. Phase6 continues with priority for its actual prerequisites and producers supporting that path. A Phase6 component run must not take the first native turn from a ready full-path Phase5 run. Root-P5 coordinates the priority queue; Root-P6 supports it.
+
+Give the standalone test-container target selector immediate review/integration/merge priority so all three existing test containers can serve5/6. Resolve its actual dependencies and required source review, checks and verified ordinary merge without another user approval question; this instruction does not label unfinished checks GREEN or permit tests in the product container. Use the official native router runner, preserve existing runs/locks, and record actual target/capacity qualifications. RouterOS operations remain the user's act.
+
+Existing Full203 continues unless it conflicts with Phase5's hardware queue. Work that is genuinely required by5/6, such as the already claimed private pre-gate history fix and the test-target selector, belongs explicitly to the5/6 team; it is not permission to keep a later-phase chat or helper doing phase work. Stop messages alone are not proof of idle: record the owners' actual saved handoffs and helper termination acknowledgments. The user's further observation was «اشوفمحادثات7و8و9شغالهلسه».

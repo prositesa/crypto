@@ -2053,3 +2053,48 @@ The user showed Binance's Smart Money / top traders page (7-day PnL and ROI of l
 ## 2026-11-17 - trader-test .3 goes back to Codex after phase 17's router leg
 
 Codex resumed work. Claude asked when to return .3: after phase 17's running leg, after the whole queue, or at once; the user chose «1». Decision ROUTER-RETURN-AFTER-P17-20261117, ending ROUTER-KEEP-UNTIL-USER-20261116: Claude lets the running p17 router leg finish, starts no further leg (p8, p9 and p20 stay unrun on the router), and returns .3 to Root with a HANDOFF line naming the last leg's run-directory removal and lock state.
+
+## 2026-11-17 - trader-test .3 returned to Root/Codex for Phase 5/6 tests
+
+The user clarified in the Phase 6 session: «حاويه الاختبار المفروض تكون عندك», and reaffirmed to the other Root session: «لا خلاص حاويه الاختبارات خذها انت وكمل شغلك». Decision ROUTER-RETURN-TO-ROOT-20261117 supersedes ROUTER-KEEP-UNTIL-USER-20261116: the test container trader-test (.3) is returned to the Root team for the priority Phase 5/6 work. Claude had already recorded its queue stopped after Phase 17 at 00:18 UTC, with the last run directory removed and no stale lock; p8/p9/p20 were not started. Root-P5 confirmed native0 and yielded one governed native execution slot to Root-P6 while its Phase 5 repair continues.
+
+Run one frozen, qualified job at a time through the official router-pytest/router-gate runner, with START and terminal evidence in HANDOFF. Do not interrupt a running job or break its lock. This changes test scheduling; the existing source, runner, target and deployment restrictions remain in force. Root-P5 keeps the priority merge queue and coordinates its next native leg; Root-P6 currently owns the available .3 execution slot.
+
+
+## 2026-11-17 - Continue Phase 7 through full closure
+
+The user asks «انه المرحلة سبعه حتى الإغلاق الكامل شوف وين وصلت ومع فحوصات كلاودي وووو». Decision P7-FULL-CLOSURE-20261117: Codex continues the released Phase7 Claude-provider lane and its unfinished work through full closure, first reconciling Claude's existing Linux and router evidence and reusing valid passes. This is continuation authority, not a waiver of prior5/6 acceptance, phase gates, independent integrated review, verified merge, required deployment, source ownership or the SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 user-only sign-in rule. Root-P5/P6 retain their shared production and test resources; P7 resumes its disjoint buildable work without another routine handover request.
+
+
+## 2026-11-17 - Continue Phase 8 through final closure
+
+The user asks «اكمل المرحلة ٨ حتى الإغلاق النهائي». Decision P8-FULL-CLOSURE-20261117: Codex resumes the same saved Phase8 Gemini/Grok/Kimi/Codex/Copilot/local-model work, including Claude854 lanes p8/8b/8c and PR53/143, and continues through full closure with existing evidence reused. This supersedes the old pause for development of the released Phase8 scope. Prior5/6 and formal7 acceptance, disjoint ownership, original full gates, integrated independent review, verified merges, required release/deployment and SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 still apply. No early provider sign-in, paid call, LIVE, RouterOS action, or takeover of Root-P5/P6 held files/test capacity is implied.
+
+
+## 2026-11-17 - Continue Phase 7 work beyond status reports
+
+The user asks «اجل ليش وقفت دامها ما اغلقت». P7-CONTINUOUS-CLOSURE-20261117 reaffirms the existing full-closure instruction: a status question does not pause the task, and the assistant continues authorized independent preparation while a test resource is occupied. Preserve passed evidence and current source ownership; no gate, prerequisite acceptance or user-only act is waived.
+
+
+## 2026-11-17 - Continue Phase 9 through closure
+
+The user asks «اكمل المرحلة ٩ حتى الإغلاق». P9-CONTINUATION-20261117 resumes the same saved Phase9 work through full closure: existing PR31 and Claude p09 lane/round5 WIP, preserving all source and evidence. Continue independently buildable work and repair actual RED without routine handover questions. Earlier phase acceptance, current file ownership, actual gates/mutations, integrated independent review, verified merge and release/deployment remain required. Provider sign-in stays at the existing P7/P8 acceptance step; no paid/LIVE or RouterOS action is authorized by continuation.
+
+
+## 2026-11-17 - Stop phases 7 through 20 until phases 5 and 6 close
+
+Decision PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117. The user explicitly ordered:
+
+1. «وقّف شغل المراحل7إلى20، واحفظحالتهافيHANDOFF، وكمّلهابعدإغلاق5و6».
+2. «الطريقالكاملللمرحلة5أولويةأولىولهأولدورعلىالراوتر».
+3. «المرحلة6تكملوالأولويةللييخدمالطريقالكامل».
+4. «ادمجتفعيلالحاوياتالثلاثفورًا لأنهيسرعالاثنين».
+
+This supersedes all earlier Phase7-20 continuation and parallel-development permissions while Phases5/6 remain open. Stop their source work, tests, builds, provider actions and helpers now; only preserving existing state, HANDOFF, commits and sync is permitted. Preserve every branch, pending patch, artifact and failure. Resume those same saved phases after full closure of5/6 under the existing ordered-continuation instruction; no new routine handover question is required. Explicit provider opt-ins, sign-in and LIVE restrictions remain unchanged.
+
+The full protected Phase5 path (startup, one PAPER order, durable save, restart, correct recovery) has first priority and the first available qualified native router run. Phase6 continues with priority for its actual prerequisites and producers supporting that path. A Phase6 component run must not take the first native turn from a ready full-path Phase5 run. Root-P5 coordinates the priority queue; Root-P6 supports it.
+
+Give the standalone test-container target selector immediate review/integration/merge priority so all three existing test containers can serve5/6. Resolve its actual dependencies and required source review, checks and verified ordinary merge without another user approval question; this instruction does not label unfinished checks GREEN or permit tests in the product container. Use the official native router runner, preserve existing runs/locks, and record actual target/capacity qualifications. RouterOS operations remain the user's act.
+
+Existing Full203 continues unless it conflicts with Phase5's hardware queue. Work that is genuinely required by5/6, such as the already claimed private pre-gate history fix and the test-target selector, belongs explicitly to the5/6 team; it is not permission to keep a later-phase chat or helper doing phase work. Stop messages alone are not proof of idle: record the owners' actual saved handoffs and helper termination acknowledgments. The user's further observation was «اشوفمحادثات7و8و9شغالهلسه».
+

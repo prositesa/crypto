@@ -505,3 +505,19 @@ This closes the Linux offline two-build item on the unchanged builder/verifier s
 The binary was neither executed nor installed, no signature was claimed, and candidate
 tree identity is still not a measured installed-tree pin. Root/native install and final
 phase acceptance remain OPEN. Earlier Windows evidence stays historical.
+
+
+### First round6 Linux outcomes
+
+- `P7-R6-VERIFIER-A-20261117`: the whole changed offline-verifier test file passed84
+  cases, no failures/skips/deselection, on frozen `7a6b86a5e5`. All2,507 physical files,
+  Git/index identity and receipt stayed fixed. Raw SHA256
+  `aa6fd525333043954391b5d83e23e22443479e34a08236dd7422ecc11cfbb63a`.
+- `P7-HUNK-FIRST-A-20261117`: four first assembled-hunk files passed205 on frozen
+  `7c4d2f08fc`, clean identity, raw SHA256
+  `35b1c090bdf8c8f3237646671c35ff2a520cdca0fdf1eed5ac78a2b837364744`.
+  This is DIAGNOSTIC_NOT_QUALIFYING, and predates the installer/intake cleanup repairs.
+  It cannot close their source-review findings or qualify the future repaired source.
+
+Both owned containers retired. B for the offline verifier and the repaired hunk scope remain
+next. Details/raw logs: `.cache/p7-claude-provider/continuation-20261117/first-linux-results.json`.

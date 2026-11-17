@@ -55,6 +55,8 @@ from trader_domain.brain_records import (
     AiDispatchRecord,
     CandidateRecord,
     CheckStatus,
+    CycleFinishedRecord,
+    CycleRequestState,
     CycleStartedRecord,
     CycleStartedRecordV2,
     DecisionRecord,
@@ -76,6 +78,7 @@ _ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
 _PERIOD_MS: Final = 900_000
 _NS_PER_MS: Final = 1_000_000
 _DAY_MS: Final = 86_400_000
+_MAX_CLEANUP_MS: Final = 10_000
 
 
 class DiscussionRefusedError(RuntimeError):
@@ -251,6 +254,47 @@ def episode_ledger(entries: Sequence[JournalEntry], episode_id: str) -> EpisodeL
     return EpisodeLedger(tuple(debits.values()), tuple(_answer(row) for row in answers.values()))
 
 
+def _closed_forecasts(
+    entries: tuple[JournalEntry, ...], cycle_id: str
+) -> tuple[tuple[ProviderId, ForecastV1], ...]:
+    endings = [
+        (index, entry.record)
+        for index, entry in enumerate(entries)
+        if isinstance(entry.record, CycleFinishedRecord) and entry.record.cycle_id == cycle_id
+    ]
+    if len(endings) != 1:
+        raise DiscussionRefusedError("DISCUSSION_CLOSED_CYCLE_REQUIRED")
+    end_index, finish = endings[0]
+    by_hash = {entry.record_hash: (index, entry.record) for index, entry in enumerate(entries)}
+    found = []
+    for original in finish.requests:
+        if original.state is not CycleRequestState.RESULT_RECORDED:
+            continue
+        selected = by_hash.get(original.result_record_hash or "")
+        if selected is None:
+            raise DiscussionRefusedError("DISCUSSION_FORECAST_BINDING_REFUSED")
+        index, row = selected
+        if not isinstance(row, AiCallRecord) or (
+            index >= end_index
+            or row.at_utc_ns > finish.at_utc_ns
+            or row.request_id != original.request_id
+            or row.cycle_id != cycle_id
+            or row.result.provider_id is not original.provider_id
+            or row.role is not Role.FORECASTER
+        ):
+            raise DiscussionRefusedError("DISCUSSION_FORECAST_BINDING_REFUSED")
+        if row.check is CheckStatus.PARSED and row.result.output_json is not None:
+            found.append(
+                (
+                    row.result.provider_id,
+                    ForecastV1.model_validate_json(
+                        canonical_bytes(loads_strict(row.result.output_json.encode("utf-8")))
+                    ),
+                )
+            )
+    return tuple(found)
+
+
 @dataclass(frozen=True, slots=True)
 class EpisodeRun:
     decision_hash: str | None
@@ -298,11 +342,15 @@ class DiscussionEngine:
         load_pack: Callable[[str], EvidencePack | None],
         policy: EnsemblePolicy,
         routing: RoleRouting = DEFAULT_ROUTING,
+        cleanup_timeout_ms: int = 2000,
     ) -> None:
         if type(runtime) is not BrainRuntime or type(policy) is not EnsemblePolicy:
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
         if not all(callable(port) for port in (marks, exchange_ms, load_pack)):
             raise DiscussionRefusedError("DISCUSSION_OWNER_REQUIRED")
+        if type(cleanup_timeout_ms) is not int or not 1 <= cleanup_timeout_ms <= _MAX_CLEANUP_MS:
+            raise DiscussionRefusedError("DISCUSSION_CLEANUP_POLICY_REQUIRED")
+        self._cleanup_timeout_s = cleanup_timeout_ms / 1000
         self.runtime, self.clock = runtime, clock
         self._seats, self._prepare, self._marks = seats, prepare, marks
         self._exchange, self._load, self._policy, self._routing = (
@@ -315,6 +363,8 @@ class DiscussionEngine:
         self._issued: dict[str, _Issued] = {}
         self._local_absences: dict[str, RoleAnswer] = {}
         self.cleanup_debt: tuple[str, ...] = ()
+        self._cleanup_tasks: set[asyncio.Task[None]] = set()
+        self._submission_holds: set[str] = set()
 
     def _entries(self) -> tuple[JournalEntry, ...]:
         return verify_chain([entry.line() for entry in self.runtime.journal.replay()])
@@ -358,20 +408,7 @@ class DiscussionEngine:
         pack = self._load(start.pack_sha256)
         if pack is None or pack.content_sha256() != start.pack_sha256:
             raise DiscussionRefusedError("DISCUSSION_PACK_REQUIRED")
-        forecasts = [
-            (
-                row.result.provider_id,
-                ForecastV1.model_validate_json(
-                    canonical_bytes(loads_strict(row.result.output_json.encode("utf-8")))
-                ),
-            )
-            for entry in entries
-            if isinstance(row := entry.record, AiCallRecord)
-            and row.cycle_id == candidate.cycle_id
-            and row.role is Role.FORECASTER
-            and row.check is CheckStatus.PARSED
-            and row.result.output_json is not None
-        ]
+        forecasts = _closed_forecasts(entries, candidate.cycle_id)
         gated = bound[0]
         verdict = gated.verdict
         if not isinstance(verdict, Candidate):
@@ -481,8 +518,9 @@ class DiscussionEngine:
                 round_no=original.call.round_no,
             )
             answer = answers.get(repaired) if 1 in original.deadlines else answers.get(key)
-            if answer is None:
-                answer = self._local_absences.get(key)
+            observed_absence = self._local_absences.get(key)
+            if observed_absence is not None:
+                answer = observed_absence
             if answer is not None:
                 held.append(
                     RoleAnswer(
@@ -571,7 +609,7 @@ class DiscussionEngine:
             raise DiscussionRefusedError("DISCUSSION_REPAIR_MESSAGE_REFUSED")
         return context, request
 
-    def _timed_out(self, issued: _Issued, episode: Episode) -> None:
+    def _absent(self, issued: _Issued, episode: Episode, reason: BrainReason) -> None:
         call = issued.call
         self._local_absences[call.request_id] = RoleAnswer(
             call.role,
@@ -580,15 +618,60 @@ class DiscussionEngine:
             call.request_id,
             episode.pack_ref,
             None,
-            BrainReason.TIMEOUT,
+            reason,
         )
 
+    def _debt(self, request_id: str) -> None:
+        if request_id not in self.cleanup_debt:
+            self.cleanup_debt += (request_id,)
+
+    def _cleanup_done(self, task: asyncio.Task[None]) -> None:
+        self._cleanup_tasks.discard(task)
+        if not task.cancelled():
+            task.exception()
+
+    @staticmethod
+    def _cleanup_unconfirmed() -> None:
+        raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED")
+
     async def _cancel[T](self, request_id: str, future: asyncio.Future[T]) -> None:
-        await self.runtime.cancel(request_id)
-        if not future.done():
-            future.cancel()
-        elif not future.cancelled():
-            future.exception()
+        """Bound cleanup independently of the expired business deadline.
+
+        A cancellation-suppressing channel cannot force an unbounded await. Its
+        retained task and request remain explicit cleanup debt; it grants no
+        completed cancellation or provider answer.
+        """
+        task = asyncio.create_task(self.runtime.cancel(request_id))
+        self._cleanup_tasks.add(task)
+        task.add_done_callback(self._cleanup_done)
+        try:
+            done, _ = await asyncio.wait({task}, timeout=self._cleanup_timeout_s)
+            if not done:
+                self._debt(request_id)
+                task.cancel()
+                self._cleanup_unconfirmed()
+            task.result()
+        except BaseException:
+            self._debt(request_id)
+            if not task.done():
+                task.cancel()
+            raise
+        finally:
+            if not future.done():
+                future.cancel()
+            elif not future.cancelled():
+                future.exception()
+
+    def _call_deadline(self, issued: _Issued, order: CallOrder, attempt: int) -> int | None:
+        remaining_ms = order.call.deadline_ms - _integer(self._exchange())
+        deadline = issued.deadlines.get(0)
+        if remaining_ms < 0 or (deadline is not None and self._utc() > deadline):
+            if attempt == 0:
+                raise DiscussionRefusedError("DISCUSSION_CALL_DEADLINE_ELAPSED")
+            return None
+        return (
+            deadline if deadline is not None else _integer(self._utc() + remaining_ms * _NS_PER_MS)
+        )
 
     async def _attempt(
         self,
@@ -599,22 +682,17 @@ class DiscussionEngine:
         attempt: int,
         repair_message: str | None,
     ) -> str | None:
-        now = _integer(self._exchange())
-        remaining_ms = order.call.deadline_ms - now
-        if remaining_ms < 0:
-            self._timed_out(issued, episode)
-            return None
-        deadline = issued.deadlines.get(0)
+        deadline = self._call_deadline(issued, order, attempt)
         if deadline is None:
-            deadline = _integer(self._utc() + remaining_ms * _NS_PER_MS)
-        if self._utc() > deadline:
-            self._timed_out(issued, episode)
             return None
         context, request = self._context(
             issued, order, episode, pack, deadline, attempt, repair_message
         )
         issued.deadlines[attempt] = deadline
         issued.contexts[attempt] = context
+        # Nothing before this point invoked the runtime. Preparation refusal
+        # leaves no issued call and can be retried with corrected owned context.
+        self._issued[order.call.request_id] = issued
         try:
             future = self.runtime.submit(
                 BrainJob(
@@ -630,7 +708,11 @@ class DiscussionEngine:
                 )
             )
         except RuntimeRefusedError as error:
+            self._submission_holds.add(order.call.request_id)
             raise DiscussionRefusedError(error.code) from error
+        except BaseException:
+            self._submission_holds.add(order.call.request_id)
+            raise
         try:
             async with asyncio.timeout(max(0, deadline - self._utc()) / NS_PER_S):
                 receipt = await asyncio.shield(future)
@@ -640,15 +722,15 @@ class DiscussionEngine:
             try:
                 await self._cancel(request.request_id, future)
             except Exception as cleanup:
-                self.cleanup_debt += (request.request_id,)
+                self._debt(request.request_id)
                 raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED") from cleanup
-            self._timed_out(issued, episode)
+            self._absent(issued, episode, BrainReason.TIMEOUT)
             return None
         except asyncio.CancelledError:
             try:
                 await self._cancel(request.request_id, future)
             except BaseException:  # noqa: BLE001 - original cancellation must remain observable
-                self.cleanup_debt += (request.request_id,)
+                self._debt(request.request_id)
             raise
         entry = next(
             (entry for entry in self._entries() if entry.record_hash == receipt.journal_hash), None
@@ -658,6 +740,8 @@ class DiscussionEngine:
         row = entry.record
         if row.request_id != request.request_id:
             raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
+        if self._completion_late(issued, episode):
+            return None
         parsed = context.validate_result(row.result)
         return (
             parsed.message
@@ -667,6 +751,13 @@ class DiscussionEngine:
             and attempt == 0
             else None
         )
+
+    def _completion_late(self, issued: _Issued, episode: Episode) -> bool:
+        # This is the owner's actual completion observation, independent of UTC.
+        if _integer(self._exchange()) > issued.call.deadline_ms:
+            self._absent(issued, episode, BrainReason.LATE)
+            return True
+        return False
 
     async def _issue_checked(
         self, order: CallOrder, route: _Route, episode: Episode, pack: EvidencePack
@@ -681,7 +772,6 @@ class DiscussionEngine:
         self, order: CallOrder, route: _Route, episode: Episode, pack: EvidencePack
     ) -> None:
         issued = _Issued(order.call, route, {}, {})
-        self._issued[order.call.request_id] = issued
         repair = await self._attempt(issued, order, episode, pack, 0, None)
         if repair is not None:
             await self._attempt(issued, order, episode, pack, 1, repair)
@@ -708,11 +798,18 @@ class DiscussionEngine:
             except DiscussionRefusedError as error:
                 return EpisodeRun(None, error.code)
 
+    def _check_holds(self) -> None:
+        if self._submission_holds:
+            raise DiscussionRefusedError("DISCUSSION_SUBMISSION_UNCONFIRMED")
+        if self.cleanup_debt:
+            raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED")
+
     async def _run(self, episode_id: str) -> EpisodeRun:
         entries = self._entries()
         episode, pack, completed = self._open(entries, episode_id)
         if completed is not None:
             return EpisodeRun(completed, None)
+        self._check_holds()
         self._board(entries, episode)  # Refuse unknown prior dispatch before any call.
         if self._prepare is None:
             raise DiscussionRefusedError("DISCUSSION_CONTEXT_OWNER_UNAVAILABLE")

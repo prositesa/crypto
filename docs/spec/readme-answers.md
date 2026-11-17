@@ -1964,3 +1964,8 @@ Decision ROUTER-COPYABLE-CHAT-20261112: the user reiterated that RouterOS comman
 ## 2026-11-17 - Continue Phase 9 through closure
 
 The user asks «اكمل المرحلة ٩ حتى الإغلاق». P9-CONTINUATION-20261117 resumes the same saved Phase9 work through full closure: existing PR31 and Claude p09 lane/round5 WIP, preserving all source and evidence. Continue independently buildable work and repair actual RED without routine handover questions. Earlier phase acceptance, current file ownership, actual gates/mutations, integrated independent review, verified merge and release/deployment remain required. Provider sign-in stays at the existing P7/P8 acceptance step; no paid/LIVE or RouterOS action is authorized by continuation.
+
+
+## 2026-11-17 - Stop phases 7 through 20 until phases 5 and 6 close
+
+The user explicitly orders an immediate stop of all Phase7-20 source work, tests, builds and helpers until Phases5/6 close. PAUSED_BY_USER overrides P9 continuation now. Only saving existing state, HANDOFF, commits and sync is authorized; no automatic resume or later-phase exception through shared tooling. Root-P5 has priority and Root-P6 supports it. Phase9 preserves current source/evidence and resumes only on explicit instruction after prerequisites.

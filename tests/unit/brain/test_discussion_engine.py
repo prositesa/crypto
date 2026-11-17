@@ -22,6 +22,7 @@ from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE
 from tests.unit.brain.test_runtime import activation, owner
 from trader.agent.brain import candidates
 from trader.agent.brain import discussion_engine as engine
+from trader.agent.brain.debate import Episode, RoleCall
 from trader.agent.brain.discussion_engine import (
     DiscussionEngine,
     DiscussionRefusedError,
@@ -32,7 +33,7 @@ from trader.agent.brain.discussion_engine import (
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader_domain.brain_catalog import ProviderId, Role, TermsStatus
-from trader_domain.brain_ensemble import EnsemblePolicy, OutcomeKind
+from trader_domain.brain_ensemble import Candidate, EnsemblePolicy, OutcomeKind
 from trader_domain.brain_ids import episode_id_of, request_id_of
 from trader_domain.brain_records import (
     AdminVerb,
@@ -50,8 +51,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
-    from trader.agent.brain.debate import Episode, RoleCall
     from trader.agent.brain.discussion import RoundMaterial
+    from trader.agent.brain.runtime import CallReceipt
     from trader_domain.brain_context import PreparedGroundedContext
     from trader_domain.brain_pack import EvidencePack
 
@@ -89,7 +90,7 @@ def debit(chain: fixture.Chain, episode: str, *, attempt: int = 0) -> AiDispatch
             "round_no": 1,
             "attempt": attempt,
             "output_schema_id": "brain.advisor.v1",
-            "deadline_utc_ns": at + 100_000_000_000,
+            "deadline_utc_ns": fixture.OWNER_NOW_NS + 100_000_000_000,
         },
         strict=True,
     )
@@ -521,6 +522,165 @@ def test_original_preparer_context_mismatch_refuses_before_runtime_submit(tmp_pa
             assert result.reason == "DISCUSSION_ORIGINAL_CONTEXT_REFUSED"
             assert result.decision_hash is None
             assert journal.replay() == before
+            assert await instance.run(episode_id_of(cycle, fixture.BTC)) == result
+            assert journal.replay() == before
+            await runtime.close()
+
+    asyncio.run(run())
+
+
+def test_closed_forecasts_ignore_a_post_finish_parsed_contaminant() -> None:
+    chain, episode_id = prepared_chain()
+    cycle_id = CYCLE
+    before = engine._closed_forecasts(chain.entries, cycle_id)
+    late = next(entry.record for entry in chain.entries if isinstance(entry.record, AiCallRecord))
+    changed = late.model_copy(update={"at_utc_ns": fixture.OWNER_NOW_NS})
+    chain.add(changed)
+    after = engine._closed_forecasts(chain.entries, cycle_id)
+    assert before == after
+    assert len(after) == 1
+    assert episode_id == episode_id_of(cycle_id, fixture.BTC)
+
+
+def test_original_exchange_completion_deadline_overrides_unchanged_utc(tmp_path: Path) -> None:
+    clock = ManualClock(fixture.OWNER_NOW_NS)
+    chain, episode_id = prepared_chain()
+    pack = next(iter(chain.packs.values()))
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        runtime = owner(journal, clock, charter=True)
+        instance = DiscussionEngine(
+            runtime,
+            clock,
+            seats=EmptySeats(),
+            prepare=None,
+            marks=lambda _symbol: Decimal(67000),
+            exchange_ms=lambda: AS_OF_MS + 100_001,
+            load_pack=chain.packs.get,
+            policy=POLICY,
+        )
+        plan = candidates.candidate_plan(
+            chain.entries, CYCLE, load_pack=chain.packs.get, policy=POLICY
+        )
+        selected = next(item for item in plan.gated if isinstance(item.verdict, Candidate))
+        candidate = selected.verdict
+        assert isinstance(candidate, Candidate)
+        episode = Episode(CYCLE, candidate, selected.result, None, AS_OF_MS + 900_000)
+        role_call = RoleCall(
+            1,
+            Role.BULL,
+            fixture.A,
+            request_id_of(episode_id, Role.BULL, fixture.A, 0, round_no=1),
+            AS_OF_MS + 100_000,
+        )
+        issued = engine._Issued(role_call, engine._Route(fixture.A, ACCOUNT, fixture.MODEL), {}, {})
+        utc_before = clock.now_utc_ns()
+        assert instance._completion_late(issued, episode)
+        assert clock.now_utc_ns() == utc_before
+        assert instance._local_absences[role_call.request_id].reason is BrainReason.LATE
+        assert pack.pack_ref == candidate.subject.pack_ref
+
+
+class StalledCancelRuntime:
+    """Only for direct cleanup-helper control; not accepted by the engine constructor."""
+
+    def __init__(self) -> None:
+        self.entered = asyncio.Event()
+        self.cancelled = asyncio.Event()
+
+    async def cancel(self, request_id: str) -> None:
+        del request_id
+        self.entered.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            self.cancelled.set()
+
+
+def test_stalled_cleanup_has_a_finite_bound_and_retains_debt(tmp_path: Path) -> None:
+    async def run() -> None:
+        clock = ManualClock(fixture.OWNER_NOW_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock, charter=True)
+            instance = DiscussionEngine(
+                runtime,
+                clock,
+                seats=EmptySeats(),
+                prepare=None,
+                marks=lambda _symbol: None,
+                exchange_ms=lambda: AS_OF_MS,
+                load_pack=lambda _sha: None,
+                policy=POLICY,
+                cleanup_timeout_ms=1,
+            )
+            stalled = StalledCancelRuntime()
+            instance.runtime = stalled  # type: ignore[assignment] # direct helper control only
+            future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+            with pytest.raises(DiscussionRefusedError, match="DISCUSSION_CLEANUP_UNCONFIRMED"):
+                async with asyncio.timeout(2):
+                    await instance._cancel("req-stalled-cleanup", future)
+            assert instance.cleanup_debt == ("req-stalled-cleanup",)
+            assert future.cancelled()
+            async with asyncio.timeout(2):
+                await stalled.cancelled.wait()
+            await runtime.close()
+
+    asyncio.run(run())
+
+
+class HoldingCancelRuntime(StalledCancelRuntime):
+    """Deliberately suppress cancellation until the test releases its owned event."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.release = asyncio.Event()
+        self.finished = asyncio.Event()
+
+    async def cancel(self, request_id: str) -> None:
+        del request_id
+        self.entered.set()
+        try:
+            await self.release.wait()
+        except asyncio.CancelledError:
+            self.cancelled.set()
+            await self.release.wait()
+        finally:
+            self.finished.set()
+
+
+def test_cancellation_does_not_wait_for_cancellation_suppressing_cleanup(tmp_path: Path) -> None:
+    async def run() -> None:
+        clock = ManualClock(fixture.OWNER_NOW_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            runtime = owner(journal, clock, charter=True)
+            instance = DiscussionEngine(
+                runtime,
+                clock,
+                seats=EmptySeats(),
+                prepare=None,
+                marks=lambda _symbol: None,
+                exchange_ms=lambda: AS_OF_MS,
+                load_pack=lambda _sha: None,
+                policy=POLICY,
+                cleanup_timeout_ms=1,
+            )
+            holding = HoldingCancelRuntime()
+            instance.runtime = holding  # type: ignore[assignment] # direct helper control only
+            future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+            cleanup = asyncio.create_task(instance._cancel("req-holding-cleanup", future))
+            async with asyncio.timeout(2):
+                await holding.entered.wait()
+            cleanup.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                async with asyncio.timeout(2):
+                    await cleanup
+            assert instance.cleanup_debt == ("req-holding-cleanup",)
+            assert future.cancelled()
+            async with asyncio.timeout(2):
+                await holding.cancelled.wait()
+            assert not holding.finished.is_set()
+            holding.release.set()
+            async with asyncio.timeout(2):
+                await holding.finished.wait()
             await runtime.close()
 
     asyncio.run(run())

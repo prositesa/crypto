@@ -2064,3 +2064,8 @@ Run one frozen, qualified job at a time through the official router-pytest/route
 ## 2026-11-17 - Continue Phase 7 through full closure
 
 The user asks «انه المرحلة سبعه حتى الإغلاق الكامل شوف وين وصلت ومع فحوصات كلاودي وووو». Decision P7-FULL-CLOSURE-20261117: Codex continues the released Phase7 Claude-provider lane and its unfinished work through full closure, first reconciling Claude's existing Linux and router evidence and reusing valid passes. This is continuation authority, not a waiver of prior5/6 acceptance, phase gates, independent integrated review, verified merge, required deployment, source ownership or the SIGNIN-AT-P7-P8-ACCEPTANCE-20261113 user-only sign-in rule. Root-P5/P6 retain their shared production and test resources; P7 resumes its disjoint buildable work without another routine handover request.
+
+
+## 2026-11-17 - Assistants own PR review and verified merge
+
+The user asks «طلبات الدمج وهالاشياء مو المفروض انت تراجعها وتدمجها ؟». Decision P7-OWN-REVIEW-MERGE-20261117: reaffirm existing authority: the responsible assistant reviews, fixes and merges ready PRs itself without handing routine PR approval to the user. Draft means incomplete qualification, not awaiting user permission. Existing source/gate/dependency/integrated-review/verified-merge conditions remain binding; no automatic merge of unfinished work and no LIVE or provider-account authorization is inferred.

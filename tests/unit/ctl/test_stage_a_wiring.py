@@ -9,7 +9,7 @@ import asyncio
 import json
 import subprocess
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
@@ -260,6 +260,9 @@ def _original_history_raises() -> (
     local_events: dict[CodeType, int] = {}
     last_branch: dict[CodeType, tuple[int, int]] = {}
     monitor = sys.monitoring
+    emit = print
+    represent = repr
+    output_failure = suppress(BaseException)
     branch_names = ("BRANCH_LEFT", "BRANCH_RIGHT")
     branch_left: object = getattr(monitor.events, branch_names[0])
     branch_right: object = getattr(monitor.events, branch_names[1])
@@ -307,6 +310,8 @@ def _original_history_raises() -> (
             monitor.register_callback(tool, event, saved_callback)
         monitor.free_tool_id(tool)
         assert tuple(monitor.get_tool(index) for index in range(6)) == before
+        with output_failure:
+            emit("CANDLE_HISTORY_RAISE_ROWS", represent(rows))
 
 
 async def _observed_original_history(

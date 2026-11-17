@@ -413,8 +413,13 @@ async def test_failed_close_preserves_primary_and_forbids_reuse() -> None:
     refused = await adapter.generate(_call())
     assert isinstance(refused, ollama.LocalFailure)
     assert refused.reason is BrainReason.DISABLED
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+    with pytest.raises(OSError, match=r"^not echoed$"):
         await adapter.aclose()
+
+    assert adapter.cleanup_failed
+    later = await adapter.generate(_call())
+    assert isinstance(later, ollama.LocalFailure)
+    assert later.reason is BrainReason.DISABLED
 
 
 @pytest.mark.asyncio
@@ -465,8 +470,13 @@ async def test_successful_read_cannot_hide_response_close_failure() -> None:
         BrainReason.CLI_ERROR, "local_cleanup", cleanup_failed=True
     )
     assert adapter.cleanup_failed
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+    with pytest.raises(OSError, match=r"^synthetic close refusal$"):
         await adapter.aclose()
+
+    assert adapter.cleanup_failed
+    later = await adapter.generate(_call())
+    assert isinstance(later, ollama.LocalFailure)
+    assert later.reason is BrainReason.DISABLED
 
 
 @pytest.mark.asyncio
@@ -496,8 +506,13 @@ async def test_cancelled_read_preserves_cancellation_when_close_fails() -> None:
         await task
     assert adapter.cleanup_failed
     assert body.closed == 1
-    with pytest.raises(RuntimeError, match="LOCAL_CLEANUP_INCOMPLETE"):
+    with pytest.raises(OSError, match=r"^close failed$"):
         await adapter.aclose()
+
+    assert adapter.cleanup_failed
+    later = await adapter.generate(_call())
+    assert isinstance(later, ollama.LocalFailure)
+    assert later.reason is BrainReason.DISABLED
 
 
 @pytest.mark.asyncio

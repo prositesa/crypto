@@ -9,36 +9,49 @@ follows from the component evidence below.
 
 ## Current source and evidence, 2026-11-17
 
-The same `claude/p08-lane` source now includes the retained Grok controls (`c19b95bf2`), Codex
-run-kind and stream corrections (`1bd7f715f`), read-only Grok verifier (`a0e4f99da`), its exact
-size-boundary control (`35de38b05`), and isolated agy CLI import repair (`ef7f038250`). These
-are branch integrations, not verified merges to `main`. PR53 and PR143 remain part of the
-review/acceptance work. The authoritative current work board is `docs/HANDOFF.md`.
+The same `claude/p08-lane` now contains the reviewed Qwen model/projector extension
+(`0b98de831`, merged by `e512326e`), the pinned Ollama server qualifier (`d980d8db`, merged by
+`424df22d`), and the reviewed Python 3.14 typing target (`1cfde888`, merged by `dc8e5e68`).
+The earlier Grok controls, Codex replay, Grok verifier and isolated agy entrypoint repair remain
+in that history. These are branch integrations, not verified merges to `main`.
 
-- On the unchanged retained lane `e3d88f4e0`, Linux legs A and B each passed **9,621** with
-  clean, unchanged source receipts. `TAKEOVER.json` binds the two receipt
-  hashes. That result is reused for that source; it does not qualify the later corrections.
-  No Phase 8 router leg has run.
-- The first real offline build attempt, `P8-ACTUAL-BUNDLES-A682`, was **RED** on frozen
-  `a682d299e8`: the isolated agy entrypoint raised `ModuleNotFoundError: scripts` before input
-  parsing. Snapshot/install succeeded; source, index and driver identities stayed fixed.
-  It produced no bundle and none of the later provider builds started. Evidence:
-  `.cache/phase8-kimi-assignment-20261106/continuation-20261117/actual-build/FIRST_FAILURE.json`.
-- `ef7f038250` repairs that direct isolated entrypoint and adds a real-process control. Ruff,
-  format and strict mypy passed; source review is approved in `REVIEW_AGY_CLI_IMPORT.json`.
-  Runtime qualification of the repair and the six-artifact double build are **UNRUN**.
-- The Grok verifier source review in `REVIEW_GROK_VERIFIER.json` is approved with one bounded
-  size-control finding; `35de38b05` supplies that control. Current affected Linux qualification
-  follows Root's current pre-gate after the shared full-gate resource is released. Earlier
-  static passes and `FINAL_SELECTORS.json` preserve their own exact source identities.
-- The self-derived-oracle checker remains a **held candidate**. The 31 AST and four loader
-  selfchecks are not adoption: actual-source audit still reports 12 enum-table findings plus
-  two transitive-pin findings, and constructor-analysis limits remain under review. The
-  active shared pre-gate is unchanged. See `guard/`.
-- PR53's artifact qualifier has retained **A41,100 + B41,100** on source `921eef3db0`, with
-  same-source review and vendor evidence recorded in the historical section below. Those
-  qualified component results and original failures remain intact, with no replay or upgrade
-  to the current provider/runtime scope.
+- Retained Linux A/B each passed **9,621** on `e3d88f4e0`, with clean, unchanged receipts
+  bound in `TAKEOVER.json`. Those successes qualify their original source. No Phase 8 router
+  leg has run, and the new Qwen/server changes have no runtime result yet.
+- On exact source `dc8e5e68`, whole-tree **host static mypy passed 2,002 files**, using the
+  configured Python 3.14/Linux target. Pre/post source identities matched. This is a
+  Windows-hosted static check; actual Linux mypy and runtime checks remain owed. Evidence:
+  `integration/current-pregate/MYPY_RESULT.json` and `MYPY.log`.
+- The current pre-gate on the same source is **RED**, with three unpinned `CENSUS` findings
+  in `test_qualify_ollama_server_artifact.py` at lines 110, 271 and 281. Source and tool
+  identities stayed fixed. This is a test-oracle finding, with no product fault established.
+  `p8_grok_completion` owns its narrow repair on the original branch; it is not yet integrated.
+  Evidence: `integration/current-pregate/PREGATE_RESULT.json` and `PREGATE.log`.
+- The shared self-derived-oracle guard is **adopted**, with 64 static selfchecks. The active
+  helper is `d01b18e0` and pre-gate is `42f09de2`; its earlier candidate refusals and review
+  findings remain historical evidence. The successful `b5c765bd` nine-path pre-gate is also
+  source-specific; it does not replace the current RED result.
+- The first offline build attempt `P8-ACTUAL-BUNDLES-A682` remains **RED**: the isolated agy
+  entrypoint raised `ModuleNotFoundError: scripts` before input parsing. Snapshot/install and
+  identities held, no bundle was produced, and later provider builds never started. The
+  `ef7f038250` entrypoint repair has source approval but remains unexecuted. The original
+  failure is preserved in `actual-build/FIRST_FAILURE.json`.
+- Qwen's six blobs are pin-verified: **1,945,781,358 bytes**, plus the unchanged 1,088-byte
+  manifest SHA256 `1e2d21a4f03ab9e4a9c1976a4b7e88f21de61d65f2c5485d8fde8942be73f1e7`.
+  Ollama 0.40.3's archive is pin-verified: **1,558,419,074 bytes**, SHA256
+  `5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8`. Qualification source
+  exists; current real builds/qualification, installation, loading and execution are unrun.
+- Readiness audit `integration/readiness-audit/READINESS_AUDIT.json` confirms the complete
+  heads of PR53 and PR143 are ancestors of the lane, and neither is in `main`. Both remain
+  open. The retained PR53 artifact result **A41,100 + B41,100** on `921eef3db0` is preserved,
+  but changed dependency inputs prevent treating it as current merge acceptance.
+
+The readiness audit keeps eleven acceptance obligations explicit: actual offline artifacts
+and decoded Grok payload; current-input qualification; original installer/list/activation;
+trusted version/tree publication; provider runner integration; signed-out account status;
+complete Kimi/Copilot adapters; local runtime and measurements; official captures/sign-ins;
+portal/Core/release joins; and full phase gates, review, verified merge/deploy and references.
+No obligation is closed by download, source review or a host static pass alone.
 
 All relative evidence names in this section are under the canonical
 `.cache/phase8-kimi-assignment-20261106/continuation-20261117/` unless a full project-relative
@@ -59,7 +72,7 @@ Grok, Kimi, Codex, Copilot and local Ollama, with Qwen and Meta Llama beside it.
 | Kimi (`kimi_cli`) | Pinned Kimi 2.1.1 row in the single `build_pinned_cli_bundle.py` producer and `verify_pinned_cli_bundle.py`; source bundle work exists. | No captured provider corpus, spec/parser/prep or accepted runtime. Actual double build, key/scope/profile/runner integration, subscription renewal and sign-in at acceptance. |
 | Codex (`codex_cli`) | Spec/parser/prep, 28-fixture corpus, L0/L1 report, fake-process replay/M§80 controls, pinned bundle producer/verifier; run-kind stdin and stream review corrections. | Current Linux/native qualification, actual double build/tree pin, held spec hunk and runner integration, missing exact-argv/auth/quota captures and canary. |
 | Copilot (`copilot_cli`) | Pinned Copilot 1.0.95 row in the same bundle producer/verifier. | O2 capture absent; no accepted spec/parser/corpus/prep/status/profile. Actual double build, provider/runtime integration and acceptance remain open. |
-| Local Ollama (Qwen + Meta Llama) | Llama qualifier, `build_ollama_model_bundle.py` and `verify_ollama_model_bundle.py`; pinned Llama artifacts retained. Qwen remains in scope. | No accepted `providers/local/ollama.py` or local-model parser/runtime. Qwen/server inputs, actual builds, network/scope/role integration, per-model native memory/speed measurements and BR6 selection remain open. |
+| Local Ollama (Qwen + Meta Llama) | Reviewed Qwen model/projector extension in the same model builder/verifier (`0b98de831`/`e512326e`), Llama bundle tooling, and reviewed Ollama 0.40.3 server qualifier (`d980d8db`/`424df22d`). Qwen six blobs and server archive are pin-verified. | Current real artifact qualification/builds remain unrun. Local response/parser/runtime, service/network/role integration, model store installation, per-model native speed/memory and BR6 selection remain open. |
 
 The user signs in to all providers once through the official portal when Phases 7/8 reach
 acceptance; no early sign-in or Kimi-renewal request is implied. The full current gates, target

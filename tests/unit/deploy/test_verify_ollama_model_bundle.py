@@ -153,7 +153,7 @@ def _pin(monkeypatch: pytest.MonkeyPatch, vendor: bytes) -> None:
     """Pin the approved row to one synthetic vendor manifest; its other fields stay approved."""
     approved = builder.PINS[MODEL]
     row = dataclasses.replace(approved, manifest_bytes=len(vendor), manifest_sha256=_sha(vendor))
-    monkeypatch.setattr(builder, "PINS", MappingProxyType({MODEL: row}))
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, MODEL: row}))
 
 
 def _members(tar: bytes) -> Members:
@@ -1094,7 +1094,7 @@ MUTANTS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = MappingProxyType(
         ),
         "blobs-from-bundle-manifest": (
             (
-                "blobs = builder._parse_manifest(vendor)",
+                "blobs = builder._model_manifest(vendor, row)",
                 (
                     "blobs = tuple(builder.Blob(item['mediaType'], item['sha256'], item['bytes'])"
                     " for item in data['blobs'])"
@@ -1198,7 +1198,7 @@ def test_named_mutant_turns_its_control_red(
 
 def test_the_builder_values_these_controls_rely_on_are_pinned() -> None:
     # RED if a builder value this file copies or bounds by literal moves.
-    assert builder.MODELS == ("llama3.2:3b",)
+    assert builder.MODELS == ("llama3.2:3b", "qwen3.5:2b-q4_K_M")
     approved = builder.PINS[MODEL]
     assert (
         approved.model,
@@ -1294,3 +1294,106 @@ def test_main_reports_and_refuses_with_closed_reasons(
         captured = capsys.readouterr()
         assert json.loads(captured.out) == {"status": "REFUSED", "reason": reason}
         assert "hidden-5b1e" not in captured.out + captured.err
+
+
+QWEN_MODEL = "qwen3.5:2b-q4_K_M"
+QWEN_PROJECTOR_TYPE = "application/vnd.ollama.image.projector"
+QWEN_CONFIG = (
+    b'{"model_format":"gguf","model_family":"qwen35","model_families":["qwen35"],'
+    b'"model_type":"1.9B","file_type":"Q4_K_M","renderer":"qwen3.5",'
+    b'"parser":"qwen3.5","requires":"0.30.0"}'
+)
+
+
+def _qwen_built(root: Path, monkeypatch: pytest.MonkeyPatch) -> Built:
+    """Independent tiny Qwen source with both model and projector headers, no cache input."""
+    layers: Layers = (
+        (QWEN_PROJECTOR_TYPE, _gguf(tensors=9, values=4)),
+        (MODEL_TYPE, _gguf(tensors=7, values=5)),
+        (TEMPLATE_TYPE, b"qwen template"),
+        (LICENSE_TYPE, b"synthetic Apache-2.0"),
+        (PARAMS_TYPE, b'{"temperature":1}'),
+    )
+    data = {
+        "schemaVersion": 2,
+        "mediaType": MANIFEST_TYPE,
+        "config": _descriptor(CONFIG_TYPE, QWEN_CONFIG),
+        "layers": [
+            {
+                **_descriptor(media, body),
+                **({"from": "mmproj.gguf" if index == 0 else "model.gguf"} if index < 2 else {}),
+            }
+            for index, (media, body) in enumerate(layers)
+        ],
+        "runner": "llamacpp",
+        "format": "gguf",
+    }
+    vendor = json.dumps(data, separators=(",", ":")).encode("ascii")
+    row = dataclasses.replace(
+        builder.PINS[QWEN_MODEL], manifest_bytes=len(vendor), manifest_sha256=_sha(vendor)
+    )
+    monkeypatch.setattr(builder, "PINS", MappingProxyType({**builder.PINS, QWEN_MODEL: row}))
+    blobs = root / "source" / "blobs"
+    blobs.mkdir(parents=True)
+    for content in (QWEN_CONFIG, *(body for _, body in layers)):
+        (blobs / f"sha256-{_sha(content)}").write_bytes(content)
+    manifest = root / "source" / "vendor.json"
+    manifest.write_bytes(vendor)
+    output = root / "qwen.tar.gz"
+    builder.build_bundle(QWEN_MODEL, manifest, blobs, output)
+    return Built(root, output, gzip.decompress(output.read_bytes()), vendor, QWEN_CONFIG, layers)
+
+
+def test_qwen_bundle_verifier_preserves_projector_and_model_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Skipping Qwen dispatch or using the old Llama schema rejects this healthy original shape."""
+    built = _qwen_built(tmp_path, monkeypatch)
+    result = verifier.verify_bundle(built.bundle)
+    assert (
+        result["model"],
+        result["blob_count"],
+        result["installed"],
+        result["loaded"],
+        result["executed"],
+    ) == ("qwen3.5:2b-q4_K_M", 6, False, False, False)
+    assert result["artifact_sha256"] == _sha(built.vendor)
+    assert result["tar_sha256"] == _sha(built.tar)
+    store = result["model_store_plan"]
+    assert isinstance(store, dict)
+    rows = store["rows"]
+    assert len(rows) == 7
+    expected = {
+        "manifests/registry.ollama.ai/library/qwen3.5/2b-q4_K_M",
+        *(f"blobs/sha256-{_sha(body)}" for _, body in built.contents()),
+    }
+    assert {row["path"] for row in rows} == expected
+
+
+def test_qwen_verifier_recomputes_projector_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A bundle-manifest projector claim cannot replace the streamed projector's measured head."""
+    built = _qwen_built(tmp_path, monkeypatch)
+    members = built.members()
+    changed = []
+    for name, payload in members:
+        modified = payload
+        if name == "manifest.json":
+            body = json.loads(payload)
+            body["projector_gguf"]["tensor_count"] = 100
+            modified = _canonical(body)
+        changed.append((name, modified))
+    assert _outcome(verifier, _write(built, _gzip(_pack(changed)))) == "BUNDLE_MANIFEST_MISMATCH"
+
+
+def test_qwen_verifier_rejects_changed_projector_blob(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The projector is checked by its original digest, not just model metadata."""
+    built = _qwen_built(tmp_path, monkeypatch)
+    projector = _blob_name(built.layers[0][1])
+    members = [
+        (name, b"X" + body[1:] if name == projector else body) for name, body in built.members()
+    ]
+    assert _outcome(verifier, _write(built, _gzip(_pack(members)))) == "BLOB_DIGEST"

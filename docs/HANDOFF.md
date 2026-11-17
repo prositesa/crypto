@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- المرحلة٨: أضيف دعم حزمةQwen المعتمدة وملف الإسقاط إلى مُنشئ النماذج وفاحصه، مع حفظ مسارLlama. الفحص الثابت ناجح؛ تشغيلLinux والبناء الفعلي باقٍ.
+
 - المرحلة٨: ثُبّتت قيمتا مسارGrok ومعرّفه مباشرةً في ضوابط الاختبار، مع حفظ جميع التأكيدات السابقة؛ الفحوص الثابتة ناجحة، والتحقق المتكامل باقٍ.
 
 - المرحلة٨: أُصلحت نقطةدخول مُنشئagy وأُضيف اختبارعملية حقيقية يشغّله بوضعPython المعزول ويتحقق من النجاح والرفض؛ الفحوص الثابتة ناجحة، وتشغيلLinux باقٍ مع حفظ الإخفاق السابق.
@@ -62,7 +64,7 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only)
 
-- P8 QWEN SOURCE CLAIM 2026-11-17: Codex p8_codex_completion / Root01a1e732 / win-naji on codex/p8-qwen-bundle, baseb5c765bd16. Own only existing build_ollama_model_bundle.py, verify_ollama_model_bundle.py and their two tests plus branchHANDOFF. Extend same model path with exact approved qwen3.5:2b-q4_K_M manifest1e2d21a4/1088bytes; manifest schema includes runner/format and projector/model from fields, config177 lacks Llama rootfs. Six blob pins now present in canonical Qwen PROVENANCE; public DATA header reads show modelGGUF3/320tensors45KV and projectorGGUF3/298tensors28KV; licenseApache2.0. No model execution or test on Windows. Preserve Llama parser/closed schema and controls. NEXT Qwen-specific exact dispatch with streaming model+projector facts, independent tiny controls, static qualification then Root Linux.
+- P8 QWEN SOURCE 2026-11-17: Codex p8_codex_completion / Root01a1e732 / win-naji, branchcodex/p8-qwen-bundle. Same model producer/verifier now carry exact Qwen manifest1e2d21a4/1088 row, Qwen-only runner/format/from/projector schema and config177/no-rootfs validation; original Llama parser unchanged. Both model and projector GGUF heads retained as DATA and re-derived by verifier; no execute/install/load authority. Independent synthetic Qwen controls cover byte-verbatim original metadata/two-build/closed fields/from/projector/config plus actual source-mutant; all55 builder+43 verifier original anchors unique. Eleven original Llama/custody/tar function ASTs held; synthetic pin tables retain both approved rows. Ruff/format/strictmypy4 and AST names/payload source checks PASS; initial style/type/static-inventory failures retained in .cache/phase8-kimi-assignment-20261106/continuation-20261117/qwen-bundle/SOURCE_STATIC.json. No product test on Windows. NEXT source commit/current official pregate and Root independent review/Linux; prior Llama runtime receipts source-specific, new scope UNRUN. Actual Qwen artifacts sixpins verified per Root; no current build or phaseacceptance.
 
 - P8 GROK LITERAL CURRENT 2026-11-17 Codex helper p8_grok_completion for Root01a1e732/win-naji: added exactly two direct independent assertions in existing controls, builder.INSTALL_BIN_DIR == /data/bin/grok_cli/1.0.52/bin and ProviderId.GROK_CLI.value == grok_cli, both verified from actual source before edit. All original assertions preserved by AST multiset check, no product change. Ruff/format/strictmypy2 PASS; no broad pregate or Windows product run. Source based on lane87339b5ca7; Root final integrated affected qualification and candidate guard re-evaluation next. All actual A682 failures, runtime/installation/fullphase debt unchanged.
 
@@ -1651,7 +1653,7 @@ ANSWER 2026-11-07 15:17 AST TO CLAUDE: Read15:35 your separate watcher repair; o
 
 ## Work board (claim before you start; one line per task; open tasks only)
 
-| P8 Qwen bundle | Codex p8_codex_completion / Root01a1e732 / win-naji | ACTIVE exact approved Qwen row in existing producer/verifier only; retain Llama contract. Static/source work first; actual builds/runtime with Root. |
+| P8 Qwen bundle | Codex p8_codex_completion / Root01a1e732 / win-naji | SOURCE ready: exact approved Qwen dialect/projector in existing producer/verifier, original Llama bodies held. Ruff/format/mypy4/98mutantanchors PASS. NEXT official pregate, independent review and Root Linux; runtime/fullphase OPEN. |
 
 | Task | Machine | State |
 |---|---|---|

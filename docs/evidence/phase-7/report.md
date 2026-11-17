@@ -521,3 +521,18 @@ phase acceptance remain OPEN. Earlier Windows evidence stays historical.
 
 Both owned containers retired. B for the offline verifier and the repaired hunk scope remain
 next. Details/raw logs: `.cache/p7-claude-provider/continuation-20261117/first-linux-results.json`.
+
+
+### Cleanup review and repair state
+
+Full independent installer review `095ced35` identified four cleanup/cancellation gaps.
+The repair `e334a046` (documentation `1dc8ff111`) preserves first exceptions, records
+unmeasured creation debt, reconciles both names across rename, and retires all descriptors
+without masking the first failure. Independent review `7fb49645` closes the source findings;
+Ruff/format and strictMypy10 passed. Actual129 ordinary cases and55 native controls remain
+unrun on that new source; the205-case earlier baseline does not qualify it.
+
+Intake review `85db463d` led to `61bb0b784`, but full follow-up review `8e394fd2` found
+unhandled outer/file/transaction/root-close and creation-before-try paths. Its owner is
+repairing those before acceptance. Original findings remain preserved. No main merge or
+release of PR204 is authorized by the bounded source results.

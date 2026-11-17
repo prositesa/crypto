@@ -16,9 +16,9 @@ native window, a provider run, a sign-in or phase acceptance.
 | Patch | Target path | Base commit | Blob on base | Open branches changing the file | Covering tests | Slice |
 |---|---|---|---|---|---|---|
 | `deploy__router__trader_release.py.patch` | `deploy/router/trader_release.py` | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | `4286f1cceb78c84c61b0652dfebc62ab147f29c7` | 11 branches, listed below | new: `tests/unit/deploy/test_release_tool_cli.py` (next row), `test_brain_cli_install.py` (intake fixture). Existing, unchanged importers: `tests/unit/deploy/test_release_tool.py`, `test_brain_runner_release_access.py`, `test_image_release_coupling.py` | r4c |
-| `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | itself: 20 test functions, 52 items | r4c |
+| `tests__unit__deploy__test_release_tool_cli.py.patch` | `tests/unit/deploy/test_release_tool_cli.py` (new file) | `d8243a266400b89af3eb83dbeb48189ebd9e82ab` | absent | none | original20 functions/52items plus cleanup-control additions; see RECORD-r4c | r4c |
 | `deploy__router__brain_cli_install.py.patch` | `deploy/router/brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | `tests/unit/deploy/test_brain_cli_install.py` (next row) | r4b, round 5 r5a |
-| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 36 test functions, 120 items, plus the native root mode `--root-native-cli-install` (48 named controls) | r4b, round 5 r5a |
+| `tests__unit__deploy__test_brain_cli_install.py.patch` | `tests/unit/deploy/test_brain_cli_install.py` (new file) | `c809013a99a856f2077d34b8cb06f768d1c493e4` | absent | none in `open_branch_files.txt` | itself: 43 test functions, 129 items, plus the native root mode `--root-native-cli-install` (55 named controls) | r4b, round 5 r5a |
 
 | `deploy__router__Dockerfile.patch` | `deploy/router/Dockerfile` | `e5db4c059501e2168758daa4c4664ac25f57e7e4` | see RECORD-r5b | held Phase 5/6 image owner | image/entrypoint controls | r5b |
 | `deploy__router__.dockerignore.patch` | `deploy/router/.dockerignore` | same r5b base | see RECORD-r5b | held Phase 5/6 image owner | image-context controls | r5b |
@@ -317,3 +317,18 @@ that turns it RED.
 
 The three isolation rows share one mutant on purpose: each consumer of `_records` is checked
 separately. The earlier spelling `"0cli-intake"` did not bite (see measured fact 2).
+
+
+## Current cleanup corrections (2026-11-17)
+
+Installer F1-F4 repair is integrated in `e334a046`/`1dc8ff111`, with independent source
+review `7fb49645` closed. Current1032-line module and2463-line test identities are in
+RECORD-r4b, superseding the earlier r5a counts above. Runtime of the repair remains UNRUN.
+Intake R4C-F1 initial correction `61bb0b784` is documented in RECORD-r4c-intake-cleanup.md.
+Its follow-up review `8e394fd2` still requires full outer/file/transaction/root close
+custody and create-before-try handling. That repair is active and not yet accepted.
+
+The first applied hunk baseline `7c4d2f08f` passed205 cases in four files on LinuxA,
+with DIAGNOSTIC_NOT_QUALIFYING receipt. It predates these cleanup changes and is not their
+runtime result. The offline verifier's changed file passed84 cases on `7a6b86a5`; B follows
+on the same source. Neither result is whole-phase acceptance.

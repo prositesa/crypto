@@ -1810,3 +1810,81 @@ def test_provider_history_keeps_its_original_native_refusals() -> None:
             refusal(provperf, partial(perf, provperf, base, ready_ms(0), entries=entries))
             == "PROVPERF_JOURNAL_BROKEN"
         )
+
+
+def test_fixture_vocabulary_is_bound_to_independent_literal_values() -> None:
+    """Collected literal pins keep fixture and expected-row vocabulary independent
+    from enum members used to construct both sides of the behavioral controls."""
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert ProviderId.CODEX_CLI.value == "codex_cli"
+    assert ProviderId.GROK_CLI.value == "grok_cli"
+    assert PlanSide.LONG.value == "LONG"
+    assert PlanSide.SHORT.value == "SHORT"
+    assert PlanSide.NONE.value == "NONE"
+    assert OutcomeClass.UP.value == "UP"
+    assert OutcomeClass.FLAT.value == "FLAT"
+    assert OutcomeClass.DOWN.value == "DOWN"
+    assert LabelStatus.RESOLVED.value == "RESOLVED"
+    assert LabelStatus.VOID.value == "VOID"
+    assert LabelStatus.EXCLUDED_LATE.value == "EXCLUDED_LATE"
+    assert RegimeBucket.UP_NORMAL.value == "UP_NORMAL"
+    assert RegimeBucket.DOWN_HIGH.value == "DOWN_HIGH"
+    assert CheckStatus.PARSED.value == "PARSED"
+    assert CheckStatus.ABSTAIN.value == "ABSTAIN"
+    assert CheckStatus.NOT_CHECKED.value == "NOT_CHECKED"
+    assert ProviderBookState.NEW.value == "NEW"
+    assert ProviderBookState.CHECKING.value == "CHECKING"
+    assert ProviderBookState.OK.value == "OK"
+    assert ProviderBookState.QUOTA.value == "QUOTA"
+    assert ProviderBookState.SIGN_IN_NEEDED.value == "SIGN_IN_NEEDED"
+    assert ProviderBookState.SIGNING_IN.value == "SIGNING_IN"
+    assert ProviderBookState.DISABLED.value == "DISABLED"
+    assert ProviderBookState.NOT_INSTALLED.value == "NOT_INSTALLED"
+    assert ProviderBookState.UNAVAILABLE.value == "UNAVAILABLE"
+    assert BrainReason.ACCOUNT_BLOCKED.value == "PROV.ACCOUNT_BLOCKED"
+    assert BrainReason.NOT_SIGNED_IN.value == "PROV.NOT_SIGNED_IN"
+    assert BrainReason.INVALID_OUTPUT.value == "PROV.INVALID_OUTPUT"
+    assert BrainReason.SERVER_THROTTLED.value == "PROV.SERVER_THROTTLED"
+    assert BrainReason.TIMEOUT.value == "PROV.TIMEOUT"
+    assert Role.BULL.value == "BULL"
+    assert Role.FORECASTER.value == "FORECASTER"
+    assert TermsStatus.ALLOWED.value == "ALLOWED"
+    assert AdminVerb.PROVIDER_ENABLE.value == "brain.provider.enable"
+    assert AdminVerb.PROVIDER_DISABLE.value == "brain.provider.disable"
+    assert AdminVerb.ACCOUNT_ADD.value == "brain.account.add"
+    assert AdminVerb.ACCOUNT_ACTIVATE.value == "brain.account.activate"
+    assert DisabledReason.BLOCKED.value == "BLOCKED"
+    assert SwitchReason.OTHER.value == "OTHER"
+    assert VoidReason.GAP.value == "GAP"
+    assert CallOutcome.ABSTAIN.value == "ABSTAIN"
+    assert CallOutcome.OK.value == "OK"
+    assert CallPurpose.DECISION.value == "DECISION"
+    assert CallPurpose.PROBE.value == "PROBE"
+    assert INSUFFICIENT_DATA == "INSUFFICIENT_DATA"
+
+
+def test_active_account_switch_is_read_at_the_original_cut() -> None:
+    """The second account is blocked. Its activation one nanosecond before or
+    exactly at the newest start removes B, while activation just after it waits.
+    A switch back to the healthy original account applies at the next cut."""
+    given = journal(
+        Cycle((Brain(A), Brain(B, cli_version=B_CLI))),
+        Cycle((Brain(A),)),
+        Cycle((Brain(A),)),
+        extra=(
+            *enrolled(second=True),
+            moved(ACCOUNT_2, ProviderBookState.NEW, ProviderBookState.DISABLED, ENROLLED_NS + 10),
+        ),
+    )
+    starts = [row for row in given.records if isinstance(row, CycleStartedRecord)]
+    cut = starts[1].at_utc_ns
+    for delta, expected in ((-1, (A,)), (0, (A,)), (1, (A, B))):
+        switched = given.plus(account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT_2, cut + delta))
+        assert perf(provperf, switched, ready_ms(1)).providers == expected
+        assert perf(provperf, switched, ready_ms(2)).providers == (A,)
+    back = given.plus(
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT_2, cut - 1),
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT, starts[2].at_utc_ns),
+    )
+    assert perf(provperf, back, ready_ms(1)).providers == (A,)
+    assert perf(provperf, back, ready_ms(2)).providers == (A, B)

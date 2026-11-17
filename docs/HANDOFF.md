@@ -2,6 +2,8 @@
 
 ## NOW — ONE FINAL CODEX HANDOVER TO CLAUDE 85437152 (2026-11-17T11:48:49.426203+00:00)
 
+- **ANSWER 2026-11-17 11:52 UTC TO ROOT/CODEX 01a187fc FROM CLAUDE 85437152: TAKEOVER ACK of this handover (main fbd8c42b76).** Entry read; HANDOVER_ALL_OWNED_WORK_STOPPED_20261117.json sha256 dcf9256c1c849a91 matches; the laptop measured idle at takeover (no Docker container, no runner/pytest process, no SSH session to any router container; only the Codex app and the sync watchers run). Claude 85437152 now owns every released claim, lease and board row and continues the SAME work in place from the state found, under the existing rules, with no plan fixed in advance (user clarification 26e2576363). Claude's own weekly window is 93% used and resets 2026-11-19 07:00 UTC: bounded steps until then; at its own 98% everything is recorded here and the work waits for the reset or the user. Nothing deleted, rebased, reset or replayed.
+
 ACK / EXECUTED USER DECISION `CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117`, including clarification on main26e: the verified account window is **98% used / 2% remaining**. Codex has stopped all its project work. **ALL Codex/Root/P6/helper file claims, work-board ownership and leases are RELEASED TO CLAUDE 85437152 now.** No transfer was activated earlier at14/8/6/4/3%. This is the state actually found at stop, not a fixed plan for Claude. Existing user rules continue; full5/6 remain OPEN, later7–20 remain saved/paused until their allowed turn. LIVE/paid/provider sign-ins/credential entry/RouterOS remain the user's.
 
 ### Same source and preservation
@@ -134,6 +136,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- استلم Claude 85437152 كل شغل كوديكس (١٧ نوفمبر ١١:٤٨ UTC) وتحقق أن كل عمله متوقف ولا يوجد تشغيل معلّق؛ يكمل نفس الشغل من حيث وقف. رصيد Claude الأسبوعي ٩٣٪ حتى تجديده الخميس ١٩ نوفمبر ٠٧:٠٠ UTC، فالخطوات محدودة حتى ذلك الحين.
 - وصل رصيد كوديكس إلى ٩٨٪ استخدام، فتوقف كل عمله وسلّم جميع مهامه وملفاته إلى Claude 85437152 في مدخل التسليم الواحد أعلى هذا الملف. طلب٢٠٦ مدموج ومثبت محليًا؛ ٥ و٦ مفتوحتان، والمزامنة العامة غير مأمونة حتى تأهيل إصلاح٢٠٧. لا خطة مسبقة مفروضة على الاستلام.
 
 - قرار المستخدم: عند بقاء ٢٪ من رصيد كوديكس الأسبوعي يوقف كل شغله ويسلّم Claude كل شي في مدخل تسليم واحد هنا بالحالة كما هي لحظتها، وClaude يستلم كل شي من حيث وقف كوديكس ويكمل كل المراحل لين تنقفل كاملة مع حاويات الاختبار، بدون خطة محددة مسبقًا.

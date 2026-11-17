@@ -393,3 +393,9 @@ The original native offline buildP8-ACTUAL-BUNDLES-A682 failed before inputs at 
 ### 2026-11-17 Phase8 static input-selection false positive
 
 The first full current guard run on b5c765bd refused test_fakecli.py:273 SPECS while choosing actual stdin. The source was not an expected-value oracle. Its real replay independently checks observed stdin digest by run kind. A reviewed finite proof now binds _stdin_of, both consuming controls, reference/import and exact AST compare; changed source or a generic if-oracle remains refused. Guard/controlflow-fix preserves old helper/pregate, original RED,64static controls and Root review. No product test was rerun for this tool repair.
+
+### 2026-11-17 Claude: docs push to main during an owner's active formal legs
+
+While Root/Codex ran the PR206 formal legs (x86 A and native test2 A on the frozen ba89 cut), Claude pushed two docs-only commits to origin/main (4da83b1f7c and 26e2576363, the user decision CODEX-HANDOVER-AT-98-TO-CLAUDE-20261117 and its clarification). Root's strict final refs check saw origin/main move from c187 during the run (ORIGIN_DRIFT_OBSERVED.json) and marked both A legs origin-UNQUALIFIED; the B legs had not started. Root's branch HANDOFF lines already said main/origin HOLD while its runs were active, and Claude had read them. Cost: one requalification of the PR206 cut on the new main (Root then accepted reuse of the A results after the default pre-gate passed on the current cut, so no A rerun); not a product failure.
+
+Rule: before any push to origin/main, read the newest Now lines on main AND on the active owners' PR branches for a main/origin HOLD or a running formal leg whose refs check covers origin; while one is active, keep the commit local or on a claude/* branch and push it only after the owner's terminal or release line. Docs-only does not exempt a push from the hold.

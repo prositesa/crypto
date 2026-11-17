@@ -1,0 +1,8 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base c72d26f75, HEAD 3a75de4b3, 3 changed files (2 .py)
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE-AFFECTED ["tests/architecture", "tests/contract/venue/test_fake_fidelity_bybit.py", "tests/hardening", "tests/unit/adapters/bybit/test_signed_reads.py", "tests/unit/adapters/bybit/test_user_stream.py", "tests/unit/deploy/test_wrappers_static.py"]
+PREGATE-AFFECTED ["tests/architecture", "tests/contract/venue/test_fake_fidelity_bybit.py", "tests/hardening", "tests/unit/adapters/bybit/test_signed_reads.py", "tests/unit/adapters/bybit/test_user_stream.py", "tests/unit/deploy/test_wrappers_static.py"]
+PREGATE GREEN (static). Now run the focused leg on the 6 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/contract/venue/test_fake_fidelity_bybit.py tests/hardening tests/unit/adapters/bybit/test_signed_reads.py tests/unit/adapters/bybit/test_user_stream.py tests/unit/deploy/test_wrappers_static.py

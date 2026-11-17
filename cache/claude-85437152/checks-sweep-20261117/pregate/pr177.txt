@@ -1,0 +1,25 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base a98aaf3d6, HEAD afa95d836, 10 changed files (6 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/safebox/gate/test_si5c_system.py", "tests/unit/deploy/test_brain_worker_parent_death.py", "tests/unit/deploy/test_wrappers_static.py", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_linux_gate_serial.py", "tests/unit/scaffold/test_linux_si9_root_control.py", "tests/unit/scaffold/test_root_namespace_view.py", "tests/unit/scaffold/test_sync_state.py", "tests/unit/test_laptop_consolidation.py"]
+PREGATE RED:
+ - tests/unit/scaffold/test_linux_gate.py:1518: unpinned subject constant scripts.linux_gate.FILE_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1520: unpinned subject constant scripts.linux_gate.DIRECTORY_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1522: unpinned subject constant scripts.linux_gate.FILE_MODE in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:1523: unpinned subject constant scripts.linux_gate.NS_PER_S in fixture/row/oracle
+ - tests/unit/scaffold/test_linux_gate.py:815: unpinned subject constant scripts.linux_gate.REPORT_OPTION in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2296: unpinned subject constant scripts.sync_state.EXIT_OK in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2306: unpinned subject constant scripts.sync_state.EXIT_OK in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2393: unpinned subject constant scripts.sync_state.EXIT_FAILED in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2415: unpinned subject constant scripts.sync_state.EXIT_FAILED in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2419: unpinned subject constant scripts.sync_state.EXIT_OK in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2431: unpinned subject constant scripts.sync_state.EXIT_FAILED in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2458: unpinned subject constant scripts.sync_state.EXIT_OK in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2485: unpinned subject constant scripts.sync_state.EXIT_FAILED in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2497: unpinned subject constant scripts.sync_state.EXIT_USAGE in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2613: unpinned subject constant scripts.sync_state.MISSING_TOOL_CODE in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2613: unpinned subject constant scripts.sync_state.TIMEOUT_CODE in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2624: unpinned subject constant scripts.sync_state.TIMEOUT_CODE in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2642: unpinned subject constant scripts.sync_state.LOCK_PROBE_TIMEOUT_S in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2705: unpinned subject constant scripts.sync_state.LOCK_POLL_S in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2706: unpinned subject constant scripts.sync_state.LOCK_PROBE_TIMEOUT_S in fixture/row/oracle
+ - tests/unit/scaffold/test_sync_state.py:2784: unpinned subject constant scripts.sync_state.LOCK_PROBE_TIMEOUT_S in fixture/row/oracle

@@ -154,4 +154,4 @@ remain unchanged. Independent source review is PASS_SOURCE_ONLY in
 Current applied test (1118 lines): `260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168`.
 Current new-file patch: `087613cb553bc2ad753ffb64044cce8b5a6a5cd10a291ac2ade1f24b80d4387c`.
 Qualification source: `10e4d2f89a342df962dc9592c120db443d112292`; tree `3eaaee21f8809d335fb97ecd2d8f406454349420`.
-Current pre-gate is running; no GREEN or Linux/native execution is claimed here.
+Current pre-gate completed GREEN (static); no Linux/native execution is claimed here.

@@ -19,8 +19,13 @@ was corrected against final source-proof bytes before freeze. Original metadata 
 | `tests/unit/deploy/test_release_tool_cli.py` | `260dd50a1307a55d4df147ba332b9793355bffcb0f14e2feb6650227b0602168` | `087613cb553bc2ad753ffb64044cce8b5a6a5cd10a291ac2ade1f24b80d4387c` |
 
 Frozen source `10e4d2f89a342df962dc9592c120db443d112292`; tree `3eaaee21f8809d335fb97ecd2d8f406454349420`.
-Canonical pre-gate is running on that snapshot against `7c4d2f08`;
+Canonical pre-gate completed GREEN (static) on that snapshot against `7c4d2f08`;
 new Linux A/B execution is queued behind the active Phase6 whole gate.
 No source review substitutes for runtime or full Phase7 acceptance.
 
 Canonical evidence: `.cache/p7-claude-provider/continuation-20261117/literal-guard-repair/`.
+
+Terminal pre-gate session96523 exit0, raw SHA256 `41ea29727c387d5cddaee3555b4da56370f696cbc3d840d26e14deca103e509d`.
+Exact12 patch target bytes were separately proven equal to the frozen source;
+all-patches-proof.json preserves the optional pathspec proof-command failure and
+its corrected completion. No patch, product or frozen source changed for that retry.

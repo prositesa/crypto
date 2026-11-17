@@ -560,7 +560,7 @@ CLI test hunks now add 29 literal contract assertions; one old path comparison
 is strengthened with `/data/releases`. Independent source review passed, no old
 controls were removed and product/native55 ASTs are unchanged. Exact identities
 are in `hunks/RECORD-literal-guard-repair.md`. Frozen `10e4d2f89a342df962dc9592c120db443d112292`
-is undergoing current pre-gate; Linux A/B remains queued behind Phase6.
+passed the current pre-gate on all12 affected paths; Linux A/B remains queued behind Phase6.
 
 Parallel cache-only work implements the closed original native55 runner and the
 explicit original Root installer invocation; both require review and owner-qualified

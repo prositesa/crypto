@@ -11,6 +11,7 @@ concrete journal and is shown RED on one in-memory mutant of ``provperf.py`` or 
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import sys
 from dataclasses import dataclass, replace
@@ -54,11 +55,13 @@ from trader_domain.brain_records import (
     BrainAdminRecord,
     CheckStatus,
     CycleStartedRecord,
+    DisabledReason,
     ForecastCall,
     OutcomeLabelRecord,
     PredictionRecord,
     ProviderBookState,
     ProviderStateRecord,
+    SwitchReason,
 )
 from trader_domain.brain_scoring import ScoreCell, wilson_interval
 from trader_domain.brain_targets import DirectionLabel, LabelStatus, VoidReason
@@ -107,9 +110,23 @@ NEWCOMER: Final = 20
 RESTED: Final = 3
 """The cycle starts after cycle 24 that leave B out (cycles 25-27): one start in four names B,
 the shape of a 3600 s cadence ramp against a 15-minute cycle."""
+LAST: Final = 2 * FLOOR_CYCLES - 1
+"""The last cycle of the 50-cycle journals (``successor`` and ``core_stopped``)."""
+ACCOUNT_2: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ2"
+"""A second account of B, added and never activated."""
+ENROLLED_NS: Final = boundary(0) * NS_PER_MS - 100
+"""Before cycle 0: B's account is added and activated, and its canary passes."""
+STOP_NS: Final = boundary(FLOOR_CYCLES) * NS_PER_MS - 1
+"""Just before the start of cycle 25: core journals B's row."""
+START_DELAY_MS: Final = 20_000
+"""How long after its boundary a start is journaled where a check says so: the default
+``ai.early.cycle_offset_s``. ``cycle.py`` journals a start at the pack's ``as_of_exch_ms``, at or
+after the boundary plus that offset."""
 SETTINGS_BEFORE: Final = hashlib.sha256(b"settings before").hexdigest()
 SETTINGS_AFTER: Final = hashlib.sha256(b"settings after").hexdigest()
 SOURCE_PATH: Final = Path(provperf.__file__)
+RUNTIME_PATH: Final = SOURCE_PATH.with_name("runtime.py")
+BRAIN_ADMIN_PATH: Final = SOURCE_PATH.parents[2] / "sys" / "service" / "brain_admin.py"
 SOURCE: Final = SOURCE_PATH.read_text(encoding="utf-8")
 SCORES_SOURCE: Final = Path(scores.__file__).read_text(encoding="utf-8")
 SCORES_IMPORT: Final = "from trader.agent.brain.scores import "
@@ -156,13 +173,15 @@ class Brain:
 
 @dataclass(frozen=True)
 class Cycle:
-    """One cycle: its brains, the pack's regime statistics of both symbols, and failed BULL
-    calls of round 1 about BTCUSDT."""
+    """One cycle: its brains, the pack's regime statistics of both symbols, failed BULL calls of
+    round 1 about BTCUSDT, and how long after its boundary its start is journaled (``started_ms``;
+    only the start record moves: the view cuts calls by the boundary and labels by ``ready_ms``)."""
 
     brains: tuple[Brain, ...]
     stats: tuple[str, str] = UP_NORMAL
     regime: RegimeBucket = RegimeBucket.UP_NORMAL
     advisors: tuple[Brain, ...] = ()
+    started_ms: int = 0
 
 
 @dataclass(frozen=True)
@@ -349,7 +368,8 @@ def switch(provider: ProviderId, verb: AdminVerb, at_utc_ns: int) -> BrainAdminR
 
 
 def out_of_quota(provider: ProviderId, at_utc_ns: int, until_utc_ns: int) -> ProviderStateRecord:
-    """``provider``'s account hits its subscription quota until ``until_utc_ns``."""
+    """``provider``'s account, OK until then, hits its subscription quota until
+    ``until_utc_ns``."""
     return ProviderStateRecord(
         at_utc_ns=at_utc_ns,
         provider_id=provider,
@@ -361,6 +381,72 @@ def out_of_quota(provider: ProviderId, at_utc_ns: int, until_utc_ns: int) -> Pro
         cause=None,
         consecutive_faults=0,
     )
+
+
+def account_act(verb: AdminVerb, account: str, at_utc_ns: int) -> BrainAdminRecord:
+    """The user's ``brain.account.add`` or ``brain.account.activate`` of B's ``account``, as
+    ``brain_admin`` journals it: an add names the terms shown, an activation its switch reason."""
+    return BrainAdminRecord(
+        at_utc_ns=at_utc_ns,
+        verb=verb,
+        actor="HUMAN",
+        device_id="phone-1",
+        provider_id=B,
+        account_id=account,
+        before_sha256=SETTINGS_BEFORE,
+        after_sha256=SETTINGS_AFTER,
+        terms_status=TermsStatus.ALLOWED if verb is AdminVerb.ACCOUNT_ADD else None,
+        switch_reason=SwitchReason.OTHER if verb is AdminVerb.ACCOUNT_ACTIVATE else None,
+        code_chars=None,
+    )
+
+
+CAUSES: Final = {
+    ProviderBookState.DISABLED: BrainReason.ACCOUNT_BLOCKED,
+    ProviderBookState.SIGN_IN_NEEDED: BrainReason.NOT_SIGNED_IN,
+}
+"""The result reason after which ``runtime._state`` journals the state."""
+
+
+def moved(
+    account: str | None,
+    previous: ProviderBookState | None,
+    state: ProviderBookState,
+    at_utc_ns: int,
+) -> ProviderStateRecord:
+    """B's row of ``account`` (None: provider-level) from ``previous`` to ``state``, as
+    ``runtime._set_state`` journals it; DISABLED after ACCOUNT_BLOCKED names BLOCKED."""
+    return ProviderStateRecord(
+        at_utc_ns=at_utc_ns,
+        provider_id=B,
+        account_id=account,
+        previous=previous,
+        state=state,
+        until_utc_ns=None,
+        disabled_reason=DisabledReason.BLOCKED if state is ProviderBookState.DISABLED else None,
+        cause=CAUSES.get(state),
+        consecutive_faults=0,
+    )
+
+
+def enrolled(*, second: bool = False) -> tuple[JournalRecord, ...]:
+    """Before cycle 0: the user adds B's account (``brain_admin`` journals NEW) and activates it,
+    and its canary passes (CHECKING, then OK). ``second``: the user also adds a second account,
+    never activated (NEW)."""
+    at = ENROLLED_NS
+    records: list[JournalRecord] = [
+        account_act(AdminVerb.ACCOUNT_ADD, ACCOUNT, at),
+        moved(ACCOUNT, None, ProviderBookState.NEW, at + 1),
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT, at + 2),
+        moved(ACCOUNT, ProviderBookState.NEW, ProviderBookState.CHECKING, at + 3),
+        moved(ACCOUNT, ProviderBookState.CHECKING, ProviderBookState.OK, at + 4),
+    ]
+    if second:
+        records += [
+            account_act(AdminVerb.ACCOUNT_ADD, ACCOUNT_2, at + 5),
+            moved(ACCOUNT_2, None, ProviderBookState.NEW, at + 6),
+        ]
+    return tuple(records)
 
 
 def label_of(index: int, prediction: PredictionRecord, row: Row) -> OutcomeLabelRecord:
@@ -439,7 +525,7 @@ def journal(*cycles: Cycle, extra: Sequence[JournalRecord] = ()) -> Journal:
         packs[pack.content_sha256()] = pack
         records.append(
             CycleStartedRecord(
-                at_utc_ns=boundary(index) * NS_PER_MS,
+                at_utc_ns=(boundary(index) + cycle.started_ms) * NS_PER_MS,
                 cycle_id=cycle_id_of(boundary(index)),
                 boundary_exch_ms=boundary(index),
                 pack_sha256=pack.content_sha256(),
@@ -523,15 +609,9 @@ def near_tie() -> Journal:
     return journal(*cycles)
 
 
-@cache
-def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = False) -> Journal:
-    """50 cycles: A puts 60% on every outcome, on CLI 2 in the first 25 cycles and on CLI 3 in the
-    last 25 (C32: a new cell); B forecasts ``rival`` rows (by default it leans UP) beside A2. When
-    A3 comes, the user has switched B off (a ``brain.provider.disable`` journaled just before the
-    start of cycle 25) and B is no longer asked (the newest cycle starts name A only), or,
-    ``stays``, B stays enabled, is still asked and every call of B times out. A2 has one UP cycle
-    more than A3 (13 against 12), so the larger mean skill of the two."""
-    off = switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES) * NS_PER_MS - 1)
+def successor_cycles(rival: Callable[[OutcomeClass], Row], *, stays: bool) -> list[Cycle]:
+    """The 50 cycles of ``successor``: B forecasts ``rival`` rows beside A2 in cycles 0-24 and,
+    from cycle 25, is no longer asked or, ``stays``, is asked and every call of B times out."""
     cycles: list[Cycle] = []
     for index, outcome in enumerate(outcomes(2 * FLOOR_CYCLES)):
         brains: tuple[Brain, ...]
@@ -547,7 +627,62 @@ def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = Fals
                 *((failing,) if stays else ()),
             )
         cycles.append(Cycle(brains))
-    return journal(*cycles, extra=() if stays else (off,))
+    return cycles
+
+
+@cache
+def successor(rival: Callable[[OutcomeClass], Row] = lean, *, stays: bool = False) -> Journal:
+    """50 cycles: A puts 60% on every outcome, on CLI 2 in the first 25 cycles and on CLI 3 in the
+    last 25 (C32: a new cell); B forecasts ``rival`` rows (by default it leans UP) beside A2. When
+    A3 comes, the user has switched B off (a ``brain.provider.disable`` journaled just before the
+    start of cycle 25) and B is no longer asked (the newest cycle starts name A only), or,
+    ``stays``, B stays enabled, is still asked and every call of B times out. A2 has one UP cycle
+    more than A3 (13 against 12), so the larger mean skill of the two."""
+    off = switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES) * NS_PER_MS - 1)
+    return journal(*successor_cycles(rival, stays=stays), extra=() if stays else (off,))
+
+
+@cache
+def core_stopped(
+    state: ProviderBookState = ProviderBookState.DISABLED, account: str | None = ACCOUNT
+) -> Journal:
+    """``successor(sure)``, but core stops B instead of the user (the r4c rereview's case): B's
+    account is enrolled before cycle 0 and, just before the start of cycle 25, core journals B's
+    row ``state`` (DISABLED with BLOCKED after ACCOUNT_BLOCKED, SIGN_IN_NEEDED after
+    NOT_SIGNED_IN, as ``runtime._state`` writes them) for ``account``: the account in effect,
+    ``ACCOUNT_2`` (a second account, added and never activated) or None (a provider-level row).
+    B is never switched off; the starts of cycles 25-49 name A only."""
+    previous: ProviderBookState | None = None
+    if account == ACCOUNT:
+        previous = ProviderBookState.OK
+    elif account == ACCOUNT_2:
+        previous = ProviderBookState.NEW
+    stop = moved(account, previous, state, STOP_NS)
+    extra = (*enrolled(second=account == ACCOUNT_2), stop)
+    return journal(*successor_cycles(sure, stays=False), extra=extra)
+
+
+@cache
+def re_enabled() -> Journal:
+    """``core_stopped()``, and the user switches B off in cycle 26 and on again just before the
+    start of cycle 49. No row follows core's stop: ``_prepare`` refuses even B's canary through
+    ``_eligible_state``, so B cannot forecast again until a human repairs its account."""
+    return core_stopped().plus(
+        switch(B, AdminVerb.PROVIDER_DISABLE, boundary(FLOOR_CYCLES + 1) * NS_PER_MS),
+        switch(B, AdminVerb.PROVIDER_ENABLE, boundary(LAST) * NS_PER_MS - 1),
+    )
+
+
+@cache
+def repaired() -> Journal:
+    """``core_stopped()``, and just before the start of cycle 49 a human repairs B's account: its
+    sign-in journals SIGNING_IN, then CHECKING, and its canary passes (OK)."""
+    at = boundary(LAST) * NS_PER_MS - 3
+    return core_stopped().plus(
+        moved(ACCOUNT, ProviderBookState.DISABLED, ProviderBookState.SIGNING_IN, at),
+        moved(ACCOUNT, ProviderBookState.SIGNING_IN, ProviderBookState.CHECKING, at + 1),
+        moved(ACCOUNT, ProviderBookState.CHECKING, ProviderBookState.OK, at + 2),
+    )
 
 
 @cache
@@ -607,7 +742,7 @@ def rested() -> Journal:
         boundary(FLOOR_CYCLES) * NS_PER_MS - 1,
         boundary(FLOOR_CYCLES + RESTED) * NS_PER_MS - 1,
     )
-    return journal(*cycles, extra=(quota,))
+    return journal(*cycles, extra=(*enrolled(), quota))
 
 
 VOID_RIVAL: Final = Brain(B, both(Row(label=LabelStatus.VOID)), cli_version=B_CLI)
@@ -874,6 +1009,77 @@ def check_a_skipped_provider_stays_current(module: ModuleType) -> None:
         assert counts(entry) == (1, 1, 0, 0, 0, 0)
 
 
+def check_core_stops_depart_only_the_current_provider_or_account(module: ModuleType) -> None:
+    """The three native hard stops remove B's old winning cell. A stop on an inactive
+    account does not remove B, and a human enable does not clear a native hard stop."""
+    for state in (
+        ProviderBookState.DISABLED,
+        ProviderBookState.UNAVAILABLE,
+        ProviderBookState.NOT_INSTALLED,
+    ):
+        for account in (ACCOUNT, None):
+            result = perf(module, core_stopped(state, account), ready_ms(LAST), min_n_eff=50)
+            assert result.providers == (A,)
+            entry = leader_of(result, RegimeBucket.UP_NORMAL)
+            assert (entry.leader, entry.candidate, counts(entry)) == (
+                cell(A, 3),
+                cell(A, 3),
+                (0, 0, 0, 0, 1, 1),
+            )
+        inactive = perf(module, core_stopped(state, ACCOUNT_2), ready_ms(LAST), min_n_eff=50)
+        assert inactive.providers == (A, B)
+        assert leader_of(inactive, RegimeBucket.UP_NORMAL).candidate == cell(B, 1)
+    enabled = perf(module, re_enabled(), ready_ms(LAST), min_n_eff=50)
+    assert enabled.providers == (A,)
+    assert leader_of(enabled, RegimeBucket.UP_NORMAL).leader == cell(A, 3)
+    restored = perf(module, repaired(), ready_ms(LAST), min_n_eff=50)
+    assert restored.providers == (A, B)
+    assert leader_of(restored, RegimeBucket.UP_NORMAL).candidate == cell(B, 1)
+
+
+def check_switch_ties_and_the_native_cut_are_inclusive(module: ModuleType) -> None:
+    """A same-instant enable/disable stays enabled; a disable at the cut counts. Native
+    state rows at that same cut count too, and a state one nanosecond later waits."""
+    given = journal(Cycle((Brain(A), Brain(B, cli_version=B_CLI))), Cycle((Brain(A),)))
+    last = next(row for row in reversed(given.records) if isinstance(row, CycleStartedRecord))
+    tied = given.plus(
+        switch(B, AdminVerb.PROVIDER_DISABLE, last.at_utc_ns),
+        switch(B, AdminVerb.PROVIDER_ENABLE, last.at_utc_ns),
+    )
+    assert perf(module, tied, ready_ms(1)).providers == (A, B)
+    disabled = given.plus(switch(B, AdminVerb.PROVIDER_DISABLE, last.at_utc_ns))
+    assert perf(module, disabled, ready_ms(1)).providers == (A,)
+    native = given.plus(
+        *enrolled(),
+        moved(ACCOUNT, ProviderBookState.OK, ProviderBookState.DISABLED, last.at_utc_ns),
+    )
+    assert perf(module, native, ready_ms(1)).providers == (A,)
+    future = given.plus(
+        *enrolled(),
+        moved(ACCOUNT, ProviderBookState.OK, ProviderBookState.DISABLED, last.at_utc_ns + 1),
+    )
+    assert perf(module, future, ready_ms(1)).providers == (A, B)
+
+
+def check_a_roster_start_at_as_of_is_not_read(module: ModuleType) -> None:
+    """The roster uses the same strict cycle-boundary cut as calls. At the boundary
+    even its first start is excluded; only a later as-of may use its roster."""
+    given = journal(Cycle((Brain(A), Brain(B, cli_version=B_CLI))))
+    assert perf(module, given, boundary(0)).providers == ()
+    assert perf(module, given, boundary(0) + 1).providers == (A, B)
+
+
+def check_two_unequal_shared_rows_can_block_naming(module: ModuleType) -> None:
+    """The original MIN_SERIES=2 policy: a one-cycle newcomer beats A by -0.18
+    and -0.105. Nonzero variance produces evidence against naming A, even below
+    the paired floor. This pins the existing policy without increasing its threshold."""
+    visitor = Brain(C, (Row((80, 10, 10)), Row((70, 15, 15))), cli_version=C_CLI)
+    result = perf(module, visited(visitor, 1), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50)
+    entry = leader_of(result, RegimeBucket.UP_NORMAL)
+    assert (entry.leader, entry.candidate, entry.n_eff) == (INSUFFICIENT_DATA, cell(), 50)
+    assert counts(entry) == (0, 0, 1, 1, 0, 0)
+
+
 def check_a_strong_unpaired_rival_blocks_naming(module: ModuleType) -> None:
     """C comes in cycle 20 and beats A on each of their 10 shared rows: below the paired floor,
     so C is uncompared, but its Diebold-Mariano statistic against A is far below -1.2816. A, the
@@ -895,7 +1101,7 @@ def check_a_forecasting_successor_supersedes_before_its_labels(module: ModuleTyp
     """C32 as ScoreBook chains it: A forecasts on CLI 3 from cycle 25, and B is no longer asked.
     Between that cycle's boundary and its first final label, A3 has no row yet but is ScoreBook's
     newest cell of A (its FORECASTs): A2 is superseded already, B has departed, nobody leads."""
-    for as_of in (boundary(FLOOR_CYCLES), ready_ms(FLOOR_CYCLES) - 1):
+    for as_of in (boundary(FLOOR_CYCLES) + 1, ready_ms(FLOOR_CYCLES) - 1):
         result = perf(module, successor(), as_of, min_n_eff=50)
         assert row_at(result, cell(A, 2), "REGIME", "UP_NORMAL").skill_all.n_eff == 50
         assert [row for row in result.rows if row.cell == cell(A, 3)] == []
@@ -933,8 +1139,8 @@ def check_a_tiny_overlap_is_never_beaten(module: ModuleType) -> None:
 
 def check_a_lucky_small_sample_never_leads(module: ModuleType) -> None:
     """C forecasts only in the last cycle with 80% on the outcome: a larger mean skill than A's,
-    on two rows. The candidate comes from the cells at the floor first: A is named, C is
-    uncompared."""
+    on two rows with identical Brier differences: zero variance gives no paired statistic.
+    The candidate comes from the cells at the floor first: A is named, C is uncompared."""
     result = perf(module, visited(LUCKY_ONE, 1), ready_ms(FLOOR_CYCLES - 1), min_n_eff=50)
     assert result.providers == (A, C)
     lucky = row_at(result, cell(C, 0), "REGIME", "UP_NORMAL")
@@ -1090,6 +1296,48 @@ CONTROLS: Final[tuple[tuple[str, Callable[[ModuleType], None], str, str, str], .
         PROVPERF,
         "if _switched_off(provider, switches)",
         "if provider not in newest.providers",
+    ),
+    (
+        "native-hard-stop-removes-winning-cell",
+        check_core_stops_depart_only_the_current_provider_or_account,
+        PROVPERF,
+        " or provider in stopped",
+        "",
+    ),
+    (
+        "switch-equal-time-stays-enabled",
+        check_switch_ties_and_the_native_cut_are_inclusive,
+        PROVPERF,
+        "> last(AdminVerb.PROVIDER_ENABLE)",
+        ">= last(AdminVerb.PROVIDER_ENABLE)",
+    ),
+    (
+        "switch-at-the-cut-counts",
+        check_switch_ties_and_the_native_cut_are_inclusive,
+        PROVPERF,
+        "and entry.record.at_utc_ns <= newest.at_utc_ns",
+        "and entry.record.at_utc_ns < newest.at_utc_ns",
+    ),
+    (
+        "native-state-at-the-cut-counts",
+        check_switch_ties_and_the_native_cut_are_inclusive,
+        PROVPERF,
+        "if row.at_utc_ns <= cut_utc_ns",
+        "if row.at_utc_ns < cut_utc_ns",
+    ),
+    (
+        "roster-start-at-as-of-not-read",
+        check_a_roster_start_at_as_of_is_not_read,
+        PROVPERF,
+        "entry.record.boundary_exch_ms < as_of_ms",
+        "entry.record.boundary_exch_ms <= as_of_ms",
+    ),
+    (
+        "two-unequal-shared-rows-block-naming",
+        check_two_unequal_shared_rows_can_block_naming,
+        PROVPERF,
+        "and ahead == 0",
+        "and ahead >= 0",
     ),
     (
         "strong-unpaired-rival-blocks-naming",
@@ -1468,7 +1716,7 @@ def test_a_decision_call_needs_its_cycle_and_the_arguments_are_checked() -> None
 
 
 def test_the_current_providers_come_from_the_cycle_starts_and_the_switches() -> None:
-    """The current providers are those named by a cycle start at or before ``as_of_ms`` and not
+    """The current providers are those named by a cycle start before ``as_of_ms`` and not
     switched off by the newest of them: the same start record twice is one start; two different
     start records of the newest cycle (its UTC time is the cut of the switches) are refused; a
     difference in an older cycle, or in a cycle after ``as_of_ms``, is not refused; a disable
@@ -1503,7 +1751,7 @@ def test_the_current_providers_come_from_the_cycle_starts_and_the_switches() -> 
 
 def test_the_view_reads_no_trade_result_and_writes_nothing() -> None:
     """M57 and 'no journal write, no weight or routing change': no trade-result name, and at load
-    only the standard library, the pure domain and ScoreBook's join."""
+    only the standard library, domain and original read-only score/account/state projectors."""
     assert trade_result_names(SOURCE) == set()
     modules = runtime_imports(SOURCE)
     assert {name for name in modules if not name.startswith("trader_domain.")} == {
@@ -1514,10 +1762,129 @@ def test_the_view_reads_no_trade_result_and_writes_nothing() -> None:
         "fractions",
         "typing",
         "trader.agent.brain.scores",
+        "trader.agent.brain.accounts",
+        "trader.agent.brain.journal",
+        "trader.agent.brain.providers_state",
     }
     assert "trader_domain.clock" not in modules
     assert "trader_domain.brain_weights" not in modules
-    writing = SOURCE.replace(
-        "from trader_domain.brain_wire import", "from trader.agent.brain.journal import"
+
+    def journal_symbols(source: str) -> tuple[str, ...]:
+        return tuple(
+            name.name
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.ImportFrom) and node.module == "trader.agent.brain.journal"
+            for name in node.names
+        )
+
+    assert journal_symbols(SOURCE) == ("JournalBrokenError",)
+    writing = SOURCE.replace("import JournalBrokenError", "import BrainJournal")
+    assert journal_symbols(writing) == ("BrainJournal",)
+
+
+def test_sign_in_needed_does_not_invent_a_provider_wide_runtime_stop() -> None:
+    """Core removes only the failed model's canary; SIGN_IN_NEEDED alone cannot
+    prove that another current model's canary is unavailable. No runtime grant is inferred."""
+    result = perf(
+        provperf, core_stopped(ProviderBookState.SIGN_IN_NEEDED), ready_ms(LAST), min_n_eff=50
     )
-    assert "trader.agent.brain.journal" in runtime_imports(writing)
+    assert result.providers == (A, B)
+    assert leader_of(result, RegimeBucket.UP_NORMAL).candidate == cell(B, 1)
+
+
+def test_provider_history_keeps_its_original_native_refusals() -> None:
+    """An inconsistent previous state, a fork, and a disconnected prefix are not
+    silently reinterpreted as a stopped or healthy provider."""
+    given = core_stopped()
+    wrong = given.plus(
+        moved(ACCOUNT, ProviderBookState.OK, ProviderBookState.SIGNING_IN, STOP_NS + 1)
+    )
+    assert (
+        refusal(provperf, partial(perf, provperf, wrong, ready_ms(LAST)))
+        == "PROVPERF_JOURNAL_BROKEN"
+    )
+    base = journal(Cycle((Brain(A),)))
+    fork = journal(Cycle((Brain(A, latency_ms=9),)))
+    for entries in (base.entries[1:], (*base.entries, *fork.entries)):
+        assert (
+            refusal(provperf, partial(perf, provperf, base, ready_ms(0), entries=entries))
+            == "PROVPERF_JOURNAL_BROKEN"
+        )
+
+
+def test_fixture_vocabulary_is_bound_to_independent_literal_values() -> None:
+    """Collected literal pins keep fixture and expected-row vocabulary independent
+    from enum members used to construct both sides of the behavioral controls."""
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert ProviderId.CODEX_CLI.value == "codex_cli"
+    assert ProviderId.GROK_CLI.value == "grok_cli"
+    assert PlanSide.LONG.value == "LONG"
+    assert PlanSide.SHORT.value == "SHORT"
+    assert PlanSide.NONE.value == "NONE"
+    assert OutcomeClass.UP.value == "UP"
+    assert OutcomeClass.FLAT.value == "FLAT"
+    assert OutcomeClass.DOWN.value == "DOWN"
+    assert LabelStatus.RESOLVED.value == "RESOLVED"
+    assert LabelStatus.VOID.value == "VOID"
+    assert LabelStatus.EXCLUDED_LATE.value == "EXCLUDED_LATE"
+    assert RegimeBucket.UP_NORMAL.value == "UP_NORMAL"
+    assert RegimeBucket.DOWN_HIGH.value == "DOWN_HIGH"
+    assert CheckStatus.PARSED.value == "PARSED"
+    assert CheckStatus.ABSTAIN.value == "ABSTAIN"
+    assert CheckStatus.NOT_CHECKED.value == "NOT_CHECKED"
+    assert ProviderBookState.NEW.value == "NEW"
+    assert ProviderBookState.CHECKING.value == "CHECKING"
+    assert ProviderBookState.OK.value == "OK"
+    assert ProviderBookState.QUOTA.value == "QUOTA"
+    assert ProviderBookState.SIGN_IN_NEEDED.value == "SIGN_IN_NEEDED"
+    assert ProviderBookState.SIGNING_IN.value == "SIGNING_IN"
+    assert ProviderBookState.DISABLED.value == "DISABLED"
+    assert ProviderBookState.NOT_INSTALLED.value == "NOT_INSTALLED"
+    assert ProviderBookState.UNAVAILABLE.value == "UNAVAILABLE"
+    assert BrainReason.ACCOUNT_BLOCKED.value == "PROV.ACCOUNT_BLOCKED"
+    assert BrainReason.NOT_SIGNED_IN.value == "PROV.NOT_SIGNED_IN"
+    assert BrainReason.INVALID_OUTPUT.value == "PROV.INVALID_OUTPUT"
+    assert BrainReason.SERVER_THROTTLED.value == "PROV.SERVER_THROTTLED"
+    assert BrainReason.TIMEOUT.value == "PROV.TIMEOUT"
+    assert Role.BULL.value == "BULL"
+    assert Role.FORECASTER.value == "FORECASTER"
+    assert TermsStatus.ALLOWED.value == "ALLOWED"
+    assert AdminVerb.PROVIDER_ENABLE.value == "brain.provider.enable"
+    assert AdminVerb.PROVIDER_DISABLE.value == "brain.provider.disable"
+    assert AdminVerb.ACCOUNT_ADD.value == "brain.account.add"
+    assert AdminVerb.ACCOUNT_ACTIVATE.value == "brain.account.activate"
+    assert DisabledReason.BLOCKED.value == "BLOCKED"
+    assert SwitchReason.OTHER.value == "OTHER"
+    assert VoidReason.GAP.value == "GAP"
+    assert CallOutcome.ABSTAIN.value == "ABSTAIN"
+    assert CallOutcome.OK.value == "OK"
+    assert CallPurpose.DECISION.value == "DECISION"
+    assert CallPurpose.PROBE.value == "PROBE"
+    assert INSUFFICIENT_DATA == "INSUFFICIENT_DATA"
+
+
+def test_active_account_switch_is_read_at_the_original_cut() -> None:
+    """The second account is blocked. Its activation one nanosecond before or
+    exactly at the newest start removes B, while activation just after it waits.
+    A switch back to the healthy original account applies at the next cut."""
+    given = journal(
+        Cycle((Brain(A), Brain(B, cli_version=B_CLI))),
+        Cycle((Brain(A),)),
+        Cycle((Brain(A),)),
+        extra=(
+            *enrolled(second=True),
+            moved(ACCOUNT_2, ProviderBookState.NEW, ProviderBookState.DISABLED, ENROLLED_NS + 10),
+        ),
+    )
+    starts = [row for row in given.records if isinstance(row, CycleStartedRecord)]
+    cut = starts[1].at_utc_ns
+    for delta, expected in ((-1, (A,)), (0, (A,)), (1, (A, B))):
+        switched = given.plus(account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT_2, cut + delta))
+        assert perf(provperf, switched, ready_ms(1)).providers == expected
+        assert perf(provperf, switched, ready_ms(2)).providers == (A,)
+    back = given.plus(
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT_2, cut - 1),
+        account_act(AdminVerb.ACCOUNT_ACTIVATE, ACCOUNT, starts[2].at_utc_ns),
+    )
+    assert perf(provperf, back, ready_ms(1)).providers == (A,)
+    assert perf(provperf, back, ready_ms(2)).providers == (A, B)

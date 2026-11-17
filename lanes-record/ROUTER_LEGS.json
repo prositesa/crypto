@@ -142,5 +142,29 @@
    "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_a_real_child_without_canaries_is_clean_for_its_pid",
    "new pytest failed in leg B: tests/security/test_proc_sweep.py::test_an_unguarded_child_mutant_has_its_environ_read"
   ]
+ },
+ {
+  "lane": "p17",
+  "head": "9fbd6d51b9a3926f68245e008adff3d48a34d83f",
+  "label": "ROUTER-lane-p17-B",
+  "recorded": "2026-11-17 00:11 UTC",
+  "verdict": "RED",
+  "outcomes": {
+   "failed": 1,
+   "passed": 4218
+  },
+  "seconds": 6800.7,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p17-B-20261116T221751Z",
+  "machine": "aarch64",
+  "failures": [
+   "tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed"
+  ],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": [
+   "new pytest failed in leg B: tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed"
+  ]
  }
 ]

@@ -1,0 +1,62 @@
+{
+ "started_utc": "2026-11-16T22:17:56.293569+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 520356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "tail": "unpacked 2506 files and 0 other entries; the pack has 2506 files",
+   "files": 2506,
+   "skipped": 0
+  },
+  "venv": {
+   "exit": 0,
+   "key": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+   "reused": true,
+   "tail": "reused /data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817"
+  },
+  "tree-B": {
+   "exit": 0,
+   "tail": "unpacked 2506 files and 0 other entries; the pack has 2506 files",
+   "files": 2506,
+   "skipped": 0
+  },
+  "install-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6800.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 4218
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_portal_candle_reads.py::test_the_window_property_finds_the_cap_removed",
+      "kind": "failed",
+      "fingerprint": "740ca453e3ec880dbf1ab8b1c5d0d9657d3b3f51c8854da7fce3e541762b7cf1",
+      "lines": [
+       "E       AssertionError: the property survived a copy without the cap check"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ },
+ "complete": true,
+ "router": {
+  "run": "ROUTER-lane-p17-B-20261116T221751Z",
+  "stale_lock": "",
+  "swept": []
+ }
+}

@@ -7,10 +7,13 @@ market of ``candlekit`` (a flat zero-volume minute every eleventh, like the exch
 quiet symbol); the aggregates are checked against ``oracle``, which adds the minutes by plain loops.
 """
 
+from collections.abc import Callable
+from datetime import datetime
 from decimal import Decimal
 
 import pytest
 
+from tests.unit.ctl.test_paper_guard_wiring import _on_return
 from tests.unit.marketdata.candlekit import (
     DAY,
     DAY_START_MS,
@@ -31,10 +34,12 @@ from trader.marketdata.candle_store import (
     M1_CAPACITY,
     MAX_SERIES_BARS,
     MAX_TRACKED_SYMBOLS,
+    CandleStore,
     frame_pages,
     series_capacity,
 )
 from trader_domain.candles import Candle, CandleSource, Timeframe
+from trader_domain.clock import ClockBracketRead, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlineBar
 
@@ -453,3 +458,246 @@ def test_the_store_holds_the_whole_universe_of_the_bootstrap_with_room_to_spare(
     for number in range(819):
         rig.store.track(f"S{number}USDT", ContractVenue.USD_M, TICK)
     assert len(rig.store.tracked) == 819
+
+
+def test_original_series_observation_survives_getters_without_a_new_clock_read() -> None:
+    rig = live(minutes=3)
+    reading = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert reading is not None
+    assert reading.monotonic_after_ns == rig.clock.monotonic_ns()
+    before = rig.store.closed(SYMBOL, Timeframe.M1)
+    rig.advance(20_000)
+    for _ in range(3):
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is reading
+        assert rig.store.closed(SYMBOL, Timeframe.M1) == before
+        coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
+        assert coverage is not None
+        assert coverage.count == 3
+    rig.feed(Q + 2 * MINUTE)
+    assert rig.store.series_observation(SYMBOL, Timeframe.M1) is reading
+    rig.live_minute(Q + 3 * MINUTE)
+    later = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert later is not None
+    assert later.monotonic_after_ns > reading.monotonic_after_ns
+    # A standalone Store verification has no invented governing Source publication.
+    assert rig.store.series_observation_publication(SYMBOL, Timeframe.M1) is None
+
+
+def test_original_series_observation_preserves_gap_and_records_real_rest_repair() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.run_minutes(Q, 20, skip=tuple(Q + n * MINUTE for n in range(5, 10)))
+    before = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
+    assert before is not None
+    assert coverage is not None
+    assert coverage.incomplete
+    assert coverage.gaps
+    rig.advance(1)
+    assert rig.service()
+    after = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    repaired = rig.store.coverage(SYMBOL, Timeframe.M1)
+    assert after is not None
+    assert after.monotonic_after_ns > before.monotonic_after_ns
+    assert repaired is not None
+    assert repaired.count == 20
+    assert repaired.gaps == ()
+    assert not repaired.incomplete
+
+
+def test_original_history_verification_can_observe_unchanged_series_again() -> None:
+    rig = make_rig(start_ms=Q + HOUR)
+    rig.history(Timeframe.M1, Q, 10)
+    before = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    bars = rig.store.closed(SYMBOL, Timeframe.M1)
+    assert before is not None
+    rig.advance(1)
+    rig.history(Timeframe.M1, Q, 10)
+    after = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert after is not None
+    assert after.monotonic_after_ns > before.monotonic_after_ns
+    assert rig.store.closed(SYMBOL, Timeframe.M1) == bars
+
+
+@pytest.mark.parametrize("foreign", ["symbol", "timeframe", "incarnation"])
+def test_original_series_observation_cannot_be_borrowed_by_another_series(
+    foreign: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = make_rig(symbols=(SYMBOL, OTHER), start_ms=Q)
+    rig.run_minutes(Q, 3)
+    rig.feed(Q + 2 * MINUTE, symbol=OTHER)
+    frame = rig.store._symbols[SYMBOL].frames[Timeframe.M1]
+    original = frame.observation
+    assert original is not None
+    if foreign == "symbol":
+        borrowed = rig.store._symbols[OTHER].frames[Timeframe.M1].observation
+    elif foreign == "timeframe":
+        borrowed = rig.store._symbols[SYMBOL].frames[Timeframe.M3].observation
+    else:
+        assert rig.store.untrack(SYMBOL)
+        rig.store.track(SYMBOL, ContractVenue.USD_M, TICK)
+        borrowed, frame = original, rig.store._symbols[SYMBOL].frames[Timeframe.M1]
+    assert borrowed is not None
+    with monkeypatch.context() as patch:
+        patch.setattr(frame, "observation", borrowed)
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is None
+    if foreign != "incarnation":
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original[1]
+    else:
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is None
+
+
+@pytest.mark.parametrize("supplier", ["clock", "reader"])
+def test_original_series_producer_refuses_actual_same_function_code_donation(
+    supplier: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = live(minutes=3)
+    previous = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert previous is not None
+    rig.go_to(Q + 4 * MINUTE)
+    receipt = rig.receipt()
+    function = (
+        type(rig.clock).monotonic_ns
+        if supplier == "clock"
+        else type(rig.store)._observation_reading
+    )
+
+    def donor(_value: object) -> ClockBracketRead:
+        raise AssertionError("CANDLE_OBSERVATION_DONOR_RAN")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(function, "__code__", donor.__code__)
+        with pytest.raises(ValueError, match=r"CANDLE_ORIGINAL_.*OBSERVATION.*REQUIRED"):
+            rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
+    rig.live_minute(Q + 4 * MINUTE)
+    restored = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert restored is not None
+    assert restored.monotonic_after_ns > previous.monotonic_after_ns
+
+
+@pytest.mark.parametrize("operation", ["read", "producer"])
+def test_original_series_bracket_lookup_is_checked_before_original_constructor_or_getter(
+    operation: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = live(minutes=3)
+    original = rig.store.series_observation(SYMBOL, Timeframe.M1)
+    assert original is not None
+    rig.go_to(Q + 4 * MINUTE)
+    receipt = rig.receipt()
+
+    def donor(_value: object, _name: str) -> object:
+        raise AssertionError("CANDLE_BRACKET_LOOKUP_DONOR_RAN")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ClockBracketRead, "__getattribute__", donor)
+
+        def invoke_original() -> None:
+            if operation == "read":
+                rig.store.series_observation(SYMBOL, Timeframe.M1)
+            else:
+                rig.store.on_kline(stream_event(Q + 3 * MINUTE), receipt)
+
+        with pytest.raises(ValueError, match="PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED"):
+            invoke_original()
+    if operation == "read":
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is original
+    else:
+        rig.live_minute(Q + 4 * MINUTE)
+        assert rig.store.series_observation(SYMBOL, Timeframe.M1) is not None
+
+
+class _OriginalClockCallback:
+    def __init__(self, clock: ManualClock, *, utc: bool) -> None:
+        self.clock, self.utc = clock, utc
+
+    def __call__(self) -> int:
+        return self.clock.now_utc_ns() if self.utc else self.clock.monotonic_ns()
+
+
+class _OriginalPropertyClock:
+    def __init__(self, clock: ManualClock, form: str) -> None:
+        self.clock, self.form = clock, form
+        self.mono = _OriginalClockCallback(clock, utc=False)
+        self.utc = _OriginalClockCallback(clock, utc=True)
+
+    def now_utc(self) -> datetime:
+        return self.clock.now_utc()
+
+    @property
+    def monotonic_ns(self) -> Callable[[], int]:
+        if self.form == "fresh-function":
+
+            def read() -> int:
+                return self.clock.monotonic_ns()
+
+            return read
+        return self.mono if self.form == "functor" else self.clock.monotonic_ns
+
+    @property
+    def now_utc_ns(self) -> Callable[[], int]:
+        if self.form == "fresh-function":
+
+            def read() -> int:
+                return self.clock.now_utc_ns()
+
+            return read
+        return self.utc if self.form == "functor" else self.clock.now_utc_ns
+
+
+@pytest.mark.parametrize("form", ["bound", "fresh-function", "functor"])
+def test_original_property_clock_callback_values_are_observed_without_a_clock_allowlist(
+    form: str,
+) -> None:
+    rig = make_rig(start_ms=Q)
+    clock = _OriginalPropertyClock(rig.clock, form)
+    store = CandleStore(clock, rig.store._settings, rig.store._exchange)
+    store.track(SYMBOL, ContractVenue.USD_M, TICK)
+    rig.go_to(Q + MINUTE)
+    store.on_kline(stream_event(Q), rig.receipt())
+    first = store.series_observation(SYMBOL, Timeframe.M1)
+    assert first is not None
+    assert first.monotonic_after_ns == rig.clock.monotonic_ns()
+    assert first.host_utc_ns == rig.clock.now_utc_ns()
+    rig.go_to(Q + 2 * MINUTE)
+    store.on_kline(stream_event(Q + MINUTE), rig.receipt())
+    second = store.series_observation(SYMBOL, Timeframe.M1)
+    assert second is not None
+    assert second.monotonic_after_ns > first.monotonic_after_ns
+    assert second.host_utc_ns > first.host_utc_ns
+    assert store.count(SYMBOL, Timeframe.M1) == 2
+    assert store.series_observation_publication(SYMBOL, Timeframe.M1) is None
+
+
+def test_original_property_returned_callback_link_is_guarded_across_the_real_bracket(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = make_rig(start_ms=Q)
+    clock = _OriginalPropertyClock(rig.clock, "functor")
+    store = CandleStore(clock, rig.store._settings, rig.store._exchange)
+    store.track(SYMBOL, ContractVenue.USD_M, TICK)
+    rig.go_to(Q + MINUTE)
+    calls: list[object] = []
+    reached: list[object] = []
+
+    def donor() -> int:
+        calls.append(clock)
+        raise AssertionError("CANDLE_PROPERTY_CALLBACK_LINK_DONOR_RAN")
+
+    with monkeypatch.context() as mutation:
+
+        def damage(_frame: object, result: object) -> None:
+            # The original functor return is observed after an actual native mono sample.
+            reached.append(result)
+            mutation.setattr(clock, "mono", donor)
+
+        with (
+            _on_return(_OriginalClockCallback.__call__, damage),
+            pytest.raises(ValueError, match="CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED"),
+        ):
+            store.on_kline(stream_event(Q), rig.receipt())
+        assert reached
+        assert calls == []
+    rig.go_to(Q + 2 * MINUTE)
+    store.on_kline(stream_event(Q + MINUTE), rig.receipt())
+    reading = store.series_observation(SYMBOL, Timeframe.M1)
+    assert reading is not None
+    assert reading.monotonic_after_ns == rig.clock.monotonic_ns()

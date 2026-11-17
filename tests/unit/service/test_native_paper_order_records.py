@@ -1170,7 +1170,7 @@ class _OriginalHttpObservation:
             (
                 CandleStore,
                 "add_history",
-                816,
+                1027,
                 "PAGE_ADD",
                 events.PY_START | events.PY_RETURN | events.LINE,
             ),
@@ -1185,7 +1185,7 @@ class _OriginalHttpObservation:
             if mask:
                 masks[function.__code__] = mask
         producer = type.__getattribute__(CandleStore, "__dict__")["_complete_source_series"]
-        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 686:
+        if type(producer) is not FunctionType or producer.__code__.co_firstlineno != 892:
             raise ValueError("PAGE_ORIGINAL_PRODUCER_UNKNOWN")
         self.page_producer = producer.__code__
         all_codes.update(self.page_codes)

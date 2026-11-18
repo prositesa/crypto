@@ -70,17 +70,56 @@ if args and args[0] == "pytest" and not diagnostic:
     if missing:
         refuse("SCOPE", "the focused leg misses pre-gate affected paths: " + " ".join(missing))
     scope = {"base": against, "delta": delta is not None, "required": required}
-before = ident(wt)
-run = subprocess.run([sys.executable, "-I", "scripts/linux_gate.py", *args], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
-after = ident(wt)
-same = all(before[k] == after[k] for k in ("head", "tree", "status_porcelain", "tracked_index_sha256"))
+# Ledger 2026-11-18 (fail-open wait removed a worktree under a running shard): the run LOCKS its worktree with git's
+# own `git worktree lock` for its whole life (a plain `git worktree remove --force` is then refused; only -f -f or an
+# unlock overrides), shared by concurrent runs through per-run markers; and a worktree that vanishes or changes
+# during the run never loses the run's result: the receipt and the full gate stdout are written to the canonical
+# receipts directory with identity IDENTITY_UNPROVEN.
+gitdir = Path(git(wt, "rev-parse", "--absolute-git-dir").stdout.strip())
+marks = gitdir / "receipt-runs"
+marks.mkdir(exist_ok=True)
+mark = marks / f"{label}-{os.getpid()}"
+mark.write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), encoding="utf-8")
+lock_note = "already locked"
+if not (gitdir / "locked").exists():
+    locked = git(str(CANON), "worktree", "lock", "--reason", f"receipt run {label} (run_with_receipt.py)", wt, check=False)
+    lock_note = "locked" if locked.returncode == 0 else "lock refused: " + locked.stderr.strip()[:200]
+
+
+def release_lock() -> None:
+    try:
+        mark.unlink()
+    except OSError:
+        pass
+    try:
+        if marks.is_dir() and not any(marks.iterdir()):
+            reason = (gitdir / "locked").read_text(encoding="utf-8") if (gitdir / "locked").exists() else ""
+            if reason.startswith("receipt run"):
+                git(str(CANON), "worktree", "unlock", wt, check=False)
+    except OSError:
+        pass
+
+
+try:
+    before = ident(wt)
+    run = subprocess.run([sys.executable, "-I", "scripts/linux_gate.py", *args], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        after = ident(wt)
+    except (subprocess.CalledProcessError, OSError) as exc:
+        after = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "error": f"worktree unreadable after the run: {type(exc).__name__}"}
+finally:
+    release_lock()
+(CANON / ".cache" / "integration" / "receipts" / f"{label}.stdout.txt").write_text(run.stdout, encoding="utf-8")
+same = "error" not in after and all(before[k] == after[k] for k in ("head", "tree", "status_porcelain", "tracked_index_sha256"))
 receipt = {"worktree": wt, "label": label, "command": ["scripts/linux_gate.py", *args], "before": before, "after": after,
            "scope": scope if not diagnostic else "DIAGNOSTIC_NOT_QUALIFYING", "exit": run.returncode, "result_lines": [l for l in run.stdout.splitlines() if l.startswith(("GREEN", "RED", "  -"))][-12:],
            "identity": "PROVEN_CLEAN_AND_UNCHANGED" if same and not before["status_porcelain"] else "IDENTITY_UNPROVEN"}
-out = Path(wt) / ".cache" / "linux-gate" / label
-out.mkdir(parents=True, exist_ok=True)
+receipt["worktree_lock"] = lock_note
 text = json.dumps(receipt, indent=1, ensure_ascii=False)
-(out / "receipt.json").write_text(text, encoding="utf-8")
+if "error" not in after:
+    out = Path(wt) / ".cache" / "linux-gate" / label
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "receipt.json").write_text(text, encoding="utf-8")
 (CANON / ".cache" / "integration" / "receipts" / f"{label}.json").write_text(text, encoding="utf-8")
 sys.stdout.write(run.stdout[-3000:])
 print("RECEIPT", receipt["identity"], before["head"][:9], label, "(DIAGNOSTIC, not qualifying)" if diagnostic else "")

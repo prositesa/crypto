@@ -50,3 +50,7 @@ evidence it starts from; nothing here waives a gate, review or user-only act.
 ## 5. Decisions still with the user
 - Root's evidence trees (.cache/p6-full-closure, 736,051 files) and Root's 558 worktrees: keep (handover asks) or zip.
 - The 1,310 worktrees holding the protected blob: retirement method without reading it.
+
+## Designs prepared on 2026-11-18 (read-only)
+- P5_COST_REPAIR_DESIGN.md: recommended repair B (compiled verification plans, no caches), tests, native qualification.
+- SHARD_GATE_DESIGN.md: router-gate --shards N, with prerequisites (node-id recording, git_head in linked worktrees, one snapshot for all shards).

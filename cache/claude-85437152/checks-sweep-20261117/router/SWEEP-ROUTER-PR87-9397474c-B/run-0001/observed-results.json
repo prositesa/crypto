@@ -1,0 +1,40 @@
+{
+ "label": "SWEEP-ROUTER-PR87-9397474c-B",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "12b2098062ca2882ef0f33faeb5012234aacd94adc68e467a0a9965402c3fb73",
+   "lines": [
+    "E           sqlite3.IntegrityError: risk_publication is append-only"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+   "lines": [
+    "E                   TimeoutError"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

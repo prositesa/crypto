@@ -1659,8 +1659,9 @@ def run_container(
 def _git_dirs(root: Path) -> tuple[Path, Path]:
     """The git directory holding HEAD and the common directory holding refs.
 
-    In a linked worktree ``.git`` is a file ``gitdir: <path>``; that directory names the common one in
-    ``commondir``. A ``.git`` file of any other form raises OSError (the caller reports "unknown")."""
+    In a linked worktree ``.git`` is a file ``gitdir: <path>``; that directory names the common
+    one in ``commondir``. A ``.git`` file of any other form raises OSError (the caller reports
+    "unknown")."""
     git = root / ".git"
     if not git.is_file():
         return git, git

@@ -1,1 +1,15 @@
 SHARD3-ef714de8-A-s2-test3 start 10:00:33
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\run_with_receipt.py", line 75, in <module>
+    after = ident(wt)
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\run_with_receipt.py", line 26, in ident
+    files = git(wt, "ls-files", "-s").stdout
+            ~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\_wf\claude-85437152\run_with_receipt.py", line 23, in git
+    return subprocess.run(["git", "-C", wt, *a], capture_output=True, text=True, encoding="utf-8", check=check, env=ENV)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-main-shard', 'ls-files', '-s']' returned non-zero exit status 128.
+SHARD3-ef714de8-A-s2-test3 end 13:48:41 exit=0

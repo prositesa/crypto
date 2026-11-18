@@ -1656,17 +1656,37 @@ def run_container(
     return ContainerOutcome(name, exit_code, log, result, timed_out=timed_out.is_set())
 
 
-def git_head(root: Path = ROOT) -> str:
-    """The commit of HEAD, read from .git without running git."""
+def _git_dirs(root: Path) -> tuple[Path, Path]:
+    """The git directory holding HEAD and the common directory holding refs.
+
+    In a linked worktree ``.git`` is a file ``gitdir: <path>``; that directory names the common one in
+    ``commondir``. A ``.git`` file of any other form raises OSError (the caller reports "unknown")."""
     git = root / ".git"
+    if not git.is_file():
+        return git, git
+    text = git.read_text(encoding="utf-8").strip()
+    if not text.startswith("gitdir: "):
+        raise OSError("a .git file without a gitdir line")
+    gitdir = Path(text.removeprefix("gitdir: "))
+    gitdir = gitdir if gitdir.is_absolute() else root / gitdir
+    marker = gitdir / "commondir"
+    if not marker.is_file():
+        return gitdir, gitdir
+    common = Path(marker.read_text(encoding="utf-8").strip())
+    return gitdir, common if common.is_absolute() else gitdir / common
+
+
+def git_head(root: Path = ROOT) -> str:
+    """The commit of HEAD, read from .git without running git (a linked worktree included)."""
     try:
-        head = (git / "HEAD").read_text(encoding="utf-8").strip()
+        gitdir, common = _git_dirs(root)
+        head = (gitdir / "HEAD").read_text(encoding="utf-8").strip()
         if not head.startswith("ref: "):
             return head
         ref = head.removeprefix("ref: ")
-        if (git / ref).is_file():
-            return (git / ref).read_text(encoding="utf-8").strip()
-        for line in (git / "packed-refs").read_text(encoding="utf-8").splitlines():
+        if (common / ref).is_file():
+            return (common / ref).read_text(encoding="utf-8").strip()
+        for line in (common / "packed-refs").read_text(encoding="utf-8").splitlines():
             sha, _, name = line.partition(" ")
             if name == ref:
                 return sha

@@ -1,0 +1,38 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-main-shard2",
+ "label": "SI5-2000-ALONE-ef714de8-r1-test3",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "SI5-2000-ALONE-ef714de8-r1-test3",
+  "--",
+  "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive"
+ ],
+ "before": {
+  "utc": "2026-11-18T19:44:28Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "after": {
+  "utc": "2026-11-18T19:45:30Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN SI5-2000-ALONE-ef714de8-r1-test3: router pytest-B: strict checks passed; pytest-B {'passed': 1}; .cache/linux-gate/SI5-2000-ALONE-ef714de8-r1-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

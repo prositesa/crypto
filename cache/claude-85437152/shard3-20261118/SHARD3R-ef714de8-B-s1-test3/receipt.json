@@ -1,0 +1,50 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-main-shard2",
+ "label": "SHARD3R-ef714de8-B-s1-test3",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "SHARD3R-ef714de8-B-s1-test3",
+  "--",
+  "tests/safebox",
+  "tests/unit/deploy",
+  "tests/unit/service",
+  "tests/unit/adapters",
+  "tests/unit/scaffold",
+  "tests/unit/config",
+  "tests/unit/paper",
+  "tests/unit/venues",
+  "tests/unit/trigger",
+  "tests/unit/sys",
+  "tests/unit/stream",
+  "tests/unit/exchange_core"
+ ],
+ "before": {
+  "utc": "2026-11-18T13:51:12Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "after": {
+  "utc": "2026-11-18T15:40:10Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "scope": null,
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+  "RED SHARD3R-ef714de8-B-s1-test3: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 18178}; .cache/linux-gate/SHARD3R-ef714de8-B-s1-test3/run-0001; target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

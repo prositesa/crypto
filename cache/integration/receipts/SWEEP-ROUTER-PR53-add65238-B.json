@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweepr-pr53",
+ "label": "SWEEP-ROUTER-PR53-add65238-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-ROUTER-PR53-add65238-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_qualify_agy_artifact.py"
+ ],
+ "before": {
+  "utc": "2026-11-18T15:12:22Z",
+  "head": "add652385818848c83cc6afe71665bde556ad943",
+  "tree": "62860a04ee28e5ea5b4440a236dd838bfd2af457",
+  "status_porcelain": [],
+  "tracked_files": 1636,
+  "tracked_index_sha256": "23a211bac6c18083ef31ec3402944b73304c8004f025fe10b24c4ed0e222b9e1"
+ },
+ "after": {
+  "utc": "2026-11-18T15:26:34Z",
+  "head": "add652385818848c83cc6afe71665bde556ad943",
+  "tree": "62860a04ee28e5ea5b4440a236dd838bfd2af457",
+  "status_porcelain": [],
+  "tracked_files": 1636,
+  "tracked_index_sha256": "23a211bac6c18083ef31ec3402944b73304c8004f025fe10b24c4ed0e222b9e1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "RED SWEEP-ROUTER-PR53-add65238-B: router pytest-B: 1 strict finding(s); pytest-B {'failed': 1, 'passed': 1510}; .cache/linux-gate/SWEEP-ROUTER-PR53-add65238-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

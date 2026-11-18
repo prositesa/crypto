@@ -1,0 +1,31 @@
+{
+ "label": "SHARD3R-ef714de8-B-s1-test3",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+   "lines": [
+    "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

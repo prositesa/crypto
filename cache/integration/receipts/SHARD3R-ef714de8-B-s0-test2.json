@@ -1,0 +1,49 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-main-shard2",
+ "label": "SHARD3R-ef714de8-B-s0-test2",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test2",
+  "--label",
+  "SHARD3R-ef714de8-B-s0-test2",
+  "--",
+  "tests/unit/risk",
+  "tests/unit/execution",
+  "tests/unit/domain",
+  "tests/architecture",
+  "tests/unit/store",
+  "tests/unit/binance_read",
+  "tests/unit/recon",
+  "tests/unit/transport",
+  "tests/unit/boundary",
+  "tests/unit/clock",
+  "tests/unit/position",
+  "tests/security"
+ ],
+ "before": {
+  "utc": "2026-11-18T13:50:56Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "after": {
+  "utc": "2026-11-18T15:58:02Z",
+  "head": "ef714de8a0ca1c7fc3a08c60bab5a11898c5dd16",
+  "tree": "e5298244a302ae2780685edb021c9b3bbae3911b",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "7102a85d3990446b8f520bcbc1a606abaaa7341f161bf48e15e3a179ce2160b6"
+ },
+ "scope": null,
+ "exit": 0,
+ "result_lines": [
+  "GREEN SHARD3R-ef714de8-B-s0-test2: router pytest-B: strict checks passed; pytest-B {'passed': 21215}; .cache/linux-gate/SHARD3R-ef714de8-B-s0-test2/run-0001; target test2 (trader-test2 at root@172.31.0.4)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

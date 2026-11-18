@@ -1,0 +1,35 @@
+{
+ "label": "MAIN-BASE-5529-A-test2",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "A",
+  "args": [],
+  "floor": 15800
+ },
+ "router": {
+  "host": "root@172.31.0.4",
+  "run": "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z",
+  "removed": true
+ },
+ "target": {
+  "name": "test2",
+  "hostname": "trader-test2",
+  "host": "root@172.31.0.4",
+  "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2487,
+  "directories": 203,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "no result came back from the router"
+ ]
+}

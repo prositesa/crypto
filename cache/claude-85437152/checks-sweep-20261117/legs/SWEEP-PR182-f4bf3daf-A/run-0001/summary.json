@@ -1,0 +1,40 @@
+{
+ "label": "SWEEP-PR182-f4bf3daf-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-17T16:20:42.784156+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 475476,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.3,
+   "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}",
+   "files": 2489,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 1028.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3124
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweepr-pr160",
+ "label": "SWEEP-ROUTER-PR160-b73d05f2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-ROUTER-PR160-b73d05f2-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/unit/control",
+  "tests/unit/execution",
+  "tests/unit/paper",
+  "tests/unit/risk/test_paper_native_boundaries.py",
+  "tests/unit/risk/test_paper_native_context.py",
+  "tests/unit/risk/test_paper_native_inputs.py",
+  "tests/unit/sim"
+ ],
+ "before": {
+  "utc": "2026-11-17T18:14:21Z",
+  "head": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
+  "tree": "0fb4746bbf2cffb477592dc4cb004f36b85806be",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "b7cb9f3a82045f1596fa1e81a65c05a49ccc6dbaef6725e5aa0d98999db3d849"
+ },
+ "after": {
+  "utc": "2026-11-17T20:52:30Z",
+  "head": "b73d05f2732f0ad8b6d1bb27b562547d3e7eae32",
+  "tree": "0fb4746bbf2cffb477592dc4cb004f36b85806be",
+  "status_porcelain": [],
+  "tracked_files": 2211,
+  "tracked_index_sha256": "b7cb9f3a82045f1596fa1e81a65c05a49ccc6dbaef6725e5aa0d98999db3d849"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-ROUTER-PR160-b73d05f2-B: router pytest-B: strict checks passed; pytest-B {'passed': 5143}; .cache/linux-gate/SWEEP-ROUTER-PR160-b73d05f2-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

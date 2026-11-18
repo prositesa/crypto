@@ -1,0 +1,7 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base d2e1409bd, HEAD 9397474c9, 4 changed files (3 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/execution/test_native_oms_outcome.py", "tests/unit/execution/test_native_tx1.py", "tests/unit/execution/test_reservations_handoff.py", "tests/unit/execution/test_risk_delta.py", "tests/unit/service/test_native_risk_reads.py"]
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/execution/test_native_oms_outcome.py", "tests/unit/execution/test_native_tx1.py", "tests/unit/execution/test_reservations_handoff.py", "tests/unit/execution/test_risk_delta.py", "tests/unit/service/test_native_risk_reads.py"]
+PREGATE GREEN (static). Now run the focused leg on the 6 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_native_tx1.py tests/unit/execution/test_reservations_handoff.py tests/unit/execution/test_risk_delta.py tests/unit/service/test_native_risk_reads.py

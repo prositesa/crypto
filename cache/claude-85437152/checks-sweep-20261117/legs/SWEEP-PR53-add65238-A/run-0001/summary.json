@@ -1,0 +1,39 @@
+{
+ "label": "SWEEP-PR53-add65238-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-17T18:43:29.040779+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142264,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.2,
+   "tail": "{\"files\": 1637, \"directories\": 166, \"skipped\": 0}",
+   "files": 1637,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 252.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1511
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

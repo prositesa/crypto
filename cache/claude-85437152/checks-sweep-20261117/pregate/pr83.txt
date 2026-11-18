@@ -1,0 +1,37 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base e7cd78057, HEAD f194f8482, 10 changed files (9 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/integration/service/test_emergency_entry.py", "tests/unit/adapters/test_face_production_context.py", "tests/unit/bus/test_outbox.py", "tests/unit/execution/test_dispatch.py", "tests/unit/execution/test_dispatch_runtime.py", "tests/unit/execution/test_engine.py", "tests/unit/execution/test_native_oms_outcome.py", "tests/unit/execution/test_native_tx1.py", "tests/unit/execution/test_oms.py", "tests/unit/execution/test_oms_fills.py", "tests/unit/execution/test_ownership_supplier.py", "tests/unit/execution/test_rc_ft.py", "tests/unit/execution/test_reservations_handoff.py", "tests/unit/execution/test_risk_delta.py", "tests/unit/service/test_admin_api.py", "tests/unit/service/test_admin_composition.py", "tests/unit/service/test_admin_native.py", "tests/unit/service/test_admin_reads.py", "tests/unit/service/test_admin_wiring.py", "tests/unit/service/test_app.py", "tests/unit/service/test_execution_store.py", "tests/unit/store/test_amendments.py", "tests/unit/store/test_execution_runtime.py"]
+PREGATE RED:
+ - tests/unit/service/test_admin_native.py:370: unpinned subject constant trader_domain.admin_wire.RefusalCode.PEER_REFUSED in fixture/row/oracle
+ - tests/unit/service/test_admin_native.py:372: unpinned subject constant trader_domain.admin_wire.RefusalCode.UNAVAILABLE in fixture/row/oracle
+ - guard (lesson 1): tests/unit/service/test_admin_native.py:205 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - tests/unit/service/test_admin_reads.py:138: unpinned subject constant trader_domain.risk_intent.RiskBook.BACKTEST in fixture/row/oracle
+ - tests/unit/service/test_admin_reads.py:138: unpinned subject constant trader_domain.risk_intent.RiskBook.PAPER in fixture/row/oracle
+ - tests/unit/service/test_admin_reads.py:138: unpinned subject constant trader_domain.risk_intent.RiskBook.SIMULATION in fixture/row/oracle
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:82 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:145 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:202 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:293 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:338 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:605 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:627 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:87 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:129 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:171 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:235 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:463 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:143 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:219 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:238 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:248 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:263 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:277 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:312 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:329 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:373 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:379 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:382 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:571 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:574 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:435 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS
+ - guard (lesson 1): tests/unit/service/test_admin_reads.py:498 timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS

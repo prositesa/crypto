@@ -1,0 +1,26 @@
+B start 17:19:13
+e "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+..Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  <invalid frame>
+  - no result came back from the router
+RED MAIN-BASE-5529-B-test3: router pytest-B: the run could not be judged (.cache/linux-gate/MAIN-BASE-5529-B-test3/run-0001); target test3 (trader-test3 at root@172.31.0.5)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 5529d74f9 MAIN-BASE-5529-B-test3 
+B end 00:00:07 exit=0

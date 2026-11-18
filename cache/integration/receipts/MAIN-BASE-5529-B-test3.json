@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-main-base-b",
+ "label": "MAIN-BASE-5529-B-test3",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--target",
+  "test3",
+  "--label",
+  "MAIN-BASE-5529-B-test3"
+ ],
+ "before": {
+  "utc": "2026-11-17T17:19:14Z",
+  "head": "5529d74f9be0fc3b4c180703e6a1c382843d3f45",
+  "tree": "0c2906751c8906329e4f69fb664c4207eb6a89ab",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "6826f3b3c04c528d5c67a9f48ebae9de2bd3f5ba90f86bca78c64a6e0d43b4c6"
+ },
+ "after": {
+  "utc": "2026-11-18T00:00:06Z",
+  "head": "5529d74f9be0fc3b4c180703e6a1c382843d3f45",
+  "tree": "0c2906751c8906329e4f69fb664c4207eb6a89ab",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "6826f3b3c04c528d5c67a9f48ebae9de2bd3f5ba90f86bca78c64a6e0d43b4c6"
+ },
+ "scope": null,
+ "exit": 3,
+ "result_lines": [
+  "  - no result came back from the router",
+  "RED MAIN-BASE-5529-B-test3: router pytest-B: the run could not be judged (.cache/linux-gate/MAIN-BASE-5529-B-test3/run-0001); target test3 (trader-test3 at root@172.31.0.5)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

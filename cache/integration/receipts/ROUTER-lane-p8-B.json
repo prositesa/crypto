@@ -1,0 +1,63 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-lane2-p8",
+ "label": "ROUTER-lane-p8-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "ROUTER-lane-p8-B",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/safebox/attestd/test_answer.py",
+  "tests/safebox/attestd/test_live_watch.py",
+  "tests/safebox/attestd/test_signin.py",
+  "tests/safebox/attestd/test_spawn_profile.py",
+  "tests/unit/brain",
+  "tests/unit/deploy/test_brain_account_operation_policy.py",
+  "tests/unit/deploy/test_build_cli_bundle.py",
+  "tests/unit/deploy/test_build_grok_bundle.py",
+  "tests/unit/deploy/test_build_ollama_model_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_qualify_ollama_server_artifact.py",
+  "tests/unit/deploy/test_verify_agy_bundle.py",
+  "tests/unit/deploy/test_verify_grok_bundle.py",
+  "tests/unit/deploy/test_verify_ollama_model_bundle.py",
+  "tests/unit/deploy/test_verify_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/scaffold/test_qualify_agy_artifact.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T14:01:03Z",
+  "head": "b8fd8b8f6e3b0ddcbcd903cb3a2a06d2b19eba51",
+  "tree": "bee1490aa031349957468b0c71068155d393264c",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bc7ec3838e44ece64c78e244659d21910892acf771dd9a72c709c024f2f67882"
+ },
+ "after": {
+  "utc": "2026-11-17T15:59:46Z",
+  "head": "b8fd8b8f6e3b0ddcbcd903cb3a2a06d2b19eba51",
+  "tree": "bee1490aa031349957468b0c71068155d393264c",
+  "status_porcelain": [],
+  "tracked_files": 2524,
+  "tracked_index_sha256": "bc7ec3838e44ece64c78e244659d21910892acf771dd9a72c709c024f2f67882"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]",
+  "  - new pytest failed in leg B: tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check",
+  "RED ROUTER-lane-p8-B: router pytest-B: 9 strict finding(s); pytest-B {'failed': 9, 'passed': 9944}; .cache/linux-gate/ROUTER-lane-p8-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

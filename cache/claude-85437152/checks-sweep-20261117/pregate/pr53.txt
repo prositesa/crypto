@@ -1,0 +1,7 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base 8bf768f9c, HEAD add652385, 6 changed files (3 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_qualify_agy_artifact.py"]
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/scaffold/test_linux_gate.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_qualify_agy_artifact.py"]
+PREGATE GREEN (static). Now run the focused leg on the 4 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_qualify_agy_artifact.py

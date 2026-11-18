@@ -15,6 +15,7 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 | p9 | 553b65a41 | RED | failed 1, passed 7067 | 2072.4 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p20 | acaca3e81 | RED | failed 1, passed 2370 | 1424.3 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 | p7 | f685231c9 | GREEN | passed 1530 | 1381.6 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
+| p8 | b8fd8b8f6 | RED | failed 9, passed 9944 | 7079.7 | True | True | PROVEN_CLEAN_AND_UNCHANGED |
 
 ## p18 failed tests
 - tests/security/test_proc_sweep.py::test_a_real_child_finds_every_planted_canary_in_its_own_proc_files
@@ -30,4 +31,15 @@ User decision ROUTER-WHILE-CODEX-STOPPED-20261116. One job at a time through run
 
 ## p20 failed tests
 - tests/unit/domain/test_release_model_mutants.py::test_mutant_turns_its_control_red[exactly 10 GiB refused]
+
+## p8 failed tests
+- tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control
+- tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]
+- tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]
+- tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check
 

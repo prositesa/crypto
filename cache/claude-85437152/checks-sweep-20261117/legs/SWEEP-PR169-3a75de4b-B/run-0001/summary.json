@@ -1,0 +1,40 @@
+{
+ "label": "SWEEP-PR169-3a75de4b-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-17T17:33:30.437336+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 439524,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.8,
+   "tail": "{\"files\": 2487, \"directories\": 203, \"skipped\": 0}",
+   "files": 2487,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2417.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3189
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

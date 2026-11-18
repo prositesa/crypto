@@ -1,0 +1,52 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweep-pr169",
+ "label": "SWEEP-PR169-3a75de4b-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SWEEP-PR169-3a75de4b-A",
+  "--",
+  "tests/architecture",
+  "tests/contract/venue/test_fake_fidelity_bybit.py",
+  "tests/hardening",
+  "tests/unit/adapters/bybit/test_signed_reads.py",
+  "tests/unit/adapters/bybit/test_user_stream.py",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T17:33:24Z",
+  "head": "3a75de4b3d21c9f856065b7af2eb8fe35562c795",
+  "tree": "8546ab2921166c245cfc80a3018e4b15e67ce269",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "91f91cf1b3c40d977e899312de927de27aabd044f5d2ab19fa1343392d15687d"
+ },
+ "after": {
+  "utc": "2026-11-17T18:14:03Z",
+  "head": "3a75de4b3d21c9f856065b7af2eb8fe35562c795",
+  "tree": "8546ab2921166c245cfc80a3018e4b15e67ce269",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "91f91cf1b3c40d977e899312de927de27aabd044f5d2ab19fa1343392d15687d"
+ },
+ "scope": {
+  "base": "c72d26f759582320d664b7b09f2c86ed676dd580",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/contract/venue/test_fake_fidelity_bybit.py",
+   "tests/hardening",
+   "tests/unit/adapters/bybit/test_signed_reads.py",
+   "tests/unit/adapters/bybit/test_user_stream.py",
+   "tests/unit/deploy/test_wrappers_static.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-PR169-3a75de4b-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

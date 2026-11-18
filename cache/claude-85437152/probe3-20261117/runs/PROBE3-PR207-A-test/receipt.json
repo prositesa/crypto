@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-pr207-pin",
+ "label": "PROBE3-PR207-A-test",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test",
+  "--label",
+  "PROBE3-PR207-A-test",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py",
+  "tests/unit/test_laptop_consolidation.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T16:19:35Z",
+  "head": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+  "tree": "4851b9761292ee49074833319e33f87c74b23a3f",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "52eff2f26dd0a61d7fc5bc38f90845fbfe89afcde4d62a07d48f02e0900d971e"
+ },
+ "after": {
+  "utc": "2026-11-17T16:44:12Z",
+  "head": "58a437ce4a35e1c26cf7763f75e1d9cc489a939a",
+  "tree": "4851b9761292ee49074833319e33f87c74b23a3f",
+  "status_porcelain": [],
+  "tracked_files": 2487,
+  "tracked_index_sha256": "52eff2f26dd0a61d7fc5bc38f90845fbfe89afcde4d62a07d48f02e0900d971e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN PROBE3-PR207-A-test: router pytest-A: strict checks passed; pytest-A {'passed': 1981}; .cache/linux-gate/PROBE3-PR207-A-test/run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

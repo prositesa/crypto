@@ -1,0 +1,62 @@
+{
+ "label": "SWEEP-PR87-9397474c-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+  "failed: tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait"
+ ],
+ "started_utc": "2026-11-17T18:15:20.718957+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 210372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 8.5,
+   "tail": "{\"files\": 2038, \"directories\": 183, \"skipped\": 0}",
+   "files": 2038,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 876.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1494
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+      "kind": "failed",
+      "fingerprint": "12b2098062ca2882ef0f33faeb5012234aacd94adc68e467a0a9965402c3fb73",
+      "lines": [
+       "E           sqlite3.IntegrityError: risk_publication is append-only"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait",
+      "kind": "failed",
+      "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+      "lines": [
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

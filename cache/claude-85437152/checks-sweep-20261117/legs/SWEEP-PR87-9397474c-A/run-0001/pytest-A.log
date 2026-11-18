@@ -1,0 +1,136 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/execution/test_native_oms_outcome.py tests/unit/execution/test_native_tx1.py tests/unit/execution/test_reservations_handoff.py tests/unit/execution/test_risk_delta.py tests/unit/service/test_native_risk_reads.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 67%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+...........................................F........F...                 [100%]
+=================================== FAILURES ===================================
+_________ test_actual_financial_head_deletion_refuses_old_ram_snapshot _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_financial_head_del0')
+
+    def test_actual_financial_head_deletion_refuses_old_ram_snapshot(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as rig:
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            assert reads.states() is not None
+>           rig.runtime.core_writer.call(lambda writer: writer.execute("DELETE FROM risk_publication"))
+
+tests/unit/service/test_native_risk_reads.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_risk_reads.py:113: in <lambda>
+    rig.runtime.core_writer.call(lambda writer: writer.execute("DELETE FROM risk_publication"))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x73fcec435bd0>
+sql = 'DELETE FROM risk_publication', params = ()
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: risk_publication is append-only
+
+src/trader/store/connection.py:371: IntegrityError
+___ test_real_busy_publication_lock_never_outlives_the_registered_read_wait ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_busy_publication_loc0')
+
+    def test_real_busy_publication_lock_never_outlives_the_registered_read_wait(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as rig:
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            lock = rig.durable.repository._publication
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                lock.acquire()
+                try:
+                    future = pool.submit(reads.states)
+>                   assert future.result(timeout=rig.runtime.journal_timeout_ms / 1000) is None
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_native_risk_reads.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = None, timeout = 0.5
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+    
+        Args:
+            timeout: The number of seconds to wait for the result if the
+                future isn't done.  If None, then there is no limit on the
+                wait time.
+    
+        Returns:
+            The result of the call that the future represents.
+    
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the
+                given timeout.
+            Exception: If the call raised then that exception will be
+                raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+    
+                self._condition.wait(timeout)
+    
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+                else:
+>                   raise TimeoutError()
+E                   TimeoutError
+
+/usr/local/lib/python3.14/concurrent/futures/_base.py:456: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot
+FAILED tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait
+2 failed, 1494 passed in 874.33s (0:14:34)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T18:15:19.629969+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 210184, "steps": {"snapshot": {"exit": 0, "seconds": 9.6, "tail": "{\"files\": 2038, \"directories\": 183, \"skipped\": 0}", "files": 2038, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 876.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1494}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot", "kind": "failed", "fingerprint": "12b2098062ca2882ef0f33faeb5012234aacd94adc68e467a0a9965402c3fb73", "lines": ["E           sqlite3.IntegrityError: risk_publication is append-only"]}, {"id": "tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait", "kind": "failed", "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a", "lines": ["E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}

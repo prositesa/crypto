@@ -1,0 +1,18 @@
+account-signout.phase-observer.v1","overflow_unknown":false,"phase_accepted":false}
+..................................................................... [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+......................................................PREFIX16M-OBSERVATION {"EJ_construction_ns":269065503,"after_prefix":{"capacity":16777216,"device":2096,"end":563348,"format":"control.fallback.prefix.v1","head":"ea926dd3ce763a8c2232e74e210866b825078a2e999ee777d50bcbd4a2a36e5e","inode":427401,"seq":2049},"before_prefix":{"capacity":16777216,"device":2096,"end":563031,"format":"control.fallback.prefix.v1","head":"9931733ab557c7d0a1ffed336561742da7e4e92e29a5719c25080eed03497067","inode":427401,"seq":2048},"capacity_bytes":16777216,"captured_product_timeout_ms":500,"clock":"SystemClock","contended_snapshot_ns":211243279,"declared_historical_rows":2048,"fallback_construction_ns":153484527,"fixture_prefix_bytes":563031,"fixture_prefix_sha256":"540a2200381429fb76edb1a7adb5bfc09034c5bf57f289db030cb38dfcf4bd5e","format":"p5.control-prefix.read-observation.v1","guard_entry_ns":190968512,"history_loading":"PUBLIC DATA original codec batch, not per-note producer proof","machine":"x86_64","owner_uid":1000,"phase_accepted":false,"prefix_read_deadline_ns":null,"python":"3.14.8","setup_wait_ms":30000,"snapshot_ns":186273511,"software_approval":false,"spare_files":1,"stop_durable_note_returned":true,"stop_mutex_wait_ns":211096151,"stop_original_note_io_ns":208170886,"stop_total_ns":419267037,"structural_observation_complete":true,"suffix_ns":257643905,"timeout_purpose":"original note post-fsync deadline includes its read, excludes mutex wait; no prefix-only read deadline"}
+.................. [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+............................                                             [100%]
+3124 passed in 1025.75s (0:17:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-17T16:20:42.784156+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 475476, "steps": {"snapshot": {"exit": 0, "seconds": 12.3, "tail": "{\"files\": 2489, \"directories\": 203, \"skipped\": 0}", "files": 2489, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 4.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 1028.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3124}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN SWEEP-PR182-f4bf3daf-A: pytest-A
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED f4bf3daf1 SWEEP-PR182-f4bf3daf-A 

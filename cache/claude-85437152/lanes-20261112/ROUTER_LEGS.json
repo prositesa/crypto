@@ -233,5 +233,45 @@
   "failures": [],
   "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
   "findings": []
+ },
+ {
+  "lane": "p8",
+  "head": "b8fd8b8f6e3b0ddcbcd903cb3a2a06d2b19eba51",
+  "label": "ROUTER-lane-p8-B",
+  "recorded": "2026-11-17 15:59 UTC",
+  "verdict": "RED",
+  "outcomes": {
+   "failed": 9,
+   "passed": 9944
+  },
+  "seconds": 7079.7,
+  "complete": true,
+  "removed": true,
+  "stale_lock": "",
+  "router_run": "ROUTER-lane-p8-B-20261117T140133Z",
+  "machine": "aarch64",
+  "failures": [
+   "tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]",
+   "tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]",
+   "tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check"
+  ],
+  "receipt": "PROVEN_CLEAN_AND_UNCHANGED",
+  "findings": [
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_builder_hashing_the_gzip_bytes_breaks_the_tar_identity",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_installed_mode_0755_mutant_fails_the_admitted_mode_control",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[artifact-member-rename]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-format-rename]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[bundle-gnu-format]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[manifest-member-rename]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-digest-without-format]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_cli_bundle.py::test_named_mutant_turns_its_control_red[tree-format-rename]",
+   "new pytest failed in leg B: tests/unit/deploy/test_build_ollama_model_bundle.py::test_qwen_projector_control_detects_the_removed_check"
+  ]
  }
 ]

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweepr-pr172",
+ "label": "SWEEP-ROUTER-PR172-4f63f676-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-ROUTER-PR172-4f63f676-B",
+  "--",
+  "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T18:13:09Z",
+  "head": "4f63f676fc88ff8fcf91861c265a17026502c821",
+  "tree": "66922b75253266882a1c9dc308f2f94960e949eb",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0f11dd71a74f43156631396a34de8c23dcc1828c9b71740379159cc2c51d0786"
+ },
+ "after": {
+  "utc": "2026-11-17T18:14:06Z",
+  "head": "4f63f676fc88ff8fcf91861c265a17026502c821",
+  "tree": "66922b75253266882a1c9dc308f2f94960e949eb",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0f11dd71a74f43156631396a34de8c23dcc1828c9b71740379159cc2c51d0786"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-ROUTER-PR172-4f63f676-B: router pytest-B: strict checks passed; pytest-B {'passed': 14}; .cache/linux-gate/SWEEP-ROUTER-PR172-4f63f676-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

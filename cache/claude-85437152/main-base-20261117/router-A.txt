@@ -1,0 +1,33 @@
+A start 17:19:03
+529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 518 in _codec_typed
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 508 in _codec_model
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 525 in _codec_typed
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 508 in _codec_model
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 525 in _codec_typed
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 535 in _codec_data
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 552 in encode_financial
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 561 in decode_financial
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 2022 in native_paper_projection
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/risk_ceilings.py", line 1537 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/canonical_json.py", line 201 in nesting_depth
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/canonical_json.py", line 236 in loads_strict
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 558 in decode_financial
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/paper_financial.py", line 2022 in native_paper_projection
+  File "/data/test-runs/MAIN-BASE-5529-A-test2-20261117T172001Z/A/work/src/trader_domain/risk_ceilings.py", line 1537 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+..Timeout (0:02:00)!
+Thread 0x0000fffff7ff44c0 [python] (most recent call first):
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 291 in _extract_json_schema_info_from_field_info
+  File "/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pydantic_core/core_schema.py", line ??? in dataclass_field
+  <invalid frame>
+  - no result came back from the router
+RED MAIN-BASE-5529-A-test2: router pytest-A: the run could not be judged (.cache/linux-gate/MAIN-BASE-5529-A-test2/run-0001); target test2 (trader-test2 at root@172.31.0.4)
+RECEIPT PROVEN_CLEAN_AND_UNCHANGED 5529d74f9 MAIN-BASE-5529-A-test2 
+A end 00:00:08 exit=0

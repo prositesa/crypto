@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweep-pr91",
+ "label": "SWEEP-PR91-93ae7638-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "SWEEP-PR91-93ae7638-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/execution",
+  "tests/unit/service/test_financial_read_wait.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T18:31:15Z",
+  "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+  "tree": "9835a5ad115a4e94b86ad26121c896882722236a",
+  "status_porcelain": [],
+  "tracked_files": 2049,
+  "tracked_index_sha256": "189c24c4aeed9a2ead0215fe2e5677ccc9c7b3c8f0919efedeac876facf35e65"
+ },
+ "after": {
+  "utc": "2026-11-17T18:42:29Z",
+  "head": "93ae7638e44b3add61d33088043989c485dc6eb9",
+  "tree": "9835a5ad115a4e94b86ad26121c896882722236a",
+  "status_porcelain": [],
+  "tracked_files": 2049,
+  "tracked_index_sha256": "189c24c4aeed9a2ead0215fe2e5677ccc9c7b3c8f0919efedeac876facf35e65"
+ },
+ "scope": {
+  "base": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/execution",
+   "tests/unit/service/test_financial_read_wait.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-PR91-93ae7638-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

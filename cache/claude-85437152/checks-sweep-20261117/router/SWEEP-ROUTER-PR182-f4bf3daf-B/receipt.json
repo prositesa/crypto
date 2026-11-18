@@ -1,0 +1,53 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweepr-pr182",
+ "label": "SWEEP-ROUTER-PR182-f4bf3daf-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-ROUTER-PR182-f4bf3daf-B",
+  "--",
+  "tests/architecture",
+  "tests/integration/brain/test_core_runner_loopback.py",
+  "tests/unit/brain/test_account_context_cleanup.py",
+  "tests/unit/brain/test_account_operation_current_rpc.py",
+  "tests/unit/brain/test_account_operation_journal.py",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_canary_context_current.py",
+  "tests/unit/brain/test_cycle.py",
+  "tests/unit/brain/test_cycle_repair.py",
+  "tests/unit/brain/test_invocation_runtime.py",
+  "tests/unit/brain/test_link_server.py",
+  "tests/unit/brain/test_pool_runtime.py",
+  "tests/unit/brain/test_runtime.py",
+  "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+  "tests/unit/deploy/test_wrappers_static.py",
+  "tests/unit/service"
+ ],
+ "before": {
+  "utc": "2026-11-17T17:19:36Z",
+  "head": "f4bf3daf1f195101307c3316a0ebecff0222414c",
+  "tree": "7a08e0bef505bd84beab2bbe5cb05ee757f470cf",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "003711cbe973eb1ec72364aa0a796144dd0d8f7cbe4f57320659d02c003fcafe"
+ },
+ "after": {
+  "utc": "2026-11-17T18:12:48Z",
+  "head": "f4bf3daf1f195101307c3316a0ebecff0222414c",
+  "tree": "7a08e0bef505bd84beab2bbe5cb05ee757f470cf",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "003711cbe973eb1ec72364aa0a796144dd0d8f7cbe4f57320659d02c003fcafe"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-ROUTER-PR182-f4bf3daf-B: router pytest-B: strict checks passed; pytest-B {'passed': 3124}; .cache/linux-gate/SWEEP-ROUTER-PR182-f4bf3daf-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

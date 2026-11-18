@@ -1,0 +1,48 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweep-pr53",
+ "label": "SWEEP-PR53-add65238-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-PR53-add65238-B",
+  "--",
+  "tests/architecture",
+  "tests/unit/scaffold/test_linux_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_qualify_agy_artifact.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T18:43:25Z",
+  "head": "add652385818848c83cc6afe71665bde556ad943",
+  "tree": "62860a04ee28e5ea5b4440a236dd838bfd2af457",
+  "status_porcelain": [],
+  "tracked_files": 1636,
+  "tracked_index_sha256": "23a211bac6c18083ef31ec3402944b73304c8004f025fe10b24c4ed0e222b9e1"
+ },
+ "after": {
+  "utc": "2026-11-17T18:47:58Z",
+  "head": "add652385818848c83cc6afe71665bde556ad943",
+  "tree": "62860a04ee28e5ea5b4440a236dd838bfd2af457",
+  "status_porcelain": [],
+  "tracked_files": 1636,
+  "tracked_index_sha256": "23a211bac6c18083ef31ec3402944b73304c8004f025fe10b24c4ed0e222b9e1"
+ },
+ "scope": {
+  "base": "8bf768f9c34b760a465c723091c28b6bebef3d2b",
+  "delta": false,
+  "required": [
+   "tests/architecture",
+   "tests/unit/scaffold/test_linux_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-PR53-add65238-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

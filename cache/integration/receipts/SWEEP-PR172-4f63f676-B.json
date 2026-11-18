@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweep-pr172",
+ "label": "SWEEP-PR172-4f63f676-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-PR172-4f63f676-B",
+  "--",
+  "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-17T16:39:35Z",
+  "head": "4f63f676fc88ff8fcf91861c265a17026502c821",
+  "tree": "66922b75253266882a1c9dc308f2f94960e949eb",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0f11dd71a74f43156631396a34de8c23dcc1828c9b71740379159cc2c51d0786"
+ },
+ "after": {
+  "utc": "2026-11-17T16:40:03Z",
+  "head": "4f63f676fc88ff8fcf91861c265a17026502c821",
+  "tree": "66922b75253266882a1c9dc308f2f94960e949eb",
+  "status_porcelain": [],
+  "tracked_files": 2488,
+  "tracked_index_sha256": "0f11dd71a74f43156631396a34de8c23dcc1828c9b71740379159cc2c51d0786"
+ },
+ "scope": {
+  "base": "f65a5d2b15b01f15bb7f6f2646aa9991fb8db2bf",
+  "delta": false,
+  "required": [
+   "tests/unit/deploy/test_brain_worker_parent_death.py",
+   "tests/unit/deploy/test_wrappers_static.py"
+  ]
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-PR172-4f63f676-B: pytest-B"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

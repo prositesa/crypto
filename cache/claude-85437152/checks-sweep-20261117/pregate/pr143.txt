@@ -1,0 +1,8 @@
+SELF-ORACLE-HELPER-SHA256 d01b18e0ecee4e6acccbe1c4fc9aa1d50455c3a6d84be1bb0b880a33160acc58
+base origin/main merge-base b428d7f40, HEAD 38de5d5ec, 8 changed files (5 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/deploy/test_build_cli_bundle.py", "tests/unit/scaffold/test_qualify_agy_artifact.py"]
+PREGATE RED:
+ - tests/unit/deploy/test_build_cli_bundle.py:102: unpinned subject constant scripts.deploy.build_cli_bundle.BUNDLE_FORMAT in fixture/row/oracle
+ - tests/unit/deploy/test_build_cli_bundle.py:112: unpinned subject constant scripts.deploy.build_cli_bundle.TREE_FORMAT in fixture/row/oracle
+ - tests/unit/deploy/test_build_cli_bundle.py:66: unpinned subject constant scripts.deploy.build_cli_bundle.ARTIFACT_MEMBER in fixture/row/oracle
+ - tests/unit/deploy/test_build_cli_bundle.py:66: unpinned subject constant scripts.deploy.build_cli_bundle.MANIFEST_MEMBER in fixture/row/oracle

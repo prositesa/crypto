@@ -14,7 +14,7 @@ copy (DIAG-P5COST3-P1-A: 50 and 263 ms) and the packed observation image (DIAG-P
 30 and 113 ms) it copies only the new bar and unpacks the history once. Repair 4 reuses the
 exactly equal held instrument and schedule leaves in the terminal copy, takes three exact
 shortcuts in the strict typed dispatch and checks every role census one fact at a time at C
-level (Docker leg A, Python 3.14.8: per top 884 -> 642 starts, 81 -> 43 typed copies, one
+level (Docker leg A, Python 3.14.8: per top 884 -> 618 starts, 81 -> 43 typed copies, one
 Owned constructor -> none, 26 -> 12 role-check generators). A changed count is a
 reviewed cost change, never a grant and never a relaxed guard: every check point still
 verifies the live classes and every role once per call.
@@ -218,7 +218,7 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
         "row_key_hashes": 2,
         "role_generators": 12,
     }
-    assert sum(first.values()) == 642
+    assert sum(first.values()) == 618
     assert world.finance() == finance
 
 
@@ -240,7 +240,7 @@ def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
         "row_key_hashes": 6,
         "role_generators": 36,
     }
-    assert sum(first.values()) == 1759
+    assert sum(first.values()) == 1687
     assert world.finance() == finance
 
 

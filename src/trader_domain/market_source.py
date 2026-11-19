@@ -2213,15 +2213,27 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
         (_InstrumentPassUpdate, _InstrumentUpdate, OwnedInstrument, InstrumentKey, SymbolSnapshot),
         (_SchedulePassUpdate, _ScheduleUpdate, OwnedSchedule, OwnedSession, TradingSchedule),
     )
-    # The held-row reuse reads these leaf kinds only through their slot descriptors, so their
-    # classes and slots join each group's live plan (never their constructors: not called).
-    leaves = ((BookTop, MarkPriceTick, SessionState), (SessionState,))
-    tuple(get_type_hints(kind) for group in (*groups, *leaves) for kind in group)
+    tuple(get_type_hints(kind) for group in groups for kind in group)
     plans = tuple(
         _compile_checked_market_plan(
-            tuple(_checked_market_class_definition(cast("Any", kind)) for kind in (*group, *leaf))
+            tuple(_checked_market_class_definition(cast("Any", kind)) for kind in group)
         )
-        for group, leaf in zip(groups, leaves, strict=True)
+        for group in groups
+    )
+    # The held-row reuse reads these leaf kinds only through their captured slot descriptors
+    # (never a class attribute lookup, never their constructors), so each check also fences
+    # their exact MRO and those slot descriptors in the live class namespace.
+    leaves = tuple(
+        tuple(
+            (
+                kind,
+                kind.__mro__,
+                tuple(item.name for item in fields(cast("Any", kind))),
+                tuple(vars(kind)[item.name] for item in fields(cast("Any", kind))),
+            )
+            for kind in group
+        )
+        for group in ((BookTop, MarkPriceTick, SessionState), (SessionState,))
     )
     shared = (
         ("_require_checked_market_plan", _require_checked_market_plan),
@@ -2310,6 +2322,13 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
         ):
             raise TypeError("the defining row copy function is required")
         require_class(plans[index])
+        for leaf, mro, leaf_names, leaf_slots in leaves[index]:
+            if (
+                len(leaf.__mro__) != len(mro)
+                or not all(map(is_, leaf.__mro__, mro))
+                or not all(map(is_, map(vars(leaf).get, leaf_names), leaf_slots))
+            ):
+                raise TypeError("the original checked market storage is required")
 
     return current
 

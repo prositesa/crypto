@@ -33,6 +33,7 @@ from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
     InstallationSnapshot,
@@ -333,6 +334,7 @@ class BrainService:
         admin: BrainAdmin | None = None,
         settings_file: SettingsFile | None = None,
         status_listener: BrainStatusListener | None = None,
+        canary_owner: HumanCanaryOwner | None = None,
     ) -> None:
         if status_listener is not None and (
             type(status_listener) is not BrainStatusListener
@@ -347,6 +349,13 @@ class BrainService:
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener
+        if canary_owner is not None:
+            if type(canary_owner) is not HumanCanaryOwner or settings_file is None:
+                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+            HumanCanaryOwner.check_binding(
+                canary_owner, runtime, settings_file, canary_owner.contexts
+            )
+        self._canary = canary_owner
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
@@ -423,6 +432,8 @@ class BrainService:
             if self._status_listener is not None:
                 await self._status_listener.start()
             await self.runtime.start()
+            if self._canary is not None:
+                HumanCanaryOwner.start(self._canary)
             await self.server.start()
             if self._cycle is not None:
                 await self._cycle.start()
@@ -436,6 +447,9 @@ class BrainService:
         if self._closed:
             return
         self._closed = True
+        if self._canary is not None:
+            # Admission closes before the first shutdown await.
+            HumanCanaryOwner.close(self._canary)
         if self._installation is not None:
             self._installation.begin_close()  # Close admission before the first shutdown await.
         self.pack_builder = None
@@ -525,9 +539,12 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         contexts.recover_logins()
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
-        runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
+        invocations = CoreInvocationProducer(journal, clock, publisher=contexts)
+        runtime.bind_invocations(invocations)
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
+        canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)
+        admin.bind_canary(canary)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         status_listener = BrainStatusListener(
             runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
@@ -541,6 +558,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             admin=admin,
             settings_file=settings_file,
             status_listener=status_listener,
+            canary_owner=canary,
         )
         service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
         operations = AccountOperationOwner(runtime, contexts)

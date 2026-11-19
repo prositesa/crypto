@@ -315,9 +315,14 @@ def test_serve_keeps_ssh_and_names_the_held_state(
         return declared if outcome == "declared" else None
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        recorder.calls.append((declarations, strict_modes_no, held))
+        recorder.calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "load_kernel", lambda: K)
@@ -325,9 +330,9 @@ def test_serve_keeps_ssh_and_names_the_held_state(
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve", "--strict-modes-no")) == 0
     expected = {
-        "absent": (None, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE"),
-        "refused": (None, True, "HELD_RELEASE_DECLARATION_REFUSED"),
-        "declared": (declared, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE"),
+        "absent": (None, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE", True),
+        "refused": (None, True, "HELD_RELEASE_DECLARATION_REFUSED", True),
+        "declared": (declared, True, "HELD_RELEASE_DECLARATION_UNAVAILABLE", True),
     }[outcome]
     assert recorder.calls == [expected]
 
@@ -348,23 +353,28 @@ def test_serve_keeps_ssh_and_names_the_held_state(
 def test_any_release_refusal_keeps_ssh_and_names_the_refused_state(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], error: Exception
 ) -> None:
-    calls: list[tuple[object, bool, str]] = []
+    calls: list[tuple[object, bool, str, bool]] = []
 
     def release_services(_k: object, *, strict_modes_no: bool) -> image.Services | None:
         assert strict_modes_no is False
         raise error
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        calls.append((declarations, strict_modes_no, held))
+        calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "load_kernel", lambda: K)
     monkeypatch.setattr(image, "release_services", release_services)
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve",)) == 0
-    assert calls == [(None, False, "HELD_RELEASE_DECLARATION_REFUSED")]
+    assert calls == [(None, False, "HELD_RELEASE_DECLARATION_REFUSED", True)]
     assert capsys.readouterr().err == ""
 
 
@@ -381,17 +391,22 @@ def test_deeply_nested_receipt_is_a_closed_refusal_and_ssh_still_serves(
     _activate(installed)
     with pytest.raises(image.ImageError, match="metadata refused"):
         image.active_release(K)
-    calls: list[tuple[object, bool, str]] = []
+    calls: list[tuple[object, bool, str, bool]] = []
 
     def run_services(
-        _k: object, declarations: object, *, strict_modes_no: bool, held: str = image._HELD
+        _k: object,
+        declarations: object,
+        *,
+        strict_modes_no: bool,
+        held: str = image._HELD,
+        release_channel: bool = False,
     ) -> None:
-        calls.append((declarations, strict_modes_no, held))
+        calls.append((declarations, strict_modes_no, held, release_channel))
 
     monkeypatch.setattr(image, "load_kernel", lambda: K)
     monkeypatch.setattr(image, "run_services", run_services)
     assert image.main(("--serve", "--strict-modes-no")) == 0
-    assert calls == [(None, True, "HELD_RELEASE_DECLARATION_REFUSED")]
+    assert calls == [(None, True, "HELD_RELEASE_DECLARATION_REFUSED", True)]
 
 
 def test_metadata_parser_turns_deep_nesting_into_a_closed_refusal() -> None:

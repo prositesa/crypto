@@ -893,17 +893,20 @@ def main() -> int:
         if _NATIVE_GUARD[0].__code__ is not _NATIVE_GUARD[1]:
             raise ReleaseError("NATIVE_DECLARING_SOURCE_REFUSED")
         _NATIVE_GUARD[0]()
-        ports = NativeReleasePorts(root)
-        receiver = Receiver(root, NativeCommands(), ports, ports)
-        if words == ("install",):
-            result = receiver.install(read_bundle(sys.stdin.buffer))
-        elif words[0] in {"status", "list"}:
-            result = receiver.listing()
-        elif words[0] == "have":
-            result = receiver.have(words[1:])
+        ports = None
+        # Only the receiver verbs build the native ports; a HOLD verb consumes no port.
+        if words == ("install",) or words[0] in {"status", "list", "have"}:
+            ports = NativeReleasePorts(root)
+            receiver = Receiver(root, NativeCommands(), ports, ports)
+            if words == ("install",):
+                result = receiver.install(read_bundle(sys.stdin.buffer))
+            elif words[0] in {"status", "list"}:
+                result = receiver.listing()
+            else:
+                result = receiver.have(words[1:])
         else:
             result = {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}
-        if ports.last_reason is not None:
+        if ports is not None and ports.last_reason is not None:
             result = {**result, "native_reason": ports.last_reason}
         output = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:

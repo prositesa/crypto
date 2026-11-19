@@ -4448,7 +4448,9 @@ def test_root_qualification_rechecks_original_backend_lock_without_trusting_stag
             control.RELEASE_BACKEND_SHA.encode("ascii"), b"0" * 64
         )
     else:
-        source["requirements-dev.lock"] = b"other==1.0 --hash=sha256:" + b"0" * 64 + b"\n"
+        source["requirements-dev.lock"] = (
+            b"--only-binary=:all:\n--require-hashes\nother==1.0 --hash=sha256:" + b"0" * 64 + b"\n"
+        )
     with pytest.raises(control.ControlError):
         control._release_backend(verifier, source)
 
@@ -4460,7 +4462,11 @@ def test_native_artifact_copy_enforces_aggregate_budget_before_next_read(
     """Ordinary small public files, no Root role/large input/artifact qualification claim."""
     control = cast("ModuleType", gate._root_role_module())
     source = {
-        "requirements.lock": b"data-dep==1.0 --hash=sha256:" + b"0" * 64 + b"\n",
+        "requirements.lock": (
+            b"--only-binary=:all:\n--require-hashes\ndata-dep==1.0 --hash=sha256:"
+            + b"0" * 64
+            + b"\n"
+        ),
         "requirements-dev.lock": (PROJECT_ROOT / "requirements-dev.lock").read_bytes(),
         "pyproject.toml": b'[project]\nname="data-project"\nversion="1.0"\n',
     }

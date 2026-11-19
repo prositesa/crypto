@@ -2199,6 +2199,7 @@ def test_linux_si9_root_control_pins_its_subject_constants() -> None:
                 "deploy/router/safebox_state.py",
                 "deploy/router/supervisor.py",
                 "deploy/router/supervisor_image.py",
+                "deploy/router/trader_release.py",
                 "deps/locks/safebox.lock",
                 "scripts/deploy/build_sbox_bootstrap.py",
                 "scripts/linux_gate.py",

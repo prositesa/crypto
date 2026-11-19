@@ -29,6 +29,7 @@ from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.paper import PaperRepository
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS
+from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
@@ -154,7 +155,25 @@ def _source_bytes(source: NativePaperSourceV2) -> bytes:
     return canonical_bytes(source.model_dump(mode="json"))
 
 
-@pytest.mark.parametrize("successor", ["stable", "clock", "market"])
+def _retained_original_observation(
+    configured: NativePaperConfigurationOwner,
+    task: asyncio.Task[object],
+    work: NativePaperWork,
+    *,
+    retained: bool,
+) -> None:
+    """A retained observation keeps its original READ proof root and issued lineage."""
+    if not retained:
+        assert task not in configured._observation_lineages
+        return
+    proof = configured._observations[task]
+    assert proof.root is work._before
+    pair = configured._observation_lineages[task]
+    assert pair[0] is proof
+    assert pair[1] is work._capture.lineage
+
+
+@pytest.mark.parametrize("successor", ["stable", "probe", "clock", "market"])
 def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # noqa: PLR0915 -- Keep one complete genuine lifetime and its DATA/grant oracles together.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, successor: str
 ) -> None:
@@ -188,17 +207,22 @@ def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # no
                     before = work._before
                     if successor == "clock":
                         case.clock.service.invalidate()
+                    elif successor == "probe":
+                        # A non-restricting refresh: the closed predicate retains the
+                        # SAME observation with its original proof root (never rebased).
+                        refreshed = await case.clock.service.refresh_once()
+                        assert refreshed is ClockRefreshResult.INSTALLED
                     elif successor == "market":
                         async with case.wiring.paper_runtime(case.clock):
                             current = case.owner._capture_root()
                             assert current.market is not before.market
                     current = case.owner._capture_root()
                     assert current.head == before.head
-                    assert current.books is before.books
-                    assert current.receipts is before.receipts
-                    assert current.contexts is before.contexts
-                    assert current.records is before.records
-                    if successor == "clock":
+                    assert all(
+                        getattr(current, name) is getattr(before, name)
+                        for name in ("books", "receipts", "contexts", "records")
+                    )
+                    if successor in ("clock", "probe"):
                         assert current.clock is not before.clock
                         assert current.market is before.market
                     elif successor == "stable":
@@ -206,14 +230,15 @@ def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # no
                 result, prior, availability, observed = await task
                 assert _source_bytes(result) == _source_bytes(prior)
                 assert result.reservation_ledger == active.snapshot.ledger
+                retained = successor in ("stable", "probe")
                 assert availability is (
                     PaperConfigAvailability.ACTIVE
-                    if successor == "stable"
+                    if retained
                     else PaperConfigAvailability.UNAVAILABLE
                 )
-                assert observed is (successor == "stable")
-                assert not case.owner._closed
-                assert case.runtime.repository is case.owner
+                assert observed is retained
+                _retained_original_observation(configured, task, work, retained=retained)
+                assert (case.owner._closed, case.runtime.repository) == (False, case.owner)
                 assert not case.owner._works
                 assert not case.runtime._job.uncollected
                 assert await physical_census(case) == census

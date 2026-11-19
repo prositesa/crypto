@@ -892,6 +892,23 @@ def _declared_native_bulk_route(
     return reply
 
 
+def _declared_session_bounds(name: str, wire: str | None, bounds: list[object]) -> str | None:
+    """A real exchange session keeps its bounds (t, T) across pushes; only E advances.
+
+    The original synthetic tradingSession row slides its bounds with every 0.2 s push,
+    i.e. it declares a NEW session each push. Declared DATA only: the bounds of the first
+    push are kept and every other field and the real socket delivery are unchanged.
+    """
+    if name != "tradingSession" or wire is None:
+        return wire
+    message = json.loads(wire)
+    data = message["data"]
+    if not bounds:
+        bounds.extend((data["t"], data["T"]))
+    data["t"], data["T"] = bounds
+    return json.dumps(message)
+
+
 @contextmanager
 def _declared_native_streams(active: read_cases._Active, initial: InitialInputs) -> Iterator[None]:
     """All sixty-one declared contracts through the original socket/parser path."""
@@ -925,6 +942,8 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
             }
         )
 
+    session_bounds: list[object] = []
+
     def frame(name: str, now_ms: int, counter: int) -> str | None:
         if name not in (
             "!bookTicker",
@@ -932,7 +951,9 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
             "btcusdt@depth@100ms",
             "btcusdt@kline_1m",
         ):
-            return original_frame(name, now_ms, counter)
+            return _declared_session_bounds(
+                name, original_frame(name, now_ms, counter), session_bounds
+            )
         if _declared_peer_quiet(active):
             return None
         if name in ("!bookTicker", "btcusdt@bookTicker"):

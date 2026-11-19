@@ -185,16 +185,30 @@ def test_volatile_predicate_accepts_genuine_refresh_and_each_clause_bites(  # no
             )
             installation = current.installation
             assert type(installation) is tuple
+            # Every installation clause is reached only by a NEW Root identity (an
+            # identical Root is accepted before F, per the brief); its five financial
+            # children stay the same objects, exactly like an ECONOMIC FULL install.
+            successor = replace(root)
+            assert successor is not root
             for changed in (
-                replace(current, digest="0" * 64),
-                replace(current, source=object()),
-                replace(current, installation=(installation[0], "1" * 64, *installation[2:])),
+                replace(current, root=successor, digest="0" * 64),
+                replace(current, root=successor, source=object()),
+                replace(
+                    current,
+                    root=successor,
+                    installation=(installation[0], "1" * 64, *installation[2:]),
+                ),
             ):
                 bites("FIN_INSTALL", current, changed, "FIN_INSTALL", (("FIN_INSTALL",), None))
             # A READ re-install of the SAME machine publication is accepted.
+            reinstalled = (installation[0], *installation[1:])
+            assert reinstalled is not installation
             assert (
                 _answer(
-                    _PREDICATE, case, current, replace(current, installation=tuple(installation))
+                    _PREDICATE,
+                    case,
+                    current,
+                    replace(current, root=successor, installation=reinstalled),
                 )
                 is None
             )

@@ -56,9 +56,10 @@ if TYPE_CHECKING:
 MONITOR_NAME = "market-source-event-cost"
 ARRAY_SYMBOLS = 3
 # Code starts of one applied top and of one three-symbol mark frame after the fences were
-# cancelled (measured, Docker leg A: see the receipt named in the commit that pins them).
-TOP_STARTS = 0
-MARK_STARTS = 0
+# cancelled (measured, Docker leg A, DIAG-S01-MUTCAS-A: 535 and 1603; with the fences they
+# were 884 and 2647). The summary counts above them were unchanged by the removal.
+TOP_STARTS = 535
+MARK_STARTS = 1603
 
 
 @contextmanager

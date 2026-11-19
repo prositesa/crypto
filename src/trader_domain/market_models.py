@@ -44,11 +44,13 @@ from decimal import Context, Decimal
 from enum import StrEnum
 from functools import cached_property
 from itertools import pairwise
-from typing import Final
+from types import FunctionType
+from typing import Final, cast
 
 from pydantic import model_validator
 
 from trader_domain.contract_family import (
+    MARKET_CONTRACT_FAMILY_ORIGINALS,
     ContractFamily,
     ContractRecord,
     ContractVenue,
@@ -767,3 +769,122 @@ class SymbolSnapshot:
             raise ValueError("the top belongs to another symbol")
         if self.mark is not None and self.mark.symbol != self.record.symbol:
             raise ValueError("the mark price belongs to another symbol")
+
+
+# Original market-channel callbacks are retained by their defining producer.
+def market_market_models_check() -> None:
+    """Authenticate only the project callbacks consumed by the native market wire."""
+    for function, code, namespace, bindings, missing in _MARKET_MARKET_MODELS_DEPENDENCIES:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or any(namespace.get(key, missing) is not value for key, value in bindings)
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        function()
+    for name, owner, metaclass, mro, bindings in _MARKET_MARKET_MODELS_CLASSES:
+        current_mro = type.__getattribute__(owner, "__mro__")
+        current = type.__getattribute__(owner, "__dict__")
+        if (
+            _MARKET_MARKET_MODELS_NAMESPACE.get(name, _MARKET_MARKET_MODELS_ABSENT) is not owner
+            or type(owner) is not metaclass
+            or len(current_mro) != len(mro)
+            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+            or len(current) != len(bindings)
+            or any(
+                current.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+    for function, code, namespace, bindings, closure, contents in _MARKET_MARKET_MODELS_FUNCTIONS:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(
+                namespace.get(key, _MARKET_MARKET_MODELS_ABSENT) is not value
+                for key, value in bindings
+            )
+        ):
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        try:
+            if any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            ):
+                raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED")
+        except ValueError:
+            raise _MARKET_MARKET_MODELS_ERROR("MARKET_SOURCE_REFUSED") from None
+
+
+_MARKET_MARKET_MODELS_ABSENT: Final = object()
+_MARKET_MARKET_MODELS_ERROR: Final = ValueError
+_MARKET_MARKET_MODELS_NAMESPACE: Final = globals()
+_MARKET_MARKET_MODELS_DEPENDENCIES: Final = (MARKET_CONTRACT_FAMILY_ORIGINALS,)
+_MARKET_MARKET_MODELS_CLASSES: Final = tuple(
+    (
+        owner.__name__,
+        owner,
+        type(owner),
+        type.__getattribute__(owner, "__mro__"),
+        tuple(type.__getattribute__(owner, "__dict__").items()),
+    )
+    for owner in (
+        BookTop,
+        MarkPriceTick,
+        SessionState,
+        SymbolSnapshot,
+        DataSource,
+        SessionType,
+    )
+)
+_MARKET_MARKET_MODELS_METHODS: Final = tuple(
+    function
+    for owner, names in (
+        (BookTop, ("__init__", "__post_init__", "__setattr__")),
+        (MarkPriceTick, ("__init__", "__post_init__", "__setattr__")),
+        (SessionState, ("__init__", "__post_init__", "__setattr__")),
+        (SymbolSnapshot, ("__init__", "__post_init__", "__setattr__")),
+    )
+    for name in names
+    for descriptor in (type.__getattribute__(owner, "__dict__").get(name),)
+    for function in (descriptor.fget if type(descriptor) is property else descriptor,)
+    if type(function) is FunctionType
+)
+_MARKET_MARKET_MODELS_FUNCTIONS: Final = tuple(
+    (
+        function,
+        function.__code__,
+        function.__globals__,
+        tuple(
+            (key, function.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+            for key in function.__code__.co_names
+            if key != "_MARKET_MARKET_MODELS_FUNCTIONS"
+        ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+    )
+    for raw in (
+        market_market_models_check,
+        _raise_on,
+        _first_fault,
+        _symbol_fault,
+        _decimal_fault,
+        _int_fault,
+        _optional_int_fault,
+        _instance_fault,
+        *_MARKET_MARKET_MODELS_METHODS,
+    )
+    for function in (cast("FunctionType", raw),)
+)
+MARKET_MARKET_MODELS_ORIGINALS: Final = (
+    market_market_models_check,
+    market_market_models_check.__code__,
+    market_market_models_check.__globals__,
+    tuple(
+        (key, market_market_models_check.__globals__.get(key, _MARKET_MARKET_MODELS_ABSENT))
+        for key in market_market_models_check.__code__.co_names
+    ),
+    _MARKET_MARKET_MODELS_ABSENT,
+)

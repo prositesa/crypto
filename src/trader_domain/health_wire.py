@@ -7,7 +7,7 @@ bounds on local IPC, not trading policy. Unknown/duplicate/missing fields,
 noncanonical JSON, coercions and unsupported verbs are refused.
 """
 
-from typing import Annotated, Final, Literal, Self
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     BaseModel,
@@ -28,7 +28,14 @@ from trader_domain.canonical_json import (
     loads_strict,
 )
 from trader_domain.market_models import SymbolSnapshot
-from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
+from trader_domain.market_quality import (
+    MARKET_MARKET_QUALITY_ORIGINALS,
+    GlobalVerdict,
+    SymbolVerdict,
+)
+
+if TYPE_CHECKING:
+    from types import FunctionType
 
 FRAME_HEADER_BYTES: Final = 4
 MAX_FRAME_BYTES: Final = 256 * 1024
@@ -577,3 +584,198 @@ _HEALTH_HTTP_ORIGINALS: Final = (
     ),
 )
 HEALTH_HTTP_ORIGINALS: Final = _HEALTH_HTTP_ORIGINALS
+
+
+# The stream purpose has its own finite decoder roots; health stays health-only.
+def market_channel_check() -> None:
+    """Check genuine defining market origins before any codec or model dispatch."""
+    for function, code, namespace, bindings, missing in _MARKET_CHANNEL_DEPENDENCIES:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or any(namespace.get(key, missing) is not value for key, value in bindings)
+        ):
+            raise _MARKET_CHANNEL_ERROR("invalid message")
+        function()
+    for name, model, metaclass, mro, bindings in _MARKET_CHANNEL_MODELS:
+        current = type.__getattribute__(model, "__dict__")
+        current_mro = type.__getattribute__(model, "__mro__")
+        if (
+            _MARKET_CHANNEL_NAMESPACE.get(name, _MARKET_CHANNEL_ABSENT) is not model
+            or type(model) is not metaclass
+            or len(current_mro) != len(mro)
+            or any(left is not right for left, right in zip(current_mro, mro, strict=True))
+            or len(current) != len(bindings)
+            or any(current.get(key, _MARKET_CHANNEL_ABSENT) is not value for key, value in bindings)
+        ):
+            raise _MARKET_CHANNEL_ERROR("invalid message")
+    for function, code, namespace, bindings, closure, contents in _MARKET_CHANNEL_FUNCTIONS:
+        if (
+            function.__code__ is not code
+            or function.__globals__ is not namespace
+            or function.__closure__ is not closure
+            or any(
+                namespace.get(key, _MARKET_CHANNEL_ABSENT) is not value for key, value in bindings
+            )
+        ):
+            raise _MARKET_CHANNEL_ERROR("invalid message")
+        try:
+            if any(
+                cell.cell_contents is not value
+                for cell, value in zip(closure or (), contents, strict=True)
+            ):
+                raise _MARKET_CHANNEL_ERROR("invalid message")
+        except ValueError:
+            raise _MARKET_CHANNEL_ERROR("invalid message") from None
+
+
+def market_channel_request(symbols: tuple[str, ...], request_id: str) -> bytes:
+    """Encode only one native market.subscribe request, never a caller verb."""
+    market_channel_check()
+    if type(symbols) is not tuple or any(type(symbol) is not str for symbol in symbols):
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+    return encode_request(
+        SubscribeRequest(v=1, request_id=request_id, verb="market.subscribe", symbols=symbols)
+    )
+
+
+def _market_channel_message(frame: bytes, request_id: str, expected: str) -> CoreReply:
+    market_channel_check()
+    size = frame_length(frame[:FRAME_HEADER_BYTES])
+    if len(frame) != FRAME_HEADER_BYTES + size:
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+    payload = loads_strict(frame[FRAME_HEADER_BYTES:])
+    if (
+        type(payload) is not dict
+        or type(payload.get("verb")) is not str
+        or payload["verb"] not in (expected, "error")
+    ):
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+    value = decode_reply(frame)
+    market_channel_check()
+    data = object.__getattribute__(value, "__dict__")
+    if (
+        type(data) is not dict
+        or type(data.get("v")) is not int
+        or data["v"] != 1
+        or data.get("request_id") != request_id
+        or data.get("verb") != expected
+    ):
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+    return value
+
+
+def market_channel_ack(frame: bytes, request_id: str) -> None:
+    """Require the one original correlated Subscribed acknowledgement."""
+    value = _market_channel_message(frame, request_id, "market.subscribe")
+    if type(value) is not Subscribed:
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+
+
+def market_channel_update(frame: bytes, request_id: str) -> MarketUpdate:
+    """Return only an original native future MarketUpdate, without replay or snapshot."""
+    value = _market_channel_message(frame, request_id, "market.update")
+    if type(value) is not MarketUpdate:
+        raise _MARKET_CHANNEL_ERROR("invalid message")
+    return value
+
+
+_MARKET_CHANNEL_ABSENT: Final = object()
+_MARKET_CHANNEL_ERROR: Final = ValueError
+_MARKET_CHANNEL_NAMESPACE: Final = globals()
+_MARKET_CHANNEL_DEPENDENCIES: Final = (
+    MARKET_MARKET_QUALITY_ORIGINALS,
+    _HEALTH_HTTP_ORIGINALS[0],
+)
+_MARKET_CHANNEL_MODELS: Final = tuple(
+    (
+        model.__name__,
+        model,
+        type(model),
+        type.__getattribute__(model, "__mro__"),
+        tuple(type.__getattribute__(model, "__dict__").items()),
+    )
+    for model in (_SymbolsRequest, SubscribeRequest, Subscribed, MarketRow, MarketUpdate)
+)
+_MARKET_CHANNEL_FUNCTIONS: Final = tuple(
+    (
+        function,
+        function.__code__,
+        function.__globals__,
+        tuple(
+            (key, function.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in function.__code__.co_names
+            if key not in ("_MARKET_CHANNEL_FUNCTIONS", "MARKET_CHANNEL_ORIGINALS")
+        ),
+        function.__closure__,
+        tuple(cell.cell_contents for cell in function.__closure__ or ()),
+    )
+    for raw in (
+        market_channel_check,
+        market_channel_request,
+        _market_channel_message,
+        market_channel_ack,
+        market_channel_update,
+        _SymbolsRequest.unique_symbols,
+        MarketRow.same_symbol,
+        MarketUpdate.row_kind,
+    )
+    for function in (cast("FunctionType", raw),)
+)
+MARKET_CHANNEL_ORIGINALS: Final = (
+    (
+        market_channel_check,
+        market_channel_check.__code__,
+        market_channel_check.__globals__,
+        tuple(
+            (key, market_channel_check.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in market_channel_check.__code__.co_names
+            if key != "MARKET_CHANNEL_ORIGINALS"
+        ),
+        _MARKET_CHANNEL_ABSENT,
+    ),
+    (
+        market_channel_request,
+        market_channel_request.__code__,
+        market_channel_request.__globals__,
+        tuple(
+            (key, market_channel_request.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in market_channel_request.__code__.co_names
+            if key != "MARKET_CHANNEL_ORIGINALS"
+        ),
+        _MARKET_CHANNEL_ABSENT,
+    ),
+    (
+        market_channel_ack,
+        market_channel_ack.__code__,
+        market_channel_ack.__globals__,
+        tuple(
+            (key, market_channel_ack.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in market_channel_ack.__code__.co_names
+            if key != "MARKET_CHANNEL_ORIGINALS"
+        ),
+        _MARKET_CHANNEL_ABSENT,
+    ),
+    (
+        market_channel_update,
+        market_channel_update.__code__,
+        market_channel_update.__globals__,
+        tuple(
+            (key, market_channel_update.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in market_channel_update.__code__.co_names
+            if key != "MARKET_CHANNEL_ORIGINALS"
+        ),
+        _MARKET_CHANNEL_ABSENT,
+    ),
+    (
+        frame_length,
+        frame_length.__code__,
+        frame_length.__globals__,
+        tuple(
+            (key, frame_length.__globals__.get(key, _MARKET_CHANNEL_ABSENT))
+            for key in frame_length.__code__.co_names
+            if key != "MARKET_CHANNEL_ORIGINALS"
+        ),
+        _MARKET_CHANNEL_ABSENT,
+    ),
+)

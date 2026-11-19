@@ -3112,6 +3112,32 @@ def _actual_manual_top_gate_failure(
     except Exception as error:  # noqa: BLE001 -- DIAG only.
         detail["peer_trace"] = f"unknown {type(error).__name__}"
     detail["stalls"] = list(DIAG_STALLS[:3])  # DIAG (revert)
+    try:  # DIAG (revert): hub-side per-link canary/frame ages and ingest counters.
+        now = reads.clock.monotonic_ns()
+        links = []
+        for runner in list(reads.hub._supervisor._runners.values())[:8]:
+            conn = runner._current
+            if conn is None:
+                links.append({"name": runner.name, "current": None})
+                continue
+            watch, source = conn.watch, conn.source
+            canary_at, frame_at = watch._last_canary, watch._last_frame
+            links.append(
+                {
+                    "name": runner.name,
+                    "generation": conn.generation,
+                    "canary": source.canary,
+                    "canary_age_ms": None if canary_at is None else (now - canary_at) // 1_000_000,
+                    "frame_age_ms": None if frame_at is None else (now - frame_at) // 1_000_000,
+                    "counters": {
+                        name: getattr(source.counters, name) for name in source.counters.__slots__
+                    },
+                    "pulled": getattr(conn.session, "_frames", None),
+                }
+            )
+        detail["hub_links"] = links
+    except Exception as error:  # noqa: BLE001 -- DIAG only.
+        detail["hub_links"] = f"unknown {type(error).__name__}: {str(error)[:120]}"
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
 
 

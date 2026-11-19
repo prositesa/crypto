@@ -8,24 +8,30 @@ import json
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import fields
 from decimal import Decimal
 from pathlib import Path
 from types import CodeType, FunctionType
-from typing import cast
+from typing import cast, get_args, get_origin
 
 import pytest
 
 from trader.adapters.binance.parse_market_rest import parse_trading_schedule
+from trader_domain.candles import Candle
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import DataSource, MarkPriceTick, SymbolSnapshot, TradingSchedule
 from trader_domain.market_source import (
+    _CANDLE_TYPES,
+    _SERIES_FIELDS,
     OriginalTimeBasis,
     OwnedInstrument,
     OwnedSchedule,
+    OwnedSeries,
     OwnedSession,
     _copy_market_value,
     _InstrumentUpdate,
     _ScheduleUpdate,
+    _SeriesPassUpdate,
 )
 from trader_domain.venues import InstrumentKey
 
@@ -215,3 +221,15 @@ def test_original_strict_fields_refuse_foreign_getters_and_restore(
     finally:
         object.__setattr__(value, name, original)
     assert _copy_market_value(value, kind) == value
+
+
+def test_series_pass_mirrors_owned_series_and_candle_field_types_are_plain_classes() -> None:
+    # _copy_series_pass reads the pass by the OwnedSeries field names, so a field declared only
+    # on the pass would be dropped silently; bar reuse compares exact field types, so a string
+    # or generic Candle annotation would silently disable it.
+    assert tuple(item.name for item in fields(_SeriesPassUpdate)) == _SERIES_FIELDS
+    history: object = OwnedSeries.__annotations__["closed"]
+    assert get_origin(history) is tuple
+    assert get_args(history) == (Candle, Ellipsis)
+    assert _CANDLE_TYPES
+    assert all(isinstance(kind, type) for kind in _CANDLE_TYPES)

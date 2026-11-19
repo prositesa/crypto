@@ -606,7 +606,9 @@ def test_actual_row_financial_winner_refuses_old_candidate_and_does_not_rebase(r
 
 
 @pytest.mark.parametrize("row", ["instrument", "schedule"])
-def test_actual_completed_row_delta_cannot_be_replayed(row: str) -> None:
+def test_actual_completed_row_delta_cannot_be_replayed_or_published_by_another_owner(
+    row: str,
+) -> None:
     world = _captured_world()
     with _watch_row_copies(row) as observed:
         _drive_row(world, row)
@@ -620,6 +622,9 @@ def test_actual_completed_row_delta_cannot_be_replayed(row: str) -> None:
         world.source._controller._publish(world.source, invocation.expected_root, delta)
         is MarketSourcePublishStatus.STALE
     )
+    # Single writer: only the controller's fixed producer publishes into its Root.
+    with pytest.raises(TypeError, match="fixed native owner"):
+        world.source._controller._publish(object(), invocation.expected_root, delta)
     assert world.bundle.repository._capture_root() is root
     assert world.finance() == finance
 

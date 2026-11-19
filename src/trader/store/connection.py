@@ -380,7 +380,9 @@ class WriterConnection:
     def _health_connection(self) -> sqlite3.Connection:  # SHIM-UNTIL-S17
         """The open SQLite connection; StoreError HANDLE_CLOSED once this handle is closed.
 
-        Kept only for store/repos/paper_protection.read_check (S11 drops that call).
+        A shim only. S11 (store/repos/paper_protection.read_check and the name in the
+        store/repos/paper.py protection census) and S17 must both stop using it before
+        it and its module alias are deleted.
         """
         return self._connection()
 
@@ -943,5 +945,5 @@ class ReaderConnection:
 
 
 # SHIM-UNTIL-S17: store/repos/paper_protection.py imports this name and store/repos/paper.py
-# names it in its protection census; both drop it in their own slice.
+# names it in its protection census; S11 and S17 must both drop it before it is deleted.
 _NATIVE_STORE_HEALTH_CONNECTION = WriterConnection._health_connection  # noqa: SLF001 -- Shim export.

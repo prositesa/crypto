@@ -207,6 +207,42 @@ def test_model_and_constraint_refusals_do_not_claim_database_corruption(data_dir
         assert owner.health_snapshot() == (True, None)
 
 
+@pytest.mark.parametrize(
+    ("code", "after_error", "after_append"),
+    [
+        pytest.param(sqlite3.SQLITE_CORRUPT, (False, False), (False, False), id="corrupt"),
+        pytest.param(sqlite3.SQLITE_NOTADB, (False, False), (False, False), id="notadb"),
+        # An extended result code: the latch reads its primary byte (779 & 0xFF == CORRUPT).
+        pytest.param(
+            sqlite3.SQLITE_CORRUPT_INDEX, (False, False), (False, False), id="corrupt-index"
+        ),
+        pytest.param(sqlite3.SQLITE_BUSY, (True, None), (True, True), id="busy"),
+    ],
+)
+def test_native_corruption_code_latches_integrity_and_audit_until_reopen(
+    data_dir: Path,
+    code: int,
+    after_error: tuple[bool | None, bool | None],
+    after_append: tuple[bool | None, bool | None],
+) -> None:
+    with _owner(data_dir) as owner:
+        assert owner.health_snapshot() == (True, None)
+        error = sqlite3.DatabaseError("database disk image is malformed")
+        error.sqlite_errorcode = code
+
+        def refuse(_writer: WriterConnection) -> None:
+            raise error
+
+        # The error passes through the Writer job's own sqlite3.Error handler.
+        with pytest.raises(sqlite3.DatabaseError) as caught:
+            owner.call(refuse)
+        assert caught.value is error
+        assert owner.health_snapshot() == after_error
+        # A later committed audit INSERT never clears a native corruption code.
+        _append(owner, "APPEND_DOES_NOT_CLEAR_A_NATIVE_CORRUPTION_CODE")
+        assert owner.health_snapshot() == after_append
+
+
 def test_known_integrity_failure_cannot_clear_without_original_reopen(data_dir: Path) -> None:
     with _owner(data_dir) as owner:
         _damage_existing_cursor(owner)

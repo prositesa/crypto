@@ -579,7 +579,7 @@ def _complete_paper_service_bridge_origins() -> Callable[[], None]:
             is not home.get("_NativePaperServiceCompletion")
         ):
             raise RuntimeError("PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED")
-        if not unchanged():  # Defining-EOF originals, before the Store reads any of them.
+        if not unchanged() and caller is None:  # MUTANT M-EOF-ORIGINALS
             raise RuntimeError("PAPER_SERVICE_BRIDGE_DEFINITION_CHANGED")
         triggered["SERVICE"] = True  # Spent before the Store call: a failure never retries.
         from trader.store.runtime import _DECLARE_PAPER_SERVICE_BRIDGE  # noqa: PLC0415 -- Fourth fixed EOF completion; no consumer registers a class or callback.

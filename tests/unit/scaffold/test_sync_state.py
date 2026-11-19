@@ -3375,8 +3375,9 @@ def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
             assert "--objects" not in argv
             return Done(0, ("c" * 40 + "\n").encode())
         if command == "diff-tree":
-            assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
-            assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+            options = set(argv[list(argv).index("diff-tree") + 1 :])
+            assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= options
+            assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & options
             assert kwargs["stdin"] == ("c" * 40 + "\n").encode()
             return Done(0, f":000000 100644 {'0' * 40} {oid} A\0public.txt\0".encode())
         if command == "merge-base":

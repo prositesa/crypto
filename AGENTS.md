@@ -836,6 +836,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A partial HTTP metadata prelude grants nothing. Ordinary writes AND CSRF rotation require the original actual current cookie and old valid stored-hash CSRF, then recheck currentness before private completion. Lost raw CSRF uses genuine one-use operator re-pairing; only the required initial code exchange is bootstrap. Pin the actual authority-bearing method/helper definitions and code, reject instance delegate shadows before foreign calls, and keep one redacted refusal event with no replay after an uncertain committed response.
 
+- Private display constructors, reads and codecs validate original native owners and defining operations before invoking getters, and actual model fields before serialization. Expose fixed refusals for known IO or validation failures, preserve unknown primary failures, and keep missing identity observation UNKNOWN; activation generation is no identity-generation substitute.
+
+- Check retained direct constructor and delegate definitions before resolving native getters. Use one explicit known-source-refusal set at constructor, read and failure postcheck boundaries; a secondary expected IO refusal must preserve the original unexpected primary and add only a fixed note.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

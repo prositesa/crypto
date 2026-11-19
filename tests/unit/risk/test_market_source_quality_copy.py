@@ -709,6 +709,7 @@ def test_new_quality_fields_dependency_refuses_before_metadata_callback_and_rest
 class _RowCopies:
     active: bool = False
     calls: int = 0
+    constructors: int = 0
     windows: list[tuple[int, MarketSourcePublishStatus]] = field(default_factory=list)
     delta: quality_source._MarketDelta | None = None
     unexpected: bool = False
@@ -719,10 +720,22 @@ class _RowCopies:
 def _watch_row_copies(
     row: str, on_terminal: Callable[[], None] | None = None
 ) -> Iterator[_RowCopies]:
+    """Count the terminal row copies (``calls``) and Owned constructor starts per window.
+
+    Since repair 4 a terminal copy assembles the Owned row through its slots when the owner
+    holds a row of the same key, so its ``calls`` count the one terminal copy function, and
+    ``constructors`` counts every original Owned constructor start in the same window (the
+    producer side never builds one). ``on_terminal`` runs inside the terminal copy.
+    """
     updates = (
         bridge.BinanceMarketSource._instrument_updates.__code__
         if row == "instrument"
         else bridge.BinanceMarketSource._schedule_updates.__code__
+    )
+    copier = (
+        quality_source._copy_instrument_pass.__code__
+        if row == "instrument"
+        else quality_source._copy_schedule_pass.__code__
     )
     constructor = (
         quality_source.OwnedInstrument.__init__.__code__
@@ -740,11 +753,13 @@ def _watch_row_copies(
     def started(code: CodeType, _offset: int) -> None:
         if code is updates:
             state.unexpected |= state.active
-            state.active, state.calls = True, 0
-        elif code is constructor and state.active:
+            state.active, state.calls, state.constructors = True, 0, 0
+        elif code is copier and state.active:
             state.calls += 1
             if on_terminal is not None:
                 on_terminal()
+        elif code is constructor and state.active:
+            state.constructors += 1
         elif code is publish and state.active and state.delta is None:
             frame = sys._getframe(1)
             assert frame.f_code is code
@@ -762,11 +777,11 @@ def _watch_row_copies(
     try:
         monitor.register_callback(tool, monitor.events.PY_START, started)
         monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
-        for code in (updates, constructor, publish):
+        for code in (updates, copier, constructor, publish):
             monitor.set_local_events(tool, code, monitor.events.PY_START | monitor.events.PY_RETURN)
         yield state
     finally:
-        for code in (updates, constructor, publish):
+        for code in (updates, copier, constructor, publish):
             monitor.set_local_events(tool, code, 0)
         monitor.register_callback(tool, monitor.events.PY_START, None)
         monitor.register_callback(tool, monitor.events.PY_RETURN, None)
@@ -855,6 +870,9 @@ def test_actual_row_producer_copies_once_at_terminal_and_detaches_every_public_g
         count == 1 and result is MarketSourcePublishStatus.PUBLISHED
         for count, result in observed.windows
     )
+    # The owner holds a row of this key, so the one terminal copy assembles it through its
+    # slots: no producer-side and no terminal Owned constructor in the window.
+    assert observed.constructors == 0
     assert not observed.unexpected
     assert not observed.active
     assert sys.monitoring.get_tool(observed.tool) is None
@@ -1223,7 +1241,9 @@ def test_actual_session_producer_without_keeper_schedule_publishes_original_clea
     event = SessionEvent(stream=SCHEDULE_STREAM, state=schedule.sessions[0])
     with _watch_row_copies("schedule") as observed:
         world.hub._store.apply_session(event, receipt_at(world.clock))
-    assert observed.windows == [(0, MarketSourcePublishStatus.PUBLISHED)]
+    # One terminal copy of the original clear; it builds no Owned schedule.
+    assert observed.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
+    assert observed.constructors == 0
     assert not observed.active
     assert not observed.unexpected
     assert world.capture().schedule is None

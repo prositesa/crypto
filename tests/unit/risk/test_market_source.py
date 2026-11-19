@@ -5,6 +5,7 @@ certificate, current-source replay, durable restoration or source authentication
 """
 
 import sys
+from contextlib import contextmanager
 from dataclasses import fields, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any
@@ -18,7 +19,6 @@ from trader.marketdata.state import SourceClass
 from trader.risk import market_source as source_module
 from trader.risk.memory_store import Committed, Stale
 from trader_domain import market_source as domain_market_source
-from trader_domain.contract_family import ContractRecord
 from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
@@ -29,8 +29,8 @@ from trader_domain.market_source import (
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from types import FrameType
+    from collections.abc import Callable, Iterator
+    from types import CodeType
 
 
 def _top(world: Any, update_id: int = 100) -> None:
@@ -40,6 +40,37 @@ def _top(world: Any, update_id: int = 100) -> None:
         source_class=SourceClass.REALTIME,
         connection="fstream/public",
     )
+
+
+@contextmanager
+def _at_terminal_instrument_copy(action: "Callable[[], None]") -> "Iterator[list[int]]":
+    """Run ``action`` once, when the one terminal instrument copy starts.
+
+    That start lies inside the terminal row copy (after its live before-check), on both the
+    held-row reuse path and the original constructor path. No product function is replaced.
+    """
+    code = domain_market_source._copy_instrument_pass.__code__
+    monitor = sys.monitoring
+    entries: list[int] = []
+    tool = next((value for value in range(5, -1, -1) if monitor.get_tool(value) is None), None)
+    assert tool is not None
+    monitor.use_tool_id(tool, "terminal-instrument-copy")
+    assert monitor.get_events(tool) == 0
+
+    def entered(actual: "CodeType", _offset: int) -> None:
+        if actual is code and not entries:
+            entries.append(1)
+            action()
+
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield entries
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+    assert monitor.get_tool(tool) is None
 
 
 def test_actual_financial_clock_and_market_publications_preserve_all_sibling_children() -> None:
@@ -116,28 +147,26 @@ def test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion
         handles[0].publish(frame)
 
 
-def test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase() -> (
+    None
+):
     world = native_world()
     world.load()
     repo = world.bundle.repository
-    original = ContractRecord.model_validate
     winner: list[tuple[object, ...]] = []
 
-    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
-        if not winner:
-            # Mark before genuine financial work, so recursive validation cannot
-            # manufacture a second winner or a fake record.
-            winner.append(())
-            assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
-            repo._publication.release()
-            world.financial_commit()
-            winner[0] = world.finance()
-        return original(value, **kwargs)
+    def commit() -> None:
+        # Since repair 4 an exactly equal held record is reused, not revalidated, so the
+        # genuine winner commits at the start of the one terminal copy instead.
+        winner.append(())
+        assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
+        repo._publication.release()
+        world.financial_commit()
+        winner[0] = world.finance()
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
-    _top(world)
+    with _at_terminal_instrument_copy(commit) as entries:
+        _top(world)
+    assert entries == [1]
     assert winner
     assert winner[0] == world.finance()
     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
@@ -247,34 +276,29 @@ def test_latest_empty_scope_closure_preserves_actual_financial_and_clock_winners
     assert world.capture().quality is None
 
 
-def test_copy_failure_before_source_swap_never_installs_the_candidate(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_copy_failure_before_source_swap_never_installs_the_candidate() -> None:
     world = native_world()
     world.load()
     repo = world.bundle.repository
     finance, clock = world.finance(), repo._capture_root().clock
     # Since 5301590e44 an instrument update is copied through the issued raw pass
     # (_QualityPassOperations.copy_row -> _copy_instrument_pass), not _copy_market_value.
-    # Fail inside that actual copy at its first model field read, which no role fences.
-    original = domain_market_source._model_fields
-    copy_code = domain_market_source._copy_instrument_pass.__code__
+    # Since repair 4 an exactly equal held record is reused without a model field read, so
+    # the failure is raised at the start of that actual copy; no product function is replaced.
     failures: list[str] = []
 
-    def fail(value: Any) -> Any:
-        frame: FrameType | None = sys._getframe(1)
-        while frame is not None and frame.f_code is not copy_code:
-            frame = frame.f_back
-        if frame is None:
-            return original(value)
+    def fail() -> None:
         assert repo._publication.acquire(blocking=False)
         repo._publication.release()
-        failures.append(type(value).__name__)
+        failures.append("terminal-copy")
         raise ValueError("source-copy-failure")
 
-    monkeypatch.setattr(domain_market_source, "_model_fields", fail)
-    with pytest.raises(ValueError, match="source-copy-failure"):
+    with (
+        _at_terminal_instrument_copy(fail) as entries,
+        pytest.raises(ValueError, match="source-copy-failure"),
+    ):
         _top(world)
+    assert entries == [1]
     assert len(failures) == 1
     assert world.finance() == finance
     assert repo._capture_root().clock is clock

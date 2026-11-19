@@ -27,6 +27,7 @@ from typing import (
     Annotated,
     Any,
     Final,
+    Generic,
     Literal,
     Protocol,
     TypeAliasType,
@@ -115,10 +116,27 @@ class MarketControlKind(StrEnum):
     RISK_LISTING_REFRESH = "RISK_LISTING_REFRESH"
 
 
-def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911
+def _typed(value: object, annotation: object) -> object:  # noqa: C901, PLR0911, PLR0912 - closed native type dispatch
     """Check original native types before reconstruction can supply defaults."""
     if isinstance(annotation, TypeAliasType):
         return _typed(value, annotation.__value__)
+    # Three exact shortcuts of the general dispatch below, each with its same result or error:
+    # a value of exactly the annotated class (no class is a generic alias, a union or a special
+    # form, so the dispatch reaches its final branch and clones it); a native union (the same
+    # loop over its own arguments); and a plain class the value is not exactly (the same final
+    # TypeError). Enum and model classes have another metaclass and take the general dispatch.
+    kind = type(annotation)
+    if type(value) is annotation:
+        return _clone(value)
+    if kind is UnionType:
+        for alternative in cast("UnionType", annotation).__args__:
+            try:
+                return _typed(value, alternative)
+            except (TypeError, ValueError):
+                continue
+        raise TypeError("a native original field has the wrong union member")
+    if kind is type and annotation is not Generic:
+        raise TypeError("an exact original native field type is required")
     origin, args = get_origin(annotation), get_args(annotation)
     if origin is Annotated:
         return _typed(value, args[0])
@@ -168,7 +186,9 @@ def _same_native(left: object, right: object) -> bool:
     if type(left) is not type(right):
         return False
     if type(left) is Decimal and type(right) is Decimal:
-        return left.as_tuple() == right.as_tuple()
+        # The exact text is the same exact identity as as_tuple() (sign, digits, exponent;
+        # NaN payloads and signs included) at C level, without building digit tuples.
+        return str(left) == str(right)
     if isinstance(left, BaseModel) and isinstance(right, BaseModel):
         return all(
             _same_native(getattr(left, name), getattr(right, name))
@@ -1053,6 +1073,48 @@ def _checked_market_function_role(binding: str | None, function: object) -> tupl
     )
 
 
+def _checked_market_role_vectors(roles: tuple[tuple[Any, ...], ...]) -> tuple[Any, ...]:
+    """One defining completion of a role census into per-fact vectors.
+
+    A check point verifies one fact for every role in one C-level pass, in this order: exact
+    FunctionType; code, globals and closure-tuple identity; the flat closure cell contents;
+    defaults and keyword-default identity, then keyword key types before any ``.get``; and
+    last the module bindings. Each fact is the same per-role test as before; only the order
+    across roles changes, so a single fault raises the same error, while which of several
+    simultaneous faults is reported first may differ.
+    """
+    functions = tuple(role[1] for role in roles)
+    keywords = tuple(
+        (role[7], tuple(name for name, _item in role[8]), tuple(item for _name, item in role[8]))
+        for role in roles
+        if role[7] is not None
+    )
+    return (
+        functions,
+        tuple(role[2] for role in roles),
+        tuple(role[3] for role in roles),
+        tuple(role[4] for role in roles),
+        tuple(cell for role in roles for cell in role[4] or ()),
+        tuple(item for role in roles for item in role[5]),
+        tuple(role[6] for role in roles),
+        tuple(role[7] for role in roles),
+        keywords,
+        tuple(role[0] for role in roles if role[0] is not None),
+        tuple(role[1] for role in roles if role[0] is not None),
+    )
+
+
+# The C-level fact readers of the role vectors; each check point holds its own references.
+_ROLE_FACTS: Final = (
+    attrgetter("__code__"),
+    attrgetter("__globals__"),
+    attrgetter("__closure__"),
+    attrgetter("cell_contents"),
+    attrgetter("__defaults__"),
+    attrgetter("__kwdefaults__"),
+)
+
+
 def _checked_market_class_definition(
     kind: type[OwnedInstrument] | type[OwnedSchedule],
 ) -> tuple[Any, ...]:
@@ -1342,30 +1404,32 @@ def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object
     roles = tuple(
         _checked_market_function_role(binding, function) for binding, function in functions
     )
+    vectors = _checked_market_role_vectors(roles)
+    code_of, home_of, closure_of, contents_of, defaults_of, keywords_of = _ROLE_FACTS
 
     def copy(value: object, kind: type[object]) -> object:
-        for binding, function, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
-            if (
-                type(function) is not FunctionType
-                or function.__code__ is not code
-                or function.__globals__ is not home
-                or function.__closure__ is not cells
-                or len(function.__closure__ or ()) != len(contents)
-                or any(
-                    cell.cell_contents is not original
-                    for cell, original in zip(function.__closure__ or (), contents, strict=True)
+        fns, codes, homes, closures, cells, values, defaults, keywords, rows, names, bound = vectors
+        if (
+            not all(map(is_, map(type, fns), repeat(FunctionType)))
+            or not all(map(is_, map(code_of, fns), codes))
+            or not all(map(is_, map(home_of, fns), homes))
+            or not all(map(is_, map(closure_of, fns), closures))
+            or not all(map(is_, map(contents_of, cells), values))
+            or not all(map(is_, map(defaults_of, fns), defaults))
+            or not all(map(is_, map(keywords_of, fns), keywords))
+            # Key types before any .get; runs only when a role has keyword defaults.
+            or (
+                rows
+                and any(
+                    not all(map(is_, map(type, kw), repeat(str)))
+                    or len(kw) != len(kn)
+                    or not all(map(is_, map(kw.get, kn), kv))
+                    for kw, kn, kv in rows
                 )
-                or function.__defaults__ is not defaults
-                or function.__kwdefaults__ is not kwdefaults
-                or any(type(name) is not str for name in function.__kwdefaults__ or {})
-                or len(function.__kwdefaults__ or {}) != len(kwitems)
-                or any(
-                    (function.__kwdefaults__ or {}).get(name) is not original
-                    for name, original in kwitems
-                )
-                or (binding is not None and namespace.get(binding) is not function)
-            ):
-                raise TypeError("the original checked market constructor is required")
+            )
+            or not all(map(is_, map(namespace.get, names), bound))
+        ):
+            raise TypeError("the original checked market constructor is required")
         check = next((item for item in checks if item[0][0] is kind), None)
         if check is None or type(value) is not kind:
             raise TypeError("the exact original checked market value is required")
@@ -1386,6 +1450,11 @@ def _make_checked_market_copy() -> tuple[Callable[[object, type[object]], object
 def _complete_nested_market_clone() -> Callable[..., object]:
     original = _clone
     generic_role = _checked_market_function_role(None, original)[1:]
+    # The original generic body has no closure and no defaults. Its per-call fence keeps the
+    # three is-None checks; the closure-cell and keyword-default loops those checks then make
+    # provably empty are not run. This defining check fails closed if that ever changes.
+    if generic_role[3:] != (None, (), None, None, ()):
+        raise TypeError("the defining original market clone has no closure or defaults")
     groups = (
         (OwnedSession, SessionState),
         (OwnedSeries, InstrumentKey, Candle, CandleGap, SeriesFacts, OwnedContractPrice),
@@ -1421,13 +1490,15 @@ def _complete_nested_market_clone() -> Callable[..., object]:
         for group in groups
     )
     bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+    vectors = tuple(_checked_market_role_vectors(group) for group in roles)
+    code_of, home_of, closure_of, contents_of, defaults_of, keywords_of = _ROLE_FACTS
     namespace = globals()
     require_class = _require_checked_market_plan
 
     def clone(value: object) -> object:
         # The original generic body is captured at this defining completion,
         # independently of any later module alias or caller-supplied witness.
-        function, code, home, cells, contents, defaults, kwdefaults, kwitems = generic_role
+        function, code, home = generic_role[:3]
         if (
             type(namespace) is not dict
             or original is not function
@@ -1436,36 +1507,10 @@ def _complete_nested_market_clone() -> Callable[..., object]:
             or function.__globals__ is not home
             or namespace is not home
             or namespace.get("_clone") is not clone
-            or function.__closure__ is not cells
-            or len(function.__closure__ or ()) != len(contents)
-            # The same exact identity test at C level: equal id() of two live objects is `is`.
-            or not all(
-                map(
-                    int.__eq__,
-                    map(
-                        id,
-                        map(
-                            getattr, function.__closure__ or (), ("cell_contents",) * len(contents)
-                        ),
-                    ),
-                    map(id, contents),
-                )
-            )
-            or function.__defaults__ is not defaults
-            or function.__kwdefaults__ is not kwdefaults
-            # Each generator runs only when its iterable is not empty, exactly as before.
-            or (
-                function.__kwdefaults__
-                and any(type(name) is not str for name in function.__kwdefaults__)
-            )
-            or len(function.__kwdefaults__ or {}) != len(kwitems)
-            or (
-                kwitems
-                and any(
-                    (function.__kwdefaults__ or {}).get(name) is not retained
-                    for name, retained in kwitems
-                )
-            )
+            # The retained role has no closure and no defaults (checked at completion above).
+            or function.__closure__ is not None
+            or function.__defaults__ is not None
+            or function.__kwdefaults__ is not None
         ):
             raise TypeError("the defining original market clone is required")
         kind = type(value)
@@ -1479,48 +1524,30 @@ def _complete_nested_market_clone() -> Callable[..., object]:
             namespace.get(name) is not retained for name, retained in bindings[index]
         ):
             raise TypeError("the exact original nested market value is required")
-        for binding, function, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[
-            index
-        ]:
-            if (
-                type(function) is not FunctionType
-                or function.__code__ is not code
-                or function.__globals__ is not home
-                or function.__closure__ is not cells
-                or len(function.__closure__ or ()) != len(contents)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(
-                                getattr,
-                                function.__closure__ or (),
-                                ("cell_contents",) * len(contents),
-                            ),
-                        ),
-                        map(id, contents),
-                    )
+        fns, codes, homes, closures, cells, values, defaults, keywords, rows, names, bound = (
+            vectors[index]
+        )
+        if (
+            not all(map(is_, map(type, fns), repeat(FunctionType)))
+            or not all(map(is_, map(code_of, fns), codes))
+            or not all(map(is_, map(home_of, fns), homes))
+            or not all(map(is_, map(closure_of, fns), closures))
+            or not all(map(is_, map(contents_of, cells), values))
+            or not all(map(is_, map(defaults_of, fns), defaults))
+            or not all(map(is_, map(keywords_of, fns), keywords))
+            # Key types before any .get; runs only when a role has keyword defaults.
+            or (
+                rows
+                and any(
+                    not all(map(is_, map(type, kw), repeat(str)))
+                    or len(kw) != len(kn)
+                    or not all(map(is_, map(kw.get, kn), kv))
+                    for kw, kn, kv in rows
                 )
-                or function.__defaults__ is not defaults
-                or function.__kwdefaults__ is not kwdefaults
-                # Each generator runs only when its iterable is not empty, exactly as before.
-                or (
-                    function.__kwdefaults__
-                    and any(type(name) is not str for name in function.__kwdefaults__)
-                )
-                or len(function.__kwdefaults__ or {}) != len(kwitems)
-                or (
-                    kwitems
-                    and any(
-                        (function.__kwdefaults__ or {}).get(name) is not retained
-                        for name, retained in kwitems
-                    )
-                )
-                or (binding is not None and namespace.get(binding) is not function)
-            ):
-                raise TypeError("the original nested market constructor is required")
+            )
+            or not all(map(is_, map(namespace.get, names), bound))
+        ):
+            raise TypeError("the original nested market constructor is required")
         require_class(plans[index])
         try:
             raw = {item.name: getattr(value, item.name) for item in fields(kind)}
@@ -1592,6 +1619,8 @@ def _complete_series_pass_copy() -> tuple[  # noqa: C901, PLR0915 - one closed f
         *((None, vars(kind)["__post_init__"]) for kind in kinds if "__post_init__" in vars(kind)),
     )
     roles = tuple(_checked_market_function_role(binding, fn) for binding, fn in functions)
+    vectors = _checked_market_role_vectors(roles)
+    code_of, home_of, closure_of, contents_of, defaults_of, keywords_of = _ROLE_FACTS
     bindings = tuple((kind.__name__, kind) for kind in kinds)
     names = tuple(item.name for item in fields(OwnedSeries))
     history_hint: object = OwnedSeries.__annotations__["closed"]
@@ -1628,33 +1657,28 @@ def _complete_series_pass_copy() -> tuple[  # noqa: C901, PLR0915 - one closed f
         # The same binding fence, evaluated once per check instead of once per role.
         if any(namespace.get(name) is not kind for name, kind in bindings):
             raise TypeError("the defining series pass copy function is required")
-        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
-            if (
-                type(fn) is not FunctionType
-                or fn.__code__ is not code
-                or fn.__globals__ is not home
-                or fn.__closure__ is not cells
-                or len(fn.__closure__ or ()) != len(contents)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
-                        ),
-                        map(id, contents),
-                    )
+        fns, codes, homes, closures, cells, values, defaults, keywords, rows, names, bound = vectors
+        if (
+            not all(map(is_, map(type, fns), repeat(FunctionType)))
+            or not all(map(is_, map(code_of, fns), codes))
+            or not all(map(is_, map(home_of, fns), homes))
+            or not all(map(is_, map(closure_of, fns), closures))
+            or not all(map(is_, map(contents_of, cells), values))
+            or not all(map(is_, map(defaults_of, fns), defaults))
+            or not all(map(is_, map(keywords_of, fns), keywords))
+            # Key types before any .get; runs only when a role has keyword defaults.
+            or (
+                rows
+                and any(
+                    not all(map(is_, map(type, kw), repeat(str)))
+                    or len(kw) != len(kn)
+                    or not all(map(is_, map(kw.get, kn), kv))
+                    for kw, kn, kv in rows
                 )
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not kwdefaults
-                # Each generator runs only when its iterable is not empty.
-                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
-                or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
-                or (binding is not None and namespace.get(binding) is not fn)
-            ):
-                raise TypeError("the defining series pass copy function is required")
+            )
+            or not all(map(is_, map(namespace.get, names), bound))
+        ):
+            raise TypeError("the defining series pass copy function is required")
         require_class(plan)
 
     current_role = _checked_market_function_role(None, current)[1:]
@@ -1750,6 +1774,14 @@ def _complete_series_pass_copy() -> tuple[  # noqa: C901, PLR0915 - one closed f
 _SERIES_PASS_COPY, _SERIES_PASS_COPY_ROLE = _complete_series_pass_copy()
 
 
+class _RowCopy(Protocol):
+    """The terminal row copy: the pass, then the owner's held row(s) of its own family."""
+
+    def __call__(
+        self, value: object, held: object = None, /
+    ) -> _InstrumentUpdate | _ScheduleUpdate: ...
+
+
 @dataclass(frozen=True, slots=True)
 class _QualityPassOperations:
     prepare: Callable[[QualityPassPublication], _QualityPassUpdate]
@@ -1762,7 +1794,7 @@ class _QualityPassOperations:
         [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
         _SchedulePassUpdate,
     ]
-    copy_row: Callable[[object], _InstrumentUpdate | _ScheduleUpdate]
+    copy_row: _RowCopy
     schedule_session_type: Callable[[], type[OwnedSession]]
 
 
@@ -1775,38 +1807,405 @@ type _RowPassFunctions = tuple[
         [TradingSchedule | None, int | None, OriginalTimeBasis, tuple[OwnedSession, ...]],
         _SchedulePassUpdate,
     ],
-    Callable[[object], _InstrumentUpdate | _ScheduleUpdate],
+    _RowCopy,
     Callable[[], type[OwnedSession]],
     Callable[[type[object]], None],
     Callable[[_QualityPassOperations], None],
 ]
 
 
+# One field of a held-leaf shape: the exact native scalar types the original strict copy keeps
+# unchanged, the nested leaf shape (or None), whether that nested field is a variadic tuple of
+# such leaves, and the original Decimal class when a Decimal is one of the scalar types.
+type _HeldField = tuple[tuple[type[object], ...], _HeldShape | None, bool, type[Decimal] | None]
+type _HeldShape = tuple[type[object], tuple[MemberDescriptorType, ...], tuple[_HeldField, ...]]
+
+
+def _reusable_kinds(annotation: object) -> tuple[type[object], ...] | None:
+    """The exact native scalar types whose strict copy is the value itself, or None.
+
+    Only str, int, bool, None, Decimal and enum members qualify: ``_typed`` accepts each only
+    with its exact type and ``_clone`` returns it unchanged. Any other annotation (a float with
+    its finiteness check, a literal, a nested model or dataclass) is never reused.
+    """
+    if isinstance(annotation, TypeAliasType):
+        return _reusable_kinds(annotation.__value__)
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        return _reusable_kinds(get_args(annotation)[0])
+    if origin in (UnionType, Union):
+        found: list[type[object]] = []
+        for alternative in get_args(annotation):
+            kinds = _reusable_kinds(alternative)
+            if kinds is None:
+                return None
+            found.extend(kinds)
+        return tuple(found)
+    if (
+        isinstance(annotation, type)
+        and origin is None
+        and (
+            annotation in (str, int, bool, Decimal, type(None))
+            or (issubclass(annotation, Enum) and annotation is not Enum)
+        )
+    ):
+        return (annotation,)
+    return None
+
+
+def _held_shape(kind: type[object], nested: tuple[_HeldShape, ...] = ()) -> _HeldShape:
+    """The defining slot and type census of one leaf kind, read once at completion."""
+    hints = dict(kind.__annotations__)
+    items = fields(cast("Any", kind))
+    slots = tuple(vars(kind)[item.name] for item in items)
+    spec: list[_HeldField] = []
+    for item, descriptor in zip(items, slots, strict=True):
+        if (
+            type(descriptor) is not MemberDescriptorType
+            or descriptor.__objclass__ is not kind
+            or descriptor.__name__ != item.name
+        ):
+            raise TypeError("the original held leaf slot is required")
+        hint = hints[item.name]
+        inner = next((shape for shape in nested if shape[0] is hint), None)
+        if inner is not None:
+            spec.append(((), inner, False, None))
+            continue
+        args = get_args(hint)
+        if get_origin(hint) is tuple and len(args) == _VARIADIC_TUPLE_ANNOTATION_ARITY:
+            inner = next((shape for shape in nested if shape[0] is args[0]), None)
+            if inner is not None and args[1] is Ellipsis:
+                spec.append(((), inner, True, None))
+                continue
+        kinds = _reusable_kinds(hint)
+        if kinds is None:
+            raise TypeError("a held leaf field has no exact native scalar type")
+        spec.append((kinds, None, False, Decimal if Decimal in kinds else None))
+    return (kind, slots, tuple(spec))
+
+
+def _same_held_scalar(
+    value: object, kept: object, kinds: tuple[type[object], ...], decimal: object
+) -> bool:
+    """One exact native scalar: its exact type first (the annotation's and the other side's),
+    then a Decimal by its text (sign, digits and exponent), anything else by its C-level ==.
+
+    Never a pydantic or a Decimal ``==``.
+    """
+    native = type(value)
+    if native is not type(kept) or not any(native is item for item in kinds):
+        return False
+    if native is decimal:
+        return str(value) == str(kept)
+    return bool(value == kept)
+
+
+def _same_held_field(value: object, kept: object, field: _HeldField) -> bool:
+    kinds, inner, variadic, decimal = field
+    if inner is None:
+        return _same_held_scalar(value, kept, kinds, decimal)
+    if not variadic:
+        return _same_held_leaf(value, kept, inner)
+    return (
+        type(value) is tuple
+        and type(kept) is tuple
+        and len(value) == len(kept)
+        and all(map(_same_held_leaf, value, kept, repeat(inner)))
+    )
+
+
+def _same_held_leaf(fresh: object, held: object, shape: _HeldShape) -> bool:
+    """True only when ``held`` is exactly what the original strict copy builds from ``fresh``.
+
+    Both are the exact original class; every field is read through its authenticated slot
+    descriptor and compared by ``_same_held_field``.
+    """
+    kind, slots, spec = shape
+    if type(fresh) is not kind or type(held) is not kind:
+        return False
+    try:
+        return all(
+            _same_held_field(descriptor.__get__(fresh, kind), descriptor.__get__(held, kind), item)
+            for descriptor, item in zip(slots, spec, strict=True)
+        )
+    except AttributeError:
+        return False
+
+
+type _HeldRecord = tuple[
+    type[ContractRecord],
+    tuple[tuple[str, object], ...],
+    tuple[tuple[type[object], ...], ...],
+    frozenset[str],
+    type[Decimal],
+]
+
+
+def _held_record_shape() -> _HeldRecord:
+    """The defining field census of the original contract record model."""
+    items = tuple(ContractRecord.model_fields.items())
+    found = tuple(_reusable_kinds(info.annotation) for _name, info in items)
+    kinds = tuple(item for item in found if item is not None)
+    if len(kinds) != len(items):
+        raise TypeError("a held record field has no exact native scalar type")
+    return (ContractRecord, items, kinds, frozenset(name for name, _info in items), Decimal)
+
+
+def _held_record_storage(value: object, names: frozenset[str]) -> bool:
+    """The original ``_model_fields`` storage preconditions, on the raw model storage."""
+    raw = vars(value)
+    return (
+        type(raw) is dict
+        and all(type(key) is str for key in raw)
+        and raw.keys() == names
+        and cast("BaseModel", value).__pydantic_extra__ is None
+        and cast("BaseModel", value).__pydantic_private__ is None
+    )
+
+
+def _same_held_record(fresh: object, held: object, shape: _HeldRecord) -> bool:
+    """The record form of ``_same_held_leaf``, on the original raw model storage.
+
+    Both models first pass the original storage preconditions; the held one also carries every
+    field as set, as the original strict reconstruction leaves it. Each field value then is
+    compared by ``_same_held_scalar``.
+    """
+    kind, items, kinds, names, decimal = shape
+    if type(fresh) is not kind or type(held) is not kind:
+        return False
+    declared = kind.model_fields
+    if (
+        type(declared) is not dict
+        or len(declared) != len(items)
+        or any(declared.get(name) is not info for name, info in items)
+        or not _held_record_storage(fresh, names)
+        or not _held_record_storage(held, names)
+        or cast("BaseModel", held).__pydantic_fields_set__ != names
+    ):
+        return False
+    fresh_raw, held_raw = vars(fresh), vars(held)
+    return all(
+        _same_held_scalar(fresh_raw[name], held_raw[name], allowed, decimal)
+        for (name, _info), allowed in zip(items, kinds, strict=True)
+    )
+
+
+# The held-row reuse census of the instrument copy, fixed at the row pass completion.
+type _InstrumentReuse = tuple[
+    tuple[MemberDescriptorType, ...],
+    tuple[MemberDescriptorType, ...],
+    tuple[str, ...],
+    tuple[_HeldShape | None, ...],
+    tuple[object, ...],
+    _HeldRecord,
+    type[ContractVenue],
+    type[MappingProxyType[object, object]],
+]
+
+
+def _held_instrument_leaves(
+    held: object, symbol: str, snapshot: object, reuse: _InstrumentReuse
+) -> tuple[object, ...] | None:
+    """The leaves of the owner's held row of the SAME key, or None.
+
+    The key comes from the exact raw record of the pass (its venue and the pass symbol, which
+    the record must carry), and the held row's own exact raw record must carry that same venue
+    and symbol; no held row, a row of another key or kind, or any unreadable slot is None.
+    """
+    instrument_slots, snapshot_slots, _names, _shapes, hints_kept, record_shape, venue, rows = reuse
+    try:
+        record = (
+            snapshot_slots[0].__get__(snapshot, SymbolSnapshot)
+            if type(held) is rows and type(snapshot) is SymbolSnapshot
+            else None
+        )
+        raw = vars(record) if type(record) is record_shape[0] else {}
+        key = raw.get("venue"), raw.get("symbol")
+        row = (
+            cast("MappingProxyType[object, object]", held).get(InstrumentKey(key[0], symbol))
+            if type(key[0]) is venue and type(key[1]) is str and key[1] == symbol
+            else None
+        )
+        kept = (
+            instrument_slots[0].__get__(row, OwnedInstrument)
+            if type(row) is OwnedInstrument
+            else None
+        )
+        if type(kept) is not SymbolSnapshot:
+            return None
+        owner = snapshot_slots[0].__get__(kept, SymbolSnapshot)
+        mine = vars(owner) if type(owner) is record_shape[0] else {}
+        if mine.get("venue") is not key[0] or type(mine.get("symbol")) is not str:
+            return None
+        if mine["symbol"] != symbol:
+            return None
+        return tuple(
+            None if hint is None else descriptor.__get__(kept, SymbolSnapshot)
+            for descriptor, hint in zip(snapshot_slots, hints_kept, strict=True)
+        )
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _instrument_from_held(
+    held: object, symbol: str, values: tuple[object, ...], reuse: _InstrumentReuse
+) -> OwnedInstrument | None:
+    """The original strict copy of one instrument pass, reusing exactly equal held leaves.
+
+    ``held`` is the owner's actual row map. Only its row of the SAME key is consulted, and only
+    that row's record, top, mark and session leaves are candidates. Every other field takes the
+    original ``_typed`` copy with its original first error, and the snapshot goes through the
+    original strict ``SymbolSnapshot`` constructor every time. None (the caller then runs the
+    original constructor) when there is no held row of the key or a precondition fails.
+    """
+    instrument_slots, snapshot_slots, names, shapes, hints_kept, record_shape, _venue, _rows = reuse
+    snapshot = values[0]
+    leaves = _held_instrument_leaves(held, symbol, snapshot, reuse)
+    owned_hints = dict(OwnedInstrument.__annotations__)
+    if leaves is None or owned_hints.get("snapshot") is not SymbolSnapshot:
+        return None
+    hints = dict(SymbolSnapshot.__annotations__)
+    copied: dict[str, object] = {}
+    try:
+        for name, descriptor, shape, hint_kept, leaf in zip(
+            names, snapshot_slots, shapes, hints_kept, leaves, strict=True
+        ):
+            item = descriptor.__get__(snapshot, SymbolSnapshot)
+            hint = hints[name]
+            reused = (
+                leaf is not None
+                and hint is hint_kept
+                and (
+                    _same_held_record(item, leaf, record_shape)
+                    if shape is None
+                    else _same_held_leaf(item, leaf, shape)
+                )
+            )
+            copied[name] = leaf if reused else _typed(item, hint)
+    except AttributeError as error:
+        raise ValueError("an original declared dataclass field is missing") from error
+    # The original strict constructor, exactly as the generic copy calls it.
+    owned: list[object] = [cast("Callable[..., object]", SymbolSnapshot)(**copied)]
+    owned.extend(
+        _typed(item, owned_hints[descriptor.__name__])
+        for descriptor, item in zip(instrument_slots[1:], values[1:], strict=True)
+    )
+    point = object.__new__(OwnedInstrument)
+    for descriptor, item in zip(instrument_slots, owned, strict=True):
+        descriptor.__set__(point, item)
+    return point
+
+
 def _copy_instrument_pass(
-    value: object, slots: tuple[MemberDescriptorType, ...]
+    value: object,
+    slots: tuple[MemberDescriptorType, ...],
+    held: object = None,
+    reuse: _InstrumentReuse | None = None,
 ) -> _InstrumentUpdate:
     symbol, snapshot, top, mark, book, tracked, rate, evaluated = (
         descriptor.__get__(value, _InstrumentPassUpdate) for descriptor in slots
     )
     if type(symbol) is not str:
         raise TypeError("an exact original source symbol is required")
-    point = OwnedInstrument(snapshot, top, mark, book, tracked, rate, evaluated)
+    if held is not None and (reuse is None or type(held) is not reuse[7]):
+        raise TypeError("the owned instrument rows are required")
+    point = (
+        None
+        if held is None or reuse is None
+        else _instrument_from_held(
+            held, symbol, (snapshot, top, mark, book, tracked, rate, evaluated), reuse
+        )
+    )
+    if point is None:
+        point = OwnedInstrument(snapshot, top, mark, book, tracked, rate, evaluated)
     return _InstrumentUpdate(InstrumentKey(point.snapshot.record.venue, symbol), point)
 
 
+# The held-row reuse census of the schedule copy, fixed at the row pass completion.
+type _ScheduleReuse = tuple[tuple[MemberDescriptorType, ...], _HeldShape, _HeldShape, object]
+
+
+def _schedule_from_held(
+    held: object, values: tuple[object, ...], reuse: _ScheduleReuse
+) -> OwnedSchedule | None:
+    """The original strict copy of one schedule pass, reusing exactly equal held parts.
+
+    The held TradingSchedule is reused only when it is exactly equal as a whole (its scalars
+    and every session, in order); each held selected OwnedSession only when it is exactly
+    equal at the same position. Everything else takes the original ``_typed`` copy with its
+    original first error. None (the caller then runs the original constructor) when a
+    precondition of this path does not hold.
+    """
+    schedule_slots, schedule_shape, session_shape, sessions_hint = reuse
+    schedule, mono, basis, sessions = values
+    if (
+        type(held) is not OwnedSchedule
+        or type(schedule) is not schedule_shape[0]
+        or type(sessions) is not tuple
+    ):
+        return None
+    owned_hints = dict(OwnedSchedule.__annotations__)
+    if (
+        owned_hints.get("schedule") is not schedule_shape[0]
+        or owned_hints.get("selected_sessions") is not sessions_hint
+    ):
+        return None
+    try:
+        kept_schedule = schedule_slots[0].__get__(held, OwnedSchedule)
+        kept_sessions = schedule_slots[3].__get__(held, OwnedSchedule)
+    except AttributeError:
+        return None
+    if type(kept_schedule) is not schedule_shape[0] or type(kept_sessions) is not tuple:
+        return None
+    owned: list[object] = [
+        kept_schedule
+        if _same_held_leaf(schedule, kept_schedule, schedule_shape)
+        else _typed(schedule, owned_hints["schedule"]),
+        _typed(mono, owned_hints["accepted_mono_ns"]),
+        _typed(basis, owned_hints["read_time_basis"]),
+    ]
+    session_hint = session_shape[0]
+    owned.append(
+        tuple(
+            kept_sessions[index]
+            if index < len(kept_sessions)
+            and _same_held_leaf(item, kept_sessions[index], session_shape)
+            else _typed(item, session_hint)
+            for index, item in enumerate(sessions)
+        )
+    )
+    point = object.__new__(OwnedSchedule)
+    for descriptor, item in zip(schedule_slots, owned, strict=True):
+        descriptor.__set__(point, item)
+    return point
+
+
 def _copy_schedule_pass(
-    value: object, slots: tuple[MemberDescriptorType, ...], time_basis: OriginalTimeBasis
+    value: object,
+    slots: tuple[MemberDescriptorType, ...],
+    time_basis: OriginalTimeBasis,
+    held: object = None,
+    reuse: _ScheduleReuse | None = None,
 ) -> _ScheduleUpdate:
     schedule, mono, basis, sessions = (
         descriptor.__get__(value, _SchedulePassUpdate) for descriptor in slots
     )
     if basis is not time_basis:
         raise TypeError("the original unmapped schedule time basis is required")
+    if held is not None and (reuse is None or type(held) is not OwnedSchedule):
+        raise TypeError("the owned schedule row is required")
     if schedule is None:
         if mono is not None or type(sessions) is not tuple or len(sessions) != 0:
             raise TypeError("an exact original empty schedule is required")
         return _ScheduleUpdate(None)
-    return _ScheduleUpdate(OwnedSchedule(schedule, mono, basis, sessions))
+    point = (
+        None
+        if held is None or reuse is None
+        else _schedule_from_held(held, (schedule, mono, basis, sessions), reuse)
+    )
+    if point is None:
+        point = OwnedSchedule(schedule, mono, basis, sessions)
+    return _ScheduleUpdate(point)
 
 
 def _make_row_pass_metadata() -> Callable[[type[object]], None]:
@@ -1814,12 +2213,15 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
         (_InstrumentPassUpdate, _InstrumentUpdate, OwnedInstrument, InstrumentKey, SymbolSnapshot),
         (_SchedulePassUpdate, _ScheduleUpdate, OwnedSchedule, OwnedSession, TradingSchedule),
     )
-    tuple(get_type_hints(kind) for group in groups for kind in group)
+    # The held-row reuse reads these leaf kinds only through their slot descriptors, so their
+    # classes and slots join each group's live plan (never their constructors: not called).
+    leaves = ((BookTop, MarkPriceTick, SessionState), (SessionState,))
+    tuple(get_type_hints(kind) for group in (*groups, *leaves) for kind in group)
     plans = tuple(
         _compile_checked_market_plan(
-            tuple(_checked_market_class_definition(cast("Any", kind)) for kind in group)
+            tuple(_checked_market_class_definition(cast("Any", kind)) for kind in (*group, *leaf))
         )
-        for group in groups
+        for group, leaf in zip(groups, leaves, strict=True)
     )
     shared = (
         ("_require_checked_market_plan", _require_checked_market_plan),
@@ -1833,10 +2235,23 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
     functions = (
         (
             ("_copy_instrument_pass", _copy_instrument_pass),
+            ("_instrument_from_held", _instrument_from_held),
+            ("_held_instrument_leaves", _held_instrument_leaves),
+            ("_same_held_record", _same_held_record),
+            ("_held_record_storage", _held_record_storage),
+            ("_same_held_leaf", _same_held_leaf),
+            ("_same_held_field", _same_held_field),
+            ("_same_held_scalar", _same_held_scalar),
             (None, vars(InstrumentKey)["__hash__"]),
             (None, vars(InstrumentKey)["__eq__"]),
         ),
-        (("_copy_schedule_pass", _copy_schedule_pass),),
+        (
+            ("_copy_schedule_pass", _copy_schedule_pass),
+            ("_schedule_from_held", _schedule_from_held),
+            ("_same_held_leaf", _same_held_leaf),
+            ("_same_held_field", _same_held_field),
+            ("_same_held_scalar", _same_held_scalar),
+        ),
     )
     roles = tuple(
         tuple(
@@ -1855,6 +2270,8 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
         for group, selected in zip(groups, functions, strict=True)
     )
     bindings = tuple(tuple((kind.__name__, kind) for kind in group) for group in groups)
+    vectors = tuple(_checked_market_role_vectors(group) for group in roles)
+    code_of, home_of, closure_of, contents_of, defaults_of, keywords_of = _ROLE_FACTS
     namespace = globals()
     require_class = _require_checked_market_plan
 
@@ -1868,36 +2285,93 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
         # The same binding fence, evaluated once per check instead of once per role.
         if any(namespace.get(name) is not original for name, original in bindings[index]):
             raise TypeError("the defining row copy function is required")
-        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles[index]:
-            if (
-                type(fn) is not FunctionType
-                or fn.__code__ is not code
-                or fn.__globals__ is not home
-                or fn.__closure__ is not cells
-                or len(fn.__closure__ or ()) != len(contents)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
-                        ),
-                        map(id, contents),
-                    )
+        fns, codes, homes, closures, cells, values, defaults, keywords, rows, names, bound = (
+            vectors[index]
+        )
+        if (
+            not all(map(is_, map(type, fns), repeat(FunctionType)))
+            or not all(map(is_, map(code_of, fns), codes))
+            or not all(map(is_, map(home_of, fns), homes))
+            or not all(map(is_, map(closure_of, fns), closures))
+            or not all(map(is_, map(contents_of, cells), values))
+            or not all(map(is_, map(defaults_of, fns), defaults))
+            or not all(map(is_, map(keywords_of, fns), keywords))
+            # Key types before any .get; runs only when a role has keyword defaults.
+            or (
+                rows
+                and any(
+                    not all(map(is_, map(type, kw), repeat(str)))
+                    or len(kw) != len(kn)
+                    or not all(map(is_, map(kw.get, kn), kv))
+                    for kw, kn, kv in rows
                 )
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not kwdefaults
-                # Each generator runs only when its iterable is not empty, exactly as before.
-                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
-                or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
-                or (binding is not None and namespace.get(binding) is not fn)
-            ):
-                raise TypeError("the defining row copy function is required")
+            )
+            or not all(map(is_, map(namespace.get, names), bound))
+        ):
+            raise TypeError("the defining row copy function is required")
         require_class(plans[index])
 
     return current
+
+
+def _row_reuse_census() -> tuple[_InstrumentReuse, _ScheduleReuse]:
+    """The held-row reuse census of the row pass copy (repair 4, the repair-3 precedent).
+
+    The original slot descriptors and exact scalar types of every leaf a terminal copy may take
+    from the owner's held row of the same key instead of strictly rebuilding an exactly equal
+    value, read once at this defining completion.
+    """
+    owned_kinds = (OwnedInstrument, SymbolSnapshot, OwnedSchedule)
+    owned_slots = tuple(
+        tuple(vars(kind)[item.name] for item in fields(kind)) for kind in owned_kinds
+    )
+    if any(
+        type(descriptor) is not MemberDescriptorType
+        or descriptor.__objclass__ is not kind
+        or descriptor.__name__ != item.name
+        for kind, slots in zip(owned_kinds, owned_slots, strict=True)
+        for item, descriptor in zip(fields(kind), slots, strict=True)
+    ):
+        raise TypeError("the original row pass slot is required")
+    session_shape = _held_shape(SessionState)
+    leaf_fields: dict[str, tuple[type[object], _HeldShape | None]] = {
+        "record": (ContractRecord, None),
+        "top": (BookTop, _held_shape(BookTop)),
+        "mark": (MarkPriceTick, _held_shape(MarkPriceTick)),
+        "session": (SessionState, session_shape),
+    }
+    snapshot_hints = dict(SymbolSnapshot.__annotations__)
+    names = tuple(item.name for item in fields(SymbolSnapshot))
+    sessions_hint = dict(OwnedSchedule.__annotations__)["selected_sessions"]
+    if (
+        any(
+            snapshot_hints[name] is not leaf
+            and get_args(snapshot_hints[name]) != (leaf, type(None))
+            for name, (leaf, _shape) in leaf_fields.items()
+        )
+        or dict(OwnedInstrument.__annotations__)["snapshot"] is not SymbolSnapshot
+        or get_origin(sessions_hint) is not tuple
+        or get_args(sessions_hint) != (OwnedSession, Ellipsis)
+    ):
+        raise TypeError("the original held row annotations are required")
+    return (
+        (
+            owned_slots[0],
+            owned_slots[1],
+            names,
+            tuple(leaf_fields[name][1] if name in leaf_fields else None for name in names),
+            tuple(snapshot_hints[name] if name in leaf_fields else None for name in names),
+            _held_record_shape(),
+            ContractVenue,
+            MappingProxyType,
+        ),
+        (
+            owned_slots[2],
+            _held_shape(TradingSchedule, (session_shape,)),
+            _held_shape(OwnedSession, (session_shape,)),
+            sessions_hint,
+        ),
+    )
 
 
 def _complete_row_pass_copy(
@@ -1933,6 +2407,7 @@ def _complete_row_pass_copy(
         raise TypeError("the original row pass slot is required")
     time_basis = OriginalTimeBasis.HOST_UTC_UNMAPPED
     original_session_type = OwnedSession
+    instrument_reuse, schedule_reuse = _row_reuse_census()
 
     def schedule_session_type() -> type[OwnedSession]:
         current(_SchedulePassUpdate)
@@ -1970,13 +2445,16 @@ def _complete_row_pass_copy(
         current(_SchedulePassUpdate)
         return result
 
-    def copy_row(value: object) -> _InstrumentUpdate | _ScheduleUpdate:
+    def copy_row(value: object, held: object = None, /) -> _InstrumentUpdate | _ScheduleUpdate:
+        # ``held`` is the owner's actual held row(s) of this family: its instrument row map or
+        # its schedule row. None takes the original full strict copy.
         kind = type(value)
         current(kind)
+        result: _InstrumentUpdate | _ScheduleUpdate
         if type(value) is _InstrumentPassUpdate:
-            result: _InstrumentUpdate | _ScheduleUpdate = _copy_instrument_pass(value, row_slots[0])
+            result = _copy_instrument_pass(value, row_slots[0], held, instrument_reuse)
         elif type(value) is _SchedulePassUpdate:
-            result = _copy_schedule_pass(value, row_slots[1], time_basis)
+            result = _copy_schedule_pass(value, row_slots[1], time_basis, held, schedule_reuse)
         else:
             raise TypeError("an exact original instrument or schedule pass is required")
         current(kind)
@@ -2037,6 +2515,8 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
         *((None, vars(kind)["__post_init__"]) for kind in (QualityPassPublication,)),
     )
     roles = tuple(_checked_market_function_role(binding, fn) for binding, fn in functions)
+    vectors = _checked_market_role_vectors(roles)
+    code_of, home_of, closure_of, contents_of, defaults_of, keywords_of = _ROLE_FACTS
     bindings = tuple((kind.__name__, kind) for kind in kinds)
     slot = vars(_QualityPassUpdate)["publication"]
     completion = object()
@@ -2045,33 +2525,28 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
         # The same binding fence, evaluated once per check instead of once per role.
         if any(namespace.get(name) is not kind for name, kind in bindings):
             raise TypeError("the defining quality copy function is required")
-        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
-            if (
-                type(fn) is not FunctionType
-                or fn.__code__ is not code
-                or fn.__globals__ is not home
-                or fn.__closure__ is not cells
-                or len(fn.__closure__ or ()) != len(contents)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
-                        ),
-                        map(id, contents),
-                    )
+        fns, codes, homes, closures, cells, values, defaults, keywords, rows, names, bound = vectors
+        if (
+            not all(map(is_, map(type, fns), repeat(FunctionType)))
+            or not all(map(is_, map(code_of, fns), codes))
+            or not all(map(is_, map(home_of, fns), homes))
+            or not all(map(is_, map(closure_of, fns), closures))
+            or not all(map(is_, map(contents_of, cells), values))
+            or not all(map(is_, map(defaults_of, fns), defaults))
+            or not all(map(is_, map(keywords_of, fns), keywords))
+            # Key types before any .get; runs only when a role has keyword defaults.
+            or (
+                rows
+                and any(
+                    not all(map(is_, map(type, kw), repeat(str)))
+                    or len(kw) != len(kn)
+                    or not all(map(is_, map(kw.get, kn), kv))
+                    for kw, kn, kv in rows
                 )
-                or fn.__defaults__ is not defaults
-                or fn.__kwdefaults__ is not kwdefaults
-                # Each generator runs only when its iterable is not empty, exactly as before.
-                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
-                or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
-                or (binding is not None and namespace.get(binding) is not fn)
-            ):
-                raise TypeError("the defining quality copy function is required")
+            )
+            or not all(map(is_, map(namespace.get, names), bound))
+        ):
+            raise TypeError("the defining quality copy function is required")
         require_class(plan)
 
     def prepare(publication: QualityPassPublication) -> _QualityPassUpdate:

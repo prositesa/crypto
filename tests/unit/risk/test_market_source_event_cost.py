@@ -11,7 +11,11 @@ parent quality-origin check kept in its original text). A new series bar (wall t
 DIAG-P5COST3-WALL1-A: 86 ms at 400 held 1h bars, 615 ms at the full 2994-bar 15m capacity)
 built two full strict copies of the history and unpacked it five times; after the series pass
 copy (DIAG-P5COST3-P1-A: 50 and 263 ms) and the packed observation image (DIAG-P5COST3-P2-A:
-30 and 113 ms) it copies only the new bar and unpacks the history once. A changed count is a
+30 and 113 ms) it copies only the new bar and unpacks the history once. Repair 4 reuses the
+exactly equal held instrument and schedule leaves in the terminal copy, takes three exact
+shortcuts in the strict typed dispatch and checks every role census one fact at a time at C
+level (Docker leg A, Python 3.14.8: per top 884 -> 642 starts, 81 -> 43 typed copies, one
+Owned constructor -> none, 26 -> 12 role-check generators). A changed count is a
 reviewed cost change, never a grant and never a relaxed guard: every check point still
 verifies the live classes and every role once per call.
 """
@@ -54,6 +58,7 @@ from trader.risk import market_source as owned_source
 from trader_domain import market_source as quality_source
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import ContractVenue
+from trader_domain.market_models import BookTop
 from trader_domain.market_source import OwnedSeries, _SourceFamily
 from trader_domain.venues import InstrumentKey
 
@@ -198,19 +203,22 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
     assert first == second
     # Six live plan checks: the quality origin and the before/after pair of the row pass,
     # once in the admin producer and once in the risk terminal copy. The role generators
-    # left are the binding fences and the keyword-default generators of the checked roles
-    # that have keyword defaults; the one row-key hash is the changed row itself.
+    # left are the keyword-default generators of the role checks that have keyword defaults
+    # and the remaining per-role checks of the parent and owner quality origins. The two
+    # row-key hashes are the held-row lookup of the terminal copy and the changed row itself.
+    # The terminal copy reuses the exactly equal held record and leaves (repair 4), so no
+    # Owned constructor runs and only the changed leaves take the strict typed copy.
     assert "_require_checked_market_class" not in vars(quality_source)
     assert _summary(first) == {
         "class_checks": 0,
         "plan_checks": 6,
-        "typed": 81,
+        "typed": 43,
         "type_hints": 0,
-        "instrument_constructors": 1,
-        "row_key_hashes": 1,
-        "role_generators": 26,
+        "instrument_constructors": 0,
+        "row_key_hashes": 2,
+        "role_generators": 12,
     }
-    assert sum(first.values()) == 884
+    assert sum(first.values()) == 642
     assert world.finance() == finance
 
 
@@ -226,13 +234,13 @@ def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
     assert _summary(first) == {
         "class_checks": 0,
         "plan_checks": 18,
-        "typed": 249,
+        "typed": 90,
         "type_hints": 0,
-        "instrument_constructors": 3,
-        "row_key_hashes": 3,
-        "role_generators": 78,
+        "instrument_constructors": 0,
+        "row_key_hashes": 6,
+        "role_generators": 36,
     }
-    assert sum(first.values()) == 2647
+    assert sum(first.values()) == 1759
     assert world.finance() == finance
 
 
@@ -246,6 +254,7 @@ PLAN_REFUSALS = {
 }
 INSIDE_REFUSALS = {
     "update-slot": "the original checked market storage is required",
+    "leaf-slot": "the original checked market storage is required",
     "snapshot-alias": "the defining row copy function is required",
     "field-name": "the original checked market fields are required",
 }
@@ -361,7 +370,7 @@ def _assert_aborted_and_recovers(world: NativeWorld, finance: tuple[object, ...]
     assert world.finance() == finance
 
 
-@pytest.mark.parametrize("damage", ["update-slot", "snapshot-alias", "field-name"])
+@pytest.mark.parametrize("damage", ["update-slot", "leaf-slot", "snapshot-alias", "field-name"])
 def test_replacement_inside_one_event_is_refused_by_the_live_after_check(
     damage: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -370,6 +379,7 @@ def test_replacement_inside_one_event_is_refused_by_the_live_after_check(
     finance = world.finance()
     kind = quality_source._InstrumentUpdate
     slot = vars(kind)["value"]
+    leaf = vars(BookTop)["bid"]
     spec = vars(kind)["__dataclass_fields__"]["value"]
     calls: list[object] = []
 
@@ -381,11 +391,17 @@ def test_replacement_inside_one_event_is_refused_by_the_live_after_check(
         # The constructor stores through the original slot; only reading is donated.
         slot.__set__(instance, value)
 
+    def keep_leaf(instance: object, value: object) -> None:
+        leaf.__set__(instance, value)
+
     with monkeypatch.context() as patch:
 
         def damage_now() -> None:
             if damage == "update-slot":
                 patch.setattr(kind, "value", property(donor, keep))
+            elif damage == "leaf-slot":
+                # A leaf slot the held-row reuse reads (repair 4); after its last read.
+                patch.setattr(BookTop, "bid", property(donor, keep_leaf))
             elif damage == "snapshot-alias":
                 patch.setattr(quality_source, "SymbolSnapshot", type("ForeignSnapshot", (), {}))
             else:
@@ -400,6 +416,7 @@ def test_replacement_inside_one_event_is_refused_by_the_live_after_check(
     assert str(caught.value) == INSIDE_REFUSALS[damage]
     assert calls == []
     assert vars(kind)["value"] is slot
+    assert vars(BookTop)["bid"] is leaf
     assert spec.name == "value"
     _assert_aborted_and_recovers(world, finance)
     assert calls == []

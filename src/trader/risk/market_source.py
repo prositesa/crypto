@@ -563,11 +563,19 @@ class OwnedMarketController:
                 )
                 else None
             )
+            # A row pass may reuse only exactly equal leaves of this actual owned held row of
+            # its own family (the instrument map or the schedule), rechecked live per event.
             owned = (
                 cast("Callable[[], _QualityPassOperations]", operation)().copy(patch)
                 if type(patch) is _QualityPassUpdate
-                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(patch)
-                if type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate
+                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(
+                    patch, rows.instruments
+                )
+                if type(patch) is _InstrumentPassUpdate
+                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(
+                    patch, rows.schedule
+                )
+                if type(patch) is _SchedulePassUpdate
                 else _copy_market_value(patch, type(patch))
             )
             rows = _changed(rows, owned)

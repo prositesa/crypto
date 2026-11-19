@@ -6,6 +6,7 @@ runtime-hook closure, current ENTRY or durable restoration is claimed.
 """
 
 import asyncio
+import sys
 from collections.abc import Coroutine
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -726,39 +727,46 @@ def test_facade_estimate_is_detached_and_corrected_time_consumes_later_extra_utc
 @pytest.mark.parametrize("outer", ["once", "calibration"])
 @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
 def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
-    monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    outer: str, nested: str
 ) -> None:
     parts = _parts(sessions=True, count=1)
     bundle = _bundle(parts)
-    service = cast("native._BinanceClockService", bundle.service)
-    checked = False
+    # The original provider and service storage is authenticated, so no instance
+    # shadow may observe the setup boundary. A local PY_START monitor on the
+    # original code enters the same boundary without changing any instance,
+    # class or module binding the product fences.
+    owner = native._Provider if outer == "once" else native._BinanceClockService
+    code = vars(owner)["activate" if outer == "once" else "_open_session"].__code__
+    monitor = sys.monitoring
+    tools = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index in range(6) if tools[index] is None)
+    starts = [0]
 
     def check() -> None:
-        nonlocal checked
-        checked = True
         assert asyncio.current_task() is not None
         before = len(parts.transport.requests)
         _immediate_refusal(_operation(bundle, nested))
         assert len(parts.transport.requests) == before
 
-    if outer == "once":
-        activate = service._provider.activate
-
-        def guarded_activate(probe: Any = None) -> None:
+    def entered(actual: object, _offset: int) -> None:
+        assert actual is code
+        starts[0] += 1
+        if starts[0] == 1:
             check()
-            activate(probe)
 
-        monkeypatch.setattr(service._provider, "activate", guarded_activate)
-    else:
-        open_session = service._open_session
-
-        def guarded_open() -> HttpSession | None:
-            check()
-            return open_session()
-
-        monkeypatch.setattr(service, "_open_session", guarded_open)
-    result = _run(_operation(bundle, outer))
-    assert checked
+    monitor.use_tool_id(tool, "clock-setup-marker-original-start")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        result = _run(_operation(bundle, outer))
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+    assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+    # Exactly one actual setup entry: every nested operation refused before it.
+    assert starts[0] == 1
     if outer == "once":
         assert result is ClockRefreshResult.INSTALLED
     else:

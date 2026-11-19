@@ -28,6 +28,10 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
    assistant or machine has claimed; ask the user instead.
 
+## 1a. SIMPLIFY-SELF-TAMPER-FENCES-20261119 (user 2026-11-19, binding over every older lesson)
+
+In-process self-tamper defences are CANCELLED: do not add, request or review-demand any check whose only subject is the program's own code or in-process DATA being replaced or forged at runtime (defining-origin, donor, original function/Code/globals/closure/cell/default, class/MRO/slot/descriptor/annotation, issued-capsule or instance-registry and binding-census fences), and do not write donor tests. Lessons 38, 40, 59, 88, 92 and every paragraph below that mandates such fences (defining-origin, donor0, cold first-import, census, retained-callable, weak-witness and related application notes) are SUPERSEDED for new work; existing fences are removed by the measured simplification plan in HANDOFF. Whole-Root pointer identity is no reason to retry/refuse/revoke when only volatile data moved (PRICE-MOVES-LIMIT-ORDERS-20261119). Everything that protects against real failure stays: risk limits, kill switch, freshness, slippage cap, durable commit and recovery, real concurrency ownership, deadlines, external-input validation, secrets, OS isolation and image hashes, the safe-box, LIVE boundaries and the user's gate rules. Full text: docs/spec/readme-answers.md.
+
 ## 1b. The eight golden rules (user 2026-11-09, readme-answers AUTO-GUARDS-20261109)
 
 Each rule answers one recurring pattern of `docs/spec/mistakes-ledger.md`. Check them before every commit, run,

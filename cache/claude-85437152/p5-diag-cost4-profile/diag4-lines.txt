@@ -1,0 +1,344 @@
+NATIVE_UNIVERSE_PRODUCERS (1, 'CAPTURED_ORIGINAL_CHILDREN', 0, (3, 42, 1, 0), (0, 34, 0, 0), (0, 0, 0, 0), 0, True, 6, (('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'PAPER', ('USD_M', 'TIMEOUT', 'exchange_info: TIMEOUT (transport:connect:deadline_expired)', None, None, None, None)), ('READ_ONCE', 'RETURN', 'PAPER', (False,)), ('REST_FAILURE', 'RETURN', 'PAPER', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('REST_FAILURE', 'RETURN', 'UNATTRIBUTED', ('OTHER_OPERATION',)), ('UPDATE', 'RETURN', 'PAPER', ('COIN_M', True)), ('READ_ONCE', 'RETURN', 'PAPER', (True,)), ('READ_ONCE', 'RETURN', 'PAPER', (False,))))
+DIAG4_STATUS PROFILED outcome NativePaperExecutionUnavailable:PAPER_EXECUTION_NATIVE_HUB_UNAVAILABLE errors []
+DIAG4_WINDOW {'wall_s': 32.491, 'wait_ns': 30000000000, 'deadline': 't0+31.104s (deadline+0.000s)', 'gated_events': ['PY_START', 'PY_RESUME', 'PY_RETURN', 'PY_YIELD', 'PY_UNWIND', 'PY_THROW'], 'profile_mask': 24607, 'loop_thread_cpu_s': 32.137, 'process_cpu_s': 32.609, 'gc_loop_s': 0.129, 'gc_loop_counts_g0_g1_g2_other': [66, 6, 0, 0], 'gc_other_threads': 0}
+DIAG4_PHASE hub.start first t0+1.591s (deadline-29.514s) starts 1
+DIAG4_PHASE hub.wait_until_ready first t0+5.596s (deadline-25.508s) starts 1
+DIAG4_PHASE execution._start first t0+1.104s (deadline-30.000s) starts 1
+DIAG4_PHASE execution._start_market first never starts 0
+DIAG4_PHASE execution._wait_public_keys first never starts 0
+DIAG4_VERDICT_POLLS 15 max_gap_s 6.916 verdict_max_age_ns 5000000000
+DIAG4_KEY BTCUSDT first_gate_open never within window open_polls 0 transitions_dropped 0
+DIAG4_KEY_STATE BTCUSDT t0+5.596s (deadline-25.508s) (False, 'UNKNOWN', ('MD-16.NOT_LISTED',), 'no_stored', None) stored_age_ms None
+DIAG4_KEY_FINAL BTCUSDT t0+31.979s (deadline+0.875s) (False, 'UNKNOWN', ('MD-16.NOT_LISTED',), 'no_stored', None) stored_age_ms None
+DIAG4_COUNTERS book_sync delta {} after {'depth_events': 0, 'depth_unwatched': 0, 'depth_stale_generation': 0, 'depth_venue_mismatches': 0, 'depth_dropped_while_withdrawn': 0, 'events_applied': 0, 'events_ignored_old': 0, 'book_tops_checked': 0, 'resyncs_scheduled': 0, 'resyncs_limited': 0, 'common_cause_events': 0, 'link_restarts_asked': 0, 'fault_sink_errors': 0, 'snapshots_requested': 0, 'snapshots_loaded': 0, 'snapshots_stale': 0, 'snapshots_failed': 0, 'snapshots_discarded': 0, 'snapshots_abandoned': 0, 'builds_started': 0, 'builds_completed': 0, 'builds_failed': 0, 'build_overflows': 0, 'fetch_deadline_restarts': 0, 'proactive_refreshes': 0, 'refresh_failures': 0, 'links_lost': 0, 'generations_committed': 0, 'generations_discarded': 0, 'attach_refused': 0, 'books_restarted': 0, 'depth_frames_lost': 0}
+DIAG4_COUNTERS candles delta {} after {'klines_seen': 0, 'closed_seen': 0, 'forming_seen': 0, 'untracked': 0, 'rejected_bars': 0, 'bad_pages': 0, 'beyond_end': 0, 'added': 0, 'same': 0, 'replaced': 0, 'refused': 0, 'too_old': 0, 'trimmed': 0, 'aggregated': 0, 'gaps_found': 0, 'absent_gaps': 0, 'history_added': 0, 'tasks_issued': 0, 'tasks_done': 0, 'tasks_failed': 0, 'tasks_lost': 0, 'late_fills': 0, 'lookups_found': 0, 'lookups_missing': 0, 'verified_ok': 0, 'verify_replaced': 0, 'verify_missing': 0, 'rechecks': 0, 'clock_unusable': 0}
+DIAG4_COUNTERS clock_sync delta {'rounds': 1, 'rounds_without_sample': 1, 'probes': 2, 'probe_failures': 1, 'stale_candidates': 1} after {'rounds': 1, 'rounds_without_sample': 1, 'probes': 2, 'probe_failures': 1, 'probes_rejected': 0, 'samples_accepted': 0, 'invalidations': 0, 'stale_candidates': 1}
+DIAG4_COUNTERS keeper delta {'bootstraps_started': 1} after {'reads_started': 0, 'reads_done': 0, 'reads_failed': 0, 'pool_waits': 0, 'crashes': 0, 'bootstraps_started': 1, 'bootstraps_complete': 0, 'bootstraps_partial': 0, 'bootstrap_weight': 0, 'bootstrap_pages': 0, 'clock_unusable': 0, 'plan_refused': 0}
+DIAG4_COUNTERS publisher delta {'passes': 10} after {'passes': 10}
+DIAG4_COUNTERS store delta {'listing_updates': 1} after {'tops_applied': 0, 'marks_applied': 0, 'sessions_applied': 0, 'klines_seen': 0, 'klines_unhandled': 0, 'ghost_rows': 0, 'st_mismatches': 0, 'nonpositive_quotes': 0, 'overage_dropped': 0, 'age_unchecked': 0, 'id_regressions': 0, 'duplicate_tops': 0, 'mark_regressions': 0, 'malformed_frames': 0, 'mark_rows_rejected': 0, 'unknown_events': 0, 'overflow_resyncs': 0, 'listing_updates': 1, 'connection_downs': 0, 'invalidations': 0}
+DIAG4_BUSY {'profiled_total_s': 32.491, 'idle_in_selector_select_s': 0.002, 'busy_s': 32.489, 'busy_share_of_wall': 0.9999, 'profiled_share_of_wall': 1.0, 'entries': 2855}
+DIAG4_TT 00 busy_share=6.01% tt=1.953s ct=2.612s n=7293 rec=0 _require_checked_market_plan src/trader_domain/market_source.py:1232
+DIAG4_TT 01 busy_share=4.44% tt=1.443s ct=2.379s n=125022 rec=0 fields std:dataclasses.py:1454
+DIAG4_TT 02 busy_share=4.33% tt=1.406s ct=6.231s n=223091 rec=209211 _typed src/trader_domain/market_source.py:118
+DIAG4_TT 03 busy_share=4.04% tt=1.313s ct=8.864s n=156170 rec=141701 _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_TT 04 busy_share=2.87% tt=0.932s ct=0.932s n=975505 rec=0 fields.<locals>.<genexpr> std:dataclasses.py:1469
+DIAG4_TT 05 busy_share=2.48% tt=0.806s ct=1.526s n=2962 rec=0 _series_native_function src/trader/marketdata/candle_store.py:1542
+DIAG4_TT 06 busy_share=2.42% tt=0.787s ct=8.699s n=156108 rec=141453 _clone src/trader_domain/market_source.py:189
+DIAG4_TT 07 busy_share=2.18% tt=0.707s ct=4.475s n=45364 rec=0 _input src/trader_domain/quality_publication.py:214
+DIAG4_TT 08 busy_share=2.11% tt=0.686s ct=0.890s n=45068 rec=0 _quality_copy_check_role src/trader_domain/__init__.py:42
+DIAG4_TT 09 busy_share=1.90% tt=0.616s ct=2.376s n=4727 rec=0 _make_row_pass_metadata.<locals>.current src/trader_domain/market_source.py:1861
+DIAG4_TT 10 busy_share=1.88% tt=0.612s ct=0.612s n=735354 rec=0 _native src/trader_domain/quality_publication.py:65
+DIAG4_TT 11 busy_share=1.81% tt=0.587s ct=1.068s n=49516 rec=0 InputVerdict.__post_init__ src/trader_domain/market_quality.py:499
+DIAG4_TT 12 busy_share=1.60% tt=0.520s ct=7.545s n=73984 rec=62794 _tuple src/trader_domain/quality_publication.py:87
+DIAG4_TT 13 busy_share=1.37% tt=0.446s ct=0.446s n=225341 rec=0 get_origin std:typing.py:2495
+DIAG4_TT 14 busy_share=1.36% tt=0.443s ct=1.954s n=65506 rec=0 _original src/trader_domain/quality_publication.py:71
+DIAG4_TT 15 busy_share=1.18% tt=0.382s ct=0.382s n=473920 rec=0 _series_native_function.<locals>.<genexpr> src/trader/marketdata/candle_store.py:1552
+DIAG4_TT 16 busy_share=1.16% tt=0.378s ct=0.478s n=66616 rec=0 _decimal_fault src/trader_domain/candles.py:192
+DIAG4_TT 17 busy_share=1.15% tt=0.373s ct=0.374s n=223721 rec=0 get_args std:typing.py:2525
+DIAG4_TT 18 busy_share=1.12% tt=0.365s ct=1.181s n=4648 rec=0 BaseModel.model_validate site:pydantic/main.py:693
+DIAG4_TT 19 busy_share=1.12% tt=0.364s ct=0.367s n=213373 rec=0 <lambda> <string>:1
+DIAG4_TT 20 busy_share=1.06% tt=0.345s ct=0.345s n=59764 rec=0 _make_system_execution_originals.<locals>.check.<locals>.<genexpr>.<genexpr> src/trader/risk/native_paper.py:2910
+DIAG4_TT 21 busy_share=1.04% tt=0.338s ct=0.338s n=411704 rec=0 _series_native_function.<locals>.<genexpr> src/trader/marketdata/candle_store.py:1550
+DIAG4_TT 22 busy_share=1.02% tt=0.331s ct=7.447s n=199441 rec=153084 _tuple.<locals>.<genexpr> src/trader_domain/quality_publication.py:89
+DIAG4_TT 23 busy_share=0.97% tt=0.316s ct=1.841s n=3320 rec=0 _record src/trader_domain/quality_publication.py:104
+DIAG4_TT 24 busy_share=0.90% tt=0.291s ct=0.351s n=32221 rec=0 to_decimal src/trader_domain/exchange_models.py:66
+DIAG4_TT 25 busy_share=0.86% tt=0.280s ct=1.655s n=2372 rec=0 _quality_copy_require src/trader_domain/__init__.py:179
+DIAG4_TT 26 busy_share=0.76% tt=0.248s ct=1.316s n=49516 rec=0 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_TT 27 busy_share=0.75% tt=0.243s ct=1.262s n=2452 rec=0 _complete_quality_pass_update.<locals>.current src/trader_domain/market_source.py:2044
+DIAG4_TT 28 busy_share=0.69% tt=0.223s ct=0.329s n=129187 rec=0 _int src/trader_domain/quality_publication.py:92
+DIAG4_TT 29 busy_share=0.67% tt=0.219s ct=0.313s n=66400 rec=0 _same_scalar src/trader_domain/quality_publication.py:96
+DIAG4_TT 30 busy_share=0.67% tt=0.217s ct=0.217s n=120972 rec=0 _quality_copy_require.<locals>.<genexpr> src/trader_domain/__init__.py:216
+DIAG4_TT 31 busy_share=0.66% tt=0.214s ct=0.790s n=6320 rec=0 _finish_symbol src/trader_domain/market_quality.py:2321
+DIAG4_TT 32 busy_share=0.63% tt=0.206s ct=1.500s n=6640 rec=0 aggregate_symbol src/trader_domain/market_quality.py:2357
+DIAG4_TT 33 busy_share=0.63% tt=0.204s ct=4.269s n=8220 rec=0 copy_symbol_verdict src/trader_domain/quality_publication.py:227
+DIAG4_TT 34 busy_share=0.63% tt=0.204s ct=0.257s n=32976 rec=0 _decimal_fault src/trader_domain/market_models.py:187
+DIAG4_TT 35 busy_share=0.61% tt=0.198s ct=0.322s n=516 rec=0 _NativePaperIssuer.canonical src/trader/risk/native_paper.py:5135
+DIAG4_TT 36 busy_share=0.60% tt=0.196s ct=0.915s n=8327 rec=0 Candle.__post_init__ src/trader_domain/candles.py:347
+DIAG4_TT 37 busy_share=0.58% tt=0.189s ct=0.318s n=45364 rec=0 _evidence src/trader_domain/quality_publication.py:204
+DIAG4_TT 38 busy_share=0.57% tt=0.185s ct=0.185s n=113654 rec=0 is_dataclass std:dataclasses.py:1477
+DIAG4_TT 39 busy_share=0.55% tt=0.180s ct=0.240s n=21714 rec=0 _complete_owned_clock_publications.<locals>.originals.<locals>.<genexpr> src/trader/risk/memory_store.py:2930
+DIAG4_CT 00 busy_share=96.92% ct=31.488s tt=0.011s n=1244 rec=0 Handle._run std:asyncio/events.py:92
+DIAG4_CT 01 busy_share=96.61% ct=31.387s tt=0.008s n=57 rec=0 BaseEventLoop._run_once std:asyncio/base_events.py:1982
+DIAG4_CT 02 busy_share=53.22% ct=17.289s tt=0.012s n=1750 rec=0 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_CT 03 busy_share=53.15% ct=17.266s tt=0.019s n=1750 rec=0 BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_CT 04 busy_share=41.13% ct=13.361s tt=0.018s n=27 rec=0 _LinkRunner._read src/trader/marketdata/supervisor.py:738
+DIAG4_CT 05 busy_share=37.75% ct=12.263s tt=0.008s n=555 rec=0 FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_CT 06 busy_share=37.23% ct=12.095s tt=0.014s n=1702 rec=0 BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_CT 07 busy_share=37.15% ct=12.071s tt=0.001s n=212 rec=0 MarketSession._guard src/trader/marketdata/session.py:471
+DIAG4_CT 08 busy_share=37.14% ct=12.068s tt=0.001s n=184 rec=0 _plain.<locals>.job src/trader/marketdata/session.py:1350
+DIAG4_CT 09 busy_share=37.14% ct=12.067s tt=0.073s n=1702 rec=0 OwnedMarketController._publish src/trader/risk/market_source.py:485
+DIAG4_CT 10 busy_share=33.65% ct=10.931s tt=0.009s n=20 rec=0 MarketHub._run_publisher src/trader/marketdata/session.py:847
+DIAG4_CT 11 busy_share=33.61% ct=10.920s tt=0.022s n=20 rec=0 VerdictPublisher.run_pass src/trader/marketdata/publisher.py:423
+DIAG4_CT 12 busy_share=27.28% ct=8.864s tt=1.313s n=156170 rec=141701 _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_CT 13 busy_share=26.78% ct=8.699s tt=0.787s n=156108 rec=141453 _clone src/trader_domain/market_source.py:189
+DIAG4_CT 14 busy_share=23.22% ct=7.545s tt=0.520s n=73984 rec=62794 _tuple src/trader_domain/quality_publication.py:87
+DIAG4_CT 15 busy_share=22.92% ct=7.447s tt=0.331s n=199441 rec=153084 _tuple.<locals>.<genexpr> src/trader_domain/quality_publication.py:89
+DIAG4_CT 16 busy_share=22.89% ct=7.437s tt=0.017s n=3320 rec=0 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_CT 17 busy_share=22.84% ct=7.421s tt=0.064s n=3320 rec=0 QualityPassRow.__post_init__ src/trader_domain/quality_publication.py:325
+DIAG4_CT 18 busy_share=21.51% ct=6.990s tt=0.001s n=60 rec=0 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_CT 19 busy_share=21.51% ct=6.989s tt=0.033s n=60 rec=0 QualityPassPublication.__post_init__ src/trader_domain/quality_publication.py:374
+DIAG4_CT 20 busy_share=19.33% ct=6.282s tt=0.003s n=16 rec=0 MarketStateStore.apply_mark src/trader/marketdata/state.py:603
+DIAG4_CT 21 busy_share=19.32% ct=6.278s tt=0.015s n=796 rec=0 MarketStateStore._apply_one_mark src/trader/marketdata/state.py:633
+DIAG4_CT 22 busy_share=19.18% ct=6.231s tt=1.406s n=223091 rec=209211 _typed src/trader_domain/market_source.py:118
+DIAG4_CT 23 busy_share=18.67% ct=6.067s tt=0.009s n=1166 rec=0 _complete_row_pass_copy.<locals>.copy_row src/trader_domain/market_source.py:1973
+DIAG4_CT 24 busy_share=17.61% ct=5.720s tt=0.009s n=20 rec=0 _QualityPassWriter.publish src/trader/marketdata/state.py:269
+DIAG4_CT 25 busy_share=17.47% ct=5.677s tt=0.016s n=2490 rec=0 _row src/trader_domain/quality_publication.py:343
+DIAG4_CT 26 busy_share=17.46% ct=5.674s tt=0.008s n=2993 rec=62 _CheckedValue.__post_init__ src/trader_domain/market_source.py:324
+DIAG4_CT 27 busy_share=17.45% ct=5.668s tt=0.064s n=2995 rec=62 _checked_fields src/trader_domain/market_source.py:304
+DIAG4_CT 28 busy_share=14.38% ct=4.671s tt=0.000s n=40 rec=0 copy_quality_pass src/trader_domain/quality_publication.py:414
+DIAG4_CT 29 busy_share=13.77% ct=4.475s tt=0.707s n=45364 rec=0 _input src/trader_domain/quality_publication.py:214
+DIAG4_CT 30 busy_share=13.76% ct=4.470s tt=0.021s n=1750 rec=0 BinanceMarketSource._updates src/trader/admin/ctl/market_source.py:1294
+DIAG4_CT 31 busy_share=13.14% ct=4.269s tt=0.204s n=8220 rec=0 copy_symbol_verdict src/trader_domain/quality_publication.py:227
+DIAG4_CT 32 busy_share=11.20% ct=3.640s tt=0.000s n=5 rec=0 CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_CT 33 busy_share=10.31% ct=3.349s tt=0.006s n=1380 rec=0 _copy_market_value src/trader_domain/market_source.py:298
+DIAG4_CT 34 busy_share=9.76% ct=3.170s tt=0.018s n=2372 rec=0 _complete_quality_copy_origin.<locals>.require_quality src/trader_domain/__init__.py:249
+DIAG4_CT 35 busy_share=9.04% ct=2.937s tt=0.000s n=20 rec=0 _NativeQualityPass.publish src/trader/admin/ctl/market_source.py:436
+DIAG4_CT 36 busy_share=8.77% ct=2.848s tt=0.007s n=1163 rec=0 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_CT 37 busy_share=8.73% ct=2.835s tt=0.001s n=20 rec=0 _complete_quality_pass_update.<locals>.copy src/trader_domain/market_source.py:2083
+DIAG4_CT 38 busy_share=8.69% ct=2.825s tt=0.022s n=1103 rec=0 _copy_instrument_pass src/trader_domain/market_source.py:1785
+DIAG4_CT 39 busy_share=8.44% ct=2.741s tt=0.019s n=1103 rec=0 BinanceMarketSource._instrument_updates src/trader/admin/ctl/market_source.py:1073
+DIAG4_FILE 00 busy_share=22.86% tt=7.427s n=880293 src/trader_domain/market_source.py
+DIAG4_FILE 01 busy_share=13.97% tt=4.537s n=1709009 src/trader_domain/quality_publication.py
+DIAG4_FILE 02 busy_share=8.61% tt=2.797s n=1247691 std:dataclasses.py
+DIAG4_FILE 03 busy_share=6.86% tt=2.228s n=792874 src/trader_domain/market_quality.py
+DIAG4_FILE 04 busy_share=6.34% tt=2.061s n=1060266 src/trader/marketdata/candle_store.py
+DIAG4_FILE 05 busy_share=5.31% tt=1.724s n=455424 src/trader_domain/__init__.py
+DIAG4_FILE 06 busy_share=3.84% tt=1.248s n=361992 src/trader/risk/native_paper.py
+DIAG4_FILE 07 busy_share=3.71% tt=1.204s n=397725 <string>
+DIAG4_FILE 08 busy_share=3.35% tt=1.087s n=525285 std:typing.py
+DIAG4_FILE 09 busy_share=3.15% tt=1.025s n=284225 src/trader_domain/candles.py
+DIAG4_FILE 10 busy_share=2.83% tt=0.921s n=314414 src/trader_domain/market_models.py
+DIAG4_FILE 11 busy_share=2.44% tt=0.792s n=293398 src/trader/risk/memory_store.py
+DIAG4_FILE 12 busy_share=2.07% tt=0.674s n=206232 src/trader_domain/exchange_models.py
+DIAG4_FILE 13 busy_share=1.97% tt=0.640s n=148056 src/trader/admin/ctl/market_source.py
+DIAG4_FILE 14 busy_share=1.20% tt=0.389s n=14308 site:pydantic/main.py
+DIAG4_FILE 15 busy_share=0.83% tt=0.270s n=72792 src/trader_domain/contract_family.py
+DIAG4_FILE 16 busy_share=0.76% tt=0.246s n=25394 src/trader/risk/market_source.py
+DIAG4_FILE 17 busy_share=0.63% tt=0.205s n=48600 src/trader_domain/paper_financial.py
+DIAG4_FILE 18 busy_share=0.60% tt=0.195s n=72179 src/trader/risk/paper_prepared.py
+DIAG4_FILE 19 busy_share=0.58% tt=0.189s n=114323 std:enum.py
+DIAG4_FILE 20 busy_share=0.57% tt=0.186s n=63926 src/trader/sys/service/paper_clock.py
+DIAG4_FILE 21 busy_share=0.53% tt=0.173s n=28372 src/trader/marketdata/candle_series.py
+DIAG4_FILE 22 busy_share=0.52% tt=0.168s n=21008 src/trader/adapters/binance/parse_market_rest.py
+DIAG4_FILE 23 busy_share=0.39% tt=0.127s n=22987 src/trader/marketdata/publisher.py
+DIAG4_FILE 24 busy_share=0.37% tt=0.120s n=39238 src/trader_domain/venues.py
+DIAG4_FILE 25 busy_share=0.37% tt=0.120s n=38371 src/trader/marketdata/session.py
+DIAG4_FILE 26 busy_share=0.33% tt=0.107s n=31446 src/trader/admin/ctl/clock_service.py
+DIAG4_FILE 27 busy_share=0.31% tt=0.100s n=34891 site:pydantic/_internal/_validators.py
+DIAG4_FILE 28 busy_share=0.30% tt=0.098s n=22321 src/trader/adapters/binance/parse_stream.py
+DIAG4_FILE 29 busy_share=0.28% tt=0.091s n=4101 site:pydantic/type_adapter.py
+DIAG4_ROOT ct=31.387s tt=0.008s n=57 BaseEventLoop._run_once std:asyncio/base_events.py:1982
+DIAG4_ROOT ct=31.488s tt=0.011s n=1244 Handle._run std:asyncio/events.py:92
+DIAG4_TREE 0 busy_share=41.13% edge_ct=13.361s edge_tt=0.018s edge_n=27 callers=1 _LinkRunner._read src/trader/marketdata/supervisor.py:738
+DIAG4_TREE   1 busy_share=37.75% edge_ct=12.263s edge_tt=0.008s edge_n=555 callers=1 FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_TREE     2 busy_share=19.33% edge_ct=6.282s edge_tt=0.003s edge_n=16 callers=1 MarketStateStore.apply_mark src/trader/marketdata/state.py:603
+DIAG4_TREE       3 busy_share=19.32% edge_ct=6.278s edge_tt=0.015s edge_n=796 callers=1 MarketStateStore._apply_one_mark src/trader/marketdata/state.py:633
+DIAG4_TREE         4 busy_share=18.93% edge_ct=6.149s edge_tt=0.005s edge_n=796 callers=9 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_TREE           5 busy_share=53.15% edge_ct=17.266s edge_tt=0.019s edge_n=1750 callers=1 BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_TREE     2 busy_share=7.38% edge_ct=2.399s edge_tt=0.002s edge_n=62 callers=1 MarketStateStore.apply_session src/trader/marketdata/state.py:671
+DIAG4_TREE       3 busy_share=7.32% edge_ct=2.379s edge_tt=0.000s edge_n=62 callers=9 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_TREE         4 busy_share=53.15% edge_ct=17.266s edge_tt=0.019s edge_n=1750 callers=1 BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_TREE           5 busy_share=35.16% edge_ct=11.422s edge_tt=0.014s edge_n=1697 callers=2 BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_TREE           5 busy_share=13.76% edge_ct=4.470s edge_tt=0.021s edge_n=1750 callers=1 BinanceMarketSource._updates src/trader/admin/ctl/market_source.py:1294
+DIAG4_TREE           5 busy_share=4.00% edge_ct=1.298s edge_tt=0.000s edge_n=5 callers=1 BinanceMarketSource._complete_observed_series src/trader/admin/ctl/market_source.py:1352
+DIAG4_TREE     2 busy_share=6.87% edge_ct=2.234s edge_tt=0.005s edge_n=327 callers=1 FrameIngest._book_top src/trader/marketdata/ingest.py:251
+DIAG4_TREE       3 busy_share=6.83% edge_ct=2.218s edge_tt=0.009s edge_n=327 callers=2 MarketStateStore.apply_book_top src/trader/marketdata/state.py:546
+DIAG4_TREE         4 busy_share=7.37% edge_ct=2.393s edge_tt=0.002s edge_n=307 callers=9 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_TREE     2 busy_share=3.17% edge_ct=1.031s edge_tt=0.000s edge_n=59 callers=1 MarketStateStore.apply_kline src/trader/marketdata/state.py:721
+DIAG4_TREE       3 busy_share=3.17% edge_ct=1.030s edge_tt=0.002s edge_n=59 callers=1 CandleStore.on_kline src/trader/marketdata/candle_store.py:674
+DIAG4_TREE         4 busy_share=3.13% edge_ct=1.017s edge_tt=0.001s edge_n=59 callers=1 CandleStore._take_closed src/trader/marketdata/candle_store.py:920
+DIAG4_TREE           5 busy_share=2.79% edge_ct=0.907s edge_tt=0.000s edge_n=2 callers=3 CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_TREE   1 busy_share=3.06% edge_ct=0.996s edge_tt=0.002s edge_n=555 callers=2 _LinkRunner._complete_source_connection src/trader/marketdata/supervisor.py:786
+DIAG4_TREE     2 busy_share=3.07% edge_ct=0.998s edge_tt=0.003s edge_n=557 callers=9 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_TREE       3 busy_share=53.15% edge_ct=17.266s edge_tt=0.019s edge_n=1750 callers=1 BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_TREE         4 busy_share=35.16% edge_ct=11.422s edge_tt=0.014s edge_n=1697 callers=2 BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_TREE           5 busy_share=37.14% edge_ct=12.067s edge_tt=0.073s edge_n=1702 callers=1 OwnedMarketController._publish src/trader/risk/market_source.py:485
+DIAG4_TREE         4 busy_share=13.76% edge_ct=4.470s edge_tt=0.021s edge_n=1750 callers=1 BinanceMarketSource._updates src/trader/admin/ctl/market_source.py:1294
+DIAG4_TREE           5 busy_share=8.44% edge_ct=2.741s edge_tt=0.019s edge_n=1103 callers=1 BinanceMarketSource._instrument_updates src/trader/admin/ctl/market_source.py:1073
+DIAG4_TREE           5 busy_share=2.56% edge_ct=0.833s edge_tt=0.000s edge_n=5 callers=1 BinanceMarketSource._series_updates src/trader/admin/ctl/market_source.py:1183
+DIAG4_TREE           5 busy_share=1.57% edge_ct=0.511s edge_tt=0.014s edge_n=557 callers=1 BinanceMarketSource._connection_updates src/trader/admin/ctl/market_source.py:1130
+DIAG4_TREE         4 busy_share=4.00% edge_ct=1.298s edge_tt=0.000s edge_n=5 callers=1 BinanceMarketSource._complete_observed_series src/trader/admin/ctl/market_source.py:1352
+DIAG4_TREE           5 busy_share=2.07% edge_ct=0.672s edge_tt=0.000s edge_n=5 callers=2 BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_TREE           5 busy_share=1.54% edge_ct=0.500s edge_tt=0.000s edge_n=5 callers=1 _map_published_candle_observations src/trader/admin/ctl/market_source.py:2132
+DIAG4_TREE 0 busy_share=37.15% edge_ct=12.071s edge_tt=0.001s edge_n=212 callers=1 MarketSession._guard src/trader/marketdata/session.py:471
+DIAG4_TREE   1 busy_share=37.14% edge_ct=12.068s edge_tt=0.001s edge_n=184 callers=1 _plain.<locals>.job src/trader/marketdata/session.py:1350
+DIAG4_TREE     2 busy_share=33.65% edge_ct=10.931s edge_tt=0.009s edge_n=20 callers=1 MarketHub._run_publisher src/trader/marketdata/session.py:847
+DIAG4_TREE       3 busy_share=33.61% edge_ct=10.920s edge_tt=0.022s edge_n=20 callers=1 VerdictPublisher.run_pass src/trader/marketdata/publisher.py:423
+DIAG4_TREE         4 busy_share=17.61% edge_ct=5.720s edge_tt=0.009s edge_n=20 callers=1 _QualityPassWriter.publish src/trader/marketdata/state.py:269
+DIAG4_TREE           5 busy_share=9.04% edge_ct=2.937s edge_tt=0.000s edge_n=20 callers=1 _NativeQualityPass.publish src/trader/admin/ctl/market_source.py:436
+DIAG4_TREE           5 busy_share=7.17% edge_ct=2.328s edge_tt=0.000s edge_n=20 callers=2 copy_quality_pass src/trader_domain/quality_publication.py:414
+DIAG4_TREE           5 busy_share=1.30% edge_ct=0.424s edge_tt=0.020s edge_n=790 callers=3 copy_symbol_verdict src/trader_domain/quality_publication.py:227
+DIAG4_TREE         4 busy_share=7.14% edge_ct=2.319s edge_tt=0.000s edge_n=20 callers=2 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_TREE           5 busy_share=21.51% edge_ct=6.989s edge_tt=0.033s edge_n=60 callers=1 QualityPassPublication.__post_init__ src/trader_domain/quality_publication.py:374
+DIAG4_TREE         4 busy_share=5.67% edge_ct=1.842s edge_tt=0.004s edge_n=830 callers=2 __create_fn__.<locals>.__init__ <string>:2
+DIAG4_TREE           5 busy_share=22.84% edge_ct=7.421s edge_tt=0.064s edge_n=3320 callers=1 QualityPassRow.__post_init__ src/trader_domain/quality_publication.py:325
+DIAG4_TREE         4 busy_share=1.25% edge_ct=0.405s edge_tt=0.015s edge_n=830 callers=1 VerdictPublisher._work_for src/trader/marketdata/publisher.py:538
+DIAG4_TREE         4 busy_share=1.22% edge_ct=0.395s edge_tt=0.054s edge_n=1660 callers=2 aggregate_symbol src/trader_domain/market_quality.py:2357
+DIAG4_TREE           5 busy_share=2.43% edge_ct=0.790s edge_tt=0.214s edge_n=6320 callers=1 _finish_symbol src/trader_domain/market_quality.py:2321
+DIAG4_TREE 0 busy_share=7.20% edge_ct=2.338s edge_tt=0.000s edge_n=8 callers=1 CandleKeeper._read src/trader/marketdata/candle_keeper.py:215
+DIAG4_TREE   1 busy_share=6.80% edge_ct=2.209s edge_tt=0.003s edge_n=1 callers=1 CandleStore.complete src/trader/marketdata/candle_store.py:1292
+DIAG4_TREE     2 busy_share=4.70% edge_ct=1.526s edge_tt=0.000s edge_n=1 callers=3 CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_TREE       3 busy_share=6.57% edge_ct=2.133s edge_tt=0.001s edge_n=5 callers=9 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_TREE       3 busy_share=4.12% edge_ct=1.337s edge_tt=0.001s edge_n=5 callers=1 CandleStore._observe_series src/trader/marketdata/candle_store.py:841
+DIAG4_TREE         4 busy_share=4.10% edge_ct=1.331s edge_tt=0.001s edge_n=5 callers=1 CandleStore._observation_reading src/trader/marketdata/candle_store.py:744
+DIAG4_TREE           5 busy_share=3.09% edge_ct=1.003s edge_tt=0.000s edge_n=30 callers=4 _make_contract_candle_ports.<locals>.read src/trader/marketdata/candle_store.py:2335
+DIAG4_TREE     2 busy_share=1.85% edge_ct=0.601s edge_tt=0.019s edge_n=499 callers=2 CandleStore._aggregate_from src/trader/marketdata/candle_store.py:1011
+DIAG4_TREE       3 busy_share=1.13% edge_ct=0.367s edge_tt=0.005s edge_n=321 callers=2 PackedSeries.candles src/trader/marketdata/candle_series.py:177
+DIAG4_TREE         4 busy_share=1.99% edge_ct=0.648s edge_tt=0.017s edge_n=4573 callers=2 PackedSeries.candle_at src/trader/marketdata/candle_series.py:167
+DIAG4_TREE           5 busy_share=2.26% edge_ct=0.733s edge_tt=0.103s edge_n=5295 callers=1 unpack_candle src/trader/marketdata/candle_series.py:62
+DIAG4_TREE 0 busy_share=5.66% edge_ct=1.839s edge_tt=0.000s edge_n=45 callers=1 HistoryBootstrap._work src/trader/marketdata/history.py:747
+DIAG4_TREE   1 busy_share=5.66% edge_ct=1.838s edge_tt=0.001s edge_n=47 callers=1 PagingWorker.read_series src/trader/marketdata/history.py:497
+DIAG4_TREE     2 busy_share=5.66% edge_ct=1.837s edge_tt=0.001s edge_n=47 callers=1 PagingWorker._read_one src/trader/marketdata/history.py:513
+DIAG4_TREE       3 busy_share=4.60% edge_ct=1.494s edge_tt=0.003s edge_n=2 callers=1 PagingWorker._store_page src/trader/marketdata/history.py:620
+DIAG4_TREE         4 busy_share=4.21% edge_ct=1.368s edge_tt=0.000s edge_n=2 callers=1 CandleStore.add_history src/trader/marketdata/candle_store.py:1039
+DIAG4_TREE           5 busy_share=3.72% edge_ct=1.207s edge_tt=0.000s edge_n=2 callers=3 CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_TREE       3 busy_share=1.05% edge_ct=0.343s edge_tt=0.001s edge_n=47 callers=2 PagingWorker._read_page src/trader/marketdata/history.py:549
+DIAG4_TREE         4 busy_share=1.01% edge_ct=0.327s edge_tt=0.000s edge_n=47 callers=2 PagingWorker._call src/trader/marketdata/history.py:577
+DIAG4_TREE           5 busy_share=1.00% edge_ct=0.326s edge_tt=0.001s edge_n=47 callers=3 MeteredRest.fetch_klines src/trader/marketdata/restmeter.py:98
+DIAG4_TREE 0 busy_share=4.54% edge_ct=1.475s edge_tt=0.000s edge_n=14 callers=1 NativePaperExecution._start src/trader/sys/service/paper_execution.py:548
+DIAG4_TREE   1 busy_share=4.53% edge_ct=1.471s edge_tt=0.000s edge_n=3 callers=2 _execution_resume src/trader/sys/service/paper_execution.py:1295
+DIAG4_TREE     2 busy_share=5.94% edge_ct=1.928s edge_tt=0.000s edge_n=4 callers=1 _owner_current src/trader/sys/service/paper_execution.py:1410
+DIAG4_TREE       3 busy_share=5.85% edge_ct=1.901s edge_tt=0.000s edge_n=4 callers=2 NativePaperExecution._current src/trader/sys/service/paper_execution.py:394
+DIAG4_TREE         4 busy_share=7.10% edge_ct=2.305s edge_tt=0.002s edge_n=5 callers=1 _financial_owner src/trader/sys/service/paper_inputs.py:186
+DIAG4_TREE           5 busy_share=5.70% edge_ct=1.851s edge_tt=0.000s edge_n=5 callers=1 _context src/trader/sys/service/paper_inputs.py:149
+DIAG4_TREE           5 busy_share=1.15% edge_ct=0.374s edge_tt=0.000s edge_n=5 callers=2 _economic_bound src/trader/sys/service/paper_financial_source.py:6382
+DIAG4_SEL busy_share=41.13% ct=13.361s tt=0.018s n=27 rec=0 _LinkRunner._read src/trader/marketdata/supervisor.py:738
+DIAG4_SEL_CALLER   edge_ct=13.361s edge_tt=0.018s edge_n=27 from Handle._run std:asyncio/events.py:92
+DIAG4_SEL busy_share=37.75% ct=12.263s tt=0.008s n=555 rec=0 FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL_CALLER   edge_ct=12.263s edge_tt=0.008s edge_n=555 from _LinkRunner._read src/trader/marketdata/supervisor.py:738
+DIAG4_SEL busy_share=6.87% ct=2.234s tt=0.005s n=327 rec=0 FrameIngest._book_top src/trader/marketdata/ingest.py:251
+DIAG4_SEL_CALLER   edge_ct=2.234s edge_tt=0.005s edge_n=327 from FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL busy_share=0.03% ct=0.011s tt=0.001s n=87 rec=0 FrameIngest._depth src/trader/marketdata/ingest.py:269
+DIAG4_SEL_CALLER   edge_ct=0.011s edge_tt=0.001s edge_n=87 from FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL busy_share=7.56% ct=2.455s tt=0.009s n=358 rec=0 MarketStateStore.apply_book_top src/trader/marketdata/state.py:546
+DIAG4_SEL_CALLER   edge_ct=2.218s edge_tt=0.009s edge_n=327 from FrameIngest._book_top src/trader/marketdata/ingest.py:251
+DIAG4_SEL_CALLER   edge_ct=0.237s edge_tt=0.001s edge_n=31 from Reconciler._reseed src/trader/marketdata/reconcile.py:697
+DIAG4_SEL busy_share=19.33% ct=6.282s tt=0.003s n=16 rec=0 MarketStateStore.apply_mark src/trader/marketdata/state.py:603
+DIAG4_SEL_CALLER   edge_ct=6.282s edge_tt=0.003s edge_n=16 from FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL busy_share=19.32% ct=6.278s tt=0.015s n=796 rec=0 MarketStateStore._apply_one_mark src/trader/marketdata/state.py:633
+DIAG4_SEL_CALLER   edge_ct=6.278s edge_tt=0.015s edge_n=796 from MarketStateStore.apply_mark src/trader/marketdata/state.py:603
+DIAG4_SEL busy_share=7.38% ct=2.399s tt=0.002s n=62 rec=0 MarketStateStore.apply_session src/trader/marketdata/state.py:671
+DIAG4_SEL_CALLER   edge_ct=2.399s edge_tt=0.002s edge_n=62 from FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL busy_share=3.17% ct=1.031s tt=0.000s n=59 rec=0 MarketStateStore.apply_kline src/trader/marketdata/state.py:721
+DIAG4_SEL_CALLER   edge_ct=1.031s edge_tt=0.000s edge_n=59 from FrameIngest.handle src/trader/marketdata/ingest.py:195
+DIAG4_SEL NOT_SEEN marketdata/state.py MarketStateStore.publish_verdicts
+DIAG4_SEL busy_share=3.17% ct=1.030s tt=0.002s n=59 rec=0 CandleStore.on_kline src/trader/marketdata/candle_store.py:674
+DIAG4_SEL_CALLER   edge_ct=1.030s edge_tt=0.002s edge_n=59 from MarketStateStore.apply_kline src/trader/marketdata/state.py:721
+DIAG4_SEL busy_share=11.20% ct=3.640s tt=0.000s n=5 rec=0 CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_SEL_CALLER   edge_ct=1.526s edge_tt=0.000s edge_n=1 from CandleStore.complete src/trader/marketdata/candle_store.py:1292
+DIAG4_SEL_CALLER   edge_ct=1.207s edge_tt=0.000s edge_n=2 from CandleStore.add_history src/trader/marketdata/candle_store.py:1039
+DIAG4_SEL_CALLER   edge_ct=0.907s edge_tt=0.000s edge_n=2 from CandleStore._take_closed src/trader/marketdata/candle_store.py:920
+DIAG4_SEL busy_share=33.65% ct=10.931s tt=0.009s n=20 rec=0 MarketHub._run_publisher src/trader/marketdata/session.py:847
+DIAG4_SEL_CALLER   edge_ct=10.931s edge_tt=0.009s edge_n=20 from _plain.<locals>.job src/trader/marketdata/session.py:1350
+DIAG4_SEL busy_share=33.61% ct=10.920s tt=0.022s n=20 rec=0 VerdictPublisher.run_pass src/trader/marketdata/publisher.py:423
+DIAG4_SEL_CALLER   edge_ct=10.920s edge_tt=0.022s edge_n=20 from MarketHub._run_publisher src/trader/marketdata/session.py:847
+DIAG4_SEL busy_share=0.00% ct=0.000s tt=0.000s n=20 rec=0 MarketHub._publish src/trader/marketdata/session.py:1274
+DIAG4_SEL_CALLER   edge_ct=0.000s edge_tt=0.000s edge_n=20 from MarketHub._run_publisher src/trader/marketdata/session.py:847
+DIAG4_SEL busy_share=0.00% ct=0.000s tt=0.000s n=1 rec=0 EventBroker.publish src/trader/marketdata/events.py:265
+DIAG4_SEL_CALLER   edge_ct=0.000s edge_tt=0.000s edge_n=1 from MarketHub._after_invalidation src/trader/marketdata/session.py:1321
+DIAG4_SEL busy_share=53.22% ct=17.289s tt=0.012s n=1750 rec=0 _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_SEL_CALLER   edge_ct=6.149s edge_tt=0.005s edge_n=796 from MarketStateStore._apply_one_mark src/trader/marketdata/state.py:633
+DIAG4_SEL_CALLER   edge_ct=2.937s edge_tt=0.000s edge_n=20 from _NativeQualityPass.publish src/trader/admin/ctl/market_source.py:436
+DIAG4_SEL_CALLER   edge_ct=2.393s edge_tt=0.002s edge_n=307 from MarketStateStore.apply_book_top src/trader/marketdata/state.py:546
+DIAG4_SEL_CALLER   edge_ct=2.379s edge_tt=0.000s edge_n=62 from MarketStateStore.apply_session src/trader/marketdata/state.py:671
+DIAG4_SEL_CALLER   edge_ct=2.133s edge_tt=0.001s edge_n=5 from CandleStore._complete_source_series src/trader/marketdata/candle_store.py:904
+DIAG4_SEL_CALLER   edge_ct=0.998s edge_tt=0.003s edge_n=557 from _LinkRunner._complete_source_connection src/trader/marketdata/supervisor.py:786
+DIAG4_SEL busy_share=53.15% ct=17.266s tt=0.019s n=1750 rec=0 BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_SEL_CALLER   edge_ct=17.266s edge_tt=0.019s edge_n=1750 from _SourceOperations._complete src/trader_domain/market_source.py:834
+DIAG4_SEL busy_share=8.44% ct=2.741s tt=0.019s n=1103 rec=0 BinanceMarketSource._instrument_updates src/trader/admin/ctl/market_source.py:1073
+DIAG4_SEL_CALLER   edge_ct=2.741s edge_tt=0.019s edge_n=1103 from BinanceMarketSource._updates src/trader/admin/ctl/market_source.py:1294
+DIAG4_SEL busy_share=37.23% ct=12.095s tt=0.014s n=1702 rec=0 BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_SEL_CALLER   edge_ct=11.422s edge_tt=0.014s edge_n=1697 from BinanceMarketSource._source_complete src/trader/admin/ctl/market_source.py:1312
+DIAG4_SEL_CALLER   edge_ct=0.672s edge_tt=0.000s edge_n=5 from BinanceMarketSource._complete_observed_series src/trader/admin/ctl/market_source.py:1352
+DIAG4_SEL busy_share=37.14% ct=12.067s tt=0.073s n=1702 rec=0 OwnedMarketController._publish src/trader/risk/market_source.py:485
+DIAG4_SEL_CALLER   edge_ct=12.067s edge_tt=0.073s edge_n=1702 from BinanceMarketSource._consume src/trader/admin/ctl/market_source.py:1369
+DIAG4_SEL busy_share=0.99% ct=0.320s tt=0.000s n=21 rec=0 _build_owned_clock_probe_once.<locals>.probe_once src/trader/risk/memory_store.py:2726
+DIAG4_SEL_CALLER   edge_ct=0.320s edge_tt=0.000s edge_n=20 from _BinanceClockService._round src/trader/admin/ctl/clock_service.py:326
+DIAG4_SEL_CALLER   edge_ct=0.000s edge_tt=0.000s edge_n=1 from Handle._run std:asyncio/events.py:92
+DIAG4_SEL busy_share=0.55% ct=0.179s tt=0.000s n=11 rec=0 ClockSync._round src/trader/marketdata/clock_sync.py:196
+DIAG4_SEL_CALLER   edge_ct=0.179s edge_tt=0.000s edge_n=11 from ClockSync._measure_if_due src/trader/marketdata/clock_sync.py:182
+DIAG4_SEL NOT_SEEN sys/service/paper_execution.py NativePaperExecution._read_events
+DIAG4_SEL NOT_SEEN sys/service/paper_execution.py NativePaperExecution._wait_public_keys
+DIAG4_SEL busy_share=7.31% ct=2.374s tt=0.000s n=5 rec=0 NativePaperExecution._current src/trader/sys/service/paper_execution.py:394
+DIAG4_SEL_CALLER   edge_ct=1.901s edge_tt=0.000s edge_n=4 from _owner_current src/trader/sys/service/paper_execution.py:1410
+DIAG4_SEL_CALLER   edge_ct=0.473s edge_tt=0.000s edge_n=1 from _require_execution src/trader/sys/service/paper_execution.py:1416
+DIAG4_SEL busy_share=17.46% ct=5.674s tt=0.008s n=2993 rec=62 _CheckedValue.__post_init__ src/trader_domain/market_source.py:324
+DIAG4_SEL_CALLER   edge_ct=2.841s edge_tt=0.003s edge_n=1163 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL_CALLER   edge_ct=2.055s edge_tt=0.000s edge_n=63 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL_CALLER   edge_ct=0.650s edge_tt=0.004s edge_n=1623 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL_CALLER   edge_ct=0.086s edge_tt=0.000s edge_n=2 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL_CALLER   edge_ct=0.055s edge_tt=0.000s edge_n=124 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL_CALLER   edge_ct=0.014s edge_tt=0.000s edge_n=18 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_SEL busy_share=19.18% ct=6.231s tt=1.406s n=223091 rec=209211 _typed src/trader_domain/market_source.py:118
+DIAG4_SEL_CALLER   edge_ct=5.367s edge_tt=0.701s edge_n=105323 from _clone src/trader_domain/market_source.py:189
+DIAG4_SEL_CALLER   edge_ct=5.292s edge_tt=0.094s edge_n=13856 from _checked_fields src/trader_domain/market_source.py:304
+DIAG4_SEL_CALLER   edge_ct=2.267s edge_tt=0.059s edge_n=9739 from _typed.<locals>.<genexpr> src/trader_domain/market_source.py:140
+DIAG4_SEL_CALLER   edge_ct=1.923s edge_tt=0.383s edge_n=68151 from _typed src/trader_domain/market_source.py:118
+DIAG4_SEL_CALLER   edge_ct=0.739s edge_tt=0.163s edge_n=25072 from _model_fields src/trader_domain/market_source.py:149
+DIAG4_SEL_CALLER   edge_ct=0.634s edge_tt=0.007s edge_n=950 from _complete_series_pass_copy.<locals>.copy src/trader_domain/market_source.py:1662
+DIAG4_SEL busy_share=26.78% ct=8.699s tt=0.787s n=156108 rec=141453 _clone src/trader_domain/market_source.py:189
+DIAG4_SEL_CALLER   edge_ct=8.699s edge_tt=0.787s edge_n=156108 from _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_SEL busy_share=8.04% ct=2.612s tt=1.953s n=7293 rec=0 _require_checked_market_plan src/trader_domain/market_source.py:1232
+DIAG4_SEL_CALLER   edge_ct=1.602s edge_tt=1.206s edge_n=4727 from _make_row_pass_metadata.<locals>.current src/trader_domain/market_source.py:1861
+DIAG4_SEL_CALLER   edge_ct=0.983s edge_tt=0.726s edge_n=2452 from _complete_quality_pass_update.<locals>.current src/trader_domain/market_source.py:2044
+DIAG4_SEL_CALLER   edge_ct=0.014s edge_tt=0.010s edge_n=22 from _complete_series_pass_copy.<locals>.current src/trader_domain/market_source.py:1627
+DIAG4_SEL_CALLER   edge_ct=0.010s edge_tt=0.008s edge_n=62 from _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_SEL_CALLER   edge_ct=0.003s edge_tt=0.002s edge_n=30 from _make_checked_market_copy.<locals>.copy src/trader_domain/market_source.py:1346
+DIAG4_TT_CALLER 00 edge_tt=1.206s edge_ct=1.602s edge_n=4727 from _make_row_pass_metadata.<locals>.current src/trader_domain/market_source.py:1861
+DIAG4_TT_CALLER 00 edge_tt=0.726s edge_ct=0.983s edge_n=2452 from _complete_quality_pass_update.<locals>.current src/trader_domain/market_source.py:2044
+DIAG4_TT_CALLER 00 edge_tt=0.010s edge_ct=0.014s edge_n=22 from _complete_series_pass_copy.<locals>.current src/trader_domain/market_source.py:1627
+DIAG4_TT_CALLER 00 edge_tt=0.008s edge_ct=0.010s edge_n=62 from _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_TT_CALLER 01 edge_tt=0.804s edge_ct=1.342s edge_n=65506 from _original src/trader_domain/quality_publication.py:71
+DIAG4_TT_CALLER 01 edge_tt=0.407s edge_ct=0.659s edge_n=38677 from _require_checked_market_plan src/trader_domain/market_source.py:1232
+DIAG4_TT_CALLER 01 edge_tt=0.192s edge_ct=0.313s edge_n=16822 from _clone src/trader_domain/market_source.py:189
+DIAG4_TT_CALLER 01 edge_tt=0.030s edge_ct=0.047s edge_n=2995 from _checked_fields src/trader_domain/market_source.py:304
+DIAG4_TT_CALLER 02 edge_tt=0.701s edge_ct=5.367s edge_n=105323 from _clone src/trader_domain/market_source.py:189
+DIAG4_TT_CALLER 02 edge_tt=0.094s edge_ct=5.292s edge_n=13856 from _checked_fields src/trader_domain/market_source.py:304
+DIAG4_TT_CALLER 02 edge_tt=0.059s edge_ct=2.267s edge_n=9739 from _typed.<locals>.<genexpr> src/trader_domain/market_source.py:140
+DIAG4_TT_CALLER 02 edge_tt=0.383s edge_ct=1.923s edge_n=68151 from _typed src/trader_domain/market_source.py:118
+DIAG4_TT_CALLER 03 edge_tt=1.298s edge_ct=6.014s edge_n=154790 from _typed src/trader_domain/market_source.py:118
+DIAG4_TT_CALLER 03 edge_tt=0.015s edge_ct=3.342s edge_n=1380 from _copy_market_value src/trader_domain/market_source.py:298
+DIAG4_TT_CALLER 04 edge_tt=0.932s edge_ct=0.932s edge_n=975505 from fields std:dataclasses.py:1454
+DIAG4_TT_CALLER 05 edge_tt=0.706s edge_ct=1.337s edge_n=2602 from _series_image_shape src/trader/marketdata/candle_store.py:1568
+DIAG4_TT_CALLER 05 edge_tt=0.099s edge_ct=0.189s edge_n=360 from _series_function_image src/trader/marketdata/candle_store.py:1614
+DIAG4_TT_CALLER 06 edge_tt=0.787s edge_ct=8.699s edge_n=156108 from _complete_nested_market_clone.<locals>.clone src/trader_domain/market_source.py:1427
+DIAG4_TT_CALLER 07 edge_tt=0.704s edge_ct=4.459s edge_n=45204 from _tuple.<locals>.<genexpr> src/trader_domain/quality_publication.py:89
+DIAG4_TT_CALLER 07 edge_tt=0.003s edge_ct=0.016s edge_n=160 from _connection src/trader_domain/quality_publication.py:247
+DIAG4_TT_CALLER 08 edge_tt=0.399s edge_ct=0.522s edge_n=26092 from _quality_copy_require src/trader_domain/__init__.py:179
+DIAG4_TT_CALLER 08 edge_tt=0.244s edge_ct=0.306s edge_n=16604 from _quality_copy_parent_current src/trader_domain/__init__.py:67
+DIAG4_TT_CALLER 08 edge_tt=0.044s edge_ct=0.062s edge_n=2372 from _complete_quality_copy_origin.<locals>.require_quality src/trader_domain/__init__.py:249
+DIAG4_TT_CALLER 09 edge_tt=0.304s edge_ct=1.177s edge_n=2332 from _complete_row_pass_copy.<locals>.copy_row src/trader_domain/market_source.py:1973
+DIAG4_TT_CALLER 09 edge_tt=0.292s edge_ct=1.123s edge_n=2206 from _complete_row_pass_copy.<locals>.prepare_instrument src/trader_domain/market_source.py:1941
+DIAG4_TT_CALLER 09 edge_tt=0.013s edge_ct=0.050s edge_n=126 from _complete_row_pass_copy.<locals>.prepare_schedule src/trader_domain/market_source.py:1956
+DIAG4_TT_CALLER 09 edge_tt=0.007s edge_ct=0.027s edge_n=63 from _complete_row_pass_copy.<locals>.schedule_session_type src/trader_domain/market_source.py:1937
+DIAG4_TT_CALLER 10 edge_tt=0.116s edge_ct=0.116s edge_n=136092 from _input src/trader_domain/quality_publication.py:214
+DIAG4_TT_CALLER 10 edge_tt=0.105s edge_ct=0.105s edge_n=129187 from _int src/trader_domain/quality_publication.py:92
+DIAG4_TT_CALLER 10 edge_tt=0.073s edge_ct=0.073s edge_n=91690 from _evidence src/trader_domain/quality_publication.py:204
+DIAG4_TT_CALLER 10 edge_tt=0.061s edge_ct=0.061s edge_n=73984 from _tuple src/trader_domain/quality_publication.py:87
+DIAG4_TT_CALLER 11 edge_tt=0.587s edge_ct=1.068s edge_n=49516 from __create_fn__.<locals>.__init__ <string>:2
+DIAG4_TT_CALLER 12 edge_tt=0.003s edge_ct=5.686s edge_n=60 from QualityPassPublication.__post_init__ src/trader_domain/quality_publication.py:374
+DIAG4_TT_CALLER 12 edge_tt=0.184s edge_ct=3.596s edge_n=24660 from copy_symbol_verdict src/trader_domain/quality_publication.py:227
+DIAG4_TT_CALLER 12 edge_tt=0.031s edge_ct=1.332s edge_n=3320 from QualityPassRow.__post_init__ src/trader_domain/quality_publication.py:325
+DIAG4_TT_CALLER 12 edge_tt=0.297s edge_ct=0.564s edge_n=45364 from _input src/trader_domain/quality_publication.py:214
+DIAG4_TT_CALLER 13 edge_tt=0.440s edge_ct=0.440s edge_n=223091 from _typed src/trader_domain/market_source.py:118
+DIAG4_TT_CALLER 13 edge_tt=0.002s edge_ct=0.002s edge_n=600 from _extract_get_pydantic_json_schema site:pydantic/_internal/_generate_schema.py:2684
+DIAG4_TT_CALLER 13 edge_tt=0.001s edge_ct=0.001s edge_n=450 from _codec_definition src/trader_domain/paper_financial.py:2221
+DIAG4_TT_CALLER 13 edge_tt=0.001s edge_ct=0.001s edge_n=300 from GenerateSchema._generate_schema_inner site:pydantic/_internal/_generate_schema.py:1017
+DIAG4_TT_CALLER 14 edge_tt=0.297s edge_ct=1.285s edge_n=45364 from _input src/trader_domain/quality_publication.py:214
+DIAG4_TT_CALLER 14 edge_tt=0.066s edge_ct=0.337s edge_n=8220 from copy_symbol_verdict src/trader_domain/quality_publication.py:227
+DIAG4_TT_CALLER 14 edge_tt=0.023s edge_ct=0.112s edge_n=3320 from _snapshot src/trader_domain/quality_publication.py:188
+DIAG4_TT_CALLER 14 edge_tt=0.016s edge_ct=0.066s edge_n=2490 from _row src/trader_domain/quality_publication.py:343
+DIAG4_TT_CALLER 15 edge_tt=0.382s edge_ct=0.382s edge_n=473920 from _series_native_function src/trader/marketdata/candle_store.py:1542
+DIAG4_TT_CALLER 16 edge_tt=0.378s edge_ct=0.478s edge_n=66616 from Candle.__post_init__ src/trader_domain/candles.py:347
+DIAG4_TT_CALLER 17 edge_tt=0.371s edge_ct=0.371s edge_n=223091 from _typed src/trader_domain/market_source.py:118
+DIAG4_TT_CALLER 17 edge_tt=0.002s edge_ct=0.002s edge_n=450 from _codec_definition src/trader_domain/paper_financial.py:2221
+DIAG4_TT_CALLER 17 edge_tt=0.001s edge_ct=0.001s edge_n=180 from GenerateSchema._get_args_resolving_forward_refs site:pydantic/_internal/_generate_schema.py:988
+DIAG4_TT_CALLER 18 edge_tt=0.256s edge_ct=0.837s edge_n=3320 from _record src/trader_domain/quality_publication.py:104
+DIAG4_TT_CALLER 18 edge_tt=0.106s edge_ct=0.333s edge_n=1256 from _clone src/trader_domain/market_source.py:189
+DIAG4_TT_CALLER 18 edge_tt=0.002s edge_ct=0.009s edge_n=31 from validated src/trader/adapters/binance/parsing.py:208
+DIAG4_TT_CALLER 18 edge_tt=0.000s edge_ct=0.000s edge_n=20 from ClockOffsetSnapshot.__post_init__ src/trader_domain/clock.py:448
+DIAG4_TT_CALLER 19 edge_tt=0.100s edge_ct=0.100s edge_n=66616 from _decimal_fault src/trader_domain/candles.py:192
+DIAG4_TT_CALLER 19 edge_tt=0.092s edge_ct=0.095s edge_n=46480 from _same_scalar src/trader_domain/quality_publication.py:96
+DIAG4_TT_CALLER 19 edge_tt=0.060s edge_ct=0.060s edge_n=32221 from to_decimal src/trader_domain/exchange_models.py:66
+DIAG4_TT_CALLER 19 edge_tt=0.053s edge_ct=0.053s edge_n=32976 from _decimal_fault src/trader_domain/market_models.py:187
+DIAG2_TIMING {'elapsed_s': 34.222, 'exchange_info_requests_before': (2, 1), 'exchange_info_requests_after': (2, 2), 'lag_samples': 15, 'lag_max_s': 6.866, 'lag_p99_s': 6.866, 'lag_over_0_5_s': 12, 'lag_over_1_s': 10, 'lag_top5_s': [6.866, 4.882, 4.442, 2.992, 2.269]}

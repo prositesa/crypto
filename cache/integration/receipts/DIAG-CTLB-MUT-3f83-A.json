@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-ctlb-mut",
+ "label": "DIAG-CTLB-MUT-3f83-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CTLB-MUT-3f83-A",
+  "--",
+  "tests/unit/service/test_native_paper_service.py::test_service_bridge_is_declared_only_by_the_actual_service_definition",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:23:57Z",
+  "head": "3f832a6368195b4033d7eb830c03f69045609462",
+  "tree": "6d13d8ab96499bcf63e258da8e0e15e3f8d5025b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "4468b663995b9c93dae64852fd11e9da0052fc4e3570881f00f42a364488742c"
+ },
+ "after": {
+  "utc": "2026-11-19T15:26:06Z",
+  "head": "3f832a6368195b4033d7eb830c03f69045609462",
+  "tree": "6d13d8ab96499bcf63e258da8e0e15e3f8d5025b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "4468b663995b9c93dae64852fd11e9da0052fc4e3570881f00f42a364488742c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_service_bridge_is_declared_only_by_the_actual_service_definition[forged]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_service_bridge_is_declared_only_by_the_actual_service_definition[pre_service_donor]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_service_bridge_is_declared_only_by_the_actual_service_definition[declared]",
+  "RED DIAG-CTLB-MUT-3f83-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

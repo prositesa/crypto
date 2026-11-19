@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_paper_funding_cut_currentness.py tests/unit/service/test_runtime_inputs.py --tb=short
+...........................................................FF....        [100%]
+=================================== FAILURES ===================================
+_ test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED] _
+tests/unit/service/test_runtime_inputs.py:824: in test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_runtime_inputs.py:816: in scenario
+    quotes.quote(key)
+src/trader/risk/native_paper.py:6538: in quote
+    result: MarketQuote | None = quote(self, key)
+                                 ^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:6235: in quote
+    result: MarketQuote | None = selected(repository, self, key)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:7398: in quote
+    snapshot = raw_vars(raw_type(view))["symbol"](view, key.symbol)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_runtime_inputs.py:793: in donor
+    raise AssertionError("donated view callback must not run")
+E   AssertionError: donated view callback must not run
+_ test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED] _
+tests/unit/service/test_runtime_inputs.py:824: in test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_runtime_inputs.py:816: in scenario
+    quotes.quote(key)
+src/trader/risk/native_paper.py:6538: in quote
+    result: MarketQuote | None = quote(self, key)
+                                 ^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:6235: in quote
+    result: MarketQuote | None = selected(repository, self, key)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:7402: in quote
+    quality = raw_vars(raw_type(view))["verdict"](view, key.symbol)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_runtime_inputs.py:793: in donor
+    raise AssertionError("donated view callback must not run")
+E   AssertionError: donated view callback must not run
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+FAILED tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+2 failed, 63 passed in 294.84s (0:04:54)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T14:08:44.648188+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 322708, "steps": {"snapshot": {"exit": 0, "seconds": 26.0, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 297.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]", "kind": "failed", "fingerprint": "a419bc0ea287d04aa324cfb3c43fe1455858e95c97c2386ef9c343e6874d9a8d", "lines": ["E   AssertionError: donated view callback must not run"]}, {"id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]", "kind": "failed", "fingerprint": "a419bc0ea287d04aa324cfb3c43fe1455858e95c97c2386ef9c343e6874d9a8d", "lines": ["E   AssertionError: donated view callback must not run"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+RED DIAG-M24FIN-4cc2-B: pytest-B: 3 finding(s)

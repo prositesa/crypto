@@ -1,0 +1,684 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_runtime_inputs.py tests/unit/service/test_paper_funding_cut_currentness.py tests/unit/service/test_default_paper_bootstrap.py tests/unit/marketdata/test_static_rules.py tests/architecture
+......................................................................FF [  4%]
+................................................................F....... [  8%]
+.......F......F................F.....................................F.. [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+......................................F................................. [ 29%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+.........................................................F.............. [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+..........................................................               [100%]
+=================================== FAILURES ===================================
+_ test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=29>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=26>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=29, family=2, type=1, proto=6, laddr=('127.0.0.1', 40740), raddr=('127.0.0.1', 37687)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=29, family=2, type=1, proto=6, laddr=('127.0.0.1', 40740), raddr=('127.0.0.1', 37687)>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=28, family=2, type=1, proto=6, laddr=('127.0.0.1', 40728), raddr=('127.0.0.1', 37687)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=28, family=2, type=1, proto=6, laddr=('127.0.0.1', 40728), raddr=('127.0.0.1', 37687)>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 40716), raddr=('127.0.0.1', 37687)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 40716), raddr=('127.0.0.1', 37687)>: None
+    | 
+    +------------------------------------
+_ test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=29>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=27>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.14/asyncio/selector_events.py", line 875, in __del__
+    |     _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=26>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x710b6197e2a0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=29, family=2, type=1, proto=6, laddr=('127.0.0.1', 32928), raddr=('127.0.0.1', 35963)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=29, family=2, type=1, proto=6, laddr=('127.0.0.1', 32928), raddr=('127.0.0.1', 35963)>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=27, family=2, type=1, proto=6, laddr=('127.0.0.1', 32920), raddr=('127.0.0.1', 35963)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=27, family=2, type=1, proto=6, laddr=('127.0.0.1', 32920), raddr=('127.0.0.1', 35963)>: None
+    | 
+    +---------------- 6 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/marketdata/support.py", line 152, in run_async
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 32904), raddr=('127.0.0.1', 35963)>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=26, family=2, type=1, proto=6, laddr=('127.0.0.1', 32904), raddr=('127.0.0.1', 35963)>: None
+    | 
+    +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+DEFAULT_REAPER_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 35, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 43, "deallocator_events": 39, "grade": "UNKNOWN", "incomplete": true, "overflow": false, "tools_restored": true, "unclosed_rows": [{"allocation_fd": null, "allocation_frames": [], "allocation_linked": false, "allocation_thread": null, "event": "original_unclosed_deallocator", "event_thread": 124293717750656, "original_transport_protocol": {"class": "StreamProtocol", "module": "anyio._backends._asyncio"}, "state": {"closing": false, "fd": -1, "loop_absent": false, "loop_closed": true, "server_accepted": false, "socket_present": true}}, {"allocation_fd": null, "allocation_frames": [], "allocation_linked": false, "allocation_thread": null, "event": "original_unclosed_deallocator", "event_thread": 124293717750656, "original_transport_protocol": {"class": "StreamProtocol", "module": "anyio._backends._asyncio"}, "state": {"closing": false, "fd": -1, "loop_absent": false, "loop_closed": true, "server_accepted": false, "socket_present": true}}, {"allocation_fd": null, "allocation_frames": [], "allocation_linked": false, "allocation_thread": null, "event": "original_unclosed_deallocator", "event_thread": 124293717750656, "original_transport_protocol": {"class": "StreamProtocol", "module": "anyio._backends._asyncio"}, "state": {"closing": false, "fd": -1, "loop_absent": false, "loop_closed": true, "server_accepted": false, "socket_present": true}}]}
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store] _
+
+path = PosixPath('/work/src/trader/marketdata/candle_store.py')
+
+    @pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
+    def test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below(
+        path: Path,
+    ) -> None:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for name in imported_names(tree):
+>           assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E           AssertionError: candle_store imports sys
+E           assert 'sys' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})
+
+tests/unit/marketdata/test_static_rules.py:141: AssertionError
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session] _
+
+path = PosixPath('/work/src/trader/marketdata/session.py')
+
+    @pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
+    def test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below(
+        path: Path,
+    ) -> None:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for name in imported_names(tree):
+>           assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E           AssertionError: session imports weakref
+E           assert 'weakref' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})
+
+tests/unit/marketdata/test_static_rules.py:141: AssertionError
+_ test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe] _
+
+path = PosixPath('/work/src/trader/marketdata/universe.py')
+
+    @pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
+    def test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below(
+        path: Path,
+    ) -> None:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for name in imported_names(tree):
+>           assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
+E           AssertionError: universe imports sys
+E           assert 'sys' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})
+
+tests/unit/marketdata/test_static_rules.py:141: AssertionError
+_____________ test_nothing_sleeps_and_nothing_reads_the_host_clock _____________
+
+    def test_nothing_sleeps_and_nothing_reads_the_host_clock() -> None:
+        banned = {"sleep", "time", "time_ns", "monotonic", "now", "utcnow", "today"}
+        for name, tree in trees().items():
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call):
+                    called = (
+                        node.func.attr
+                        if isinstance(node.func, ast.Attribute)
+                        else getattr(node.func, "id", "")
+                    )
+>                   assert called not in banned, f"{name} calls {called}"
+E                   AssertionError: session calls monotonic
+E                   assert 'monotonic' not in {'utcnow', 'now', 'today', 'monotonic', 'time_ns', 'sleep', 'time'}
+
+tests/unit/marketdata/test_static_rules.py:176: AssertionError
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+
+    def test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter() -> None:
+>       code, loaded = _runtime_probe(
+            "from pathlib import Path\n"
+            "from tempfile import TemporaryDirectory\n"
+            "from tests.unit.ctl.risk_support import "
+            "ScenarioRiskWiring,run_risk_check,scenario_intent\n"
+            "with TemporaryDirectory() as directory:\n"
+            "    path=Path(directory)/'intent.json'\n"
+            "    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n"
+            "    wiring=ScenarioRiskWiring()\n"
+            "    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),"
+            "'--wait-s','10','--equity','10000'])\n"
+            "    assert result_code==0,(result_code,out,err,wiring.results)\n"
+            "    assert wiring.runtime is not None and wiring.hub is not None\n"
+            "    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n"
+            "    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n"
+        )
+
+tests/architecture/test_ctl_risk_scope.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = 'from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRi...ub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n'
+
+    def _runtime_probe(script: str) -> tuple[int, list[str]]:
+        """Cold interpreter evidence; never clear, stub or remove credential sys.modules entries."""
+        marker = "CTL_RISK_CLOSURE="
+        code = (
+            "import json, sys\n"
+            f"sys.path[:0] = {[str(SRC_ROOT), str(SRC_ROOT.parent)]!r}\n"
+            "result_code = 0\n"
+            f"{script}\n"
+            f"print({marker!r} + json.dumps([result_code, sorted(sys.modules)]))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+            check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 12, in <module>
+E             assert result_code==0,(result_code,out,err,wiring.results)
+E                    ^^^^^^^^^^^^^^
+E         AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\nguard facts: OFFLINE (dry run)\nbook: PAPER\ndecision: REJECTED\ncodes: RISK.CALC_FAILURE\nbinding constraint: none\n  quantity                    unknown\n  notional USD                unknown\n  effective leverage          unknown\n  margin                      unknown\n  liquidation price estimate  unknown\n  liquidation distance        unknown\n  required liquidation distance unknown\nrequest weight used: 184\n', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e188da6f4edd184385356ad31873c666b2e830e799859c1234f560e431e14ca7', derived_hash=None, engine_version='p4-r11-preview', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('DRY_RUN_FAULT/collection: fault identity hash, not source evidence',))), used_request_weight=184, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (3, \'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation distance        unknown\\n  required liquidation distance unknown\\nrequest weight used: 184\\n\', \'\', [CheckResult(verdict=RiskVerdict(intent_id=\'ti_J02WC314PP7HE3S7PNVZS58E0F\', book=<RiskBook.PAPER: \'PAPER\'>, venue=<ContractVenue.USD_M: \'USD_M\'>, effect=<IntentEffect.RISK_INCREASING: \'RISK_INCREASING\'>, decision=<VerdictDecision.REJECTED: \'REJECTED\'>, reason_codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash=\'e188da6f4edd184385356ad31873c666b2e830e799859c1234f560e431e14ca7\', derived_hash=None, engine_version=\'p4-r11-preview\', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: \'RISK.CALC_FAILURE\'>,), notes=(\'DRY_RUN_FAULT/collection: fault identity hash, not source evidence\',))), used_request_weight=184, public_data_gaps=(), guard_note=\'guard facts: OFFLINE (dry run)\')])\n').returncode
+
+tests/architecture/test_ctl_risk_scope.py:463: AssertionError
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate.../work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 811 files, 8656 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle BROKEN
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database BROKEN
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         AR-B-10: the Core brain stays within its declared import boundary KEPT
+E         AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E         AR-P-10: plans import only their own package and L0 ports KEPT
+E         AR-P-10: only the service composes intelligence and plans KEPT
+E         
+E         Contracts: 29 kept, 3 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-D-01: core sub-packages form no import cycle
+E         -----------------------------------------------
+E         
+E         No cycles are allowed in trader.
+E         It could be made acyclic by removing 1 dependency:
+E         
+E         - .risk -> .store (1 import)
+E         
+E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E         
+E         AR-P-04: the risk engine imports no other core package and no satellite
+E         -----------------------------------------------------------------------
+E         
+E         trader.risk is not allowed to import trader.store:
+E         
+E         -   trader.risk.paper_prepared -> trader.store.runtime (l.35)
+E         
+E         
+E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.
+E         
+E         AR-P-05: simulation and paper never reach Binance or a database
+E         ---------------------------------------------------------------
+E         
+E         trader.adapters.paper is not allowed to import sqlite3:
+E         
+E         -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)
+E             trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)
+E             trader.risk.paper_prepared -> trader.store.runtime (l.35)
+E             trader.store.runtime -> sqlite3 (l.11)
+E         
+E         
+E         P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'BROKEN', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'BROKEN', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=811, edges=8656, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 811 files, 8656 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite BROKEN\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database BROKEN\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 29 kept, 3 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 1 dependency:\n\n- .risk -> .store (1 import)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nAR-P-04: the risk engine imports no other core package and no satellite\n-----------------------------------------------------------------------\n\ntrader.risk is not allowed to import trader.store:\n\n-   trader.risk.paper_prepared -> trader.store.runtime (l.35)\n\n\nAR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.\n\nAR-P-05: simulation and paper never reach Binance or a database\n---------------------------------------------------------------\n\ntrader.adapters.paper is not allowed to import sqlite3:\n\n-   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)\n    trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)\n    trader.risk.paper_prepared -> trader.store.runtime (l.35)\n    trader.store.runtime -> sqlite3 (l.11)\n\n\nP5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "b0b7b55abae78aff7632fedcaab00abb7f6cf0929a5ba1013f0c89d860f812fa"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "0edb7a1f63780a07930d6964bdf193754fe1069e071994de79f55d4266aaf90b"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+
+tests/architecture/test_import_contracts.py:172: AssertionError
+_________ test_no_import_time_side_effect_and_no_mutable_global_in_src _________
+
+    def test_no_import_time_side_effect_and_no_mutable_global_in_src() -> None:
+>       assert _render(scan_files(scan_import_time_state, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:2421 [HYG-1] statement runs at import', 'src/trader/admin/ctl/clock_service.py:2422 [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:2423 [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:2424 [HYG-1] Delete at module level', 'src/trader/admin/ctl/market_source.py:4338 [HYG-1] statement runs at import', 'src/trader/admin/ctl/market_source.py:4339 [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:1504 [HYG-1] Raise at module level', 'src/trader/admin/ctl/virtual_account.py:1564 [HYG-1] Delete at module level', 'src/trader/admin/ctl/virtual_account.py:2832 [HYG-1] AugAssign at module level', 'src/trader/execution/settings_writes.py:441 [HYG-1] Delete at module level', 'src/trader/execution/settings_writes.py:495 [HYG-1] Delete at module level', 'src/trader/marketdata/candle_store.py:2480 [HYG-1] statement runs at import', 'src/trader/marketdata/session.py:2119 [HYG-1] Raise at module level', 'src/trader/marketdata/session.py:2785 [HYG-1] Delete at module level', 'src/trader/marketdata/session.py:2803 [HYG-1] statement runs at import', 'src/trader/marketdata/universe.py:732 [HYG-1] statement runs at import', 'src/trader/recon/recovery.py:886 [HYG-1] Delete at module level', 'src/trader/risk/__init__.py:210 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:3676 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:3874 [HYG-1] Delete at module level', 'src/trader/risk/engine.py:3912 [HYG-1] Delete at module level', 'src/trader/risk/memory_store.py:3168 [HYG-1] Delete at module level', 'src/trader/risk/memory_store.py:3169 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:953 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:2218 [HYG-1] statement runs at import', 'src/trader/risk/native_paper.py:3382 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:5648 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:5939 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6056 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6633 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:6695 [HYG-1] statement runs at import', 'src/trader/risk/native_paper.py:7376 [HYG-1] Delete at module level', 'src/trader/risk/native_paper.py:7382 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7388 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7401 [HYG-1] Raise at module level', 'src/trader/risk/native_paper.py:7402 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:7406 [HYG-1] For at module level', 'src/trader/risk/native_paper.py:7431 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:1842 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1853 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:1950 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1956 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1969 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:1970 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:1974 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:2003 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2011 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2019 [HYG-1] Raise at module level', 'src/trader/risk/paper_prepared.py:2020 [HYG-1] For at module level', 'src/trader/risk/paper_prepared.py:2045 [HYG-1] statement runs at import', 'src/trader/risk/paper_prepared.py:2049 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:3308 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4473 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4474 [HYG-1] Delete at module level', 'src/trader/risk/paper_prepared.py:4528 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:880 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6326 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6327 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6328 [HYG-1] Delete at module level', 'src/trader/store/repos/paper.py:6389 [HYG-1] statement runs at import', 'src/trader/store/repos/paper_risk.py:1979 [HYG-1] Delete at module level', 'src/trader/store/runtime.py:1027 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1059 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1069 [HYG-1] Raise at module level', 'src/trader/store/runtime.py:1070 [HYG-1] For at module level', 'src/trader/store/runtime.py:1073 [HYG-1] For at module level', 'src/trader/sys/service/paper_clock.py:757 [HYG-1] For at module level', 'src/trader/sys/service/paper_clock.py:950 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_entry_publication.py:45 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_entry_publication.py:46 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_entry_publication.py:49 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_financial_source.py:252 [HYG-2] mutable global _FUNDING', 'src/trader/sys/service/paper_financial_source.py:255 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_financial_source.py:257 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_financial_source.py:477 [HYG-2] mutable global _PRIMARY_QUERY_CAPTURES', 'src/trader/sys/service/paper_financial_source.py:7841 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_plans.py:104 [HYG-1] Raise at module level', 'src/trader/sys/service/paper_plans.py:105 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_plans.py:1359 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_protection_source.py:159 [HYG-2] mutable global _ORIGINS', 'src/trader/sys/service/paper_protection_source.py:160 [HYG-2] mutable global _STAGES', 'src/trader/sys/service/paper_protection_source.py:1450 [HYG-2] mutable global _RECEIVER_QUERIES', 'src/trader/sys/service/paper_recovery.py:1000 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_recovery.py:1008 [HYG-1] Delete at module level', 'src/trader/sys/service/paper_runtime.py:1141 [HYG-1] statement runs at import', 'src/trader/sys/service/paper_service.py:2827 [HYG-1] statement runs at import', 'src/trader_domain/exec_plan.py:900 [HYG-1] Delete at module level', 'src/trader_domain/exec_plan.py:940 [HYG-1] Delete at module level', 'src/trader_domain/market_source.py:1956 [HYG-1] Raise at module level', 'src/trader_domain/market_source.py:1959 [HYG-1] For at module level', 'src/trader_domain/market_source.py:2030 [HYG-1] Raise at module level', 'src/trader_domain/risk_evaluate.py:4211 [HYG-1] Delete at module level', 'src/trader_domain/risk_evaluate.py:4251 [HYG-1] Delete at module level', 'src/trader_domain/venues.py:721 [HYG-1] Delete at module level'] == []
+E         
+E         Left contains 95 more items, first extra item: 'src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/paper/state.py:203 [HYG-1] Delete at module level',
+E         +     'src/trader/admin/ctl/clock_service.py:2421 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/admin/ctl/clock_service.py:2422 [HYG-1] Delete at module level',
+E         +     'src/trader/admin/ctl/clock_service.py:2423 [HYG-1] Delete at module level',
+E         +     'src/trader/admin/ctl/clock_service.py:2424 [HYG-1] Delete at module level',
+E         +     'src/trader/admin/ctl/market_source.py:4338 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/admin/ctl/market_source.py:4339 [HYG-1] Delete at module level',
+E         +     'src/trader/admin/ctl/virtual_account.py:1504 [HYG-1] Raise at module '
+E         +     'level',
+E         +     'src/trader/admin/ctl/virtual_account.py:1564 [HYG-1] Delete at module '
+E         +     'level',
+E         +     'src/trader/admin/ctl/virtual_account.py:2832 [HYG-1] AugAssign at module '
+E         +     'level',
+E         +     'src/trader/execution/settings_writes.py:441 [HYG-1] Delete at module '
+E         +     'level',
+E         +     'src/trader/execution/settings_writes.py:495 [HYG-1] Delete at module '
+E         +     'level',
+E         +     'src/trader/marketdata/candle_store.py:2480 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/marketdata/session.py:2119 [HYG-1] Raise at module level',
+E         +     'src/trader/marketdata/session.py:2785 [HYG-1] Delete at module level',
+E         +     'src/trader/marketdata/session.py:2803 [HYG-1] statement runs at import',
+E         +     'src/trader/marketdata/universe.py:732 [HYG-1] statement runs at import',
+E         +     'src/trader/recon/recovery.py:886 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/__init__.py:210 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/engine.py:3676 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/engine.py:3874 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/engine.py:3912 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/memory_store.py:3168 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/memory_store.py:3169 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:953 [HYG-1] For at module level',
+E         +     'src/trader/risk/native_paper.py:2218 [HYG-1] statement runs at import',
+E         +     'src/trader/risk/native_paper.py:3382 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:5648 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/native_paper.py:5939 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:6056 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:6633 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:6695 [HYG-1] statement runs at import',
+E         +     'src/trader/risk/native_paper.py:7376 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/native_paper.py:7382 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/native_paper.py:7388 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/native_paper.py:7401 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/native_paper.py:7402 [HYG-1] For at module level',
+E         +     'src/trader/risk/native_paper.py:7406 [HYG-1] For at module level',
+E         +     'src/trader/risk/native_paper.py:7431 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:1842 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:1853 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:1950 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:1956 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:1969 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:1970 [HYG-1] For at module level',
+E         +     'src/trader/risk/paper_prepared.py:1974 [HYG-1] For at module level',
+E         +     'src/trader/risk/paper_prepared.py:2003 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:2011 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:2019 [HYG-1] Raise at module level',
+E         +     'src/trader/risk/paper_prepared.py:2020 [HYG-1] For at module level',
+E         +     'src/trader/risk/paper_prepared.py:2045 [HYG-1] statement runs at import',
+E         +     'src/trader/risk/paper_prepared.py:2049 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:3308 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:4473 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:4474 [HYG-1] Delete at module level',
+E         +     'src/trader/risk/paper_prepared.py:4528 [HYG-1] Delete at module level',
+E         +     'src/trader/store/repos/paper.py:880 [HYG-1] Delete at module level',
+E         +     'src/trader/store/repos/paper.py:6326 [HYG-1] Delete at module level',
+E         +     'src/trader/store/repos/paper.py:6327 [HYG-1] Delete at module level',
+E         +     'src/trader/store/repos/paper.py:6328 [HYG-1] Delete at module level',
+E         +     'src/trader/store/repos/paper.py:6389 [HYG-1] statement runs at import',
+E         +     'src/trader/store/repos/paper_risk.py:1979 [HYG-1] Delete at module level',
+E         +     'src/trader/store/runtime.py:1027 [HYG-1] Raise at module level',
+E         +     'src/trader/store/runtime.py:1059 [HYG-1] Raise at module level',
+E         +     'src/trader/store/runtime.py:1069 [HYG-1] Raise at module level',
+E         +     'src/trader/store/runtime.py:1070 [HYG-1] For at module level',
+E         +     'src/trader/store/runtime.py:1073 [HYG-1] For at module level',
+E         +     'src/trader/sys/service/paper_clock.py:757 [HYG-1] For at module level',
+E         +     'src/trader/sys/service/paper_clock.py:950 [HYG-1] Delete at module level',
+E         +     'src/trader/sys/service/paper_entry_publication.py:45 [HYG-1] Raise at '
+E         +     'module level',
+E         +     'src/trader/sys/service/paper_entry_publication.py:46 [HYG-1] statement '
+E         +     'runs at import',
+E         +     'src/trader/sys/service/paper_entry_publication.py:49 [HYG-1] Raise at '
+E         +     'module level',
+E         +     'src/trader/sys/service/paper_financial_source.py:252 [HYG-2] mutable '
+E         +     'global _FUNDING',
+E         +     'src/trader/sys/service/paper_financial_source.py:255 [HYG-1] Raise at '
+E         +     'module level',
+E         +     'src/trader/sys/service/paper_financial_source.py:257 [HYG-1] Delete at '
+E         +     'module level',
+E         +     'src/trader/sys/service/paper_financial_source.py:477 [HYG-2] mutable '
+E         +     'global _PRIMARY_QUERY_CAPTURES',
+E         +     'src/trader/sys/service/paper_financial_source.py:7841 [HYG-1] Delete at '
+E         +     'module level',
+E         +     'src/trader/sys/service/paper_plans.py:104 [HYG-1] Raise at module level',
+E         +     'src/trader/sys/service/paper_plans.py:105 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/sys/service/paper_plans.py:1359 [HYG-1] Delete at module level',
+E         +     'src/trader/sys/service/paper_protection_source.py:159 [HYG-2] mutable '
+E         +     'global _ORIGINS',
+E         +     'src/trader/sys/service/paper_protection_source.py:160 [HYG-2] mutable '
+E         +     'global _STAGES',
+E         +     'src/trader/sys/service/paper_protection_source.py:1450 [HYG-2] mutable '
+E         +     'global _RECEIVER_QUERIES',
+E         +     'src/trader/sys/service/paper_recovery.py:1000 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/sys/service/paper_recovery.py:1008 [HYG-1] Delete at module '
+E         +     'level',
+E         +     'src/trader/sys/service/paper_runtime.py:1141 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader/sys/service/paper_service.py:2827 [HYG-1] statement runs at '
+E         +     'import',
+E         +     'src/trader_domain/exec_plan.py:900 [HYG-1] Delete at module level',
+E         +     'src/trader_domain/exec_plan.py:940 [HYG-1] Delete at module level',
+E         +     'src/trader_domain/market_source.py:1956 [HYG-1] Raise at module level',
+E         +     'src/trader_domain/market_source.py:1959 [HYG-1] For at module level',
+E         +     'src/trader_domain/market_source.py:2030 [HYG-1] Raise at module level',
+E         +     'src/trader_domain/risk_evaluate.py:4211 [HYG-1] Delete at module level',
+E         +     'src/trader_domain/risk_evaluate.py:4251 [HYG-1] Delete at module level',
+E         +     'src/trader_domain/venues.py:721 [HYG-1] Delete at module level',
+E         + ]
+
+tests/architecture/test_tripwires.py:1266: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]
+FAILED tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]
+FAILED tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]
+FAILED tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+9 failed, 1705 passed in 1061.91s (0:17:41)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T15:30:11.209803+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 521188, "steps": {"snapshot": {"exit": 0, "seconds": 56.0, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1065.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 1705}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]", "kind": "failed", "fingerprint": "acfe3cf4e5a58c54cb63c71f6cbb96d78ef65fb74caf2b2e95d5a3bf356dcff9", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=29>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=28>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}, {"id": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]", "kind": "failed", "fingerprint": "8d45a2e303179f46fd409ebdb1ed0ee6efe46cb45f9e4f06cb431acfe2f81882", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (6 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=29>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__", "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)", "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=27>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]", "kind": "failed", "fingerprint": "615e7e5edf1dd82d4cbd864cf0dddf586891449fa06e060a1642a49ad92f638c", "lines": ["E           AssertionError: candle_store imports sys", "E           assert 'sys' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]", "kind": "failed", "fingerprint": "6bf6562d3d8088edf62078addc9f6e50687923d38ada3718e06c7be689955ff3", "lines": ["E           AssertionError: session imports weakref", "E           assert 'weakref' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]", "kind": "failed", "fingerprint": "235fd174ce0febd886ead1199eafe83d09e70f83e6fbd107a0e15b16980fefce", "lines": ["E           AssertionError: universe imports sys", "E           assert 'sys' in frozenset({'types', 'decimal', 'typing', 'array', 'pydantic', 'collections', 'bisect', 'asyncio', 'trader', 'heapq', 'trader_domain', 'math', 'dataclasses', 'enum'})"]}, {"id": "tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock", "kind": "failed", "fingerprint": "24cb9c417a7dc99394f31a009827ff0e04cb4aa57d65a64eb38fadea3b36fa8f", "lines": ["E                   AssertionError: session calls monotonic", "E                   assert 'monotonic' not in {'utcnow', 'now', 'today', 'monotonic', 'time_ns', 'sleep', 'time'}"]}, {"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "75453233085ef8a331328273472f2329bd9335b5e7b462767273aaf1ebf73d01", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert result_code==0,(result_code,out,err,wiring.results)", "E                    ^^^^^^^^^^^^^^", "E         AssertionError: (3, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidati", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "1474efa212c144ca84ea66c2048391aa4a3a6f46bb8a497bc5a11cfbe68b3f45", "lines": ["E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra", "E", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 811 files, 8656 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: credential backends stay within the admin package KEPT", "E         AR-D-01: core sub-packages form no import cycle BROKEN", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite BROKEN", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-B-01: cipher and KDF primitives stay in admin KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database BROKEN", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E         AR-B-10: the Core brain stays within its declared import boundary KEPT", "E         AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E         AR-P-10: plans import only their own package and L0 ports KEPT", "E         AR-P-10: only the service composes intelligence and plans KEPT", "E", "E         Contracts: 29 kept, 3 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-D-01: core sub-packages form no import cycle", "E         -----------------------------------------------", "E", "E         No cycles are allowed in trader.", "E         It could be made acyclic by removing 1 dependency:", "E", "E         - .risk -> .store (1 import)", "E", "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E         AR-P-04: the risk engine imports no other core package and no satellite", "E         -----------------------------------------------------------------------", "E", "E         trader.risk is not allowed to import trader.store:", "E", "E         -   trader.risk.paper_prepared -> trader.store.runtime (l.35)", "E", "E", "E         AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satelli", "E", "E         AR-P-05: simulation and paper never reach Binance or a database", "E         ---------------------------------------------------------------", "E", "E         trader.adapters.paper is not allowed to import sqlite3:", "E", "E         -   trader.adapters.paper.venue -> trader.risk.native_paper (l.24)", "E             trader.risk.native_paper -> trader.risk.paper_prepared (l.154, l.3465, l.3860, l.4552, l.4563, l.4816)", "E             trader.risk.paper_prepared -> trader.store.runtime (l.35)", "E             trader.store.runtime -> sqlite3 (l.11)", "E", "E"]}, {"id": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src", "kind": "failed", "fingerprint": "343c97ff803c2d18c0a82226a06b7404427a0bcbb2c79e476db077546684dda0", "lines": ["E       AssertionError: assert ['src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] statement runs at import', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level', 'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',", "E", "E         Left contains 95 more items, first extra item: 'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/paper/state.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] statement runs at '", "E         +     'import',", "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/admin/ctl/clock_service.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/admin/ctl/market_source.py:N [HYG-1] statement runs at '", "E         +     'import',", "E         +     'src/trader/admin/ctl/market_source.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Raise at module '", "E         +     'level',", "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] Delete at module '", "E         +     'level',", "E         +     'src/trader/admin/ctl/virtual_account.py:N [HYG-1] AugAssign at module '", "E         +     'level',", "E         +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '", "E         +     'level',", "E         +     'src/trader/execution/settings_writes.py:N [HYG-1] Delete at module '", "E         +     'level',", "E         +     'src/trader/marketdata/candle_store.py:N [HYG-1] statement runs at '", "E         +     'import',", "E         +     'src/trader/marketdata/session.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/marketdata/session.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/marketdata/session.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/marketdata/universe.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/recon/recovery.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/__init__.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/engine.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/memory_store.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/memory_store.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/native_paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] For at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/risk/paper_prepared.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/repos/paper.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/repos/paper.py:N [HYG-1] statement runs at import',", "E         +     'src/trader/store/repos/paper_risk.py:N [HYG-1] Delete at module level',", "E         +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',", "E         +     'src/trader/store/runtime.py:N [HYG-1] Raise at module level',"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]
+  - failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]
+  - failed: tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+RED VIEWFIX-d4fb-B: pytest-B: 10 finding(s)

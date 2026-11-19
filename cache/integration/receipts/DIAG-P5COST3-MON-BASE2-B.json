@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-base71c",
+ "label": "DIAG-P5COST3-MON-BASE2-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P5COST3-MON-BASE2-B",
+  "--",
+  "--tb=short",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled"
+ ],
+ "before": {
+  "utc": "2026-11-19T14:37:54Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "after": {
+  "utc": "2026-11-19T14:40:20Z",
+  "head": "71df17530972209c2d7a3b6c53dffa389cc2622c",
+  "tree": "650f8dc874ee04c263294eac6bea4b5da0cdfa6b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "28f68de9a508bb72c3e80db152fef244b0a469d8a5e1ad5daf5580293ade4c38"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "RED DIAG-P5COST3-MON-BASE2-B: pytest-B: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

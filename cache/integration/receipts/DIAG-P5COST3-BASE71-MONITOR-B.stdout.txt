@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+..                                                                       [100%]
+2 passed in 16.47s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T14:35:14.572734+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 218952, "steps": {"snapshot": {"exit": 0, "seconds": 75.4, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 19.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P5COST3-BASE71-MONITOR-B: pytest-B

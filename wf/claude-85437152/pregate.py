@@ -16,7 +16,7 @@ imports, module aliases, re-exports; transitive), AST only, no imports or Docker
 Exit 0 only when 1-5 and 7 pass; it then prints the focused-leg command for the affected tests (run it with
 _wf/claude-85437152/run_with_receipt.py) which must be GREEN before the full gate starts.
 """
-import ast, hashlib, json, re, subprocess, sys, tomllib
+import ast, hashlib, json, re, shutil, subprocess, sys, tomllib
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -293,9 +293,18 @@ def _main_with_oracle(oracle_guard):
             if r.returncode != 0:
                 failures.append(f"ruff {' '.join(args)}:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
         if "--no-mypy" not in sys.argv:
-            r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if r.returncode != 0:
-                failures.append("mypy --strict:\n  " + "\n  ".join(r.stdout.strip().splitlines()[-15:]))
+            # Fresh cache per run (2026-11-19): a stale incremental .cache/mypy reported 5 false
+            # FunctionType.__builtins__ errors twice (carrier 70778d3bf8, cost-repair-3 c213ff511); a fresh
+            # cache gave none. The verdict must not depend on any earlier cache state, either way.
+            fresh = Path(wt) / ".cache" / "mypy-pregate-run"
+            shutil.rmtree(fresh, ignore_errors=True)
+            if fresh.exists():
+                failures.append(f"mypy --strict: could not clear the per-run cache {fresh}")
+            else:
+                r = subprocess.run([str(VENV / "python.exe"), "-m", "mypy", "--strict", "--cache-dir", str(fresh), *py], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                shutil.rmtree(fresh, ignore_errors=True)
+                if r.returncode != 0:
+                    failures.append("mypy --strict:\n  " + "\n  ".join((r.stdout + r.stderr).strip().splitlines()[-15:]))
     # 4 safe-box MANIFEST (TW1) against committed bytes
     if MANIFEST in tracked:
         rows = {row["path"]: row for row in tomllib.loads(text(MANIFEST))["file"]}

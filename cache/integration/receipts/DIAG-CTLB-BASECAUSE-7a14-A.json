@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-ctlb-diag",
+ "label": "DIAG-CTLB-BASECAUSE-7a14-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CTLB-BASECAUSE-7a14-A",
+  "--",
+  "tests/unit/ctl/test_diag_ctl_bridge_cause.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:19:07Z",
+  "head": "7a144c3ee18ab43edf5cce869e163e7a8fe8778b",
+  "tree": "64dd1e64032e7cc4d07b73e31eafb4dd1d8fd852",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "75f6c442ca4296a559b4873cb311cf46fc858c411c0b5a7eca24607e89adc574"
+ },
+ "after": {
+  "utc": "2026-11-19T15:23:44Z",
+  "head": "7a144c3ee18ab43edf5cce869e163e7a8fe8778b",
+  "tree": "64dd1e64032e7cc4d07b73e31eafb4dd1d8fd852",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "75f6c442ca4296a559b4873cb311cf46fc858c411c0b5a7eca24607e89adc574"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/ctl/test_diag_ctl_bridge_cause.py::test_diag_ctl_bridge_cause",
+  "RED DIAG-CTLB-BASECAUSE-7a14-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

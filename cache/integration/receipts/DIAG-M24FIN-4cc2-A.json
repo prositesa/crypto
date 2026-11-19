@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/m24-fA",
+ "label": "DIAG-M24FIN-4cc2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-M24FIN-4cc2-A",
+  "--",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T14:01:08Z",
+  "head": "4cc2026ba4b098aac12d5a3c1abe37f35b3f4606",
+  "tree": "67f553e7565147b8e5305dcdb8bf02a2f8040e3e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "0fdb8f509ea6ccf30fec0ed1a7d41cdee64060ba285d46c3c258e56e74f8a009"
+ },
+ "after": {
+  "utc": "2026-11-19T14:08:11Z",
+  "head": "4cc2026ba4b098aac12d5a3c1abe37f35b3f4606",
+  "tree": "67f553e7565147b8e5305dcdb8bf02a2f8040e3e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "0fdb8f509ea6ccf30fec0ed1a7d41cdee64060ba285d46c3c258e56e74f8a009"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_original_hub_snapshot_reaches_native_cache_and_original_collector_without_publication",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "RED DIAG-M24FIN-4cc2-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

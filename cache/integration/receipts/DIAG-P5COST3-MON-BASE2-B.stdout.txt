@@ -1,0 +1,104 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --tb=short tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_native_configuration_local_monitoring_diagnostic _____________
+src/trader/sys/service/retained_job.py:99: in collect
+    return await self._collect()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:86: in _collect
+    result = await asyncio.shield(bridge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_paper_runtime.py:1483: in scenario
+    view = await configuration.activate_initial_async()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/paper_config.py:2534: in activate_initial_async
+    result = await publisher._configuration(work)  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:1022: in _publish_configuration
+    result = await self._observe(
+src/trader/sys/service/paper_runtime.py:870: in _observe
+    outcome = await self._job.collect(deadline_ns=deadline)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:98: in collect
+    async with asyncio.timeout(self._seconds(deadline_ns)):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+
+During handling of the above exception, another exception occurred:
+tests/unit/service/test_paper_runtime.py:2254: in test_native_configuration_local_monitoring_diagnostic
+    test_native_configuration_production_default_500_unprofiled(tmp_path)
+tests/unit/service/test_paper_runtime.py:2126: in test_native_configuration_production_default_500_unprofiled
+    test_native_configuration_full_activation_and_same_task_source_read(
+tests/unit/service/test_paper_runtime.py:1622: in test_native_configuration_full_activation_and_same_task_source_read
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:1620: in scenario
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:1023: in <lambda>
+    lambda: backend.publish(work), wait_ms=self._read_wait, work=work
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/native_paper.py:2473: in publish
+    result = self._publish(work)
+             ^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2931: in _publish_native_decision
+    return self._publish_native_configuration(work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2106: in _publish_native_configuration
+    configured.check_generation(deadline_ns=deadline)
+src/trader/risk/paper_config.py:2422: in check_generation
+    self._current()
+src/trader/risk/paper_config.py:2414: in _current
+    raise PaperConfigurationUnavailable("native configuration is not this current source")
+E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source
+----------------------------- Captured stdout call -----------------------------
+PAPER_LOCAL_MONITORING_DIAGNOSTIC {"format":"trader.test-only.cfg-local-monitor.v1","observer_overhead":true,"performance_acceptance":false,"inclusive_overlapping_do_not_sum":true,"exception_hierarchy_unknown":true,"overflow_unknown":false,"event_count":1094,"own_tool_cleanup":true,"original_method_identities":true,"publication_intervals":[{"id":1,"thread":134925070493376,"classification":"COMPLETED_SAME_THREAD","elapsed_ns":524933767,"ambiguous_or_recursive":false,"open_depth_unknown":0}],"publication_buckets":[{"interval":1,"label":"store_publish","classification":"COMPLETED_SAME_THREAD","starts":1,"returns":1,"completed_inclusive_ns":524933767,"completed_max_ns":524933767,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"verified_replay","classification":"COMPLETED_SAME_THREAD","starts":2,"returns":2,"completed_inclusive_ns":154484581,"completed_max_ns":139221546,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"canonical_encode","classification":"COMPLETED_SAME_THREAD","starts":94,"returns":94,"completed_inclusive_ns":43154296,"completed_max_ns":2437018,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"risk_copy","classification":"COMPLETED_SAME_THREAD","starts":26,"returns":26,"completed_inclusive_ns":99885317,"completed_max_ns":5754693,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"activation_encode","classification":"COMPLETED_SAME_THREAD","starts":9,"returns":9,"completed_inclusive_ns":158240652,"completed_max_ns":21195705,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"risk_record","classification":"COMPLETED_SAME_THREAD","starts":10,"returns":10,"completed_inclusive_ns":69567506,"completed_max_ns":9816523,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"activation_decode","classification":"COMPLETED_SAME_THREAD","starts":6,"returns":6,"completed_inclusive_ns":223827095,"completed_max_ns":40168082,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"match_record","classification":"COMPLETED_SAME_THREAD","starts":1,"returns":1,"completed_inclusive_ns":62731500,"completed_max_ns":62731500,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"configuration_journal","classification":"COMPLETED_SAME_THREAD","starts":1,"returns":1,"completed_inclusive_ns":114354189,"completed_max_ns":114354189,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0},{"interval":1,"label":"physical_accounting","classification":"COMPLETED_SAME_THREAD","starts":1,"returns":1,"completed_inclusive_ns":171294,"completed_max_ns":171294,"boundary_mismatch_unknown":0,"unreturned_start_unknown":0}],"rows":[{"label":"canonical_encode","thread":134925241414528,"starts":38,"returns":38,"completed_inclusive_ns":11590113,"completed_max_ns":1172397,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"canonical_encode","thread":134925078886080,"starts":27,"returns":27,"completed_inclusive_ns":7327150,"completed_max_ns":1157496,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"canonical_encode","thread":134925070493376,"starts":405,"returns":405,"completed_inclusive_ns":131970666,"completed_max_ns":2437018,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"verified_replay","thread":134925070493376,"starts":9,"returns":9,"completed_inclusive_ns":526622209,"completed_max_ns":217944768,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"risk_copy","thread":134925078886080,"starts":3,"returns":3,"completed_inclusive_ns":7917931,"completed_max_ns":2835109,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"risk_record","thread":134925078886080,"starts":1,"returns":1,"completed_inclusive_ns":5891748,"completed_max_ns":5891748,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"canonical_encode","thread":134924854097600,"starts":4,"returns":4,"completed_inclusive_ns":975785,"completed_max_ns":273926,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"store_configuration","thread":134924854097600,"starts":1,"returns":0,"completed_inclusive_ns":0,"completed_max_ns":0,"unmatched_return_unknown":0,"open_start_unknown":1},{"label":"owner_generation","thread":134924854097600,"starts":2,"returns":1,"completed_inclusive_ns":9567272,"completed_max_ns":9567272,"unmatched_return_unknown":0,"open_start_unknown":1},{"label":"source_generation","thread":134924854097600,"starts":1,"returns":1,"completed_inclusive_ns":3908020,"completed_max_ns":3908020,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"core_observation","thread":134924854097600,"starts":1,"returns":1,"completed_inclusive_ns":798160,"completed_max_ns":798160,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"store_preflight","thread":134925070493376,"starts":1,"returns":1,"completed_inclusive_ns":19923633,"completed_max_ns":19923633,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"store_publish","thread":134925070493376,"starts":1,"returns":1,"completed_inclusive_ns":524933767,"completed_max_ns":524933767,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"risk_copy","thread":134925070493376,"starts":26,"returns":26,"completed_inclusive_ns":99885317,"completed_max_ns":5754693,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"activation_encode","thread":134925070493376,"starts":9,"returns":9,"completed_inclusive_ns":158240652,"completed_max_ns":21195705,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"risk_record","thread":134925070493376,"starts":10,"returns":10,"completed_inclusive_ns":69567506,"completed_max_ns":9816523,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"activation_decode","thread":134925070493376,"starts":6,"returns":6,"completed_inclusive_ns":223827095,"completed_max_ns":40168082,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"match_record","thread":134925070493376,"starts":1,"returns":1,"completed_inclusive_ns":62731500,"completed_max_ns":62731500,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"configuration_journal","thread":134925070493376,"starts":1,"returns":1,"completed_inclusive_ns":114354189,"completed_max_ns":114354189,"unmatched_return_unknown":0,"open_start_unknown":0},{"label":"physical_accounting","thread":134925070493376,"starts":1,"returns":1,"completed_inclusive_ns":171294,"completed_max_ns":171294,"unmatched_return_unknown":0,"open_start_unknown":0}]}
+_________ test_native_configuration_production_default_500_unprofiled __________
+tests/unit/service/test_paper_runtime.py:2126: in test_native_configuration_production_default_500_unprofiled
+    test_native_configuration_full_activation_and_same_task_source_read(
+tests/unit/service/test_paper_runtime.py:1622: in test_native_configuration_full_activation_and_same_task_source_read
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:1484: in scenario
+    assert view.availability is PaperConfigAvailability.ACTIVE
+E   AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>
+E    +  where <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> = NativePaperConfigView(book=<RiskBook.PAPER: 'PAPER'>, availability=<PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'>, activation=None, publication_id=None).availability
+E    +  and   <PaperConfigAvailability.ACTIVE: 'ACTIVE'> = PaperConfigAvailability.ACTIVE
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic
+FAILED tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+2 failed in 18.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T14:38:01.671106+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 259524, "steps": {"snapshot": {"exit": 0, "seconds": 110.4, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic", "kind": "failed", "fingerprint": "548af1cb1e4282240645ce2676c44fd5087f7e9599ed7cf39305121b328de86b", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError", "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled", "kind": "failed", "fingerprint": "5f962b55a2a5aaecf396a98b417c7199c84ad51b03ccaf84c505272a5e696ab9", "lines": ["E   AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>", "E    +  where <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> = NativePaperConfigView(book=<RiskBook.PAPER: 'PAPER'>, availability=<PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'>, activation=None, publication_id=None).availability", "E    +  and   <PaperConfigAvailability.ACTIVE: 'ACTIVE'> = PaperConfigAvailability.ACTIVE"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic
+  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+RED DIAG-P5COST3-MON-BASE2-B: pytest-B: 4 finding(s)

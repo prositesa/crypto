@@ -1,0 +1,30 @@
+S00 market_source-typed-copy(context-truncated)  n= 1 leaf=src/trader_domain/market_source.py, line ??? in _typed
+      chain(leaf->out): trader_domain/market_source.py:_typed(line?)
+S01 pydantic                                     n= 1 leaf=site:pydantic/_internal/_validators.py, line ??? in forbid_inf_nan_check
+S02 other                                        n= 1 leaf=src/trader_domain/market_models.py, line ??? in __post_init__
+      chain(leaf->out): trader_domain/market_models.py:__post_init__(line?)
+S03 other                                        n= 1 leaf=src/trader_domain/candles.py, line 210 in _symbol_fault
+      chain(leaf->out): trader_domain/candles.py:_symbol_fault
+S04 market_source-typed-copy(context-truncated)  n=11 leaf=src/trader_domain/market_source.py, line 114 in _typed
+      chain(leaf->out): trader_domain/market_source.py:_typed < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_checked_fields < trader_domain/market_source.py:_CheckedValue.__post_init__
+S05 quality-pass-copy                            n=14 leaf=src/trader_domain/quality_publication.py, line 89 in <genexpr>
+      chain(leaf->out): trader_domain/quality_publication.py:_tuple < trader_domain/quality_publication.py:_input < trader_domain/quality_publication.py:_connection < trader_domain/quality_publication.py:copy_global_verdict < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_copy_market_value < trader_domain/market_source.py:_complete_quality_pass_update.copy < risk/market_source.py:OwnedMarketController._publish < ctl/market_source.py:BinanceMarketSource._consume < ctl/market_source.py:BinanceMarketSource._source_complete
+S06 other                                        n=14 leaf=src/trader/risk/market_source.py, line 528 in _publish
+      chain(leaf->out): risk/market_source.py:OwnedMarketController._publish < ctl/market_source.py:BinanceMarketSource._consume < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply_one_mark < marketdata/state.py:MarketStateStore.apply_mark < marketdata/ingest.py:FrameIngest.handle < marketdata/supervisor.py:_LinkRunner._read
+S07 other                                        n= 1 leaf=src/trader/admin/ctl/market_source.py, line ??? in _scope_valid
+      chain(leaf->out): ctl/market_source.py:_scope_valid(line?)
+S08 quality-pass-copy                            n=14 leaf=src/trader_domain/market_quality.py, line 519 in __post_init__
+      chain(leaf->out): trader_domain/market_quality.py:InputVerdict.__post_init__ < trader_domain/quality_publication.py:copy_symbol_verdict < trader_domain/quality_publication.py:QualityPassRow.__post_init__ < trader_domain/quality_publication.py:_row < trader_domain/quality_publication.py:_tuple < trader_domain/quality_publication.py:QualityPassPublication.__post_init__ < marketdata/publisher.py:VerdictPublisher.run_pass < marketdata/session.py:MarketHub._run_publisher < marketdata/session.py:_plain.job < marketdata/session.py:MarketSession._guard
+S09 market_source-typed-copy(context-truncated)  n= 1 leaf=src/trader_domain/market_source.py, line ??? in clone
+      chain(leaf->out): trader_domain/market_source.py:clone(line?)
+S10 market_source-typed-copy(context-truncated)  n=14 leaf=src/trader_domain/market_source.py, line 1411 in clone
+      chain(leaf->out): trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_typed < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_checked_fields < trader_domain/market_source.py:_CheckedValue.__post_init__
+S11 market_source-typed-copy(context-truncated)  n= 9 leaf=src/trader_domain/market_source.py, line 1432 in clone
+      chain(leaf->out): trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_typed < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_checked_fields < trader_domain/market_source.py:_CheckedValue.__post_init__
+S12 empty                                        n= 0 leaf=(none)
+S13 other                                        n= 1 leaf=std:dataclasses.py, line ??? in fields
+S14 quality-pass-copy                            n=14 leaf=src/trader_domain/__init__.py, line 54 in _quality_copy_check_role
+      chain(leaf->out): trader_domain/__init__.py:_quality_copy_check_role < trader_domain/__init__.py:_complete_quality_copy_origin.require_quality < risk/market_source.py:_quality_operations < risk/market_source.py:OwnedMarketController._publish < ctl/market_source.py:BinanceMarketSource._consume < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply_one_mark < marketdata/state.py:MarketStateStore.apply_mark < marketdata/ingest.py:FrameIngest.handle < marketdata/supervisor.py:_LinkRunner._read
+S15 market_source-typed-copy(context-truncated)  n=14 leaf=src/trader_domain/market_source.py, line 1412 in <genexpr>
+      chain(leaf->out): trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_typed < trader_domain/market_source.py:_model_fields < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_checked_fields < trader_domain/market_source.py:_CheckedValue.__post_init__
+FAMILIES {'market_source-typed-copy(context-truncated)': 6, 'other': 5, 'quality-pass-copy': 3, 'pydantic': 1, 'empty': 1}

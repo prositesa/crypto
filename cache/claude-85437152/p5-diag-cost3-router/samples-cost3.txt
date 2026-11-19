@@ -1,0 +1,35 @@
+S00 market_source-typed-copy(context-truncated)  n= 1 leaf=src/trader_domain/market_source.py, line ??? in clone
+      chain(leaf->out): trader_domain/market_source.py:clone(line?)
+S01 other                                        n= 1 leaf=src/trader_domain/exchange_models.py, line ??? in _valid_symbol
+      chain(leaf->out): trader_domain/exchange_models.py:_valid_symbol(line?)
+S02 series-copy                                  n=14 leaf=src/trader_domain/market_source.py, line 125 in _typed
+      chain(leaf->out): trader_domain/market_source.py:_typed < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_complete_series_pass_copy.copy < risk/market_source.py:OwnedMarketController._publish < ctl/market_source.py:BinanceMarketSource._consume < ctl/market_source.py:BinanceMarketSource._complete_observed_series < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/candle_store.py:CandleStore._complete_source_series < marketdata/candle_store.
+S03 instrument-copy                              n=14 leaf=src/trader_domain/market_source.py, line 1871 in current
+      chain(leaf->out): trader_domain/market_source.py:_make_row_pass_metadata.current < trader_domain/market_source.py:_complete_row_pass_copy.prepare_instrument < ctl/market_source.py:BinanceMarketSource._instrument_updates < ctl/market_source.py:BinanceMarketSource._updates < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply_one_mark < marketdata/state.py:MarketStateStore.apply_mark < marketdata/ingest.py:FrameIngest.handle < marketdata/supervisor.py:_LinkRunner._read
+S04 market_source-typed-copy(context-truncated)  n=13 leaf=src/trader_domain/market_source.py, line 128 in _typed
+      chain(leaf->out): trader_domain/market_source.py:_typed < trader_domain/market_source.py:_clone < trader_domain/market_source.py:_complete_nested_market_clone.clone < trader_domain/market_source.py:_checked_fields < trader_domain/market_source.py:_CheckedValue.__post_init__
+S05 quality-pass-copy                            n= 2 leaf=std:dataclasses.py, line 1779 in replace
+      chain(leaf->out): trader_domain/market_quality.py:VerdictHysteresis._refresh
+S06 series-copy                                  n= 1 leaf=src/trader/marketdata/candle_store.py, line ??? in <genexpr>
+      chain(leaf->out): marketdata/candle_store.py:<genexpr>(line?)
+S07 instrument-copy                              n=14 leaf=src/trader_domain/market_source.py, line 1898 in current
+      chain(leaf->out): trader_domain/market_source.py:_make_row_pass_metadata.current < trader_domain/market_source.py:_complete_row_pass_copy.prepare_instrument < ctl/market_source.py:BinanceMarketSource._instrument_updates < ctl/market_source.py:BinanceMarketSource._updates < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply_one_mark < marketdata/state.py:MarketStateStore.apply_mark < marketdata/ingest.py:FrameIngest.handle < marketdata/supervisor.py:_LinkRunner._read
+S08 quality-pass-copy                            n= 1 leaf=src/trader_domain/quality_publication.py, line ??? in _same_scalar
+      chain(leaf->out): trader_domain/quality_publication.py:_same_scalar(line?)
+S09 quality-pass-copy                            n=14 leaf=src/trader_domain/market_source.py, line 1258 in _require_checked_market_plan
+      chain(leaf->out): trader_domain/market_source.py:_require_checked_market_plan < trader_domain/market_source.py:_complete_quality_pass_update.current < trader_domain/market_source.py:_complete_quality_pass_update.require < trader_domain/__init__.py:_complete_quality_copy_origin.require_quality < ctl/market_source.py:_quality_operations < ctl/market_source.py:BinanceMarketSource._instrument_updates < ctl/market_source.py:BinanceMarketSource._updates < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply
+S10 other                                        n= 1 leaf=src/trader_domain/contract_family.py, line ??? in parse_underlying_kind
+      chain(leaf->out): trader_domain/contract_family.py:parse_underlying_kind(line?)
+S11 other                                        n= 1 leaf=src/trader/sys/service/paper_clock.py, line ??? in _require_original_clock_class
+      chain(leaf->out): service/paper_clock.py:_require_original_clock_class(line?)
+S12 other                                        n= 1 leaf=src/trader/risk/native_paper.py, line ??? in <genexpr>
+      chain(leaf->out): risk/native_paper.py:<genexpr>(line?)
+S13 market_source-typed-copy(context-truncated)  n= 1 leaf=src/trader_domain/market_source.py, line ??? in _clone
+      chain(leaf->out): trader_domain/market_source.py:_clone(line?)
+S14 other                                        n=14 leaf=src/trader/risk/native_paper.py, line 2909 in <genexpr>
+      chain(leaf->out): risk/native_paper.py:_make_system_execution_originals.check < risk/native_paper.py:_make_system_execution_originals.require < risk/native_paper.py:NativePaperBackend.check_metadata < risk/native_paper.py:_observed_source < risk/native_paper.py:_make_native_quote_consumer_gateway.operation < risk/native_paper.py:_native_quote_selector.operation < service/paper_inputs.py:_quote_operation < service/paper_inputs.py:_context < service/paper_inputs.py:_financial_owner < service/paper_execution.py:NativePaperExecution._current < service/paper_execution.py:_owner_current < service/paper_execution.py:_
+S15 quality-pass-copy                            n=14 leaf=src/trader_domain/market_source.py, line 1288 in _require_checked_market_plan
+      chain(leaf->out): trader_domain/market_source.py:_require_checked_market_plan < trader_domain/market_source.py:_complete_quality_pass_update.current < trader_domain/market_source.py:_complete_quality_pass_update.require < trader_domain/__init__.py:_complete_quality_copy_origin.require_quality < risk/market_source.py:_quality_operations < risk/market_source.py:OwnedMarketController._publish < ctl/market_source.py:BinanceMarketSource._consume < ctl/market_source.py:BinanceMarketSource._source_complete < trader_domain/market_source.py:_SourceOperations._complete < marketdata/state.py:MarketStateStore._apply_one_ma
+S16 market_source-typed-copy(context-truncated)  n= 1 leaf=src/trader_domain/market_source.py, line ??? in clone
+      chain(leaf->out): trader_domain/market_source.py:clone(line?)
+FAMILIES {'other': 5, 'market_source-typed-copy(context-truncated)': 4, 'quality-pass-copy': 4, 'series-copy': 2, 'instrument-copy': 2}

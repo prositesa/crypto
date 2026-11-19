@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-b",
+ "label": "DIAG-DV-f737-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-f737-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "--tb=long"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:32:14Z",
+  "head": "f7372a63ba67b1572ae570226b21ae8b5acb3ab6",
+  "tree": "43293edfc2ffc40f6d04276ba983fc6bdeaf5e1b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "661cb239c5064ac5978b3af3b935e1e5c56aaac83bd0b02540fe82707b36f298"
+ },
+ "after": {
+  "utc": "2026-11-19T15:37:38Z",
+  "head": "f7372a63ba67b1572ae570226b21ae8b5acb3ab6",
+  "tree": "43293edfc2ffc40f6d04276ba983fc6bdeaf5e1b",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "661cb239c5064ac5978b3af3b935e1e5c56aaac83bd0b02540fe82707b36f298"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-DV-f737-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,26 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/marketdata/test_session_refresh_fence.py --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_a_later_push_of_the_same_session_never_closes_the_session_scope _____
+tests/unit/marketdata/test_session_refresh_fence.py:43: in test_a_later_push_of_the_same_session_never_closes_the_session_scope
+    assert apply(replace(state, event_ms=now + 1_000)) == first
+E   AssertionError: assert _FencePoint(closed=False, cause=None, sequence=8) == _FencePoint(closed=False, cause=None, sequence=6)
+E     
+E     Matching attributes:
+E     ['closed', 'cause']
+E     Differing attributes:
+E     ['sequence']
+E     
+E     Drill down into differing attribute sequence:
+E       sequence: 8 != 6
+=========================== short test summary info ============================
+FAILED tests/unit/marketdata/test_session_refresh_fence.py::test_a_later_push_of_the_same_session_never_closes_the_session_scope
+1 failed in 3.84s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T15:46:25.893033+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 164904, "steps": {"snapshot": {"exit": 0, "seconds": 75.8, "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}", "files": 2599, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/marketdata/test_session_refresh_fence.py::test_a_later_push_of_the_same_session_never_closes_the_session_scope", "kind": "failed", "fingerprint": "4f05ac64755c2d299c7547443bd17cf39101de024fc6609961246c724a9d6b8c", "lines": ["E   AssertionError: assert _FencePoint(closed=False, cause=None, sequence=8) == _FencePoint(closed=False, cause=None, sequence=6)", "E", "E     Matching attributes:", "E     ['closed', 'cause']", "E     Differing attributes:", "E     ['sequence']", "E", "E     Drill down into differing attribute sequence:", "E       sequence: 8 != 6"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/marketdata/test_session_refresh_fence.py::test_a_later_push_of_the_same_session_never_closes_the_session_scope
+RED DIAG-DV-94c6-RED-A: pytest-A: 3 finding(s)

@@ -1,0 +1,549 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED] _
+
+native_quote_initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7210d5386d50>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7210d5a40f50>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7210d5125e10>
+slot = 'symbol', refusal = 'PAPER_READ_DEFINING_ORIGIN_REQUIRED'
+
+    @pytest.mark.parametrize(
+        ("slot", "refusal"),
+        [
+            ("view", "PAPER_HUB_ORIGINAL_READS_REQUIRED"),
+            ("symbol", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
+            ("verdict", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
+        ],
+    )
+    def test_native_cache_authenticates_view_origin_before_getter_or_method_donor(
+        native_quote_initial_inputs: "InitialInputs",
+        monkeypatch: pytest.MonkeyPatch,
+        slot: str,
+        refusal: str,
+    ) -> None:
+        """Genuine cached reading reaches original Hub metadata before view dispatch.
+    
+        This is a DATA consumer control. It grants no approval, binding or READY.
+        The earlier defining Hub/View counterpart is a required source dependency.
+        """
+    
+        async def scenario() -> None:
+            actor = import_module("tests.unit.service.test_native_paper_order_records")
+            async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+                original,
+                reads,
+                quotes,
+            ):
+                key = original.intent.instrument_key
+                with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                    await quotes.refresh(key)
+                genuine = quotes._cache[key.symbol]
+                assert quotes.quote(key) is not None
+                actual_view = reads.hub.view
+                before = original.active.case.owner._capture_root()
+                calls: list[object] = []
+    
+                def donor(*args: object) -> None:
+                    calls.extend(args)
+                    raise AssertionError("donated view callback must not run")
+    
+                owner = type(reads.hub) if slot == "view" else type(actual_view)
+                changed = property(donor) if slot == "view" else donor
+                with monkeypatch.context() as change:
+                    change.setattr(owner, slot, changed)
+                    if slot == "view":
+                        # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
+                        # earlier on this same quote path (measured DIAG-M24-35d3-A:
+                        # owner=MarketHub changed=['view']). Keep that composed refusal exact and
+                        # prove the Hub-read guard's own refusal apart on the actual Hub.
+                        ports = import_module("trader_domain.market_ports")
+                        with pytest.raises(
+                            ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
+                        ):
+                            quotes.quote(key)
+                        assert calls == []
+                        with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                            _require_native_paper_hub_reads(
+                                _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
+                            )
+                    else:
+                        with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                            quotes.quote(key)
+                    assert calls == []
+                    assert quotes._cache[key.symbol] is genuine
+                    assert original.active.case.owner._capture_root() is before
+                reads.statistics_source._validate_quote_statistics_24h_read(genuine)
+                assert quotes.quote(key) is not None
+                assert original.active.case.owner._capture_root() is before
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_runtime_inputs.py:824: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(key)
+            genuine = quotes._cache[key.symbol]
+            assert quotes.quote(key) is not None
+            actual_view = reads.hub.view
+            before = original.active.case.owner._capture_root()
+            calls: list[object] = []
+    
+            def donor(*args: object) -> None:
+                calls.extend(args)
+                raise AssertionError("donated view callback must not run")
+    
+            owner = type(reads.hub) if slot == "view" else type(actual_view)
+            changed = property(donor) if slot == "view" else donor
+            with monkeypatch.context() as change:
+                change.setattr(owner, slot, changed)
+                if slot == "view":
+                    # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
+                    # earlier on this same quote path (measured DIAG-M24-35d3-A:
+                    # owner=MarketHub changed=['view']). Keep that composed refusal exact and
+                    # prove the Hub-read guard's own refusal apart on the actual Hub.
+                    ports = import_module("trader_domain.market_ports")
+                    with pytest.raises(
+                        ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
+                    ):
+                        quotes.quote(key)
+                    assert calls == []
+                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                        _require_native_paper_hub_reads(
+                            _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
+                        )
+                else:
+>                   with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   Failed: DID NOT RAISE RuntimeError
+
+tests/unit/service/test_runtime_inputs.py:815: Failed
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007210ccff96c0 [Thread-95] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210abfff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ab7fe6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cdffb6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ce7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ceffd6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210d4f376c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210df900380 [python] (most recent call first):
+  File "/work/src/trader/risk/native_paper.py", line 5483 in authenticate
+  File "/work/src/trader/risk/native_paper.py", line 2375 in check_metadata
+  File "/work/src/trader/sys/service/paper_runtime.py", line 516 in require_current_metadata
+  File "/work/src/trader/sys/service/paper_runtime.py", line 548 in require_started_repository
+  File "/work/src/trader/sys/service/paper_clock.py", line 436 in require_current_metadata
+  File "/work/src/trader/sys/service/paper_clock.py", line 835 in native_paper_market_bundle_values
+  File "/work/src/trader/admin/ctl/paper_clock_binding.py", line 213 in native_paper_market_bundle_values
+  File "/work/src/trader/admin/ctl/paper_clock_binding.py", line 249 in original_values
+  File "/work/src/trader/admin/ctl/market_source.py", line 2935 in _nq_paper_bundle_current
+  File "/work/src/trader/admin/ctl/market_source.py", line 2901 in current
+  File "/work/src/trader/admin/ctl/market_source.py", line 4249 in context
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 7803 in require
+  File "/work/src/trader/sys/service/paper_financial_source.py", line 1071 in require_native_quote_consumer
+  File "/work/src/trader/risk/native_paper.py", line 5927 in operation
+  File "/work/src/trader/risk/native_paper.py", line 6112 in originals
+  File "/work/src/trader/risk/native_paper.py", line 6456 in construct
+  File "/work/tests/unit/service/test_runtime_inputs.py", line 457 in _native_quote_case
+  File "/usr/local/lib/python3.14/contextlib.py", line 214 in __aenter__
+  File "/work/tests/unit/service/test_runtime_inputs.py", line 777 in scenario
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_runtime_inputs.py", line 824 in test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED] _
+
+native_quote_initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7210d5353f20>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7210a8eb16d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7210d5aaee50>
+slot = 'verdict', refusal = 'PAPER_READ_DEFINING_ORIGIN_REQUIRED'
+
+    @pytest.mark.parametrize(
+        ("slot", "refusal"),
+        [
+            ("view", "PAPER_HUB_ORIGINAL_READS_REQUIRED"),
+            ("symbol", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
+            ("verdict", "PAPER_READ_DEFINING_ORIGIN_REQUIRED"),
+        ],
+    )
+    def test_native_cache_authenticates_view_origin_before_getter_or_method_donor(
+        native_quote_initial_inputs: "InitialInputs",
+        monkeypatch: pytest.MonkeyPatch,
+        slot: str,
+        refusal: str,
+    ) -> None:
+        """Genuine cached reading reaches original Hub metadata before view dispatch.
+    
+        This is a DATA consumer control. It grants no approval, binding or READY.
+        The earlier defining Hub/View counterpart is a required source dependency.
+        """
+    
+        async def scenario() -> None:
+            actor = import_module("tests.unit.service.test_native_paper_order_records")
+            async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+                original,
+                reads,
+                quotes,
+            ):
+                key = original.intent.instrument_key
+                with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                    await quotes.refresh(key)
+                genuine = quotes._cache[key.symbol]
+                assert quotes.quote(key) is not None
+                actual_view = reads.hub.view
+                before = original.active.case.owner._capture_root()
+                calls: list[object] = []
+    
+                def donor(*args: object) -> None:
+                    calls.extend(args)
+                    raise AssertionError("donated view callback must not run")
+    
+                owner = type(reads.hub) if slot == "view" else type(actual_view)
+                changed = property(donor) if slot == "view" else donor
+                with monkeypatch.context() as change:
+                    change.setattr(owner, slot, changed)
+                    if slot == "view":
+                        # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
+                        # earlier on this same quote path (measured DIAG-M24-35d3-A:
+                        # owner=MarketHub changed=['view']). Keep that composed refusal exact and
+                        # prove the Hub-read guard's own refusal apart on the actual Hub.
+                        ports = import_module("trader_domain.market_ports")
+                        with pytest.raises(
+                            ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
+                        ):
+                            quotes.quote(key)
+                        assert calls == []
+                        with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                            _require_native_paper_hub_reads(
+                                _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
+                            )
+                    else:
+                        with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                            quotes.quote(key)
+                    assert calls == []
+                    assert quotes._cache[key.symbol] is genuine
+                    assert original.active.case.owner._capture_root() is before
+                reads.statistics_source._validate_quote_statistics_24h_read(genuine)
+                assert quotes.quote(key) is not None
+                assert original.active.case.owner._capture_root() is before
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_runtime_inputs.py:824: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        actor = import_module("tests.unit.service.test_native_paper_order_records")
+        async with _native_quote_case(native_quote_initial_inputs, monkeypatch) as (
+            original,
+            reads,
+            quotes,
+        ):
+            key = original.intent.instrument_key
+            with actor._declared_quote_statistics_peer(native_quote_initial_inputs):
+                await quotes.refresh(key)
+            genuine = quotes._cache[key.symbol]
+            assert quotes.quote(key) is not None
+            actual_view = reads.hub.view
+            before = original.active.case.owner._capture_root()
+            calls: list[object] = []
+    
+            def donor(*args: object) -> None:
+                calls.extend(args)
+                raise AssertionError("donated view callback must not run")
+    
+            owner = type(reads.hub) if slot == "view" else type(actual_view)
+            changed = property(donor) if slot == "view" else donor
+            with monkeypatch.context() as change:
+                change.setattr(owner, slot, changed)
+                if slot == "view":
+                    # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
+                    # earlier on this same quote path (measured DIAG-M24-35d3-A:
+                    # owner=MarketHub changed=['view']). Keep that composed refusal exact and
+                    # prove the Hub-read guard's own refusal apart on the actual Hub.
+                    ports = import_module("trader_domain.market_ports")
+                    with pytest.raises(
+                        ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
+                    ):
+                        quotes.quote(key)
+                    assert calls == []
+                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                        _require_native_paper_hub_reads(
+                            _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
+                        )
+                else:
+>                   with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   Failed: DID NOT RAISE RuntimeError
+
+tests/unit/service/test_runtime_inputs.py:815: Failed
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007210abfff6c0 [Thread-158] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ccff96c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 369 in wait
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 449 in result
+  File "/work/src/trader/store/writer_thread.py", line 360 in call
+  File "/work/src/trader/store/repos/paper.py", line 1645 in _verify_native_owner
+  File "/work/src/trader/store/repos/paper.py", line 3248 in _capture_native_work
+  File "/work/src/trader/sys/service/paper_runtime.py", line 1045 in <lambda>
+  File "/work/src/trader/sys/service/paper_runtime.py", line 968 in _run
+  File "/work/src/trader/sys/service/paper_runtime.py", line 868 in <lambda>
+  File "/work/src/trader/sys/service/retained_job.py", line 57 in _run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ab7fe6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cdffb6c0 [store-writer_0] (most recent call first):
+  File "/work/src/trader/store/connection.py", line 98 in _scalar
+  File "/work/src/trader/store/connection.py", line 147 in _common_problems
+  File "/work/src/trader/store/connection.py", line 156 in _writer_problems
+  File "/work/src/trader/store/connection.py", line 629 in pragma_problems
+  File "/work/src/trader/store/migrate.py", line 170 in require_full
+  File "/work/src/trader/store/repos/paper.py", line 3340 in _home
+  File "/work/src/trader/store/writer_thread.py", line 151 in _work
+  File "/work/src/trader/store/writer_thread.py", line 170 in _admitted_work
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ce7fc6c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210d6c386c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210ceffd6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cf7fe6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210cffff6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007210df900380 [python] (most recent call first):
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 220 in _input
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 338 in __post_init__
+  File "<string>", line 9 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 345 in _row
+  File "/work/src/trader_domain/quality_publication.py", line 89 in <genexpr>
+  File "/work/src/trader_domain/quality_publication.py", line 89 in _tuple
+  File "/work/src/trader_domain/quality_publication.py", line 377 in __post_init__
+  File "<string>", line 6 in __init__
+  File "/work/src/trader_domain/quality_publication.py", line 417 in copy_quality_pass
+  File "/work/src/trader/marketdata/state.py", line 272 in publish
+  File "/work/src/trader/marketdata/publisher.py", line 465 in run_pass
+  File "/work/src/trader/marketdata/session.py", line 850 in _run_publisher
+  File "/work/src/trader/marketdata/session.py", line 1353 in job
+  File "/work/src/trader/marketdata/session.py", line 475 in _guard
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_runtime_inputs.py", line 824 in test_native_cache_authenticates_view_origin_before_getter_or_method_donor
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+FAILED tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+2 failed, 1 passed in 75.08s (0:01:15)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T15:50:45.950237+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 288780, "steps": {"snapshot": {"exit": 0, "seconds": 70.8, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 78.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]", "kind": "failed", "fingerprint": "42625310c7621b17edd111724b522f03c331a40a46a0f0428ae825824d58ffa3", "lines": ["E                   Failed: DID NOT RAISE RuntimeError"]}, {"id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]", "kind": "failed", "fingerprint": "42625310c7621b17edd111724b522f03c331a40a46a0f0428ae825824d58ffa3", "lines": ["E                   Failed: DID NOT RAISE RuntimeError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]
+RED VIEWMUT-ac45-A: pytest-A: 3 finding(s)

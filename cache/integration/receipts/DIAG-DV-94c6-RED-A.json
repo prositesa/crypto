@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-a94",
+ "label": "DIAG-DV-94c6-RED-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-94c6-RED-A",
+  "--",
+  "tests/unit/marketdata/test_session_refresh_fence.py",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:46:14Z",
+  "head": "94c6f63a9c320b075482aa008a602f626b0ba110",
+  "tree": "24994e6dfa83bbc4b9ac2dd85e66c2572d9b3bd2",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "e8272f90d4c8f95532e3158c28d7dec1f38a82fffa8c681f2df4dcf25a468f7c"
+ },
+ "after": {
+  "utc": "2026-11-19T15:47:53Z",
+  "head": "94c6f63a9c320b075482aa008a602f626b0ba110",
+  "tree": "24994e6dfa83bbc4b9ac2dd85e66c2572d9b3bd2",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "e8272f90d4c8f95532e3158c28d7dec1f38a82fffa8c681f2df4dcf25a468f7c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/marketdata/test_session_refresh_fence.py::test_a_later_push_of_the_same_session_never_closes_the_session_scope",
+  "RED DIAG-DV-94c6-RED-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

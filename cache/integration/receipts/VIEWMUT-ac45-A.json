@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-view-mut",
+ "label": "VIEWMUT-ac45-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "VIEWMUT-ac45-A",
+  "--",
+  "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:50:37Z",
+  "head": "ac459becf2b918020338f3c842d5bd8104ea516b",
+  "tree": "b14e9685648bfbfd6bc34b4db4795fffd7bfa84e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b8ef89e39399d808ea9894801bba172abac381b3163dac510c585376a4649408"
+ },
+ "after": {
+  "utc": "2026-11-19T15:53:19Z",
+  "head": "ac459becf2b918020338f3c842d5bd8104ea516b",
+  "tree": "b14e9685648bfbfd6bc34b4db4795fffd7bfa84e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b8ef89e39399d808ea9894801bba172abac381b3163dac510c585376a4649408"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "  - failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "RED VIEWMUT-ac45-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

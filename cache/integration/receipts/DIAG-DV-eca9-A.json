@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-eca9",
+ "label": "DIAG-DV-eca9-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-eca9-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:27:01Z",
+  "head": "eca96408a8d35ca5307cba79562ccbb6f4d57504",
+  "tree": "39755c606626c4731c713ab41fe164fae4447252",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "4c52df77672af4191090c82cafff8878fa5649be0a2c825f4abbfdded40ec6a6"
+ },
+ "after": {
+  "utc": "2026-11-19T15:29:54Z",
+  "head": "eca96408a8d35ca5307cba79562ccbb6f4d57504",
+  "tree": "39755c606626c4731c713ab41fe164fae4447252",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "4c52df77672af4191090c82cafff8878fa5649be0a2c825f4abbfdded40ec6a6"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED DIAG-DV-eca9-A: pytest-A: 4 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

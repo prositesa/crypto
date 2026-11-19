@@ -1,0 +1,51 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-view-fix",
+ "label": "VIEWFIX-d4fb-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "VIEWFIX-d4fb-B",
+  "--",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/unit/service/test_paper_funding_cut_currentness.py",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/marketdata/test_static_rules.py",
+  "tests/architecture"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:30:04Z",
+  "head": "d4fb9590dd0d8b699d53cc3b9f128c712fd6200d",
+  "tree": "a532c2cb37f0244ee7785302d49c90edab34c3aa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "1c42da50c32a983cded744211a8f5ba3281c3f1d8d70bca52ccafab7c8b3c218"
+ },
+ "after": {
+  "utc": "2026-11-19T15:48:56Z",
+  "head": "d4fb9590dd0d8b699d53cc3b9f128c712fd6200d",
+  "tree": "a532c2cb37f0244ee7785302d49c90edab34c3aa",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "1c42da50c32a983cded744211a8f5ba3281c3f1d8d70bca52ccafab7c8b3c218"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit 1",
+  "  - failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[startup_cancel]",
+  "  - failed: tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+  "  - failed: tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+  "RED VIEWFIX-d4fb-B: pytest-B: 10 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

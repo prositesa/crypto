@@ -2973,3 +2973,13 @@ def test_zero_lock_budget_without_contention_has_no_timer_or_probe(
     assert not (ctx.state_dir / "lock").exists()
     assert runner.calls == []
     assert timers == []
+
+
+def test_sync_state_pins_its_subject_constants() -> None:
+    assert EXIT_FAILED == 1
+    assert EXIT_OK == 0
+    assert EXIT_USAGE == 2
+    assert sync.LOCK_POLL_S == 1.0
+    assert sync.LOCK_PROBE_TIMEOUT_S == 5.0
+    assert sync.MISSING_TOOL_CODE == 127
+    assert sync.TIMEOUT_CODE == 124

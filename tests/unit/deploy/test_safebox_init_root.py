@@ -715,3 +715,7 @@ def test_vps_health_keeps_its_own_role_and_liveness(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(image, "_sbox_health", forbidden)
     assert image.main(("--health",)) == 0
     assert seen == ["vps", "liveness"]
+
+
+def test_safebox_init_root_pins_its_subject_constants() -> None:
+    assert sup.NS == 1000000000

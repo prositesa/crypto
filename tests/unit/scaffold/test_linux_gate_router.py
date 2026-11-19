@@ -3834,3 +3834,39 @@ def test_derivative_judge_rechecks_current_public_source(
     builder = tmp_path / control.DERIVATIVE_SOURCE_NAMES[0]
     builder.write_bytes(builder.read_bytes() + b"\n# changed public source\n")
     assert gate.root_control_findings(result)
+
+
+def test_linux_gate_router_pins_its_subject_constants() -> None:
+    assert control.ADV12_CONTROLS == (
+        "C-SB-ADV12-1",
+        "C-SB-ADV12-2",
+        "C-SB-ADV12-3",
+        "C-SB-ADV12-4",
+        "C-WS-ADV12-1",
+        "C-WS-ADV12-3",
+        "C-WS-ADV12-5",
+    )
+    assert control.ADV12_NATIVE_ASSERTIONS == 53
+    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
+    assert control.DERIVATIVE_SOURCE_NAMES == (
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    assert (
+        control.ROLE_ORACLE_AST_SHA256
+        == "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+    )
+    assert control.ROUTE_B_FORMAT == "linux-gate.root-control.si9b.v1"
+    assert control.ROUTE_B_NATIVE_ASSERTIONS == 135
+    assert (
+        control.ROUTE_B_ORACLE_AST_SHA256
+        == "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
+    )
+    assert control.ROUTE_B_QUALIFICATION == "ROUTE_B_NATIVE_OBSERVATION_ONLY"
+    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
+    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+    assert gate.ROUTER_PYTHON == "/usr/local/bin/python3.14"

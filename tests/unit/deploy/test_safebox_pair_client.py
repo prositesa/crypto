@@ -673,3 +673,7 @@ def test_model_decision_may_have_happened_but_lost_confirmation_is_never_retried
     assert output.err == expected
     assert "APPROVED" not in output.out
     assert REFERENCE not in output.out + output.err
+
+
+def test_safebox_pair_client_pins_its_subject_constants() -> None:
+    assert state.FRAME_LIMIT == 65536

@@ -576,3 +576,7 @@ def test_health_sh_execs_the_workshop_word_only_for_the_actual_workshop_role(
     )
     assert (result.returncode, result.stdout.decode("ascii").strip()) == (0, expected)
     assert result.stderr == b""
+
+
+def test_sbox_health_pins_its_subject_constants() -> None:
+    assert health.MAX_STATUS_BYTES == 64

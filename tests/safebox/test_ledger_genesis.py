@@ -243,3 +243,7 @@ def test_existing_only_open_needs_an_absolute_path(tmp_path: Path) -> None:
     created.close()
     with pytest.raises(LedgerError, match=r"^existing ledger unavailable$"):
         Ledger(Path("sbox.db"), clock=Clock(), create=False)
+
+
+def test_ledger_genesis_pins_its_subject_constants() -> None:
+    assert GENESIS == "0000000000000000000000000000000000000000000000000000000000000000"

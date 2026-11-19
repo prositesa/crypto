@@ -415,3 +415,13 @@ def test_the_workshop_export_is_exactly_what_step_zero_reads(
     raw = publish()
     assert raw == pins.pins_bytes(operator.sbgk, exported)
     assert operator.table.read_bytes() == raw
+
+
+def test_adv12_pins_pins_its_subject_constants() -> None:
+    assert keyowner.FROZEN_KEY_CHANGED == "FROZEN_KEY_CHANGED"
+    assert keyowner.MISSING_IDENTITY == "MISSING_IDENTITY"
+    assert pins.HELD_BENCH_CUSTODY == "HELD_BENCH_CUSTODY_REFUSED"
+    assert pins.HELD_BENCH_PA2 == "HELD_BENCH_PA2_UNQUALIFIED"
+    assert pins.HELD_BENCH_TRANSPORT == "HELD_BENCH_TRANSPORT_REFUSED"
+    assert pins.HELD_PINS_REFUSED == "HELD_PINS_REFUSED"
+    assert pins.MISSING_BENCH == "MISSING_BENCH_IDENTITY"

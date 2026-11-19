@@ -1728,3 +1728,45 @@ def test_the_retirement_port_control_admits_only_the_literal_target(
     monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
     gate.router_role_retire_main("census", RUN, evidence, None)
     assert fake.kinds[:1] == ["probe"]  # contact starts with the target check, nothing before it
+
+
+def test_linux_gate_retire_pins_its_subject_constants() -> None:
+    assert EXIT_GREEN == 0
+    assert EXIT_INFRA == 3
+    assert control.METADATA_PREFIX == "/run/trader-sbox-channel"
+    assert control.ROLE_PREFIXES == (
+        "/usr/local/lib/trader-vps",
+        "/opt/wheels",
+        "/opt/bootstrap",
+        "/opt/sbox-bootstrap",
+        "/run/sbox-local",
+        "/run/trader-image-control",
+    )
+    assert gate.ROOT_ROLE_RUNS == "/scratch/linux-gate-installed-role"
+    assert gate.ROUTER_PYTHON == "/usr/local/bin/python3.14"
+    assert gate.ROUTER_SYSTEM_PATH == "/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
+    assert gate.TARGET_MARKER == "LINUX-GATE-TARGET "
+    assert (
+        frozenset(
+            {
+                1010,
+                1011,
+                1012,
+                1013,
+                1201,
+                1202,
+                1203,
+                1204,
+                1205,
+                1206,
+                1210,
+                1221,
+                1222,
+                1223,
+                1224,
+                1225,
+                1226,
+            }
+        )
+        == control.ADV12_UIDS
+    )

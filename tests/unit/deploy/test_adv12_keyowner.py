@@ -2293,3 +2293,36 @@ def test_workshop_health_refuses_a_missing_or_changed_publication_or_key_and_cha
         keyowner.workshop_health()
     assert excinfo.value.word == HEALTH_WORDS[damage]
     assert (_tree(tmp_path), _tree(workshop.si_out.parent)) == before  # no repair, no effect
+
+
+def test_adv12_keyowner_pins_its_subject_constants() -> None:
+    assert keyowner.FROZEN_KEY_CHANGED == "FROZEN_KEY_CHANGED"
+    assert keyowner.FROZEN_KEY_MISSING == "FROZEN_KEY_MISSING"
+    assert keyowner.HELD_CUSTODY == "HELD_CUSTODY_REFUSED"
+    assert keyowner.HELD_LEFTOVER == "HELD_LEFTOVER_TEMPORARY"
+    assert keyowner.HELD_SEAM == "HELD_DERIVE_SEAM_MISSING"
+    assert keyowner.KEY_BYTES == 32
+    assert keyowner.MISSING_IDENTITY == "MISSING_IDENTITY"
+    assert keyowner.NS == 1000000000
+    assert keyowner.READY == "IDENTITY_READY"
+    assert keyowner.ROOT_UID == 0
+    assert (
+        frozenset(
+            {
+                "FROZEN_KEY_CHANGED",
+                "FROZEN_KEY_MISSING",
+                "HELD_CUSTODY_REFUSED",
+                "HELD_DERIVE_SEAM_MISSING",
+                "HELD_EXPORT_CUSTODY_REFUSED",
+                "HELD_EXPORT_TRANSPORT_REFUSED",
+                "HELD_LEFTOVER_TEMPORARY",
+                "HELD_PROBE_REFUSED",
+                "MISSING_IDENTITY",
+            }
+        )
+        == keyowner.WORDS
+    )
+    assert sup.HELPER_READY_FD == 4
+    assert sup.KEY_FD == 3
+    assert sup.NS == 1000000000
+    assert sup.SBOX_METADATA_FDS == (4, 5, 6)

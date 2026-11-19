@@ -5588,3 +5588,24 @@ def test_extra_q3_capture_requires_original_previous_and_accepted_transfer(damag
     else:
         del evidence["acceptance_json"]
     assert _si9b_judge(evidence, _TEST_TABLES)["verdict"] != "GREEN"
+
+
+def test_si9_route_b_controls_pins_its_subject_constants() -> None:
+    # Local import, as the descriptor-pressure test does: this module is also exec'd as the
+    # step4 child script, which must not import trader_safebox at module level.
+    from trader_safebox.selftest import FD_FREE_MIN, NOFILE  # noqa: PLC0415
+
+    assert FD_FREE_MIN == 900
+    assert NOFILE == 1024
+    assert adv12_keyowner.BASE_MODE == 493
+    assert adv12_keyowner.EXPORT_MODE == 292
+    assert adv12_keyowner.FROZEN_KEY_MISSING == "FROZEN_KEY_MISSING"
+    assert adv12_keyowner.HELD_EXPORT_TRANSPORT == "HELD_EXPORT_TRANSPORT_REFUSED"
+    assert adv12_keyowner.IDENTITY_FORMAT == "trader.adv12-identity.v1"
+    assert adv12_keyowner.KEY_BYTES == 32
+    assert adv12_keyowner.RECORD_MODE == 256
+    assert adv12_pins.EXPORT_MODE == 292
+    assert adv12_pins.HELD_BENCH_TRANSPORT == "HELD_BENCH_TRANSPORT_REFUSED"
+    assert adv12_pins.RECORD_MODE == 256
+    assert adv12_pins.TRUST_MODE == 448
+    assert sbox_health.WORDS == ("READY", "KEY_MISSING", "UNRESTORED", "HALT", "LIVE_OFF")

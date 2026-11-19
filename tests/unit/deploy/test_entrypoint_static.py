@@ -577,3 +577,32 @@ def test_ssh_configuration_and_root_key_boundaries_are_not_product_fallbacks() -
     assert 'fail "managed data path is a symbolic link"' in text
     assert "StrictModes stays on" in text
     assert "persistent logs refused; supervisor output remains unpersisted" in text
+
+
+def test_entrypoint_static_pins_its_subject_constants() -> None:
+    assert build.ROUTER_FILES == (
+        ".dockerignore",
+        "Dockerfile",
+        "adv12_keyowner.py",
+        "adv12_pins.py",
+        "bootstrap.example.toml",
+        "brain_account_homes.py",
+        "brain_account_operations.py",
+        "brain_clock_probe.py",
+        "brain_release.py",
+        "brain_root_policy.py",
+        "brain_runtime_policy.py",
+        "brain_spawn_helper.py",
+        "brain_startup.py",
+        "brain_startup_coordinator.py",
+        "entrypoint.sh",
+        "health.sh",
+        "profile.sh",
+        "release_manifest.py",
+        "safebox_state.py",
+        "sbox_health.py",
+        "sshd_config",
+        "supervisor.py",
+        "supervisor_image.py",
+        "wrappers.sh",
+    )

@@ -392,3 +392,7 @@ def test_the_readback_authenticates_every_entry(
     assert checked["n"] >= 1
     write_binding(vault, ledger, INTENT)  # the identical retry re-authenticates too
     assert checked["n"] >= 2
+
+
+def test_state_binding_custody_pins_its_subject_constants() -> None:
+    assert BINDING_ENTRY == "si9_state_binding_v1"

@@ -281,3 +281,9 @@ def test_the_composed_listeners_serve_pairing_on_root_sock_and_web_sock(tmp_path
             code, _pre = start(sbweb)
         with served("root.sock", "root", root) as wrapper:
             assert must(wrapper.ask("pair.reject", {"display_id": code}))["decision"] == "REJECTED"
+
+
+def test_sbx_si8_pins_its_subject_constants() -> None:
+    assert FINGERPRINT_HEX == 8
+    assert ROOT_SOCKET == "root.sock"
+    assert WEB_SOCKET == "web.sock"

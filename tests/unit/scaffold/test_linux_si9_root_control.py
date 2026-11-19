@@ -1983,3 +1983,232 @@ def test_derivative_failed_body_retires_actual_original_child() -> None:
     with pytest.raises(OSError, match="Bad file descriptor") as closed:
         os.fstat(timer)
     assert closed.value.errno == errno.EBADF
+
+
+def test_linux_si9_root_control_pins_its_subject_constants() -> None:
+    assert control.ADV12_LAYOUT == "adv12"
+    assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
+    assert (
+        frozenset(
+            {
+                "LAYOUT",
+                "LAYOUT_IDENTITY",
+                "Path",
+                "ROOT",
+                "__builtins__",
+                "ctypes",
+                "errno",
+                "importlib",
+                "json",
+                "os",
+                "select",
+                "signal",
+                "stat",
+                "sys",
+                "types",
+            }
+        )
+        == control.ADV12_NAMESPACE
+    )
+    assert control.ADV12_NATIVE_ASSERTIONS == 53
+    assert (
+        control.ADV12_ORACLE_AST_SHA256
+        == "5ffba11f61fba8d0727480fdf39aa2572836665598b3418df3cf070e5ec051a0"
+    )
+    assert (
+        frozenset(
+            {
+                "_adv12_absent",
+                "_adv12_bench",
+                "_adv12_bytes",
+                "_adv12_caps",
+                "_adv12_custody",
+                "_adv12_dac_bits",
+                "_adv12_descriptors",
+                "_adv12_drain",
+                "_adv12_drop_dac",
+                "_adv12_entries",
+                "_adv12_exec",
+                "_adv12_failed",
+                "_adv12_fd7",
+                "_adv12_image",
+                "_adv12_mkdir",
+                "_adv12_mounts",
+                "_adv12_observe",
+                "_adv12_open",
+                "_adv12_owner",
+                "_adv12_parent",
+                "_adv12_paths",
+                "_adv12_public",
+                "_adv12_recorder",
+                "_adv12_retire",
+                "_adv12_sbgk",
+                "_adv12_stat",
+                "_adv12_step",
+                "_adv12_unwind",
+                "_root_adv12_controls",
+            }
+        )
+        == control.ADV12_ORACLE_NAMES
+    )
+    assert control.ADV12_SOURCE == "tests/unit/deploy/test_si9_native_controls.py"
+    assert control.CASE == "si9-fd3"
+    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
+    assert control.DERIVATIVE_FORMAT == "linux-gate.root-control.si9b-nohc-build.v1"
+    assert control.DERIVATIVE_INPUT_FORMAT == "linux-gate.si9b-image-derivative-inputs.v1"
+    assert control.DERIVATIVE_PARENT_BYTES == 168741376
+    assert (
+        control.DERIVATIVE_PARENT_SHA256
+        == "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
+    )
+    assert control.DERIVATIVE_QUALIFICATION == "NATIVE_IMAGE_DERIVATIVE_DATA_ONLY"
+    assert control.DERIVATIVE_SECONDS == 600
+    assert control.DERIVATIVE_SOURCE_NAMES == (
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    assert (
+        control.METADATA_ORACLE_AST_SHA256
+        == "c85cfddc36f2186cb0f9efe60008c1cbf85cc9c6ed5a179d2ab13b8000d0e538"
+    )
+    assert (
+        control.ROLE_ORACLE_AST_SHA256
+        == "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+    )
+    assert control.ROLE_UID == 1010
+    assert control.ROUTE_B_DATA_PINS == {
+        "w_bound": "KEY_MISSING",
+        "import_line": "entries: 0",
+        "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
+        "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+        "post_serve_state": [
+            "backup",
+            "journal",
+            "sbox.db",
+            "stars.db",
+            "stars.db-shm",
+            "stars.db-wal",
+            "vault.lock",
+            "vault.tv1",
+            "vault.tv1.prev",
+        ],
+    }
+    assert control.ROUTE_B_KAT == (
+        "tests/fixtures/vault/linux_vault_v1.json",
+        "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+    )
+    assert (
+        frozenset(
+            {"Path", "ROOT", "__builtins__", "hashlib", "json", "os", "re", "stat", "sys", "time"}
+        )
+        == control.ROUTE_B_NAMESPACE
+    )
+    assert control.ROUTE_B_NATIVE_ASSERTIONS == 135
+    assert (
+        control.ROUTE_B_ORACLE_AST_SHA256
+        == "70b99d093c8a77e5de3b569a56967779d326575c9141ac0cc14b69b676c64257"
+    )
+    assert (
+        frozenset(
+            {
+                "_root_si9b_observe",
+                "_root_si9b_prepare",
+                "_root_si9b_retire",
+                "_si9b_acceptance",
+                "_si9b_acceptance_document",
+                "_si9b_accepted_capture",
+                "_si9b_accepted_kits",
+                "_si9b_capture_ids",
+                "_si9b_classify",
+                "_si9b_cleanup_binding",
+                "_si9b_dir",
+                "_si9b_emit",
+                "_si9b_entries",
+                "_si9b_failure",
+                "_si9b_gather",
+                "_si9b_hash",
+                "_si9b_o6_foreign",
+                "_si9b_opaque_census",
+                "_si9b_owned",
+                "_si9b_pre_u2_foreign",
+                "_si9b_prepare",
+                "_si9b_public",
+                "_si9b_remove",
+                "_si9b_retire",
+                "_si9b_stat",
+                "_si9b_tables",
+                "_si9b_transfer_foreign",
+            }
+        )
+        == control.ROUTE_B_ORACLE_NAMES
+    )
+    assert {
+        "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
+        "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
+        "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_REFUSED", "SI9B_RETIRE_RETAINED"}),
+    } == control.ROUTE_B_OUTCOMES
+    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
+    assert control.ROUTE_B_RECEIPT_LIMIT == 262144
+    assert control.ROUTE_B_SOURCE == "tests/unit/deploy/test_si9_route_b_controls.py"
+    assert (
+        frozenset(
+            {
+                1010,
+                1011,
+                1012,
+                1013,
+                1201,
+                1202,
+                1203,
+                1204,
+                1205,
+                1206,
+                1210,
+                1221,
+                1222,
+                1223,
+                1224,
+                1225,
+                1226,
+            }
+        )
+        == control.ADV12_UIDS
+    )
+    assert (
+        frozenset(
+            {
+                "deploy/router/Dockerfile",
+                "deploy/router/adv12_keyowner.py",
+                "deploy/router/adv12_pins.py",
+                "deploy/router/brain_account_homes.py",
+                "deploy/router/brain_account_operations.py",
+                "deploy/router/brain_clock_probe.py",
+                "deploy/router/brain_release.py",
+                "deploy/router/brain_root_policy.py",
+                "deploy/router/brain_runtime_policy.py",
+                "deploy/router/brain_spawn_helper.py",
+                "deploy/router/brain_startup.py",
+                "deploy/router/brain_startup_coordinator.py",
+                "deploy/router/release_manifest.py",
+                "deploy/router/safebox_state.py",
+                "deploy/router/supervisor.py",
+                "deploy/router/supervisor_image.py",
+                "deps/locks/safebox.lock",
+                "scripts/deploy/build_sbox_bootstrap.py",
+                "scripts/linux_gate.py",
+                "scripts/linux_si9_root_control.py",
+                "src/trader_safebox/__init__.py",
+                "src/trader_safebox/bootstrap.py",
+                "src/trader_safebox/data/MANIFEST.toml",
+                "src/trader_safebox/sbx.py",
+                "tests/fixtures/vault/linux_vault_v1.json",
+                "tests/unit/deploy/test_safebox_role.py",
+                "tests/unit/deploy/test_si9_native_controls.py",
+            }
+        )
+        == control.ROLE_REQUIRED_SOURCE
+    )

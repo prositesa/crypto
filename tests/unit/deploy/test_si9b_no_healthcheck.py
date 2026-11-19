@@ -720,3 +720,27 @@ def test_real_timer_expiry_after_body_check_refuses_success_after_retirement(
             operation()
     assert len(timers) == 1
     assert not timers[0].is_alive()
+
+
+def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
+    assert checks.OCI_MANIFEST == "application/vnd.oci.image.manifest.v1+json"
+    assert subject.BUILD_SECONDS == 600
+    assert subject.LAYER_COUNT == 31
+    assert subject.READER_PINS == {
+        "scripts/container_checks.py": (
+            "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f"
+        ),
+        "scripts/router_test_image.py": (
+            "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
+        ),
+        "scripts/deploy/build_image_context.py": (
+            "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+        ),
+        "scripts/deploy/build_sbox_bootstrap.py": (
+            "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"
+        ),
+        "deploy/router/release_manifest.py": (
+            "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+        ),
+    }
+    assert subject.SCRIPT_PATH == "scripts/deploy/build_si9b_no_healthcheck.py"

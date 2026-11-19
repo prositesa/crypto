@@ -508,3 +508,8 @@ def test_a_result_outside_the_closed_form_is_never_built(change: dict[str, objec
 def test_only_an_init_result_is_encoded() -> None:
     with pytest.raises(StateBindingError, match=r"^init result refused$"):
         sb.encode_init_result({"result": "BOUND"})  # type: ignore[arg-type]
+
+
+def test_state_binding_pins_its_subject_constants() -> None:
+    assert GENESIS == "0000000000000000000000000000000000000000000000000000000000000000"
+    assert sb.MAX_RECORD_BYTES == 1024

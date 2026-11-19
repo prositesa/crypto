@@ -1596,3 +1596,10 @@ def test_local_and_router_snapshots_agree_on_public_bytes_modes_and_modification
             stream = archive.extractfile(member)
             assert stream is not None
             assert stream.read() == names[name]
+
+
+def test_linux_gate_pins_its_subject_constants() -> None:
+    assert gate.DIRECTORY_MODE == 493
+    assert gate.FILE_MODE == 420
+    assert gate.NS_PER_S == 1000000000
+    assert gate.REPORT_OPTION == "--linux-gate-report"

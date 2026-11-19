@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from tests.unit.domain.market_support import make_record
-from tests.unit.domain.quality_support import NOW, verdict
+from tests.unit.domain.quality_support import NOW, symbol_verdict
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.gate_support import global_verdict
 from trader.risk.commit_admission import (
@@ -36,7 +36,6 @@ from trader_domain.clock import NS_PER_MS, ClockOffsetState
 from trader_domain.exchange_models import Side
 from trader_domain.exec_plan import cap_price
 from trader_domain.market_quality import (
-    SYMBOL_KINDS,
     Admission,
     DataState,
     GlobalState,
@@ -78,20 +77,26 @@ def _context(case: EngineCase, **policy_changes: Any) -> Any:
     )
 
 
-def _symbol(feed: GlobalVerdict, *, state: DataState = DataState.FRESH, **change: Any) -> Any:
-    """A real Phase 3 symbol aggregate of the case's symbol under ``feed``."""
-    admission = change.pop("admission", Admission.SCORED)
-    provisional = change.pop("provisional", False)
-    inputs = [
-        verdict(kind, state if kind is InputKind.BOOK_TOP else DataState.FRESH)
-        for kind in SYMBOL_KINDS
-    ]
+def _symbol(
+    feed: GlobalVerdict,
+    *,
+    state: DataState = DataState.FRESH,
+    admission: Admission | None = None,
+    provisional: bool = False,
+) -> SymbolVerdict:
+    """A real Phase 3 symbol aggregate of the case's symbol under ``feed`` (its book top at
+    ``state``), provisional (no global verdict applied) or re-scored under ``admission``."""
+    base = symbol_verdict(
+        states={InputKind.BOOK_TOP: state}, global_verdict=None if provisional else feed
+    )
+    if admission is None:
+        return base
     return aggregate_symbol(
         make_record(),
         admission,
-        inputs,
+        list(base.inputs),
         SymbolRequirements(book=True, candles=True),
-        None if provisional else feed,
+        feed,
         NOW,
     )
 
@@ -369,6 +374,13 @@ def test_a_protection_widening_has_no_limit_to_cap() -> None:
     assert _admit(case, widening, _root(case, mark=far), _moment(case)) is None
     closed = _root(case, feed=global_verdict(GlobalState.NO_TRADE))
     assert _admit(case, widening, closed, _moment(case)) == "GLOBAL_NO_TRADE"
+
+
+def test_commit_admission_pins_its_subject_constants() -> None:
+    """Independent literals for the subject constants the rows above use."""
+    assert GlobalState.NO_TRADE.value == "NO_TRADE"
+    assert GlobalState.UNKNOWN.value == "UNKNOWN"
+    assert NS_PER_MS == 1_000_000
 
 
 def test_same_financial_root_compares_content_and_ignores_volatile_children() -> None:

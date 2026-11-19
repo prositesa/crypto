@@ -828,6 +828,10 @@ class _DeclaredNativePeer:
         due["diag_calls"] = due.get("diag_calls", 0) + 1
         if output:
             due["diag_last_top"] = now_mono_ns
+            emits = cast("list[int]", due.setdefault("diag_emits", []))  # type: ignore[arg-type]
+            emits.append(now_mono_ns)
+            del emits[:-300]
+        due["diag_buckets"] = len({due[f"top:{index}"] for index in range(len(rows))})
         return output
 
     def expand_frames(

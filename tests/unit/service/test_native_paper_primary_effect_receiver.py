@@ -3153,6 +3153,7 @@ def _actual_manual_top_gate_failure(
                     }
                 )
         detail["peer_sockets"] = sockets
+        detail["peer_schedule"] = _diag_peer_schedule()
     except Exception as error:  # noqa: BLE001 -- DIAG only.
         detail["hub_links"] = f"unknown {type(error).__name__}: {str(error)[:120]}"
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
@@ -3277,10 +3278,35 @@ def diag_root_note() -> str:
             else None,
             "trace": DIAG_ROOT_TRACE[:24],
             "stalls": DIAG_STALLS[:3],
+            "peer_schedule": _diag_peer_schedule(),
         },
         sort_keys=True,
         default=str,
     )
+
+
+def _diag_peer_schedule() -> list[dict[str, object]]:
+    """DIAG (revert): per socket aggregate-top emission gaps and distinct row-due buckets."""
+    rows: list[dict[str, object]] = []
+    try:
+        for declared in actor_cases.DIAG_PEERS[-1:]:
+            for counters, due in list(declared.sockets.values())[-6:]:  # type: ignore[attr-defined]
+                emits = list(due.get("diag_emits", []))
+                gaps = [(b - a) // 1_000_000 for a, b in zip(emits, emits[1:], strict=False)]
+                rows.append(
+                    {
+                        "names": sorted(counters)[:4],
+                        "calls": due.get("diag_calls"),
+                        "tops": due.get("diag_tops"),
+                        "emit_calls": len(emits),
+                        "buckets": due.get("diag_buckets"),
+                        "max_gap_ms": max(gaps, default=None),
+                        "last_gaps_ms": gaps[-12:],
+                    }
+                )
+    except Exception as error:  # noqa: BLE001 -- DIAG only.
+        rows.append({"unknown": type(error).__name__})
+    return rows
 
 
 async def _fresh_actual_manual_funding(

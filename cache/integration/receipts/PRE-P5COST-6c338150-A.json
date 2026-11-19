@@ -1,0 +1,72 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-legs-6c338150",
+ "label": "PRE-P5COST-6c338150-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "PRE-P5COST-6c338150-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/ctl",
+  "tests/unit/domain/test_checked_market_copy.py",
+  "tests/unit/marketdata",
+  "tests/unit/risk/test_market_source.py",
+  "tests/unit/risk/test_market_source_event_cost.py",
+  "tests/unit/risk/test_market_source_quality_copy.py",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+  "tests/unit/service/test_native_paper_order_records.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T05:13:54Z",
+  "head": "6c33815067e278424bf0e67a07502681d90a022e",
+  "tree": "5245799f064e2fdb35b183ed89bf323b4e01dcc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5aea8b59c9791f07c51dc88b1f600ab009388cef8a809afb80961f3521a4a9b9"
+ },
+ "after": {
+  "utc": "2026-11-19T06:02:56Z",
+  "head": "6c33815067e278424bf0e67a07502681d90a022e",
+  "tree": "5245799f064e2fdb35b183ed89bf323b4e01dcc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5aea8b59c9791f07c51dc88b1f600ab009388cef8a809afb80961f3521a4a9b9"
+ },
+ "scope": {
+  "base": "d49c86f585",
+  "delta": true,
+  "required": [
+   "tests/architecture",
+   "tests/unit/ctl",
+   "tests/unit/domain/test_checked_market_copy.py",
+   "tests/unit/marketdata",
+   "tests/unit/risk/test_market_source.py",
+   "tests/unit/risk/test_market_source_event_cost.py",
+   "tests/unit/risk/test_market_source_quality_copy.py",
+   "tests/unit/service/test_native_paper_contract_prices.py",
+   "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+   "tests/unit/service/test_native_paper_order_records.py"
+  ]
+ },
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_every_public_class_and_function_has_a_docstring",
+  "  - failed: tests/unit/risk/test_market_source.py::test_copy_failure_before_source_swap_never_installs_the_candidate",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle]",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values]",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED PRE-P5COST-6c338150-A: pytest-A: 390 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "lock refused: fatal: 'C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-legs-6c338150' is already locked, reason: receipt run PRE-P5COST-6c338150-B (run_with_receipt.py)"
+}

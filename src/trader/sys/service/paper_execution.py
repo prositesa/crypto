@@ -1138,6 +1138,7 @@ class NativePaperExecution:
             closing = retained
             changed = self._closing is not closing
         result: tuple[BaseException, ...] = await asyncio.shield(closing)
+        resume, resume_code, resume_home, error = guard
         if (
             resume.__code__ is not resume_code
             or resume.__globals__ is not resume_home
@@ -1179,6 +1180,7 @@ class NativePaperExecution:
             raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
         resume(held, self, retiring=True, error=error)
         await asyncio.shield(start)
+        resume, resume_code, resume_home, error = guard
         if (
             resume.__code__ is not resume_code
             or resume.__globals__ is not resume_home

@@ -45,6 +45,7 @@ from trader.sys.service.paper_service import (
     NativePaperServiceRecoveryHeldError,
     NativePaperServiceUnavailableError,
 )
+from trader.sys.service.retained_job import RetainedJob
 from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
@@ -2003,7 +2004,9 @@ async def _failed_start_retirement_scenario(
         ]
         assert returned[0][1] == (failure,)
         assert service._runtime_job is not None
-        assert service._runtime_job.physical_reaped
+        job = service._runtime_job
+        assert type(job) is RetainedJob
+        assert job.physical_reaped
 
 
 def test_failed_actual_start_drains_borrowers_and_preserves_original_error(

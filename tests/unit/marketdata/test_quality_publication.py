@@ -5,8 +5,10 @@ those detached originals only after construction, so constructor repair cannot h
 new copy boundary. No test promises transactional hysteresis or cross-thread ownership.
 """
 
+import sys
 from dataclasses import fields, replace
 from decimal import Decimal
+from types import CodeType
 from typing import Any
 
 import pytest
@@ -24,6 +26,7 @@ from tests.unit.marketdata.test_publisher import (
     silent_world,
 )
 from trader.marketdata.state import MarketViewImpl
+from trader_domain import quality_publication
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetState, OffsetEstimate, OffsetReason
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import Listing
@@ -807,3 +810,95 @@ def test_failure_after_store_does_not_mislabel_completed_publication_unpublished
     assert publication is not None
     assert publication.time.evaluation_mono_ns > original.time.evaluation_mono_ns
     assert world.store.stored_global_verdict() == publication.global_verdict
+
+
+# -- repair 4b (Q1): one input copy per row source, reused only while still witnessed -------
+
+
+def _row_sources(row: QualityPassRow) -> dict[str, Any]:
+    return {item.name: getattr(row, item.name) for item in fields(QualityPassRow)}
+
+
+def _shared(row: QualityPassRow) -> list[tuple[int, int]]:
+    """Positions (row input, final input) of the very same source object."""
+    return [
+        (index, position)
+        for index, item in enumerate(row.inputs)
+        for position, other in enumerate(row.final.inputs)
+        if other is item
+    ]
+
+
+def test_row_inputs_are_copied_once_and_shared_by_the_verdicts_of_the_same_row() -> None:
+    _world, publication = _published()
+    for source in publication.rows:
+        built = QualityPassRow(**_row_sources(source))
+        # The same values as the original per-verdict copies, and the original refusal-free path.
+        assert built.inputs == tuple(source.inputs)
+        assert built.provisional == quality_publication.copy_symbol_verdict(source.provisional)
+        assert built.final == quality_publication.copy_symbol_verdict(source.final)
+        assert built == source
+        for index, position in _shared(source):
+            assert built.final.inputs[position] is built.inputs[index]
+            assert built.inputs[index] is not source.inputs[index]
+    assert any(_shared(row) for row in publication.rows)
+    copied = quality_publication.copy_quality_pass(publication)
+    assert copied == publication
+    assert copied is not publication
+
+
+def test_a_source_changed_between_the_row_and_verdict_copies_gets_a_fresh_copy() -> None:
+    _world, publication = _published()
+    source = next(row for row in publication.rows if _shared(row))
+    index, position = _shared(source)[0]
+    changed = source.inputs[index]
+    before = changed.since_mono_ns
+    after = (before or 0) + 1
+    code = quality_publication._symbol_verdict.__code__
+    monitor = sys.monitoring
+    tool = next(value for value in range(5, -1, -1) if monitor.get_tool(value) is None)
+    seen: list[int] = []
+
+    def entered(actual: CodeType, _offset: int) -> None:
+        if actual is code and not seen:
+            seen.append(1)
+            object.__setattr__(changed, "since_mono_ns", after)
+
+    monitor.use_tool_id(tool, "quality-row-witness")
+    monitor.register_callback(tool, monitor.events.PY_START, entered)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        built = QualityPassRow(**_row_sources(source))
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        object.__setattr__(changed, "since_mono_ns", before)
+    assert seen == [1]
+    assert built.inputs[index].since_mono_ns == before
+    assert built.final.inputs[position].since_mono_ns == after
+    assert built.final.inputs[position] is not built.inputs[index]
+
+
+@pytest.mark.parametrize("damage", ["kind", "missing"])
+def test_a_malformed_shared_input_keeps_the_original_refusal(damage: str) -> None:
+    _world, publication = _published()
+    source = next(row for row in publication.rows if _shared(row))
+    index, _position = _shared(source)[0]
+    damaged = source.inputs[index]
+    slot = vars(InputVerdict)["kind"]
+    kept = slot.__get__(damaged, InputVerdict)
+    try:
+        if damage == "kind":
+            object.__setattr__(damaged, "kind", "LATENCY")
+        else:
+            slot.__delete__(damaged)
+        with pytest.raises((TypeError, ValueError)) as old:
+            quality_publication.copy_symbol_verdict(source.final)
+        with pytest.raises((TypeError, ValueError)) as new:
+            QualityPassRow(**_row_sources(source))
+    finally:
+        slot.__set__(damaged, kept)
+    assert type(new.value) is type(old.value)
+    assert str(new.value) == str(old.value)
+    assert QualityPassRow(**_row_sources(source)) == source

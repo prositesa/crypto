@@ -10,6 +10,7 @@ from dataclasses import dataclass, fields, is_dataclass
 from decimal import Decimal
 from enum import StrEnum
 from math import isfinite
+from operator import attrgetter, is_
 from typing import Final
 
 from trader_domain.clock import NS_PER_MS, ClockOffsetState, OffsetEstimate, OffsetReason
@@ -97,7 +98,9 @@ def _same_scalar(left: object, right: object) -> bool:
     if type(left) is not type(right):
         return False
     if type(left) is Decimal and type(right) is Decimal:
-        return left.as_tuple() == right.as_tuple()
+        # The exact text is the same exact identity as as_tuple() (sign, digits, exponent;
+        # NaN payloads and signs included) at C level, without building digit tuples.
+        return str(left) == str(right)
     return bool(left == right)
 
 
@@ -224,8 +227,61 @@ def _input(value: object) -> InputVerdict:
     )
 
 
+# One copied row input, remembered for the verdicts of the SAME row construction only: the
+# source object, the identities of its fields read before the copy, and that copy.
+type _HeldInput = tuple[object, tuple[object, ...], InputVerdict]
+
+_INPUT_FIELDS: Final = attrgetter(*(field.name for field in fields(InputVerdict)))
+
+
+def _input_witness(value: object) -> tuple[object, ...] | None:
+    """The identities of an exact original input's fields, or None (never a copy)."""
+    if type(value) is not InputVerdict:
+        return None
+    try:
+        witness: tuple[object, ...] = _INPUT_FIELDS(value)
+    except AttributeError:
+        return None
+    return witness
+
+
+def _held_input(value: object, held: list[_HeldInput]) -> InputVerdict:
+    """The original ``_input`` copy, remembered with a witness read BEFORE it reads."""
+    witness = _input_witness(value)
+    copied = _input(value)
+    if witness is not None:
+        held.append((value, witness, copied))
+    return copied
+
+
+def _reused_input(value: object, held: tuple[_HeldInput, ...] | list[_HeldInput]) -> InputVerdict:
+    """The held copy of this SAME source while its fields are still the witnessed ones.
+
+    Anything else (another object, a changed field, an unreadable source) takes the original
+    ``_input`` copy with its original first error.
+    """
+    for source, witness, copied in held:
+        if source is value:
+            current = _input_witness(value)
+            if (
+                current is not None
+                and len(current) == len(witness)
+                and all(map(is_, current, witness))
+            ):
+                return copied
+            break
+    return _input(value)
+
+
 def copy_symbol_verdict(value: object) -> SymbolVerdict:
     """Detach a strict original, preserving as-of and condition-start times."""
+    return _symbol_verdict(value, ())
+
+
+def _symbol_verdict(
+    value: object, held: tuple[_HeldInput, ...] | list[_HeldInput]
+) -> SymbolVerdict:
+    """``copy_symbol_verdict``, taking an input copy of this row's own ``held`` inputs only."""
     row = _original(value, SymbolVerdict)
     return SymbolVerdict(
         symbol=_native(row.symbol, str),
@@ -235,7 +291,7 @@ def copy_symbol_verdict(value: object) -> SymbolVerdict:
         own_state=_native(row.own_state, DataState),
         excluded=_native(row.excluded, bool),
         provisional=_native(row.provisional, bool),
-        inputs=_tuple(row.inputs, _input),
+        inputs=_tuple(row.inputs, lambda item: _reused_input(item, held)),
         reasons=_tuple(row.reasons, lambda item: _native(item, Reason)),
         gate_open=_native(row.gate_open, bool),
         ntc_codes=_tuple(row.ntc_codes, lambda item: _native(item, NoTradeCode)),
@@ -335,9 +391,15 @@ class QualityPassRow:
                 candles=_native(requirements.candles, bool),
             ),
         )
-        object.__setattr__(self, "inputs", _tuple(self.inputs, _input))
-        object.__setattr__(self, "provisional", copy_symbol_verdict(self.provisional))
-        object.__setattr__(self, "final", copy_symbol_verdict(self.final))
+        # The two verdicts usually carry the very same input objects as the row: each copy of
+        # this call is reused for them only while that SAME source still has the witnessed
+        # fields. The memo lives only for this call (repair 4b, Q1).
+        held: list[_HeldInput] = []
+        object.__setattr__(
+            self, "inputs", _tuple(self.inputs, lambda item: _held_input(item, held))
+        )
+        object.__setattr__(self, "provisional", _symbol_verdict(self.provisional, held))
+        object.__setattr__(self, "final", _symbol_verdict(self.final, held))
 
 
 def _row(value: object) -> QualityPassRow:

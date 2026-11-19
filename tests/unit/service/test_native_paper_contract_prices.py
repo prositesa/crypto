@@ -1231,19 +1231,45 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
-from tests.unit.service.test_native_paper_financial_source import actual_core
-from tests.unit.service.test_native_paper_initial_state import actual_initial_case
 from trader.admin.ctl import market_source as admin
-from trader.store.migrate import paper_database_settings
-from trader_domain.clock import SystemClock
-from trader_domain.contract_family import ContractVenue
-from trader_domain.venues import InstrumentKey
 
 alias = sys.argv[3]
 assert alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values")
 directory = Path(sys.argv[2])
 directory.mkdir()
 calls = []
+
+# The price consumer's actual first import now precedes every native graph:
+# paper_financial_source completes paper_protection_source at its EOF, and that
+# module imports paper_contract_prices. Install the donor while all three are
+# cold, immediately before that real first import.
+PRICES = "trader.sys.service.paper_contract_prices"
+route = (
+    "trader.sys.service.paper_financial_source",
+    "trader.sys.service.paper_protection_source",
+    PRICES,
+)
+assert all(name not in sys.modules for name in route)
+original = vars(admin)[alias]
+def donated(value):
+    calls.append(True)
+    return original(value)
+setattr(admin, alias, donated)
+try:
+    from tests.unit.service.test_native_paper_financial_source import actual_core
+    from tests.unit.service.test_native_paper_initial_state import actual_initial_case
+    assert all(name in sys.modules for name in route)
+    prices_module = sys.modules[PRICES]
+    assert calls == []
+finally:
+    setattr(admin, alias, original)
+assert vars(admin)[alias] is original
+# The genuine graph's own BinanceMarketSource constructor dispatches this alias,
+# so the donor returns only on the completed graph below, never during its setup.
+from trader.store.migrate import paper_database_settings
+from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.venues import InstrumentKey
 
 with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
     assert type(rig.clock) is SystemClock
@@ -1259,16 +1285,11 @@ with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
                         source = runtime.hub._store._source_operations._sink
                         assert type(source) is admin.BinanceMarketSource
                         assert source._bundle is case.clock
-                        assert "trader.sys.service.paper_contract_prices" not in sys.modules
-                        original = vars(admin)[alias]
-                        def donated(value):
-                            calls.append(True)
-                            return original(value)
+                        # The SAME module object issued by the donor-time first import.
+                        assert sys.modules.get(PRICES) is prices_module
+                        NativePaperContractPrices = prices_module.NativePaperContractPrices
                         setattr(admin, alias, donated)
                         try:
-                            from trader.sys.service.paper_contract_prices import (
-                                NativePaperContractPrices,
-                            )
                             try:
                                 NativePaperContractPrices(source, clock_bundle=case.clock)
                             except ValueError as error:
@@ -1280,7 +1301,9 @@ with loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:
                             assert calls == []
                         finally:
                             setattr(admin, alias, original)
+                        assert vars(admin)[alias] is original
                         # SAME actual GR1/Clock/Source graph, never a constructor-shaped shell.
+                        # A donor adopted at first import would refuse this restored original.
                         healthy = NativePaperContractPrices(source, clock_bundle=case.clock)
                         try:
                             healthy.require_source(source, clock_bundle=case.clock)

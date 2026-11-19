@@ -865,6 +865,27 @@ def test_head_is_read_from_the_git_directory(tmp_path: Path) -> None:
     assert git_head(tmp_path / "nowhere") == "unknown"
 
 
+def test_head_is_read_in_a_linked_worktree(tmp_path: Path) -> None:
+    common = tmp_path / "repo" / ".git"
+    gitdir = common / "worktrees" / "w"
+    (common / "refs" / "heads").mkdir(parents=True)
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n", encoding="utf-8")
+    worktree = tmp_path / "w"
+    worktree.mkdir()
+    (worktree / ".git").write_text(f"gitdir: {gitdir.as_posix()}\n", encoding="utf-8")
+    (gitdir / "HEAD").write_text("d" * 40 + "\n", encoding="utf-8")
+    assert git_head(worktree) == "d" * 40
+    (gitdir / "HEAD").write_text("ref: refs/heads/work\n", encoding="utf-8")
+    (common / "refs" / "heads" / "work").write_text("e" * 40 + "\n", encoding="utf-8")
+    assert git_head(worktree) == "e" * 40
+    (common / "refs" / "heads" / "work").unlink()
+    (common / "packed-refs").write_text(f"{'f' * 40} refs/heads/work\n", encoding="utf-8")
+    assert git_head(worktree) == "f" * 40
+    (worktree / ".git").write_text("not a gitdir line\n", encoding="utf-8")
+    assert git_head(worktree) == "unknown"
+
+
 def _fake_gate(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, results: Mapping[str, dict[str, Any] | None]
 ) -> None:

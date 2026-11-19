@@ -15,7 +15,14 @@ from itertools import repeat
 from math import isfinite
 from operator import attrgetter, is_
 from threading import Lock
-from types import FunctionType, GetSetDescriptorType, MemberDescriptorType, ModuleType, UnionType
+from types import (
+    FunctionType,
+    GetSetDescriptorType,
+    MappingProxyType,
+    MemberDescriptorType,
+    ModuleType,
+    UnionType,
+)
 from typing import (
     Annotated,
     Any,
@@ -571,6 +578,27 @@ class _SeriesUpdate:
 
 
 @dataclass(frozen=True, slots=True)
+class _SeriesPassUpdate:
+    """Same synchronous Store reads; the terminal's one checked copy detaches them.
+
+    The fields mirror OwnedSeries in its order. It is producer DATA only: the terminal
+    copy reads it through the original slots after its live checks.
+    """
+
+    key: InstrumentKey
+    timeframe: Timeframe
+    closed: tuple[Candle, ...]
+    count: int
+    first_open_ms: int | None
+    last_open_ms: int | None
+    gaps: tuple[CandleGap, ...]
+    incomplete: bool
+    facts: SeriesFacts
+    original_observed_mono_ns: int | None
+    contract_price: OwnedContractPrice | None
+
+
+@dataclass(frozen=True, slots=True)
 class _SeriesContractPriceUpdate:
     key: InstrumentKey
     value: OwnedContractPrice | None
@@ -643,6 +671,7 @@ type _MarketUpdate = (
     | _ConnectionUpdate
     | _BookUpdate
     | _SeriesUpdate
+    | _SeriesPassUpdate
     | _SeriesContractPriceUpdate
     | _WatchUpdate
     | _SeriesBindingUpdate
@@ -1522,6 +1551,203 @@ _CONTRACT_VALUE_ROLES = tuple(
 
 
 _CHECKED_MARKET_COPY = _make_checked_market_copy()
+
+
+def _complete_series_pass_copy() -> tuple[  # noqa: C901, PLR0915 - one closed fail-closed check point
+    Callable[[object, object], _SeriesUpdate], tuple[Any, ...]
+]:
+    """The terminal's one checked copy of a series pass, reusing exactly equal owned bars.
+
+    Every call re-verifies the live classes and functions of this check point before and
+    after the copy. A bar of the current owned row is reused only when it is an exact
+    original Candle whose every field has the exact original type, the same value and, for
+    a Decimal, the same text (digits, sign and exponent) as the exact producer Candle at the
+    same open time: the bar the original strict constructor builds from that producer bar.
+    Every other bar and every other field takes the original strict copy with its original
+    errors and their order. No verdict, index or identity survives a call.
+    """
+    kinds = (
+        _SeriesPassUpdate,
+        _SeriesUpdate,
+        OwnedSeries,
+        InstrumentKey,
+        Candle,
+        CandleGap,
+        SeriesFacts,
+        OwnedContractPrice,
+    )
+    tuple(get_type_hints(kind) for kind in kinds)
+    plan = _compile_checked_market_plan(
+        tuple(_checked_market_class_definition(cast("Any", kind)) for kind in kinds)
+    )
+    functions = (
+        ("_require_checked_market_plan", _require_checked_market_plan),
+        ("_typed", _typed),
+        ("_clone", _clone),
+        ("_checked_fields", _checked_fields),
+        ("fields", fields),
+        ("get_type_hints", get_type_hints),
+        (None, _CheckedValue.__post_init__),
+        *((None, vars(kind)["__init__"]) for kind in kinds),
+        *((None, vars(kind)["__post_init__"]) for kind in kinds if "__post_init__" in vars(kind)),
+    )
+    roles = tuple(_checked_market_function_role(binding, fn) for binding, fn in functions)
+    bindings = tuple((kind.__name__, kind) for kind in kinds)
+    names = tuple(item.name for item in fields(OwnedSeries))
+    history_hint: object = OwnedSeries.__annotations__["closed"]
+    bar_names = tuple(item.name for item in fields(Candle))
+    bar_types = tuple(Candle.__annotations__[name] for name in bar_names)
+    if (
+        tuple(item.name for item in fields(_SeriesPassUpdate)) != names
+        or get_origin(history_hint) is not tuple
+        or get_args(history_hint) != (Candle, Ellipsis)
+        or any(not isinstance(kind, type) for kind in bar_types)
+    ):
+        raise TypeError("the series pass mirrors the original owned series fields")
+    pass_slots = tuple(vars(_SeriesPassUpdate)[name] for name in names)
+    series_slots = tuple(vars(OwnedSeries)[name] for name in names)
+    if any(
+        type(descriptor) is not MemberDescriptorType
+        or descriptor.__objclass__ is not kind
+        or descriptor.__name__ != name
+        for kind, slots in ((_SeriesPassUpdate, pass_slots), (OwnedSeries, series_slots))
+        for name, descriptor in zip(names, slots, strict=True)
+    ):
+        raise TypeError("the original series slot is required")
+    history = names.index("closed")
+    values_of = attrgetter(*bar_names)
+    decimals_of = attrgetter(
+        *(name for name, kind in zip(bar_names, bar_types, strict=True) if kind is Decimal)
+    )
+    open_of, contents_of = attrgetter("open_time_ms"), attrgetter("cell_contents")
+    rows_kind, bar_kind, open_kind = MappingProxyType, Candle, int
+    namespace = globals()
+    require_class = _require_checked_market_plan
+
+    def current() -> None:
+        # The same binding fence, evaluated once per check instead of once per role.
+        if any(namespace.get(name) is not kind for name, kind in bindings):
+            raise TypeError("the defining series pass copy function is required")
+        for binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
+                        ),
+                        map(id, contents),
+                    )
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                # Each generator runs only when its iterable is not empty.
+                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
+                or (binding is not None and namespace.get(binding) is not fn)
+            ):
+                raise TypeError("the defining series pass copy function is required")
+        require_class(plan)
+
+    current_role = _checked_market_function_role(None, current)[1:]
+
+    def copy(rows: object, value: object) -> _SeriesUpdate:  # noqa: C901, PLR0912 - closed copy
+        fn, code, home, cells, contents, defaults, kwdefaults, _kwitems = current_role
+        if (
+            fn is not current
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or len(fn.__closure__ or ()) != len(contents)
+            or not all(map(is_, map(contents_of, fn.__closure__ or ()), contents))
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not kwdefaults
+        ):
+            raise TypeError("the defining series pass copy function is required")
+        current()
+        if type(value) is not _SeriesPassUpdate:
+            raise TypeError("an exact original series pass is required")
+        if type(rows) is not rows_kind:
+            raise TypeError("the owned series rows are required")
+        raw = tuple(descriptor.__get__(value, _SeriesPassUpdate) for descriptor in pass_slots)
+        # The same fresh resolved mapping the original post-init reads, after the live plan.
+        hints = dict(OwnedSeries.__annotations__)
+        copied: list[object] = []
+        for name, item in zip(names, raw, strict=True):
+            if name != "closed":
+                copied.append(_typed(item, hints[name]))
+                continue
+            retained: dict[object, object] = {}
+            held = rows.get((copied[0], copied[1]))
+            if type(held) is OwnedSeries:
+                owned = series_slots[history].__get__(held, OwnedSeries)
+                if type(owned) is tuple and all(map(is_, map(type, owned), repeat(bar_kind))):
+                    try:
+                        opens = tuple(map(open_of, owned))
+                    except AttributeError:
+                        opens = None
+                    if opens is not None and all(map(is_, map(type, opens), repeat(open_kind))):
+                        retained = dict(zip(opens, owned, strict=True))
+            fresh_opens: tuple[object, ...] | None = None
+            if (
+                retained
+                and hints[name] is history_hint
+                and type(item) is tuple
+                and all(map(is_, map(type, item), repeat(bar_kind)))
+            ):
+                try:
+                    fresh_opens = tuple(map(open_of, item))
+                except AttributeError:
+                    fresh_opens = None
+            if (
+                not fresh_opens
+                or type(item) is not tuple
+                or not all(map(is_, map(type, fresh_opens), repeat(open_kind)))
+            ):
+                # The original strict copy of every bar, with its original first error.
+                copied.append(_typed(item, hints[name]))
+                continue
+            bars: list[object] = []
+            for bar, kept in zip(item, map(retained.get, fresh_opens), strict=True):
+                if kept is not None:
+                    pair: tuple[tuple[object, ...], tuple[object, ...]] | None
+                    try:
+                        pair = values_of(bar), values_of(kept)
+                    except AttributeError:
+                        pair = None
+                    # Exact types first, so every comparison below is a C-level native one.
+                    if (
+                        pair is not None
+                        and tuple(map(type, pair[0])) == bar_types
+                        and tuple(map(type, pair[1])) == bar_types
+                        and pair[0] == pair[1]
+                        and tuple(map(str, decimals_of(bar))) == tuple(map(str, decimals_of(kept)))
+                    ):
+                        bars.append(kept)
+                        continue
+                bars.append(_typed(bar, bar_kind))
+            copied.append(tuple(bars))
+        result = object.__new__(OwnedSeries)
+        for descriptor, item in zip(series_slots, copied, strict=True):
+            descriptor.__set__(result, item)
+        update = _SeriesUpdate(
+            cast("InstrumentKey", copied[0]), cast("Timeframe", copied[1]), result
+        )
+        current()
+        return update
+
+    return copy, _checked_market_function_role(None, copy)[1:]
+
+
+_SERIES_PASS_COPY, _SERIES_PASS_COPY_ROLE = _complete_series_pass_copy()
 
 
 @dataclass(frozen=True, slots=True)

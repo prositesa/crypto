@@ -20,6 +20,8 @@ from trader_domain.market_source import (
     _CONTRACT_SERIES_WITH_PRICE_ROLE,
     _NATIVE_QUALITY_LEASE_DISCARD,
     _READ_NATIVE_QUALITY_OPERATIONS,
+    _SERIES_PASS_COPY,
+    _SERIES_PASS_COPY_ROLE,
     MarketControlKind,
     MarketSeriesSource,
     MarketSourceFrame,
@@ -54,6 +56,7 @@ from trader_domain.market_source import (
     _ScheduleUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
+    _SeriesPassUpdate,
     _SeriesUpdate,
     _SourceFamily,
     _SourceOperations,
@@ -479,7 +482,7 @@ class OwnedMarketController:
             repository._root = result  # noqa: SLF001
         return result
 
-    def _publish(
+    def _publish(  # noqa: C901, PLR0912 - closed typed patch dispatch
         self,
         owner: object,
         expected_root: object,
@@ -511,6 +514,41 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         rows = market.observations
         for patch in delta.updates:
+            if type(patch) is _SeriesPassUpdate:
+                # The one checked terminal copy of a series pass; it may reuse only exactly
+                # equal bars of this actual owned row, rechecked live at this event.
+                series, code, home, cells, contents, defaults, kwdefaults, kwitems = (
+                    _SERIES_PASS_COPY_ROLE
+                )
+                if (
+                    series is not _SERIES_PASS_COPY
+                    or type(series) is not FunctionType
+                    or series.__code__ is not code
+                    or series.__globals__ is not home
+                    or series.__closure__ is not cells
+                    or len(series.__closure__ or ()) != len(contents)
+                    or not all(
+                        map(
+                            int.__eq__,
+                            map(
+                                id,
+                                map(
+                                    getattr,
+                                    series.__closure__ or (),
+                                    ("cell_contents",) * len(contents),
+                                ),
+                            ),
+                            map(id, contents),
+                        )
+                    )
+                    or series.__defaults__ is not defaults
+                    or series.__kwdefaults__ is not kwdefaults
+                    or kwitems
+                    or home.get("_SERIES_PASS_COPY") is not _SERIES_PASS_COPY
+                ):
+                    raise TypeError("the defining series pass copy is required")
+                rows = _changed(rows, series(rows.series, patch))
+                continue
             function, code, home = _QUALITY_OPERATIONS_ROLE
             operation = (
                 function

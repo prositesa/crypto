@@ -508,11 +508,56 @@ def _complete_paper_service_bridge_origins() -> Callable[[], None]:
     after its own completion exists) triggers it. A process that never defines the PAPER
     Service (the cold ``ctl risk check``) has no bridge and takes the Store's existing
     no-bridge branch; a declared bridge without its Service completion still refuses.
+    The Store pins this module's bridge definitions when triggered, so they are captured
+    HERE, at this module's own EOF, and any later replacement refuses instead of being
+    adopted as original (the Service import is a consumer, not this defining boundary).
     """
     namespace = globals()
     exported = "_PAPER_SERVICE_BRIDGE_ORIGINALS"
     service = "trader.sys.service.paper_service"
     triggered: dict[str, bool] = {}
+    absent = object()
+    kind = _PaperServiceCompletionBridge
+    special = ("__dict__", "__getattribute__", "__getattr__", "__new__", "__setattr__")
+    layout = (
+        kind.__mro__,
+        tuple(vars(kind).items()),
+        tuple((name, vars(kind).get(name, absent)) for name in (*special, "__delattr__")),
+    )
+    bindings = tuple(
+        (name, namespace[name])
+        for name in (
+            "_PaperServiceCompletionBridge",
+            "_require_paper_service_completion",
+            "_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION",
+        )
+    )
+    roles = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__, tuple(c.cell_contents for c in cells))
+        for _name, fn in bindings[1:]
+        if type(fn) is FunctionType
+        for cells in (fn.__closure__ or (),)
+    )
+    if len(roles) != len(bindings) - 1:
+        raise RuntimeError("PAPER_SERVICE_BRIDGE_DEFINITION_REQUIRED")
+
+    def unchanged() -> bool:
+        mro, items, slots = layout
+        return (
+            all(namespace.get(name, absent) is value for name, value in bindings)
+            and kind.__mro__ == mro
+            and all(vars(kind).get(name, absent) is value for name, value in (*items, *slots))
+            and all(
+                fn.__code__ is code
+                and fn.__globals__ is home
+                and fn.__closure__ is cells
+                and len(fn.__closure__ or ()) == len(values)
+                and all(
+                    c.cell_contents is v for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                for fn, code, home, cells, values in roles
+            )
+        )
 
     def declare() -> None:
         module = sys.modules.get(service)
@@ -534,6 +579,8 @@ def _complete_paper_service_bridge_origins() -> Callable[[], None]:
             is not home.get("_NativePaperServiceCompletion")
         ):
             raise RuntimeError("PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED")
+        if not unchanged():  # Defining-EOF originals, before the Store reads any of them.
+            raise RuntimeError("PAPER_SERVICE_BRIDGE_DEFINITION_CHANGED")
         triggered["SERVICE"] = True  # Spent before the Store call: a failure never retries.
         from trader.store.runtime import _DECLARE_PAPER_SERVICE_BRIDGE  # noqa: PLC0415 -- Fourth fixed EOF completion; no consumer registers a class or callback.
 

@@ -1174,7 +1174,8 @@ from pathlib import Path
 from types import FunctionType, ModuleType
 sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
 case = sys.argv[2]
-assert case in ('cold_ctl', 'forged', 'declared', 'missing_completion', 'changed_completion')
+assert case in ('cold_ctl', 'forged', 'pre_service_donor', 'declared', 'missing_completion',
+                'changed_completion')
 # The actual cold ctl public route (what `ctl risk check` imports); it defines no Service.
 from trader.admin.ctl import market_real_wiring, market_source, paper_clock_binding
 from trader.admin.ctl import risk, risk_wiring, virtual_account
@@ -1227,7 +1228,25 @@ if case == 'forged':
     finally:
         assert sys.modules.pop(SERVICE) is fake  # Only the fake this child inserted.
     no_bridge()
-if case != 'cold_ctl':
+elif case == 'pre_service_donor':
+    # Replaced AFTER the binding's own EOF but BEFORE the Service defines: never adopted.
+    called = []
+    def donor(*args, **kwargs):
+        called.append(True)
+        raise AssertionError('donated bridge require ran')
+    original = binding['_require_paper_service_completion']
+    paper_clock_binding._require_paper_service_completion = donor
+    try:
+        def define_service():
+            import trader.sys.service.paper_service  # noqa: F401
+        refused(define_service, RuntimeError, 'PAPER_SERVICE_BRIDGE_DEFINITION_CHANGED')
+        assert called == []
+    finally:
+        paper_clock_binding._require_paper_service_completion = original
+    assert '_PAPER_SERVICE_BRIDGE_ORIGINALS' not in binding
+    assert 'SERVICE_BRIDGE' not in completed
+    assert collector(object()) is None  # Healthy restored owner: still the no-bridge branch.
+if case not in ('cold_ctl', 'pre_service_donor'):
     # The genuine Service definition declares the bridge exactly once, after any refusal.
     from trader.sys.service import paper_service
     declaration = binding['_PAPER_SERVICE_BRIDGE_ORIGINALS']
@@ -1270,7 +1289,15 @@ print('SERVICE-BRIDGE-CONTROL', case)
 
 
 @pytest.mark.parametrize(
-    "case", ["cold_ctl", "forged", "declared", "missing_completion", "changed_completion"]
+    "case",
+    [
+        "cold_ctl",
+        "forged",
+        "pre_service_donor",
+        "declared",
+        "missing_completion",
+        "changed_completion",
+    ],
 )
 def test_service_bridge_is_declared_only_by_the_actual_service_definition(case: str) -> None:
     result = run_bounded(

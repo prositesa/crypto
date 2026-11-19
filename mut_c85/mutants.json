@@ -1,0 +1,30 @@
+[
+  {"name": "BASELINE", "old": "", "new": "", "tests": [
+    "tests/unit/domain/test_held_row_reuse.py",
+    "tests/unit/risk/test_market_source_event_cost.py::test_replacement_inside_one_event_is_refused_by_the_live_after_check"
+  ]},
+  {"name": "M1-no-exact-type-check",
+   "old": "    if native is not type(kept) or not any(native is item for item in kinds):\n        return False\n    if native is decimal:",
+   "new": "    if False:\n        return False\n    if native is decimal:",
+   "tests": ["tests/unit/domain/test_held_row_reuse.py::test_an_exactly_typed_check_precedes_reuse_and_keeps_the_strict_refusal"]},
+  {"name": "M2-decimal-equality",
+   "old": "        return str(value) == str(kept)\n",
+   "new": "        return bool(value == kept)\n",
+   "tests": ["tests/unit/domain/test_held_row_reuse.py::test_a_decimal_with_another_text_is_never_reused"]},
+  {"name": "M3-foreign-held-row",
+   "old": "        if mine.get(\"venue\") is not key[0] or type(mine.get(\"symbol\")) is not str:\n            return None\n        if mine[\"symbol\"] != symbol:\n            return None\n",
+   "new": "",
+   "tests": ["tests/unit/domain/test_held_row_reuse.py::test_a_held_row_of_another_key_never_donates_a_leaf"]},
+  {"name": "M4-dropped-post-current",
+   "old": "            raise TypeError(\"an exact original instrument or schedule pass is required\")\n        current(kind)\n        return result\n",
+   "new": "            raise TypeError(\"an exact original instrument or schedule pass is required\")\n        return result\n",
+   "tests": ["tests/unit/risk/test_market_source_event_cost.py::test_replacement_inside_one_event_is_refused_by_the_live_after_check[leaf-slot]"]},
+  {"name": "M5-no-value-compare",
+   "old": "    return bool(value == kept)\n",
+   "new": "    return True\n",
+   "tests": ["tests/unit/domain/test_held_row_reuse.py::test_a_tampered_held_leaf_is_never_reused_and_never_reaches_the_new_value"]},
+  {"name": "M5b-no-value-compare-session",
+   "old": "    return bool(value == kept)\n",
+   "new": "    return True\n",
+   "tests": ["tests/unit/domain/test_held_row_reuse.py::test_a_tampered_held_session_is_never_reused"]}
+]

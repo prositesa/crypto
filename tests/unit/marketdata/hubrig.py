@@ -8,6 +8,9 @@ bid 1000 ticks above the minimum price, an ask one tick above it, a mark between
 side is the ``LoggingTransport`` of ``hubkit`` over ``FakeStreamTransport`` with the real catalog
 and decoder; time is the virtual time of ``hubkit`` (a ``Driver`` moves a ``ManualClock`` from
 deadline to deadline). A test pushes frames to the scripted peers and moves time; it never sleeps.
+The hub reads REST through the one actual meter of the native clock bundle (an exact
+``BinanceMarketClient`` over an exact ``ReadClient``); only the HTTP seam below it is scripted, and
+it answers from ``FakeMarketRest`` (``owned_clock_support.RestFactsTransport``).
 """
 
 import asyncio

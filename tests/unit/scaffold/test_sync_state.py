@@ -3362,15 +3362,30 @@ def test_prestatus_push_keeps_nonforced_ref_and_disables_thin_delta_search() -> 
 def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
     monkeypatch: pytest.MonkeyPatch, protected: bool
 ) -> None:
+    """p56-sync-privacy: the fence screens the incoming commits' changes and the merge bases,
+    not the repository's whole history; every step stays object names and tree metadata."""
     calls: list[str] = []
+    oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f" if protected else "b" * 40
 
-    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+    def runner(argv: Sequence[str], **kwargs: Any) -> Done:
         command = sync.git_subcommand(argv)
         calls.append(command)
-        assert command == "rev-list"
-        assert "--no-object-names" in argv
-        oid = "007735c8c2f6a76bc7e5788597dbf8b32228b47f" if protected else "b" * 40
-        return Done(0, (oid + "\n").encode())
+        if command == "rev-list":
+            assert list(argv[-4:]) == ["a" * 40, "--not", "HEAD", "--branches"]
+            assert "--objects" not in argv
+            return Done(0, ("c" * 40 + "\n").encode())
+        if command == "diff-tree":
+            assert {"--stdin", "--no-renames", "--no-commit-id", "-m", "--root"} <= set(argv)
+            assert not {"-p", "--patch", "-M", "-C", "--find-renames"} & set(argv)
+            assert kwargs["stdin"] == ("c" * 40 + "\n").encode()
+            return Done(0, f":000000 100644 {'0' * 40} {oid} A\0public.txt\0".encode())
+        if command == "merge-base":
+            assert list(argv[-3:]) == ["--all", "HEAD", "a" * 40]
+            return Done(0, ("d" * 40 + "\n").encode())
+        assert command == "ls-tree"
+        assert "-l" not in argv
+        assert "--long" not in argv
+        return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
 
     subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
     with monkeypatch.context() as no_io:
@@ -3380,7 +3395,10 @@ def test_prestatus_merge_history_is_metadata_only_and_refuses_known_object(
                 sync._screen_merge_history(subject, "a" * 40)
         else:
             sync._screen_merge_history(subject, "a" * 40)
-    assert calls == ["rev-list"]
+    expected = ["rev-list", "diff-tree"]
+    if not protected:
+        expected += ["merge-base", "ls-tree"]
+    assert calls == expected
 
 
 @pytest.mark.parametrize("origin", ["head", "index"])
@@ -3487,3 +3505,268 @@ def test_the_sync_oracles_pin_their_subject_constants() -> None:
     """The deadline and exit code the fakes and oracles above compare with are fixed literals."""
     assert sync.QUICK_TIMEOUT_S == 120.0
     assert EXIT_FAILED == 1
+
+
+# --- p56-sync-privacy: only history new to the repository is screened, plus the merge bases -----
+# and the final tree. The real protected object never appears: a synthetic stand-in blob is made
+# protected through the module's identity set (the real identity stays listed), and a synthetic
+# secret-named path stands in for a protected name. No file of a protected name is ever created.
+PROTECTED_LEGACY_OID = "007735c8c2f6a76bc7e5788597dbf8b32228b47f"
+STAND_IN_PATH = "deploy/router/public-looking.toml"
+STAND_IN_TEXT = "synthetic protected stand-in\n"
+
+
+def _protect(monkeypatch: pytest.MonkeyPatch, stand_in: str) -> None:
+    """Treat one synthetic blob as protected as well; the real identity stays in the set."""
+    monkeypatch.setattr(
+        sync, "PROTECTED_WORKTREE_OIDS", frozenset({PROTECTED_LEGACY_OID, stand_in})
+    )
+
+
+def _blob_oid(data: bytes) -> str:
+    """The git blob id of synthetic bytes, computed independently of the module."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+
+
+def _integration_context(machine: Machine) -> tuple[Context, sync.Report]:
+    """The real context and an empty report for calling integrate directly."""
+    ctx = sync.make_context(
+        machine.path, runner=run_process, environ=machine.env, home=machine.home, system="Linux"
+    )
+    return ctx, sync.Report(machine.name)
+
+
+def _legacy_origin(world: World) -> str:
+    """origin/main whose own history once held the synthetic stand-in (added, then retired), as
+    main's history holds the real protected object; returns the stand-in's blob id."""
+    seeder = world.clone("seeder")
+    seeder.commit(STAND_IN_PATH, STAND_IN_TEXT, "legacy stand-in")
+    stand_in = seeder.git("rev-parse", f"HEAD:{STAND_IN_PATH}")
+    seeder.git("rm", "-q", "--", STAND_IN_PATH)
+    seeder.git("commit", "-q", "-m", "retire the legacy stand-in")
+    seeder.git("push", "-q", "origin", "main")
+    return stand_in
+
+
+def test_history_fence_integrates_clean_work_over_protected_legacy_history(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR207's whole-history screen refused this: main's own history reaches the protected
+    object, so no machine integrated anything any more."""
+    _protect(monkeypatch, _legacy_origin(world))
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    new_head = cloud.commit("c.txt", "cloud\n", "cloud work")
+    cloud.sync()
+    assert "integrated origin/main" in laptop.sync()
+    assert laptop.git("rev-parse", "HEAD") == new_head
+    laptop.commit("l.txt", "laptop\n", "laptop work")
+    cloud.commit("c2.txt", "cloud 2\n", "cloud work 2")
+    cloud.sync()
+    assert "integrated origin/main" in laptop.sync()
+    assert len(laptop.git("rev-list", "--parents", "-n", "1", "HEAD").split()) == 3
+    assert (laptop.path / "c2.txt").read_text(encoding="utf-8") == "cloud 2\n"
+    assert not (laptop.path / STAND_IN_PATH).exists()
+
+
+@pytest.mark.parametrize("hazard", ["new_object", "known_object", "secret_name"])
+def test_history_fence_refuses_incoming_history_that_adds_a_protected_entry(
+    world: World, monkeypatch: pytest.MonkeyPatch, hazard: str
+) -> None:
+    """The incoming commits add the entry and remove it again, so only the history screen sees
+    it; ``known_object`` re-adds a blob the local legacy history already holds."""
+    if hazard == "known_object":
+        stand_in = _legacy_origin(world)
+    else:
+        stand_in = _blob_oid(STAND_IN_TEXT.encode())
+    _protect(monkeypatch, stand_in)
+    laptop, incoming = world.clone("laptop"), world.clone("incoming")
+    head = laptop.git("rev-parse", "HEAD")
+    if hazard == "secret_name":
+        path, content = "deploy/router/stand-in.pem", "public-looking content\n"
+    else:
+        path, content = "docs/alias.txt", STAND_IN_TEXT
+    incoming.commit(path, content, "add an entry")
+    incoming.git("rm", "-q", "--", path)
+    incoming.git("commit", "-q", "-m", "remove it again")
+    incoming.commit("clean.txt", "clean\n", "clean work")
+    incoming.git("push", "-q", "origin", "main")
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED
+    assert "protected merge history" in text
+    assert "PARTIAL" in text
+    assert laptop.git("rev-parse", "HEAD") == head
+    assert not (laptop.path / "clean.txt").exists()
+
+
+def test_history_fence_refuses_a_merge_base_that_holds_a_protected_object(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A branch forked before the retirement: its own changes and tree are clean, but the merge
+    could read the merge base, which holds the stand-in."""
+    laptop = world.clone("laptop")
+    legacy = laptop.commit(STAND_IN_PATH, STAND_IN_TEXT, "legacy stand-in")
+    stand_in = laptop.git("rev-parse", f"HEAD:{STAND_IN_PATH}")
+    laptop.git("rm", "-q", "--", STAND_IN_PATH)
+    laptop.git("commit", "-q", "-m", "retire the legacy stand-in")
+    head = laptop.git("rev-parse", "HEAD")
+    forked = laptop.git("commit-tree", "HEAD^{tree}", "-p", legacy, "-m", "forked before")
+    _protect(monkeypatch, stand_in)
+    ctx, report = _integration_context(laptop)
+    with pytest.raises(sync.WorktreePrivacyError, match="protected merge history"):
+        sync.integrate(ctx, "main", [sync.Target("origin/feature", forked)], report)
+    assert report.integrated == []
+    assert laptop.git("rev-parse", "HEAD") == head
+
+
+def test_history_fence_screens_the_merge_bases_of_a_criss_cross_merge(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both direct merge bases are clean; their own merge base, which a criss-cross merge
+    combines them with, holds the stand-in."""
+    laptop = world.clone("laptop")
+    laptop.git("switch", "-q", "-c", "legacy")
+    legacy = laptop.commit(STAND_IN_PATH, STAND_IN_TEXT, "legacy stand-in")
+    stand_in = laptop.git("rev-parse", f"HEAD:{STAND_IN_PATH}")
+    sides: list[str] = []
+    for name in ("one", "two"):
+        laptop.git("switch", "-q", "-c", name, legacy)
+        laptop.git("rm", "-q", "--", STAND_IN_PATH)
+        sides.append(laptop.commit(f"{name}.txt", f"{name}\n", f"side {name}"))
+    laptop.git("switch", "-q", "-c", "theirs", sides[1])
+    laptop.git("merge", "-q", "--no-edit", sides[0])
+    theirs = laptop.git("rev-parse", "HEAD")
+    laptop.git("switch", "-q", "-c", "ours", sides[0])
+    laptop.git("merge", "-q", "--no-edit", sides[1])
+    head = laptop.git("rev-parse", "HEAD")
+    assert sorted(laptop.git("merge-base", "--all", head, theirs).split()) == sorted(sides)
+    _protect(monkeypatch, stand_in)
+    ctx, report = _integration_context(laptop)
+    with pytest.raises(sync.WorktreePrivacyError, match="protected merge history"):
+        sync.integrate(ctx, "ours", [sync.Target("origin/theirs", theirs)], report)
+    assert report.integrated == []
+    assert laptop.git("rev-parse", "HEAD") == head
+
+
+def test_history_fence_screens_the_final_merged_tree_before_writing_it(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Neither side, no change and no merge base holds the stand-in: only the tree the merge
+    would write does (a clean three-way merge of two edits)."""
+    seeder = world.clone("seeder")
+    seeder.commit("f.txt", "1\n2\n3\n4\n5\n", "five lines")
+    seeder.git("push", "-q", "origin", "main")
+    laptop = world.clone("laptop")
+    head = laptop.commit("f.txt", "X\n2\n3\n4\n5\n", "laptop edits the first line")
+    seeder.commit("f.txt", "1\n2\n3\n4\nY\n", "seeder edits the last line")
+    seeder.git("push", "-q", "origin", "main")
+    _protect(monkeypatch, _blob_oid(b"X\n2\n3\n4\nY\n"))
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED
+    assert "protected merge result" in text
+    assert laptop.git("rev-parse", "HEAD") == head
+    assert (laptop.path / "f.txt").read_text(encoding="utf-8") == "X\n2\n3\n4\n5\n"
+    assert not (laptop.path / ".git" / "MERGE_HEAD").exists()
+
+
+def test_history_fence_reports_a_merge_that_differs_from_its_screened_prediction(
+    world: World,
+) -> None:
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.commit("l.txt", "laptop\n", "laptop work")
+    cloud.commit("c.txt", "cloud\n", "cloud work")
+    cloud.sync()
+    stale = laptop.git("rev-parse", "HEAD^{tree}")
+
+    def stale_prediction(argv: Sequence[str]) -> Done | None:
+        if sync.git_subcommand(argv) == "merge-tree":
+            return Done(0, f"{stale}\0".encode())
+        return None
+
+    laptop.runner = FakeRunner(instead=stale_prediction)
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED
+    assert "differs from its screened prediction" in text
+    assert "PARTIAL" in text
+
+
+def test_history_fence_leaves_unrelated_histories_to_the_merge_refusal(world: World) -> None:
+    laptop = world.clone("laptop")
+    head = laptop.git("rev-parse", "HEAD")
+    lone = laptop.git("commit-tree", "HEAD^{tree}", "-m", "unrelated root")
+    ctx, report = _integration_context(laptop)
+    sync.integrate(ctx, "main", [sync.Target("origin/lone", lone)], report)
+    assert "unrelated histories" in report.code_conflict
+    assert report.integrated == []
+    assert laptop.git("rev-parse", "HEAD") == head
+
+
+@pytest.mark.parametrize(("count", "refused"), [(64, False), (65, True)])
+def test_history_fence_bounds_the_merge_bases_it_screens(
+    monkeypatch: pytest.MonkeyPatch, count: int, refused: bool
+) -> None:
+    calls: list[str] = []
+    bases = [f"{index:040x}" for index in range(1, count + 1)]
+
+    def runner(argv: Sequence[str], **_kwargs: Any) -> Done:
+        command = sync.git_subcommand(argv)
+        calls.append(command)
+        if command == "rev-list":
+            return Done(0)
+        if command == "merge-base":
+            if argv[-2] == "HEAD":
+                return Done(0, "".join(f"{base}\n" for base in bases).encode())
+            return Done(0, f"{argv[-2]}\n".encode())
+        assert command == "ls-tree"
+        return Done(0, b"100644 blob " + b"b" * 40 + b"\tpublic.txt\0")
+
+    subject = sync.Git(Path("inert-public-tree"), runner, {"GIT_OPTIONAL_LOCKS": "0"})
+    with monkeypatch.context() as no_io:
+        _metadata_no_physical_access(no_io)
+        if refused:
+            with pytest.raises(sync.WorktreePrivacyError, match="too many merge bases"):
+                sync._screen_merge_history(subject, "a" * 40)
+        else:
+            sync._screen_merge_history(subject, "a" * 40)
+    if refused:
+        assert calls == ["rev-list", "merge-base"]
+    else:
+        pairs = count * (count - 1) // 2
+        assert calls == ["rev-list"] + ["merge-base"] * (1 + pairs) + ["ls-tree"] * count
+
+
+ZERO = "0" * 40
+NEW = "c" * 40
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        f":000000 100644 {ZERO} {NEW} A\0public.txt".encode(),
+        f":000000 100644 {ZERO} {NEW} A\0".encode(),
+        f":000000 100644 {ZERO} {NEW} A\0\0".encode(),
+        f":000000 100644 {ZERO} {NEW} R100\0public.txt\0".encode(),
+        f":000000 100644 {ZERO} bad A\0public.txt\0".encode(),
+        f":000000 100644 {ZERO} {ZERO} A\0public.txt\0".encode(),
+        f"000000 100644 {ZERO} {NEW} A\0public.txt\0".encode(),
+        f":000000 1006444 {ZERO} {NEW} A\0public.txt\0".encode(),
+        b"\xff\0public.txt\0",
+    ],
+)
+def test_history_changes_refuse_incomplete_or_unknown_records(raw: bytes) -> None:
+    with pytest.raises(sync.WorktreePrivacyError, match="UNQUALIFIED"):
+        sync._history_changes(raw)
+
+
+def test_history_changes_skip_deletions_and_keep_every_added_entry() -> None:
+    raw = (
+        f":100644 000000 {'b' * 40} {ZERO} D\0gone.txt\0"
+        f":000000 100644 {ZERO} {NEW} A\0new.txt\0"
+        f":100644 100755 {'b' * 40} {'d' * 40} M\0tool.sh\0"
+    ).encode()
+    assert sync._history_changes(raw) == [(NEW, "new.txt"), ("d" * 40, "tool.sh")]
+    assert sync._history_changes(b"") == []
+
+
+def test_the_history_fence_pins_its_subject_constants() -> None:
+    """The boundary literals above (64 accepted, 65 refused) follow this fixed bound."""
+    assert sync.MAX_MERGE_BASES == 64

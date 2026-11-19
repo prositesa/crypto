@@ -649,3 +649,23 @@ success. The original c84d result and 956a completed-tail checkpoint remain reta
 The unchanged reviewed helper/wrapper/contract succeeded with label r2 after checking
 every leaf (maximum236 UTF-16 units), reusing static61 and revalidating dynamic current
 input fences; result5bdd and inputa82c. Validate every final filename before launch.
+
+### 2026-11-19 — The merge-history fence refused every integration
+
+PR207's _screen_merge_history listed every object reachable from HEAD and the target
+(rev-list --objects) and refused a known protected object id anywhere in it. Main's own
+history reaches 007735 (object-name metadata only: added 2026-11-08 under
+deploy/router/bootstrap.toml, later bootstrap.example.toml, replaced by PR203 on
+2026-11-17), so every sync round with anything to integrate, fast-forward included, would
+have refused. All four PR207 legs were GREEN because the test world had no protected legacy
+history; the independent review measured main's history and held the merge.
+
+Repair (p56-sync-privacy): the repository's existing history is not screened again. The
+fence screens the raw tree diffs of the commits new to the repository (reachable from the
+target, from no local branch or HEAD; every added or changed object and name, deletions
+excepted), every tree of the merge-base closure a merge can read (criss-cross bases
+included, bounded at 64), the target tree as before, and the tree git merge-tree
+--write-tree predicts, before the merge writes it; the merged HEAD tree must equal that
+prediction. All of it is object names and tree metadata, no blob is read. A privacy fence
+over history is tested on a fixture shaped like the real repository: a legacy history that
+holds a synthetic protected stand-in, with a positive control that must still integrate.

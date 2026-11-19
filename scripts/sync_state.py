@@ -2675,14 +2675,33 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
             return
         if git.is_ancestor("HEAD", target.sha):
             args = ["merge", "--ff-only"]
+            # untracked_in_the_way screened the target's tree: a fast-forward writes exactly it.
+            target_tree = git.rev(target.sha, "tree")
+            if target_tree is None:
+                raise WorktreePrivacyError("UNQUALIFIED: missing tree identity")
+            predicted = target_tree
         else:
             subject = f"sync: merge {target.label} {target.sha[:SHORT_SHA]} into {branch}"
             args = ["merge", "--no-ff", "--no-edit", "-m", subject]
             if ctx.trailers:
                 args += ["-m", "\n".join(ctx.trailers)]
+            prediction = git.run(
+                "merge-tree", "--write-tree", "-z", "--no-messages", "HEAD", target.sha
+            )
+            if prediction.code not in {0, 1}:
+                # The merge cannot start (unrelated histories, for one): it is not attempted.
+                report.code_conflict = (
+                    f"{target.label} {target.sha[:SHORT_SHA]}: {prediction.detail()}"
+                )
+                return
+            predicted = _screen_merge_result(git, prediction.out)
         done = git.run(*args, target.sha, timeout=NETWORK_TIMEOUT_S)
         if done.ok:
             report.integrated.append(f"{target.label} {target.sha[:SHORT_SHA]}")
+            if git.rev("HEAD", "tree") != predicted:
+                raise WorktreePrivacyError(
+                    "UNQUALIFIED: merged tree differs from its screened prediction"
+                )
             continue
         if (ctx.git_dir / "MERGE_HEAD").exists():
             git.run("merge", "--abort")
@@ -2690,14 +2709,154 @@ def integrate(ctx: Context, branch: str, targets: Sequence[Target], report: Repo
         return
 
 
+# A merge of a criss-cross history first merges its merge bases, with their own merge bases;
+# the history fence screens that whole closure and refuses a larger one rather than read it.
+MAX_MERGE_BASES: Final = 64
+# The raw diff statuses of a tree diff without rename or copy detection.
+HISTORY_STATUSES: Final = frozenset({"A", "D", "M", "T"})
+MODE_RE: Final = re.compile(r"^[0-7]{6}$")
+PROTECTED_HISTORY: Final = "UNQUALIFIED: protected merge history requires separate review"
+
+
 def _screen_merge_history(git: Git, target: str) -> None:
-    """Reject known protected ancestry before Git can read a historical merge base."""
-    raw = git.must("rev-list", "--objects", "--no-object-names", "HEAD", target)
-    objects = raw.decode("ascii", "replace").splitlines()
-    if any(not SHA_RE.fullmatch(oid) for oid in objects):
+    """Fence what a merge of ``target`` reads and adds, by object names and tree metadata only.
+
+    The repository's own history may hold a protected object (main's does, in commits of
+    2026-11-08 to 2026-11-17); screening all of it refused every integration, so it is not
+    screened again. Screened instead: every change of the commits new to this repository
+    (reachable from ``target``, not from HEAD or a local branch), whatever object or name it
+    adds, and every merge base the merge can read, with the merge bases of merge bases that a
+    criss-cross merge combines first. The final tree is screened before the merge writes it
+    (``_screen_merge_result``), and the target's tree in ``untracked_in_the_way``."""
+    if not SHA_RE.fullmatch(target):
+        raise WorktreePrivacyError("UNQUALIFIED: missing commit identity")
+    _screen_incoming_changes(git, target)
+    for base in _merge_base_closure(git, target):
+        _screen_history_tree(git, base)
+
+
+def _screen_incoming_changes(git: Git, target: str) -> None:
+    """Refuse incoming commits that add a protected object or name (tree diffs, no blob read)."""
+    raw = git.must("rev-list", target, "--not", "HEAD", "--branches")
+    commits = raw.decode("ascii", "replace").split()
+    if any(not SHA_RE.fullmatch(commit) for commit in commits):
         raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
-    if any(oid in PROTECTED_WORKTREE_OIDS for oid in objects):
-        raise WorktreePrivacyError("UNQUALIFIED: protected merge history requires separate review")
+    if not commits:
+        return
+    changes = git.must(
+        "diff-tree",
+        "--stdin",
+        "-r",
+        "-z",
+        "--no-renames",
+        "--no-abbrev",
+        "--no-commit-id",
+        "-m",
+        "--root",
+        stdin="".join(f"{commit}\n" for commit in commits).encode("ascii"),
+    )
+    for oid, name in _history_changes(changes):
+        if oid in PROTECTED_WORKTREE_OIDS or _protected_name(name):
+            raise WorktreePrivacyError(PROTECTED_HISTORY)
+
+
+def _history_changes(raw: bytes) -> list[tuple[str, str]]:
+    """The (object, path) of every complete raw diff record that adds or changes a path; a
+    deletion adds nothing. Anything but complete NUL-framed header/path pairs is UNQUALIFIED."""
+    if raw and not raw.endswith(b"\0"):
+        raise WorktreePrivacyError("UNQUALIFIED: truncated merge history metadata")
+    fields = raw[:-1].split(b"\0") if raw else []
+    if len(fields) % 2 or any(not item for item in fields):
+        raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+    added: list[tuple[str, str]] = []
+    for header, path in zip(fields[::2], fields[1::2], strict=True):
+        parts = header.decode("ascii", "replace").split(" ")
+        if (
+            len(parts) != len(("src_mode", "dst_mode", "src", "dst", "status"))
+            or not parts[0].startswith(":")
+            or not MODE_RE.fullmatch(parts[0][1:])
+            or not MODE_RE.fullmatch(parts[1])
+            or not all(SHA_RE.fullmatch(oid) for oid in parts[2:4])
+            or parts[4] not in HISTORY_STATUSES
+        ):
+            raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+        if parts[4] == "D":
+            continue
+        if set(parts[3]) == {"0"}:
+            raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+        added.append((parts[3], path.decode("utf-8", "surrogateescape")))
+    return added
+
+
+def _merge_bases(git: Git, left: str, right: str) -> list[str]:
+    """``git merge-base --all``; none for unrelated histories (the merge refuses those)."""
+    done = git.run("merge-base", "--all", left, right)
+    if done.code == 1 and not done.out:
+        return []
+    if not done.ok:
+        raise WorktreePrivacyError("UNQUALIFIED: merge base query failed")
+    bases = done.out.decode("ascii", "replace").split()
+    if not bases or any(not SHA_RE.fullmatch(base) for base in bases):
+        raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+    return bases
+
+
+def _merge_base_closure(git: Git, target: str) -> list[str]:
+    """Every merge base a merge of ``target`` into HEAD can read: the merge bases of the two
+    and, to a fixed point, the merge bases of every pair of them (a criss-cross merge builds
+    its virtual base from those)."""
+    found = list(dict.fromkeys(_merge_bases(git, "HEAD", target)))
+    checked = 0
+    while True:
+        if len(found) > MAX_MERGE_BASES:
+            raise WorktreePrivacyError("UNQUALIFIED: too many merge bases to screen")
+        if checked == len(found):
+            return found
+        newest = found[checked]
+        for older in found[:checked]:
+            for base in _merge_bases(git, older, newest):
+                if base not in found:
+                    found.append(base)
+        checked += 1
+
+
+def _screen_history_tree(git: Git, commit: str) -> None:
+    """Refuse a protected object or name anywhere in a tree the merge can read (no sizes)."""
+    raw = git.must("ls-tree", "-r", "-z", "--full-tree", commit)
+    if raw and not raw.endswith(b"\0"):
+        raise WorktreePrivacyError("UNQUALIFIED: truncated merge history metadata")
+    records = raw[:-1].split(b"\0") if raw else []
+    seen: set[str] = set()
+    for encoded in records:
+        header, separator, name = encoded.decode("utf-8", "surrogateescape").partition("\t")
+        fields = header.split()
+        if (
+            not separator
+            or not name
+            or name in seen
+            or len(fields) != len(("mode", "type", "object"))
+            or not SHA_RE.fullmatch(fields[2])
+        ):
+            raise WorktreePrivacyError("UNQUALIFIED: malformed merge history metadata")
+        seen.add(name)
+        if fields[2] in PROTECTED_WORKTREE_OIDS or _protected_name(name):
+            raise WorktreePrivacyError(PROTECTED_HISTORY)
+
+
+def _screen_merge_result(git: Git, prediction: bytes) -> str:
+    """The tree ``git merge-tree --write-tree -z`` predicts, screened like a worktree's tree
+    before the merge writes it to the working tree."""
+    tree = prediction.split(b"\0", 1)[0].decode("ascii", "replace")
+    if not SHA_RE.fullmatch(tree):
+        raise WorktreePrivacyError("UNQUALIFIED: malformed merge result metadata")
+    try:
+        screen_worktree_tree(git, tree)
+    except WorktreePrivacyError as exc:
+        detail = str(exc).removeprefix("UNQUALIFIED: ")
+        raise WorktreePrivacyError(
+            f"UNQUALIFIED: protected merge result requires separate review ({detail})"
+        ) from exc
+    return tree
 
 
 def untracked_in_the_way(ctx: Context, git: Git, target: str) -> list[str]:
@@ -2773,6 +2932,16 @@ def list_worktrees(git: Git) -> list[Worktree]:
 PROTECTED_WORKTREE_OIDS: Final = frozenset({"007735c8c2f6a76bc7e5788597dbf8b32228b47f"})
 
 
+def _protected_name(name: str) -> bool:
+    """A secret, unsafe or Windows-aliasing repository path name; no file is touched."""
+    reason = path_reason(name)
+    return (
+        unsafe_path(name)
+        or windows_name_problem(name)
+        or reason in {"secret name", "secret directory"}
+    )
+
+
 def _screen_worktree_records(raw: bytes, *, index: bool) -> set[str]:
     """Reject protected/unsupported NAME and OID metadata without touching file paths."""
     if raw and not raw.endswith(b"\0"):
@@ -2799,12 +2968,7 @@ def _screen_worktree_records(raw: bytes, *, index: bool) -> set[str]:
             raise WorktreePrivacyError("UNQUALIFIED: unsupported object identity")
         if oid in PROTECTED_WORKTREE_OIDS:
             raise WorktreePrivacyError("UNQUALIFIED: protected object identity")
-        reason = path_reason(name)
-        if (
-            unsafe_path(name)
-            or windows_name_problem(name)
-            or reason in {"secret name", "secret directory"}
-        ):
+        if _protected_name(name):
             raise WorktreePrivacyError("UNQUALIFIED: protected or unsafe path name")
         if mode not in REGULAR_MODES or kind != "blob" or (index and last != "0"):
             raise WorktreePrivacyError("UNQUALIFIED: unsupported Git entry")

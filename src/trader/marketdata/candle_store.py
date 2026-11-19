@@ -52,6 +52,8 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
+from itertools import repeat
+from operator import is_
 from types import (
     CellType,
     CodeType,
@@ -107,6 +109,7 @@ from trader_domain.venues import InstrumentKey
 _SERIES_MAPPING_ARITY: Final = 3
 _SERIES_FUNCTION_ARITY: Final = 10
 _SERIES_BODY_ARITY: Final = 10
+_SERIES_IMAGE_ARITY: Final = 5  # symbol, timeframe, open times, sources, text rows
 _SERIES_CLOCK_ARITY: Final = 7
 _SERIES_OBSERVATION_ARITY: Final = 3
 
@@ -819,6 +822,9 @@ class CandleStore:
         if coverage is None or facts is None:
             return None
         frame = sym.frames[timeframe]
+        # The exact packed state of the closed bars, not a fresh unpack of every bar on each
+        # verification read: equal images unpack to equal bars (exponents included), and the
+        # one producer read of the bars still unpacks and validates every row.
         return (
             self,
             sym,
@@ -827,7 +833,7 @@ class CandleStore:
             sym.venue,
             symbol,
             timeframe,
-            self.closed(symbol, timeframe),
+            frame.series.image(),
             coverage,
             next(row for row in facts if row.timeframe is timeframe),
         )
@@ -877,7 +883,13 @@ class CandleStore:
             or original[5] != body[5]
             or original[6] is not body[6]
             or type(original[7]) is not tuple
-            or any(type(bar) is not Candle for bar in original[7])
+            or len(original[7]) != _SERIES_IMAGE_ARITY
+            or type(original[7][0]) is not str
+            or type(original[7][1]) is not Timeframe
+            or type(original[7][2]) is not bytes
+            or type(original[7][3]) is not bytes
+            or type(original[7][4]) is not tuple
+            or not all(map(is_, map(type, original[7][4]), repeat(str)))
             or type(original[8]) is not SeriesCoverage
             or type(original[9]) is not SeriesFacts
             or original[7:] != body[7:]
@@ -1489,7 +1501,7 @@ type _SeriesBody = tuple[
     ContractVenue,
     str,
     Timeframe,
-    tuple[Candle, ...],
+    tuple[str, Timeframe, bytes, bytes, tuple[str, ...]],
     SeriesCoverage,
     SeriesFacts,
 ]

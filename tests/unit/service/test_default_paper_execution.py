@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
-from contextlib import asynccontextmanager, contextmanager, nullcontext
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
 from types import FunctionType
 from typing import TYPE_CHECKING
 
@@ -23,6 +23,8 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.execution import dispatch as original_dispatch
+from trader.execution.engine import ExecEngine, ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.session import MarketHub
 from trader.risk.memory_store import InvalidCommit
@@ -34,15 +36,21 @@ from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_execution, paper_financial_source, paper_service
+from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
+from trader.sys.service.paper_service import (
+    NativePaperService,
+    NativePaperServiceRecoveryHeldError,
+    NativePaperServiceUnavailableError,
+)
 from trader_domain.candles import parse_timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.venue_write_binding import WriteOperation
@@ -1465,5 +1473,690 @@ def test_original_boot_return_refuses_system_helper_donation_and_restores(
             assert preview is not None
             assert owner.risk is preview.risk
             assert service.execution == (False, 0)
+
+    run_async(scenario())
+
+
+@asynccontextmanager
+async def _unstarted_recovery_service(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[NativePaperService]:
+    """Reopen the same real files with a new original Service and public graph."""
+    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        assert type(rig.clock) is SystemClock
+        async with (
+            input_cases._offloop_actual_core(directory, rig.clock) as (settings, store, _core),
+            service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
+        ):
+            service = NativePaperService(
+                settings,
+                store,
+                public_source=source,
+                public_parts=parts,
+                wiring=wiring,
+                keys=(service_cases.BTC,),
+            )
+            try:
+                yield service
+            finally:
+                await service.close()
+
+
+@contextmanager
+def _stop_original_primary_boundary(
+    owner: NativePaperExecution, state: str
+) -> Iterator[list[object]]:
+    """Cancel the real owned request after TX1 or TX2, without replacing a port."""
+    function = ExecEngine._handoff_committed if state == "CREATED" else original_dispatch._write
+    code = function.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    hits: list[object] = []
+
+    def entered(actual: object, _offset: int) -> None:
+        assert actual is code
+        task = asyncio.current_task()
+        assert task in owner._requests
+        hits.append(task)
+        assert len(hits) == 1
+        raise asyncio.CancelledError
+
+    monitor.use_tool_id(tool, "original-service-restart-boundary")
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    local = monitor.get_local_events(tool, code)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield hits
+    finally:
+        monitor.set_local_events(tool, code, local)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert function.__code__ is code
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@contextmanager
+def _observe_original_recovery_order(
+    service: NativePaperService,
+) -> Iterator[list[tuple[object, object, object]]]:
+    """Observe original recovery and S9 entry; no product callback is replaced."""
+    resume_code = ExecEngine.resume.__code__
+    restore_code = NativePaperRuntime.restore_startup_risk.__code__
+    write_code = original_dispatch._write.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    rows: list[tuple[object, object, object]] = []
+
+    def entered(actual: object, _offset: int) -> None:
+        if actual is write_code:
+            raise AssertionError("Original recovery attempted a venue write")
+        staged = service._staged_inputs
+        assert type(staged) is tuple
+        quotes, preview, owner = staged
+        assert type(owner) is NativePaperExecution
+        assert owner.risk is preview.risk
+        assert service.runtime is None
+        assert service.clock_bundle is None
+        assert service.market_runtime is None
+        assert service.quote_inputs is None
+        assert service.preview_inputs is None
+        assert service.execution is None
+        assert not owner._hub.running
+        assert not owner.started
+        if actual is resume_code:
+            assert rows == []
+            rows.append((quotes, preview, owner))
+        else:
+            assert actual is restore_code
+            assert len(rows) == 1
+            assert all(
+                left is right for left, right in zip(rows[0], (quotes, preview, owner), strict=True)
+            )
+            assert owner._recovery is not None
+            assert owner._recovery.done()
+            assert not owner._recovery.cancelled()
+            owner._recovery.result()
+
+    monitor.use_tool_id(tool, "original-service-recovery-order")
+    previous = monitor.register_callback(tool, monitor.events.PY_START, entered)
+    locals_before = tuple(
+        monitor.get_local_events(tool, code) for code in (resume_code, restore_code, write_code)
+    )
+    try:
+        for code in (resume_code, restore_code, write_code):
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield rows
+    finally:
+        for code, mask in zip((resume_code, restore_code, write_code), locals_before, strict=True):
+            monitor.set_local_events(tool, code, mask)
+        monitor.register_callback(tool, monitor.events.PY_START, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+def test_original_pre_s9_recovery_keeps_staged_owner_private_until_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+            with _observe_original_recovery_order(service) as rows:
+                runtime = await service.start()
+            assert runtime is not None
+            assert len(rows) == 1
+            quotes, preview, owner = rows[0]
+            assert service.quote_inputs is quotes
+            assert service.preview_inputs is preview
+            assert service._execution is owner
+            assert service._staged_inputs is None
+            assert service._staged_market is None
+            assert service.runtime is runtime
+            assert await service.start() is runtime
+            assert service._execution is owner
+            market = service.market_runtime
+            assert market is not None
+            assert not market.hub.running
+
+    run_async(scenario())
+
+
+async def _leave_original_restart_row(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
+) -> None:
+    retired: BaseExceptionGroup | None = None
+    try:
+        async with _owner_case(directory, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            intent = _actual_new_intent(owner)
+            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            with (
+                _stop_original_primary_boundary(owner, state) as hits,
+                pytest.raises(asyncio.CancelledError),
+            ):
+                await service.submit(intent, deadline_ns=deadline)
+            assert len(hits) == 1
+            assert owner._records.dispatch_state(key) == state
+            order = owner._records.order(key)
+            assert order is not None
+            assert order.state is (OrderState.CREATED if state == "CREATED" else OrderState.SENT)
+            saved.update(
+                key=key,
+                order=order,
+                owner=owner,
+                record=owner._records.record(key),
+                machine=owner._repository.machine_snapshot(),
+                events=await _actual_system_events(owner),
+            )
+    except BaseExceptionGroup as failure:
+        retired = failure
+    assert retired is not None
+    assert any(isinstance(error, asyncio.CancelledError) for error in _exception_leaves(retired))
+    prior_owner = saved["owner"]
+    assert type(prior_owner) is NativePaperExecution
+    assert prior_owner._closing is not None
+    assert prior_owner._closing.done()
+    assert not prior_owner._requests
+
+
+async def _check_original_recovery_result(
+    owner: NativePaperExecution, state: str, saved: dict[str, object]
+) -> None:
+    key = saved["key"]
+    assert isinstance(key, DispatchKey)
+    assert owner is not saved["owner"]
+    assert owner._recovery is not None
+    assert owner._recovery.done()
+    reports = owner._recovery.result()
+    assert len(reports) == 1
+    assert owner._records.record(key) == saved["record"]
+    if state == "CREATED":
+        assert reports[0].status is ExecStatus.NOT_SENT
+        assert owner._records.dispatch_state(key) == "NOT_SENT"
+        rejected = owner._records.order(key)
+        assert rejected is not None
+        assert rejected.state is OrderState.REJECTED
+        journals = tuple(
+            event for _, event in await _actual_system_events(owner) if event.operation == "JOURNAL"
+        )
+        assert journals[-1].risk_codec == "STEP"
+        assert journals[-1].order_evidence_json is not None
+        assert json.loads(journals[-1].order_evidence_json)["action"] == "RESTART_NO_TX2"
+    else:
+        assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+        assert owner._records.dispatch_state(key) == "SENT"
+        assert owner._records.order(key) == saved["order"]
+        assert owner._repository.machine_snapshot() == saved["machine"]
+        assert await _actual_system_events(owner) == saved["events"]
+    assert not owner._hub.running
+    assert not owner._requests
+
+
+async def _resume_original_service_files(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, state: str, saved: dict[str, object]
+) -> None:
+    failure = (
+        pytest.raises(NativePaperServiceRecoveryHeldError) if state == "SENT" else nullcontext()
+    )
+    with failure:
+        async with _unstarted_recovery_service(directory, monkeypatch) as service:
+            with _observe_original_recovery_order(service) as rows:
+                if state == "SENT":
+                    with pytest.raises(NativePaperServiceRecoveryHeldError):
+                        await service.start()
+                    staged = service._staged_inputs
+                    assert staged is not None
+                    owner = staged[2]
+                else:
+                    assert await service.start() is service.runtime
+                    started_owner = service._execution
+                    assert started_owner is not None
+                    owner = started_owner
+            assert len(rows) == 1
+            assert rows[0][2] is owner
+            await _check_original_recovery_result(owner, state, saved)
+            if state == "SENT":
+                assert service.runtime is None
+                assert service.preview_inputs is None
+                assert service.execution is None
+
+
+@pytest.mark.parametrize("state", ["CREATED", "SENT"])
+def test_original_service_recovers_same_file_created_and_holds_sent_before_s9(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    saved: dict[str, object] = {}
+    run_async(_leave_original_restart_row(tmp_path, monkeypatch, state, saved))
+    run_async(_resume_original_service_files(tmp_path, monkeypatch, state, saved))
+
+
+@contextmanager
+def _replace_original_recovery_task(
+    service: NativePaperService,
+    mutation: str,
+    foreign: asyncio.Task[None],
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[tuple[list[NativePaperExecution], list[asyncio.Task[object]]]]:
+    found: list[NativePaperExecution] = []
+    tasks: list[asyncio.Task[object]] = []
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+    code = (
+        ExecEngine.resume.__code__
+        if mutation != "foreign_done"
+        else paper_execution._construct_execution.__code__
+    )
+
+    def changed(actual: object, _offset: int, *result: object) -> None:
+        assert actual is code
+        if mutation != "foreign_done":
+            staged = service._staged_inputs
+            assert staged is not None
+            owner = staged[2]
+            task = asyncio.current_task()
+            assert task is not None
+            assert any(task is item for item in owner._requests)
+            tasks.append(task)
+            if mutation == "running_field":
+                owner._recovery = None
+            else:
+                monkeypatch.setattr(owner, "_recovery", foreign)
+        else:
+            returned = result[0]
+            assert type(returned) is NativePaperExecution
+            owner = returned
+            monkeypatch.setattr(owner, "_recovery", foreign)
+        found.append(owner)
+
+    event = monitor.events.PY_START if mutation != "foreign_done" else monitor.events.PY_RETURN
+    monitor.use_tool_id(tool, "original-recovery-task-replacement")
+    previous = monitor.register_callback(tool, event, changed)
+    local = monitor.get_local_events(tool, code)
+    try:
+        monitor.set_local_events(tool, code, event)
+        yield found, tasks
+    finally:
+        monitor.set_local_events(tool, code, local)
+        monitor.register_callback(tool, event, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+
+
+@pytest.mark.parametrize("mutation", ["running_field", "running_caller", "foreign_done"])
+def test_original_pre_s9_recovery_refuses_replaced_task_and_drains_original(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    async def scenario() -> None:
+        if mutation == "running_caller":
+            foreign = asyncio.current_task()
+            assert foreign is not None
+        else:
+            foreign = asyncio.create_task(asyncio.sleep(0))
+            await foreign
+        retired: NativePaperExecutionUnavailable | None = None
+        found: list[NativePaperExecution] = []
+        try:
+            async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+                with (
+                    _replace_original_recovery_task(service, mutation, foreign, monkeypatch) as (
+                        found,
+                        tasks,
+                    ),
+                    pytest.raises(
+                        NativePaperExecutionUnavailable,
+                        match="PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED",
+                    ),
+                ):
+                    await service.start()
+                assert len(found) == 1
+                if mutation != "foreign_done":
+                    assert len(tasks) == 1
+                    assert tasks[0].done()
+                else:
+                    assert tasks == []
+                assert service.runtime is None
+                assert service.preview_inputs is None
+        except NativePaperExecutionUnavailable as failure:
+            retired = failure
+        assert retired is not None
+        assert str(retired) == "PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED"
+        assert len(found) == 1
+        assert not found[0]._requests
+        assert found[0]._closing is not None
+        assert found[0]._closing.done()
+        if mutation == "running_caller":
+            assert foreign is asyncio.current_task()
+            assert not foreign.done()
+        else:
+            assert foreign.done()
+            assert not foreign.cancelled()
+
+    run_async(scenario())
+
+
+@contextmanager
+def _replace_original_staged_market(
+    service: NativePaperService, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[list[bool]]:
+    calls: list[bool] = []
+    prior: list[object] = []
+
+    class DonatedMarket:
+        @property
+        def hub(self) -> object:
+            calls.append(True)
+            raise AssertionError("Donated staged market getter executed")
+
+    code = paper_execution._construct_execution.__code__
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, value in enumerate(before) if value is None)
+
+    def completed(actual: object, _offset: int, result: object) -> None:
+        assert actual is code
+        assert type(result) is NativePaperExecution
+        prior.append(service._staged_market)
+        monkeypatch.setattr(service, "_staged_market", DonatedMarket())
+
+    monitor.use_tool_id(tool, "original-staged-market-getter")
+    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, completed)
+    local = monitor.get_local_events(tool, code)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield calls
+    finally:
+        monitor.set_local_events(tool, code, local)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
+        assert len(prior) == 1
+        monkeypatch.setattr(service, "_staged_market", prior[0])
+
+
+def test_original_staged_market_refuses_getter_before_original_hub_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        retired: ValueError | None = None
+        try:
+            async with _unstarted_recovery_service(tmp_path, monkeypatch) as service:
+                with (
+                    _replace_original_staged_market(service, monkeypatch) as calls,
+                    pytest.raises(
+                        ValueError, match="PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED"
+                    ),
+                ):
+                    await service.start()
+                assert calls == []
+                assert service.runtime is None
+                assert service.preview_inputs is None
+        except ValueError as failure:
+            retired = failure
+        assert retired is not None
+        assert str(retired) == "PAPER_SERVICE_ORIGINAL_MARKET_RUNTIME_REQUIRED"
+
+    run_async(scenario())
+
+
+@contextmanager
+def _fail_after_actual_hub_start(
+    owner: NativePaperExecution, failure: RuntimeError
+) -> Iterator[list[bool]]:
+    """Fail the original retained Task only after its real Hub startup returns."""
+    code = MarketHub.start.__code__
+    monitor = sys.monitoring
+    tools = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(tools) if name is None)
+    local = monitor.get_local_events(tool, code)
+    seen: list[bool] = []
+
+    def returned(actual: object, _offset: int, _value: object) -> None:
+        if actual is code and not seen and sys._getframe(1).f_locals.get("self") is owner._hub:
+            seen.append(True)
+            raise failure
+
+    monitor.use_tool_id(tool, "failed-original-hub-start-task")
+    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield seen
+    finally:
+        monitor.set_local_events(tool, code, local)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+
+
+@contextmanager
+def _actual_retirement_returns(
+    service: NativePaperService, owner: NativePaperExecution
+) -> Iterator[list[tuple[str, object]]]:
+    """Observe only completed original cleanup, never a mutable closed flag."""
+    targets = (
+        ("execution", NativePaperExecution._close.__code__, owner),
+        ("hub", MarketHub.stop.__code__, owner._hub),
+        ("contexts", AsyncExitStack.aclose.__code__, service._contexts),
+        ("clock", NativePaperClockBundle.quiesce.__code__, service._clock),
+        ("runtime", NativePaperRuntime.close.__code__, service._runtime),
+    )
+    monitor = sys.monitoring
+    tools = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(tools) if name is None)
+    local = tuple((code, monitor.get_local_events(tool, code)) for _, code, _ in targets)
+    rows: list[tuple[str, object]] = []
+
+    def returned(actual: object, _offset: int, value: object) -> None:
+        instance = sys._getframe(1).f_locals.get("self")
+        for label, code, expected in targets:
+            if actual is code and instance is expected:
+                assert len(rows) < len(targets)
+                rows.append((label, value))
+
+    monitor.use_tool_id(tool, "actual-native-retirement-returns")
+    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    try:
+        for _label, code, _expected in targets:
+            monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield rows
+    finally:
+        for code, events in local:
+            monitor.set_local_events(tool, code, events)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+
+
+async def _failed_start_retirement_scenario(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: RuntimeError
+) -> None:
+    async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+        with (
+            _fail_after_actual_hub_start(owner, failure) as seen,
+            pytest.raises(RuntimeError) as started,
+        ):
+            await service.start_execution()
+        assert started.value is failure
+        assert seen == [True]
+        original_start = owner._startup
+        assert original_start is not None
+        assert original_start.exception() is failure
+        with _actual_retirement_returns(service, owner) as returned:
+            with pytest.raises(BaseExceptionGroup) as public:
+                await owner.close()
+            assert tuple(_exception_leaves(public.value)) == (failure,)
+            original_close = owner._closing
+            assert original_close is not None
+            assert original_close.result() == (failure,)
+            assert not owner._requests
+            with pytest.raises(RuntimeError) as retired:
+                await service.close()
+            assert retired.value is failure
+            assert owner._closing is original_close
+        assert [label for label, _value in returned] == [
+            "execution",
+            "hub",
+            "contexts",
+            "clock",
+            "runtime",
+        ]
+        assert returned[0][1] == (failure,)
+        assert service._runtime_job is not None
+        assert service._runtime_job.physical_reaped
+
+
+def test_failed_actual_start_drains_borrowers_and_preserves_original_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        failure = RuntimeError("actual original Hub.start return failure")
+        with pytest.raises(RuntimeError) as final:
+            await _failed_start_retirement_scenario(tmp_path, monkeypatch, failure)
+        assert final.value is failure
+
+    run_async(scenario())
+
+
+@asynccontextmanager
+async def _foreign_close_task(
+    *, done: bool
+) -> AsyncIterator[tuple[asyncio.Task[None], list[bool]]]:
+    leave = asyncio.Event()
+    calls: list[bool] = []
+
+    async def foreign() -> None:
+        await leave.wait()
+        calls.append(True)
+
+    task = asyncio.create_task(foreign())
+    try:
+        if done:
+            leave.set()
+            await task
+        yield task, calls
+    finally:
+        leave.set()
+        await task
+
+
+@pytest.mark.parametrize("damage", ["pending", "current", "done"])
+def test_original_close_task_survives_live_field_substitution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    async def scenario() -> None:
+        async with (
+            _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner),
+            _foreign_close_task(done=damage == "done") as (foreign_task, calls),
+        ):
+            await service.start_execution()
+            observer = None
+            actual_close = None
+            try:
+                with _pause_request_market(owner) as (entered, release):
+                    intent = _actual_new_intent(owner)
+                    deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    pending = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                    try:
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        observer = asyncio.create_task(owner.close())
+                        await asyncio.sleep(0)
+                        actual_close = owner._closing
+                        assert actual_close is not None
+                        assert actual_close in owner._requests
+                        replacement = (
+                            asyncio.current_task() if damage == "current" else foreign_task
+                        )
+                        assert replacement is not None
+                        monkeypatch.setattr(owner, "_closing", replacement)
+                        assert not observer.done()
+                    finally:
+                        release.set()
+                    await pending
+                    with pytest.raises(
+                        NativePaperExecutionUnavailable,
+                        match="PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED",
+                    ):
+                        await observer
+                assert actual_close.done()
+                assert actual_close.result() == ()
+                assert not owner._requests
+                if damage != "done":
+                    assert not foreign_task.done()
+                    assert calls == []
+            finally:
+                if actual_close is not None:
+                    monkeypatch.setattr(owner, "_closing", actual_close)
+                if observer is not None and not observer.done():
+                    await observer
+            await owner.close()
+            assert owner._closing is actual_close
+
+    run_async(scenario())
+
+
+def test_cancelled_close_observer_retains_original_drain_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            with _pause_request_market(owner) as (entered, release):
+                intent = _actual_new_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                pending = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    observer = asyncio.create_task(owner.close())
+                    await asyncio.sleep(0)
+                    actual_close = owner._closing
+                    assert actual_close is not None
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                    assert actual_close in owner._requests
+                    assert not actual_close.done()
+                    assert not actual_close.cancelled()
+                    assert service.market_runtime is not None
+                finally:
+                    release.set()
+                await pending
+                await owner.close()
+                assert owner._closing is actual_close
+                assert actual_close.result() == ()
+                assert not owner._requests
+
+    run_async(scenario())
+
+
+def test_completed_original_close_result_survives_public_field_substitution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (_service, owner):
+            await owner.close()
+            actual_close = owner._closing
+            assert actual_close is not None
+            assert actual_close.result() == ()
+            assert not owner._requests
+            leave = asyncio.Event()
+            foreign = asyncio.create_task(leave.wait())
+            try:
+                monkeypatch.setattr(owner, "_closing", foreign)
+                with pytest.raises(
+                    NativePaperExecutionUnavailable,
+                    match="PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED",
+                ):
+                    await owner.close()
+                assert not foreign.done()
+                assert actual_close.result() == ()
+            finally:
+                monkeypatch.setattr(owner, "_closing", actual_close)
+                leave.set()
+                await foreign
+            await owner.close()
+            assert owner._closing is actual_close
 
     run_async(scenario())

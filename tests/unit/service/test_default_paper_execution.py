@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import _asyncio
+import _thread
 import asyncio
+import faulthandler
 import json
 import sys
-from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
-from types import FunctionType
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext, suppress
+from types import BuiltinFunctionType, CodeType, FunctionType, MemberDescriptorType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -23,10 +26,13 @@ from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_service as service_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
 from trader.execution.settings_writes import SettingsVerdict
-from trader.marketdata.session import MarketHub
+from trader.marketdata.refresh import UniverseRefresher
+from trader.marketdata.session import MarketHub, MarketSession
+from trader.marketdata.universe import UniverseTracker, UniverseUpdate
 from trader.risk.memory_store import InvalidCommit
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_config import NativePaperConfigurationOwner
@@ -52,17 +58,406 @@ from trader_domain.clock import SystemClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
+from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
 from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator, Callable, Iterator
     from pathlib import Path
     from threading import Event
 
     from trader.store.connection import WriterConnection
+
+
+class _OriginalUniverseProducerObservation:
+    def __init__(self, owner: NativePaperExecution) -> None:
+        """Observe original producer DATA; task identities label rows and grant nothing."""
+        self.row_limit, self.child_limit = (8, 16)
+        self.native_type, self.native_get, self.native_len, self.native_tuple = (
+            type,
+            object.__getattribute__,
+            len,
+            tuple,
+        )
+        self.is_a, self.next_item, self.any_item, self.enumerate_items = (
+            isinstance,
+            next,
+            any,
+            enumerate,
+        )
+        self.dict_get, self.starts, self.reverse = (dict.get, str.startswith, reversed)
+        current_task, thread_ident = (
+            vars(_asyncio).get("current_task"),
+            vars(_thread).get("get_ident"),
+        )
+        self.current_task: BuiltinFunctionType | None = (
+            current_task
+            if isinstance(current_task, BuiltinFunctionType) and current_task.__self__ is _asyncio
+            else None
+        )
+        self.thread_ident: BuiltinFunctionType | None = (
+            thread_ident
+            if isinstance(thread_ident, BuiltinFunctionType) and thread_ident.__self__ is _thread
+            else None
+        )
+        self.loop = asyncio.get_running_loop()
+        self.native_lookup = self.current_task is not None and self.thread_ident is not None
+        self.loop_thread = (
+            self.thread_ident() if self.native_lookup and self.thread_ident is not None else None
+        )
+        self.hub = self.owned_field(owner, NativePaperExecution, "_hub")
+        self.session = self.owned_field(self.hub, MarketHub, "_session")
+        self.owner_valid = (
+            self.owned_field(owner, NativePaperExecution, "_loop") is self.loop
+            and self.native_type(self.session) is MarketSession
+        )
+        self.task_kind, self.error_kind, self.update_kind = (
+            _asyncio.Task,
+            MarketRestError,
+            UniverseUpdate,
+        )
+        self.descriptor_kind, self.builtin_kind = (MemberDescriptorType, BuiltinFunctionType)
+        self.ready_code = MarketHub.wait_until_ready.__code__
+        self.codes = (
+            UniverseRefresher.read_once.__code__,
+            BinanceMarketClient._fail.__code__,
+            UniverseTracker.update.__code__,
+            MarketSession._guard.__code__,
+        )
+        self.names = ("READ_ONCE", "REST_FAILURE", "UPDATE", "JOB_HANDLED")
+        self.exception_labels = (
+            (MarketRestError, "MarketRestError"),
+            (ValueError, "ValueError"),
+            (TypeError, "TypeError"),
+            (RuntimeError, "RuntimeError"),
+            (AssertionError, "AssertionError"),
+            (asyncio.CancelledError, "CancelledError"),
+        )
+        self.fault_labels = self.native_tuple((fault, fault.value) for fault in MarketRestFault)
+        self.venues = ((ContractVenue.USD_M, "USD_M"), (ContractVenue.COIN_M, "COIN_M"))
+        venue_slot, initial_slot = (
+            vars(self.update_kind).get("venue"),
+            vars(self.update_kind).get("initial"),
+        )
+        self.venue_slot = venue_slot if isinstance(venue_slot, MemberDescriptorType) else None
+        self.initial_slot = initial_slot if isinstance(initial_slot, MemberDescriptorType) else None
+        self.optional_fields = ("http_status", "retry_after_ns", "asked_wait_s", "exchange_code")
+        self.rows: list[tuple[int, str, object, tuple[object, ...]]] = []
+        self.seen, self.retained, self.invalid = ([0] * 4, [0] * 4, [0] * 4)
+        self.paper_tasks: tuple[object, ...] = ()
+        self.wait_seen, self.callback_errors, self.snapshot = (0, 0, "NOT_CAPTURED")
+        self.monitor, self.emit, self.represent, self.active_exception = (
+            sys.monitoring,
+            print,
+            repr,
+            sys.exception,
+        )
+        (
+            self.use_tool,
+            self.set_local,
+            self.get_local,
+            self.set_global,
+            self.get_global,
+            self.register,
+            self.free_tool,
+            self.get_tool,
+        ) = (
+            self.monitor.use_tool_id,
+            self.monitor.set_local_events,
+            self.monitor.get_local_events,
+            self.monitor.set_events,
+            self.monitor.get_events,
+            self.monitor.register_callback,
+            self.monitor.free_tool_id,
+            self.monitor.get_tool,
+        )
+        self.start_event, self.return_event, self.unwind_event, self.handled_event = (
+            self.monitor.events.PY_START,
+            self.monitor.events.PY_RETURN,
+            self.monitor.events.PY_UNWIND,
+            self.monitor.events.EXCEPTION_HANDLED,
+        )
+        self.callback_error_kinds = (
+            AttributeError,
+            LookupError,
+            TypeError,
+            ValueError,
+            RuntimeError,
+        )
+        self.output_failure, self.range_items = suppress(BaseException), range
+        self.before = self.native_tuple(self.get_tool(index) for index in self.range_items(6))
+        self.tool = self.next_item(
+            (index for index, value in self.enumerate_items(self.before) if value is None)
+        )
+        self.local_masks = self.native_tuple(
+            (code, self.get_local(self.tool, code)) for code in (*self.codes, self.ready_code)
+        )
+        self.global_mask = self.get_global(self.tool)
+        self.callbacks = (
+            (self.start_event, self.entered),
+            (self.return_event, self.returned),
+            (self.unwind_event, self.unwound),
+            (self.handled_event, self.handled),
+        )
+        self.old_callbacks: list[
+            tuple[int, Callable[..., object] | None, Callable[..., object]]
+        ] = []
+        self.restoration_errors = 0
+
+    def owned_field(self, value: object, kind: type[object], name: str) -> object:
+        if self.native_type(value) is not kind:
+            return None
+        try:
+            result: object = self.native_get(value, name)
+        except (AttributeError, TypeError):
+            return None
+        else:
+            return result
+
+    def event_task(self) -> object:
+        current_task, thread_ident = self.current_task, self.thread_ident
+        if not self.native_lookup or thread_ident is None or current_task is None:
+            return None
+        if thread_ident() != self.loop_thread:
+            return None
+        found: object = current_task(loop=self.loop)
+        return found
+
+    def exception_label(self, error: object) -> str:
+        return self.next_item(
+            (label for kind, label in self.exception_labels if self.native_type(error) is kind),
+            "OTHER_EXCEPTION",
+        )
+
+    def rest_failure(self, value: object) -> tuple[object, ...]:
+        if self.native_type(value) is not self.error_kind:
+            return ("INVALID_ERROR",)
+        arguments, fields = (self.native_get(value, "args"), self.native_get(value, "__dict__"))
+        if (
+            self.native_type(arguments) is not tuple
+            or self.native_len(arguments) != 1
+            or self.native_type(arguments[0]) is not str
+            or (self.native_type(fields) is not dict)
+        ):
+            return ("INVALID_ERROR_DATA",)
+        operation = self.next_item(
+            (
+                label
+                for prefix, label in (
+                    ("exchange_info:", "USD_M"),
+                    ("coin_m_exchange_info:", "COIN_M"),
+                )
+                if self.starts(arguments[0], prefix)
+            ),
+            "OTHER_OPERATION",
+        )
+        if operation == "OTHER_OPERATION":
+            return (operation,)
+        if self.any_item(name not in fields for name in ("fault", *self.optional_fields)):
+            return ("INVALID_ERROR_FIELDS",)
+        fault = self.dict_get(fields, "fault")
+        label = self.next_item(
+            (name for kind, name in self.fault_labels if fault is kind), "UNKNOWN_FAULT"
+        )
+        values = self.native_tuple(self.dict_get(fields, name) for name in self.optional_fields)
+        if self.any_item(
+            value is not None and self.native_type(value) is not int for value in values
+        ):
+            return ("INVALID_ERROR_FIELDS",)
+        return (operation, label, arguments[0], *values)
+
+    def updated(self, value: object) -> tuple[object, ...]:
+        if (
+            self.native_type(value) is not self.update_kind
+            or self.venue_slot is None
+            or (self.initial_slot is None)
+        ):
+            return ("INVALID_UPDATE",)
+        venue, initial = (
+            self.venue_slot.__get__(value, self.update_kind),
+            self.initial_slot.__get__(value, self.update_kind),
+        )
+        label = self.next_item(
+            (name for kind, name in self.venues if venue is kind), "UNKNOWN_VENUE"
+        )
+        return (label, initial) if initial is True or initial is False else ("INVALID_UPDATE",)
+
+    def record(self, role: int, event: str, value: object) -> None:
+        self.seen[role] += 1
+        if self.retained[role] == self.row_limit:
+            return
+        if event != "RETURN":
+            data: tuple[object, ...] = (self.exception_label(value),)
+        elif role == 0:
+            data = (value,) if value is True or value is False else ("INVALID_RETURN",)
+        else:
+            data = self.rest_failure(value) if role == 1 else self.updated(value)
+        if (
+            data
+            and self.native_type(data[0]) is str
+            and data[0]
+            in (
+                "INVALID_RETURN",
+                "INVALID_ERROR",
+                "INVALID_ERROR_DATA",
+                "INVALID_ERROR_FIELDS",
+                "INVALID_UPDATE",
+            )
+        ):
+            self.invalid[role] += 1
+        self.rows.append((role, event, self.event_task(), data))
+        self.retained[role] += 1
+
+    def entered(self, actual: CodeType, _offset: int) -> None:
+        if actual is not self.ready_code:
+            return
+        self.wait_seen += 1
+        if self.wait_seen != 1:
+            self.snapshot, self.paper_tasks = ("MULTIPLE_WAITS", ())
+            return
+        try:
+            if not self.owner_valid or self.event_task() is None:
+                self.snapshot = "INVALID_OWNER_OR_LOOKUP"
+                return
+            children = self.native_get(self.session, "_children")
+            if (
+                self.native_type(children) is not list
+                or not 0 < self.native_len(children) <= self.child_limit
+            ):
+                self.snapshot = "INVALID_CHILDREN"
+                return
+            copied = self.native_tuple(children)
+            if self.any_item(self.native_type(task) is not self.task_kind for task in copied):
+                self.snapshot = "INVALID_TASK_KIND"
+                return
+            self.paper_tasks, self.snapshot = (copied, "CAPTURED_ORIGINAL_CHILDREN")
+        except self.callback_error_kinds:
+            self.callback_errors += 1
+            self.snapshot = "CAPTURE_FAILED"
+
+    def returned(self, actual: CodeType, _offset: int, value: object) -> None:
+        role = self.next_item(
+            (index for index, code in self.enumerate_items(self.codes[:3]) if actual is code), None
+        )
+        if role is None:
+            return
+        try:
+            self.record(role, "RETURN", value)
+        except self.callback_error_kinds:
+            self.callback_errors += 1
+
+    def unwound(self, actual: CodeType, _offset: int, error: BaseException) -> None:
+        if actual is not self.codes[0] and actual is not self.codes[2]:
+            return
+        try:
+            self.record(0 if actual is self.codes[0] else 2, "UNWIND", error)
+        except self.callback_error_kinds:
+            self.callback_errors += 1
+
+    def handled(self, actual: CodeType, _offset: int, error: BaseException) -> None:
+        if actual is not self.codes[3]:
+            return
+        try:
+            self.record(3, "HANDLED", error)
+        except self.callback_error_kinds:
+            self.callback_errors += 1
+
+    def restore(self, operation: object, *arguments: object) -> object:
+        try:
+            if not callable(operation):
+                self.restoration_errors += 1
+                return None
+            result: object = operation(*arguments)
+        except self.callback_error_kinds:
+            self.restoration_errors += 1
+            return None
+        else:
+            return result
+
+    def arm(self) -> None:
+        self.use_tool(self.tool, "original-universe-producer-data")
+        for event, callback in self.callbacks:
+            self.old_callbacks.append((event, self.register(self.tool, event, callback), callback))
+        self.set_local(self.tool, self.ready_code, self.local_masks[-1][1] | self.start_event)
+        for code, old in self.local_masks[:3]:
+            self.set_local(self.tool, code, old | self.return_event)
+        self.set_global(
+            self.tool,
+            self.global_mask | self.unwind_event | self.handled_event,
+        )
+
+    def close(self, original_failure: BaseException | None) -> None:
+        self.restore(self.set_global, self.tool, self.global_mask)
+        for code, old in self.local_masks:
+            self.restore(self.set_local, self.tool, code, old)
+        for event, old_callback, installed in self.reverse(self.old_callbacks):
+            displaced = self.restore(self.register, self.tool, event, old_callback)
+            if displaced is not installed:
+                self.restoration_errors += 1
+        if self.restore(self.get_global, self.tool) != self.global_mask:
+            self.restoration_errors += 1
+        for code, old in self.local_masks:
+            if self.restore(self.get_local, self.tool, code) != old:
+                self.restoration_errors += 1
+        self.restore(self.free_tool, self.tool)
+        tool_restored = (
+            self.native_tuple(self.get_tool(index) for index in self.range_items(6)) == self.before
+        )
+        detached = self.native_tuple(
+            (
+                (
+                    self.names[role],
+                    event,
+                    "PAPER"
+                    if self.snapshot == "CAPTURED_ORIGINAL_CHILDREN"
+                    and self.any_item((task is owned for owned in self.paper_tasks))
+                    else "UNATTRIBUTED",
+                    data,
+                )
+                for role, event, task, data in self.rows
+            )
+        )
+        with self.output_failure:
+            self.emit(
+                "NATIVE_UNIVERSE_PRODUCERS",
+                self.represent(
+                    (
+                        self.wait_seen,
+                        self.snapshot,
+                        self.callback_errors,
+                        self.native_tuple(self.seen),
+                        self.native_tuple(
+                            self.seen[i] - self.retained[i] for i in self.range_items(4)
+                        ),
+                        self.native_tuple(self.invalid),
+                        self.restoration_errors,
+                        tool_restored,
+                        self.native_len(
+                            self.native_tuple(row for row in detached if row[2] == "UNATTRIBUTED")
+                        ),
+                        detached,
+                    )
+                ),
+            )
+        if original_failure is None:
+            assert not self.restoration_errors
+            assert tool_restored
+
+
+@contextmanager
+def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterator[None]:
+    observation = _OriginalUniverseProducerObservation(owner)
+    try:
+        observation.arm()
+        yield
+    finally:
+        observation.close(observation.active_exception())
+
+
+_DIAG_RIGS: list[object] = []
 
 
 @asynccontextmanager
@@ -74,6 +469,7 @@ async def _owner_case(
     two_keys: bool = False,
 ) -> AsyncIterator[tuple[NativePaperService, NativePaperExecution]]:
     with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+        _DIAG_RIGS.append(rig)
         assert isinstance(rig.clock, SystemClock)
         async with (
             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
@@ -809,7 +1205,75 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
 ) -> None:
     async def scenario() -> None:
         async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
-            await service.start_execution()
+            rig = _DIAG_RIGS[-1]
+            loop = asyncio.get_running_loop()
+            lags: list[float] = []
+
+            def exchange_info_seen() -> tuple[int, int]:
+                futures, coin_m = getattr(rig, 'futures'), getattr(rig, 'coin_m')
+                return (
+                    len(futures.requests_for('/fapi/v1/exchangeInfo')),
+                    len(coin_m.requests_for('/dapi/v1/exchangeInfo')) if coin_m is not None else -1,
+                )
+
+            async def lag_sampler() -> None:
+                while True:
+                    began = loop.time()
+                    await asyncio.sleep(0.05)
+                    lags.append(loop.time() - began - 0.05)
+
+            seen_before, started = exchange_info_seen(), loop.time()
+            sampler = asyncio.create_task(lag_sampler())
+            loop_thread = f'0x{_thread.get_ident():016x}'
+            stack_path = tmp_path / 'diag3-stacks.txt'
+            stack_file = stack_path.open('w', encoding='utf-8')
+            faulthandler.dump_traceback_later(2.0, repeat=True, file=stack_file)
+            try:
+                with _observe_original_universe_producers(owner):
+                    await service.start_execution()
+            finally:
+                faulthandler.cancel_dump_traceback_later()
+                stack_file.close()
+                sampler.cancel()
+                await asyncio.gather(sampler, return_exceptions=True)
+                dumps, current, block = [], None, []
+                for raw in stack_path.read_text(encoding='utf-8', errors='replace').splitlines():
+                    if raw.startswith(('Thread 0x', 'Current thread 0x')):
+                        if current is not None:
+                            dumps.append((current, block))
+                        current, block = raw, []
+                    elif raw.startswith('  File ') and current is not None:
+                        where = raw.strip().split('/work/', 1)[-1].replace('File ', '')
+                        block.append(where)
+                if current is not None:
+                    dumps.append((current, block))
+                mine = [(head, frames) for head, frames in dumps if loop_thread in head]
+                print('DIAG3_LOOP_THREAD', loop_thread, 'samples', len(mine), 'all_blocks', len(dumps), flush=True)
+                for index, (head, frames) in enumerate(mine):
+                    holder = 'GIL' if head.startswith('Current thread') else 'wait'
+                    print('DIAG3_SAMPLE', index, holder, ' <- '.join(frames[:14]), flush=True)
+                for head, frames in dumps:
+                    if head.startswith('Current thread') and loop_thread not in head:
+                        print('DIAG3_OTHER_GIL', ' <- '.join(frames[:8]), flush=True)
+                print(
+                    'DIAG2_TIMING',
+                    {
+                        'elapsed_s': round(loop.time() - started, 3),
+                        'exchange_info_requests_before': seen_before,
+                        'exchange_info_requests_after': exchange_info_seen(),
+                        'lag_samples': len(lags),
+                        'lag_max_s': round(max(lags), 3) if lags else None,
+                        'lag_p99_s': (
+                            round(sorted(lags)[max(0, -(-99 * len(lags) // 100) - 1)], 3)
+                            if lags
+                            else None
+                        ),
+                        'lag_over_0_5_s': sum(1 for lag in lags if lag > 0.5),
+                        'lag_over_1_s': sum(1 for lag in lags if lag > 1.0),
+                        'lag_top5_s': sorted((round(lag, 3) for lag in lags), reverse=True)[:5],
+                    },
+                    flush=True,
+                )
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)

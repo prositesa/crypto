@@ -37,7 +37,11 @@ from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.execution.intake import OccupiedInstruments
-from trader.marketdata.session import MarketHub
+from trader.marketdata.session import (
+    _NATIVE_PAPER_HUB_READ_COMPLETION,
+    MarketHub,
+    _require_native_paper_hub_reads,
+)
 from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import InvalidCommit
@@ -67,6 +71,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Position, PositionSide
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+from trader_domain.paper_financial import encode_financial
 from trader_domain.recon_model import ReadSet
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
@@ -459,10 +464,14 @@ async def _native_quote_case(
 
 
 def _native_quote_financial_record(case: "InitialCase") -> bytes:
-    """Detached actual native finance only; market/quality Root metadata may move."""
+    """Detached actual native finance only; market/quality Root metadata may move.
+
+    The cut is serialized by its original canonical financial codec: it legitimately
+    holds immutable mapping proxies, which a generic ``model_dump`` cannot serialize.
+    """
     cut = case.paper._financial_cut
     assert cut is not None
-    return canonical_bytes(cut.model_dump(mode="json"))
+    return encode_financial(cut)
 
 
 def _native_quote_collector(
@@ -787,8 +796,24 @@ def test_native_cache_authenticates_view_origin_before_getter_or_method_donor(
             changed = property(donor) if slot == "view" else donor
             with monkeypatch.context() as change:
                 change.setattr(owner, slot, changed)
-                with pytest.raises(RuntimeError, match=f"^{refusal}$"):
-                    quotes.quote(key)
+                if slot == "view":
+                    # The original Hub 24h statistics guard pins vars(MarketHub) and refuses
+                    # earlier on this same quote path (measured DIAG-M24-35d3-A:
+                    # owner=MarketHub changed=['view']). Keep that composed refusal exact and
+                    # prove the Hub-read guard's own refusal apart on the actual Hub.
+                    ports = import_module("trader_domain.market_ports")
+                    with pytest.raises(
+                        ports.MarketRestError, match=r"^24h statistics defining DATA changed$"
+                    ):
+                        quotes.quote(key)
+                    assert calls == []
+                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                        _require_native_paper_hub_reads(
+                            _NATIVE_PAPER_HUB_READ_COMPLETION, reads.hub
+                        )
+                else:
+                    with pytest.raises(RuntimeError, match=f"^{refusal}$"):
+                        quotes.quote(key)
                 assert calls == []
                 assert quotes._cache[key.symbol] is genuine
                 assert original.active.case.owner._capture_root() is before

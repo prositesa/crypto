@@ -4499,17 +4499,36 @@ def _quality_operations() -> _QualityPassOperations:
                 or _quality_fn.__closure__ is not _quality_cells
                 or type(_quality_values) is not tuple
                 or len(_quality_fn.__closure__ or ()) != len(_quality_values)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(
+                                getattr,
+                                _quality_fn.__closure__ or (),
+                                ("cell_contents",) * len(_quality_values),
+                            ),
+                        ),
+                        map(id, _quality_values),
+                    )
                 )
                 or _quality_fn.__defaults__ is not _quality_defaults
                 or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
                 or type(_quality_kwitems) is not tuple
-                or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (
+                    _quality_fn.__kwdefaults__
+                    and any(type(n) is not str for n in _quality_fn.__kwdefaults__)
+                )
                 or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
-                or any(
-                    (_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems
+                or (
+                    _quality_kwitems
+                    and any(
+                        (_quality_fn.__kwdefaults__ or {}).get(n) is not v
+                        for n, v in _quality_kwitems
+                    )
                 )
                 or _quality_home.get(_quality_name) is not _quality_fn
             ):

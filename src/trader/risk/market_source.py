@@ -193,7 +193,10 @@ def _public(rows: _MarketRows) -> MarketSourceFrame:
 
 
 def _row_change[K, V](original: Mapping[K, V], key: K, value: V | None) -> Mapping[K, V]:
-    result = dict(original)
+    # Every row map here is this module's own read-only proxy of a plain dict. Its copy() is
+    # the plain dict copy at C level, which keeps every stored key hash; dict(proxy) hashed
+    # each existing key twice again (a Python dataclass __hash__ call) on every changed row.
+    result = original.copy() if type(original) is MappingProxyType else dict(original)
     if value is None:
         result.pop(key, None)
     else:
@@ -803,17 +806,36 @@ def _quality_operations() -> _QualityPassOperations:
                 or _quality_fn.__closure__ is not _quality_cells
                 or type(_quality_values) is not tuple
                 or len(_quality_fn.__closure__ or ()) != len(_quality_values)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(_quality_fn.__closure__ or (), _quality_values, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(
+                                getattr,
+                                _quality_fn.__closure__ or (),
+                                ("cell_contents",) * len(_quality_values),
+                            ),
+                        ),
+                        map(id, _quality_values),
+                    )
                 )
                 or _quality_fn.__defaults__ is not _quality_defaults
                 or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
                 or type(_quality_kwitems) is not tuple
-                or any(type(n) is not str for n in _quality_fn.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (
+                    _quality_fn.__kwdefaults__
+                    and any(type(n) is not str for n in _quality_fn.__kwdefaults__)
+                )
                 or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
-                or any(
-                    (_quality_fn.__kwdefaults__ or {}).get(n) is not v for n, v in _quality_kwitems
+                or (
+                    _quality_kwitems
+                    and any(
+                        (_quality_fn.__kwdefaults__ or {}).get(n) is not v
+                        for n, v in _quality_kwitems
+                    )
                 )
                 or _quality_home.get(_quality_name) is not _quality_fn
             ):

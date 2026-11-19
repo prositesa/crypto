@@ -1409,17 +1409,33 @@ def _complete_nested_market_clone() -> Callable[..., object]:
             or namespace.get("_clone") is not clone
             or function.__closure__ is not cells
             or len(function.__closure__ or ()) != len(contents)
-            or any(
-                cell.cell_contents is not retained
-                for cell, retained in zip(function.__closure__ or (), contents, strict=True)
+            # The same exact identity test at C level: equal id() of two live objects is `is`.
+            or not all(
+                map(
+                    int.__eq__,
+                    map(
+                        id,
+                        map(
+                            getattr, function.__closure__ or (), ("cell_contents",) * len(contents)
+                        ),
+                    ),
+                    map(id, contents),
+                )
             )
             or function.__defaults__ is not defaults
             or function.__kwdefaults__ is not kwdefaults
-            or any(type(name) is not str for name in function.__kwdefaults__ or {})
+            # Each generator runs only when its iterable is not empty, exactly as before.
+            or (
+                function.__kwdefaults__
+                and any(type(name) is not str for name in function.__kwdefaults__)
+            )
             or len(function.__kwdefaults__ or {}) != len(kwitems)
-            or any(
-                (function.__kwdefaults__ or {}).get(name) is not retained
-                for name, retained in kwitems
+            or (
+                kwitems
+                and any(
+                    (function.__kwdefaults__ or {}).get(name) is not retained
+                    for name, retained in kwitems
+                )
             )
         ):
             raise TypeError("the defining original market clone is required")
@@ -1443,17 +1459,35 @@ def _complete_nested_market_clone() -> Callable[..., object]:
                 or function.__globals__ is not home
                 or function.__closure__ is not cells
                 or len(function.__closure__ or ()) != len(contents)
-                or any(
-                    cell.cell_contents is not retained
-                    for cell, retained in zip(function.__closure__ or (), contents, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(
+                                getattr,
+                                function.__closure__ or (),
+                                ("cell_contents",) * len(contents),
+                            ),
+                        ),
+                        map(id, contents),
+                    )
                 )
                 or function.__defaults__ is not defaults
                 or function.__kwdefaults__ is not kwdefaults
-                or any(type(name) is not str for name in function.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (
+                    function.__kwdefaults__
+                    and any(type(name) is not str for name in function.__kwdefaults__)
+                )
                 or len(function.__kwdefaults__ or {}) != len(kwitems)
-                or any(
-                    (function.__kwdefaults__ or {}).get(name) is not retained
-                    for name, retained in kwitems
+                or (
+                    kwitems
+                    and any(
+                        (function.__kwdefaults__ or {}).get(name) is not retained
+                        for name, retained in kwitems
+                    )
                 )
                 or (binding is not None and namespace.get(binding) is not function)
             ):
@@ -1615,15 +1649,23 @@ def _make_row_pass_metadata() -> Callable[[type[object]], None]:
                 or fn.__globals__ is not home
                 or fn.__closure__ is not cells
                 or len(fn.__closure__ or ()) != len(contents)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
+                        ),
+                        map(id, contents),
+                    )
                 )
                 or fn.__defaults__ is not defaults
                 or fn.__kwdefaults__ is not kwdefaults
-                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
                 or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
                 or (binding is not None and namespace.get(binding) is not fn)
             ):
                 raise TypeError("the defining row copy function is required")
@@ -1784,15 +1826,23 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
                 or fn.__globals__ is not home
                 or fn.__closure__ is not cells
                 or len(fn.__closure__ or ()) != len(contents)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
+                        ),
+                        map(id, contents),
+                    )
                 )
                 or fn.__defaults__ is not defaults
                 or fn.__kwdefaults__ is not kwdefaults
-                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
                 or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
                 or (binding is not None and namespace.get(binding) is not fn)
             ):
                 raise TypeError("the defining quality copy function is required")
@@ -1865,15 +1915,23 @@ def _complete_quality_pass_update() -> tuple[object, Callable[[object], _Quality
                 or fn.__globals__ is not home
                 or fn.__closure__ is not cells
                 or len(fn.__closure__ or ()) != len(contents)
-                or any(
-                    c.cell_contents is not v
-                    for c, v in zip(fn.__closure__ or (), contents, strict=True)
+                # The same exact identity test at C level: equal id() of two live objects is `is`.
+                or not all(
+                    map(
+                        int.__eq__,
+                        map(
+                            id,
+                            map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents)),
+                        ),
+                        map(id, contents),
+                    )
                 )
                 or fn.__defaults__ is not defaults
                 or fn.__kwdefaults__ is not kwdefaults
-                or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+                # Each generator runs only when its iterable is not empty, exactly as before.
+                or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
                 or len(fn.__kwdefaults__ or {}) != len(kwitems)
-                or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+                or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
             ):
                 raise TypeError(
                     "the issued quality copy completion is required"

@@ -824,6 +824,8 @@ HTTP resource-causality baseline (2026-11-10): unclosed socket/StreamWriter warn
 
 - Every snapshot or generic file-copy loop must apply the shared secret-name refusal to the relative string BEFORE constructing a file Path, stat/lstat, read or hash, including bootstrap.toml. Prune the existing secret-directory names before descent. Git tracking or a passing suite does not qualify privacy exclusion; prove the early boundary with synthetic no-filesystem sentinels and preserve prior unqualified runs.
 
+- Gate failure evidence must survive termination before pytest_sessionfinish. Flush each existing bounded failure row through the original output stream when the collection/test report arrives, temporarily suspending capture only for that emission. Use a distinct non-final progress marker; preserve the final report schema and strict missing-report/nonzero verdict. Prove this with an actual subprocess aborted before sessionfinish under active fd/sys capture, plus disabled-plugin and passing silence; a progress row is never acceptance.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run
@@ -902,3 +904,29 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 - A static oracle guard must distinguish an actual invocation input from an expected result. Any finite exception binds the exact producer, independent consuming controls, import reference and AST site; a path/name-only or generic control-flow exemption is insufficient. Preserve the refusal and make a changed producer/consumer lose that proof.
 
 Resolver target identity lesson (2026-11-13): a qualified derived container image ID is not its registry FROM digest, and a native router configuration hash is not an emulated Docker base. Read the original invocation and before/after target custody before comparing those fields; never change build pins to satisfy a comparison between different identity domains. Test current approved release-policy amendments while retaining historical decisions, exact single-pin scope and the original cooldown.
+
+- When qualifying a protected path by Git metadata only, bind the expected presence or absence to each exact tree before indexing a blob row. A metadata-only OID from a different supplier does not imply that the path exists in main; never probe its physical path to resolve an absent row.
+
+
+(90) A lock wait is an elapsed budget, not a count of sleeps: every blocking liveness query has its own finite
+  timeout, an unknown/failed/timed-out query still means alive, and expiration never authorizes takeover. Without
+  host-clock reads, the sync tool owns and retires a Timer/Event; document the final bounded probe overrun rather
+  than claiming a hard deadline or FIFO. Tests must expire the budget before/during a query and during the wait,
+  keep the original lock intact, preserve zero-wait stale handling, and prove its real Timer is joined on every exit.
+
+- A lock-busy fixture must use a genuinely live different process and the actual holder-liveness contract. The synchronizer deliberately reclaims its own PID as stale; nesting held_lock in the test process cannot prove another process blocks deploy. Preserve the original refusal, unchanged-lock and zero-network oracles, without replacing liveness with a forced boolean.
+
+- Run a task checkout's configured lint from that checkout with its repository-relative paths. Invoking canonical lint against a nested .claude/worktrees/tests path changes per-file configuration matching and cannot qualify that source; preserve the failed preparation and correct only the invocation.
+
+
+
+
+Governed test deployment selection (2026-11-10): a test fixture destination does not justify ad-hoc SCP, changing the production manifest, or bypassing a live sync lock. Select an optional deploy manifest per invocation only inside the original canonical checkout's .cache/sync-router; reject unsafe lexical spelling before filesystem inspection, reject every symlink or junction in the selected chain from canonical .cache through sync-router to the target (including internal links), and retain resolved folder/file containment before reading JSON. This explicit selector policy does not alter the legacy defaultNone loader. Keep the original manifest schema, local tests before copying, self-check/rollback/restart, SSH-agent transport and lock. The selection must not persist into default sync/watch/inventory or restore a linked worktree's own cache. A new selector is development plumbing, not runtime/Root/RouterOS permission; actual deployment still requires the original authorized operation and lock.
+
+
+- Native cleanup must establish the original live coordinator session and process birth before fork, then recheck actual session/parent/start metadata around each newly owned pidfd before any signal. A PID, parent PID as a group ID, same UID or missing children list is not cleanup authority. A children-list-only fallback may use current kernel metadata for that original session; total proc loss remains unqualified. Require positive wait and native ECHILD, preserve the original subject failure, and never turn cleanup SIGKILL into natural-death success.
+- A lost-birth cleanup control must prove an actual unregistered child exists and is still live before retirement; otherwise pipe EOF can make it pass without exercising the missing ownership path. Keep fault-only inherited descriptors bounded and reap them through genuine ownership. Patch lifecycle blocks by exact structural anchors and compile immediately: an unanchored whitespace replacement can put a signal outside its intended guard. Preserve such preparation failures; they are not runtime evidence.
+
+- When a test file doubles as an isolated -I child script, parent-only test helpers must not introduce tests/package imports into that child before its native subject. Keep the original child route standalone, reuse the existing bounded runner only in its actual parent context, and verify the complete module inverse and dependency edge before a native dispatch. Static checks are not import/runtime evidence.
+
+- A preserved original subprocess call is still part of current gate scope. When it captures pipes, subprocess.run(timeout=...) can hang on a surviving grandchild even if start_new_session=True; use the existing run_bounded own-session runner with the original argv, explicit inherited cwd/env, timeout and UTF-8/result/assertion contract. Record that call as an explicit old-body inverse rather than claiming the complete old function remains literal. A source-only or static pass never replaces the failed current pregate.

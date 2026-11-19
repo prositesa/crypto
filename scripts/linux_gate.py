@@ -147,6 +147,7 @@ import threading
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
@@ -1224,21 +1225,35 @@ class PytestRecorder:
         }
 
 
+class _CaptureManager(Protocol):
+    def global_and_fixture_disabled(self) -> AbstractContextManager[None]: ...
+
+
 @dataclass
 class _PluginState:
     path: Path | None = None
     recorder: PytestRecorder = field(default_factory=PytestRecorder)
     deselected: int = 0
+    output: IO[str] | None = None
+    capture: _CaptureManager | None = None
 
 
 _PLUGIN: Final = _PluginState()
+FAILURE_PROGRESS_MARKER: Final = "LINUX-GATE-FAILURE-PROGRESS "
 
 
 class _Parser(Protocol):
     def addoption(self, *names: str, **attrs: object) -> None: ...
 
 
+class _PluginManager(Protocol):
+    def getplugin(self, name: str) -> object | None: ...
+
+
 class _Config(Protocol):
+    @property
+    def pluginmanager(self) -> _PluginManager: ...
+
     def getoption(self, name: str) -> object: ...
 
 
@@ -1251,18 +1266,49 @@ def pytest_configure(config: _Config) -> None:
     """Remember where the report goes; without the option the plugin records nothing."""
     path = config.getoption("linux_gate_report")
     _PLUGIN.path = Path(str(path)) if path else None
+    # pytest_configure runs with initial global capture suspended. Keep that
+    # original stream; failure hooks may run while later capture is active.
+    _PLUGIN.output = sys.stdout if path else None
+    _PLUGIN.capture = (
+        cast("_CaptureManager | None", config.pluginmanager.getplugin("capturemanager"))
+        if path
+        else None
+    )
+
+
+def _failure_progress(previous: int) -> None:
+    """Flush newly recorded bounded failure DATA, never a final result or report."""
+    if _PLUGIN.output is None or len(_PLUGIN.recorder.failures) == previous:
+        return
+    disabled = (
+        _PLUGIN.capture.global_and_fixture_disabled()
+        if _PLUGIN.capture is not None
+        else nullcontext()
+    )
+    # Disable capture only for this write, restoring it before any test resumes.
+    with disabled:
+        for failure in _PLUGIN.recorder.failures[previous:]:
+            print(
+                "\n" + FAILURE_PROGRESS_MARKER + json.dumps(failure, ensure_ascii=True),
+                file=_PLUGIN.output,
+                flush=True,
+            )
 
 
 def pytest_collectreport(report: object) -> None:
     """Record a collection error or a skipped module (pytest hook)."""
     if _PLUGIN.path is not None:
+        previous = len(_PLUGIN.recorder.failures)
         _PLUGIN.recorder.collect_report(report)
+        _failure_progress(previous)
 
 
 def pytest_runtest_logreport(report: object) -> None:
     """Record one test phase (pytest hook)."""
     if _PLUGIN.path is not None:
+        previous = len(_PLUGIN.recorder.failures)
         _PLUGIN.recorder.test_report(report)
+        _failure_progress(previous)
 
 
 def pytest_deselected(items: Sequence[object]) -> None:

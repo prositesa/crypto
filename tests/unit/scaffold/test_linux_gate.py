@@ -69,6 +69,7 @@ from scripts.linux_gate import (
 )
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from tests.unit.scaffold.test_layout import GENERATED_DIRECTORIES
 
 NESTED_TIMEOUT_S = 300
@@ -771,6 +772,125 @@ def test_the_plugin_reports_a_real_nested_session(tmp_path: Path) -> None:
     assert document["skips"] == {"planted reason": 1}
     assert document["skip_ids"] == {"planted reason": ["test_planted.py::test_skip"]}
     assert document["exit_status"] == 1
+    assert _failure_progress_rows(done.stdout) == document["failures"]
+
+
+def _failure_progress_rows(output: str) -> list[dict[str, Any]]:
+    return [
+        json.loads(line.removeprefix(gate.FAILURE_PROGRESS_MARKER))
+        for line in output.splitlines()
+        if line.startswith(gate.FAILURE_PROGRESS_MARKER)
+    ]
+
+
+ABORT_AFTER_FAILURE = """
+import json
+import os
+from pathlib import Path
+
+import pytest
+from scripts import linux_gate as gate
+
+
+def pytest_configure(config):
+    global capture
+    capture = config.pluginmanager.getplugin("capturemanager")
+
+
+def abort_after_report(report, kind):
+    if not report.failed:
+        yield
+        return
+    # Make capture active around the original plugin hook, including fd capture.
+    # A saved sys.stdout alone cannot escape that original descriptor redirect.
+    capture.resume_global_capture()
+    yield
+    assert capture.is_globally_capturing(), "failure emission did not restore capture"
+    lines = gate.failure_lines(report.longreprtext)
+    expected = {
+        "id": report.nodeid,
+        "kind": kind,
+        "fingerprint": gate.fingerprint_of(lines),
+        "lines": [line[:gate.FAILURE_LINE_CHARS] for line in lines[:gate.FAILURE_LINES_KEPT]],
+    }
+    (Path(__file__).parent / "expected.json").write_text(json.dumps(expected), encoding="utf-8")
+    # No normal interpreter flush or pytest_sessionfinish can rescue the output.
+    os._exit(79)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_logreport(report):
+    yield from abort_after_report(report, "failed" if report.when == "call" else "error")
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_collectreport(report):
+    yield from abort_after_report(report, "collect")
+"""
+
+
+def _progress_session(
+    tmp_path: Path, source: str, *, capture: str = "fd", enabled: bool = True
+) -> tuple[subprocess.CompletedProcess[str], Path]:
+    """Original plugin and capture in a bounded real subprocess, with no session reuse."""
+    (tmp_path / "pytest.ini").write_text("[pytest]\naddopts = -ra\n", encoding="utf-8")
+    (tmp_path / "test_subject.py").write_text(source, encoding="utf-8")
+    report = tmp_path / "report.json"
+    options = [gate.REPORT_OPTION, str(report)] if enabled else []
+    done = run_bounded(
+        [
+            sys.executable, "-m", "pytest", "-c", str(tmp_path / "pytest.ini"),
+            "--rootdir", str(tmp_path), "-p", "scripts.linux_gate", *options,
+            "--continue-on-collection-errors", "-q", f"--capture={capture}",
+            "-p", "no:cacheprovider", "-p", "no:hypothesispytest", str(tmp_path),
+        ],
+        cwd=PROJECT_ROOT, env={**os.environ, "PYTHONUTF8": "1"}, timeout_s=NESTED_TIMEOUT_S,
+    )  # fmt: skip
+    return done, report
+
+
+@pytest.mark.parametrize("capture", ["fd", "sys"])
+@pytest.mark.parametrize("kind", ["failed", "collect"])
+def test_failure_progress_survives_abort_before_sessionfinish(
+    tmp_path: Path, capture: str, kind: str
+) -> None:
+    (tmp_path / "conftest.py").write_text(ABORT_AFTER_FAILURE, encoding="utf-8")
+    source = (
+        "def test_failure():\n    assert 1 == 2\n"
+        if kind == "failed"
+        else 'raise RuntimeError("planted collection failure")\n'
+    )
+    done, report = _progress_session(tmp_path, source, capture=capture)
+    assert done.returncode == 79, done.stdout + done.stderr
+    assert not report.exists()
+    assert find_result(done.stdout) is None
+    expected = json.loads((tmp_path / "expected.json").read_text(encoding="utf-8"))
+    rows = _failure_progress_rows(done.stdout)
+    assert rows == [expected], done.stdout + done.stderr
+    assert rows[0]["kind"] == kind
+    assert rows[0]["id"] == (
+        "test_subject.py::test_failure" if kind == "failed" else "test_subject.py"
+    )
+    assert rows[0]["lines"]
+    assert HEX64.fullmatch(rows[0]["fingerprint"])
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_failure_progress_is_silent_for_pass_or_disabled_plugin(
+    tmp_path: Path, enabled: bool
+) -> None:
+    source = "def test_subject():\n    assert " + ("True\n" if enabled else "False\n")
+    done, report = _progress_session(tmp_path, source, enabled=enabled)
+    assert done.returncode == (0 if enabled else 1), done.stdout + done.stderr
+    assert _failure_progress_rows(done.stdout) == []
+    assert find_result(done.stdout) is None
+    if enabled:
+        document = json.loads(report.read_text(encoding="utf-8"))
+        assert document["exit_status"] == 0
+        assert document["outcomes"] == {"passed": 1}
+        assert document["failures"] == []
+    else:
+        assert not report.exists()
 
 
 def test_the_recorder_names_the_tests_each_skip_reason_skipped() -> None:

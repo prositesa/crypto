@@ -2741,26 +2741,43 @@ async def _submit_or_preserve_refusal(
     from trader.sys.service import paper_runtime as diag_rt  # noqa: PLC0415
 
     diag_code = diag_rt.NativePaperRuntime._revoke_exposure.__code__
+    diag_fault_code = RiskEngine._evaluate_fault.__code__
     diag_monitor = sys.monitoring
     diag_tool = next(i for i in range(6) if diag_monitor.get_tool(i) is None)
     diag_stacks: list[str] = []
 
-    def diag_entered(_code: CodeType, _offset: int) -> None:
-        if len(diag_stacks) < 3:
-            exc = sys.exception()
-            stack = "".join(traceback.format_stack(sys._getframe(1))[-30:])
-            chained = "None" if exc is None else "".join(traceback.format_exception(exc, limit=-25))
-            diag_stacks.append(("STACK:\n" + stack)[-9000:] + ("\nEXC:\n" + chained)[-9000:])
+    def diag_entered(code: CodeType, _offset: int) -> None:
+        if len(diag_stacks) >= 4:
+            return
+        exc = sys.exception()
+        chained = "None" if exc is None else "".join(traceback.format_exception(exc, limit=-40))
+        if code is diag_fault_code:
+            stage = sys._getframe(1).f_locals.get("stage")
+            diag_stacks.append(f"FAULT stage={stage}\nEXC:\n" + chained[-14000:])
+            return
+        owner = sys._getframe(1).f_locals.get("self")
+        failure = getattr(owner, "_failure", None)
+        failed = (
+            "None" if failure is None else "".join(traceback.format_exception(failure, limit=-40))
+        )
+        stack = "".join(traceback.format_stack(sys._getframe(1))[-12:])
+        diag_stacks.append(
+            ("REVOKE STACK:\n" + stack)[-5000:]
+            + ("\nEXC:\n" + chained)[-5000:]
+            + ("\nRUNTIME_FAILURE:\n" + failed)[-14000:]
+        )
 
     diag_monitor.use_tool_id(diag_tool, "diag-revoke-exposure")
     diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, diag_entered)
     diag_monitor.set_local_events(diag_tool, diag_code, diag_monitor.events.PY_START)
+    diag_monitor.set_local_events(diag_tool, diag_fault_code, diag_monitor.events.PY_START)
     try:
         diag_result = await chain.intake.evaluate(
             chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
         )
     finally:
         diag_monitor.set_local_events(diag_tool, diag_code, 0)
+        diag_monitor.set_local_events(diag_tool, diag_fault_code, 0)
         diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, None)
         diag_monitor.free_tool_id(diag_tool)
     diag_verdict = None if diag_result.answer is None else diag_result.answer.verdict

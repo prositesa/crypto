@@ -18,10 +18,12 @@ from dataclasses import replace
 from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_native_paper_order_records as actor_cases
 from tests.unit.service import test_native_paper_read_data as read_cases
 from trader.risk import native_paper as native_work
 from trader.risk.native_paper import _RootLineage
+from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.market_source import MarketControlKind, _SourceFamily
 
@@ -99,6 +101,19 @@ def _bites(
     }
 
 
+async def _installed_probe(case: InitialCase) -> None:
+    """One owned Clock probe INSTALLED; a lost whole-Root CAS (STALE) is retried, bounded.
+
+    The 1 Hz VerdictPublisher may replace the Root while the probe awaits server time;
+    the original probe then refuses to install over it. Nothing is counted for STALE.
+    """
+    clock = case.paper.owner.clock
+    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    while (await case.clock.service.refresh_once()) is not ClockRefreshResult.INSTALLED:
+        assert clock.monotonic_ns() < deadline, "no owned Clock probe installed"
+        await asyncio.sleep(0.01)
+
+
 def _lineage(case: InitialCase) -> _RootLineage:
     lineage = case.owner._capture_lineage()
     assert type(lineage) is _RootLineage
@@ -142,7 +157,7 @@ def test_volatile_predicate_accepts_genuine_refresh_and_each_clause_bites(  # no
                     )
                     is None
                 )
-            assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+            await _installed_probe(case)
             probed = _lineage(case)
             assert probed.root.clock is not passed.root.clock
             assert _answer(_PREDICATE, case, anchor, probed) is None

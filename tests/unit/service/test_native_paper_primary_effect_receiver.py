@@ -3500,18 +3500,26 @@ def _genuine_decision_volatile_gates() -> Iterator[_VolatileWindows]:
 
 
 async def _advance_genuine_refresh(
-    actual: system_cases._ActualSettingChain, case: InitialCase
+    chain: actor_cases._ControlledManualChain, case: InitialCase
 ) -> None:
-    """One original legacy QUALITY pass and one owned Clock probe; no financial change."""
-    source = actual.original.plans._owned().market
+    """One original legacy QUALITY pass and one owned Clock probe; no financial change.
+
+    The emitting peer and the 1 Hz publisher may win the probe's whole-Root CAS; the
+    original STALE is retried within the functional bound and never counted.
+    """
+    source = chain.plans._owned().market
     hub = source._hub_required()
     assert hub._store._source_operations._sink is source
     assert source._controller is case.owner.market_source()
     before = case.owner._capture_root()
     passes = hub._publisher.passes
     hub._publisher.run_pass()
-    assert hub._publisher.passes == passes + 1
-    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    assert hub._publisher.passes >= passes + 1
+    clock = case.paper.owner.clock
+    deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
+    while (await case.clock.service.refresh_once()) is not ClockRefreshResult.INSTALLED:
+        assert clock.monotonic_ns() < deadline, "no owned Clock probe installed"
+        await asyncio.sleep(0.01)
     current = case.owner._capture_root()
     assert current.market is not before.market
     assert current.clock is not before.clock
@@ -3523,7 +3531,7 @@ async def _advance_genuine_refresh(
 
 
 async def _one_accepted_volatile_full(
-    case: InitialCase, windows: _VolatileWindows, intake: object, prior: tuple[object, ...]
+    case: InitialCase, windows: _VolatileWindows, intake: object, prior: tuple[Any, ...]
 ) -> None:
     """One collection, one FULL consumed by its caller; the accounted children retained."""
     answer = getattr(intake, "answer", None)
@@ -3557,6 +3565,32 @@ async def _one_accepted_volatile_full(
     assert [row[1] for row in added] == [PAPER_RISK_EVENT_KIND]
 
 
+def _lifetime_precedes_volatile_acceptance(
+    work: NativePaperWork, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """N3: with a V-accepted successor present, every lifetime refusal still wins (G8 first)."""
+    current = work._owner._capture_root()
+    assert current is not work._accounted_root
+    work.check(caller=False)  # The V successor alone is accepted after the FULL.
+    deadline = work._deadline_ns
+    assert type(deadline) is int
+    clock = work._controller._clock
+    for patched, value, message in (
+        (work._owner, ("_closed", True), "lifetime/root/task changed"),
+        (work._owner, ("_clock_controller", object()), "lifetime/root/task changed"),
+        (work, ("_consumed", True), "lifetime/root/task changed"),
+    ):
+        with monkeypatch.context() as patch:
+            patch.setattr(patched, *value)
+            with pytest.raises(InvalidCommit, match=message):
+                work.check(caller=False)
+    with monkeypatch.context() as patch:
+        patch.setattr(clock, "monotonic_ns", lambda: deadline)
+        with pytest.raises(InvalidCommit, match="original observation horizon expired"):
+            work.check(caller=False)
+    work.check(caller=False)
+
+
 def test_genuine_decision_accepts_volatile_refresh_in_every_write_window(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -3571,22 +3605,19 @@ def test_genuine_decision_accepts_volatile_refresh_in_every_write_window(
         with _preserve_stale_control_error(errors):
             async with (
                 read_cases._active_case(initial_inputs, monkeypatch) as active,
-                system_cases._actual_setting_chain(
-                    active, initial_inputs, observe_cost=False
-                ) as actual,
+                actor_cases._controlled_manual_chain(
+                    active, initial_inputs, observe_cost=False, emitting=True
+                ) as chain,
             ):
-                case, original = (active.case, actual.original)
-                await _fresh_actual_manual_funding(actual, case)
+                case = active.case
                 prior = await physical_census(case)
                 with _genuine_decision_volatile_gates() as windows:
                     reached, release = windows.reached, windows.release
                     selected = windows.selected
                     subject = asyncio.create_task(
-                        original.intake.evaluate(
-                            original.intent,
-                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
-                                original.intent
-                            ),
+                        chain.intake.evaluate(
+                            chain.intent,
+                            actor_cases._ActualPaperOccupancy(chain.records).occupied(chain.intent),
                         )
                     )
                     try:
@@ -3595,7 +3626,9 @@ def test_genuine_decision_accepts_volatile_refresh_in_every_write_window(
                             (work,) = selected
                             assert work._task is subject
                             assert (work._accounted_root is None) is (window != "accounted")
-                            await _advance_genuine_refresh(actual, case)
+                            await _advance_genuine_refresh(chain, case)
+                            if window == "accounted":
+                                _lifetime_precedes_volatile_acceptance(work, monkeypatch)
                             release[window].set()
                         intake = await subject
                     except BaseException as error:

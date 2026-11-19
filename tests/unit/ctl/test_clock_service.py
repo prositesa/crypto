@@ -941,8 +941,15 @@ def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_reco
 
         monkeypatch.setattr(parts.transport, "send", gated_send)
         pending = asyncio.create_task(bundle.service.calibrate_adapter())
+        arrival = asyncio.create_task(blocked.wait())
         try:
-            await asyncio.wait_for(blocked.wait(), BOUND)
+            await asyncio.wait(
+                (pending, arrival), timeout=BOUND, return_when=asyncio.FIRST_COMPLETED
+            )
+            if pending.done():
+                # Surface the actual calibration outcome instead of a bare arrival timeout.
+                pending.result()
+            assert arrival.done(), "the target request never reached the transport"
             assert len(parts.transport.requests) == target
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
@@ -956,9 +963,10 @@ def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_reco
                 is ClockRefreshResult.INSTALLED
             )
         finally:
-            if not pending.done():
-                pending.cancel()
-            await asyncio.gather(pending, return_exceptions=True)
+            for task in (pending, arrival):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(pending, arrival, return_exceptions=True)
 
     _run(scenario())
     assert bundle.metered_rest.samples == 1

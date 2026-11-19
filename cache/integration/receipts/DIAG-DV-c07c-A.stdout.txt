@@ -1,0 +1,154 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation --tb=short
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation _
+tests/unit/service/test_native_paper_order_records.py:2573: in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_order_records.py:2524: in scenario
+    await _submit_or_preserve_refusal(chain, deadline, calls)
+tests/unit/service/test_native_paper_order_records.py:2990: in _submit_or_preserve_refusal
+    pytest.fail(
+E   Failed: DIAG evaluate refusal=None; decision=REJECTED; reasons=['RISK.CALC_FAILURE']; binding=None; gates=(['RISK.CALC_FAILURE'], ('EVALUATE_FAULT/publication-attempts: fault identity hash, not source evidence',)); quiet_mono=[33515747844936]; evaluate_start_mono=33517423339632; V_REFUSALS=[]; timeline_ms=[('engine._decide', 'S', 3, None), ('repo.expire_due', 'S', 3, None), ('repo.expire_due', 'R', 4, 'NoneType'), ('collector._collect', 'S', 8, None), ('collector._capture_native', 'S', 8, None), ('repo.capture_source', 'S', 8, None), ('runtime._capture', 'S', 10, None), ('runtime._observe', 'S', 12, None), ('market._publish', 'S', 286, 'SESSION'), ('market._publish', 'S', 380, 'SESSION'), ('market._publish', 'S', 442, 'QUALITY'), ('market._publish', 'S', 477, 'SESSION'), ('market._publish', 'S', 490, 'SESSION'), ('market._publish', 'S', 620, 'QUALITY'), ('market._publish', 'S', 660, 'SESSION'), ('market._publish', 'S', 674, 'SESSION'), ('runtime._observe', 'R', 696, 'NativePaperSourceV2'), ('runtime._capture', 'R', 698, 'NativePaperSourceV2'), ('repo.capture_source', 'R', 710, 'NativePaperSourceV2'), ('collector._capture_native', 'R', 827, 'PaperNativeProjection'), ('collector._snapshot', 'S', 978, None), ('collector._snapshot', 'R', 979, 'BookSnapshot'), ('collector._read', 'S', 979, None), ('collector._instrument', 'S', 1108, None), ('reads.funding', 'S', 1141, None), ('reads.funding', 'R', 1175, 'FundingSample'), ('collector._instrument', 'R', 1192, 'tuple'), ('collector._read', 'R', 1193, '_Read'), ('engine._decide', 'R', 1827, '_Retry'), ('engine._decide', 'S', 1827, None), ('repo.expire_due', 'S', 1827, None), ('repo.expire_due', 'R', 1828, 'NoneType'), ('collector._collect', 'S', 1832, None), ('collector._capture_native', 'S', 1832, None), ('repo.capture_source', 'S', 1832, None), ('runtime._capture', 'S', 1834, None), ('runtime._observe', 'S', 1838, None), ('market._publish', 'S', 1887, 'SESSION')]; revokes=1
+E   FAULT stage=publication-attempts CLAUSES=no _forecast frame
+E   EXC:
+E   None
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x000077b26effd6c0 [Thread-30] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b26f7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b26ffff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28cfb56c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28d7b66c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28dfb76c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28e7b86c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28efb96c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b28f7ba6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x000077b29a183380 [python] (most recent call first):
+  File "/work/src/trader_domain/candles.py", line 210 in <genexpr>
+  File "/work/src/trader_domain/candles.py", line 210 in _symbol_fault
+  File "/work/src/trader_domain/candles.py", line 356 in __post_init__
+  File "<string>", line 19 in __init__
+  File "/work/src/trader/marketdata/candle_series.py", line 73 in unpack_candle
+  File "/work/src/trader/marketdata/candle_series.py", line 169 in candle_at
+  File "/work/src/trader/marketdata/candle_series.py", line 179 in candles
+  File "/work/src/trader/marketdata/candle_series.py", line 185 in newest
+  File "/work/src/trader/marketdata/candle_store.py", line 549 in closed
+  File "/work/src/trader/marketdata/candle_store.py", line 830 in _observation_body
+  File "/work/src/trader/marketdata/candle_store.py", line 853 in _observe_series
+  File "/work/src/trader/marketdata/candle_store.py", line 900 in _complete_source_series
+  File "/work/src/trader/marketdata/candle_store.py", line 1065 in add_history
+  File "/work/src/trader/marketdata/history.py", line 644 in _store_page
+  File "/work/src/trader/marketdata/history.py", line 531 in _read_one
+  File "/work/src/trader/marketdata/history.py", line 505 in read_series
+  File "/work/src/trader/marketdata/history.py", line 754 in _work
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_order_records.py", line 2573 in test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+1 failed in 43.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T16:37:29.872733+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 274084, "steps": {"snapshot": {"exit": 0, "seconds": 82.0, "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}", "files": 2599, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 46.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation", "kind": "failed", "fingerprint": "872f2fc91fe2a4884d3b962e8d6e74af87d80cf3bae527f0c34b6ef0502a1675", "lines": ["E   Failed: DIAG evaluate refusal=None; decision=REJECTED; reasons=['RISK.CALC_FAILURE']; binding=None; gates=(['RISK.CALC_FAILURE'], ('EVALUATE_FAULT/publication-attempts: fault identity hash, not source evidence',)); quiet_mono=[33515747844936]; evaluate_start_mono=33517423339632; V_REFUSALS=[]; timeline_ms=[('engine._decide', 'S', 3, None), ('repo.expire_due', 'S', 3, None), ('repo.expire_due',", "E   FAULT stage=publication-attempts CLAUSES=no _forecast frame", "E   EXC:", "E   None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation
+RED DIAG-DV-c07c-A: pytest-A: 3 finding(s)

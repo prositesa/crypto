@@ -1,0 +1,31 @@
+{
+ "label": "DIAG-P5-COST5-ATTR-A",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "f7b4aaac5b4893acacfb23206bd8a72e70ae474eecfac39808db5b06935270cb",
+   "lines": [
+    "E           trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {}
+ },
+ "skip_ids": {
+  "A": {}
+ },
+ "step_exits": {
+  "install-A": 0,
+  "pytest-A": 1,
+  "router:snapshot": 0,
+  "tree-A": 0,
+  "venv": 0
+ }
+}

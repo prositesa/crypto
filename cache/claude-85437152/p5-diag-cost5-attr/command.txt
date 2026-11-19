@@ -1,0 +1,5 @@
+C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-cost5-run DIAG-P5-COST5-ATTR-A --diagnostic router-pytest --leg A --label DIAG-P5-COST5-ATTR-A -- tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent
+# frozen worktree: C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-cost5-run (detached 90b14dc4df, branch claude/p5-diag-cost5-attr, on 2ecb2a0dea probe, carrier c0025ed99b)
+# target: trader-test (172.31.0.3) via the carrier's runner
+# A2 rerun (same frozen W 90b14dc4df): run A failed in fixture setup before the probe armed (service.start genesis before_full PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE, paper_funding.py:457); subject never ran
+C:/Python314/python.exe -I C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/run_with_receipt.py C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-cost5-run DIAG-P5-COST5-ATTR-A2 --diagnostic router-pytest --leg A --label DIAG-P5-COST5-ATTR-A2 -- tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent

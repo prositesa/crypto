@@ -1,0 +1,59 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-fcfb",
+ "label": "DIAG-DV-fcfb-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-fcfb-A",
+  "--",
+  "tests/unit/marketdata/test_session_refresh_fence.py",
+  "tests/unit/service/test_native_paper_volatile_successor.py",
+  "tests/unit/service/test_native_paper_read_data.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_decision_accepts_volatile_refresh_in_every_write_window",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "-k",
+  "genuine or volatile or session or read or stale or actual_manual",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T16:11:12Z",
+  "head": "fcfb71b540e27e756bee1c4f5eeafaed9d03c5bb",
+  "tree": "892ef1a6b51743682dbc335f281c0182f2a65772",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "4515cc738cfd2bb3a6e1aab762b0101a9175baaa66b7f6cbf5dadb9976921ad1"
+ },
+ "after": {
+  "utc": "2026-11-19T16:21:21Z",
+  "head": "fcfb71b540e27e756bee1c4f5eeafaed9d03c5bb",
+  "tree": "892ef1a6b51743682dbc335f281c0182f2a65772",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "4515cc738cfd2bb3a6e1aab762b0101a9175baaa66b7f6cbf5dadb9976921ad1"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "  - error: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+  "RED DIAG-DV-fcfb-A: pytest-A: 21 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

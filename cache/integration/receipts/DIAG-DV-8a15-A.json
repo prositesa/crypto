@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-diag2",
+ "label": "DIAG-DV-8a15-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-8a15-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_decision_accepts_volatile_refresh_in_every_write_window",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T16:27:04Z",
+  "head": "8a156ea4ca0bffca2c340546acf062690c4237ed",
+  "tree": "2f463291047c7d2267fddf4f368799439bfbadd9",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "7d4b97b0560e7baaaa622289a66953f07086c750ce90c2b982719bf626fb9c63"
+ },
+ "after": {
+  "utc": "2026-11-19T16:30:21Z",
+  "head": "8a156ea4ca0bffca2c340546acf062690c4237ed",
+  "tree": "2f463291047c7d2267fddf4f368799439bfbadd9",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "7d4b97b0560e7baaaa622289a66953f07086c750ce90c2b982719bf626fb9c63"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_decision_accepts_volatile_refresh_in_every_write_window",
+  "RED DIAG-DV-8a15-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

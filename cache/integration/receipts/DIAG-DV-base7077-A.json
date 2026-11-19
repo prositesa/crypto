@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-base",
+ "label": "DIAG-DV-base7077-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-base7077-A",
+  "--",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T16:23:40Z",
+  "head": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+  "tree": "82a5f4beba109a682a7fada453e9bf7df570fc47",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3d97ad637bc434b463c20a90c858aa464ad48c5a8a43c15f8496dbfc1555905b"
+ },
+ "after": {
+  "utc": "2026-11-19T16:26:31Z",
+  "head": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+  "tree": "82a5f4beba109a682a7fada453e9bf7df570fc47",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3d97ad637bc434b463c20a90c858aa464ad48c5a8a43c15f8496dbfc1555905b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "RED DIAG-DV-base7077-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

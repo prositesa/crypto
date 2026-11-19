@@ -1,0 +1,47 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/dv-run-diag",
+ "label": "DIAG-DV-cde1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-DV-cde1-A",
+  "--",
+  "tests/unit/service/test_native_paper_volatile_successor.py",
+  "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_decision_accepts_volatile_refresh_in_every_write_window",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T15:57:44Z",
+  "head": "cde1c326fe7ce8b0c80a9ea2707b9f74cd2573d2",
+  "tree": "6402343f2dedaae7a26efd35379cda77e1aabd72",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "3f69f378da67f9b0c40134084ec98b617a99cfd7048f6211f541414fc439480a"
+ },
+ "after": {
+  "utc": "2026-11-19T16:01:17Z",
+  "head": "cde1c326fe7ce8b0c80a9ea2707b9f74cd2573d2",
+  "tree": "6402343f2dedaae7a26efd35379cda77e1aabd72",
+  "status_porcelain": [],
+  "tracked_files": 2598,
+  "tracked_index_sha256": "3f69f378da67f9b0c40134084ec98b617a99cfd7048f6211f541414fc439480a"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_volatile_successor.py::test_volatile_predicate_accepts_genuine_refresh_and_each_clause_bites",
+  "  - failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_decision_accepts_volatile_refresh_in_every_write_window",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "RED DIAG-DV-cde1-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

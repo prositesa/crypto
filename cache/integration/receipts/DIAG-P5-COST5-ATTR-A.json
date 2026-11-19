@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-diag-cost5-run",
+ "label": "DIAG-P5-COST5-ATTR-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5-COST5-ATTR-A",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-19T16:13:56Z",
+  "head": "90b14dc4dfa06252d1d09c0ebd2034304feb5ad0",
+  "tree": "09d1148931513f15427d31c6ddb16b52c76a51d9",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f3cd5d08df1128de308e90e48310522579f65ea7fa8904877f45bbb9afb506ba"
+ },
+ "after": {
+  "utc": "2026-11-19T16:15:45Z",
+  "head": "90b14dc4dfa06252d1d09c0ebd2034304feb5ad0",
+  "tree": "09d1148931513f15427d31c6ddb16b52c76a51d9",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "f3cd5d08df1128de308e90e48310522579f65ea7fa8904877f45bbb9afb506ba"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - new pytest failed in leg A: tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+  "RED DIAG-P5-COST5-ATTR-A: router pytest-A: 2 strict finding(s); pytest-A {'failed': 1}; .cache/linux-gate/DIAG-P5-COST5-ATTR-A/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

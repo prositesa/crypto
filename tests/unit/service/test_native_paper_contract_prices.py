@@ -119,10 +119,9 @@ def _closed_reader_controls(
 
     with monkeypatch.context() as changed:
         changed.setattr(OwnedSeries, "contract_price", property(donated_series_field))
-        with pytest.raises(
-            PaperContractPriceUnavailableError,
-            match=r"^PAPER_CONTRACT_ORIGINAL_SERIES_REQUIRED$",
-        ):
+        # The candle read authenticates the OwnedSeries field layout (data_layouts of the
+        # original candle context, 633407e1c4) before the price owner reads the series.
+        with pytest.raises(ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED$"):
             prices.latest(BTC)
     assert _DONATIONS == []
     assert prices.latest(BTC) == original

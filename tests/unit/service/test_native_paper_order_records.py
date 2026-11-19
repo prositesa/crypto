@@ -2732,6 +2732,12 @@ def _assert_installed_checkpoint_origin(
 async def _submit_or_preserve_refusal(
     chain: _ControlledManualChain, deadline: int, calls: list[int]
 ) -> NoReturn:
+    # The production composition (NativePaperExecution.submit) answers the intent in the
+    # intake before ExecEngine.submit; the engine refuses an intent the intake never
+    # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
+    await chain.intake.evaluate(
+        chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+    )
     report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value

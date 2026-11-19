@@ -678,6 +678,7 @@ def _complete_native_paper_universe_reads() -> tuple[
     original = holder(kind, functions[0][1], functions[1][1], functions[2][1], age.fget)
 
     def require(candidate: object, tracker: UniverseTracker) -> _NativePaperUniverseReads:
+        """``candidate`` when it is the completed original readers of ``tracker``; else refuse."""
         # Class/descriptor and completed-object identity precede fields/callbacks.
         if any(namespace.get(name) is not value for name, value in bindings):
             raise RuntimeError("PAPER_UNIVERSE_ORIGINAL_READS_REQUIRED")

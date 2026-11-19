@@ -4,6 +4,7 @@ These are source-association component controls, not a full ENTRY admission
 certificate, current-source replay, durable restoration or source authentication.
 """
 
+import sys
 from dataclasses import fields, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any
@@ -16,19 +17,20 @@ from tests.unit.risk.test_memory_store import _close, _close_case, _unit
 from trader.marketdata.state import SourceClass
 from trader.risk import market_source as source_module
 from trader.risk.memory_store import Committed, Stale
+from trader_domain import market_source as domain_market_source
 from trader_domain.contract_family import ContractRecord
 from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
     MarketSourcePublishStatus,
     OwnedListing,
-    _copy_market_value,
     _SourceFamily,
 )
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import FrameType
 
 
 def _top(world: Any, update_id: int = 100) -> None:
@@ -252,18 +254,28 @@ def test_copy_failure_before_source_swap_never_installs_the_candidate(
     world.load()
     repo = world.bundle.repository
     finance, clock = world.finance(), repo._capture_root().clock
-    original = _copy_market_value
+    # Since 5301590e44 an instrument update is copied through the issued raw pass
+    # (_QualityPassOperations.copy_row -> _copy_instrument_pass), not _copy_market_value.
+    # Fail inside that actual copy at its first model field read, which no role fences.
+    original = domain_market_source._model_fields
+    copy_code = domain_market_source._copy_instrument_pass.__code__
+    failures: list[str] = []
 
-    def fail(value: object, kind: type[Any]) -> Any:
+    def fail(value: Any) -> Any:
+        frame: FrameType | None = sys._getframe(1)
+        while frame is not None and frame.f_code is not copy_code:
+            frame = frame.f_back
+        if frame is None:
+            return original(value)
         assert repo._publication.acquire(blocking=False)
         repo._publication.release()
-        if type(value).__name__ == "_InstrumentUpdate":
-            raise ValueError("source-copy-failure")
-        return original(value, kind)
+        failures.append(type(value).__name__)
+        raise ValueError("source-copy-failure")
 
-    monkeypatch.setattr(source_module, "_copy_market_value", fail)
+    monkeypatch.setattr(domain_market_source, "_model_fields", fail)
     with pytest.raises(ValueError, match="source-copy-failure"):
         _top(world)
+    assert len(failures) == 1
     assert world.finance() == finance
     assert repo._capture_root().clock is clock
     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE

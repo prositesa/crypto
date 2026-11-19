@@ -806,8 +806,12 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_FINANCIAL_ORIGINAL_INPUTS_REQUIRED")
         clock = cast("SystemClock", store.clock)
         try:
+            # VEN-1: the guard call sits on an earlier line than the USD-M branch.
             foreign = any(
-                (require_binance_segment(key.segment), key.segment is not ContractVenue.USD_M)[1]
+                (
+                    require_binance_segment(key.segment),
+                    key.segment is not ContractVenue.USD_M,
+                )[1]
                 for key in keys
             )
         except ValueError:

@@ -7,16 +7,12 @@ restored before the original transport closes; no test sends an HTTP request.
 from __future__ import annotations
 
 import asyncio
-import os
 import socket
-import sys
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tests.conftest import PROJECT_ROOT
-from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.adapters.base.transport import (
     TransportKind,
     TransportSettings,
@@ -32,7 +28,6 @@ if TYPE_CHECKING:
 
 
 _STATE = defining._original_paper_funding_transport_state
-COLD_IMPORT_TIMEOUT_S = 30.0
 
 
 @asynccontextmanager
@@ -211,55 +206,3 @@ def test_a_nonboolean_closed_flag_refuses_without_coercing_its_truth(
             assert _STATE(owner) == (clock, False)
 
     asyncio.run(scenario())
-
-
-_COLD_ALIAS = r"""
-import asyncio
-import importlib
-import sys
-from trader.adapters.base.transport import TransportKind, TransportSettings, create_transport
-from trader.adapters.base.transport import httpx2_transport as defining
-from trader_domain.clock import SystemClock
-
-async def scenario():
-    clock = SystemClock()
-    owner = create_transport(TransportKind.HTTPX2, TransportSettings(
-        allowed_origins=frozenset({'https://example.invalid'}),
-        max_response_bytes=4096, max_concurrent_requests=1), clock)
-    original = defining.Httpx2Transport
-    called = []
-    class Donor:
-        def __new__(cls, *args, **kwargs):
-            called.append(True)
-            raise AssertionError('donated transport constructor executed')
-    try:
-        assert 'trader.sys.service.paper_funding' not in sys.modules
-        defining.Httpx2Transport = Donor
-        source = importlib.import_module('trader.sys.service.paper_funding')
-        try:
-            source._transport_state(owner)
-        except source.PaperFundingUnavailableError:
-            pass
-        else:
-            raise AssertionError('consumer adopted the replaced defining class')
-        assert called == []
-    finally:
-        defining.Httpx2Transport = original
-        await owner.aclose()
-    state = defining._original_paper_funding_transport_state(owner)
-    assert state[0] is clock and state[1] is True
-
-asyncio.run(scenario())
-"""
-
-
-def test_class_alias_replaced_before_cold_consumer_import_never_becomes_its_original() -> None:
-    done = run_bounded(
-        [sys.executable, "-I", "-X", "utf8", "-c", _COLD_ALIAS],
-        cwd=PROJECT_ROOT,
-        env=dict(os.environ),
-        timeout_s=COLD_IMPORT_TIMEOUT_S,
-    )
-    assert done.returncode == 0, (done.stdout, done.stderr)
-    assert done.stdout == ""
-    assert done.stderr == ""

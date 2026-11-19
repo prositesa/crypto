@@ -2735,10 +2735,18 @@ async def _submit_or_preserve_refusal(
     report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value
+    # DIAGNOSTIC (removed before qualification): which _preconditions branch refused.
+    prior = chain.intake.latest(chain.intent)
+    try:
+        occupied = chain.engine._occupancy.occupied(chain.intent)
+        occupancy = f"ok:{type(occupied).__name__}"
+    except Exception as error:  # noqa: BLE001 - diagnostic only
+        occupancy = f"raised:{type(error).__name__}:{error}"
     pytest.fail(
         "original submission returned before required cancellation boundary: "
         f"status={report.status.value}; code={code}; order_state={state}; "
-        f"boundary_calls={len(calls)}"
+        f"boundary_calls={len(calls)}; DIAG prior_is_none={prior is None}; "
+        f"DIAG occupancy={occupancy}"
     )
 
 

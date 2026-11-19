@@ -194,3 +194,8 @@ def test_projection_rejects_foreign_or_closed_journal_without_repair(tmp_path: P
         assert journal.tip == before
     with pytest.raises(JournalBrokenError):
         CanaryScheduleHistory(journal)
+
+
+def test_canary_schedule_history_pins_its_subject_constants() -> None:
+    assert CanaryTrigger.BACKOFF.value == "BACKOFF"
+    assert CanaryTrigger.IDLE24H.value == "IDLE24H"

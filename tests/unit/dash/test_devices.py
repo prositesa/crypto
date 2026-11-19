@@ -644,3 +644,8 @@ def test_rng_source_replacement_is_refused_before_call_or_state_effect(
         True,
         True,
     )
+
+
+def test_devices_pins_its_subject_constants() -> None:
+    assert DeviceStatus.IDLE_EXPIRED.value == "IDLE_EXPIRED"
+    assert DeviceStatus.MAX_EXPIRED.value == "MAX_EXPIRED"

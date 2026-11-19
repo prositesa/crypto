@@ -742,3 +742,13 @@ def test_actual_rejected_human_probe_seeds_backoff_before_unpaid_signin(
                 assert CanaryScheduleHistory(rig.journal).backoff(data.P) is None
 
     asyncio.run(run())
+
+
+def test_brain_canary_backoff_pins_its_subject_constants() -> None:
+    assert BrainReason.CLI_ERROR.value == "PROV.CLI_ERROR"
+    assert BrainReason.NOT_SIGNED_IN.value == "PROV.NOT_SIGNED_IN"
+    assert BrainReason.QUOTA_EXHAUSTED.value == "PROV.QUOTA_EXHAUSTED"
+    assert CanaryVerdict.ACCEPTED_CURRENT.value == "ACCEPTED_CURRENT"
+    assert CanaryVerdict.REJECTED.value == "REJECTED"
+    assert IDLE_NS == 86400000000000
+    assert NS_PER_S == 1000000000

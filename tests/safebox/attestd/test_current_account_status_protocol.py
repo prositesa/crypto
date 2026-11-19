@@ -244,3 +244,8 @@ def test_encode_revalidates_mutated_request_output_and_terminal_data() -> None:
     )
     with pytest.raises(status.StatusProtocolError):
         status.encode_status_reply_v2(inconsistent)
+
+
+def test_current_account_status_protocol_pins_its_subject_constants() -> None:
+    assert status.STDERR_CAP == 262144
+    assert status.STDOUT_CAP == 4194304

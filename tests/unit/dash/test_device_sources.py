@@ -428,3 +428,7 @@ def test_original_slotted_entropy_capture_uses_instance_storage_not_type_metadat
     assert type(observed_random) is bytes
     assert len(observed_random) == 5
     assert random_data.counter == 1
+
+
+def test_device_sources_pins_its_subject_constants() -> None:
+    assert NS_PER_MS == 1000000

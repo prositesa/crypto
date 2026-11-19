@@ -674,3 +674,7 @@ def test_original_native_unix_v2_client_cleanup_failure_cannot_return_its_positi
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     run_unit(_native_v2_client_case(tmp_path, monkeypatch, failed_cleanup=True))
+
+
+def test_current_status_control_worker_pins_its_subject_constants() -> None:
+    assert BrainReason.NOT_SIGNED_IN.value == "PROV.NOT_SIGNED_IN"

@@ -206,3 +206,24 @@ def test_current_report_reuses_original_installed_consistency_without_legacy_inh
         bw.ProviderStatusReport.model_validate(
             {name: fields[name] for name in bw.ProviderStatusReport.model_fields}, strict=True
         )
+
+
+def test_current_account_status_wire_pins_its_subject_constants() -> None:
+    assert set(bw.LINK_VERBS_TO_CORE) == {
+        "hello",
+        "call.result",
+        "signin.event",
+        "status.report",
+        "install.event",
+    }
+    assert set(bw.LINK_VERBS_TO_RUNNER) == {
+        "call.request",
+        "call.cancel",
+        "signin.start",
+        "signin.code",
+        "signin.cancel",
+        "signout",
+        "account.check",
+        "probe.canary",
+        "call.invoke.v1",
+    }

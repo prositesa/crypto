@@ -595,3 +595,10 @@ def test_original_signin_primary_survives_actual_postcheck_path_failure(
             else ("ORIGINAL_PRIMARY_NOTE_DATA",)
         )
         assert str(tmp_path) not in repr(notes)
+
+
+def test_brain_portal_view_pins_its_subject_constants() -> None:
+    assert NS_PER_S == 1000000000
+    assert ProviderId.CODEX_CLI.value == "codex_cli"
+    assert SignInState.CANCELLED.value == "CANCELLED"
+    assert SignInState.EXPIRED.value == "EXPIRED"

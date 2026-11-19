@@ -160,3 +160,7 @@ def test_encoder_rejects_wrong_model_type_and_header_boundary_is_exact() -> None
     with pytest.raises(PairingWireError):
         encode_request(cast("PairRequest", {}))
     assert payload_size(MAX_FRAME_BYTES.to_bytes(4, "big")) == MAX_FRAME_BYTES
+
+
+def test_portal_pairing_wire_pins_its_subject_constants() -> None:
+    assert MAX_FRAME_BYTES == 1024

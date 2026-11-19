@@ -357,3 +357,10 @@ def test_history_requires_original_held_journal_and_refuses_closed_owner(tmp_pat
         history.snapshot()
     with pytest.raises(JournalBrokenError):
         history.rebuild()
+
+
+def test_canary_verdict_journal_pins_its_subject_constants() -> None:
+    assert CanaryVerdict.ACCEPTED_CURRENT.value == "ACCEPTED_CURRENT"
+    assert CanaryVerdict.REJECTED.value == "REJECTED"
+    assert ProviderId.CODEX_CLI.value == "codex_cli"
+    assert codec.RecordKind.CANARY_VERDICT.value == "CANARY_VERDICT"

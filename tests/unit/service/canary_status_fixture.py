@@ -322,3 +322,7 @@ def answer(rig: CodexRig, frame: LinkFrame, *, correct: bool = True) -> BrainCal
         received_utc_ns=rig.clock.now_utc_ns(),
         latency_ms=0,
     )
+
+
+# This helper module is not collected by pytest: its subject pin runs at import time instead.
+assert ProviderId.CODEX_CLI.value == "codex_cli"

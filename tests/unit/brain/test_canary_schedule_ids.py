@@ -67,3 +67,11 @@ def test_due_arithmetic_refuses_overflow_and_coercion(at: int, duration: int) ->
 def test_due_arithmetic_keeps_exact_closed_int64_boundary() -> None:
     assert due_after(MAX_INT64 - 1, 1) == MAX_INT64
     assert due_after(0, 0) == 0
+
+
+def test_canary_schedule_ids_pins_its_subject_constants() -> None:
+    assert CanaryTrigger.BACKOFF.value == "BACKOFF"
+    assert CanaryTrigger.IDLE24H.value == "IDLE24H"
+    assert CanaryTrigger.QUOTA_RESET.value == "QUOTA_RESET"
+    assert MAX_INT64 == 9223372036854775807
+    assert NS_PER_S == 1000000000

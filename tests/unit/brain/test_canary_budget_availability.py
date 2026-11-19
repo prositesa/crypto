@@ -421,3 +421,9 @@ def test_closed_original_journal_error_propagates_instead_of_availability_hold(
     journal.close()
     with pytest.raises(JournalBrokenError):
         budget.check_probe_availability(P, ACCOUNT)
+
+
+def test_canary_budget_availability_pins_its_subject_constants() -> None:
+    assert NS_PER_S == 1000000000
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert ProviderId.CODEX_CLI.value == "codex_cli"

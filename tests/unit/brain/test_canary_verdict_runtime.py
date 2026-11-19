@@ -302,3 +302,8 @@ def test_unsolicited_result_never_mints_verdict_and_original_result_still_comple
             assert len(CanaryHistory(rig.journal).snapshot()) == 1
 
     asyncio.run(run())
+
+
+def test_canary_verdict_runtime_pins_its_subject_constants() -> None:
+    assert CanaryVerdict.ACCEPTED_CURRENT.value == "ACCEPTED_CURRENT"
+    assert CanaryVerdict.REJECTED.value == "REJECTED"

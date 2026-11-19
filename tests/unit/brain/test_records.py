@@ -542,3 +542,7 @@ def test_dispatch_record_encodes_only_metadata_not_prompt_or_account_email() -> 
     assert b"system_text" not in line
     assert b"user_text" not in line
     assert b"email" not in line
+
+
+def test_records_pins_its_subject_constants() -> None:
+    assert RecordKind.CANARY_VERDICT.value == "CANARY_VERDICT"

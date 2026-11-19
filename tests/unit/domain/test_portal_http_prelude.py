@@ -116,3 +116,14 @@ def test_original_full_plaintext_policy_remains_unchanged_and_refuses_none() -> 
     assert before == after
     assert not after.accepted
     assert after.reason is original.RequestRefusal.CSRF_UNPAIRED
+
+
+def test_portal_http_prelude_pins_its_subject_constants() -> None:
+    assert WriteMethod.DELETE.value == "DELETE"
+    assert WriteMethod.POST.value == "POST"
+    assert WriteMethod.PUT.value == "PUT"
+    assert original.RequestKind.HEALTHZ.value == "HEALTHZ"
+    assert original.RequestKind.READ.value == "READ"
+    assert original.RequestKind.STATIC.value == "STATIC"
+    assert original.RequestKind.STREAM.value == "STREAM"
+    assert original.RequestKind.WRITE.value == "WRITE"

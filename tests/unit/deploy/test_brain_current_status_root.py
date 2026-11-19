@@ -254,3 +254,7 @@ def test_current_status_retains_original_canonical_and_size_contract(alter: str)
         raw += b" " * homes.CONTEXT_CAP
     with pytest.raises(homes.AccountError):
         _decode(raw)
+
+
+def test_brain_current_status_root_pins_its_subject_constants() -> None:
+    assert homes.STAGING_CEILING_NS == 300000000000

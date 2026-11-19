@@ -352,3 +352,12 @@ def test_private_frame_bound_refuses_large_valid_page_without_account_eviction()
     assert len(private_view_bytes(small)) <= MAX_FRAME_BYTES
     assert small.total_accounts == len(accounts)
     assert small.next_after_account_id == _id(0)
+
+
+def test_brain_portal_view_pins_its_subject_constants() -> None:
+    assert EmailState.KNOWN.value == "KNOWN"
+    assert MAX_FRAME_BYTES == 262144
+    assert MAX_PRIVATE_PAGE_ROWS == 128
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert SignInState.WAITING_USER.value == "WAITING_USER"

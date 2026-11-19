@@ -1015,3 +1015,17 @@ def test_no_repr_str_or_error_text_holds_a_raw_code_or_token() -> None:
             assert secret not in text, text
     assert code_digest(code) in repr(state)
     assert token_digest(token) in repr(objects[6])
+
+
+def test_portal_devices_pins_its_subject_constants() -> None:
+    assert DeviceStatus.ACTIVE.value == "ACTIVE"
+    assert LockoutScope.GLOBAL.value == "GLOBAL"
+    assert LOCKOUT_SCOPE == "GLOBAL"
+    assert MAX_COOKIE_HEADER_CHARS == 8192
+    assert MAX_MS == 9223372036854775807
+    assert PairOutcome.ACCEPTED.value == "ACCEPTED"
+    assert PairOutcome.EXPIRED.value == "EXPIRED"
+    assert PairOutcome.LOCKED_OUT.value == "LOCKED_OUT"
+    assert PairOutcome.REPLAYED.value == "REPLAYED"
+    assert PairOutcome.WRONG.value == "WRONG"
+    assert UNVERIFIED_IOS_FALLBACK_COOKIE_NAME == "trader_dev"

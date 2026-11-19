@@ -200,3 +200,8 @@ def test_hash_refuses_subclass_even_with_original_data_and_accepts_max_generatio
     assert _identity(_fields(context_generation=2**63 - 1)) != current_status_operation_id_of(
         native
     )
+
+
+def test_current_status_ids_pins_its_subject_constants() -> None:
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"
+    assert ProviderId.CODEX_CLI.value == "codex_cli"

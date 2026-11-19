@@ -1062,3 +1062,8 @@ def test_hidden_native_retained_human_queue_still_blocks_unattempted_source(
                 assert not seen_while_hidden
 
     asyncio.run(run())
+
+
+def test_brain_canary_schedule_pins_its_subject_constants() -> None:
+    assert NS_PER_S == 1000000000
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"

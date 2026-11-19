@@ -1900,3 +1900,7 @@ def test_unknown_original_account_report_observer_failure_propagates_without_wak
             assert not value.runtime._canaries
 
     asyncio.run(run())
+
+
+def test_brain_current_status_pins_its_subject_constants() -> None:
+    assert BrainReason.NOT_SIGNED_IN.value == "PROV.NOT_SIGNED_IN"

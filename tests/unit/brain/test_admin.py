@@ -34,7 +34,7 @@ from trader.config.brain_keys import AI_EARLY_CADENCE_S, MODEL_KEYS
 from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
 from trader.config.registry import Registry
 from trader.config.settings import Settings, build_settings
-from trader.sys.service import app, brain, brain_status_listener, brain_status_rpc, server
+from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
 from trader.sys.service.brain_cycle import cycle_policy
 from trader_domain import brain_adminwire as aw
@@ -602,31 +602,14 @@ def test_actual_unpatched_kernel_uid1000_never_reaches_admin(tmp_path: Path) -> 
     asyncio.run(run())
 
 
-def _status_listener_role_data(files: Path, patch: pytest.MonkeyPatch) -> None:
-    """The production factory's Core STATUS listener: explicit fixture DATA only.
-
-    Production provisions the status category through IMAGE; here it is the
-    actual local directory, created exactly like the status_files fixture. The
-    listener group and RPC uid are declared tester-role DATA, as the sibling
-    production-factory tests declare them; native group acceptance stays unproved.
-    """
-    status = files / "status"
-    status.mkdir(mode=0o755)
-    status.chmod(0o755)
-    patch.setattr(brain_status_listener, "_group", os.getegid)
-    patch.setattr(brain_status_rpc, "_CORE_UID", os.geteuid())
-
-
+@pytest.mark.usefixtures("account_context_files")
 def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
-    account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
         settings = settings_at(tmp_path / "service")
         endpoint = tmp_path / "endpoint"
         endpoint.mkdir(mode=0o710)
-        _status_listener_role_data(account_context_files, monkeypatch)
         # Explicit unit composition seams, not nativeCoreUID/brainrun provisioning.
         monkeypatch.setattr(brain, "_CORE_UID", os.geteuid())
         monkeypatch.setattr(brain, "_native_group", os.getegid)

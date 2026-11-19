@@ -2311,7 +2311,6 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     # native reception drain. No production Root/clock is frozen.
                     case.peer_quiet[0] = True
                     case.peer_emitting[0] = False
-                    _DIAG_QUIET[:] = [active.case.paper.owner.clock.monotonic_ns()]
                     await asyncio.sleep(2 * controlled_peer.PUSH_EVERY_S)
                     received = original_bootstrap._actual_native_mark(source)
                     await asyncio.sleep(controlled_peer.PUSH_EVERY_S)
@@ -2736,175 +2735,9 @@ async def _submit_or_preserve_refusal(
     # The production composition (NativePaperExecution.submit) answers the intent in the
     # intake before ExecEngine.submit; the engine refuses an intent the intake never
     # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
-    # DIAGNOSTIC (reverted before qualification): who revokes the runtime inside evaluate.
-    import traceback  # noqa: PLC0415
-
-    from trader.sys.service import paper_runtime as diag_rt  # noqa: PLC0415
-
-    diag_code = diag_rt.NativePaperRuntime._revoke_exposure.__code__
-    diag_fault_code = RiskEngine._evaluate_fault.__code__
-    diag_monitor = sys.monitoring
-    diag_tool = next(i for i in range(6) if diag_monitor.get_tool(i) is None)
-    diag_stacks: list[str] = []
-    diag_start = [chain.active.case.paper.owner.clock.monotonic_ns()]
-
-    diag_clock = chain.active.case.paper.owner.clock
-    diag_timeline: list[tuple[str, str, int, object]] = []
-    diag_labels = {
-        RiskEngine._decide.__code__: "engine._decide",
-        native_module.NativePaperRiskRepository.expire_due_async.__code__: "repo.expire_due",
-        native_module.NativePaperRiskRepository.capture_source_async.__code__: "repo.capture_source",
-        native_module.NativePaperRiskRepository.commit_async.__code__: "repo.commit",
-        RiskCollector._collect.__code__: "collector._collect",
-        RiskCollector._capture_native_paper.__code__: "collector._capture_native",
-        RiskCollector._snapshot.__code__: "collector._snapshot",
-        RiskCollector._accounts.__code__: "collector._accounts",
-        RiskCollector._read.__code__: "collector._read",
-        RiskCollector._instrument.__code__: "collector._instrument",
-        _NativeHubReads.funding.__code__: "reads.funding",
-        diag_rt.NativePaperRuntime._observe.__code__: "runtime._observe",
-        diag_rt.NativePaperRuntime._capture.__code__: "runtime._capture",
-        diag_rt.NativePaperRuntime._publish.__code__: "runtime._publish",
-        OwnedMarketController._publish.__code__: "market._publish",
-    }
-
-    def diag_mark(code: CodeType, edge: str, value: object) -> None:
-        if len(diag_timeline) < 400:
-            diag_timeline.append(
-                (diag_labels[code], edge, diag_clock.monotonic_ns() - diag_start[0], value)
-            )
-
-    def diag_returned(code: CodeType, _offset: int, value: object) -> None:
-        if code in diag_labels:
-            shown = (
-                value if code is OwnedMarketController._publish.__code__ else type(value).__name__
-            )
-            diag_mark(code, "R", str(shown)[:80])
-
-    def diag_entered(code: CodeType, _offset: int) -> None:
-        if code in diag_labels:
-            detail: object = None
-            if code is OwnedMarketController._publish.__code__:
-                delta = sys._getframe(1).f_locals.get("delta")
-                try:
-                    detail = str(delta.completion.invocation.family)
-                except Exception:  # noqa: BLE001
-                    detail = type(delta).__name__
-            diag_mark(code, "S", detail)
-            return
-        if len(diag_stacks) >= 4:
-            return
-        exc = sys.exception()
-        chained = "None" if exc is None else "".join(traceback.format_exception(exc, limit=-40))
-        if code is diag_fault_code:
-            stage = sys._getframe(1).f_locals.get("stage")
-            clauses: object = "no _forecast frame"
-            tb = None if exc is None else exc.__traceback__
-            while tb is not None:
-                if tb.tb_frame.f_code.co_name == "_forecast":
-                    loc = tb.tb_frame.f_locals
-                    try:
-                        mark, received, point = loc["mark"], loc["received"], loc["point"]
-                        history, observation = loc["history"], loc["observation"]
-                        rows, age = loc["rows"], loc["max_age_ns"]
-                        clauses = {
-                            "rows": len(rows),
-                            "row_times": [r.funding_time_ms for r in rows],
-                            "rate_types": [r.rate_type for r in rows],
-                            "hist_next": history.next_funding_ms,
-                            "mark_next": mark.next_funding_ms,
-                            "mark_event_ms": mark.event_ms,
-                            "point_utc_ns": point.utc_ns,
-                            "point_mono_ns": point.mono_ns,
-                            "received_mono_ns": received,
-                            "mono_age_ns": point.mono_ns - received,
-                            "utc_age_ns": point.utc_ns - mark.event_ms * NS_PER_MS,
-                            "max_age_ns": age,
-                            "body_mono": observation.body_available_mono_ns,
-                            "page_mono": observation.page_accepted_mono_ns,
-                            "req": (
-                                observation.page.request.symbol,
-                                str(observation.page.request.venue),
-                            ),
-                            "evaluate_start_mono": diag_start[0],
-                        }
-                    except Exception as error:  # noqa: BLE001
-                        clauses = f"locals unavailable {error!r} {sorted(loc)}"
-                tb = tb.tb_next
-            diag_stacks.append(f"FAULT stage={stage} CLAUSES={clauses}\nEXC:\n" + chained[-6000:])
-            return
-        caller = sys._getframe(2)
-        work = caller.f_locals.get("work")
-        roots: object = None
-        if work is not None:
-            try:
-                cap = work._capture
-                before, current = cap.before, work._owner._capture_root()
-                roots = {
-                    "fn": caller.f_code.co_name,
-                    "kind": str(cap.kind),
-                    "deadline": cap.deadline_ns,
-                    "accounted": work._accounted_root is not None,
-                    "same": current is before,
-                    "head_eq": current.head == before.head,
-                    "books": current.books is before.books,
-                    "receipts": current.receipts is before.receipts,
-                    "contexts": current.contexts is before.contexts,
-                    "records": current.records is before.records,
-                    "clock": current.clock is before.clock,
-                    "market": current.market is before.market,
-                }
-            except Exception as error:  # noqa: BLE001
-                roots = f"unavailable {error!r}"
-        owner = sys._getframe(1).f_locals.get("self")
-        failure = getattr(owner, "_failure", None)
-        failed = (
-            "None" if failure is None else "".join(traceback.format_exception(failure, limit=-40))
-        )
-        stack = "".join(traceback.format_stack(sys._getframe(1))[-12:])
-        diag_stacks.append(
-            f"ROOTS={roots}\n"
-            + ("REVOKE STACK:\n" + stack)[-5000:]
-            + ("\nEXC:\n" + chained)[-5000:]
-            + ("\nRUNTIME_FAILURE:\n" + failed)[-14000:]
-        )
-
-    diag_monitor.use_tool_id(diag_tool, "diag-revoke-exposure")
-    diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, diag_entered)
-    diag_monitor.set_local_events(diag_tool, diag_code, diag_monitor.events.PY_START)
-    diag_monitor.set_local_events(diag_tool, diag_fault_code, diag_monitor.events.PY_START)
-    diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_RETURN, diag_returned)
-    for diag_timeline_code in diag_labels:
-        diag_monitor.set_local_events(
-            diag_tool,
-            diag_timeline_code,
-            diag_monitor.events.PY_START | diag_monitor.events.PY_RETURN,
-        )
-    try:
-        diag_result = await chain.intake.evaluate(
-            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
-        )
-    finally:
-        diag_monitor.set_local_events(diag_tool, diag_code, 0)
-        diag_monitor.set_local_events(diag_tool, diag_fault_code, 0)
-        for diag_timeline_code in diag_labels:
-            diag_monitor.set_local_events(diag_tool, diag_timeline_code, 0)
-        diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_RETURN, None)
-        diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, None)
-        diag_monitor.free_tool_id(diag_tool)
-    diag_verdict = None if diag_result.answer is None else diag_result.answer.verdict
-    if diag_verdict is None or diag_verdict.decision.value == "REJECTED" or diag_stacks:
-        gates = None if diag_verdict is None else diag_verdict.gates
-        pytest.fail(
-            f"DIAG evaluate refusal={diag_result.refusal}; "
-            f"decision={None if diag_verdict is None else diag_verdict.decision.value}; "
-            f"reasons={None if diag_verdict is None else [c.value for c in diag_verdict.reason_codes]}; "
-            f"binding={None if diag_verdict is None else diag_verdict.binding_constraint}; "
-            f"gates={None if gates is None else ([c.value for c in gates.codes], gates.notes)}; "
-            f"quiet_mono={_DIAG_QUIET[:1]}; evaluate_start_mono={diag_start[0]}; "
-            f"timeline_ms={[(a, e, t // 1_000_000, v) for a, e, t, v in diag_timeline]}; "
-            f"revokes={len(diag_stacks)}\n" + "\n=====\n".join(diag_stacks)
-        )
+    await chain.intake.evaluate(
+        chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+    )
     report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value
@@ -2915,7 +2748,6 @@ async def _submit_or_preserve_refusal(
     )
 
 
-_DIAG_QUIET: list[int] = []  # DIAGNOSTIC
 _SNAPSHOT_DONOR_CALLS: list[str] = []
 _SNAPSHOT_DONOR_VALUE: native_module.NativePaperMachineSnapshot | None = None
 

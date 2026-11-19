@@ -2326,3 +2326,5 @@ def test_adv12_keyowner_pins_its_subject_constants() -> None:
     assert sup.KEY_FD == 3
     assert sup.NS == 1000000000
     assert sup.SBOX_METADATA_FDS == (4, 5, 6)
+    assert Path("/usr/local/lib/trader-vps") == image.LIB
+    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER

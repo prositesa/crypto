@@ -1110,3 +1110,7 @@ def test_health_workshop_answers_one_fixed_word_and_78(
     output = capsys.readouterr()
     assert (output.out, output.err) == ("", line)
     assert "native text" not in output.err
+
+
+def test_image_supervisor_pins_its_subject_constants() -> None:
+    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER

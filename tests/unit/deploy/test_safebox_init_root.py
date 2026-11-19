@@ -15,6 +15,7 @@ import os
 import select
 import signal
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
@@ -33,7 +34,6 @@ from trader_safebox.vault.state_binding import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
-    from pathlib import Path
 
 
 def canonical(value: object) -> bytes:
@@ -719,3 +719,4 @@ def test_vps_health_keeps_its_own_role_and_liveness(monkeypatch: pytest.MonkeyPa
 
 def test_safebox_init_root_pins_its_subject_constants() -> None:
     assert sup.NS == 1000000000
+    assert Path("/usr/local/bin/trader-sbox-health") == image.SBOX_HEALTH

@@ -1180,7 +1180,9 @@ def _route_b_namespace() -> dict[str, Any]:
     code = compile(module, control.ROUTE_B_SOURCE, "exec", flags=flags)
     namespace: dict[str, Any] = {
         "__builtins__": builtins,
-        "ROOT": gate.ROOT,
+        # The snapshot root, derived from this test's own location (tests/unit/scaffold),
+        # as the native harness derives its work root from its own file.
+        "ROOT": Path(__file__).resolve().parents[3],
         "Path": Path,
         "os": os,
         "stat": __import__("stat"),

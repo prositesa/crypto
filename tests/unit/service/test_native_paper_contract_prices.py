@@ -1028,29 +1028,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         aged = prices.latest(BTC)
                         assert aged is not None
                         assert aged.received_mono_ns == recovered.received_mono_ns
-
-                        # DIAGNOSTIC (removed before qualification): the three ages compared.
-                        def diag_ages() -> dict[str, object]:
-                            snap = runtime.hub.view.symbol(BTC.symbol)
-                            now = market_reader.capture_clock().monotonic_ns()
-                            held = prices.latest(BTC)
-                            return {
-                                "mark_age_ns": None
-                                if snap is None or snap.mark_received_mono_ns is None
-                                else now - snap.mark_received_mono_ns,
-                                "top_age_ns": None
-                                if snap is None or snap.top_received_mono_ns is None
-                                else now - snap.top_received_mono_ns,
-                                "contract_age_ns": None
-                                if held is None
-                                else now - held.received_mono_ns,
-                                "mark_event_ahead_ms": None
-                                if snap is None or snap.mark is None
-                                else snap.mark.event_ms - clock.now_utc_ns() // NS_PER_MS,
-                                "max_age_ns": maximum_age,
-                            }
-
-                        diag_aged = diag_ages()
                         with pytest.raises(
                             ValueError,
                             match=(
@@ -1070,21 +1047,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                         peer.mode = "quiet"
                         await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
                         assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
-                        diag_future = diag_ages()
-                        try:
-                            market_reader.observation(
-                                prior.profile,
-                                prior,
-                                market_reader.capture_clock(),
-                                max_age_ns=maximum_age,
-                            )
-                        except ValueError as diag_error:
-                            if str(diag_error) != "future native market event":
-                                pytest.fail(
-                                    f"DIAG future control refused {diag_error}; "
-                                    f"aged={diag_aged}; future={diag_future}; "
-                                    f"after={diag_ages()}"
-                                )
                         with pytest.raises(ValueError, match=r"^future native market event$"):
                             market_reader.observation(
                                 prior.profile,

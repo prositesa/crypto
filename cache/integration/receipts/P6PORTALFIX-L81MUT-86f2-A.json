@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_747d2e08-30f-3/_wf/pg-86f2db58",
+ "label": "P6PORTALFIX-L81MUT-86f2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6PORTALFIX-L81MUT-86f2-A",
+  "--",
+  "tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:31:39Z",
+  "head": "86f2db58e51a2acaea0f7b468634c6797c7eff6b",
+  "tree": "17eee7253ec458e2047e12293f96e0783ecdd705",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "84becca6271c79cf0ce1a498a453630600c7516a599a557e58a5aa7d249b83de"
+ },
+ "after": {
+  "utc": "2026-11-19T21:33:10Z",
+  "head": "86f2db58e51a2acaea0f7b468634c6797c7eff6b",
+  "tree": "17eee7253ec458e2047e12293f96e0783ecdd705",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "84becca6271c79cf0ce1a498a453630600c7516a599a557e58a5aa7d249b83de"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows",
+  "RED P6PORTALFIX-L81MUT-86f2-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

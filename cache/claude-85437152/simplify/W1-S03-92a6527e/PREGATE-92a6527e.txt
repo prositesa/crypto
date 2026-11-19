@@ -1,0 +1,6 @@
+SELF-ORACLE-HELPER-SHA256 1c3527a1e9f110477dee72d8867aea2bbce97258f21681a90d8a57b2e985827b
+base c0025ed99b merge-base c0025ed99, HEAD 92a6527e0, 5 changed files (4 .py)
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/service/test_default_paper_bootstrap.py", "tests/unit/service/test_default_paper_execution.py", "tests/unit/service/test_default_paper_full_path.py", "tests/unit/service/test_native_paper_inputs.py", "tests/unit/service/test_native_paper_protection.py", "tests/unit/service/test_native_paper_service.py"]
+PREGATE GREEN (static). Now run the focused leg on the 7 affected paths, GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label> pytest --leg A --label PRE-<label> -- tests/architecture tests/unit/service/test_default_paper_bootstrap.py tests/unit/service/test_default_paper_execution.py tests/unit/service/test_default_paper_full_path.py tests/unit/service/test_native_paper_inputs.py tests/unit/service/test_native_paper_protection.py tests/unit/service/test_native_paper_service.py

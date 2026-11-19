@@ -1,0 +1,1402 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/hardening tests/safebox/frozen tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_release_tool.py tests/unit/deploy/test_si9b_no_healthcheck.py tests/unit/deploy/test_entrypoint_static.py tests/unit/deploy/test_image_registry_metadata.py tests/unit/deploy/test_image_context.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_si9_root_control.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1904, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1795120886277782422, "spec": {"present": true, "as_of_utc_ns": 1795120886023839212, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1795120885947163105, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795120886066741216}, "top": {"present": true, "as_of_utc_ns": 1795120885956619215}, "depth": {"present": true, "as_of_utc_ns": 1795120886027635463, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context", "kind": "failed", "fingerprint": "23be36379cdbf1a4733cbf42d48c25aaaeeae1679ff8c7699357f0f8c37f99c2", "lines": ["E       AssertionError: assert {'wrappers.sh', 'brain_release.py', 'profile.sh', 'adv12_pins.py', 'safe-box-wheels/*.whl', 'brain_clock_probe.py', 'entrypoint.sh', 'core-builder-subsets.json', 'sbox-bootstrap/source.json', 'adv12_keyowner.py', 'brain_root_policy.py', 'brain_startup.py', 'sshd_config', 'sbox_health.py', 'brain_spawn_helper.py', 'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-an", "E", "E         Extra items in the left set:", "E         'context-manifest.json'", "E         'trader_release.py'", "E", "E         Full diff:", "E           {", "E               'adv12_keyowner.py',", "E               'adv12_pins.py',", "E               'bootstrap.example.toml',", "E               'brain_account_homes.py',", "E               'brain_account_operations.py',", "E               'brain_clock_probe.py',", "E               'brain_release.py',", "E               'brain_root_policy.py',", "E               'brain_runtime_policy.py',", "E               'brain_spawn_helper.py',", "E               'brain_startup.py',", "E               'brain_startup_coordinator.py',", "E         +     'context-manifest.json',", "E               'core-builder-subsets.json',", "E               'entrypoint.sh',", "E               'health.sh',", "E               'profile.sh',", "E               'release_manifest.py',", "E               'safe-box-wheels/',", "E               'safe-box-wheels/*.whl',", "E               'safe-box-wheels/safebox.lock',", "E               'safebox_state.py',", "E               'sbox-bootstrap/',", "E               'sbox-bootstrap/source.json',", "E               'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl',", "E               'sbox_health.py',", "E               'sshd_config',", "E               'supervisor.py',", "E               'supervisor_image.py',", "E         +     'trader_release.py',", "E               'wrappers.sh',", "E           }"]}
+....................... [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects", "kind": "failed", "fingerprint": "26bb0548cc481e420e3c8930783a23f88a02fd3820f9f052db93f20c28101dd8", "lines": ["E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043c", "E", "E         Common items:", "E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E          'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E          'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}", "E         Differing items:", "E         {'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460'} != {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'}", "E", "E         Full diff:", "E           {", "E               '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E         -     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',", "E         +     'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460',", "E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',", "E               'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E               'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}
+......................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F [ 81%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}
+......................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged", "kind": "failed", "fingerprint": "63d2bcae8c22c0c1626b9f53df409bed8aebbf69d4c0177a50dd3e6f3de746af", "lines": ["E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc', '_root", "E", "E         Common items:", "E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}", "E         Differing items:", "E         {'_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822'} != {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'}", "E         {'_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3'} != {'_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa'}", "E         {'_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc'} != {'_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08'}", "E         {'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b'} != {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'}", "E", "E         Full diff:", "E           {", "E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         +     '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc',", "E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E         +     '_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3',", "E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E         -     '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E         +     '_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822',", "E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E         -     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',", "E         -     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',", "E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E         +     'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b',", "E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         -     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}
+......... [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+..............                                                           [100%]
+=================================== FAILURES ===================================
+____ test_image_identities_groups_directory_modes_and_closed_build_context _____
+
+    def test_image_identities_groups_directory_modes_and_closed_build_context() -> None:
+        docker = source("Dockerfile")
+        assert "FROM python:3.14-slim-trixie@" + BASE_DIGEST in docker
+        for uid, name in ((1001, "core"), (1002, "portal"), (1003, "deploy")):
+            assert f"useradd --uid {uid} --gid {uid} --create-home" in docker
+            assert f"groupadd --gid {uid} {name}" in docker
+            assert "usermod --password '*' " + name in docker
+        assert "groupadd --gid 1004 coresock" in docker
+        assert "groupadd --gid 1005 supctl" in docker
+        assert "usermod --append --groups coresock core" in docker
+        assert "usermod --append --groups coresock,supctl deploy" in docker
+        assert (
+            "systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata"
+            in docker
+        )
+        assert "find / -xdev -perm /6000 -type f -exec chmod a-s {} +" in docker
+        assert 'ENTRYPOINT ["/usr/local/sbin/trader-vps-entrypoint"]' in docker
+        ignore = source(".dockerignore").splitlines()
+        assert "*" in ignore
+        allowed = {line[1:] for line in ignore if line.startswith("!")}
+>       assert allowed == {
+            "entrypoint.sh",
+            "sshd_config",
+            "profile.sh",
+            "supervisor.py",
+            "supervisor_image.py",
+            "wrappers.sh",
+            "health.sh",
+            "sbox_health.py",
+            "adv12_keyowner.py",
+            "adv12_pins.py",
+            "bootstrap.example.toml",
+            "brain_spawn_helper.py",
+            "brain_root_policy.py",
+            "brain_account_homes.py",
+            "brain_clock_probe.py",
+            "brain_release.py",
+            "brain_startup.py",
+            "brain_startup_coordinator.py",
+            "brain_runtime_policy.py",
+            "brain_account_operations.py",
+            "safebox_state.py",
+            "release_manifest.py",
+            "safe-box-wheels/",
+            "safe-box-wheels/*.whl",
+            "safe-box-wheels/safebox.lock",
+            "core-builder-subsets.json",
+            "sbox-bootstrap/",
+            "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+            "sbox-bootstrap/source.json",
+        }
+E       AssertionError: assert {'wrappers.sh', 'brain_release.py', 'profile.sh', 'adv12_pins.py', 'safe-box-wheels/*.whl', 'brain_clock_probe.py', 'entrypoint.sh', 'core-builder-subsets.json', 'sbox-bootstrap/source.json', 'adv12_keyowner.py', 'brain_root_policy.py', 'brain_startup.py', 'sshd_config', 'sbox_health.py', 'brain_spawn_helper.py', 'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl', 'bootstrap.example.toml', 'safebox_state.py', 'brain_runtime_policy.py', 'context-manifest.json', 'supervisor_image.py', 'brain_account_homes.py', 'health.sh', 'trader_release.py', 'sbox-bootstrap/', 'supervisor.py', 'release_manifest.py', 'brain_account_operations.py', 'safe-box-wheels/safebox.lock', 'brain_startup_coordinator.py', 'safe-box-wheels/'} == {'brain_startup.py', 'wrappers.sh', 'brain_release.py', 'sshd_config', 'sbox_health.py', 'brain_spawn_helper.py', 'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl', 'bootstrap.example.toml', 'safebox_state.py', 'brain_runtime_policy.py', 'adv12_pins.py', 'profile.sh', 'safe-box-wheels/*.whl', 'supervisor_image.py', 'brain_account_homes.py', 'health.sh', 'brain_clock_probe.py', 'entrypoint.sh', 'core-builder-subsets.json', 'sbox-bootstrap/', 'supervisor.py', 'release_manifest.py', 'brain_account_operations.py', 'sbox-bootstrap/source.json', 'adv12_keyowner.py', 'safe-box-wheels/safebox.lock', 'brain_startup_coordinator.py', 'safe-box-wheels/', 'brain_root_policy.py'}
+E         
+E         Extra items in the left set:
+E         'context-manifest.json'
+E         'trader_release.py'
+E         
+E         Full diff:
+E           {
+E               'adv12_keyowner.py',
+E               'adv12_pins.py',
+E               'bootstrap.example.toml',
+E               'brain_account_homes.py',
+E               'brain_account_operations.py',
+E               'brain_clock_probe.py',
+E               'brain_release.py',
+E               'brain_root_policy.py',
+E               'brain_runtime_policy.py',
+E               'brain_spawn_helper.py',
+E               'brain_startup.py',
+E               'brain_startup_coordinator.py',
+E         +     'context-manifest.json',
+E               'core-builder-subsets.json',
+E               'entrypoint.sh',
+E               'health.sh',
+E               'profile.sh',
+E               'release_manifest.py',
+E               'safe-box-wheels/',
+E               'safe-box-wheels/*.whl',
+E               'safe-box-wheels/safebox.lock',
+E               'safebox_state.py',
+E               'sbox-bootstrap/',
+E               'sbox-bootstrap/source.json',
+E               'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl',
+E               'sbox_health.py',
+E               'sshd_config',
+E               'supervisor.py',
+E               'supervisor_image.py',
+E         +     'trader_release.py',
+E               'wrappers.sh',
+E           }
+
+tests/unit/deploy/test_entrypoint_static.py:105: AssertionError
+___________ test_s1_is_untouched_and_s2_s3_sit_before_their_effects ____________
+
+    def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
+        # Root Q8: the ordinary router run (S1) is not part of this lease; its code at 8e96edfe4.
+        # Train56 integration: S1 is now main's closed-target-selector code (PR206) byte for byte
+        # (_router_run, target_answer_problems, check_target), and router_main is main's with this
+        # lease's one sbox-installed-adv12 dispatch name, as before.
+>       assert {
+            name: _segment(name)
+            for name in (
+                "_router_run",
+                "router_main",
+                "target_command",
+                "target_answer_problems",
+                "check_target",
+            )
+        } == {
+            "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
+            "router_main": "634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096",
+            "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
+            "target_answer_problems": (
+                "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
+            ),
+            "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
+        }
+E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} == {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'}
+E         
+E         Common items:
+E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',
+E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E          'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',
+E          'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}
+E         Differing items:
+E         {'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460'} != {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'}
+E         
+E         Full diff:
+E           {
+E               '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',
+E         -     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',
+E         +     'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460',
+E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',
+E               'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',
+E               'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E           }
+
+tests/unit/scaffold/test_linux_gate_precondition.py:732: AssertionError
+_______ test_positive_control_admits_records_and_keeps_the_green_verdict _______
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b80579b770>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b80579b770>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def test_positive_control_admits_records_and_keeps_the_green_verdict(s2: _S2) -> None:
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8049f6ad0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8049f6ad0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b8044e3070>
+
+    def test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified(
+        s2: _S2, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        real_git = gate._role_git_bytes
+    
+        def git(*arguments: str) -> bytes:
+            if arguments[-1].endswith("^{tree}"):
+                raise gate.InfraError("DATA tree unavailable")
+            return real_git(*arguments)
+    
+        def declaration(_source: bytes) -> dict[str, dict[str, frozenset[str]]]:
+            raise ValueError("DATA malformed packed declaration")
+    
+        monkeypatch.setattr(gate, "_role_git_bytes", git)
+        monkeypatch.setattr(gate, "_precondition_declaration", declaration)
+        _healthy_start(s2)
+        code, summary = _main(s2)
+>       record = _record(s2)
+                 ^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1327: in _record
+    raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_r2_record_only_binding_an0/run/precondition-census.json')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_r2_record_only_binding_an0/run/precondition-census.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8049f74d0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8049f74d0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = InfraError('DATA ssh failed'), recorded = ['TRANSPORT']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8066b2c40>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8066b2c40>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = (0, 'LINUX-GATE-CENSUS {not json}\n'), recorded = ['OUTPUT']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b806b46b10>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b806b46b10>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = (1, 'LINUX_GATE_CENSUS_REFUSED:TIMER\n'), recorded = ['TIMER']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8050771d0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8050771d0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = (1, 'LINUX_GATE_CENSUS_REFUSED:REFUSED\n'), recorded = ['REFUSED']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b80567dae0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b80567dae0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = (1, 'LINUX_GATE_CENSUS_REFUSED:SIZE\n'), recorded = ['SIZE']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5] _
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b80567f790>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b80567f790>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+answer = (1, 'LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n'), recorded = ['OUTPUT']
+
+    @pytest.mark.parametrize(
+        ("answer", "recorded"),
+        [
+            (gate.InfraError("DATA ssh failed"), ["TRANSPORT"]),
+            ((0, "LINUX-GATE-CENSUS {not json}\n"), ["OUTPUT"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:TIMER\n"), ["TIMER"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:REFUSED\n"), ["REFUSED"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:SIZE\n"), ["SIZE"]),
+            ((1, "LINUX_GATE_CENSUS_REFUSED:EVERYTHING\n"), ["OUTPUT"]),
+        ],
+    )
+    def test_s2_record_only_transport_grammar_and_program_words_are_admitted(
+        s2: _S2, answer: tuple[int, str] | Exception, recorded: list[str]
+    ) -> None:
+        s2.router.census = answer
+        _healthy_start(s2)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1416: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+______ test_s2_record_only_field_words_are_recorded_and_the_run_proceeds _______
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fe835350>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fe835350>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def test_s2_record_only_field_words_are_recorded_and_the_run_proceeds(s2: _S2) -> None:
+        linux = FakeLinux()
+        linux.nonce(marker=True)
+        linux.node("/data").mode = 0o751
+        s2.router.census = (0, run_program(linux)[0])
+        _healthy_start(s2)
+>       code, summary = _main(s2, control.ROLE_CASE)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b804912850>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b804912850>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+target = RouterTarget(host='root@172.31.0.4', port=22, identity='', name='test')
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            _forged_target("root@172.31.0.4", 22),
+            _forged_target("root@172.31.0.3", 2222),
+            _forged_target("root@172.31.0.3", port=True),  # a bool is never the int port 22
+            _forged_target("trader@172.31.0.3", 22),
+        ],
+    )
+    def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
+        s2: _S2, target: RouterTarget
+    ) -> None:
+        with pytest.raises(gate.UsageError):  # The closed selector refuses it at construction.
+            RouterTarget(target.host, target.port, "")
+        s2.link = RouterLink(target, "ssh", "scp", s2.router)
+>       _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1473: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b804872a80>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b804872a80>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+target = RouterTarget(host='root@172.31.0.3', port=2222, identity='', name='test')
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            _forged_target("root@172.31.0.4", 22),
+            _forged_target("root@172.31.0.3", 2222),
+            _forged_target("root@172.31.0.3", port=True),  # a bool is never the int port 22
+            _forged_target("trader@172.31.0.3", 22),
+        ],
+    )
+    def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
+        s2: _S2, target: RouterTarget
+    ) -> None:
+        with pytest.raises(gate.UsageError):  # The closed selector refuses it at construction.
+            RouterTarget(target.host, target.port, "")
+        s2.link = RouterLink(target, "ssh", "scp", s2.router)
+>       _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1473: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8045766c0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8045766c0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+target = RouterTarget(host='root@172.31.0.3', port=True, identity='', name='test')
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            _forged_target("root@172.31.0.4", 22),
+            _forged_target("root@172.31.0.3", 2222),
+            _forged_target("root@172.31.0.3", port=True),  # a bool is never the int port 22
+            _forged_target("trader@172.31.0.3", 22),
+        ],
+    )
+    def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
+        s2: _S2, target: RouterTarget
+    ) -> None:
+        with pytest.raises(gate.UsageError):  # The closed selector refuses it at construction.
+            RouterTarget(target.host, target.port, "")
+        s2.link = RouterLink(target, "ssh", "scp", s2.router)
+>       _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1473: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fde03e70>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fde03e70>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+target = RouterTarget(host='trader@172.31.0.3', port=22, identity='', name='test')
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            _forged_target("root@172.31.0.4", 22),
+            _forged_target("root@172.31.0.3", 2222),
+            _forged_target("root@172.31.0.3", port=True),  # a bool is never the int port 22
+            _forged_target("trader@172.31.0.3", 22),
+        ],
+    )
+    def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
+        s2: _S2, target: RouterTarget
+    ) -> None:
+        with pytest.raises(gate.UsageError):  # The closed selector refuses it at construction.
+            RouterTarget(target.host, target.port, "")
+        s2.link = RouterLink(target, "ssh", "scp", s2.router)
+>       _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1473: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base] _____
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fde99550>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fde99550>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'base'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child] _____
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8044b0050>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8044b0050>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'child'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+__ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fde0ca10>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fde0ca10>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'early-proc'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+____ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final] _____
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fde0fdd0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fde0fdd0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'final'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+__ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace] ___
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b804532360>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b804532360>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'namespace'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc] __
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b804531650>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b804531650>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'status-proc'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+___ test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc] ___
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8044d7cf0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8044d7cf0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+case = 'uid-proc'
+
+    @pytest.mark.parametrize("case", sorted(R1_CASES))
+    def test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only(s2: _S2, case: str) -> None:
+        out, word = run_program(_r1_linux(case))
+        s2.router.census = (1, out + word + "\n")
+>       _refused_before_mkrun(s2, control.ROLE_CASE, ["FD_RETIREMENT"])
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1481: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+______ test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched ______
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b8044d7f70>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b8044d7f70>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b7fe802f20>
+
+    def test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched(
+        s2: _S2, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """ENFORCING (patched switch, never shipped): the reviewed triple refuses its field."""
+        linux = FakeLinux()
+        linux.nonce(marker=True)
+        s2.router.census = (0, run_program(linux)[0])
+        monkeypatch.setattr(
+            gate, "_PRECONDITION_ENFORCED", frozenset({("role", control.ADV12_CASE, "markers")})
+        )
+>       record = _refused_before_mkrun(s2, control.ADV12_CASE, ["MARKER:markers"])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1495: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1443: in _refused_before_mkrun
+    code, summary = _main(s2, case)
+                    ^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+______________ test_s2_record_write_failure_refuses_before_mkrun _______________
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7fe86b650>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7fe86b650>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def test_s2_record_write_failure_refuses_before_mkrun(s2: _S2) -> None:
+        (s2.run_dir / gate.PRECONDITION_EVIDENCE).write_bytes(b"older")  # O_EXCL: never replaced
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+______________ test_infra_without_any_record_keeps_todays_summary ______________
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x74b7ff494ad0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x74b7ff494ad0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74b80447af20>
+
+    def test_infra_without_any_record_keeps_todays_summary(
+        s2: _S2, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def refused(*_args: object) -> None:
+            raise gate.InfraError("DATA target refused")
+    
+        monkeypatch.setattr(gate, "check_target", refused)
+>       code, summary = _main(s2)
+                        ^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1515: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/scaffold/test_linux_gate_precondition.py:1321: in _main
+    code = gate.router_role_main(LABEL, RouterJob("pytest", "A", (), case), s2.link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:9157: in router_role_main
+    run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:7964: in _router_role_run
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_gate.py:3619: in _public_source_metadata
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+arguments = ('ls-tree', '-r', '--full-tree', '-z', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+
+    def git_data(*arguments: str) -> bytes:
+        if arguments not in git:
+>           raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1248: AssertionError
+_________ test_clean_fence_success_path_and_other_cases_are_unchanged __________
+
+    def test_clean_fence_success_path_and_other_cases_are_unchanged() -> None:
+        assert hashlib.sha256(gate._ROOT_ROLE_CLEAN.encode("utf-8")).hexdigest() == CLEAN_SHA256
+        source = Path(gate.__file__).read_text(encoding="utf-8")
+        found: dict[str, str] = {}
+        for node in ast.parse(source).body:
+            name = (
+                node.name
+                if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+                else node.target.id
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+                else None
+            )
+            if name in UNCHANGED:
+                segment = ast.get_source_segment(source, node)
+                assert segment is not None
+                found[name] = hashlib.sha256(segment.encode("utf-8")).hexdigest()
+>       assert found == UNCHANGED
+E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc', '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94', 'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9', '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e', '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632', '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5', '_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3', '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d', 'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae', 'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1', 'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09', '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430', '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5', '_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822', '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13', '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752', '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab', 'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b', 'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc'} == {'_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5', '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632', '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa', '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d', 'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae', 'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1', 'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b', '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5', '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430', '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67', 'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94', '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e', '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab', '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752', '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13', '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', 'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9', 'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc', 'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'}
+E         
+E         Common items:
+E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}
+E         Differing items:
+E         {'_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822'} != {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'}
+E         {'_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3'} != {'_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa'}
+E         {'_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc'} != {'_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08'}
+E         {'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b'} != {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'}
+E         
+E         Full diff:
+E           {
+E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E         +     '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc',
+E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+E         +     '_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3',
+E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E         -     '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',
+E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+E         +     '_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822',
+E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E         -     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',
+E         -     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',
+E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+E         +     'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b',
+E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',
+E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+E         -     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E           }
+
+tests/unit/scaffold/test_linux_gate_retire.py:338: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged
+26 failed, 4812 passed in 2824.01s (0:47:04)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T20:40:27.686906+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 500160, "steps": {"snapshot": {"exit": 0, "seconds": 27.2, "tail": "{\"files\": 2588, \"directories\": 208, \"skipped\": 0}", "files": 2588, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2827.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 26, "passed": 4812}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context", "kind": "failed", "fingerprint": "23be36379cdbf1a4733cbf42d48c25aaaeeae1679ff8c7699357f0f8c37f99c2", "lines": ["E       AssertionError: assert {'wrappers.sh', 'brain_release.py', 'profile.sh', 'adv12_pins.py', 'safe-box-wheels/*.whl', 'brain_clock_probe.py', 'entrypoint.sh', 'core-builder-subsets.json', 'sbox-bootstrap/source.json', 'adv12_keyowner.py', 'brain_root_policy.py', 'brain_startup.py', 'sshd_config', 'sbox_health.py', 'brain_spawn_helper.py', 'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-an", "E", "E         Extra items in the left set:", "E         'context-manifest.json'", "E         'trader_release.py'", "E", "E         Full diff:", "E           {", "E               'adv12_keyowner.py',", "E               'adv12_pins.py',", "E               'bootstrap.example.toml',", "E               'brain_account_homes.py',", "E               'brain_account_operations.py',", "E               'brain_clock_probe.py',", "E               'brain_release.py',", "E               'brain_root_policy.py',", "E               'brain_runtime_policy.py',", "E               'brain_spawn_helper.py',", "E               'brain_startup.py',", "E               'brain_startup_coordinator.py',", "E         +     'context-manifest.json',", "E               'core-builder-subsets.json',", "E               'entrypoint.sh',", "E               'health.sh',", "E               'profile.sh',", "E               'release_manifest.py',", "E               'safe-box-wheels/',", "E               'safe-box-wheels/*.whl',", "E               'safe-box-wheels/safebox.lock',", "E               'safebox_state.py',", "E               'sbox-bootstrap/',", "E               'sbox-bootstrap/source.json',", "E               'sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl',", "E               'sbox_health.py',", "E               'sshd_config',", "E               'supervisor.py',", "E               'supervisor_image.py',", "E         +     'trader_release.py',", "E               'wrappers.sh',", "E           }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects", "kind": "failed", "fingerprint": "26bb0548cc481e420e3c8930783a23f88a02fd3820f9f052db93f20c28101dd8", "lines": ["E       AssertionError: assert {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4', 'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460', 'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d', 'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c', 'check_target': '3043c", "E", "E         Common items:", "E         {'_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E          'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E          'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d'}", "E         Differing items:", "E         {'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460'} != {'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096'}", "E", "E         Full diff:", "E           {", "E               '_router_run': '4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4',", "E         -     'router_main': '634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096',", "E         +     'router_main': '29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460',", "E               'target_command': '13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d',", "E               'target_answer_problems': '4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c',", "E               'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary", "kind": "failed", "fingerprint": "7ae42ccb7d457bab032855407e61bed4ab38f7da3ce2d4efb0f81cf152a39a7b", "lines": ["E           AssertionError: UNEXPECTED_UNIT_GIT_DATA_REQUEST"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged", "kind": "failed", "fingerprint": "63d2bcae8c22c0c1626b9f53df409bed8aebbf69d4c0177a50dd3e6f3de746af", "lines": ["E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc', '_root", "E", "E         Common items:", "E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E          'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}", "E         Differing items:", "E         {'_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822'} != {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'}", "E         {'_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3'} != {'_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa'}", "E         {'_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc'} != {'_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08'}", "E         {'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b'} != {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'}", "E", "E         Full diff:", "E           {", "E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         +     '_RootRoleFence': '82af629f2d1a1c02ccc11646f2e9f88348a7f4bdda2355bd83994b0dfec1bbbc',", "E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E         +     '_ROOT_ROLE_START': '855e0c65b495dd7d71662f9c5da0586e86c6d312b4f7bf21f2a48afd57a352f3',", "E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E         -     '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E         +     '_router_role_run': 'bb86e4e3bf03a94671a7b308169cf370e700cce4e2ae21ab399bc08c3f2ec822',", "E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E         -     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',", "E         -     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',", "E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E         +     'router_role_inner_main': '404dbbd69b171a94a72e60362e073571fe4c8f549352df397ed8d967c4f9c35b',", "E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         -     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E           }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s1_is_untouched_and_s2_s3_sit_before_their_effects
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_positive_control_admits_records_and_keeps_the_green_verdict
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualified
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer0-recorded0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer1-recorded1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer2-recorded2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer3-recorded3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer4-recorded4]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_transport_grammar_and_program_words_are_admitted[answer5-recorded5]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_only_field_words_are_recorded_and_the_run_proceeds
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target0]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target1]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target2]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22[target3]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[base]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[child]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[early-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[final]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[namespace]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[status-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_r1_s2_fd_retirement_refuses_before_mkrun_even_record_only[uid-proc]
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_an_enforced_triple_refuses_before_mkrun_only_when_switched
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_record_write_failure_refuses_before_mkrun
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_infra_without_any_record_keeps_todays_summary
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged
+RED P6V-S1-6D03-A: pytest-A: 27 finding(s)

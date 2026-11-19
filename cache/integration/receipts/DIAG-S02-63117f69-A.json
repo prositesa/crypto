@@ -1,0 +1,60 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-3/_wf/pg-63117f69",
+ "label": "DIAG-S02-63117f69-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S02-63117f69-A",
+  "--",
+  "tests/unit/store/test_native_store_health.py",
+  "tests/unit/store/test_audit_abort.py",
+  "tests/unit/store/test_single_writer.py",
+  "tests/unit/store/test_e4_audit.py",
+  "tests/unit/store/test_reader_abort_snapshot.py",
+  "tests/unit/store/test_reader_thread.py",
+  "tests/unit/store/test_execution_runtime.py",
+  "tests/unit/store/test_runtime_startup_loan.py",
+  "tests/unit/store/test_configuration_generation.py",
+  "tests/unit/store/test_e4_journal.py",
+  "tests/unit/service/test_native_store_operating.py",
+  "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission",
+  "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock",
+  "tests/unit/service/test_native_operating_composition.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/paper/test_delta_storage.py",
+  "tests/unit/execution/test_ejournal.py",
+  "tests/unit/service/test_execution_store.py",
+  "tests/unit/store/test_paper_startup_repository.py",
+  "tests/hardening/h5/test_exec_kills.py",
+  "tests/unit/service/test_native_risk_reads.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:23:30Z",
+  "head": "63117f6933b550dc02783e704c4619efba224ff7",
+  "tree": "33684e0953aa46076aa308f14b8f8d6aa23580a5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "02bd33dfcf8ba4d00b3d25162008d1aa103cfa4a2b21c657f6b35b2297f3dfb3"
+ },
+ "after": {
+  "utc": "2026-11-19T21:30:44Z",
+  "head": "63117f6933b550dc02783e704c4619efba224ff7",
+  "tree": "33684e0953aa46076aa308f14b8f8d6aa23580a5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "02bd33dfcf8ba4d00b3d25162008d1aa103cfa4a2b21c657f6b35b2297f3dfb3"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+  "  - failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "RED DIAG-S02-63117f69-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -1,0 +1,142 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "4ed61daeae2a085e2baa22da7dce209b066fbb5fa8909a5896c0f3173e07bbb6", "lines": ["E       AssertionError: assert {'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12', 'release-native-observe-hold'} == frozenset({'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12'})", "E", "E         Extra items in the left set:", "E         'release-native-observe-hold'", "E", "E         Full diff:", "E         - frozenset({", "E         + {", "E         +     'release-native-observe-hold',", "E               'sbox-installed-adv12',", "E               'sbox-installed-metadata',", "E               'sbox-installed-role',", "E         - })", "E         + }"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun", "kind": "failed", "fingerprint": "72516d3875ef94bf1d2e64619d814b9b022d703f34d3c9f5ff74a2baa75c5ea0", "lines": ["E       AssertionError: assert ['probe', 'mkrun', 'upload', 'start', 'clean'] == ['probe']", "E", "E         Left contains 4 more items, first extra item: 'mkrun'", "E", "E         Full diff:", "E           [", "E               'probe',", "E         +     'mkrun',", "E         +     'upload',", "E         +     'start',", "E         +     'clean',", "E           ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence", "kind": "failed", "fingerprint": "0809e294935e1613dcb1630adf96953c7d9c9fb066da0438cc896884e6bb9320", "lines": ["E           AttributeError: 'types.SimpleNamespace' object has no attribute 'run_native_release'"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+__ test_every_dispatched_root_case_is_declared_or_refused_before_its_effects ___
+
+    def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() -> None:
+        """Lesson 75 / Root Q8: every Root case _root_role_case dispatches has a declaration row (S2
+        before mkrun, S3 before the fence) or refuses at both sites; none is skipped. The release
+        case (PR201) has no reviewed declaration yet, so it is outside the declared set."""
+        source = Path(gate.__file__).read_text(encoding="utf-8")
+        [node] = [
+            node
+            for node in ast.parse(source).body
+            if isinstance(node, ast.FunctionDef) and node.name == "_root_role_case"
+        ]
+        dispatched: set[str] = set()
+        for compare in ast.walk(node):
+            if isinstance(compare, ast.Compare) and ast.unparse(compare.left) == "case":
+                [right] = compare.comparators
+                value = (
+                    right.value
+                    if isinstance(right, ast.Constant)
+                    else getattr(gate, ast.unparse(right))
+                )
+                dispatched.add(value)
+        assert dispatched == {*CASES, gate.RELEASE_NATIVE_CASE}
+>       assert set(control.ROLE_PRECONDITIONS) == gate._ROOT_ROLE_CASES
+E       AssertionError: assert {'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12', 'release-native-observe-hold'} == frozenset({'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12'})
+E         
+E         Extra items in the left set:
+E         'release-native-observe-hold'
+E         
+E         Full diff:
+E         - frozenset({
+E         + {
+E         +     'release-native-observe-hold',
+E               'sbox-installed-adv12',
+E               'sbox-installed-metadata',
+E               'sbox-installed-role',
+E         - })
+E         + }
+
+tests/unit/scaffold/test_linux_gate_precondition.py:668: AssertionError
+_______ test_s2_release_case_without_a_declaration_refuses_before_mkrun ________
+
+s2 = _S2(router=<tests.unit.scaffold.test_linux_gate_precondition._Router object at 0x75392bf646e0>, run_dir=PosixPath('/sc...ffold.test_linux_gate_precondition._Router object at 0x75392bf646e0>), head='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75392bfa8fc0>
+
+    def test_s2_release_case_without_a_declaration_refuses_before_mkrun(
+        s2: _S2, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The release case reaches the S2 site with its pack and courier inputs (both DATA fakes
+        here: the role pack writer and the recorded courier) and refuses there: no census is sent,
+        no record is written and no router effect follows. A skipped census would reach mkrun."""
+        real_pack = gate._release_public_pack
+    
+        def pack(
+            staging: Path, path: Path, label: str, _job: RouterJob, *, all_public: bool = False
+        ) -> tuple[dict[str, Any], Any, dict[str, bytes]]:
+            del all_public
+            return real_pack(
+                staging, path, label, RouterJob("pytest", "A", (), control.ROLE_CASE), all_public=True
+            )
+    
+        def inputs(
+            staging: Path, path: Path, _job: RouterJob, _sealed: object, _captured: object
+        ) -> dict[str, Any]:
+            return gate._role_prepare_courier(staging, path, gate._root_role_cache())
+    
+        monkeypatch.setattr(gate, "_release_public_pack", pack)
+        monkeypatch.setattr(gate, "_role_courier_inputs", inputs)
+        code, summary = _main(s2, gate.RELEASE_NATIVE_CASE)
+        assert code == EXIT_INFRA
+>       assert s2.router.kinds == ["probe"]
+E       AssertionError: assert ['probe', 'mkrun', 'upload', 'start', 'clean'] == ['probe']
+E         
+E         Left contains 4 more items, first extra item: 'mkrun'
+E         
+E         Full diff:
+E           [
+E               'probe',
+E         +     'mkrun',
+E         +     'upload',
+E         +     'start',
+E         +     'clean',
+E           ]
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1626: AssertionError
+_____ test_s3_release_case_without_a_declaration_refuses_before_the_fence ______
+
+s3_env = <function s3_env.<locals>.build at 0x75392bef9380>
+capsys = <_pytest.capture.CaptureFixture object at 0x75392bf642f0>
+
+    def test_s3_release_case_without_a_declaration_refuses_before_the_fence(
+        s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        env = s3_env(gate.RELEASE_NATIVE_CASE, _module())
+        with pytest.raises(gate.PreconditionRefusedError) as refused:
+>           gate.router_role_inner_main(env.run)
+
+tests/unit/scaffold/test_linux_gate_precondition.py:1835: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:8289: in router_role_inner_main
+    report = _root_role_case(module, job.root_control, fence, scope)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = namespace(ROLE_PRECONDITIONS=mappingproxy({'sbox-installed-role': (('caps_drop', ('PRESENT',)), ('caps_required', ('PR...a> at 0x75392bef8460>, run_installed_role=<function s3_env.<locals>.build.<locals>.runner at 0x75392befbab0>, calls=[])
+case = 'release-native-observe-hold'
+fence = <tests.unit.scaffold.test_linux_gate_precondition.s3_env.<locals>.build.<locals>.Fence object at 0x75392bf64ec0>
+scope = <tests.unit.scaffold.test_linux_gate_precondition.s3_env.<locals>.build.<locals>.Scope object at 0x75392bf64c20>
+
+    def _root_role_case(
+        module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
+    ) -> dict[str, Any]:
+        if case == RELEASE_NATIVE_CASE:
+>           report = module.run_native_release()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'run_native_release'
+
+scripts/linux_gate.py:8228: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun
+FAILED tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence
+3 failed in 0.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T21:52:26.047020+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 97300, "steps": {"snapshot": {"exit": 0, "seconds": 88.4, "tail": "{\"files\": 2588, \"directories\": 208, \"skipped\": 0}", "files": 2588, "directories": 208, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects", "kind": "failed", "fingerprint": "4ed61daeae2a085e2baa22da7dce209b066fbb5fa8909a5896c0f3173e07bbb6", "lines": ["E       AssertionError: assert {'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12', 'release-native-observe-hold'} == frozenset({'sbox-installed-role', 'sbox-installed-metadata', 'sbox-installed-adv12'})", "E", "E         Extra items in the left set:", "E         'release-native-observe-hold'", "E", "E         Full diff:", "E         - frozenset({", "E         + {", "E         +     'release-native-observe-hold',", "E               'sbox-installed-adv12',", "E               'sbox-installed-metadata',", "E               'sbox-installed-role',", "E         - })", "E         + }"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun", "kind": "failed", "fingerprint": "72516d3875ef94bf1d2e64619d814b9b022d703f34d3c9f5ff74a2baa75c5ea0", "lines": ["E       AssertionError: assert ['probe', 'mkrun', 'upload', 'start', 'clean'] == ['probe']", "E", "E         Left contains 4 more items, first extra item: 'mkrun'", "E", "E         Full diff:", "E           [", "E               'probe',", "E         +     'mkrun',", "E         +     'upload',", "E         +     'start',", "E         +     'clean',", "E           ]"]}, {"id": "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence", "kind": "failed", "fingerprint": "0809e294935e1613dcb1630adf96953c7d9c9fb066da0438cc896884e6bb9320", "lines": ["E           AttributeError: 'types.SimpleNamespace' object has no attribute 'run_native_release'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun
+  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence
+RED P6V-MUT2B-C02B-A: pytest-A: 5 finding(s)

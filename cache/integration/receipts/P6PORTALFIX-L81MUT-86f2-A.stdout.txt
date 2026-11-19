@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows ____
+
+    def test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows() -> None:
+        """The raw SCOPE-STREAM tripwires admit only the two original disable row objects."""
+        assert PINNED_PORTAL_DISABLE_STREAM == (
+            ("src/trader_dash/app.py", "SCOPE-STREAM", "identifier POST"),
+            ("src/trader_dash/core.py", "SCOPE-STREAM", "identifier POST"),
+        )
+        owned = pinned_portal_disable_stream_grants()
+        assert len(owned) == 2
+        assert all(row is grant for row, grant in zip(owned, PORTAL_DISABLE_GRANTS, strict=True))
+        assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_PORTAL_DISABLE_STREAM
+        assert all(sum(row is grant for grant in ALL_GRANTS) == 1 for row in owned)
+        assert new_restricted_grants(BEFORE_EARLY_PORTAL_GRANTS, PORTAL_DISABLE_GRANTS) == list(owned)
+        for row in owned:
+            copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+            foreign = Grant("src/trader/other.py", row.rule, row.detail, row.document, row.reason)
+            assert copied == row
+            assert copied is not row
+>           assert pinned_portal_disable_stream_grants((copied, foreign)) == ()
+E           AssertionError: assert (Grant(path='src/trader_dash/app.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11', reason='Only the closed provider.disable browser-method argument in the four pinned owner/method contexts; original same-custody current cookie/hash-CSRF at actual bytes and private sends. Exact occurrence/auth/frame guards required; no stream, listener, provider call or other write authority.'),) == ()
+E             
+E             Left contains one more item: Grant(path='src/trader_dash/app.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN...vate sends. Exact occurrence/auth/frame guards required; no stream, listener, provider call or other write authority.')
+E             
+E             Full diff:
+E             - ()
+E             + (
+E             +     Grant(
+E             +         path='src/trader_dash/app.py',
+E             +         rule='SCOPE-STREAM',
+E             +         detail='identifier POST',
+E             +         document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md '
+E             +                  'B11',
+E             +         reason='Only the closed provider.disable browser-method argument in '
+E             +                'the four pinned owner/method contexts; original same-custody '
+E             +                'current cookie/hash-CSRF at actual bytes and private sends. '
+E             +                'Exact occurrence/auth/frame guards required; no stream, '
+E             +                'listener, provider call or other write authority.',
+E             +     ),
+E             + )
+
+tests/architecture/test_tripwires.py:5350: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows
+1 failed in 1.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T21:31:47.171219+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 117212, "steps": {"snapshot": {"exit": 0, "seconds": 74.7, "tail": "{\"files\": 2559, \"directories\": 207, \"skipped\": 0}", "files": 2559, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows", "kind": "failed", "fingerprint": "01092c3436c0a5572eb2c27fa7879ee4cad648207a07e6de0af9f8166e853485", "lines": ["E           AssertionError: assert (Grant(path='src/trader_dash/app.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md B11', reason='Only the closed provider.disable browser-method argument in the four pinned owner/method contexts; original same-custody current cookie/hash-CSRF at actual bytes and private sends. Exact occurren", "E", "E             Left contains one more item: Grant(path='src/trader_dash/app.py', rule='SCOPE-STREAM', detail='identifier POST', document='.cache/linux-design/PLAN...vate sends. Exact occurrence/auth/frame guards required; no stream, listener, provider call or other write authority.')", "E", "E             Full diff:", "E             - ()", "E             + (", "E             +     Grant(", "E             +         path='src/trader_dash/app.py',", "E             +         rule='SCOPE-STREAM',", "E             +         detail='identifier POST',", "E             +         document='.cache/linux-design/PLAN.md L12; .cache/brain-design/PLAN.md '", "E             +                  'B11',", "E             +         reason='Only the closed provider.disable browser-method argument in '", "E             +                'the four pinned owner/method contexts; original same-custody '", "E             +                'current cookie/hash-CSRF at actual bytes and private sends. '", "E             +                'Exact occurrence/auth/frame guards required; no stream, '", "E             +                'listener, provider call or other write authority.',", "E             +     ),", "E             + )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/architecture/test_tripwires.py::test_portal_disable_stream_rows_are_identity_pinned_like_the_http_rows
+RED P6PORTALFIX-L81MUT-86f2-A: pytest-A: 3 finding(s)

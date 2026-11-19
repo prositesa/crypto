@@ -1,0 +1,59 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_747d2e08-30f-6/_wf/pg-14f04ec3",
+ "label": "P6V-F5DIAG-14F0-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6V-F5DIAG-14F0-A",
+  "--",
+  "tests/unit/service/test_brain_account_status_transport.py",
+  "tests/unit/service/test_brain_installation_refresh.py",
+  "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+  "tests/unit/service/test_brain_installation_factory.py",
+  "tests/unit/brain/test_admin_accounts.py",
+  "tests/unit/brain/test_admin.py",
+  "tests/unit/service/test_brain_account_status.py",
+  "tests/unit/service/test_brain_context_startup_recovery.py",
+  "tests/unit/service/test_brain_account_production.py",
+  "tests/unit/brain/test_admin_account_rules.py",
+  "tests/unit/service/test_brain_status_listener.py",
+  "tests/unit/service/test_current_safety_owner_integration.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:38:52Z",
+  "head": "14f04ec3868963b46807503c42fc7deaee1d04b8",
+  "tree": "a9dd150aa38a91fc66b5192b9ed9d3bbb36c89ad",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "6e13563b028d73762b7535be5f0e04cb0906a2526674bd5e59ee3bccb77988d0"
+ },
+ "after": {
+  "utc": "2026-11-19T21:43:52Z",
+  "head": "14f04ec3868963b46807503c42fc7deaee1d04b8",
+  "tree": "a9dd150aa38a91fc66b5192b9ed9d3bbb36c89ad",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "6e13563b028d73762b7535be5f0e04cb0906a2526674bd5e59ee3bccb77988d0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+  "  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+  "  - failed: tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+  "  - failed: tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+  "  - failed: tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[before-publication]",
+  "  - failed: tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[after-publication]",
+  "  - failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+  "  - failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+  "  - failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+  "  - failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+  "  - failed: tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+  "RED P6V-F5DIAG-14F0-A: pytest-A: 86 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

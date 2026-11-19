@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-2/_wf/pg-d518c8e0",
+ "label": "DIAG-S01-MUTCAS-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S01-MUTCAS-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost.py",
+  "tests/unit/risk/test_market_source.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:31:35Z",
+  "head": "d518c8e03b865061c6ce0719f50bd25bbd20f022",
+  "tree": "16742f69280d9773175b1c7c633967aecb080707",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2f93d5017032d6afcfaec8f8333655cbb38f167a1768e6010570bb6fe3a6ce90"
+ },
+ "after": {
+  "utc": "2026-11-19T21:33:08Z",
+  "head": "d518c8e03b865061c6ce0719f50bd25bbd20f022",
+  "tree": "16742f69280d9773175b1c7c633967aecb080707",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2f93d5017032d6afcfaec8f8333655cbb38f167a1768e6010570bb6fe3a6ce90"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+  "  - failed: tests/unit/risk/test_market_source.py::test_a_real_financial_winner_during_terminal_original_copy_stales_source_without_rebase",
+  "  - failed: tests/unit/risk/test_market_source.py::test_a_fence_closure_published_between_staging_and_cas_survives_the_row_install",
+  "RED DIAG-S01-MUTCAS-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

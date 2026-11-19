@@ -1,0 +1,58 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-1/_wf/pg-69c5c2ff",
+ "label": "P0-FENCEGUARD-69c5-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P0-FENCEGUARD-69c5-A",
+  "--",
+  "tests/unit/brain/test_provider_doc_alignment.py",
+  "tests/unit/config/test_documented_names.py",
+  "tests/unit/scaffold/test_layout.py",
+  "tests/unit/deploy/test_image_context.py",
+  "tests/unit/scaffold/test_hypothesis.py",
+  "tests/unit/service/test_native_paper_system_journal.py",
+  "tests/unit/store/test_order_machine.py",
+  "tests/unit/service/test_native_paper_operating_recovery.py",
+  "tests/unit/service/test_native_paper_nonflat_recovery.py",
+  "tests/unit/recon/test_recovery.py",
+  "tests/unit/service/test_paper_clock.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:43:04Z",
+  "head": "69c5c2ff1bbdf65770a0f8de3dafe6eb2c827c66",
+  "tree": "6049761363e9f07416d9aa1360d3136b6706d426",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "0dccee869aca3b2b977da8ba902e24ec79655a7c67fc012f1cd6d09315d46ec0"
+ },
+ "after": {
+  "utc": "2026-11-19T22:16:32Z",
+  "head": "69c5c2ff1bbdf65770a0f8de3dafe6eb2c827c66",
+  "tree": "6049761363e9f07416d9aa1360d3136b6706d426",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "0dccee869aca3b2b977da8ba902e24ec79655a7c67fc012f1cd6d09315d46ec0"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+  "  - failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+  "  - failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "RED P0-FENCEGUARD-69c5-A: pytest-A: 18 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

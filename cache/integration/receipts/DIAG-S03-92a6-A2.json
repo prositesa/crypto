@@ -1,0 +1,55 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-4/_wf/pg-92a6527e",
+ "label": "DIAG-S03-92a6-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S03-92a6-A2",
+  "--",
+  "--tb=short",
+  "tests/architecture",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "tests/unit/service/test_native_paper_inputs.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_native_paper_service.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:59:09Z",
+  "head": "92a6527e0ba52c163f52801d418022b126bbbcd5",
+  "tree": "761c13819588418040a701530c898dfe3bcedb2e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "11bbcf2c376265ce3423f3096e50b68153ec53a86d40978dc8d77ca47a31b3d5"
+ },
+ "after": {
+  "utc": "2026-11-19T22:33:43Z",
+  "head": "92a6527e0ba52c163f52801d418022b126bbbcd5",
+  "tree": "761c13819588418040a701530c898dfe3bcedb2e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "11bbcf2c376265ce3423f3096e50b68153ec53a86d40978dc8d77ca47a31b3d5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+  "  - failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+  "RED DIAG-S03-92a6-A2: pytest-A: 44 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

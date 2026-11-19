@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_223dc7c7-6fa-4/_wf/pg-92a6527e",
+ "label": "DIAG-S03-92a6-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-S03-92a6-A",
+  "--",
+  "tests/architecture",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "tests/unit/service/test_native_paper_inputs.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_native_paper_service.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:28:49Z",
+  "head": "92a6527e0ba52c163f52801d418022b126bbbcd5",
+  "tree": "761c13819588418040a701530c898dfe3bcedb2e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "11bbcf2c376265ce3423f3096e50b68153ec53a86d40978dc8d77ca47a31b3d5"
+ },
+ "after": {
+  "utc": "2026-11-19T21:56:22Z",
+  "head": "92a6527e0ba52c163f52801d418022b126bbbcd5",
+  "tree": "761c13819588418040a701530c898dfe3bcedb2e",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "11bbcf2c376265ce3423f3096e50b68153ec53a86d40978dc8d77ca47a31b3d5"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-S03-92a6-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

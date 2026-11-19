@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_747d2e08-30f-6/_wf/pg-c02be9b1",
+ "label": "P6V-MUT2B-C02B-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6V-MUT2B-C02B-A",
+  "--",
+  "tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+  "tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun",
+  "tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence"
+ ],
+ "before": {
+  "utc": "2026-11-19T21:52:19Z",
+  "head": "c02be9b135281ef1fd4ecd3242a20d4c94baefc3",
+  "tree": "dd144736f141be93c2db7f26f82270d9af4ee67b",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "c43823175e3b0ad4cee739e094369fde6c7838e8b3ec863e1586e082292e9888"
+ },
+ "after": {
+  "utc": "2026-11-19T21:54:00Z",
+  "head": "c02be9b135281ef1fd4ecd3242a20d4c94baefc3",
+  "tree": "dd144736f141be93c2db7f26f82270d9af4ee67b",
+  "status_porcelain": [],
+  "tracked_files": 2587,
+  "tracked_index_sha256": "c43823175e3b0ad4cee739e094369fde6c7838e8b3ec863e1586e082292e9888"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_every_dispatched_root_case_is_declared_or_refused_before_its_effects",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s2_release_case_without_a_declaration_refuses_before_mkrun",
+  "  - failed: tests/unit/scaffold/test_linux_gate_precondition.py::test_s3_release_case_without_a_declaration_refuses_before_the_fence",
+  "RED P6V-MUT2B-C02B-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

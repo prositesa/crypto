@@ -2026,6 +2026,7 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
     *,
     observe_cost: bool = True,
     observe_pages: bool = False,
+    emitting: bool = False,
 ) -> AsyncIterator[_ControlledManualChain]:
     case = active.case
     settings = case.runtime._settings
@@ -2401,16 +2402,20 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                     )
                     engine.bind_order_machine(records)
                     records.bind_engine(engine)
-                    # The declared peer keeps EMITTING through evaluate: volatile
-                    # market/clock refresh is the production condition, and the
-                    # funding mark stays fresh under the unchanged 3 s bound.
-                    case.peer_quiet[0], case.peer_emitting[0] = False, True
                     try:
-                        yield _ControlledManualChain(
-                            active, risk, intake, plans, admission, records, engine, cycle, intent
-                        )
+                        with _declared_peer_through_evaluate(active, emitting=emitting):
+                            yield _ControlledManualChain(
+                                active,
+                                risk,
+                                intake,
+                                plans,
+                                admission,
+                                records,
+                                engine,
+                                cycle,
+                                intent,
+                            )
                     finally:
-                        case.peer_quiet[0], case.peer_emitting[0] = True, False
                         admission.close()
                 finally:
                     funding.close()
@@ -2422,6 +2427,26 @@ async def _controlled_manual_chain(  # noqa: PLR0915 -- Actual original composit
                 finally:
                     await _reap_new_market_peers(streams, prior_peers)
     cycle.finish()
+
+
+@contextmanager
+def _declared_peer_through_evaluate(
+    active: read_cases._Active, *, emitting: bool
+) -> Iterator[None]:
+    """An emitting chain resumes only the declared test peer through evaluate.
+
+    Volatile market/clock refresh is the production condition; the funding mark then
+    stays fresh under the unchanged 3 s bound. The setup quiescence is restored after.
+    """
+    case = active.case
+    if not emitting:
+        yield
+        return
+    case.peer_quiet[0], case.peer_emitting[0] = False, True
+    try:
+        yield
+    finally:
+        case.peer_quiet[0], case.peer_emitting[0] = True, False
 
 
 async def _reap_new_market_peers(
@@ -2467,7 +2492,7 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _controlled_manual_chain(active, initial_inputs) as chain,
+            _controlled_manual_chain(active, initial_inputs, emitting=True) as chain,
         ):
             key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             before = active.case.owner.machine_snapshot()
@@ -2616,7 +2641,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
     async def scenario() -> None:  # noqa: PLR0915 -- Same complete real transaction lifetime.
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _controlled_manual_chain(active, initial_inputs) as chain,
+            _controlled_manual_chain(active, initial_inputs, emitting=True) as chain,
         ):
             key = DispatchKey(chain.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             deadline = active.case.paper.owner.clock.monotonic_ns() + 30 * NS_PER_S

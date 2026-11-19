@@ -664,18 +664,19 @@ def test_inherited_real_child_cannot_borrow_parent_adapter_context(
     bundle = _bundle(parts)
     assert isinstance(parts.transport, ScriptedSessionTransport)
     original_open = parts.transport.open_session
-    checked = False
-    calls = 0
+    # The wrapper's closure cells are frozen with the captured session callbacks
+    # (memory_store._capture_owned_clock_callbacks), so the counters live in one
+    # fixed mutable record instead of rebinding nonlocal cells between reads.
+    state = {"checked": False, "calls": 0}
 
     def open_session(origin: str) -> HttpSession:
         session = original_open(origin)
         original_send = session.send
 
         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
-            nonlocal checked, calls
-            calls += 1
-            if calls == (1 if phase == "warmup" else 2):
-                checked = True
+            state["calls"] += 1
+            if state["calls"] == (1 if phase == "warmup" else 2):
+                state["checked"] = True
                 before = len(parts.transport.requests)
                 child = asyncio.create_task(_operation(bundle, operation))
                 with pytest.raises(RuntimeError):
@@ -688,7 +689,7 @@ def test_inherited_real_child_cannot_borrow_parent_adapter_context(
 
     monkeypatch.setattr(parts.transport, "open_session", open_session)
     assert _run(bundle.service.calibrate_adapter()).usable_for_signing
-    assert checked
+    assert state["checked"] is True
     assert len(parts.transport.requests) == 2
     assert len(parts.transport.sessions) == 1
     assert parts.transport.sessions[0].closed

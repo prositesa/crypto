@@ -2,8 +2,10 @@
 
 Monitoring only counts original synchronous Code entries on the owner thread; it supplies
 no publication, completion, Clock, Source owner or permission. The pinned literals are the
-measured counts of this source (Docker leg A, Python 3.14.8, DIAG-P5COST-MEASURE0-A). A
-changed count is a reviewed cost change, never a grant and never a relaxed guard.
+measured counts of this source (Docker leg A, Python 3.14.8; before the compiled plans
+DIAG-P5COST-MEASURE0-A: 32 class checks and 2443 starts per top, after them
+DIAG-P5COST-MEASURE1-A). A changed count is a reviewed cost change, never a grant and never
+a relaxed guard: every check point still verifies the live classes once per call.
 """
 
 from __future__ import annotations
@@ -130,14 +132,17 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
     first = _applied_top(world, 101)
     second = _applied_top(world, 102)
     assert first == second
+    # Six live plan checks: the quality origin and the before/after pair of the row pass,
+    # once in the admin producer and once in the risk terminal copy.
+    assert "_require_checked_market_class" not in vars(quality_source)
     assert _summary(first) == {
-        "class_checks": 32,
-        "plan_checks": 0,
+        "class_checks": 0,
+        "plan_checks": 6,
         "typed": 81,
         "type_hints": 0,
         "instrument_constructors": 1,
     }
-    assert sum(first.values()) <= 2443
+    assert sum(first.values()) <= 1525
     assert world.finance() == finance
 
 
@@ -149,13 +154,13 @@ def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
     first = _applied_marks(world, symbols)
     second = _applied_marks(world, symbols)
     assert first == second
-    # 32 class checks per applied symbol: no frame-level sharing of any check.
+    # Six live plan checks per applied symbol: no frame-level sharing of any check.
     assert _summary(first) == {
-        "class_checks": 96,
-        "plan_checks": 0,
+        "class_checks": 0,
+        "plan_checks": 18,
         "typed": 249,
         "type_hints": 0,
         "instrument_constructors": 3,
     }
-    assert sum(first.values()) <= 7315
+    assert sum(first.values()) <= 4561
     assert world.finance() == finance

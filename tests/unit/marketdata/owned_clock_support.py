@@ -55,7 +55,7 @@ from trader_domain.risk_state import RiskState
 
 FUTURES_ORIGIN: Final = "https://controlled-clock.example.invalid"
 COIN_M_ORIGIN: Final = "https://controlled-clock-coinm.example.invalid"
-_VENUES: Final = (ContractVenue.USD_M, ContractVenue.COIN_M)
+_VENUES: Final = (ContractVenue("USD_M"), ContractVenue("COIN_M"))
 _ROUTES: Final[dict[str, tuple[str, ContractVenue | None]]] = {
     **{exchange_info_endpoint(venue).path: ("listing", venue) for venue in _VENUES},
     **{depth_endpoint(venue, 1000).path: ("depth", venue) for venue in _VENUES},
@@ -66,7 +66,8 @@ _ROUTES: Final[dict[str, tuple[str, ContractVenue | None]]] = {
     SERVER_TIME.path: ("time", None),
 }
 """The public read paths of both hosts, taken from the original endpoint table."""
-_STATUS_KEYS: Final = {ContractVenue.USD_M: "status", ContractVenue.COIN_M: "contractStatus"}
+_STATUS_KEYS: Final = {ContractVenue("USD_M"): "status", ContractVenue("COIN_M"): "contractStatus"}
+"""The status key of each host's listing (decision D22)."""
 
 
 def _plain(value: Decimal) -> str:

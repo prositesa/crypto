@@ -2735,9 +2735,45 @@ async def _submit_or_preserve_refusal(
     # The production composition (NativePaperExecution.submit) answers the intent in the
     # intake before ExecEngine.submit; the engine refuses an intent the intake never
     # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
-    await chain.intake.evaluate(
-        chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
-    )
+    # DIAGNOSTIC (reverted before qualification): who revokes the runtime inside evaluate.
+    import traceback  # noqa: PLC0415
+
+    from trader.sys.service import paper_runtime as diag_rt  # noqa: PLC0415
+
+    diag_code = diag_rt.NativePaperRuntime._revoke_exposure.__code__
+    diag_monitor = sys.monitoring
+    diag_tool = next(i for i in range(6) if diag_monitor.get_tool(i) is None)
+    diag_stacks: list[str] = []
+
+    def diag_entered(_code: CodeType, _offset: int) -> None:
+        if len(diag_stacks) < 3:
+            exc = sys.exception()
+            stack = "".join(traceback.format_stack(sys._getframe(1))[-30:])
+            chained = "None" if exc is None else "".join(traceback.format_exception(exc, limit=-25))
+            diag_stacks.append(("STACK:\n" + stack)[-9000:] + ("\nEXC:\n" + chained)[-9000:])
+
+    diag_monitor.use_tool_id(diag_tool, "diag-revoke-exposure")
+    diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, diag_entered)
+    diag_monitor.set_local_events(diag_tool, diag_code, diag_monitor.events.PY_START)
+    try:
+        diag_result = await chain.intake.evaluate(
+            chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
+        )
+    finally:
+        diag_monitor.set_local_events(diag_tool, diag_code, 0)
+        diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, None)
+        diag_monitor.free_tool_id(diag_tool)
+    diag_verdict = None if diag_result.answer is None else diag_result.answer.verdict
+    if diag_verdict is None or diag_verdict.decision.value == "REJECTED" or diag_stacks:
+        gates = None if diag_verdict is None else diag_verdict.gates
+        pytest.fail(
+            f"DIAG evaluate refusal={diag_result.refusal}; "
+            f"decision={None if diag_verdict is None else diag_verdict.decision.value}; "
+            f"reasons={None if diag_verdict is None else [c.value for c in diag_verdict.reason_codes]}; "
+            f"binding={None if diag_verdict is None else diag_verdict.binding_constraint}; "
+            f"gates={None if gates is None else ([c.value for c in gates.codes], gates.notes)}; "
+            f"revokes={len(diag_stacks)}\n" + "\n=====\n".join(diag_stacks)
+        )
     report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value

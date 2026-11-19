@@ -49,24 +49,16 @@ def _quality_copy_check_role(role: tuple[object, ...]) -> _ReadFunction:
         or function.__closure__ is not cells
         or type(values) is not tuple
         or len(function.__closure__ or ()) != len(values)
-        # The same exact identity test at C level: equal id() of two live objects is `is`.
-        or not all(
-            map(
-                int.__eq__,
-                map(id, map(getattr, function.__closure__ or (), ("cell_contents",) * len(values))),
-                map(id, values),
-            )
+        or any(
+            c.cell_contents is not v
+            for c, v in zip(function.__closure__ or (), values, strict=True)
         )
         or function.__defaults__ is not defaults
         or function.__kwdefaults__ is not kwdefaults
         or type(kwitems) is not tuple
-        # Each generator runs only when its iterable is not empty, exactly as before.
-        or (function.__kwdefaults__ and any(type(n) is not str for n in function.__kwdefaults__))
+        or any(type(n) is not str for n in function.__kwdefaults__ or {})
         or len(function.__kwdefaults__ or {}) != len(kwitems)
-        or (
-            kwitems
-            and any((function.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
-        )
+        or any((function.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
     ):
         raise RuntimeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
     return function

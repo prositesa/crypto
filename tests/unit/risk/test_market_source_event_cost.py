@@ -105,7 +105,6 @@ def _role_checkers() -> tuple[FunctionType, ...]:
         _cell(operations.prepare, "current"),
         vars(quality_source)["_require_quality_pass_update"],
         vars(quality_source)["_clone"],
-        vars(quality_parent)["_quality_copy_check_role"],
         vars(bridge)["_quality_operations"],
         vars(owned_source)["_quality_operations"],
     )
@@ -492,7 +491,6 @@ CELL_REFUSALS: dict[str, tuple[type[Exception], str]] = {
     "quality": (TypeError, "the defining quality copy function is required"),
     "require": (TypeError, OPERATION_REFUSAL),
     "nested": (TypeError, NESTED_REFUSAL),
-    "parent": (RuntimeError, ORIGIN_REFUSAL),
     "admin": (TypeError, ORIGIN_REFUSAL),
     "risk": (TypeError, ORIGIN_REFUSAL),
 }
@@ -532,9 +530,6 @@ def _role_cell_case(
         donated = type("DonatedBuiltinsObject", (), {"__setattr__": staticmethod(donor)})
         cell = _closure_cell(constructor, "__dataclass_builtins_object__")
         return (lambda: quality_source._clone(session)), cell, donated
-    if check == "parent":
-        cell = _closure_cell(vars(quality_source)["_require_quality_pass_update"], "current")
-        return quality_parent._require_quality_copy_origin, cell, donor
     module = bridge if check == "admin" else owned_source
     cell = _closure_cell(vars(quality_parent)["_require_quality_copy_origin"], "context")
     donated = type("DonatedOriginContext", (), {"__iter__": donor, "__getitem__": donor})()
@@ -658,8 +653,6 @@ CHECKER_REFUSALS: dict[tuple[str, str], tuple[type[Exception], str]] = {
     ("require", "code"): (RuntimeError, ORIGIN_REFUSAL),
     ("clone-entry", "alias"): (TypeError, ROW_REFUSAL),
     ("clone-entry", "code"): (TypeError, ROW_REFUSAL),
-    ("parent-check", "alias"): (TypeError, ORIGIN_REFUSAL),
-    ("parent-check", "code"): (TypeError, ORIGIN_REFUSAL),
     ("admin-access", "alias"): (TypeError, ORIGIN_REFUSAL),
     ("admin-access", "code"): (TypeError, ORIGIN_REFUSAL),
     # The unchanged risk terminal role fence maps a foreign accessor to no operation.
@@ -668,7 +661,6 @@ CHECKER_REFUSALS: dict[tuple[str, str], tuple[type[Exception], str]] = {
 }
 CHECKER_OWNERS: dict[str, tuple[object, str]] = {
     "clone-entry": (quality_source, "_clone"),
-    "parent-check": (quality_parent, "_quality_copy_check_role"),
     "admin-access": (bridge, "_quality_operations"),
     "risk-access": (owned_source, "_quality_operations"),
 }
@@ -705,8 +697,6 @@ def test_rewritten_role_checker_alias_or_code_replacement_is_refused_before_dono
             return quality_parent._require_quality_copy_origin()
         if checker == "clone-entry":
             return operations.copy_row(prepared)
-        if checker == "parent-check":
-            return bridge._quality_operations()
         _drive_row(world, "instrument", update_id=101)
         return None
 

@@ -2127,3 +2127,7 @@ Decision HANDOFF-ARCHIVE-20261118. Measured: docs/HANDOFF.md had grown to 1.57 M
 ## 2026-11-19 - Claude's weekly budget limit raised to 100%
 
 Decision BUDGET-LIMIT-100-20261119. The user told Claude 85437152 «فك حد الرصيد إلى ١٠٠٪؜» (lift the budget limit to 100%). This supersedes the 98% stop of HANDOVER-AT-98-20261112 for Claude: Claude works until the weekly all-models window is used up, while still committing and recording each finished piece continuously (SAVE-EVERY-LETTER) so that nothing is lost if the window ends mid-task. Codex's own 98% handover rule is unchanged.
+
+## 2026-11-19 - Close Phase 5 completely, then 6, then 7 and onward
+
+Decision CLOSE-IN-ORDER-5-THEN-6-20261119. The user told Claude 85437152 «كمل بالمرحلة ٥ إلى تقفيلها بشكل كامل ثم ٦ إلى إغلاقها بشكل كامل ثم ٧ إلى إغلاقها وهكذا» (continue Phase 5 to full closure, then 6 to full closure, then 7, and so on). This reaffirms PHASE56-FIRST-STOP7-20-THREE-TEST-CONTAINERS-20261117 and the ordered continuation: Claude carries the phases in order, each to its full acceptance (gates on x86 and the router, mutations, integrated review, verified merges, required release/deploy, HANDOFF and shared memory), without a routine question between steps; user-only acts (provider sign-ins, RouterOS, LIVE, paid requests, credentials) stay the user's.

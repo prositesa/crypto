@@ -658,11 +658,12 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
     for compare in ast.walk(node):
         if isinstance(compare, ast.Compare) and ast.unparse(compare.left) == "case":
             [right] = compare.comparators
-            value = (
+            value: object = (
                 right.value
                 if isinstance(right, ast.Constant)
                 else getattr(gate, ast.unparse(right))
             )
+            assert isinstance(value, str)
             dispatched.add(value)
     assert dispatched == {*CASES, gate.RELEASE_NATIVE_CASE}
     assert set(control.ROLE_PRECONDITIONS) == gate._ROOT_ROLE_CASES
@@ -2192,6 +2193,8 @@ def test_unchanged_host_cleanup_sends_no_census(tmp_path: Path) -> None:
 def test_linux_gate_precondition_pins_its_subject_constants() -> None:
     assert EXIT_GREEN == 0
     assert EXIT_INFRA == 3
+    assert gate.RELEASE_NATIVE_CASE == "release-native-observe-hold"
+    assert gate.PRECONDITION_RECORD_LINE == "LINUX-GATE-PRECONDITION-RECORD "
     assert control.ADV12_CASE == "sbox-installed-adv12"
     assert control.ADV12_PRODUCTION == ("/data/sb", "/data/si", "/data/si-out")
     assert control.METADATA_CASE == "sbox-installed-metadata"

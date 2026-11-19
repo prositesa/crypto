@@ -424,3 +424,7 @@ def test_native_owner_refusal_precedes_installation_reader_and_any_journal_creat
     with pytest.raises(RuntimeRefusedError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
         brain.production_brain(settings, ManualClock(_UTC), Log())
     assert not (settings.bootstrap.data_path() / "brain").exists()
+
+
+def test_brain_installation_factory_pins_its_subject_constants() -> None:
+    assert ProviderId.CLAUDE_CLI.value == "claude_cli"

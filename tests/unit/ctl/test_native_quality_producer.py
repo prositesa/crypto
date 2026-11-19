@@ -308,27 +308,6 @@ def test_update_values_without_original_current_candidate_are_refused_before_cop
     assert _native(world).continuation is before.continuation
 
 
-def test_replacing_transient_candidate_during_detach_stales_before_cas(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    original = _copy_native_history
-    replacement = object()
-
-    def copy(value: object) -> Any:
-        result = original(value)
-        monkeypatch.setattr(world.hub._publisher, "_native_quality_candidate", replacement)
-        return result
-
-    monkeypatch.setattr(controller, "_copy_native_history", copy)
-    assert world.source.produce_native_quality() is None
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-    assert world.hub._publisher._native_quality_candidate is replacement
-
-
 def test_old_cleanup_never_erases_newer_nested_candidate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

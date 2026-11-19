@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/w3973",
+ "label": "DIAG-CLKREAL-3973-A1",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CLKREAL-3973-A1",
+  "--",
+  "tests/unit/ctl/test_clock_hooks.py",
+  "tests/unit/marketdata/test_clock_sync.py",
+  "tests/unit/marketdata/test_hub_startup.py",
+  "tests/unit/marketdata/test_hub_candles.py",
+  "tests/unit/marketdata/test_hub_throttled_grace.py",
+  "tests/unit/marketdata/test_hub_verdicts.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T09:53:20Z",
+  "head": "3973c8f02a75d134b19035b6ddf24af43ff3be3b",
+  "tree": "b97d70172d30fcd91e78f67d5ae0ff0cf88fe0a0",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2c28a65b5a0d08a225614ebbbc4ce20c08157c7e8d5edb17c5d97e9bcf53b067"
+ },
+ "after": {
+  "utc": "2026-11-19T09:57:04Z",
+  "head": "3973c8f02a75d134b19035b6ddf24af43ff3be3b",
+  "tree": "b97d70172d30fcd91e78f67d5ae0ff0cf88fe0a0",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "2c28a65b5a0d08a225614ebbbc4ce20c08157c7e8d5edb17c5d97e9bcf53b067"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-CLKREAL-3973-A1: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

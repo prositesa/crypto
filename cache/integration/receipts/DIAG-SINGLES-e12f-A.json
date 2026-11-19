@@ -1,0 +1,54 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-sg-e12f",
+ "label": "DIAG-SINGLES-e12f-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SINGLES-e12f-A",
+  "--",
+  "tests/unit/ctl/test_diag_singles_cold_risk.py",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/risk/test_market_source.py",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "tests/unit/marketdata/test_static_rules.py",
+  "tests/architecture/test_venue_static.py",
+  "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:05:55Z",
+  "head": "e12f4faa8814c876b4fa91796362197528d55cd6",
+  "tree": "69ba2731c0393f078e8eaa37b089457377bb3158",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "c3d09f8cd1b08d9b3cf60f053439276529d6a6ae7df8c93bc71f76c2345d06d2"
+ },
+ "after": {
+  "utc": "2026-11-19T10:09:38Z",
+  "head": "e12f4faa8814c876b4fa91796362197528d55cd6",
+  "tree": "69ba2731c0393f078e8eaa37b089457377bb3158",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "c3d09f8cd1b08d9b3cf60f053439276529d6a6ae7df8c93bc71f76c2345d06d2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/ctl/test_diag_singles_cold_risk.py::test_diag_cold_interpreter_risk_check_fault",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[candle_store]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[session]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_a_module_imports_only_the_standard_library_pydantic_and_the_layers_below[universe]",
+  "  - failed: tests/unit/marketdata/test_static_rules.py::test_nothing_sleeps_and_nothing_reads_the_host_clock",
+  "  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+  "RED DIAG-SINGLES-e12f-A: pytest-A: 10 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

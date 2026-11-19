@@ -1,0 +1,40 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-sg-f51a",
+ "label": "DIAG-SINGLES-f51a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SINGLES-f51a-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:18:14Z",
+  "head": "f51a0bd87fcd385d06e5b600a49a1f4dd78267bc",
+  "tree": "dc6b48e3004fc56020694d7953806c24d271603f",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "baf46992d1274d8c35e4f24cd4bdc4d4c253f519a13fece3e0f283961258e26d"
+ },
+ "after": {
+  "utc": "2026-11-19T10:19:57Z",
+  "head": "f51a0bd87fcd385d06e5b600a49a1f4dd78267bc",
+  "tree": "dc6b48e3004fc56020694d7953806c24d271603f",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "baf46992d1274d8c35e4f24cd4bdc4d4c253f519a13fece3e0f283961258e26d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "RED DIAG-SINGLES-f51a-A: pytest-A: 3 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

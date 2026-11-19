@@ -1,0 +1,44 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-sg-99be",
+ "label": "DIAG-SINGLES-99be-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SINGLES-99be-A",
+  "--",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:13:14Z",
+  "head": "99be24950af93aa4a1054beffd807709497b26b4",
+  "tree": "ff72216b3d53cf44afb517550782bd82caa46f55",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "10ce70031f5ea290c8bbec3a5aecb4783220ea692f5611a0b66f13c454741933"
+ },
+ "after": {
+  "utc": "2026-11-19T10:15:36Z",
+  "head": "99be24950af93aa4a1054beffd807709497b26b4",
+  "tree": "ff72216b3d53cf44afb517550782bd82caa46f55",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "10ce70031f5ea290c8bbec3a5aecb4783220ea692f5611a0b66f13c454741933"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "  - failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "RED DIAG-SINGLES-99be-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

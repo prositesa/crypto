@@ -816,6 +816,10 @@ they stay where Claude Code keeps them and on claude.ai.
 
 2026-11-17 Core fixture and retained-absence lessons: An async fixture opens and closes a real synchronous Core/Store context through retained off-loop work. Observer cancellation must drain the same worker and close the same manager once before propagation; keep the original Store off-loop guard, assertions, DATA and functional budgets. This fixture lesson follows the already-recorded fix75c8f6b4b6; it is not retroactive same-fix-commit credit. A binding census and its validation use the SAME missing-value sentinel: absence is distinct from an explicit None or donated global. Fix a mismatched default, never remove the protected name, learn a new expected value or treat absence as permission. When many cases fail at one shared startup boundary, run one existing healthy control after the concrete repair before dispatching the other failed cases; preserve every earlier failure and passing receipt.
 
+- A newly admitted provider canary withdraws only its prior provider/account/model readiness before sending. A successful completion revalidates the SAME original native STATUS receipt identity and the live installation/session/account/model/context/deadline before restoring readiness. Refusing readiness preserves the original budget debit, journaled completion, visible owner errors and pending/future retirement; a retired or replaced receipt never gains a legacy fallback.
+
+- A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

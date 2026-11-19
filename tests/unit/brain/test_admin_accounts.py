@@ -556,6 +556,22 @@ def _functions(tree: ast.AST) -> Iterator[tuple[str, ast.AST]]:
                 yield node.name, inner
 
 
+def _assert_human_test_constructor(node: ast.Call) -> None:
+    """The canary's new journal caller records a HUMAN TEST, never an activation."""
+    assert not node.args
+    keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+    assert None not in keywords
+    verb = keywords["verb"]
+    assert isinstance(verb, ast.Attribute)
+    assert isinstance(verb.value, ast.Name)
+    assert verb.value.id == "AdminVerb"
+    assert verb.attr == "TEST"
+    for name, value in (("actor", "HUMAN"), ("switch_reason", None), ("code_chars", None)):
+        actual = keywords[name]
+        assert isinstance(actual, ast.Constant)
+        assert actual.value == value
+
+
 def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     constructors: set[tuple[str, str]] = set()
     activate_writers: set[tuple[str, str]] = set()
@@ -573,6 +589,8 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
                 and node.func.id == "BrainAdminRecord"
             ):
                 constructors.add((name, function))
+                if (name, function) == ("trader/sys/service/brain_admin.py", "_test_request"):
+                    _assert_human_test_constructor(node)
                 for keyword in node.keywords:
                     if (
                         keyword.arg == "verb"
@@ -586,6 +604,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
         (service, "_action"),
         (service, "_activate"),
         (service, "_signin_code"),
+        (service, "_test_request"),
     }
     assert activate_writers == {(service, "_activate")}
     # Readers only: existing validators/projection/dispatch plus the original

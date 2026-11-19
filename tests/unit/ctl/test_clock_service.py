@@ -20,7 +20,14 @@ from tests.unit.binance_read.scripted import ScriptedTransport, query_of, respon
 from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
 from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.risk.test_memory_store import _case, _unit
-from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse, HttpSession, Secret
+from trader.adapters.base.transport import (
+    Deadlines,
+    HttpRequest,
+    HttpResponse,
+    HttpSession,
+    Secret,
+    TransportFault,
+)
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import ReadCredentials, default_budgets
 from trader.adapters.binance.endpoints import ACCOUNT_CONFIG, HostKind
@@ -920,28 +927,34 @@ def test_actual_parse_failure_preserves_native_error_mapping_and_cleanup(path: s
 
 @pytest.mark.parametrize("phase", ["warmup", "measured"])
 def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
-    monkeypatch: pytest.MonkeyPatch, phase: str
+    phase: str,
 ) -> None:
     parts = _parts(sessions=True, count=1)
     bundle = _bundle(parts)
 
     async def scenario() -> None:
-        blocked = asyncio.Event()
-        send = parts.transport.send
-        calls = 0
+        reached = asyncio.Event()
         target = 1 if phase == "warmup" else 2
+        answer = parts.transport.handlers[TIME]
 
-        async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
-            nonlocal calls
-            calls += 1
-            if calls == target:
-                parts.transport.hold = asyncio.Event()
-                blocked.set()
-            return await send(request, deadlines)
+        def hold_next_request() -> None:
+            # Gate through the scripted transport's own DATA hooks: the next request is
+            # recorded, sets ``arrived`` and then waits on ``hold``. Shadowing the borrowed
+            # ``send`` itself is refused by the bound supplier fence before any request.
+            parts.transport.hold = asyncio.Event()
+            parts.transport.arrived = reached
 
-        monkeypatch.setattr(parts.transport, "send", gated_send)
+        def answer_then_hold(request: HttpRequest) -> HttpResponse | TransportFault:
+            outcome = answer(request)
+            if len(parts.transport.requests) == target - 1:
+                hold_next_request()
+            return outcome
+
+        parts.transport.on(TIME, answer_then_hold)
+        if target == 1:
+            hold_next_request()
         pending = asyncio.create_task(bundle.service.calibrate_adapter())
-        arrival = asyncio.create_task(blocked.wait())
+        arrival = asyncio.create_task(reached.wait())
         try:
             await asyncio.wait(
                 (pending, arrival), timeout=BOUND, return_when=asyncio.FIRST_COMPLETED

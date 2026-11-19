@@ -2163,3 +2163,10 @@ def test_completed_original_close_result_survives_public_field_substitution(
             assert owner._closing is actual_close
 
     run_async(scenario())
+
+
+def test_default_paper_execution_pins_its_subject_constants() -> None:
+    assert OrderState.CREATED.value == "CREATED"
+    assert OrderState.SENT.value == "SENT"
+    assert PAPER_RISK_EVENT_KIND == "PAPER_RISK_PUBLICATION_V2"
+    assert WriteOperation.LEVERAGE.value == "LEVERAGE"

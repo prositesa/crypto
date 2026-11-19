@@ -674,3 +674,8 @@ def test_actual_final_caller_clock_failure_poisons_completed_market_owner_withou
     assert fresh.closed
     assert fault.failures == 1
     assert all(not thread.is_alive() for thread in fresh._executor._threads)
+
+
+def test_market_schema_pins_its_subject_constants() -> None:
+    assert SynchronousMode.FULL == "FULL"
+    assert SynchronousMode.NORMAL == "NORMAL"

@@ -772,14 +772,8 @@ async def _actual_never_primary_flat(
         try:
             await diagnostics._fresh_actual_manual_funding(actual, active.case)
             assert not active.case.owner.machine_snapshot().orders
-            try:
-                yield actual
-            except BaseException as error:  # DIAG (revert): bounded Root-change note only.
-                error.add_note(diagnostics.diag_root_note())
-                raise
+            yield actual
         finally:
-            for stop in diagnostics.DIAG_STALL_STOP:  # DIAG (revert)
-                stop.set()
             await active.case.financial.quiesce_economic()
 
 

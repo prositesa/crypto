@@ -2948,9 +2948,7 @@ async def _refresh_actual_manual_statistics(
     reads.hub._publisher.run_pass()
     assert not case.owner._works
     if before_top is not None:
-        assert _actual_manual_top_gate_ready(reads, key, before_top), (
-            _actual_manual_top_gate_failure(reads, key, before_top)
-        )
+        assert _actual_manual_top_gate_ready(reads, key, before_top)
 
 
 def _actual_manual_top_reception(reads: actor_cases._NativeHubReads, key: InstrumentKey) -> int:
@@ -3089,73 +3087,6 @@ def _actual_manual_top_gate_failure(
         }
     except Exception:  # noqa: BLE001 -- Metadata cannot replace the original bounded setup failure.
         detail["data_unknown"] = True
-    try:  # DIAG (revert): bounded peer push metadata, relative to now.
-        now = reads.clock.monotonic_ns()
-        detail["peer_trace"] = [
-            {
-                "path": row.get("path"),
-                "iters": row.get("iters"),
-                "frames": row.get("frames"),
-                "names": row.get("names"),
-                "last_count": row.get("last_count"),
-                "max_gap_ms": row.get("max_gap_ms"),
-                "max_send_ms": row.get("max_send_ms"),
-                "iter_age_ms": (now - row["last_ns"]) // 1_000_000 if "last_ns" in row else None,
-                "frame_age_ms": (now - row["last_frame_ns"]) // 1_000_000
-                if "last_frame_ns" in row
-                else None,
-                "closed": row.get("closed"),
-                "error": row.get("error"),
-            }
-            for row in list(loopback_peer.PEER_TRACE.values())[-16:]
-        ]
-    except Exception as error:  # noqa: BLE001 -- DIAG only.
-        detail["peer_trace"] = f"unknown {type(error).__name__}"
-    detail["stalls"] = list(DIAG_STALLS[:3])  # DIAG (revert)
-    try:  # DIAG (revert): hub-side per-link canary/frame ages and ingest counters.
-        now = reads.clock.monotonic_ns()
-        links = []
-        for runner in list(reads.hub._supervisor._runners.values())[:8]:
-            conn = runner._current
-            if conn is None:
-                links.append({"name": runner.name, "current": None})
-                continue
-            watch, source = conn.watch, conn.source
-            canary_at, frame_at = watch._last_canary, watch._last_frame
-            links.append(
-                {
-                    "name": runner.name,
-                    "generation": conn.generation,
-                    "canary": source.canary,
-                    "canary_age_ms": None if canary_at is None else (now - canary_at) // 1_000_000,
-                    "frame_age_ms": None if frame_at is None else (now - frame_at) // 1_000_000,
-                    "counters": {
-                        name: getattr(source.counters, name) for name in source.counters.__slots__
-                    },
-                    "pulled": getattr(conn.session, "_frames", None),
-                }
-            )
-        detail["hub_links"] = links
-        sockets = []
-        for declared in actor_cases.DIAG_PEERS[-1:]:
-            for counters, due in list(declared.sockets.values())[-6:]:  # type: ignore[attr-defined]
-                last = due.get("diag_last_top")
-                sockets.append(
-                    {
-                        "names": sorted(counters)[:4],
-                        "calls": due.get("diag_calls"),
-                        "tops": due.get("diag_tops"),
-                        "last_top_age_ms": None if last is None else (now - last) // 1_000_000,
-                        "log": [
-                            ((now - at) // 1_000_000, kind, count, ahead // 1_000_000)
-                            for at, kind, count, ahead in due.get("diag_log", [])[-30:]
-                        ],
-                    }
-                )
-        detail["peer_sockets"] = sockets
-        detail["peer_schedule"] = _diag_peer_schedule()
-    except Exception as error:  # noqa: BLE001 -- DIAG only.
-        detail["hub_links"] = f"unknown {type(error).__name__}: {str(error)[:120]}"
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
 
 
@@ -3169,144 +3100,6 @@ async def _wait_actual_manual_top_gate(
         )
         await asyncio.sleep(0.02)
     return before
-
-
-DIAG_QUIET_NS: list[int] = [0]  # DIAG (revert): bounded Root-change trace after the peer quiets.
-DIAG_CLOCK: list[domain_clock.SystemClock] = []
-DIAG_ROOT_TRACE: list[dict[str, object]] = []
-DIAG_TASKS: list[asyncio.Future[None]] = []
-_DIAG_ROOT_FIELDS = ("head", "books", "receipts", "contexts", "records", "clock", "market")
-_DIAG_MARKET_FIELDS = ("governing", "observations", "fences", "native_quality")
-
-
-async def _diag_root_sampler(
-    case: InitialCase, reads: actor_cases._NativeHubReads, key: InstrumentKey, quiet_ns: int
-) -> None:
-    clock = case.paper.owner.clock
-    previous = case.owner._capture_root()
-    while (
-        clock.monotonic_ns() - quiet_ns < 60 * domain_clock.NS_PER_S and len(DIAG_ROOT_TRACE) < 24
-    ):
-        await asyncio.sleep(0.02)
-        root = case.owner._capture_root()
-        if root is previous:
-            continue
-        changed = [
-            name for name in _DIAG_ROOT_FIELDS if getattr(root, name) is not getattr(previous, name)
-        ]
-        market: list[str] = []
-        if "market" in changed and root.market is not None and previous.market is not None:
-            market = [
-                name
-                for name in _DIAG_MARKET_FIELDS
-                if getattr(root.market, name) is not getattr(previous.market, name)
-            ]
-        verdict = reads.hub.view.verdict(key.symbol)
-        DIAG_ROOT_TRACE.append(
-            {
-                "ms": (clock.monotonic_ns() - quiet_ns) // 1_000_000,
-                "changed": changed,
-                "market": market,
-                "gate_open": verdict.gate_open,
-                "state": verdict.state.value,
-                "reasons": [reason.value for reason in verdict.reasons[:4]],
-            }
-        )
-        previous = root
-
-
-def _diag_start(case: InitialCase, reads: actor_cases._NativeHubReads, key: InstrumentKey) -> None:
-    clock = case.paper.owner.clock
-    DIAG_QUIET_NS[0] = clock.monotonic_ns()
-    DIAG_CLOCK[:] = [clock]
-    DIAG_ROOT_TRACE.clear()
-    DIAG_TASKS.append(asyncio.ensure_future(_diag_root_sampler(case, reads, key, DIAG_QUIET_NS[0])))
-
-
-DIAG_STALLS: list[str] = []
-DIAG_STALL_STOP: list[threading.Event] = []
-
-
-def _diag_stall_watch(clock: domain_clock.SystemClock) -> None:
-    """DIAG (revert): dump the loop thread stack when its heartbeat is older than 1.5 s."""
-    loop = asyncio.get_running_loop()
-    stop = threading.Event()
-    DIAG_STALL_STOP.append(stop)
-    owner = threading.get_ident()
-    beat = [clock.monotonic_ns()]
-
-    def tick() -> None:
-        beat[0] = clock.monotonic_ns()
-        if not stop.is_set():
-            loop.call_later(0.1, tick)
-
-    def run() -> None:
-        import traceback  # noqa: PLC0415 -- DIAG only
-
-        reported = 0
-        while not stop.wait(0.25) and len(DIAG_STALLS) < 6:
-            age = clock.monotonic_ns() - beat[0]
-            if age > 1_500_000_000 and reported != beat[0]:
-                reported = beat[0]
-                frames = sys._current_frames()
-                main = frames.get(owner)
-                text = "".join(traceback.format_stack(main, limit=30)) if main else "none"
-                others = []
-                for ident, frame in frames.items():
-                    if ident not in {owner, threading.get_ident()}:
-                        top = traceback.extract_stack(frame, limit=2)
-                        others.append(
-                            "; ".join(
-                                f"{row.filename[-48:]}:{row.lineno} {row.name}" for row in top
-                            )
-                        )
-                DIAG_STALLS.append(
-                    f"STALL age_ms={age // 1_000_000}\n{text[-5000:]}\nOTHERS "
-                    + " | ".join(others[:12])[:1500]
-                )
-
-    loop.call_soon(tick)
-    threading.Thread(target=run, name="diag-stall", daemon=True).start()
-
-
-def diag_root_note() -> str:
-    """DIAG (revert): bounded Root-change trace since the fixture quieted the peer."""
-    return "DIAG-ROOT " + json.dumps(
-        {
-            "since_quiet_ms": (DIAG_CLOCK[0].monotonic_ns() - DIAG_QUIET_NS[0]) // 1_000_000
-            if DIAG_CLOCK
-            else None,
-            "trace": DIAG_ROOT_TRACE[:24],
-            "stalls": DIAG_STALLS[:3],
-            "peer_schedule": _diag_peer_schedule(),
-        },
-        sort_keys=True,
-        default=str,
-    )
-
-
-def _diag_peer_schedule() -> list[dict[str, object]]:
-    """DIAG (revert): per socket aggregate-top emission gaps and distinct row-due buckets."""
-    rows: list[dict[str, object]] = []
-    try:
-        for declared in actor_cases.DIAG_PEERS[-1:]:
-            for counters, due in list(declared.sockets.values())[-6:]:  # type: ignore[attr-defined]
-                emits = list(due.get("diag_emits", []))
-                gaps = [(b - a) // 1_000_000 for a, b in zip(emits, emits[1:], strict=False)]
-                rows.append(
-                    {
-                        "names": sorted(counters)[:4],
-                        "calls": due.get("diag_calls"),
-                        "tops": due.get("diag_tops"),
-                        "emit_calls": len(emits),
-                        "buckets": due.get("diag_buckets"),
-                        "max_gap_ms": max(gaps, default=None),
-                        "last_gaps_ms": gaps[-12:],
-                    }
-                )
-    except Exception as error:  # noqa: BLE001 -- DIAG only.
-        rows.append({"unknown": type(error).__name__})
-    return rows
 
 
 async def _fresh_actual_manual_funding(
@@ -3335,8 +3128,6 @@ async def _fresh_actual_manual_funding(
     assert case.peer_emitting[0] is False
     before = bootstrap_cases._actual_native_mark(source)[1]
     clock = case.paper.owner.clock
-    DIAG_STALLS.clear()  # DIAG (revert)
-    _diag_stall_watch(clock)
     deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
     last: funding_source.PaperFundingUnavailableError | None = None
     try:
@@ -3361,7 +3152,6 @@ async def _fresh_actual_manual_funding(
             raise AssertionError("no fresh actual manual funding reception") from last
     finally:
         case.peer_quiet[0], case.peer_emitting[0] = True, False
-        _diag_start(case, reads, key)  # DIAG (revert)
     await asyncio.sleep(2 * loopback_peer.PUSH_EVERY_S)
     stable = bootstrap_cases._actual_native_mark(source)
     await asyncio.sleep(loopback_peer.PUSH_EVERY_S)

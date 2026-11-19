@@ -766,9 +766,6 @@ def _declared_native_book(captured: dict[str, object]) -> _DeclaredNativeBook:
     return _DeclaredNativeBook(baseline, (bids[0][0], bids[0][1]), (asks[0][0], asks[0][1]))
 
 
-DIAG_PEERS: list[object] = []  # DIAG (revert): the declared peers of this process.
-
-
 def _declared_peer_quiet(active: read_cases._Active) -> bool:
     return active.case.peer_quiet[0] or not active.case.peer_emitting[0]
 
@@ -818,20 +815,6 @@ class _DeclaredNativePeer:
                     }
                 )
             )
-        # DIAG (revert): bounded aggregate-top schedule log of this socket.
-        log = cast("list[tuple[int, int, int, int]]", due.setdefault("diag_log", []))  # type: ignore[arg-type]
-        if resumed is not None or not output:
-            ahead = min(due[f"top:{index}"] for index in range(len(rows))) - now_mono_ns
-            log.append((now_mono_ns, 1 if resumed is not None else 0, len(output), ahead))
-            del log[:-30]
-        due["diag_tops"] = due.get("diag_tops", 0) + len(output)
-        due["diag_calls"] = due.get("diag_calls", 0) + 1
-        if output:
-            due["diag_last_top"] = now_mono_ns
-            emits = cast("list[int]", due.setdefault("diag_emits", []))  # type: ignore[arg-type]
-            emits.append(now_mono_ns)
-            del emits[:-300]
-        due["diag_buckets"] = len({due[f"top:{index}"] for index in range(len(rows))})
         return output
 
     def expand_frames(
@@ -868,9 +851,6 @@ class _DeclaredNativePeer:
         if not quiet and "btcusdt@depth@100ms" in names:
             due["depth_last"] = self.book.revision
         now_mono_ns = self.clock.monotonic_ns()
-        if quiet and "top_quiet" not in due:  # DIAG (revert): quiet start marker.
-            marks = cast("list[tuple[int, int, int, int]]", due.setdefault("diag_log", []))  # type: ignore[arg-type]
-            marks.append((now_mono_ns, -1, 0, 0))
         if quiet:
             due["top_quiet"] = 1
         elif due.pop("top_quiet", 0):
@@ -929,7 +909,6 @@ def _declared_native_streams(active: read_cases._Active, initial: InitialInputs)
     captured = json.loads(raw_body("depth_btcusdt_l100.json"))
     book = _declared_native_book(captured)
     peer = _DeclaredNativePeer(active, book, universe, original_frames)
-    DIAG_PEERS.append(peer)  # DIAG (revert)
 
     def depth(message: Recorded) -> Reply:
         assert message.method == "GET"

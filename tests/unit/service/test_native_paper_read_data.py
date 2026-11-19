@@ -158,6 +158,12 @@ def _source_bytes(source: NativePaperSourceV2) -> bytes:
 def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # noqa: PLR0915 -- Keep one complete genuine lifetime and its DATA/grant oracles together.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, successor: str
 ) -> None:
+    """A volatile successor (a clock invalidation or a market publication) during the READ
+    keeps the same financial content, so the Task's configuration observation is recorded
+    on the READ's own Root (never rebased) and stays ACTIVE (PRICE-MOVES-LIMIT-ORDERS-20261119;
+    a real financial change is refused in the next test). Mutant: restore the Root pointer
+    comparison or the dropped-observation branch and the clock/market rows turn RED."""
+
     async def scenario() -> None:
         async with _active_case(initial_inputs, monkeypatch) as active:
             case, configured = active.case, active.configured
@@ -206,12 +212,8 @@ def test_actual_committed_read_keeps_data_but_never_rebases_configuration(  # no
                 result, prior, availability, observed = await task
                 assert _source_bytes(result) == _source_bytes(prior)
                 assert result.reservation_ledger == active.snapshot.ledger
-                assert availability is (
-                    PaperConfigAvailability.ACTIVE
-                    if successor == "stable"
-                    else PaperConfigAvailability.UNAVAILABLE
-                )
-                assert observed is (successor == "stable")
+                assert availability is PaperConfigAvailability.ACTIVE
+                assert observed is True
                 assert not case.owner._closed
                 assert case.runtime.repository is case.owner
                 assert not case.owner._works

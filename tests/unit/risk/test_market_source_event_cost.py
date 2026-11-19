@@ -7,18 +7,25 @@ DIAG-P5COST-MEASURE0-A: 32 class checks and 2443 starts per top; after them
 DIAG-P5COST-MEASURE2-A: 1563 starts, 651 of them role-check generators, and 131 row-key
 hashes per top; after the C-level role checks and the proxy row copy
 DIAG-P5COST-MEASURE4-A: 26 role-check generators and one row-key hash per top, with the
-parent quality-origin check kept in its original text). A changed count is a reviewed cost
-change, never a grant and never a relaxed guard: every check point still verifies the live
-classes and every role once per call.
+parent quality-origin check kept in its original text). A new series bar (wall time,
+DIAG-P5COST3-WALL1-A: 86 ms at 400 held 1h bars, 615 ms at the full 2994-bar 15m capacity)
+built two full strict copies of the history and unpacked it five times; after the series pass
+copy (DIAG-P5COST3-P1-A: 50 and 263 ms) and the packed observation image (DIAG-P5COST3-P2-A:
+30 and 113 ms) it copies only the new bar and unpacks the history once. A changed count is a
+reviewed cost change, never a grant and never a relaxed guard: every check point still
+verifies the live classes and every role once per call.
 """
 
 from __future__ import annotations
 
 import gc
+import operator
 import sys
 import typing
 from _thread import get_ident
 from contextlib import contextmanager
+from dataclasses import fields
+from decimal import Decimal
 from pathlib import Path
 from types import CodeType, FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Any, cast
@@ -27,8 +34,9 @@ import pytest
 
 import trader_domain as quality_parent
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.ctl.market_source_support import BTC
+from tests.unit.ctl.market_source_support import BTC, native_world
 from tests.unit.domain.test_checked_market_copy import _instrument, _schedule
+from tests.unit.marketdata.candlekit import candle_of, cheap_bar, make_history_settings
 from tests.unit.marketdata.support import mark_event, receipt_at, tick, top_event
 from tests.unit.risk.test_market_source_quality_copy import (
     _captured_world,
@@ -40,11 +48,13 @@ from tests.unit.risk.test_market_source_quality_copy import (
 )
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.ctl import market_source as bridge
+from trader.marketdata.candle_series import unpack_candle
 from trader.marketdata.state import ApplyResult, SourceClass
 from trader.risk import market_source as owned_source
 from trader_domain import market_source as quality_source
+from trader_domain.candles import Candle, Timeframe
 from trader_domain.contract_family import ContractVenue
-from trader_domain.market_source import _SourceFamily
+from trader_domain.market_source import OwnedSeries, _SourceFamily
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -298,12 +308,15 @@ def test_plan_checker_alias_or_code_replacement_refuses_every_check_point_before
 
 
 @contextmanager
-def _at_first_update_constructor(action: Callable[[], None]) -> Iterator[list[str]]:
-    """Run ``action`` once, when the first _InstrumentUpdate constructor starts.
+def _at_first_update_constructor(
+    action: Callable[[], None], kind: type[object] = quality_source._InstrumentUpdate
+) -> Iterator[list[str]]:
+    """Run ``action`` once, when the first constructor of the update ``kind`` starts.
 
-    That start lies inside one row copy, after its before-check and before its after-check.
+    That start lies inside one terminal copy, after its before-check and before its
+    after-check.
     """
-    code = vars(quality_source._InstrumentUpdate)["__init__"].__code__
+    code = vars(kind)["__init__"].__code__
     monitor = sys.monitoring
     owner = get_ident()
     callers: list[str] = []
@@ -763,3 +776,370 @@ def test_row_map_copy_keeps_exact_rows_and_order_in_a_fresh_plain_dict() -> None
     assert replaced[key] is after[key]
     assert list(replaced) == list(before)
     assert tuple(plain.items()) == image
+
+
+# -- the series pass: one terminal copy of the new bar, one unpack of the history ------------
+
+SERIES_FRAME = Timeframe.H1
+SERIES_HELD = (100, 400)
+SERIES_PASS_REFUSAL = "the defining series pass copy is required"
+SERIES_CHECK_REFUSAL = "the defining series pass copy function is required"
+
+
+def _bar(opened: int) -> Candle:
+    return candle_of(cheap_bar(SERIES_FRAME, opened), SERIES_FRAME, symbol=BTC)
+
+
+def _series_world(held: int) -> tuple[NativeWorld, int]:
+    """A genuine native world holding ``held`` closed 1h bars; returns the next open time."""
+    world = native_world(history=make_history_settings())
+    world.load()
+    world.hub.watch((BTC,))
+    store = world.hub._candle_store
+    assert store is not None
+    length = SERIES_FRAME.milliseconds
+    newest = world.clock.now_utc_ns() // 1_000_000 // length * length - 60 * length
+    first = newest - (held - 1) * length
+    store.add_history(
+        BTC, SERIES_FRAME, tuple(_bar(opened) for opened in range(first, newest + 1, length))
+    )
+    assert store.count(BTC, SERIES_FRAME) == held
+    return world, newest + length
+
+
+def _series_row(world: NativeWorld) -> OwnedSeries:
+    store = world.hub._candle_store
+    assert store is not None
+    segment = store.venue_of(BTC)
+    assert segment is not None
+    market = world.bundle.repository._capture_root().market
+    assert market is not None
+    row = market.observations.series[InstrumentKey(segment, BTC), SERIES_FRAME]
+    assert type(row) is OwnedSeries
+    return row
+
+
+def _add_bar(world: NativeWorld, opened: int) -> None:
+    store = world.hub._candle_store
+    assert store is not None
+    store.add_history(BTC, SERIES_FRAME, (_bar(opened),))
+
+
+def _counted_bar(world: NativeWorld, opened: int) -> dict[CodeType, int]:
+    store = world.hub._candle_store
+    assert store is not None
+    bar = _bar(opened)
+    before = world.bundle.repository._capture_root()
+    with _count_entries() as counts:
+        store.add_history(BTC, SERIES_FRAME, (bar,))
+    assert world.bundle.repository._capture_root() is not before
+    return counts
+
+
+def _bar_values(bar: Candle) -> dict[str, Any]:
+    return {item.name: getattr(bar, item.name) for item in fields(Candle)}
+
+
+def _bar_texts(bar: Candle) -> tuple[str, ...]:
+    """Every field as text: equal texts include equal Decimal exponents."""
+    return tuple(map(str, _bar_values(bar).values()))
+
+
+def _series_summary(counts: dict[CodeType, int]) -> dict[str, int]:
+    named = {
+        "series_copies": quality_source._SERIES_PASS_COPY.__code__,
+        "plan_checks": _module_code("_require_checked_market_plan"),
+        "typed": quality_source._typed.__code__,
+        "type_hints": typing.get_type_hints.__code__,
+        "owned_series_constructors": vars(OwnedSeries)["__init__"].__code__,
+        "candle_constructors": vars(Candle)["__init__"].__code__,
+        "unpacked_bars": unpack_candle.__code__,
+    }
+    return {label: 0 if code is None else counts.get(code, 0) for label, code in named.items()}
+
+
+def test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once() -> None:
+    # Before (DIAG-P5COST3-WALL1-A): each new bar built two full strict copies of the whole
+    # history and unpacked it five times. Now the terminal copies only the new bar, reuses
+    # every exactly equal owned bar, and the only unpack is the producer read: the copy and
+    # check counts no longer grow with the held history; the unpack grows by one bar each.
+    measured: dict[int, tuple[dict[str, int], int]] = {}
+    length = SERIES_FRAME.milliseconds
+    for held in SERIES_HELD:
+        world, opened = _series_world(held)
+        finance = world.finance()
+        _add_bar(world, opened)  # the first bar after the history primes lazy caches
+        before = _series_row(world)
+        first = _counted_bar(world, opened + length)
+        middle = _series_row(world)
+        second = _counted_bar(world, opened + 2 * length)
+        after = _series_row(world)
+        assert first == second
+        store = world.hub._candle_store
+        assert store is not None
+        current = store.closed(BTC, SERIES_FRAME)
+        assert after.closed == current
+        assert list(map(_bar_texts, after.closed)) == list(map(_bar_texts, current))
+        assert len(after.closed) == len(middle.closed) + 1 == held + 3
+        # Every held bar is the identical already-owned object; only the new bar is new.
+        assert all(map(operator.is_, after.closed[:-1], middle.closed))
+        assert all(map(operator.is_, middle.closed[:-1], before.closed))
+        assert all(bar is not after.closed[-1] for bar in current)
+        measured[held] = (_series_summary(first), sum(first.values()))
+        assert world.finance() == finance
+    assert measured == {
+        100: (
+            {
+                "series_copies": 1,
+                "plan_checks": 2,
+                "typed": 0,
+                "type_hints": 0,
+                "owned_series_constructors": 0,
+                "candle_constructors": 0,
+                "unpacked_bars": 0,
+            },
+            0,
+        ),
+        400: (
+            {
+                "series_copies": 1,
+                "plan_checks": 2,
+                "typed": 0,
+                "type_hints": 0,
+                "owned_series_constructors": 0,
+                "candle_constructors": 0,
+                "unpacked_bars": 0,
+            },
+            0,
+        ),
+    }
+
+
+def _assert_series_recovers(
+    world: NativeWorld, finance: tuple[object, ...], held: OwnedSeries, opened: int
+) -> None:
+    """The refused event installed nothing; the next genuine bar publishes the Store again."""
+    store = world.hub._candle_store
+    assert store is not None
+    assert world.finance() == finance
+    assert _series_row(world) is held
+    operations = store._source_operations
+    assert operations._active == 0
+    assert all(slot.pending is None for slot in operations._slots.values())
+    assert operations._slots[(_SourceFamily.SERIES, (BTC, SERIES_FRAME.value))].closed
+    _add_bar(world, opened)
+    row = _series_row(world)
+    assert row.closed == store.closed(BTC, SERIES_FRAME)
+    assert row.closed[-1].open_time_ms == opened
+    assert all(map(operator.is_, row.closed[: len(held.closed)], held.closed))
+    assert world.finance() == finance
+
+
+SERIES_BETWEEN_REFUSALS = {
+    "pass-slot": "the original checked market storage is required",
+    "series-annotation": "the original checked market annotations are required",
+}
+
+
+@pytest.mark.parametrize("damage", list(SERIES_BETWEEN_REFUSALS))
+def test_series_class_replacement_between_two_events_is_refused_before_any_read(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, opened = _series_world(100)
+    length = SERIES_FRAME.milliseconds
+    _add_bar(world, opened)  # this event passes every live check; nothing of it is trusted
+    finance = world.finance()
+    held = _series_row(world)
+    calls: list[object] = []
+    slot = vars(quality_source._SeriesPassUpdate)["closed"]
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("replaced series metadata donor executed")
+
+    def keep(instance: object, value: object) -> None:
+        # The producer constructor stores through the original slot; only reading is donated.
+        slot.__set__(instance, value)
+
+    with monkeypatch.context() as patch:
+        if damage == "pass-slot":
+            patch.setattr(quality_source._SeriesPassUpdate, "closed", property(donor, keep))
+        else:
+            patch.setitem(quality_source.OwnedSeries.__annotations__, "closed", object())
+        with pytest.raises(TypeError) as caught:
+            _add_bar(world, opened + length)
+    assert str(caught.value) == SERIES_BETWEEN_REFUSALS[damage]
+    assert calls == []
+    _assert_series_recovers(world, finance, held, opened + 2 * length)
+    assert calls == []
+
+
+SERIES_INSIDE_REFUSALS = {
+    "candle-slot": "the original checked market storage is required",
+    "facts-alias": SERIES_CHECK_REFUSAL,
+    "field-name": "the original checked market fields are required",
+}
+
+
+@pytest.mark.parametrize("damage", list(SERIES_INSIDE_REFUSALS))
+def test_series_replacement_inside_one_copy_is_refused_by_the_live_after_check(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, opened = _series_world(100)
+    length = SERIES_FRAME.milliseconds
+    _add_bar(world, opened)
+    finance = world.finance()
+    held = _series_row(world)
+    slot = vars(Candle)["close"]
+    spec = vars(OwnedSeries)["__dataclass_fields__"]["closed"]
+    calls: list[object] = []
+
+    def donor(instance: object) -> object:
+        calls.append(instance)
+        raise AssertionError("replaced series getter executed")
+
+    def keep(instance: object, value: object) -> None:
+        slot.__set__(instance, value)
+
+    with monkeypatch.context() as patch:
+
+        def damage_now() -> None:
+            if damage == "candle-slot":
+                patch.setattr(Candle, "close", property(donor, keep))
+            elif damage == "facts-alias":
+                patch.setattr(quality_source, "SeriesFacts", type("ForeignFacts", (), {}))
+            else:
+                patch.setattr(spec, "name", "foreign")
+
+        with (
+            _at_first_update_constructor(damage_now, quality_source._SeriesUpdate) as callers,
+            pytest.raises(TypeError) as caught,
+        ):
+            _add_bar(world, opened + length)
+    assert callers == ["_complete_series_pass_copy.<locals>.copy"]
+    assert str(caught.value) == SERIES_INSIDE_REFUSALS[damage]
+    assert calls == []
+    assert vars(Candle)["close"] is slot
+    assert spec.name == "closed"
+    _assert_series_recovers(world, finance, held, opened + 2 * length)
+    assert calls == []
+
+
+_FOREIGN_BAR_READS: list[str] = []
+
+
+class _ForeignCandle(Candle):
+    """An equal-valued Candle subclass: never an exact original bar, never read once armed."""
+
+    __slots__ = ()
+    armed = False
+
+    def __getattribute__(self, name: str) -> Any:
+        if type(self).armed:
+            _FOREIGN_BAR_READS.append(name)
+            raise AssertionError("a foreign held bar was read")
+        return super().__getattribute__(name)
+
+
+@pytest.mark.parametrize("damage", ["value", "exponent", "subclass"])
+def test_a_tampered_held_bar_is_never_reused_and_never_reaches_the_new_root(
+    damage: str,
+) -> None:
+    world, opened = _series_world(100)
+    length = SERIES_FRAME.milliseconds
+    _add_bar(world, opened)
+    finance = world.finance()
+    held = _series_row(world)
+    retained = held.closed
+    index = 10
+    values = _bar_values(retained[index])
+    if damage == "value":
+        foreign: Candle = Candle(**{**values, "volume": values["volume"] + 1})
+    elif damage == "exponent":
+        close = values["close"]
+        widened = close.quantize(Decimal(1).scaleb(close.as_tuple().exponent - 1))
+        assert widened == close
+        assert str(widened) != str(close)
+        foreign = Candle(**{**values, "close": widened})
+    else:
+        foreign = _ForeignCandle(**values)
+    # Tamper the held owned row itself (a frozen slot written past its guard).
+    object.__setattr__(held, "closed", (*retained[:index], foreign, *retained[index + 1 :]))
+    _FOREIGN_BAR_READS.clear()
+    _ForeignCandle.armed = True
+    try:
+        _add_bar(world, opened + length)
+    finally:
+        _ForeignCandle.armed = False
+        object.__setattr__(held, "closed", retained)
+    assert _FOREIGN_BAR_READS == []
+    store = world.hub._candle_store
+    assert store is not None
+    current = store.closed(BTC, SERIES_FRAME)
+    row = _series_row(world)
+    assert row is not held
+    assert row.closed == current
+    assert all(bar is not foreign for bar in row.closed)
+    assert type(row.closed[index]) is Candle
+    assert str(row.closed[index].close) == str(current[index].close)
+    assert str(row.closed[index].volume) == str(current[index].volume)
+    if damage == "subclass":
+        # A foreign element makes no held bar reusable at all: every bar is a fresh copy.
+        assert all(bar is not kept for bar, kept in zip(row.closed, retained, strict=False))
+    else:
+        assert row.closed[index] is not retained[index]
+        assert all(
+            row.closed[item] is retained[item] for item in range(len(retained)) if item != index
+        )
+    assert world.finance() == finance
+
+
+SERIES_ACCESS_REFUSALS = {
+    "risk-alias": SERIES_PASS_REFUSAL,
+    "domain-alias": SERIES_PASS_REFUSAL,
+    "copy-code": SERIES_PASS_REFUSAL,
+    "current-code": SERIES_CHECK_REFUSAL,
+    "plan-alias": SERIES_CHECK_REFUSAL,
+}
+
+
+@pytest.mark.parametrize("damage", list(SERIES_ACCESS_REFUSALS))
+def test_series_copy_alias_code_or_binding_replacement_is_refused_before_donor(
+    damage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, opened = _series_world(100)
+    length = SERIES_FRAME.milliseconds
+    _add_bar(world, opened)
+    finance = world.finance()
+    held = _series_row(world)
+    copy = vars(quality_source)["_SERIES_PASS_COPY"]
+    check = _cell(copy, "current")
+    codes = (copy.__code__, check.__code__)
+    calls: list[object] = []
+
+    def donor(*args: object, **_kwargs: object) -> object:
+        calls.append(args)
+        raise AssertionError("series copy donor executed")
+
+    with monkeypatch.context() as patch:
+        if damage == "risk-alias":
+            patch.setattr(owned_source, "_SERIES_PASS_COPY", donor)
+        elif damage == "domain-alias":
+            patch.setattr(quality_source, "_SERIES_PASS_COPY", donor)
+        elif damage == "copy-code":
+            size = len(copy.__closure__ or ())
+            _taint_row_function_code(patch, copy, _closure_code_donor(size), calls)
+        elif damage == "current-code":
+            size = len(check.__closure__ or ())
+            _taint_row_function_code(patch, check, _closure_code_donor(size), calls)
+        else:
+            patch.setattr(quality_source, "_require_checked_market_plan", donor)
+        with pytest.raises(TypeError) as caught:
+            _add_bar(world, opened + length)
+    assert str(caught.value) == SERIES_ACCESS_REFUSALS[damage]
+    assert calls == []
+    assert (copy.__code__, check.__code__) == codes
+    assert vars(quality_source)["_SERIES_PASS_COPY"] is copy
+    assert vars(owned_source)["_SERIES_PASS_COPY"] is copy
+    _assert_series_recovers(world, finance, held, opened + 2 * length)
+    assert calls == []

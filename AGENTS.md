@@ -820,6 +820,12 @@ they stay where Claude Code keeps them and on claude.ai.
 
 - A new typed audit-record producer updates its exact constructor-site registry in the same source delivery. Bind each added site to its actual closed verb/actor/context; preserve existing sole-writer and activation guards. A legitimate new TEST caller is no permission for account activation, a wildcard site or a weakened source scanner.
 
+- Retain the original Clock and entropy owners, defining operations, code and source namespace on open; check them before and after each captured consumption. A substituted owner or operation must be refused before its value affects custody. Native factories separately require the original SystemClock and os.urandom; initial test dependency injection remains DATA, never production authority.
+
+- Source postchecks run on success and failure; latch a changed source independently while preserving the actual caught primary error identity. Pass that actual error explicitly, never infer it from an ambient sys.exception() handler; record a secondary source failure with a fixed nonsecret note. Missing required defining operations use an exact lookup sentinel and typed refusal, not broad AttributeError suppression.
+
+- Resolve instance storage against the original instance during static introspection. Looking up __dict__ on its class can select the metaclass descriptor for a supported slotted collaborator. Treat genuine absent instance storage as absent, preserve owner/method/code guards, and test both ordinary and slotted original collaborators before interpreting a normalized open refusal.
+
 ## 5. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

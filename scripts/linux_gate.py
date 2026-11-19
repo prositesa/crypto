@@ -7978,16 +7978,18 @@ def _router_role_run(
     # S2 (lesson 75; Root Q2/Q3, R1/R2): the read-only census of the literal Root .3 after the
     # unchanged check_target and the exact pack, BEFORE the first router effect. A refusal
     # creates nothing, so no host CLEAN and no source-guard row follow. Its declaration
-    # table covers exactly the installed-role cases; the release case has none.
-    if job.root_control in _ROOT_ROLE_CASES:
-        remote_precondition_census(
-            link,
-            staging,
-            case=job.root_control,
-            declare=lambda: _precondition_declared_role(job.root_control, source),
-            bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
-            evidence=run_dir / PRECONDITION_EVIDENCE,
-        )
+    # table covers exactly the installed-role cases. A Root case without a reviewed
+    # declaration (the release case) refuses here, before mkrun; it is never skipped.
+    if job.root_control not in _ROOT_ROLE_CASES:
+        raise PreconditionRefusedError(("DECLARATION",), "before the installed-role mkrun")
+    remote_precondition_census(
+        link,
+        staging,
+        case=job.root_control,
+        declare=lambda: _precondition_declared_role(job.root_control, source),
+        bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
+        evidence=run_dir / PRECONDITION_EVIDENCE,
+    )
     creation: dict[str, Any] = {}
     result: dict[str, Any] | None = None
     removed = False
@@ -8275,11 +8277,10 @@ def router_role_inner_main(run: str) -> int:
         lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
         # The pure definitions module loads first, so S3 reads ITS declaration and readers.
         module = _root_role_module()
-        census = (
-            _root_role_precondition_census(run, job.root_control, module)
-            if job.root_control in _ROOT_ROLE_CASES
-            else None
-        )
+        if job.root_control not in _ROOT_ROLE_CASES:
+            # No reviewed S3 declaration (the release case): refuse before the fence, never skip.
+            raise PreconditionRefusedError(("DECLARATION",), "control before the fence")
+        census = _root_role_precondition_census(run, job.root_control, module)
         fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
         pins = {
             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()

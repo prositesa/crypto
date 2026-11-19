@@ -33,6 +33,17 @@ from scripts.linux_gate import EXIT_GREEN, EXIT_INFRA, RouterJob, RouterLink, Ro
 LABEL = "L1"
 KEY = "c" * 64
 TARGET = RouterTarget("root@172.31.0.3", 22, "")
+
+
+def _forged_target(host: object, port: object) -> RouterTarget:
+    """A target the closed selector's constructor refuses (Root 2026-11-09), built field by field
+    so the S2 census's own literal-target check is still exercised on it (defence in depth)."""
+    target = object.__new__(RouterTarget)
+    for name, value in (("host", host), ("port", port), ("identity", ""), ("name", "test")):
+        object.__setattr__(target, name, value)
+    return target
+
+
 PREFIX = f"export PATH={gate.ROUTER_SYSTEM_PATH} && "
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"
 CASES = (control.ROLE_CASE, control.METADATA_CASE, control.ADV12_CASE)
@@ -1444,15 +1455,17 @@ def _refused_before_mkrun(s2: _S2, case: str, words: list[str]) -> dict[str, Any
 @pytest.mark.parametrize(
     "target",
     [
-        RouterTarget("root@172.31.0.4", 22, ""),
-        RouterTarget("root@172.31.0.3", 2222, ""),
-        RouterTarget("root@172.31.0.3", port=True),  # a bool is never the int port 22
-        RouterTarget("trader@172.31.0.3", 22, ""),
+        _forged_target("root@172.31.0.4", 22),
+        _forged_target("root@172.31.0.3", 2222),
+        _forged_target("root@172.31.0.3", port=True),  # a bool is never the int port 22
+        _forged_target("trader@172.31.0.3", 22),
     ],
 )
 def test_s2_sends_the_census_only_to_the_literal_root_3_on_int_port_22(
     s2: _S2, target: RouterTarget
 ) -> None:
+    with pytest.raises(gate.UsageError):  # The closed selector refuses it at construction.
+        RouterTarget(target.host, target.port, "")
     s2.link = RouterLink(target, "ssh", "scp", s2.router)
     _refused_before_mkrun(s2, control.ADV12_CASE, ["TARGET"])
     assert s2.router.kinds == ["probe"]  # the unchanged check_target only; no census sent

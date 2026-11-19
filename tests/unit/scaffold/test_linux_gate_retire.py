@@ -30,6 +30,17 @@ from scripts.linux_gate import EXIT_GREEN, EXIT_INFRA, RouterLink, RouterTarget,
 
 RUN = "ROOT-SI9-ADV12-D856-R2-ARM-A--role-b9a7bf04603a4c8d4fe0b20efac2b0cb"
 TARGET = RouterTarget("root@172.31.0.3", 22, "")
+
+
+def _forged_target(host: object, port: object) -> RouterTarget:
+    """A target the closed selector's constructor refuses (Root 2026-11-09), built field by field
+    so the retirement's own link check is still exercised on it (defence in depth)."""
+    target = object.__new__(RouterTarget)
+    for name, value in (("host", host), ("port", port), ("identity", ""), ("name", "test")):
+        object.__setattr__(target, name, value)
+    return target
+
+
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"
 PREFIX = f"export PATH={gate.ROUTER_SYSTEM_PATH} && "
 # The measured C-SB-ADV12-1 custody line of the d856 raw log (root-role.log 881d2060...).
@@ -76,8 +87,10 @@ UNCHANGED = {
     "_root_role_fetch": "d253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430",
     # The two reviewed precondition-census sites (Root Q8 lease, R1/R2): S2 before the remote
     # mkrun and S3 before the fence; test_linux_gate_precondition.py pins their order.
-    "_router_role_run": "bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96",
-    "router_role_inner_main": "f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a",
+    # Train56 integration: both sites carry exactly main's closed-target-selector change (PR206:
+    # check_link first; the target check after the job read names the target), nothing else.
+    "_router_role_run": "6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67",
+    "router_role_inner_main": "03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269",
     "_root_role_remove_marker": "1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d",
     "_root_role_uncertain": "702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94",
     "_root_role_release": "00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e",
@@ -93,7 +106,8 @@ UNCHANGED = {
     "RouterLock": "27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9",
     "ROUTER_SIDE": "63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc",
     "validate_root_role_run": "37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f",
-    "check_target": "e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2",
+    # PR206: the expected host name is the link target's own (test, test2 or test3).
+    "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
 }
 # The executed bytes of the unchanged cleanup courier at d85690a4d.
 CLEAN_SHA256 = "173d4865383a46f731d06fa954909311df822f7cf4372874e68ddbdd1ca5ea51"
@@ -1143,7 +1157,9 @@ def test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_contai
     assert "EVIDENCE" in capsys.readouterr().out
     renamed.rename(evidence)
     elsewhere = _Trader(census=_census_answer())
-    link = RouterLink(RouterTarget("root@172.31.0.4", 22, ""), "ssh", "scp", elsewhere)
+    with pytest.raises(UsageError):  # The closed selector refuses it at construction already.
+        RouterTarget("root@172.31.0.4", 22, "")
+    link = RouterLink(_forged_target("root@172.31.0.4", 22), "ssh", "scp", elsewhere)
     monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
     assert gate.router_role_retire_main("census", RUN, evidence, None) == EXIT_INFRA
     assert elsewhere.calls == []
@@ -1710,7 +1726,9 @@ def test_the_retirement_refuses_any_port_but_22_before_contact(
     """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
     before = _snapshot(evidence)
     elsewhere = _Trader(census=_census_answer())
-    link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+    with pytest.raises(UsageError):  # The closed selector refuses it at construction already.
+        RouterTarget("root@172.31.0.3", port, "")
+    link = RouterLink(_forged_target("root@172.31.0.3", port), "ssh", "scp", elsewhere)
     monkeypatch.setattr(RouterLink, "default", classmethod(lambda _cls: link))
     assert gate.router_role_retire_main("census", RUN, evidence, None) == EXIT_INFRA
     assert elsewhere.calls == []  # no probe, no copy, no remote command

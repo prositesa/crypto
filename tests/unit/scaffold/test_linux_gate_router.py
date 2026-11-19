@@ -3177,7 +3177,9 @@ def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
 
     monkeypatch.setattr(gate, "_router_role_run", failed)
     monkeypatch.setattr(gate, "_router_run", ordinary)
-    link = cast("gate.RouterLink", object())
+    # Train56: as its installed-role sibling since the closed selector (PR206), the INFRA summary
+    # names its container, so the link is a real one to TARGET (its runner is never called).
+    link = gate.RouterLink(TARGET, "ssh", "scp", cast("gate.RouterRunner", ordinary))
     code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-adv12"), link)
     summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     assert code == gate.EXIT_INFRA
@@ -3189,6 +3191,8 @@ def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
         "native_case": "sbox-installed-adv12",
         "pytest_leg_accepted": False,
         "phase_accepted": False,
+        "head": gate.git_head(),
+        "target": gate.target_record(TARGET),  # an INFRA result names its container
     }
 
 

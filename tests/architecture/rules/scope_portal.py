@@ -87,7 +87,7 @@ def pinned_portal_http_stream_grants(
     )
 
 
-# L12/B11: original private read and one original HUMAN provider disable.
+# L12/B11: original private read, one HUMAN disable, and fresh public health.
 # Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
 # mandatory in test_tripwires; the socket import grants no second transport.
 PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
@@ -104,8 +104,9 @@ PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
         "SCOPE-NET",
         "calls open_unix_connection",
         EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
-        "Exactly two owned callsites to the same selected protected native Core endpoint: "
-        "original private-portal/v1 read and one original AdminWriteV2 provider.disable only; "
+        "Exactly three owned callsites to the same selected protected native Core endpoint: "
+        "original private-portal/v1 read, one original AdminWriteV2 provider.disable, and "
+        "one fresh original HealthRequest/HealthReply v1 public liveness exchange only; "
         "fresh original device/hash-CSRF after peer await, no-await to its fixed frame, "
         "correlation, EOF, peer rechecks, owned cleanup and no retry.",
     ),

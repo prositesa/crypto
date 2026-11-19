@@ -450,7 +450,7 @@ def test_finite_two_role_data_restores_original_parent_tuple_in_nested_owners(
                     for row, canonical in zip(app._SOURCES, original, strict=True)
                     if row is not canonical
                 ]
-                assert rows == ["read", "disable"]
+                assert rows == ["read", "disable", "health"]
             assert app._SOURCES is parent
             app._sources()
         assert app._SOURCES is original

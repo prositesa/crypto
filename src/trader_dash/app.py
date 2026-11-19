@@ -145,6 +145,7 @@ def _security_operation(name: str) -> FunctionType:
 
 def _sources(*owners: object) -> None:
     _held(condition=_SAFE_HEADERS is _SAFE_RESPONSE[2] and _SAFE_BODY is _SAFE_RESPONSE[3])
+    _held(condition=_HEALTH_HEADERS is _HEALTH_RESPONSE[2] and _HEALTH_RESPONSE[3] == b"")
     for function, code, bindings in _FUNCTIONS:
         if function.__code__ is not code or any(
             function.__globals__.get(key, _ABSENT) is not value for key, value in bindings
@@ -189,9 +190,13 @@ class _Input:
         facts = policy.RequestFacts(
             method=scope["method"],
             kind=(
-                policy.RequestKind.WRITE
-                if path == PAIR_PATH or _disable_route(path)
-                else policy.RequestKind.READ
+                policy.RequestKind.HEALTHZ
+                if path == "/healthz"
+                else (
+                    policy.RequestKind.WRITE
+                    if path == PAIR_PATH or _disable_route(path)
+                    else policy.RequestKind.READ
+                )
             ),
             host=headers.get("host"),
             origin=headers.get("origin"),
@@ -262,6 +267,7 @@ class _HTTP:
     def __init__(self, security: PortalSecurity, client: PortalCoreClient) -> None:
         _sources()
         _initialize_safe_response()
+        _initialize_health_response()
         _held(condition=type(security) is PortalSecurity and type(client) is PortalCoreClient)
         self._security = self._original_security = security
         self._client = self._original_client = client
@@ -316,11 +322,72 @@ class _HTTP:
         return _Reply(canonical_bytes({"csrf": reply.csrf}), pair=reply)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:
+        if value.path == "/healthz":
+            return await self._health(value, receive)
         if value.path == PAIR_PATH:
             return await self._pair(value, receive)
         if _disable_route(value.path):
             return await self._disable(value, receive)
         return await self._get(value, receive)
+
+    def _health_check(self) -> None:
+        self._check()
+        try:
+            core_source._health_sources()  # noqa: SLF001 -- Original defining wire/source check, never a cached liveness verdict.
+        except ValueError:
+            raise PortalHTTPHeldError from None
+
+    async def _health(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.healthz(value.facts):
+            await _body(receive, 0)
+            self._check()
+            try:
+                state = await self._client.health()
+            except ValueError:
+                self._check()
+                return _Reply(b"", status=503)
+            self._health_check()
+            _held(condition=type(state) is str and state in ("STARTING", "RUNNING", "STOPPING"))
+            return _Reply(b"", status=200 if state == "RUNNING" else 503)
+
+    async def _health_send(self, value: _Input, reply: _Reply, send: Send) -> None:
+        self._health_check()
+        _held(condition=reply.body == b"" and reply.status in (200, 503) and reply.pair is None)
+        for message in (
+            {
+                "type": "http.response.start",
+                "status": reply.status,
+                "headers": list(_HEALTH_HEADERS),
+            },
+            {"type": "http.response.body", "body": b""},
+        ):
+            self._health_check()
+            with self._security.healthz(value.facts):
+                await send(cast("Message", message))
+            self._health_check()
+
+    async def _health_refused(self, send: Send, status: int) -> None:
+        function, code, headers, body = _HEALTH_RESPONSE
+        if function.__code__ is not code:
+            raise PortalHTTPHeldError
+        await cast("Awaitable[None]", function(send, status, headers, body))
+
+    async def _public_refused(self, scope: Scope, send: Send, status: int) -> None:
+        if scope.get("path") == "/healthz" and status == _UNAVAILABLE:
+            await cast("Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, status))
+        else:
+            await _error(send, status)
+
+    async def _public_failed(
+        self, scope: Scope, send: Send, primary: BaseException, *, started: bool
+    ) -> None:
+        if scope.get("path") != "/healthz":
+            await self._failed(send, primary, started=started)
+        elif not started:
+            try:
+                await cast("Awaitable[None]", _HTTP_HEALTH_REFUSED.original()(self, send, 503))
+            except BaseException as secondary:
+                raise primary from secondary
 
     async def _disable(self, value: _Input, receive: Receive) -> _Reply:
         with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
@@ -352,6 +419,9 @@ class _HTTP:
         _security_operation("_private")(self._security, token, reply.csrf, include_cookie=True)
 
     async def _send(self, value: _Input, reply: _Reply, send: Send) -> None:
+        if value.path == "/healthz":
+            await self._health_send(value, reply, send)
+            return
         self._check()
         headers = [
             (k.lower().encode("ascii"), v.encode("ascii"))
@@ -386,7 +456,15 @@ class _HTTP:
 
     def _admit(self, scope: Scope) -> _Input:
         value = _Input.of(scope)
-        if value.path == PAIR_PATH:
+        if value.path == "/healthz":
+            with self._security.healthz(value.facts):
+                if (
+                    value.query
+                    or value.headers.get("content-length", "0") != "0"
+                    or "transfer-encoding" in value.headers
+                ):
+                    self._refuse(policy.RequestRefusal.MALFORMED)
+        elif value.path == PAIR_PATH:
             _security_operation("_initial_metadata")(
                 self._security, value.facts, value.path, PAIR_PATH
             )
@@ -435,11 +513,14 @@ class _HTTP:
         except AdmissionRefusedError as error:
             if started:
                 raise
-            await _error(send, error.event.status)
+            await cast(
+                "Awaitable[None]",
+                _HTTP_PUBLIC_REFUSED.original()(self, scope, send, error.event.status),
+            )
         except (PortalHTTPHeldError, CustodyHeldError, PortalCoreRefusedError):
             if started:
                 raise
-            await _error(send, 503)
+            await cast("Awaitable[None]", _HTTP_PUBLIC_REFUSED.original()(self, scope, send, 503))
         except (ValueError, TypeError, UnicodeError, TimeoutError):
             if started:
                 raise
@@ -449,7 +530,10 @@ class _HTTP:
             except AdmissionRefusedError as error:
                 await _error(send, error.event.status)
         except BaseException as primary:
-            await self._failed(send, primary, started=started)
+            await cast(
+                "Awaitable[None]",
+                _HTTP_PUBLIC_FAILED.original()(self, scope, send, primary, started=started),
+            )
             raise
         finally:
             if acquired:
@@ -520,6 +604,27 @@ def _initialize_safe_response() -> None:
         and code is _safe_error.__code__
         and headers == expected
         and body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
+    )
+
+
+def _initialize_health_response() -> None:
+    http_source_declarations()
+    expected = (
+        *(
+            (key.lower().encode("ascii"), value.encode("ascii"))
+            for key, value in policy.response_headers(policy.ResponseKind.HEALTHZ)
+        ),
+        (b"content-type", b"application/json"),
+        (b"content-length", b"0"),
+    )
+    http_source_declarations()
+    _sources()
+    function, code, headers, body = _HEALTH_RESPONSE
+    _held(
+        condition=function is _safe_error
+        and code is _safe_error.__code__
+        and headers == expected
+        and body == b""
     )
 
 
@@ -600,6 +705,7 @@ class _Runtime:
     def __init__(self, path: Path) -> None:
         _sources()
         _initialize_safe_response()
+        _initialize_health_response()
         self._path = path
         self._custody: DeviceCustody | None = None
         self._pair: PortalPairingServer | None = None
@@ -644,6 +750,12 @@ class _Runtime:
             raise PortalHTTPHeldError
         return owned
 
+    async def _health_refused(self, send: Send, status: int) -> None:
+        function, code, headers, body = _HEALTH_RESPONSE
+        if function.__code__ is not code:
+            raise PortalHTTPHeldError
+        await cast("Awaitable[None]", function(send, status, headers, body))
+
     async def _refused(
         self, send: Send, error: PortalHTTPHeldError | CustodyHeldError | AdmissionRefusedError
     ) -> None:
@@ -681,14 +793,24 @@ class _Runtime:
         except (PortalHTTPHeldError, CustodyHeldError, AdmissionRefusedError) as error:
             if started:
                 raise
-            await cast("Awaitable[None]", _RUNTIME_REFUSED.original()(self, send, error))
+            if scope.get("path") == "/healthz" and (
+                type(error) is not AdmissionRefusedError or error.event.status == _UNAVAILABLE
+            ):
+                await cast("Awaitable[None]", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503))
+            else:
+                await cast("Awaitable[None]", _RUNTIME_REFUSED.original()(self, send, error))
         except BaseException as primary:
             if not started:
                 try:
-                    await cast(
-                        "Awaitable[None]",
-                        _RUNTIME_REFUSED.original()(self, send, PortalHTTPHeldError()),
-                    )
+                    if scope.get("path") == "/healthz":
+                        await cast(
+                            "Awaitable[None]", _RUNTIME_HEALTH_REFUSED.original()(self, send, 503)
+                        )
+                    else:
+                        await cast(
+                            "Awaitable[None]",
+                            _RUNTIME_REFUSED.original()(self, send, PortalHTTPHeldError()),
+                        )
                 except BaseException as secondary:
                     raise primary from secondary
             raise
@@ -866,8 +988,20 @@ _SAFE_RESPONSE: Final = (
     _SAFE_HEADERS,
     _SAFE_BODY,
 )
+_HEALTH_HEADERS: Final = (*_SAFE_HEADERS[:-1], (b"content-length", b"0"))
+_HEALTH_RESPONSE: Final = (
+    cast("FunctionType", _safe_error),
+    _safe_error.__code__,
+    _HEALTH_HEADERS,
+    b"",
+)
+_UNAVAILABLE: Final = 503
 _SAFE_REFUSAL: Final = _Operation.of(PortalSecurity, "_refuse")
 _RUNTIME_REFUSED: Final = _Operation.of(_Runtime, "_refused")
+_RUNTIME_HEALTH_REFUSED: Final = _Operation.of(_Runtime, "_health_refused")
+_HTTP_HEALTH_REFUSED: Final = _Operation.of(_HTTP, "_health_refused")
+_HTTP_PUBLIC_REFUSED: Final = _Operation.of(_HTTP, "_public_refused")
+_HTTP_PUBLIC_FAILED: Final = _Operation.of(_HTTP, "_public_failed")
 _HTTP_ADMIT: Final = _Operation.of(_HTTP, "_admit")
 _HTTP_BEGIN_CLOSE: Final = _Operation.of(_HTTP, "begin_close")
 _CLIENT_CLOSE: Final = _Operation.of(PortalCoreClient, "close")
@@ -885,6 +1019,8 @@ _SOURCES: Final = tuple(
                 "_read_current",
                 "paired_read",
                 "paired_write",
+                "_health_current",
+                "healthz",
                 "_ordinary",
                 "_cookie",
                 "_call",
@@ -898,8 +1034,9 @@ _SOURCES: Final = tuple(
         ),
         (PortalSecurity.paired_read, ("__wrapped__",)),
         (PortalSecurity.paired_write, ("__wrapped__",)),
-        (PortalCoreClient, ("__init__", "read", "disable", "begin_close", "close")),
-        (core_source, ("_disable_sources",)),
+        (PortalSecurity.healthz, ("__wrapped__",)),
+        (PortalCoreClient, ("__init__", "read", "disable", "health", "begin_close", "close")),
+        (core_source, ("_disable_sources", "_health_sources")),
         (PortalPairingServer, ("__init__", "start", "wait", "close")),
         (DeviceCustody, ("close",)),
         (device_source, ("open_portal_devices",)),
@@ -915,6 +1052,12 @@ _SOURCES: Final = tuple(
                 "_request",
                 "_pair",
                 "_disable",
+                "_health",
+                "_health_check",
+                "_health_send",
+                "_health_refused",
+                "_public_refused",
+                "_public_failed",
                 "_pair_current",
                 "_send",
                 "_admit",
@@ -932,6 +1075,7 @@ _SOURCES: Final = tuple(
                 "_binding",
                 "_prepare",
                 "_refused",
+                "_health_refused",
                 "__call__",
                 "_observe",
                 "_retire_request",
@@ -968,6 +1112,7 @@ _FUNCTIONS: Final = tuple(
         _error,
         _safe_error,
         _initialize_safe_response,
+        _initialize_health_response,
         _stop_http,
         _retain,
         _framework,

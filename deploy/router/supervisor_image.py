@@ -41,8 +41,14 @@ if TYPE_CHECKING:
     from deploy.router import supervisor as kernel_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
+ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
+ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+KERNEL_SHA: Final = "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
+_SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+)
+_SAFEBOX_PAIR_DECISION_WORDS: Final = 3
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -89,6 +95,7 @@ BRAINRUN_GID: Final = 1110
 BRAIN_STATE: Final = Path("/data/brain/state")
 BRAIN_LOGS: Final = Path("/data/brain/logs")
 BRAIN_ROLE: Final = Path("/run/brain/role")
+SBOX_HEALTH: Final = Path("/usr/local/bin/trader-sbox-health")
 CORE_BRAIN_LINK: Final = Path("/run/trader-brain")
 CORE_BRAIN_LINK_MODE: Final = 0o710
 SBREL: Final = Path("/run/trader-sbrel")
@@ -111,9 +118,10 @@ _VERSION_RAW_STATUS_MAX: Final = 0xFFFF
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
-_WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
+_WRAPPERS: Final[dict[str, Literal["vault", "ctl", "safebox"]]] = {
     "--wrapper-vault": "vault",
     "--wrapper-ctl": "ctl",
+    "--wrapper-safebox": "safebox",
 }
 _FINGERPRINT: Final = re.compile(
     r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE
@@ -182,10 +190,11 @@ class Kernel(Protocol):
     image_role_identity: Callable[[int], tuple[str, int, int, int, str]]
     ImageRoleNotLiveError: type[kernel_types.SupervisorError]
     sbox_mount_observation: Callable[[], bool]
+    workshop_mount_observation: Callable[[], bool]
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
-    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
+    run_sbox_bootstrap: Callable[..., int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
@@ -3180,9 +3189,21 @@ class SboxImportModule(Protocol):
     ) -> int: ...
 
 
-def _import_legacy(arguments: Sequence[str]) -> int:
-    """The explicit import command uses only the current native SBOX Root owner."""
-    kernel = load_kernel()
+class SboxInitModule(Protocol):
+    def run_init(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+    def open_init_metadata(self) -> tuple[int, int, int] | None: ...
+
+
+def _sbox_live_role(kernel: Kernel) -> Callable[[], Mapping[str, object]]:
+    """The current native LIVE sbox role record, rechecked on every call."""
 
     def live_role() -> Mapping[str, object]:
         with _role_transaction() as directory:
@@ -3195,6 +3216,13 @@ def _import_legacy(arguments: Sequence[str]) -> int:
                 raise ImageError("IMAGE sbox import role unavailable")
             return dict(record)
 
+    return live_role
+
+
+def _import_legacy(arguments: Sequence[str]) -> int:
+    """The explicit import command uses only the current native SBOX Root owner."""
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
     live_role()
     module = cast("SboxImportModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
     try:
@@ -3203,8 +3231,106 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
-def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
-    """Run the fixed Root SBOX import or the activated receipt-consistent VPS wrapper."""
+def _sbgk_identity(k: Kernel) -> str | None:
+    """ROLE=sbox start: the literal sbgk 1011 owner's own ADV-12 identity (ACK a17c8d43).
+
+    Called only after the observed /data/sb mount and the original IMAGE census, before FD3:
+    the first start creates the key once (owner-generated, Root custody), every start derives
+    it again and compares the immutable identity and any pinned row. None when it is ready,
+    else the owner's fixed HOLD/FROZEN word (the start stops: no FD3, no child, no health).
+    """
+    state = _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    try:
+        keyowner.ensure_identity(k, state, "sbgk", generate=True)
+    except keyowner.KeyOwnerHold as hold:
+        return str(hold.word)
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        return str(keyowner.HELD_CUSTODY)
+    return None
+
+
+def _sbox_init_pins(kernel: Kernel, state: object) -> None:
+    """Explicit init step 0: publish or hold the genuine sbgk/bench pin table (Q7).
+
+    A missing or changed identity, an unqualified bench transport or key mode is a fixed HOLD
+    word and the init stops before INIT_BASIS or INIT_INTENT exist.
+    """
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    pins = _image_module(ADV12_PINS, "_trader_adv12_pins")
+    try:
+        pins.publish_pins(kernel, state=state, keyowner=keyowner)
+    except (keyowner.KeyOwnerHold, pins.PinsHold) as hold:
+        sys.stderr.write("SBOX_INIT_PINS_" + str(hold.word) + "\n")
+        raise ImageError("IMAGE sbox init held") from None
+    except (OSError, ValueError, RuntimeError, kernel.SupervisorError):
+        raise ImageError("IMAGE sbox init held") from None
+
+
+def _sbox_init(arguments: Sequence[str]) -> int:
+    """The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).
+
+    The LIVE sbox role first, then the original IMAGE source authentication; its exact
+    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a
+    confirmed slot, READY or signing permission). safebox_state holds the native custody:
+    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.
+    """
+    if tuple(arguments) != ("init",):
+        raise ImageError("IMAGE safebox command refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    _sbox_init_pins(kernel, module)  # Step 0: no INIT_BASIS/INIT_INTENT without genuine pins.
+    try:
+        return module.run_init(
+            arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis
+        )
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE sbox init unconfirmed") from None
+
+
+class SboxPairModule(Protocol):
+    def run_pair(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+
+def _sbox_pair(arguments: Sequence[str]) -> int:
+    words = tuple(arguments)
+    if any(type(word) is not str for word in words) or not (
+        words == ("pair", "list")
+        or (
+            len(words) == _SAFEBOX_PAIR_DECISION_WORDS
+            and words[0] == "pair"
+            and words[1] in {"approve", "reject"}
+            and _SAFEBOX_PAIR_DISPLAY.fullmatch(words[2]) is not None
+        )
+    ):
+        raise ImageError("IMAGE pair arguments refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxPairModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    try:
+        return module.run_pair(words, clock=kernel.NativeClock(), live_role=live_role, basis=basis)
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE pair result unconfirmed") from None
+
+
+def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+    """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
+    if kind == "safebox":
+        if arguments and arguments[0] == "pair":
+            return _sbox_pair(arguments)
+        return _sbox_init(arguments)
     if kind == "vault" and arguments and arguments[0] == "import-legacy":
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
             raise ImageError("IMAGE sbox import command refused")
@@ -3357,7 +3483,7 @@ def _role_record(raw: bytes) -> dict[str, object]:
         set(record) != _ROLE_FIELDS
         or record["format"] != "trader.image-role.v1"
         or type(record["role"]) is not str
-        or record["role"] not in {"vps", "brain", "sbox"}
+        or record["role"] not in {"vps", "brain", "sbox", "workshop"}
         or type(record["stage"]) is not str
         or record["stage"] not in {"PENDING", "LIVE"}
     ):
@@ -3451,7 +3577,7 @@ def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
 
 def _prepare_role(role: str) -> None:
     k = load_kernel()
-    if role not in {"vps", "brain", "sbox"}:
+    if role not in {"vps", "brain", "sbox", "workshop"}:
         raise ImageError("IMAGE role refused")
     if role == "sbox":
         with suppress(OSError, k.SupervisorError):
@@ -3525,7 +3651,60 @@ def _require_live_role(k: Kernel, role: str) -> None:
             raise ImageError("IMAGE role unavailable")
 
 
-def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+def _sbox_health() -> None:
+    """Replace this process with the actual trader-sbox-health status reader.
+
+    Called only after the original _require_live_role(k, "sbox") role transaction; the
+    reader keeps its literal 30 s freshness contract and never claims READY by itself.
+    """
+    _regular(SBOX_HEALTH, 0, 0o755, read=False)
+    os.execve(SBOX_HEALTH, (str(SBOX_HEALTH),), _ENV)  # noqa: S606 -- Fixed root-owned IMAGE reader.
+
+
+def _health(k: Kernel, words: tuple[str, ...]) -> int:
+    """The vps liveness, or the SafeBox/workshop word only under its original live role check."""
+    if words == ("--health-sbox",):
+        _require_live_role(k, "sbox")
+        _sbox_health()
+        raise ImageError("IMAGE sbox health exec refused")
+    if words == ("--health-workshop",):
+        _require_live_role(k, "workshop")
+        return _workshop_health(k)
+    _require_live_role(k, "vps")
+    liveness(k)
+    return 0
+
+
+def _workshop_health(k: Kernel) -> int:
+    """ROLE=workshop health (ROOT_BENCH_LEAF_ACK Q-B7), after the live workshop role check.
+
+    Bounded and read only: the actual mount observation, then the existing export and the bench
+    owner's custody (``adv12_keyowner.workshop_health``). No derive, generation, census, probe,
+    key read, job or effect; it reports the export only (never READY) within the existing
+    Docker health timeout. A HOLD answers one fixed word and 78.
+    """
+    try:
+        mounted = k.workshop_mount_observation()
+    except (OSError, k.SupervisorError):
+        mounted = False
+    if not mounted:
+        sys.stderr.write("WORKSHOP_UNRESTORED_MOUNT\n")
+        return 78
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    try:
+        keyowner.workshop_health()
+    except keyowner.KeyOwnerHold as hold:
+        sys.stderr.write("WORKSHOP_HEALTH_" + str(hold.word) + "\n")
+        return 78
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        sys.stderr.write("WORKSHOP_HEALTH_" + str(keyowner.HELD_CUSTODY) + "\n")
+        return 78
+    sys.stdout.write("WORKSHOP_BENCH_EXPORTED\n")
+    return 0
+
+
+def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+    """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
     root = Path("/opt/sbox-bootstrap")
     for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
         info = directory.lstat()
@@ -3537,7 +3716,8 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         ):
             raise ImageError("IMAGE sbox bootstrap ancestry refused")
     _regular(root / "venv/bin/python", 0, 0o555, read=False)
-    census = _object(_regular(root / "source.json", 0, 0o444))
+    source = _regular(root / "source.json", 0, 0o444)
+    census = _object(source)
     if (
         set(census) != {"format", "files", "source_files", "source_bytes"}
         or census["format"] != "trader.sbox-bootstrap-source.v1"
@@ -3601,6 +3781,25 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         or "trader_safebox/bootstrap.py" not in expected
     ):
         raise ImageError("IMAGE sbox bootstrap census differs")
+    return source
+
+
+def _sbox_metadata(k: Kernel, *, mounted: bool) -> tuple[int, int, int] | None:
+    """Root-open the finalized init records for slots 4/5/6, or None (no-binding start).
+
+    Opened by Root BEFORE the child drops to 1010; any refusal keeps the existing UNRESTORED
+    maintenance start (no metadata), never a normal start or READY.
+    """
+    if not mounted:
+        return None
+    try:
+        module = cast(
+            "SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+        )
+        return module.open_init_metadata()
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        sys.stderr.write("SBOX_INIT_METADATA_REFUSED\n")
+        return None
 
 
 def _serve_sbox() -> int:
@@ -3612,6 +3811,11 @@ def _serve_sbox() -> int:
     if not mounted:
         sys.stderr.write("SBOX_UNRESTORED_MOUNT\n")
     _sbox_program()
+    if mounted:
+        held = _sbgk_identity(k)  # The owner's own identity, before FD3 is taken.
+        if held is not None:
+            sys.stderr.write("SBOX_SBGK_" + held + "\n")
+            return 78
     run = Path("/run/sbox-local")
     if not run.exists():
         run.mkdir(mode=0o700)
@@ -3624,10 +3828,72 @@ def _serve_sbox() -> int:
     ):
         raise ImageError("IMAGE sbox runtime refused")
     keys = k.take_root_key(3)
+    metadata = None
     try:
-        return k.run_sbox_bootstrap(keys)
+        metadata = _sbox_metadata(k, mounted=mounted)
+        if metadata is None:
+            return k.run_sbox_bootstrap(keys)
+        return k.run_sbox_bootstrap(keys, metadata)
     finally:
-        keys.close()
+        try:
+            keys.close()
+        finally:
+            for descriptor in metadata or ():
+                os.close(descriptor)
+
+
+def _bench_identity(k: Kernel) -> str | None:
+    """ROLE=workshop start: the literal bench 1210 owner's identity and its Root export.
+
+    Called only after the observed /data/si and /data/si-out mounts and the original IMAGE
+    census (ROOT_BENCH_LEAF_ACK S3/S4). None when exported (or already identically exported),
+    else the owner's fixed HOLD/FROZEN word.
+    """
+    state = _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+    keyowner = _image_module(ADV12_KEYOWNER, "_trader_adv12_keyowner")
+    try:
+        keyowner.workshop_first_start(k, state)
+    except keyowner.KeyOwnerHold as hold:
+        return str(hold.word)
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        return str(keyowner.HELD_CUSTODY)
+    return None
+
+
+def _workshop_idle() -> int:
+    """No job runtime until SI14: wait for TERM, INT or HUP only, with no child; never READY."""
+    wanted = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP}
+    signal.pthread_sigmask(signal.SIG_BLOCK, wanted)
+    signal.sigwait(wanted)
+    return 0
+
+
+def _serve_workshop() -> int:
+    """ROLE=workshop (ROOT_BENCH_LEAF_ACK S3): the bench first start and export, then idle.
+
+    A vault key never belongs here; the mounts are observed before any effect, then the
+    census-authenticated bootstrap venv the owner probes run, then the owner. Unlike sbox there
+    is nothing to serve unmounted: every HOLD exits 78 with one fixed word (Q-B4), and only
+    a completed export idles (EXPORTED, never READY or SI14 completion).
+    """
+    if any(name in os.environ for name in ("TRADER_VAULT_KEY", "TRADER_VAULT_KEY_NEXT")):
+        sys.stderr.write("WORKSHOP_VAULT_KEY_REFUSED\n")
+        return 78
+    k = load_kernel()
+    try:
+        mounted = k.workshop_mount_observation()  # before any effect
+    except (OSError, k.SupervisorError):
+        mounted = False
+    if not mounted:
+        sys.stderr.write("WORKSHOP_UNRESTORED_MOUNT\n")
+        return 78
+    _sbox_program()  # the census-authenticated bootstrap venv the owner probes run
+    held = _bench_identity(k)
+    if held is not None:
+        sys.stderr.write("WORKSHOP_BENCH_" + held + "\n")
+        return 78
+    sys.stderr.write("WORKSHOP_BENCH_EXPORTED\n")
+    return _workshop_idle()
 
 
 def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.
@@ -3646,6 +3912,7 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words in {
                 ("--serve-sbox",),
                 ("--serve-brain",),
+                ("--serve-workshop",),
                 ("--serve",),
                 ("--serve", "--strict-modes-no"),
             }:
@@ -3654,6 +3921,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                     if words == ("--serve-sbox",)
                     else "brain"
                     if words == ("--serve-brain",)
+                    else "workshop"
+                    if words == ("--serve-workshop",)
                     else "vps"
                 )
                 if role == "sbox":
@@ -3663,6 +3932,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                 role_lease = _role_live(role)
             if words == ("--serve-sbox",):
                 return _serve_sbox()
+            if words == ("--serve-workshop",):
+                return _serve_workshop()
             if words in {("--serve-brain",), ("--health-brain",)} or (
                 words and words[0] == "--brain-control"
             ):
@@ -3671,10 +3942,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words and words[0] in _WRAPPERS:
                 return _wrapper(_WRAPPERS[words[0]], words[1:])
             k = load_kernel()
-            if words == ("--health",):
-                _require_live_role(k, "vps")
-                liveness(k)
-                return 0
+            if words in {("--health",), ("--health-sbox",), ("--health-workshop",)}:
+                return _health(k, words)
             if words == ("--hup",):
                 _require_live_role(k, "vps")
                 _, ssh_pid = liveness(k)

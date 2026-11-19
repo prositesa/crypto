@@ -95,6 +95,8 @@ RUN set -eux; \
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/
+# SI9 ADV-12 first-start key owners (sbgk 1011, bench 1210) and Root's init step-0 pin publication.
+COPY --chmod=0644 adv12_keyowner.py adv12_pins.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
 # The generated frozen context admits only the four hash-locked SafeBox wheels.
@@ -109,6 +111,12 @@ RUN set -eux; \
     groupadd --gid 1010 sbox; \
     useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \
     usermod --password '*' sbox; \
+    groupadd --gid 1011 sbgk; \
+    useradd --uid 1011 --gid 1011 --home-dir / --no-create-home --shell /usr/sbin/nologin sbgk; \
+    usermod --password '*' sbgk; \
+    groupadd --gid 1210 bench; \
+    useradd --uid 1210 --gid 1210 --home-dir / --no-create-home --shell /usr/sbin/nologin bench; \
+    usermod --password '*' bench; \
     python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv; \
     python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
         --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox \
@@ -122,7 +130,11 @@ COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
+# SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+# PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
+COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
 # L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
 COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
 

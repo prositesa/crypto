@@ -133,8 +133,11 @@ def test_halt_voids_live_in_the_guard_and_go_live_restores_it(tmp_path: Path) ->
 
 
 def test_main_serves_the_production_seams_built_from_the_store(tmp_path: Path) -> None:
-    assert "seams=production_seams()" in inspect.getsource(sbx.main)
+    # SI9 (1c7ed9bcb) routes main's normal serve through _serve_main, which hands the seams on.
+    assert "_serve_main(layout, clock, production_seams())" in inspect.getsource(sbx.main)
     assert "default_seams()" not in inspect.getsource(sbx.main)
+    assert "seams=seams)" in inspect.getsource(sbx._serve_main)
+    assert "default_seams()" not in inspect.getsource(sbx._serve_main)
     seams = sbx.production_seams()
     assert seams.guard_config is sbx.production_guard_config
     with book(tmp_path) as b:

@@ -71,6 +71,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, Position, PositionSide
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+from trader_domain.paper_financial import encode_financial
 from trader_domain.recon_model import ReadSet
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
@@ -463,10 +464,14 @@ async def _native_quote_case(
 
 
 def _native_quote_financial_record(case: "InitialCase") -> bytes:
-    """Detached actual native finance only; market/quality Root metadata may move."""
+    """Detached actual native finance only; market/quality Root metadata may move.
+
+    The cut is serialized by its original canonical financial codec: it legitimately
+    holds immutable mapping proxies, which a generic ``model_dump`` cannot serialize.
+    """
     cut = case.paper._financial_cut
     assert cut is not None
-    return canonical_bytes(cut.model_dump(mode="json"))
+    return encode_financial(cut)
 
 
 def _native_quote_collector(

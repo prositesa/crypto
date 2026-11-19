@@ -890,3 +890,20 @@ For an observed Root-child change, distinguish its governing marker and fixed ob
 2026-11-17 diagnostic stdout and external peer fixture: actual d54e cold child exited0 but temporary CANDLE_HISTORY_RAISE_ROWS output preceded its original JSON and broke json.loads; restore exact preobserver StageAfd2 and rerun ONLYfailedcold1, never weaken the parser. Actual Factory1aca reached same-HubREADY then native usdm_quote_statistics_24h unreadable; staticcause4fa2 proved absent external ticker/24hr route (404 is source-inferred, not captured runtime). Reuse original _declared_quote_statistics_peer with SAMEinitialtuple through actualclose; no Source/Hub/fact substitution. Fixture2typePASS115d; newruntimepending, preserve52/previous9 on their own source.
 
 2026-11-17 matching code kind at the original quote-return mutation: actual3b5e core_guard failed because the async donorCode was assigned to a synchronous function under Python3.14 warnings-as-errors, before the intended guard/donor0 assertions. Choose same-raise synchronous donor ONLYfor literalcore_guard; retain original asyncfunding/storealias/freevars/PY_RETURN/counter/assertions/finally/externalpeerthroughclose. No warningfilter/raiseswidening/productguardwaiver. Source6e528/Rootfinitefe819/strict3PASS; failed6runtimepending. Redundant typeguard and identityassert Optional typing repairs preserve exactnative-typeFIRST and sameactualservice close reference; oldREDsretained.
+
+### 2026-11-20 W1-S03 execution metadata: a definition image walked on every market event
+
+NativePaperExecution re-checked the Code/globals/closure/defaults of every function of 17 classes, all module
+bindings and 24 builtins (_execution_metadata), plus a 19-collaborator weak witness, an instance-dict retirement
+anchor and ~33 inline resume guards, on every public call and after every market event; paper_service reached it
+through a capsule (_service_execution_operation). DIAG-P5-COST4-PROF-A measured _current/_owner_current at 2.37 s
+inclusive (7.3% of the 32.5 s startup window) before _start_market was reached. Under
+SIMPLIFY-SELF-TAMPER-FENCES-20261119 all of it is removed with its donor-subject tests. Kept as plain code: the
+running-loop identity and closed/retiring refusal, one retained retirement Task (self._closing, excluded from
+pending and from its own gather), composition joins checked once at construction, the weak-owner, native-clock,
+usable-for-signing and occupancy origin-conflict refusals, the market observation loop and the _admit gate.
+
+Rule: a bool field re-read after an await is narrowed by mypy (warn_unreachable) to its pre-await value; read it
+through a small non-narrowing method (_is_closed) instead of a tuple-wrapping trick, and never drop the post-await
+check to silence the unreachable error. A MIXED test keeps its REAL half with a real fault (a failed original
+recovery Task), not a donated field.

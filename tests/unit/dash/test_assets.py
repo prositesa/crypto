@@ -1374,3 +1374,8 @@ def test_file_backed_runner_keeps_actual_command_failure_through_independent_cle
     assert len(owned) == 1
     assert set(after_failure) - set(before) == set(owned)
     assert before == after_restore
+
+
+def test_assets_pins_its_subject_constants() -> None:
+    assert ResponseKind.HASHED_STATIC.value == "HASHED_STATIC"
+    assert ResponseKind.SHELL.value == "SHELL"

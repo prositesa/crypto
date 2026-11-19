@@ -1378,3 +1378,7 @@ def test_initial_currentness_refusal_keeps_native_cleanup_secondary_and_once_deb
             await _healthy(value, rig)
 
     hubrig.run_hub(rig, scenario)
+
+
+def test_core_market_pins_its_subject_constants() -> None:
+    assert server.EVENT_QUEUE_LENGTH == 256

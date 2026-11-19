@@ -682,3 +682,8 @@ def test_declared_field_namespace_binding_refuses_before_foreign_call_and_restor
             assert restored == healthy
 
     asyncio.run(run())
+
+
+def test_core_pins_its_subject_constants() -> None:
+    assert ProviderId.CODEX_CLI.value == "codex_cli"
+    assert frozenset({0, 1002, 1003}) == server.CORE_PEER_UIDS

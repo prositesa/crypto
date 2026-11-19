@@ -2948,7 +2948,9 @@ async def _refresh_actual_manual_statistics(
     reads.hub._publisher.run_pass()
     assert not case.owner._works
     if before_top is not None:
-        assert _actual_manual_top_gate_ready(reads, key, before_top)
+        assert _actual_manual_top_gate_ready(reads, key, before_top), (
+            _actual_manual_top_gate_failure(reads, key, before_top)
+        )
 
 
 def _actual_manual_top_reception(reads: actor_cases._NativeHubReads, key: InstrumentKey) -> int:
@@ -3087,6 +3089,28 @@ def _actual_manual_top_gate_failure(
         }
     except Exception:  # noqa: BLE001 -- Metadata cannot replace the original bounded setup failure.
         detail["data_unknown"] = True
+    try:  # DIAG (revert): bounded peer push metadata, relative to now.
+        now = reads.clock.monotonic_ns()
+        detail["peer_trace"] = [
+            {
+                "path": row.get("path"),
+                "iters": row.get("iters"),
+                "frames": row.get("frames"),
+                "names": row.get("names"),
+                "last_count": row.get("last_count"),
+                "max_gap_ms": row.get("max_gap_ms"),
+                "max_send_ms": row.get("max_send_ms"),
+                "iter_age_ms": (now - row["last_ns"]) // 1_000_000 if "last_ns" in row else None,
+                "frame_age_ms": (now - row["last_frame_ns"]) // 1_000_000
+                if "last_frame_ns" in row
+                else None,
+                "closed": row.get("closed"),
+                "error": row.get("error"),
+            }
+            for row in list(loopback_peer.PEER_TRACE.values())[-16:]
+        ]
+    except Exception as error:  # noqa: BLE001 -- DIAG only.
+        detail["peer_trace"] = f"unknown {type(error).__name__}"
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)
 
 

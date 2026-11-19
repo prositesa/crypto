@@ -116,13 +116,25 @@ def synthetic_frame(name: str, now_ms: int, counter: int) -> str | None:
     return json.dumps({"stream": name, "data": data})
 
 
+PEER_TRACE: dict[int, dict[str, Any]] = {}  # DIAG (revert): bounded per-peer push metadata.
+
+
 async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:
     """Acknowledge every control message like the exchange does (any name) and push frames."""
     seen = 0
     names: list[str] = []
     counters: dict[str, int] = {}
+    row: dict[str, Any] = {"iters": 0, "frames": 0, "max_gap_ms": 0, "max_send_ms": 0}
+    if len(PEER_TRACE) < 32:
+        PEER_TRACE[id(peer)] = row
+    row["path"] = peer.request.path[:60]
     try:
         while not peer.finished.is_set():
+            start = clock.monotonic_ns()
+            if "last_ns" in row:
+                row["max_gap_ms"] = max(row["max_gap_ms"], (start - row["last_ns"]) // 1_000_000)
+            row["last_ns"] = start
+            row["iters"] += 1
             while seen < len(peer.received):
                 message = peer.received[seen]
                 seen += 1
@@ -130,11 +142,24 @@ async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:
                 reply, names = control_reply(control, names)
                 await peer.send_text(json.dumps(reply))
             now_ms = clock.now_utc_ns() // 1_000_000
-            for text in synthetic_frames(list(names), now_ms, counters):
+            texts = synthetic_frames(list(names), now_ms, counters)
+            row["names"] = len(names)
+            row["last_count"] = len(texts)
+            sent = clock.monotonic_ns()
+            for text in texts:
                 await peer.send_text(text)
+            done = clock.monotonic_ns()
+            row["max_send_ms"] = max(row["max_send_ms"], (done - sent) // 1_000_000)
+            if texts:
+                row["frames"] += len(texts)
+                row["last_frame_ns"] = done
             await asyncio.sleep(PUSH_EVERY_S)
     except ConnectionClosed:
+        row["closed"] = 1
         return
+    except BaseException as error:
+        row["error"] = f"{type(error).__name__}: {str(error)[:160]}"
+        raise
 
 
 def control_reply(control: dict[str, Any], names: list[str]) -> tuple[dict[str, object], list[str]]:

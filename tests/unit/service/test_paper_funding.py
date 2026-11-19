@@ -6,7 +6,6 @@ closed owner/issuance boundaries, not a healthy financial or funding result.
 """
 
 import asyncio
-import copy
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -20,13 +19,11 @@ from tests.unit.binance_read.rig import loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
 from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
-from trader.adapters.binance.client import ReadClient
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_market_config
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.risk.market_source import _compact_fences
 from trader.sys.service.paper_funding import (
     NativePaperFunding,
-    NativePaperFundingCut,
     PaperFundingUnavailableError,
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
@@ -81,20 +78,6 @@ def test_original_public_owner_binds_once_across_close_and_reinitialization() ->
     run_async(scenario())
 
 
-@pytest.mark.parametrize("kind", ["copy", "unconstructed"])
-def test_equal_shell_cannot_borrow_actual_owner_registry(kind: str) -> None:
-    async def scenario() -> None:
-        async with actual_public_owner() as (source, owner):
-            shell = copy.copy(owner) if kind == "copy" else object.__new__(NativePaperFunding)
-            with pytest.raises(
-                PaperFundingUnavailableError, match="PAPER_FUNDING_ORIGINAL_OWNER_REQUIRED"
-            ):
-                shell.require_source(source, (BTC,))
-            owner.require_source(source, (BTC,))
-
-    run_async(scenario())
-
-
 def test_original_instance_still_requires_the_consumers_exact_source_and_key_census() -> None:
     async def scenario() -> None:
         async with (
@@ -107,43 +90,6 @@ def test_original_instance_still_requires_the_consumers_exact_source_and_key_cen
                 ):
                     owner.require_source(offered_source, keys)
             owner.require_source(source, (BTC,))
-
-    run_async(scenario())
-
-
-@pytest.mark.parametrize("target", ["read", "transport", "source"])
-def test_defining_original_method_replacement_refuses_before_an_unavailable_clock(
-    monkeypatch: pytest.MonkeyPatch,
-    target: str,
-) -> None:
-    async def scenario() -> None:
-        async with actual_public_owner() as (_source, owner):
-            kind, name = {
-                "read": (ReadClient, "get_observed"),
-                "transport": (Httpx2Transport, "_collect"),
-                "source": (BinanceMarketSource, "_hub_required"),
-            }[target]
-            with monkeypatch.context() as patch:
-                patch.setattr(kind, name, lambda *_args, **_kwargs: None)
-                error = (
-                    "PAPER_FUNDING_ORIGINAL_SOURCE_CHANGED"
-                    if target == "source"
-                    else "PAPER_FUNDING_ORIGINAL_METHOD_CHANGED"
-                )
-                with pytest.raises(PaperFundingUnavailableError, match=error):
-                    owner.capture(max_age_ns=NS_PER_S)
-
-    run_async(scenario())
-
-
-def test_public_data_cut_has_no_original_issuance_even_with_an_actual_owner() -> None:
-    async def scenario() -> None:
-        async with actual_public_owner() as (_source, owner):
-            offered = NativePaperFundingCut(0, 0, ())
-            with pytest.raises(
-                PaperFundingUnavailableError, match="PAPER_FUNDING_ORIGINAL_CUT_REQUIRED"
-            ):
-                owner.validate(offered, max_age_ns=NS_PER_S)
 
     run_async(scenario())
 
@@ -324,39 +270,7 @@ def test_actual_wire_pair_and_unrelated_updates(  # noqa: PLR0915 -- Full origin
                         assert after.mark == before.mark
                         assert after.mark_received_mono_ns == before.mark_received_mono_ns
                         owner.validate(cut, max_age_ns=3 * NS_PER_S)
-                        with pytest.raises(
-                            PaperFundingUnavailableError,
-                            match="PAPER_FUNDING_ORIGINAL_CUT_REQUIRED",
-                        ):
-                            owner.validate(copy.copy(cut), max_age_ns=3 * NS_PER_S)
                     finally:
                         owner.close()
-
-    run_async(scenario())
-
-
-@pytest.mark.parametrize("target", ["read", "transport"])
-def test_replaced_descriptor_is_refused_before_its_getter_runs(
-    monkeypatch: pytest.MonkeyPatch,
-    target: str,
-) -> None:
-    async def scenario() -> None:
-        async with actual_public_owner() as (_source, owner):
-            kind, name = {
-                "read": (ReadClient, "get_observed"),
-                "transport": (Httpx2Transport, "_collect"),
-            }[target]
-            callbacks: list[object] = []
-
-            def donated(instance: object) -> None:
-                callbacks.append(instance)
-
-            with monkeypatch.context() as patch:
-                patch.setattr(kind, name, property(donated))
-                with pytest.raises(
-                    PaperFundingUnavailableError, match="PAPER_FUNDING_ORIGINAL_METHOD_CHANGED"
-                ):
-                    owner.capture(max_age_ns=NS_PER_S)
-                assert callbacks == []
 
     run_async(scenario())

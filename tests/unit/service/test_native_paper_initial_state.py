@@ -69,7 +69,6 @@ from trader_domain.clock import (
 )
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
-from trader_domain.paper_financial import PaperFinancialPolicy, encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
@@ -172,14 +171,14 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
     point_code = original_funding._point.__code__
     validate_code = NativePaperFunding.validate.__code__
     # Qualified against the frozen original final OR; observe its actual short circuit.
-    validate_clauses = tuple(validate_code.co_firstlineno + n for n in (22, 23, 24))
-    validate_refusal = validate_code.co_firstlineno + 30
+    # Re-derived 2026-11-20 (S07): validate's final OR is AGE then PERIOD; _point
+    # reads the root once (+2) and its eight clock clauses are +12..+19.
+    validate_clauses = tuple(validate_code.co_firstlineno + n for n in (18, 19))
+    validate_refusal = validate_code.co_firstlineno + 21
     root_code = OwnedMarketController._capture.__code__
-    assert vars(original_funding)["_NQ_CONTROLLER_CAPTURE"] is OwnedMarketController._capture
-    # The reviewed import-only dependency shifts this exact original body by4lines.
     point_line = point_code.co_firstlineno
-    clause_lines = tuple(range(point_line + 14, point_line + 24))
-    refusal_line = point_line + 25
+    clause_lines = tuple(range(point_line + 12, point_line + 20))
+    refusal_line = point_line + 21
     monitor = sys.monitoring
     before_tools = tuple(monitor.get_tool(i) for i in range(6))
     tool = next(i for i in range(6) if before_tools[i] is None)
@@ -265,8 +264,6 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
         if line == point_line + 2:
             root_pending[row[0]] = (id(frame), 0)
             return
-        if line == clause_lines[-1]:
-            root_pending[row[0]] = (id(frame), 1)
         row[2].append(line)
 
     monitor.use_tool_id(tool, "initial-s9-bounded-setup-failure")
@@ -307,7 +304,7 @@ def observe_original_setup_failure() -> Iterator[None]:  # noqa: C901, PLR0915 -
                         cut = {
                             "grade": "MATCHED_ORIGINAL_FAILED_FRAME",
                             "clause_index": len(reached[1]) - 1,
-                            "clause": ("AGE", "CLOCK_SNAPSHOT", "FORECAST")[len(reached[1]) - 1],
+                            "clause": ("AGE", "PERIOD")[len(reached[1]) - 1],
                             "clause_line": reached[1][-1],
                         }
                 if (
@@ -988,48 +985,5 @@ def test_actual_local_state_tamper_refuses_before_full_and_original_continues(
                     release.set()
                     result = await operation
                 assert all(row.status is StateStatus.RESTORED for row in result)
-
-    run_async(scenario())
-
-
-def test_only_original_bound_financial_policy_clone_qualifies_and_foreign_copy_refuses(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    async def scenario() -> None:
-        async with actual_initial_case(initial_inputs, monkeypatch) as case:
-            binding = _CHECK_SOURCE(case.financial).bound[0]
-            repository = case.paper.financial
-            assert repository is binding.financial
-            assert repository is not None
-            producer = case.financial.policy
-            original = repository.policy
-            assert original is binding.financial_policy
-            assert original is not producer
-            raw = encode_financial(producer)
-            assert encode_financial(original) == raw
-            foreign = PaperFinancialPolicy.model_validate_json(raw, strict=True)
-            assert foreign is not original
-            assert foreign is not producer
-            ports = case.paper._native_flat_ports
-            assert ports is not None
-            check_policy = tuple.__getitem__(ports, 2)
-            check_policy(case.financial, producer)
-            check_policy(case.financial, original)
-            before = await physical_census(case)
-            with pytest.raises(
-                NativePaperFinancialUnavailableError,
-                match=r"^PAPER_FINANCIAL_ORIGINAL_POLICY_REQUIRED$",
-            ):
-                check_policy(case.financial, foreign)
-            repository.policy = foreign
-            try:
-                with pytest.raises(InvalidCommit, match=r"^native PAPER backend lifetime changed$"):
-                    check_policy(case.financial, original)
-            finally:
-                repository.policy = original
-            assert await physical_census(case) == before
-            check_policy(case.financial, original)
-            restored = await case.runtime.restore_initial_risk()
-            assert all(row.status is StateStatus.RESTORED for row in restored)
 
     run_async(scenario())

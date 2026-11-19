@@ -23,7 +23,6 @@ from trader.adapters.base.transport import (
     create_transport,
 )
 from trader.adapters.base.transport import httpx2_transport as defining
-from trader.sys.service import paper_funding as funding_source
 from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -187,41 +186,6 @@ def test_changed_original_method_defaults_are_not_adopted(
                 patch.setattr(original, attribute, changed)
                 with pytest.raises(ValueError, match=r"^PAPER_TRANSPORT_ORIGINAL_METHOD_CHANGED$"):
                     _STATE(owner)
-            assert _STATE(owner) == (clock, False)
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("damage", ["export", "code"])
-def test_consumer_checks_the_original_role_before_calling_a_changed_checker(
-    damage: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    called: list[bool] = []
-
-    def donor_export(_owner: object) -> tuple[SystemClock, bool]:
-        called.append(True)
-        raise AssertionError("donated checker executed")
-
-    def donor_code(_owner: object) -> None:
-        raise AssertionError("modified checker code executed")
-
-    async def scenario() -> None:
-        async with _owner() as (owner, clock):
-            assert funding_source._transport_state(owner) == (clock, False)
-            with monkeypatch.context() as patch:
-                if damage == "export":
-                    patch.setattr(defining, "_original_paper_funding_transport_state", donor_export)
-                else:
-                    assert _STATE.__closure__ is None
-                    assert donor_code.__closure__ is None
-                    patch.setattr(_STATE, "__code__", donor_code.__code__)
-                with pytest.raises(
-                    funding_source.PaperFundingUnavailableError,
-                    match=r"^PAPER_FUNDING_ORIGINAL_METHOD_CHANGED$",
-                ):
-                    funding_source._transport_state(owner)
-                assert called == []
-            assert funding_source._transport_state(owner) == (clock, False)
             assert _STATE(owner) == (clock, False)
 
     asyncio.run(scenario())

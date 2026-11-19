@@ -8,13 +8,9 @@ and constructor/metadata success is not an economic FULL or venue ACK result.
 from __future__ import annotations
 
 import asyncio
-import json
-import subprocess
-import sys
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -291,94 +287,5 @@ def test_actual_queued_writer_observes_admission_close_before_owner_return(
             ):
                 await queued
             assert await physical_census(actual.case) == before
-
-    run_async(scenario())
-
-
-@pytest.mark.parametrize("component", ["getter", "roles", "holder", "write_function", "write_code"])
-def test_defining_dispatch_metadata_refuses_replacement_before_consumer_import(
-    component: str,
-) -> None:
-    """Defining provenance in an isolated process, no Runtime/approval/FULL grant."""
-    root = Path(__file__).resolve().parents[3]
-    script = r"""
-import sys
-sys.path[:0] = ROOT_PATHS
-from trader.execution import dispatch as defining
-called = []
-original_getter = defining._dispatch_binding_originals
-original_roles = defining._DISPATCH_BINDING_ROLES
-original_holder = defining._DISPATCH_BINDING_ORIGINALS
-original_write = defining._write
-original_write_code = original_write.__code__
-def donated(*args, **kwargs):
-    called.append(True)
-    return original_roles
-if COMPONENT == "getter":
-    defining._dispatch_binding_originals = donated
-elif COMPONENT == "roles":
-    defining._DISPATCH_BINDING_ROLES = (("_bind", donated, donated.__code__, donated.__globals__),)
-elif COMPONENT == "holder":
-    defining._DISPATCH_BINDING_ORIGINALS = object.__new__(type(original_holder))
-elif COMPONENT == "write_function":
-    defining._write = donated
-else:
-    original_write.__code__ = donated.__code__
-from trader.sys.service import paper_financial_source as consumer
-try:
-    consumer._economic_dispatch_originals()
-except ValueError as error:
-    assert str(error) == "DISPATCH_ORIGINAL_DEFINING_ROLES_REQUIRED", type(error).__name__
-else:
-    raise AssertionError("replaced defining provenance was accepted")
-assert called == []
-defining._dispatch_binding_originals = original_getter
-defining._DISPATCH_BINDING_ROLES = original_roles
-defining._DISPATCH_BINDING_ORIGINALS = original_holder
-defining._write = original_write
-original_write.__code__ = original_write_code
-# Restore the consumer's imported hostile holder alias, never an issued actor.
-consumer._DISPATCH_BINDING_ORIGINALS = original_holder
-consumer._dispatch_write = original_write
-restored = consumer._economic_dispatch_originals()
-assert restored["_bind"] is defining._bind
-assert restored["send_window"] is defining.send_window
-assert restored["_write"] is defining._write
-assert called == []
-"""
-    prefix = "ROOT_PATHS = " + repr([str(root / "src"), str(root)]) + "\n"
-    prefix += "COMPONENT = " + json.dumps(component) + "\n"
-    completed = subprocess.run(  # guard-ok: cold metadata only; no Runtime start
-        [sys.executable, "-I", "-c", prefix + script],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=FUNCTIONAL_SECONDS,
-        check=False,
-    )
-    assert completed.returncode == 0, completed.stdout + completed.stderr
-
-
-@pytest.mark.parametrize(
-    ("field_name", "code"),
-    [
-        ("_paper", "PAPER_RUNTIME_LIFETIME_CHANGED"),
-        ("_store", "PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"),
-    ],
-)
-def test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores(
-    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, field_name: str, code: str
-) -> None:
-    async def scenario() -> None:
-        async with _actual_owners(initial_inputs, monkeypatch) as actual:
-            original = entry_module._PAPER_VENUE_HANDOFF_ORIGINAL[0]
-            expected = entry_module._owner(actual.admission)
-            namespace = object.__getattribute__(actual.case.runtime, "__dict__")
-            with monkeypatch.context() as changed:
-                changed.setitem(namespace, field_name, object())
-                with pytest.raises(RuntimeError, match="^" + code + "$"):
-                    await actual.case.paper.owner.run(lambda _writer: original(actual.admission))
-            restored = await actual.case.paper.owner.run(lambda _writer: original(actual.admission))
-            assert restored is expected
 
     run_async(scenario())

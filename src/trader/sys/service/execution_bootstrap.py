@@ -214,7 +214,9 @@ def _paper_service_operations() -> paper_service.NativePaperServiceOperations:
         or sys.modules.get("trader.store.runtime") is not store_runtime
     ):
         raise RuntimeInputsUnavailableError("PAPER_SERVICE_BRIDGE_ORIGINALS_REQUIRED")
-    declaration = paper_clock_binding._PAPER_SERVICE_BRIDGE_ORIGINALS  # noqa: SLF001 -- Defining-issued fourth fixed Store capsule, no current-consumer snapshot.
+    # Defining-issued fourth fixed Store capsule, no current-consumer snapshot. Since DECISION
+    # CTL-BRIDGE-B-20261119 it exists only once the Service is defined; absence refuses below.
+    declaration = vars(paper_clock_binding).get("_PAPER_SERVICE_BRIDGE_ORIGINALS")
     kind = store_runtime._PaperServiceProviderDeclaration  # noqa: SLF001
     if type(declaration) is not kind or tuple.__len__(declaration) != len(
         ("tag", "namespace", "export", "image", "definitions", "operations", "checker")

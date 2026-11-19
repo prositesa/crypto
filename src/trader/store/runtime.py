@@ -946,6 +946,16 @@ def _make_paper_service_provider_completions() -> tuple[  # noqa: C901, PLR0915 
         if native_type(module) is not ModuleType or module.__class__ is not ModuleType:
             raise ValueError("PAPER_SERVICE_BRIDGE_DEFINING_MODULE_REQUIRED")
         namespace = native_vars(module)
+        # DECISION CTL-BRIDGE-B-20261119: only the binding's once-only trigger (reached only
+        # from the actual Service defining EOF) declares this capsule; no other caller does.
+        caller = sys._getframe(1)  # noqa: SLF001 -- Actual declaring frame, not caller-supplied metadata.
+        trigger = namespace.get("_DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS")
+        if (
+            (native_type(trigger) is not FunctionType or trigger.__class__ is not FunctionType)
+            or caller.f_globals is not namespace
+            or caller.f_code is not trigger.__code__
+        ):
+            raise ValueError("PAPER_SERVICE_BRIDGE_DEFINING_DECLARATION_REQUIRED")
         owner_kind = namespace.get("_PaperServiceCompletionBridge")
         bridge = namespace.get("_require_paper_service_completion")
         declaring = namespace.get("_DECLARE_NATIVE_PAPER_SERVICE_COMPLETION")

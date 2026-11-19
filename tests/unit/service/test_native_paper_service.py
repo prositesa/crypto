@@ -1166,6 +1166,134 @@ def test_closed_service_consumer_origin_refuses_before_constructor_and_restores_
     assert result.returncode == 0, (result.stdout, result.stderr)
 
 
+# DECISION CTL-BRIDGE-B-20261119: the Store's SERVICE_BRIDGE capsule exists only in a process
+# that actually defines the PAPER Service. Fresh child per case; nothing here stubs a module.
+_SERVICE_BRIDGE_DECLARATION = r"""
+import sys
+from pathlib import Path
+from types import FunctionType, ModuleType
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / 'src')]
+case = sys.argv[2]
+assert case in ('cold_ctl', 'forged', 'declared', 'missing_completion', 'changed_completion')
+# The actual cold ctl public route (what `ctl risk check` imports); it defines no Service.
+from trader.admin.ctl import market_real_wiring, market_source, paper_clock_binding
+from trader.admin.ctl import risk, risk_wiring, virtual_account
+from trader.store import runtime as store_runtime
+
+SERVICE = 'trader.sys.service.paper_service'
+binding = vars(paper_clock_binding)
+def closure(fn):
+    return dict(zip(fn.__code__.co_freevars, (c.cell_contents for c in fn.__closure__)))
+completed = closure(store_runtime._PAPER_SERVICE_PROVIDER_CANONICAL)['completed']
+collector = next(role[0] for name, role in tuple.__getitem__(completed['STORE'], 5)
+                 if name == 'collector')
+trigger = paper_clock_binding._DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS
+
+def refused(call, kind, expected):
+    try:
+        call()
+    except kind as failure:
+        assert str(failure) == expected, (type(failure), str(failure))
+    else:
+        raise AssertionError('bridge declaration or bridge read was adopted')
+
+def no_bridge():
+    assert SERVICE not in sys.modules
+    assert '_PAPER_SERVICE_BRIDGE_ORIGINALS' not in binding
+    assert 'SERVICE_BRIDGE' not in completed
+    assert collector(object()) is None  # The Store's existing no-bridge branch.
+
+def forged_store_call():
+    code = compile("__import__('sys').modules['trader.store.runtime']"
+                   "._DECLARE_PAPER_SERVICE_BRIDGE()", '<forged>', 'eval')
+    return FunctionType(code, binding)()  # Binding globals, but not the binding trigger.
+
+def module_frame_trigger(namespace):
+    exec(compile('paper_clock_binding._DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS()',
+                 '<forged>', 'exec'), namespace)
+
+no_bridge()
+if case == 'forged':
+    refused(trigger, RuntimeError, 'PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED')
+    refused(store_runtime._DECLARE_PAPER_SERVICE_BRIDGE, ValueError,
+            'PAPER_SERVICE_BRIDGE_DEFINING_DECLARATION_REQUIRED')
+    refused(forged_store_call, ValueError, 'PAPER_SERVICE_BRIDGE_DEFINING_DECLARATION_REQUIRED')
+    fake = ModuleType(SERVICE)
+    vars(fake)['paper_clock_binding'] = paper_clock_binding
+    sys.modules[SERVICE] = fake
+    try:
+        refused(lambda: module_frame_trigger(vars(fake)), RuntimeError,
+                'PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED')
+    finally:
+        assert sys.modules.pop(SERVICE) is fake  # Only the fake this child inserted.
+    no_bridge()
+if case != 'cold_ctl':
+    # The genuine Service definition declares the bridge exactly once, after any refusal.
+    from trader.sys.service import paper_service
+    declaration = binding['_PAPER_SERVICE_BRIDGE_ORIGINALS']
+    assert completed['SERVICE_BRIDGE'] is declaration
+    require = paper_service._service_bridge_operation('require')
+    ops = require()
+    assert type(ops) is paper_service.NativePaperServiceOperations
+    assert ops.kind is paper_service.NativePaperService
+    if case == 'declared':
+        refused(lambda: module_frame_trigger(vars(paper_service)), RuntimeError,
+                'PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED')
+        refused(store_runtime._DECLARE_PAPER_SERVICE_BRIDGE, ValueError,
+                'PAPER_SERVICE_BRIDGE_DEFINING_DECLARATION_REQUIRED')
+        refused(forged_store_call, ValueError,
+                'PAPER_SERVICE_BRIDGE_DEFINING_DECLARATION_REQUIRED')
+        assert binding['_PAPER_SERVICE_BRIDGE_ORIGINALS'] is declaration
+        assert completed['SERVICE_BRIDGE'] is declaration
+    elif case == 'missing_completion':
+        declared = closure(paper_clock_binding._require_paper_service_completion)['declared']
+        original = declared.pop('SERVICE')
+        try:
+            refused(require, RuntimeError, 'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')
+            # A DECLARED bridge never falls back to the Store's no-bridge None.
+            refused(lambda: collector(object()), RuntimeError,
+                    'PAPER_SERVICE_DEFINING_COMPLETION_REQUIRED')
+        finally:
+            declared['SERVICE'] = original
+    elif case == 'changed_completion':
+        original = paper_service._NATIVE_PAPER_SERVICE_COMPLETION
+        paper_service._NATIVE_PAPER_SERVICE_COMPLETION = tuple.__new__(type(original), original)
+        try:
+            refused(require, RuntimeError, 'PAPER_SERVICE_ORIGINAL_DEFINING_REQUIRE_REQUIRED')
+            refused(lambda: collector(object()), RuntimeError,
+                    'PAPER_SERVICE_ORIGINAL_DEFINING_REQUIRE_REQUIRED')
+        finally:
+            paper_service._NATIVE_PAPER_SERVICE_COMPLETION = original
+    assert require() is ops  # Genuine restoration keeps the same original operations.
+print('SERVICE-BRIDGE-CONTROL', case)
+"""
+
+
+@pytest.mark.parametrize(
+    "case", ["cold_ctl", "forged", "declared", "missing_completion", "changed_completion"]
+)
+def test_service_bridge_is_declared_only_by_the_actual_service_definition(case: str) -> None:
+    result = run_bounded(
+        [
+            sys.executable,
+            "-I",
+            "-X",
+            "utf8",
+            "-W",
+            "error",
+            "-c",
+            _SERVICE_BRIDGE_DECLARATION,
+            str(PROJECT_ROOT),
+            case,
+        ],
+        cwd=PROJECT_ROOT,
+        env=dict(os.environ),
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert result.stdout.splitlines()[-1:] == [f"SERVICE-BRIDGE-CONTROL {case}"], result.stdout
+
+
 def test_service_execution_factory_metadata_is_held_before_first_owner() -> None:
     operation = paper_service._service_execution_operation
     original = operation("construct")

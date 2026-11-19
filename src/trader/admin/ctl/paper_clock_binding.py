@@ -500,10 +500,46 @@ def _complete_paper_service_bridge() -> tuple[Callable[[], object], Callable[[],
 ) = _complete_paper_service_bridge()
 
 
-def _paper_service_bridge_origins() -> object:
-    from trader.store.runtime import _DECLARE_PAPER_SERVICE_BRIDGE  # noqa: PLC0415 -- Fourth fixed EOF completion; no consumer registers a class or callback.
+def _complete_paper_service_bridge_origins() -> Callable[[], None]:
+    """Once-only trigger of the Store's fourth fixed capsule; never a caller registration.
 
-    return _DECLARE_PAPER_SERVICE_BRIDGE()
+    DECISION CTL-BRIDGE-B-20261119: this module still defines and exports the capsule, but
+    only the actual Service defining EOF (module frame of trader.sys.service.paper_service,
+    after its own completion exists) triggers it. A process that never defines the PAPER
+    Service (the cold ``ctl risk check``) has no bridge and takes the Store's existing
+    no-bridge branch; a declared bridge without its Service completion still refuses.
+    """
+    namespace = globals()
+    exported = "_PAPER_SERVICE_BRIDGE_ORIGINALS"
+    service = "trader.sys.service.paper_service"
+    triggered: dict[str, bool] = {}
+
+    def declare() -> None:
+        module = sys.modules.get(service)
+        caller = sys._getframe(1)  # noqa: SLF001 -- Actual defining module frame, not caller-supplied metadata.
+        if (
+            triggered
+            or exported in namespace
+            or namespace.get("_DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS") is not declare
+            or type(module) is not ModuleType
+            or caller.f_globals is not vars(module)
+            or caller.f_code.co_name != "<module>"
+        ):
+            raise RuntimeError("PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED")
+        home = vars(module)
+        if (
+            type(home.get("NativePaperService")) is not type
+            or type(home.get("_require_native_paper_service")) is not FunctionType
+            or type(home.get("_NATIVE_PAPER_SERVICE_COMPLETION"))
+            is not home.get("_NativePaperServiceCompletion")
+        ):
+            raise RuntimeError("PAPER_SERVICE_BRIDGE_DECLARATION_REFUSED")
+        triggered["SERVICE"] = True  # Spent before the Store call: a failure never retries.
+        from trader.store.runtime import _DECLARE_PAPER_SERVICE_BRIDGE  # noqa: PLC0415 -- Fourth fixed EOF completion; no consumer registers a class or callback.
+
+        namespace[exported] = _DECLARE_PAPER_SERVICE_BRIDGE()
+
+    return declare
 
 
-_PAPER_SERVICE_BRIDGE_ORIGINALS = _paper_service_bridge_origins()
+_DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS = _complete_paper_service_bridge_origins()

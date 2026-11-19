@@ -2824,4 +2824,7 @@ def _complete_native_paper_service() -> tuple[
 
 
 _NATIVE_PAPER_SERVICE_COMPLETION, _require_native_paper_service = _complete_native_paper_service()
+# DECISION CTL-BRIDGE-B-20261119: the Store's SERVICE_BRIDGE capsule is declared only by this
+# actual Service defining EOF, once; a process that never defines the Service has no bridge.
+paper_clock_binding._DECLARE_PAPER_SERVICE_BRIDGE_ORIGINS()  # noqa: SLF001 -- Fixed zero-argument trigger; the binding checks this module frame.
 _service_bridge_operation("declare")()

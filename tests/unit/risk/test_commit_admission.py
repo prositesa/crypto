@@ -307,10 +307,11 @@ def test_a_changed_kill_state_or_aged_guard_facts_are_stale() -> None:
     root = _root(case, state=latched)
     assert _admit(case, answer, root, _moment(case)) == "KILL_STATE_CHANGED"
     assert current_restriction(_context(case), answer, root, _moment(case)) == "KILL_STATE_CHANGED"
-    assert (
-        commit_admission(_context(case, max_guard_age_ns=0), answer, _root(case), _moment(case))
-        == "GUARD_FACTS_AGED"
-    )
+    aged_guard = _context(case, max_guard_age_ns=0)
+    assert commit_admission(aged_guard, answer, _root(case), _moment(case)) == "GUARD_FACTS_AGED"
+    # The decision-time guard age belongs to the commit, not to its later dispatch (mutant:
+    # judge the guard age in current_restriction -> RED).
+    assert current_restriction(aged_guard, answer, _root(case), _moment(case)) is None
 
 
 def _cap_bps(case: EngineCase) -> Decimal:

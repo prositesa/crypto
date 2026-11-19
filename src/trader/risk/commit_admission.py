@@ -220,11 +220,9 @@ def _scope_state(current: _Root, intent: TradeIntent) -> RiskState | None:
     )
 
 
-def _kill_refusal(
-    context: DecisionContextV3, policy: EvaluationPolicy, current: _Root, moment: CommitMoment
-) -> str | None:
-    """(2d): the scope's kill state and working limits are those the decision was judged on,
-    and its guard facts are still within their age (risk_evaluate ``guard``)."""
+def _kill_refusal(context: DecisionContextV3, current: _Root) -> str | None:
+    """(2d): the scope's CURRENT kill state (status, latch, trips) and working limits are
+    those the decision was judged on (the engine's RK-13 ``_kill_state`` content)."""
     decision = context.payload.decision
     intent, then = decision.intent, decision.pre_state
     state = _scope_state(current, intent)
@@ -235,10 +233,18 @@ def _kill_refusal(
         or state.working != then.working
     ):
         return "KILL_STATE_CHANGED"
+    return None
+
+
+def _guard_refusal(
+    context: DecisionContextV3, policy: EvaluationPolicy, moment: CommitMoment
+) -> str | None:
+    """(1)/(2d) at the commit: the decision's guard facts are still within their own age
+    (risk_evaluate ``guard``; the engine's ``_guard_kill`` is None when they are not)."""
     guard = policy.guard
     if (
         guard is None
-        or venue_of(intent.venue) not in guard.venues
+        or venue_of(context.payload.decision.intent.venue) not in guard.venues
         or not _fresh(moment.utc_ns, guard.as_of_ns, policy.max_guard_age_ns)
     ):
         return "GUARD_FACTS_AGED"
@@ -331,9 +337,12 @@ def current_restriction(
 ) -> str | None:
     """What NOW forbids an executable PRIMARY risk increase on ``current`` (by content), or None.
 
-    Used where a committed decision is acted on (the TX1 entry claim). Never applies to
-    protection, reduce-only, cancel, O2 or RESTART work: NO_TRADE never blocks a protective
-    stop, and non-executable answers carry nothing to dispatch.
+    Used where a committed decision is acted on (the TX1 entry lease, claim and Work): a usable
+    clock, the approval's own validity, the current quality verdicts and the scope's kill state.
+    The decision-time fact ages and the guard facts' age belong to its commit, and the price
+    band to the entry planner's own cap at dispatch. Never applies to protection, reduce-only,
+    cancel, O2 or RESTART work: NO_TRADE never blocks a protective stop, and non-executable
+    answers carry nothing to dispatch.
     """
     if not _executable(answer):
         return None
@@ -343,9 +352,7 @@ def current_restriction(
     if valid_until is None or moment.utc_ns >= valid_until:
         return "VERDICT_EXPIRED"
     policy = context.evaluation_policy()
-    return _quality_refusal(context, policy, current, moment) or _kill_refusal(
-        context, policy, current, moment
-    )
+    return _quality_refusal(context, policy, current, moment) or _kill_refusal(context, current)
 
 
 def commit_admission(
@@ -364,6 +371,7 @@ def commit_admission(
     return (
         _facts_refusal(context, policy, answer, moment.utc_ns)
         or _quality_refusal(context, policy, current, moment)
-        or _kill_refusal(context, policy, current, moment)
+        or _kill_refusal(context, current)
+        or _guard_refusal(context, policy, moment)
         or _slippage_refusal(context, policy, answer, current, moment)
     )

@@ -1,0 +1,178 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_market_source_event_cost_measure.py tests/unit/risk/test_market_source_event_cost.py
+FFFF........................................                             [100%]
+=================================== FAILURES ===================================
+______________________ test_measure_per_part_event_costs _______________________
+
+    def test_measure_per_part_event_costs() -> None:
+        world = _captured_world()
+        top = _top_action(world)
+        marks = _mark_action(world)
+        passes = _quality_action(world)
+        reports = [_report("book_top", top), _report("mark_frame_3", marks)]
+        reports.append(_report("quality_pass", passes))
+        timings: dict[str, float | int] = {
+            "book_top_us": _timed(top, 200),
+            "mark_frame_3_us": _timed(marks, 100),
+            "quality_pass_us": _timed(passes, 10),
+            "quality_rows": len(world.hub._store.snapshots()),
+        }
+        for held in (100, 400):
+            series_world, series = _series_world(held)
+            reports.append(_report(f"series_bar_held_{held}", series))
+            timings[f"series_bar_held_{held}_us"] = _timed(series, 10)
+            market = series_world.bundle.repository._capture_root().market
+            assert market is not None
+            timings[f"series_rows_held_{held}"] = len(
+                next(iter(market.observations.series.values())).closed
+            )
+>       raise AssertionError("MEASURED " + repr({"timings": timings, "reports": reports}))
+E       AssertionError: MEASURED {'timings': {'book_top_us': 953.390745, 'mark_frame_3_us': 3181.71023, 'quality_pass_us': 45401.8759, 'quality_rows': 65, 'series_bar_held_100_us': 34695.9836, 'series_rows_held_100': 113, 'series_bar_held_400_us': 75911.1447, 'series_rows_held_400': 413}, 'reports': [{'name': 'book_top', 'total': 808, 'repeat_total': 808, 'same': True, 'inclusive': {'admin_consume': 617, 'risk_publish': 613, 'row_copy': 524, 'owned_instrument_init': 480, 'checked_fields': 478, 'typed': 474, 'clone_wrapper': 438, 'clone:SymbolSnapshot': 423, 'clone:ContractRecord': 245, 'model_fields': 156, 'parent_require_origin': 114, 'admin_instrument_updates': 104, 'clone:BookTop': 78, 'plan_checks': 70, 'row_current_checks': 68, 'admin_quality_operations': 59, 'risk_quality_operations': 59, 'same_native': 51, 'clone:?': 47, 'quality_require': 42, 'model_validate': 38, 'row_prepare_instrument': 36, 'quality_current_checks': 34, 'risk_changed': 16, 'clone:float': 1}, 'hot': [('market_source.py:111:_typed', 81), ('typing.py:2525:get_args', 81), ('typing.py:2495:get_origin', 81), ('market_source.py:182:_clone', 47), ('market_source.py:1398:_complete_nested_market_clone.<locals>.clone', 47), ('__init__.py:42:_quality_copy_check_role', 38), ('dataclasses.py:1454:fields', 35), ('dataclasses.py:1469:fields.<locals>.<genexpr>', 35), ('<string>:1:<lambda>', 29), ('market_source.py:160:_same_native', 21), ('typing.py:2308:cast', 18), ('dataclasses.py:1477:is_dataclass', 16), ('market_models.py:177:_int_fault', 10), ('market_models.py:183:_optional_int_fault', 10), ('market_models.py:187:_decimal_fault', 8), ('market_source.py:1666:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 8), ('market_source.py:1668:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 8), ('exchange_models.py:99:_non_negative', 7), ('_validators.py:259:forbid_inf_nan_check', 7), ('exchange_models.py:66:to_decimal', 7), ('market_source.py:1203:_require_checked_market_plan', 6), ('market_source.py:744:_SourceOperations._current', 5), ('main.py:275:BaseModel.model_fields', 4), ('enum.py:1325:Enum.value', 4), ('market_models.py:223:_first_fault', 4), ('market_models.py:224:_first_fault.<locals>.<genexpr>', 4), ('market_source.py:1635:_make_row_pass_metadata.<locals>.current', 4), ('market_source.py:1643:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 4), ('__init__.py:222:_quality_copy_require.<locals>.<genexpr>', 4), ('__init__.py:224:_quality_copy_require.<locals>.<genexpr>', 4), ('__init__.py:225:_quality_copy_require.<locals>.<genexpr>', 4), ('market_models.py:227:_raise_on', 4), ('exchange_models.py:120:_valid_symbol', 4), ('exchange_models.py:126:_valid_symbol.<locals>.<genexpr>', 4), ('_utils.py:431:deprecated_instance_property.__get__', 4), ('enum.py:187:property.__get__', 4), ('exchange_models.py:132:_valid_asset', 3), ('market_quality.py:1166:ActivityRate._decayed', 2), ('market_source.py:967:BinanceMarketSource._registered', 2), ('market_models.py:258:BookTop.__post_init__', 2), ('venues.py:197:InstrumentKey.__post_init__', 2), ('clock.py:133:ManualClock.now_utc_ns', 2), ('market_models.py:749:SymbolSnapshot.__post_init__', 2), ('type_adapter.py:398:TypeAdapter.validate_python', 2), ('market_source.py:777:_SourceOperations._valid', 2)]}, {'name': 'mark_frame_3', 'total': 2387, 'repeat_total': 2387, 'same': True, 'inclusive': {'admin_consume': 1854, 'risk_publish': 1842, 'row_copy': 1575, 'owned_instrument_init': 1443, 'checked_fields': 1437, 'typed': 1425, 'clone_wrapper': 1317, 'clone:SymbolSnapshot': 1272, 'clone:ContractRecord': 735, 'model_fields': 468, 'parent_require_origin': 342, 'admin_instrument_updates': 312, 'clone:MarkPriceTick': 237, 'plan_checks': 210, 'row_current_checks': 204, 'admin_quality_operations': 177, 'risk_quality_operations': 177, 'same_native': 153, 'clone:?': 138, 'quality_require': 126, 'model_validate': 114, 'row_prepare_instrument': 108, 'quality_current_checks': 102, 'risk_changed': 48, 'clone:float': 3}, 'hot': [('market_source.py:111:_typed', 249), ('typing.py:2525:get_args', 249), ('typing.py:2495:get_origin', 249), ('market_source.py:182:_clone', 138), ('market_source.py:1398:_complete_nested_market_clone.<locals>.clone', 138), ('__init__.py:42:_quality_copy_check_role', 114), ('dataclasses.py:1454:fields', 105), ('dataclasses.py:1469:fields.<locals>.<genexpr>', 105), ('<string>:1:<lambda>', 81), ('market_source.py:160:_same_native', 63), ('typing.py:2308:cast', 54), ('dataclasses.py:1477:is_dataclass', 48), ('market_models.py:183:_optional_int_fault', 30), ('market_models.py:177:_int_fault', 24), ('market_source.py:1666:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 24), ('market_source.py:1668:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 24), ('exchange_models.py:99:_non_negative', 21), ('_validators.py:259:forbid_inf_nan_check', 21), ('exchange_models.py:66:to_decimal', 21), ('market_models.py:187:_decimal_fault', 18), ('market_source.py:1203:_require_checked_market_plan', 18), ('market_source.py:744:_SourceOperations._current', 15), ('main.py:275:BaseModel.model_fields', 12), ('enum.py:1325:Enum.value', 12), ('market_models.py:223:_first_fault', 12), ('market_models.py:224:_first_fault.<locals>.<genexpr>', 12), ('market_source.py:1635:_make_row_pass_metadata.<locals>.current', 12), ('market_source.py:1643:_make_row_pass_metadata.<locals>.current.<locals>.<genexpr>', 12), ('__init__.py:222:_quality_copy_require.<locals>.<genexpr>', 12), ('__init__.py:224:_quality_copy_require.<locals>.<genexpr>', 12), ('__init__.py:225:_quality_copy_require.<locals>.<genexpr>', 12), ('market_models.py:227:_raise_on', 12), ('exchange_models.py:120:_valid_symbol', 12), ('exchange_models.py:126:_valid_symbol.<locals>.<genexpr>', 12), ('_utils.py:431:deprecated_instance_property.__get__', 12), ('enum.py:187:property.__get__', 12), ('exchange_models.py:132:_valid_asset', 9), ('market_source.py:967:BinanceMarketSource._registered', 6), ('venues.py:197:InstrumentKey.__post_init__', 6), ('market_models.py:351:MarkPriceTick.__post_init__', 6), ('market_models.py:749:SymbolSnapshot.__post_init__', 6), ('type_adapter.py:398:TypeAdapter.validate_python', 6), ('market_source.py:777:_SourceOperations._valid', 6), ('<string>:9:__create_fn__.<locals>.__eq__', 6), ('<string>:2:__create_fn__.<locals>.__init__', 6)]}, {'name': 'quality_pass', 'total': 199548, 'repeat_total': 199548, 'same': True, 'inclusive': {'publication_init': 131883, 'copy_symbol_verdict': 90498, 'copy_quality_pass': 87934, 'admin_consume': 53544, 'risk_publish': 53540, 'quality_terminal_copy': 53455, 'clone_wrapper': 53292, 'clone:QualityPassPublication': 43967, 'model_validate': 9880, 'clone:SymbolVerdict': 8957, 'copy_global_verdict': 1210, 'clone:GlobalVerdict': 242, 'parent_require_origin': 114, 'quality_current_checks': 102, 'admin_quality_updates': 98, 'plan_checks': 78, 'clone:?': 63, 'admin_quality_operations': 59, 'risk_quality_operations': 59, 'quality_require': 42, 'quality_prepare': 36, 'risk_changed': 5}, 'hot': [('quality_publication.py:65:_native', 46634), ('market_quality.py:529:_is_member', 14490), ('market_quality.py:209:DataState.rank', 9524), ('quality_publication.py:83:_optional', 7155), ('quality_publication.py:87:_tuple', 5664), ('quality_publication.py:89:_tuple.<locals>.<genexpr>', 5664), ('<string>:1:<lambda>', 5512), ('quality_publication.py:96:_same_scalar', 5200), ('dataclasses.py:1454:fields', 4869), ('dataclasses.py:1469:fields.<locals>.<genexpr>', 4869), ('quality_publication.py:71:_original', 4833), ('dataclasses.py:1477:is_dataclass', 4833), ('quality_publication.py:92:_int', 4816), ('market_quality.py:227:status_of', 3831), ('market_quality.py:499:InputVerdict.__post_init__', 3642), ('market_quality.py:507:InputVerdict.__post_init__.<locals>.<genexpr>', 3642), ('<string>:2:__create_fn__.<locals>.__init__', 3642), ('market_quality.py:533:_check_evidence', 3642), ('quality_publication.py:204:_evidence', 3446), ('quality_publication.py:214:_input', 3446), ('quality_publication.py:220:_input.<locals>.<lambda>', 3380), ('market_quality.py:2331:_finish_symbol.<locals>.<lambda>', 1952), ('market_quality.py:2410:aggregate_symbol.<locals>.<lambda>', 1952), ('market_quality.py:2415:aggregate_symbol.<locals>.<lambda>', 1952), ('market_quality.py:440:ntc_code_for', 1936), ('quality_publication.py:239:copy_symbol_verdict.<locals>.<lambda>', 1822), ('_validators.py:259:forbid_inf_nan_check', 1820), ('exchange_models.py:66:to_decimal', 1820), ('exchange_models.py:99:_non_negative', 1700), ('<string>:2:__create_fn__.<locals>.__init__', 1650), ('enum.py:1147:Enum.__new__', 1625), ('enum.py:677:EnumType.__call__', 1625), ('<string>:14:__create_fn__.<locals>.__eq__', 1464), ('market_models.py:183:_optional_int_fault', 1056), ('contract_family.py:251:parse_underlying_kind', 1040), ('quality_publication.py:135:_record.<locals>.<lambda>', 780), ('exchange_models.py:132:_valid_asset', 780), ('quality_publication.py:227:copy_symbol_verdict', 642), ('quality_publication.py:241:copy_symbol_verdict.<locals>.<lambda>', 610), ('contract_family.py:573:ContractRecord.family', 520), ('contract_family.py:580:ContractRecord.session_group', 520), ('contract_family.py:568:ContractRecord.underlying', 520), ('contract_family.py:233:UnderlyingKind.session_group', 520), ('exchange_models.py:120:_valid_symbol', 520), ('exchange_models.py:126:_valid_symbol.<locals>.<genexpr>', 520)]}, {'name': 'series_bar_held_100', 'total': 55514, 'repeat_total': 55899, 'same': False, 'inclusive': {'owned_series_init': 24080, 'checked_fields': 24076, 'typed': 24057, 'clone_wrapper': 23706, 'clone:Candle': 22644, 'admin_series_updates': 19743, 'admin_series_value': 19740, 'admin_observed_series': 18254, 'admin_consume': 12133, 'risk_publish': 12129, 'clone:_SeriesUpdate': 12101, 'clone:?': 3505, 'clone:SeriesFacts': 78, 'clone:InstrumentKey': 60, 'plan_checks': 13, 'risk_changed': 9, 'model_validate': 4}, 'hot': [('<string>:1:<lambda>', 5728), ('candles.py:192:_decimal_fault', 5720), ('candle_store.py:1522:_series_builtins', 4021), ('market_source.py:111:_typed', 3526), ('typing.py:2525:get_args', 3526), ('typing.py:2495:get_origin', 3526), ('market_source.py:1398:_complete_nested_market_clone.<locals>.clone', 3506), ('market_source.py:182:_clone', 3505), ('candles.py:186:_int_fault', 2145), ('memory_store.py:2937:_complete_owned_clock_publications.<locals>.originals.<locals>.<genexpr>.<genexpr>', 1989), ('candles.py:112:Timeframe.milliseconds', 1231), ('candle_store.py:1549:_series_native_pairs', 868), ('candle_store.py:1550:_series_native_pairs.<locals>.<genexpr>', 868), ('candles.py:347:Candle.__post_init__', 715), ('<string>:2:__create_fn__.<locals>.__init__', 715), ('candles.py:216:_first_fault', 715), ('candles.py:217:_first_fault.<locals>.<genexpr>', 715), ('candles.py:220:_raise_on', 715), ('candles.py:205:_symbol_fault', 715), ('candles.py:210:_symbol_fault.<locals>.<genexpr>', 715), ('candle_series.py:167:PackedSeries.candle_at', 510), ('candle_series.py:62:unpack_candle', 510), ('candle_store.py:1530:_series_native_function', 446), ('candle_store.py:1538:_series_native_function.<locals>.<genexpr>', 446), ('candle_store.py:1540:_series_native_function.<locals>.<genexpr>', 446), ('candle_store.py:1556:_series_image_shape', 374), ('candle_store.py:1565:_series_image_shape.<locals>.<genexpr>', 374), ('candle_store.py:1628:_series_function_current', 358), ('candle_store.py:1647:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1652:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1655:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1659:_series_function_current.<locals>.<genexpr>', 358), ('market_source.py:4175:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 325), ('<string>:23:__create_fn__.<locals>.__eq__', 306), ('typing.py:2308:cast', 273), ('dataclasses.py:1454:fields', 219), ('dataclasses.py:1469:fields.<locals>.<genexpr>', 219), ('dataclasses.py:1477:is_dataclass', 212), ('market_source.py:4205:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 208), ('memory_store.py:2924:_complete_owned_clock_publications.<locals>.originals.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4074:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4079:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4138:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 104), ('candle_store.py:2262:_make_contract_candle_ports.<locals>.current.<locals>.<genexpr>.<genexpr>', 99), ('candle_store.py:1602:_series_function_image', 72)]}, {'name': 'series_bar_held_400', 'total': 171014, 'repeat_total': 171399, 'same': False, 'inclusive': {'owned_series_init': 93680, 'checked_fields': 93676, 'typed': 93657, 'clone_wrapper': 92406, 'clone:Candle': 89244, 'admin_series_updates': 72843, 'admin_series_value': 72840, 'admin_observed_series': 62354, 'admin_consume': 46933, 'risk_publish': 46929, 'clone:_SeriesUpdate': 46901, 'clone:?': 13705, 'clone:SeriesFacts': 78, 'clone:InstrumentKey': 60, 'plan_checks': 13, 'risk_changed': 9, 'model_validate': 4}, 'hot': [('<string>:1:<lambda>', 22528), ('candles.py:192:_decimal_fault', 22520), ('market_source.py:111:_typed', 13726), ('typing.py:2525:get_args', 13726), ('typing.py:2495:get_origin', 13726), ('market_source.py:1398:_complete_nested_market_clone.<locals>.clone', 13706), ('market_source.py:182:_clone', 13705), ('candles.py:186:_int_fault', 8445), ('candles.py:112:Timeframe.milliseconds', 4831), ('candle_store.py:1522:_series_builtins', 4021), ('candles.py:347:Candle.__post_init__', 2815), ('<string>:2:__create_fn__.<locals>.__init__', 2815), ('candles.py:216:_first_fault', 2815), ('candles.py:217:_first_fault.<locals>.<genexpr>', 2815), ('candles.py:220:_raise_on', 2815), ('candles.py:205:_symbol_fault', 2815), ('candles.py:210:_symbol_fault.<locals>.<genexpr>', 2815), ('candle_series.py:167:PackedSeries.candle_at', 2010), ('candle_series.py:62:unpack_candle', 2010), ('memory_store.py:2937:_complete_owned_clock_publications.<locals>.originals.<locals>.<genexpr>.<genexpr>', 1989), ('<string>:23:__create_fn__.<locals>.__eq__', 1206), ('typing.py:2308:cast', 873), ('candle_store.py:1549:_series_native_pairs', 868), ('candle_store.py:1550:_series_native_pairs.<locals>.<genexpr>', 868), ('dataclasses.py:1454:fields', 819), ('dataclasses.py:1469:fields.<locals>.<genexpr>', 819), ('dataclasses.py:1477:is_dataclass', 812), ('candle_store.py:1530:_series_native_function', 446), ('candle_store.py:1538:_series_native_function.<locals>.<genexpr>', 446), ('candle_store.py:1540:_series_native_function.<locals>.<genexpr>', 446), ('candle_store.py:1556:_series_image_shape', 374), ('candle_store.py:1565:_series_image_shape.<locals>.<genexpr>', 374), ('candle_store.py:1628:_series_function_current', 358), ('candle_store.py:1647:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1652:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1655:_series_function_current.<locals>.<genexpr>', 358), ('candle_store.py:1659:_series_function_current.<locals>.<genexpr>', 358), ('market_source.py:4175:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 325), ('market_source.py:4205:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 208), ('memory_store.py:2924:_complete_owned_clock_publications.<locals>.originals.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4074:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4079:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 195), ('market_source.py:4138:_make_contract_source_context.<locals>.context.<locals>.<genexpr>.<genexpr>', 104), ('candle_store.py:2262:_make_contract_candle_ports.<locals>.current.<locals>.<genexpr>.<genexpr>', 99), ('candle_store.py:1602:_series_function_image', 72)]}]}
+
+tests/unit/risk/test_market_source_event_cost_measure.py:257: AssertionError
+______________ test_measure_role_check_forms_and_row_map_copy_ab _______________
+
+    def test_measure_role_check_forms_and_row_map_copy_ab() -> None:
+        """Same-process A/B of the old and new forms on the actual retained role rows."""
+        world = _captured_world()
+        operations = quality_parent._require_quality_copy_origin()
+        row_roles = _cell(_cell(operations.copy_row, "current"), "roles")[0]
+        require_roles = _cell(quality_source._require_quality_pass_update, "operation_roles")
+        generic = (None, *_cell(quality_source._clone, "generic_role"))
+        groups = {"row_17": row_roles, "require_9": require_roles, "clone_generic_1": (generic,)}
+        forms: dict[str, float] = {}
+        for name, roles in groups.items():
+            _old_role_forms(roles)
+            _new_role_forms(roles)
+            forms[f"{name}_old_us"] = _best_us(partial(_old_role_forms, roles), 2000)
+            forms[f"{name}_new_us"] = _best_us(partial(_new_role_forms, roles), 2000)
+        top = _top_action(world)
+        top()
+        root = world.bundle.repository._capture_root()
+        assert root.market is not None
+        instruments = root.market.observations.instruments
+        assert dict(instruments) == instruments.copy()  # type: ignore[attr-defined]
+        rows = {
+            "instrument_rows": len(instruments),
+            "dict_proxy_us": _best_us(lambda: dict(instruments), 2000),
+            "proxy_copy_us": _best_us(instruments.copy, 2000),  # type: ignore[attr-defined]
+            "book_top_best_us": _best_us(top, 50),
+            "mark_frame_3_best_us": _best_us(_mark_action(world), 20),
+        }
+>       raise AssertionError("MEASURED_AB " + repr({"forms": forms, "rows": rows}))
+E       AssertionError: MEASURED_AB {'forms': {'row_17_old_us': 20.533721, 'row_17_new_us': 15.1478205, 'require_9_old_us': 11.724328, 'require_9_new_us': 10.134162, 'clone_generic_1_old_us': 1.242345, 'clone_generic_1_new_us': 0.691573}, 'rows': {'instrument_rows': 65, 'dict_proxy_us': 12.793556500000001, 'proxy_copy_us': 0.25512999999999997, 'book_top_best_us': 840.59878, 'mark_frame_3_best_us': 2530.79475}}
+
+tests/unit/risk/test_market_source_event_cost_measure.py:354: AssertionError
+___ test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs ____
+
+    def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() -> None:
+        world = _captured_world()
+        finance = world.finance()
+        # The first genuine top primes lazy caches; the next two are the measured events.
+        _applied_top(world, 100)
+        first = _applied_top(world, 101)
+        second = _applied_top(world, 102)
+        assert first == second
+        # Six live plan checks: the quality origin and the before/after pair of the row pass,
+        # once in the admin producer and once in the risk terminal copy. The role generators
+        # left are the binding fences and the keyword-default generators of the one role that
+        # has keyword defaults (get_type_hints); one row-key hash is the changed row itself.
+        assert "_require_checked_market_class" not in vars(quality_source)
+>       assert _summary(first) == {
+            "class_checks": 0,
+            "plan_checks": 6,
+            "typed": 81,
+            "type_hints": 0,
+            "instrument_constructors": 1,
+            "row_key_hashes": 1,
+            "role_generators": 22,
+        }
+E       AssertionError: assert {'class_checks': 0, 'plan_checks': 6, 'typed': 81, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'role_generators': 26} == {'class_checks': 0, 'plan_checks': 6, 'typed': 81, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'role_generators': 22}
+E         
+E         Common items:
+E         {'class_checks': 0,
+E          'instrument_constructors': 1,
+E          'plan_checks': 6,
+E          'row_key_hashes': 1,
+E          'type_hints': 0,
+E          'typed': 81}
+E         Differing items:
+E         {'role_generators': 26} != {'role_generators': 22}
+E         
+E         Full diff:
+E           {
+E               'class_checks': 0,
+E               'plan_checks': 6,
+E               'typed': 81,
+E               'type_hints': 0,
+E               'instrument_constructors': 1,
+E               'row_key_hashes': 1,
+E         -     'role_generators': 22,
+E         ?                         ^
+E         +     'role_generators': 26,
+E         ?                         ^
+E           }
+
+tests/unit/risk/test_market_source_event_cost.py:193: AssertionError
+________ test_mark_array_frame_cost_is_one_check_set_per_applied_symbol ________
+
+    def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
+        world = _captured_world()
+        finance = world.finance()
+        symbols = _array_symbols(world)
+        _applied_marks(world, symbols)
+        first = _applied_marks(world, symbols)
+        second = _applied_marks(world, symbols)
+        assert first == second
+        # Six live plan checks per applied symbol: no frame-level sharing of any check.
+>       assert _summary(first) == {
+            "class_checks": 0,
+            "plan_checks": 18,
+            "typed": 249,
+            "type_hints": 0,
+            "instrument_constructors": 3,
+            "row_key_hashes": 3,
+            "role_generators": 66,
+        }
+E       AssertionError: assert {'class_checks': 0, 'plan_checks': 18, 'typed': 249, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'role_generators': 78} == {'class_checks': 0, 'plan_checks': 18, 'typed': 249, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'role_generators': 66}
+E         
+E         Common items:
+E         {'class_checks': 0,
+E          'instrument_constructors': 3,
+E          'plan_checks': 18,
+E          'row_key_hashes': 3,
+E          'type_hints': 0,
+E          'typed': 249}
+E         Differing items:
+E         {'role_generators': 78} != {'role_generators': 66}
+E         
+E         Full diff:
+E           {
+E               'class_checks': 0,
+E               'plan_checks': 18,
+E               'typed': 249,
+E               'type_hints': 0,
+E               'instrument_constructors': 3,
+E               'row_key_hashes': 3,
+E         -     'role_generators': 66,
+E         ?                        ^^
+E         +     'role_generators': 78,
+E         ?                        ^^
+E           }
+
+tests/unit/risk/test_market_source_event_cost.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs
+FAILED tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_role_check_forms_and_row_map_copy_ab
+FAILED tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs
+FAILED tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol
+4 failed, 40 passed in 40.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T07:43:27.603591+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168880, "steps": {"snapshot": {"exit": 0, "seconds": 79.0, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 42.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 40}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs", "kind": "failed", "fingerprint": "5b8d4ef3028355d747f0a739882e3d66edb1922fd945ea5b71d67ce3de1c56b3", "lines": ["E       AssertionError: MEASURED {'timings': {'book_top_us': 953.390745, 'mark_frame_3_us': 3181.71023, 'quality_pass_us': 45401.8759, 'quality_rows': 65, 'series_bar_held_100_us': 34695.9836, 'series_rows_held_100': 113, 'series_bar_held_400_us': 75911.1447, 'series_rows_held_400': 413}, 'reports': [{'name': 'book_top', 'total': 808, 'repeat_total': 808, 'same': True, 'inclusive': {'admin_consume"]}, {"id": "tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_role_check_forms_and_row_map_copy_ab", "kind": "failed", "fingerprint": "797f9e6b5d016cc9e0098fcb564d103aa44f543e7bfe772e89a062f55a744393", "lines": ["E       AssertionError: MEASURED_AB {'forms': {'row_17_old_us': 20.533721, 'row_17_new_us': 15.1478205, 'require_9_old_us': 11.724328, 'require_9_new_us': 10.134162, 'clone_generic_1_old_us': 1.242345, 'clone_generic_1_new_us': 0.691573}, 'rows': {'instrument_rows': 65, 'dict_proxy_us': 12.793556500000001, 'proxy_copy_us': 0.25512999999999997, 'book_top_best_us': 840.59878, 'mark_frame_3_best_us':"]}, {"id": "tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs", "kind": "failed", "fingerprint": "d3f81cfc65855c2255fd7ee7c76f30d54098a922e3c7f3af069caf15a02953da", "lines": ["E       AssertionError: assert {'class_checks': 0, 'plan_checks': 6, 'typed': 81, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'role_generators': 26} == {'class_checks': 0, 'plan_checks': 6, 'typed': 81, 'type_hints': 0, 'instrument_constructors': 1, 'row_key_hashes': 1, 'role_generators': 22}", "E", "E         Common items:", "E         {'class_checks': 0,", "E          'instrument_constructors': 1,", "E          'plan_checks': 6,", "E          'row_key_hashes': 1,", "E          'type_hints': 0,", "E          'typed': 81}", "E         Differing items:", "E         {'role_generators': 26} != {'role_generators': 22}", "E", "E         Full diff:", "E           {", "E               'class_checks': 0,", "E               'plan_checks': 6,", "E               'typed': 81,", "E               'type_hints': 0,", "E               'instrument_constructors': 1,", "E               'row_key_hashes': 1,", "E         -     'role_generators': 22,", "E         ?                         ^", "E         +     'role_generators': 26,", "E         ?                         ^", "E           }"]}, {"id": "tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol", "kind": "failed", "fingerprint": "6cc6d67e98e1df2d34db765e9e2650a071a74b726ef00de25d87d5232619c040", "lines": ["E       AssertionError: assert {'class_checks': 0, 'plan_checks': 18, 'typed': 249, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'role_generators': 78} == {'class_checks': 0, 'plan_checks': 18, 'typed': 249, 'type_hints': 0, 'instrument_constructors': 3, 'row_key_hashes': 3, 'role_generators': 66}", "E", "E         Common items:", "E         {'class_checks': 0,", "E          'instrument_constructors': 3,", "E          'plan_checks': 18,", "E          'row_key_hashes': 3,", "E          'type_hints': 0,", "E          'typed': 249}", "E         Differing items:", "E         {'role_generators': 78} != {'role_generators': 66}", "E", "E         Full diff:", "E           {", "E               'class_checks': 0,", "E               'plan_checks': 18,", "E               'typed': 249,", "E               'type_hints': 0,", "E               'instrument_constructors': 3,", "E               'row_key_hashes': 3,", "E         -     'role_generators': 66,", "E         ?                        ^^", "E         +     'role_generators': 78,", "E         ?                        ^^", "E           }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs
+  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_role_check_forms_and_row_map_copy_ab
+  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs
+  - failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol
+RED DIAG-P5COST-MEASURE4-A: pytest-A: 5 finding(s)

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-measure4",
+ "label": "DIAG-P5COST-MEASURE4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST-MEASURE4-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost_measure.py",
+  "tests/unit/risk/test_market_source_event_cost.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T07:43:22Z",
+  "head": "3d1c2e17b3e94da78955860747174872c4765971",
+  "tree": "1e20b2605bffccae5ae25eaee2f52cddb5070741",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "affa5c5cf7288d7cd93d0db4990276841565afd169603f9b688dc167306944d2"
+ },
+ "after": {
+  "utc": "2026-11-19T07:45:32Z",
+  "head": "3d1c2e17b3e94da78955860747174872c4765971",
+  "tree": "1e20b2605bffccae5ae25eaee2f52cddb5070741",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "affa5c5cf7288d7cd93d0db4990276841565afd169603f9b688dc167306944d2"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs",
+  "  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_role_check_forms_and_row_map_copy_ab",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_mark_array_frame_cost_is_one_check_set_per_applied_symbol",
+  "RED DIAG-P5COST-MEASURE4-A: pytest-A: 5 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

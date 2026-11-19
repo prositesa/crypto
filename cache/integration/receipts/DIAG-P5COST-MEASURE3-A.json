@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-measure3",
+ "label": "DIAG-P5COST-MEASURE3-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST-MEASURE3-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost_measure.py",
+  "tests/unit/risk/test_market_source_event_cost.py",
+  "tests/unit/domain/test_checked_market_copy.py",
+  "tests/unit/risk/test_market_source_quality_copy.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T07:32:51Z",
+  "head": "2fcb0014bc09fdf383f8ba94a6ad1d7c0fd1f767",
+  "tree": "1d6dc6afd0b5d2d8df78ec52a5aa6e30d440e548",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "7f2c29b0c7274722f37579ebc380eff5e1d1a233c177d32030424e31e7760c3e"
+ },
+ "after": {
+  "utc": "2026-11-19T07:36:16Z",
+  "head": "2fcb0014bc09fdf383f8ba94a6ad1d7c0fd1f767",
+  "tree": "1d6dc6afd0b5d2d8df78ec52a5aa6e30d440e548",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "7f2c29b0c7274722f37579ebc380eff5e1d1a233c177d32030424e31e7760c3e"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_market_source_event_cost_measure.py::test_measure_per_part_event_costs",
+  "RED DIAG-P5COST-MEASURE3-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

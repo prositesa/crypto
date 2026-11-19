@@ -30,6 +30,10 @@ from trader_domain.venues import InstrumentKey
 
 _VARIADIC = 2
 
+# The subject enum members of the table rows, pinned to their literal values.
+assert DataSource.STREAM.value == "STREAM"
+assert SessionType.NO_TRADING.value == "NO_TRADING"
+
 type _Alias = int
 type _UnionAlias = int | str
 

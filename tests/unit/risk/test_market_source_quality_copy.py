@@ -1242,6 +1242,7 @@ def test_actual_session_producer_without_keeper_schedule_publishes_original_clea
     with _watch_row_copies("schedule") as observed:
         world.hub._store.apply_session(event, receipt_at(world.clock))
     # One terminal copy of the original clear; it builds no Owned schedule.
+    assert MarketSourcePublishStatus.PUBLISHED.value == "PUBLISHED"
     assert observed.windows == [(1, MarketSourcePublishStatus.PUBLISHED)]
     assert observed.constructors == 0
     assert not observed.active

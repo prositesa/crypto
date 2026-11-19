@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from itertools import pairwise
 from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 import pytest
@@ -2735,10 +2735,42 @@ async def _submit_or_preserve_refusal(
     # The production composition (NativePaperExecution.submit) answers the intent in the
     # intake before ExecEngine.submit; the engine refuses an intent the intake never
     # answered (RISK.STATE_NOT_RESTORED, H5-02) and only rechecks a prior answer.
-    await chain.intake.evaluate(
+    runtime: Any = chain.active.case.runtime
+
+    # DIAGNOSTIC (removed before qualification): each require_current_metadata clause.
+    def diag_lifetime() -> dict[str, object]:
+        origin = runtime._paper_origin
+        row: dict[str, object] = {
+            "closed": runtime._closed,
+            "origin_none": origin is None,
+            "repository_closed": runtime.repository is not None and runtime.repository._closed,
+            "values_same": runtime._settings.values is runtime._values,
+            "versions_same": runtime._settings.versions is runtime._versions,
+        }
+        if origin is not None:
+            row.update(
+                paper_same=runtime._paper is origin[0],
+                writer_same=runtime._writer is origin[1],
+                owner_same=origin[0].owner is origin[1],
+                writer_closed=origin[1].closed,
+                clock_same=origin[1].clock is runtime._clock,
+            )
+        return row
+
+    before_evaluate = diag_lifetime()
+    answer = await chain.intake.evaluate(
         chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
     )
-    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+    after_evaluate = diag_lifetime()
+    try:
+        report = await chain.engine.submit(chain.intent, deadline_ns=deadline)
+    except RuntimeError as error:
+        pytest.fail(
+            f"DIAG submit {error}; before_evaluate={before_evaluate}; "
+            f"after_evaluate={after_evaluate}; at_failure={diag_lifetime()}; "
+            f"answer_refusal={answer.refusal}; "
+            f"answer_decision={None if answer.answer is None else answer.answer.verdict.decision}"
+        )
     state = None if report.order_state is None else report.order_state.value
     code = None if report.code is None else report.code.value
     pytest.fail(

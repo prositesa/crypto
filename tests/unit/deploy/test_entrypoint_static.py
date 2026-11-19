@@ -604,5 +604,6 @@ def test_entrypoint_static_pins_its_subject_constants() -> None:
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
+        "trader_release.py",
         "wrappers.sh",
     )

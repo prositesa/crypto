@@ -1261,6 +1261,7 @@ class _Ir18Withdrawal:
 
 
 @pytest.mark.parametrize("withdrawal", ["after-admin-fsync", "after-context-publication"])
+@pytest.mark.usefixtures("account_context_files")
 def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
     files: Path,
     tmp_path: Path,
@@ -1346,6 +1347,7 @@ class _Ir18CustodyWithdrawal(_Ir18Withdrawal):
         return receipt
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_real_unstarted_retirement_permission_failure_latches_debt_without_start(
     files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1385,6 +1387,7 @@ def test_real_unstarted_retirement_permission_failure_latches_debt_without_start
     asyncio.run(run())
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit(
     files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

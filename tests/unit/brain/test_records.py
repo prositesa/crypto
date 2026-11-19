@@ -504,10 +504,12 @@ def test_dispatch_kind_is_appended_without_replacing_old_v1_corpus() -> None:
         RecordKind.CYCLE_FINISHED,
         RecordKind.AI_INVOCATION,
         RecordKind.ACCOUNT_OPERATION,
+        RecordKind.CANARY_VERDICT,
     )
     assert tuple(kind for kind, version in RECORD_PAIRS if version == 1) == (
         *legacy_kinds,
         RecordKind.ACCOUNT_OPERATION,
+        RecordKind.CANARY_VERDICT,
     )
     assert len(entries()) == LEGACY_KIND_COUNT
     assert len(legacy_kinds) == LEGACY_KIND_COUNT + 1

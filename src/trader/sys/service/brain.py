@@ -34,6 +34,8 @@ from trader.sys.service.brain_account_context import AccountContextPublisher, Co
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_canary import HumanCanaryOwner
+from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
+from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
     InstallationSnapshot,
@@ -335,6 +337,8 @@ class BrainService:
         settings_file: SettingsFile | None = None,
         status_listener: BrainStatusListener | None = None,
         canary_owner: HumanCanaryOwner | None = None,
+        canary_schedule: AutomaticCanaryOwner | None = None,
+        current_status_owner: CurrentStatusOwner | None = None,
     ) -> None:
         if status_listener is not None and (
             type(status_listener) is not BrainStatusListener
@@ -356,6 +360,31 @@ class BrainService:
                 canary_owner, runtime, settings_file, canary_owner.contexts
             )
         self._canary = canary_owner
+        if canary_schedule is not None:
+            if (
+                type(canary_schedule) is not AutomaticCanaryOwner
+                or canary_schedule.human is not canary_owner
+                or canary_schedule.human.runtime is not runtime
+                or admin is None
+                or admin._canary_event is not canary_schedule.event  # noqa: SLF001 -- Exact same settings notification binding.
+            ):
+                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+            AutomaticCanaryOwner.check_binding(canary_schedule)
+        self._canary_schedule = canary_schedule
+        if current_status_owner is not None:
+            if (
+                type(current_status_owner) is not CurrentStatusOwner
+                or type(server) is not BrainServer
+                or status_listener is None
+                or current_status_owner.runtime is not runtime
+                or current_status_owner.files is not settings_file
+                or current_status_owner.contexts is not status_listener.publisher
+                or current_status_owner.producer is not status_listener.producer
+                or server._current_status_owner is not current_status_owner  # noqa: SLF001 -- Same defining factory/server owner.
+            ):
+                raise RuntimeRefusedError("CORE_CURRENT_STATUS_OWNER_REQUIRED")
+            CurrentStatusOwner.check_binding(current_status_owner)
+        self._current_status_owner = current_status_owner
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
@@ -432,21 +461,32 @@ class BrainService:
             if self._status_listener is not None:
                 await self._status_listener.start()
             await self.runtime.start()
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.start(self._current_status_owner)
             if self._canary is not None:
                 HumanCanaryOwner.start(self._canary)
+            if self._canary_schedule is not None:
+                AutomaticCanaryOwner.start(self._canary_schedule)
             await self.server.start()
             if self._cycle is not None:
                 await self._cycle.start()
                 self._event_task = asyncio.create_task(self._market_events())
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
-        except BaseException:
-            await self.close()
+        except BaseException as primary:
+            try:
+                await self.close()
+            except BaseException as cleanup:
+                raise primary from cleanup
             raise
 
     async def close(self) -> None:
         if self._closed:
             return
         self._closed = True
+        if self._current_status_owner is not None:
+            CurrentStatusOwner.begin_close(self._current_status_owner)
+        if self._canary_schedule is not None:
+            AutomaticCanaryOwner.begin_close(self._canary_schedule)
         if self._canary is not None:
             # Admission closes before the first shutdown await.
             HumanCanaryOwner.close(self._canary)
@@ -457,16 +497,46 @@ class BrainService:
         if self._events is not None:
             self._events.close()
         task, self._event_task = self._event_task, None
+        await self._close_after_admission(task)
+
+    async def _close_after_admission(self, task: asyncio.Task[None] | None) -> None:
         try:
-            if task is not None:
-                task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
-        finally:
             try:
-                if self._installation is not None:
-                    await self._installation.close()
+                if self._canary_schedule is not None:
+                    await AutomaticCanaryOwner.close(self._canary_schedule)
             finally:
-                await self._close_components()
+                if task is not None:
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+        except BaseException as primary:
+            try:
+                await self._close_admission_components()
+            except BaseException as cleanup:
+                raise primary from cleanup
+            raise
+        else:
+            await self._close_admission_components()
+
+    async def _close_admission_components(self) -> None:
+        """Close active STATUS and installation owners before their shared owners."""
+        try:
+            if self._current_status_owner is not None:
+                await CurrentStatusOwner.close(self._current_status_owner)
+        except BaseException as primary:
+            try:
+                await self._close_installation_components()
+            except BaseException as cleanup:
+                raise primary from cleanup
+            raise
+        else:
+            await self._close_installation_components()
+
+    async def _close_installation_components(self) -> None:
+        try:
+            if self._installation is not None:
+                await self._installation.close()
+        finally:
+            await self._close_components()
 
     async def _close_components(self) -> None:
         try:
@@ -515,6 +585,37 @@ class _CoreContextIdentityReader:
         return ContextIdentity(installation_boot_id(), installation_clock_domain())
 
 
+def _bind_current_status(
+    server: BrainServer,
+    files: SettingsFile,
+    contexts: AccountContextPublisher,
+    listener: BrainStatusListener,
+) -> CurrentStatusOwner:
+    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer)
+    server.bind_current_status(owner)
+    return owner
+
+
+def _dispose_failed_factory(
+    packs: PackStore | None,
+    files: SettingsFile | None,
+    journal: BrainJournal,
+    primary: BaseException,
+) -> None:
+    try:
+        try:
+            if packs is not None:
+                packs.close()
+        finally:
+            try:
+                if files is not None:
+                    files.close()
+            finally:
+                journal.close()
+    except BaseException as cleanup:
+        raise primary from cleanup
+
+
 def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
@@ -537,6 +638,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
+        contexts.recover_statuses()
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
         invocations = CoreInvocationProducer(journal, clock, publisher=contexts)
@@ -545,10 +647,13 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
         canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)
         admin.bind_canary(canary)
+        canary_schedule = AutomaticCanaryOwner(canary)
+        admin.bind_canary_event(canary_schedule.event)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         status_listener = BrainStatusListener(
             runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
         )
+        current_status = _bind_current_status(server, settings_file, contexts, status_listener)
         service = BrainService(
             runtime,
             server,
@@ -559,6 +664,8 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             settings_file=settings_file,
             status_listener=status_listener,
             canary_owner=canary,
+            canary_schedule=canary_schedule,
+            current_status_owner=current_status,
         )
         service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
         operations = AccountOperationOwner(runtime, contexts)
@@ -571,16 +678,8 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         runtime.bind_account_operation_retirement(operations)
         admin.bind_account_operations(operations)
         status_listener.rpc.bind_account_operations(operations)
-    except BaseException:
-        try:
-            if packs is not None:
-                packs.close()
-        finally:
-            try:
-                if settings_file is not None:
-                    settings_file.close()
-            finally:
-                journal.close()
+    except BaseException as primary:
+        _dispose_failed_factory(packs, settings_file, journal, primary)
         raise
     else:
         return service

@@ -1,0 +1,926 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_market_source_event_wall_measure.py tests/unit/marketdata/test_candle_series.py tests/unit/marketdata/test_candle_store_captured.py tests/unit/marketdata/test_candle_store_repair.py tests/unit/marketdata/test_candle_store_stream.py tests/unit/marketdata/test_hub_candles.py tests/unit/marketdata/test_candle_keeper.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/service/test_native_paper_contract_prices.py tests/unit/ctl/test_market_source_wiring.py
+F....................................................................... [ 19%]
+........................................................................ [ 39%]
+................................................................FFFFFFFF [ 59%]
+FF...................................................................... [ 79%]
+...............................................NATIVE_LOOP_CALLBACK_PROFILE {"cap_reached": true, "eligible_callbacks": 649, "foreign_ignored": 244, "grade": "DIAGNOSTIC_OVERHEAD_UNQUALIFIED", "limits": "synchronous original callback Code only; inclusive times overlap; partial callback coverage and overhead cannot establish the whole wait or TCP cause; no performance acceptance", "right_censored": false, "rows": [{"calls": 3, "filename": "/work/src/trader/marketdata/session.py", "function": "_run_publisher", "inclusive_s": 0.40423398000000005, "recursive": 1, "self_s": 0.000500116}, {"calls": 3, "filename": "/work/src/trader/marketdata/publisher.py", "function": "run_pass", "inclusive_s": 0.403543814, "recursive": 1, "self_s": 0.001430974}, {"calls": 520, "filename": "<string>", "function": "__init__", "inclusive_s": 0.29742359900000004, "recursive": 0, "self_s": 0.0009515530000000001}, {"calls": 520, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.29628740800000003, "recursive": 0, "self_s": 0.0033939060000000004}, {"calls": 28619, "filename": "/work/src/trader_domain/quality_publication.py", "function": "<genexpr>", "inclusive_s": 0.284869254, "recursive": 22163, "self_s": 0.008705273000000001}, {"calls": 48, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_source_complete", "inclusive_s": 0.271018341, "recursive": 16, "self_s": 0.00028937600000000004}, {"calls": 13800, "filename": "/work/src/trader_domain/market_source.py", "function": "clone", "inclusive_s": 0.26467444500000004, "recursive": 13110, "self_s": 0.045390527}, {"calls": 6, "filename": "<string>", "function": "__init__", "inclusive_s": 0.251937212, "recursive": 0, "self_s": 6.5244e-05}, {"calls": 13791, "filename": "/work/src/trader_domain/market_source.py", "function": "_clone", "inclusive_s": 0.25020462600000004, "recursive": 13074, "self_s": 0.018663007000000002}, {"calls": 11376, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_tuple", "inclusive_s": 0.224881513, "recursive": 9670, "self_s": 0.015957292}, {"calls": 44, "filename": "/work/src/trader/admin/ctl/market_source.py", "function": "_consume", "inclusive_s": 0.21784888500000002, "recursive": 12, "self_s": 0.00038871800000000003}, {"calls": 6, "filename": "/work/src/trader_domain/quality_publication.py", "function": "__post_init__", "inclusive_s": 0.21607004900000001, "recursive": 0, "self_s": 0.001107237}, {"calls": 50, "filename": "/work/src/trader/marketdata/session.py", "function": "_guard", "inclusive_s": 0.21135398300000002, "recursive": 35, "self_s": 0.00022835700000000002}, {"calls": 390, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_row", "inclusive_s": 0.20958495000000002, "recursive": 0, "self_s": 0.000777966}, {"calls": 2, "filename": "/work/src/trader/marketdata/state.py", "function": "publish", "inclusive_s": 0.19731863900000002, "recursive": 0, "self_s": 0.000324334}, {"calls": 20623, "filename": "/work/src/trader_domain/market_source.py", "function": "_typed", "inclusive_s": 0.168762304, "recursive": 20006, "self_s": 0.028155093000000003}, {"calls": 6940, "filename": "/work/src/trader_domain/quality_publication.py", "function": "_input", "inclusive_s": 0.16430438700000002, "recursive": 0, "self_s": 0.023124406}, {"calls": 4, "filename": "/work/src/trader_domain/quality_publication.py", "function": "copy_quality_pass", "inclusive_s": 0.16395657800000002, "recursive": 0, "self_s": 2.0512000000000003e-05}, {"calls": 49, "filename": "/work/src/trader_domain/market_source.py", "function": "_complete", "inclusive_s": 0.156122286, "recursive": 38, "self_s": 0.000315984}, {"calls": 43, "filename": "/work/src/trader/risk/market_source.py", "function": "_publish", "inclusive_s": 0.15264671900000001, "recursive": 16, "self_s": 0.0014948420000000001}], "tools_restored": true, "window_limit": 256, "windows": 256}
+NATIVE_PRICE_TRANSPORT_DIAG {"alive_open_loop_excluded": 0, "allocation_sites": [{"count": 46, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", "function": "connect_tcp", "line": 2848}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_sockets.py", "function": "try_connect", "line": 199}, {"filename": "/opt/venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", "function": "_run_coro", "line": 327}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_create_connection_transport", "line": 1230}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "create_connection", "line": 1199}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "open_tcp_connection", "line": 445}, {"filename": "/opt/venv/lib/python3.14/site-packages/websockets/asyncio/client.py", "function": "connect", "line": 524}, {"filename": "/work/src/trader/adapters/base/transport/ws_transport.py", "function": "_open", "line": 640}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}]}, {"count": 4, "frames": [{"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "__init__", "line": 956}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_make_socket_transport", "line": 72}, {"filename": "/usr/local/lib/python3.14/asyncio/selector_events.py", "function": "_accept_connection2", "line": 234}, {"filename": "/usr/local/lib/python3.14/asyncio/events.py", "function": "_run", "line": 94}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "_run_once", "line": 2062}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_forever", "line": 678}, {"filename": "/usr/local/lib/python3.14/asyncio/base_events.py", "function": "run_until_complete", "line": 707}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 128}, {"filename": "/usr/local/lib/python3.14/asyncio/runners.py", "function": "run", "line": 205}, {"filename": "/work/tests/unit/ctl/test_market_loopback_hub.py", "function": "_run", "line": 282}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "run", "line": 1024}, {"filename": "/usr/local/lib/python3.14/threading.py", "function": "_bootstrap_inner", "line": 1082}]}], "allocation_sites_are_not_unclosed_object_identity": true, "allocation_sites_limit": 8, "contexts": 54, "deallocator_events": 46, "grade": "METADATA_ONLY", "incomplete": false, "overflow": false, "tools_restored": true, "unclosed_rows": []}
+F.....FF................. [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_measure_wall_time_of_market_events ____________________
+
+    def test_measure_wall_time_of_market_events() -> None:
+        world = _captured_world()
+        reports = [
+            _report("book_top", _top_action(world), 50),
+            _report("quality_pass", _quality_action(world), 8),
+        ]
+        rows = {"quality_rows": len(world.hub._store.snapshots())}
+        for name, timeframe, held in SERIES_CASES:
+            _series_world, action = _series_action(timeframe, held)
+            reports.append(_report(name, action, 6))
+>       raise AssertionError("MEASURED " + repr({"rows": rows, "reports": reports}))
+E       AssertionError: MEASURED {'rows': {'quality_rows': 65}, 'reports': [{'name': 'book_top', 'wall': {'median_us': 1615, 'min_us': 1389}, 'cumulative_top': [('test_market_source_event_wall_measure.py:41:run', 1, 18, 4063), ('state.py:546:apply_book_top', 1, 23, 3893), ('market_source.py:834:_complete', 1, 5, 3734), ('market_source.py:1312:_source_complete', 1, 9, 3725), ('market_source.py:1369:_consume', 1, 12, 2370), ('market_source.py:485:_publish', 1, 48, 2354), ('market_source.py:1973:copy_row', 1, 4, 1624), ('market_source.py:1294:_updates', 1, 11, 1331), ('market_source.py:1073:_instrument_updates', 1, 18, 1319), ('__init__.py:249:require_quality', 2, 12, 1206), ('market_source.py:1785:_copy_instrument_pass', 1, 12, 1114), ('market_source.py:1232:_require_checked_market_plan', 6, 530, 1098), ('market_source.py:324:__post_init__', 1, 2, 1073), ('market_source.py:304:_checked_fields', 1, 16, 1071), ('market_source.py:118:_typed', 81, 151, 1047), ('market_source.py:1861:current', 4, 229, 1034), ('market_source.py:1427:clone', 47, 185, 987), ('market_source.py:189:_clone', 47, 83, 943), ('market_source.py:4468:_quality_operations', 1, 51, 745), ('market_source.py:2125:require', 2, 57, 657), ('market_source.py:782:_quality_operations', 1, 44, 590), ('market_source.py:2044:current', 2, 102, 561), ('market_source.py:1941:prepare_instrument', 1, 8, 539), ('__init__.py:179:_quality_copy_require', 2, 63, 525), ('~:0:<built-in method builtins.all>', 621, 410, 410), ('market_source.py:149:_model_fields', 1, 39, 310), ('__init__.py:42:_quality_copy_check_role', 38, 201, 250), ('~:0:<built-in method builtins.len>', 1727, 210, 210)]}, {'name': 'quality_pass', 'wall': {'median_us': 52827, 'min_us': 50464}, 'cumulative_top': [('test_market_source_event_wall_measure.py:53:run', 1, 223, 220567), ('publisher.py:423:run_pass', 1, 715, 220328), ('quality_publication.py:325:__post_init__', 260, 1674, 153949), ('quality_publication.py:87:_tuple', 5664, 7947, 149338), ('quality_publication.py:89:<genexpr>', 15238, 4800, 147748), ('quality_publication.py:374:__post_init__', 3, 642, 137561), ('quality_publication.py:343:_row', 195, 367, 112477), ('state.py:269:publish', 1, 214, 108460), ('quality_publication.py:414:copy_quality_pass', 2, 9, 89225), ('quality_publication.py:214:_input', 3446, 12647, 87554), ('quality_publication.py:227:copy_symbol_verdict', 642, 3938, 82477), ('market_source.py:436:publish', 1, 6, 55999), ('market_source.py:834:_complete', 1, 7, 55991), ('market_source.py:1312:_source_complete', 1, 12, 55980), ('quality_publication.py:188:_snapshot', 260, 1568, 55653), ('market_source.py:1369:_consume', 1, 13, 54751), ('market_source.py:485:_publish', 1, 58, 54733), ('market_source.py:2083:copy', 1, 30, 53985), ('market_source.py:298:_copy_market_value', 63, 71, 53396), ('market_source.py:1427:clone', 63, 476, 53304), ('market_source.py:189:_clone', 63, 73, 52746), ('quality_publication.py:104:_record', 260, 6378, 48477), ('quality_publication.py:71:_original', 4821, 12893, 45016), ('market_quality.py:2357:aggregate_symbol', 520, 3485, 33140), ('main.py:693:model_validate', 260, 262, 25460), ("~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>", 260, 5226, 25198), ('market_quality.py:499:__post_init__', 3639, 11109, 23944), ('dataclasses.py:1454:fields', 4857, 12239, 19769)]}, {'name': 'series_h1_held_400', 'wall': {'median_us': 29995, 'min_us': 27447}, 'cumulative_top': [('test_market_source_event_wall_measure.py:79:run', 1, 23, 125179), ('candle_store.py:1039:add_history', 1, 65, 124893), ('candle_store.py:904:_complete_source_series', 1, 22, 124474), ('candle_store.py:2329:read', 9, 47, 69500), ('candle_store.py:2234:current', 9, 715, 69450), ('candle_store.py:841:_observe_series', 1, 79, 62862), ('candle_store.py:744:_observation_reading', 1, 89, 62611), ('market_source.py:834:_complete', 1, 124, 49186), ('market_source.py:1312:_source_complete', 1, 10, 49061), ('candle_store.py:1640:_series_function_current', 358, 3007, 44933), ('candle_store.py:2252:<genexpr>', 351, 228, 43539), ('candle_store.py:1542:_series_native_function', 446, 17174, 39801), ('candle_store.py:1568:_series_image_shape', 374, 1002, 38086), ('market_source.py:1294:_updates', 1, 12, 29937), ('market_source.py:1183:_series_updates', 1, 23, 29925), ('market_source.py:4097:context', 13, 864, 28510), ('candle_store.py:545:closed', 1, 3, 22187), ('candle_series.py:181:newest', 1, 8, 22184), ('candle_series.py:177:candles', 1, 140, 22176), ('candle_series.py:167:candle_at', 408, 302, 22035), ('candle_series.py:62:unpack_candle', 408, 2289, 21733), ('candle_store.py:2152:source_context', 9, 260, 21352), ('market_source.py:1352:_complete_observed_series', 1, 20, 19082), ('candles.py:347:__post_init__', 410, 2518, 17914), ('memory_store.py:2815:require_controller', 13, 49, 17137), ('~:0:<built-in method builtins.any>', 2293, 3640, 15715), ('memory_store.py:2904:originals', 13, 142, 15665), ('candle_store.py:554:series_observation', 2, 18, 14452)]}, {'name': 'series_m15_held_1500', 'wall': {'median_us': 58928, 'min_us': 50322}, 'cumulative_top': [('test_market_source_event_wall_measure.py:79:run', 1, 31, 264039), ('candle_store.py:1039:add_history', 1, 45, 263691), ('candle_store.py:904:_complete_source_series', 1, 89, 263426), ('market_source.py:834:_complete', 1, 533, 158763), ('market_source.py:1312:_source_complete', 1, 14, 158228), ('market_source.py:1294:_updates', 1, 14, 104947), ('market_source.py:1183:_series_updates', 1, 28, 104933), ('candle_store.py:2329:read', 9, 66, 96977), ('candle_store.py:2234:current', 9, 1131, 96904), ('candle_store.py:545:closed', 1, 4, 96236), ('candle_series.py:181:newest', 1, 23, 96232), ('candle_series.py:177:candles', 1, 584, 96209), ('candle_series.py:167:candle_at', 1508, 1393, 95624), ('candle_series.py:62:unpack_candle', 1508, 9781, 94232), ('candle_store.py:841:_observe_series', 1, 110, 92490), ('candle_store.py:744:_observation_reading', 1, 139, 92137), ('candles.py:347:__post_init__', 1510, 10886, 77363), ('candle_store.py:1640:_series_function_current', 358, 3940, 58761), ('candle_store.py:2252:<genexpr>', 351, 348, 57253), ('candle_store.py:1542:_series_native_function', 446, 22312, 54455), ('market_source.py:1352:_complete_observed_series', 1, 40, 53231), ('candle_store.py:1568:_series_image_shape', 374, 1428, 49875), ('market_source.py:4097:context', 13, 1581, 46879), ('candles.py:192:_decimal_fault', 12080, 21290, 46561), ('candle_store.py:2152:source_context', 9, 364, 32144), ('memory_store.py:2815:require_controller', 13, 93, 27904), ('~:0:<built-in method builtins.any>', 2293, 5621, 25400), ('memory_store.py:2904:originals', 13, 267, 25376)]}, {'name': 'series_m15_full_2994', 'wall': {'median_us': 112855, 'min_us': 85747}, 'cumulative_top': [('test_market_source_event_wall_measure.py:79:run', 1, 28, 322083), ('candle_store.py:1039:add_history', 1, 43, 321818), ('candle_store.py:904:_complete_source_series', 1, 27, 321568), ('market_source.py:834:_complete', 1, 1286, 251667), ('market_source.py:1312:_source_complete', 1, 14, 250378), ('market_source.py:1294:_updates', 1, 17, 202207), ('market_source.py:1183:_series_updates', 1, 34, 202191), ('candle_store.py:545:closed', 1, 4, 193685), ('candle_series.py:181:newest', 1, 33, 193681), ('candle_series.py:177:candles', 1, 1120, 193648), ('candle_series.py:167:candle_at', 2994, 2900, 192526), ('candle_series.py:62:unpack_candle', 2994, 19036, 189626), ('candles.py:347:__post_init__', 2996, 22239, 155471), ('candles.py:192:_decimal_fault', 23968, 41945, 91401), ('candle_store.py:2329:read', 9, 38, 73851), ('candle_store.py:2234:current', 9, 768, 73807), ('candle_store.py:841:_observe_series', 1, 154, 62133), ('candle_store.py:744:_observation_reading', 1, 78, 61700), ('market_source.py:1352:_complete_observed_series', 1, 31, 48114), ('candle_store.py:1640:_series_function_current', 358, 2895, 45708), ('candle_store.py:2252:<genexpr>', 351, 197, 44319), ('candle_store.py:1542:_series_native_function', 446, 17189, 40022), ('candle_store.py:1568:_series_image_shape', 374, 935, 38972), ('market_source.py:4097:context', 13, 1058, 34890), ("~:0:<method 'as_tuple' of 'decimal.Decimal' objects>", 23976, 16374, 30818), ('candles.py:205:_symbol_fault', 2996, 10100, 29915), ('candle_store.py:2152:source_context', 9, 221, 24471), ('candle_store.py:554:series_observation', 2, 86, 23024)]}]}
+
+tests/unit/risk/test_market_source_event_wall_measure.py:141: AssertionError
+___ test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines ___
+
+    def test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines() -> None:
+>       rig = make_hub(settings_overrides=WATCH_BTC)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207e4f8ad0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other _
+
+    def test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other() -> None:
+>       rig = make_hub(settings_overrides=WATCH_BTC)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207d92fc50>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it _
+
+    def test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it() -> None:
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e2083ee4cd0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it _
+
+    def test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it() -> None:
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207e040510>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted _
+
+    def test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted() -> None:
+>       rig, _ = make_candle_hub()
+                 ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207e0435c0>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow _
+
+    def test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow() -> None:
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207db36570>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+______ test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back _______
+
+    def test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back() -> None:
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207e488f30>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_________ test_an_invalidation_makes_every_series_wait_for_a_new_read __________
+
+    def test_an_invalidation_makes_every_series_wait_for_a_new_read() -> None:
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207e489260>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest _
+
+    def test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest() -> (
+        None
+    ):
+>       rig, exchange = make_candle_hub()
+                        ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207d8a5250>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind _
+
+    def test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind() -> None:
+>       rig, _ = make_candle_hub()
+                 ^^^^^^^^^^^^^^^^^
+
+tests/unit/marketdata/test_hub_candles.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/test_hub_candles.py:73: in make_candle_hub
+    rig = make_hub(settings_overrides=overrides, history=make_history_settings(), **kwargs)  # type: ignore[arg-type]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/hubrig.py:624: in make_hub
+    owned_clock = owned_test_clock(rest, clock, ClockOffsetPolicy())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/marketdata/owned_clock_support.py:67: in owned_test_clock
+    provider.bind(owner, metered)
+src/trader/admin/ctl/clock_service.py:1589: in bind
+    market_snapshot = checked_callbacks(market, market_type)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value_value = <tests.unit.marketdata.hubrig.FakeMarketRest object at 0x7e207d9a6150>
+kind_value = <class 'trader.adapters.binance.market_client.BinanceMarketClient'>
+
+    def checked_callbacks(value_value: object, kind_value: object) -> tuple[Any, ...]:
+        value: Any = value_value
+        kind: Any = kind_value
+        if raw_type(value) is not kind:
+>           raise error("clock provider original delegated owner required")
+E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required
+
+src/trader/admin/ctl/clock_service.py:1268: InvalidCommit
+_ test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage _
+
+initial_inputs = (LoopbackRig(clock=<trader_domain.clock.SystemClock object at 0x7e207e0ef8e0>, futures=FakeExchange(clock=<trader_doma..., 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0})), <trader.store.runtime.ExecutionStoreRuntime object at 0x7e207e4fb8c0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e207e464520>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e207e4f9400>
+
+    def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage(  # noqa: PLR0915 -- One genuine native lifecycle preserves same-owner before/after custody witnesses.
+        initial_inputs: InitialInputs,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        async def scenario() -> None:  # noqa: PLR0915 -- One genuine native lifecycle shares setup, before/after witnesses and physical retirement.
+            async with actual_initial_case(initial_inputs, monkeypatch) as case:
+                before_financial = await case.paper.native_flat_history()
+                before_physical = await physical_census(case)
+                peer = _PeerPrice()
+                original_peer = exchange_peer.synthetic_frame
+                original_frames = exchange_peer.synthetic_frames
+    
+                def external_frame(name: str, now_ms: int, counter: int) -> str | None:
+                    if name == KLINE:
+                        return peer.frame(now_ms)
+                    if name == DEPTH:
+                        return _depth_frame(now_ms, counter)
+                    return original_peer(name, now_ms, counter)
+    
+                def external_frames(
+                    names: list[str], now_ms: int, counters: dict[str, int]
+                ) -> list[str]:
+                    return _align_peer_book_tops(original_frames(names, now_ms, counters), counters)
+    
+                with monkeypatch.context() as external:
+                    external.setattr(exchange_peer, "synthetic_frame", external_frame)
+                    external.setattr(exchange_peer, "synthetic_frames", external_frames)
+                    initial_inputs[0].futures.respond(
+                        "/fapi/v1/depth",
+                        _depth_snapshot(initial_inputs[0].clock.now_utc_ns() // NS_PER_MS),
+                    )
+                    case.peer_quiet[0] = False
+                    case.peer_emitting[0] = True
+                    async with case.wiring.paper_runtime(case.clock) as runtime:
+                        source = runtime.hub._store._source_operations._sink
+                        assert type(source) is BinanceMarketSource
+                        assert source._bundle is case.clock
+                        await case.clock.market.fetch_instrument_risk(ContractVenue.USD_M)
+                        await runtime.hub.start()
+                        listing_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                        while runtime.hub.view.symbol(BTC.symbol) is None:
+                            assert runtime.clock.monotonic_ns() < listing_deadline
+                            await asyncio.sleep(0.02)
+                        watched = runtime.hub.watch((BTC.symbol,))
+                        assert BTC.symbol in (*watched.added, *watched.already)
+                        assert not watched.unknown
+                        assert not watched.not_trading
+                        assert not watched.over_limit
+                        book_deadline = runtime.clock.monotonic_ns() + FUNCTIONAL_NS
+                        with _profile_loop_callbacks(capsys):
+                            while runtime.hub.view.book(BTC.symbol, None) is None:
+                                if runtime.clock.monotonic_ns() >= book_deadline:
+                                    report = _book_wait_report(
+                                        runtime, expected_origin=initial_inputs[0].futures.origin
+                                    )
+                                    report["actual_rest_depth_requests"] = len(
+                                        initial_inputs[0].futures.requests_for("/fapi/v1/depth")
+                                    )
+                                    with capsys.disabled():
+                                        print(  # noqa: T201 -- Fixed book counters and protocol words only.
+                                            "NATIVE_BOOK_WAIT_DIAG "
+                                            + json.dumps(report, sort_keys=True)
+                                        )
+                                assert runtime.clock.monotonic_ns() < book_deadline
+                                await asyncio.sleep(0.02)
+                        candles = runtime.hub._candle_store
+                        assert type(candles) is CandleStore
+                        assert candles.venue_of(BTC.symbol) is ContractVenue.USD_M
+                        clock = runtime.clock
+                        assert type(clock) is SystemClock
+                        prices = NativePaperContractPrices(source, clock_bundle=case.clock)
+                        try:
+                            prices.require_source(source, clock_bundle=case.clock)
+                            assert prices.latest(BTC) is None
+                            candles.add_history(
+                                BTC.symbol, Timeframe.M1, _history(clock.now_utc_ns() // NS_PER_MS)
+                            )
+                            # A real registered history operation is never a live price receipt.
+                            assert prices.latest(BTC) is None
+                            with _original_scalar_returns(source, prices) as observed:
+                                peer.mode = "closed"
+                                closed = await _fresh(clock, prices)
+                                assert closed.price.as_tuple() == Decimal(peer.price).as_tuple()
+                                peer.mode = "forming"
+                                forming = await _fresh(clock, prices, closed.event_ms)
+                                assert forming.price.as_tuple() == Decimal(peer.price).as_tuple()
+                                assert forming.received_mono_ns > closed.received_mono_ns
+                                current_market = source._controller._capture().market
+                                assert current_market is not None
+                                row = current_market.observations.series[BTC, Timeframe.M1]
+                                assert row.contract_price is not None
+                                assert not row.contract_price.closed
+                                assert len(row.closed) == M1_CAPACITY
+                                assert all(bar.closed for bar in row.closed)
+                                assert any(
+                                    value is not None and before is after
+                                    for value, before, after in observed
+                                )
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            original = prices.latest(BTC)
+                            assert original is not None
+                            root = source._controller._capture()
+                            assert root.market is not None
+                            owned = root.market.observations.series[BTC, Timeframe.M1]
+                            actual = owned.contract_price
+                            assert type(actual) is OwnedContractPrice
+                            assert actual.event_ms == original.event_ms
+                            assert actual.received_mono_ns == original.received_mono_ns
+                            assert actual.connection is not None
+                            assert actual.generation is not None
+                            assert actual.frame_sequence is not None
+                            _closed_reader_controls(source, prices, monkeypatch)
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_EXPECTED_SOURCE_REQUIRED$",
+                            ):
+                                prices.require_source(case.public_source, clock_bundle=case.clock)
+                            with pytest.raises(
+                                PaperContractPriceUnavailableError,
+                                match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$",
+                            ):
+                                NativePaperContractPrices(case.public_source, clock_bundle=case.clock)
+                            with pytest.raises(
+                                RuntimeError, match=r"^PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED$"
+                            ):
+                                NativePaperContractPrices(source, clock_bundle=copy.copy(case.clock))
+                            for offered in (
+                                copy.copy(prices),
+                                object.__new__(NativePaperContractPrices),
+                            ):
+                                with pytest.raises(
+                                    PaperContractPriceUnavailableError,
+                                    match="PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED",
+                                ):
+                                    offered.latest(BTC)
+                            retained_origin = object.__getattribute__(prices, "_origin")
+                            try:
+                                object.__delattr__(prices, "_origin")
+                                with pytest.raises(
+                                    PaperContractPriceUnavailableError,
+                                    match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
+                                ):
+                                    prices.latest(BTC)
+                            finally:
+                                object.__setattr__(prices, "_origin", retained_origin)
+                            assert prices.latest(BTC) == original
+                            # Equal DATA and counter mutation cannot replace actual CAS issuance.
+                            try:
+                                object.__setattr__(owned, "contract_price", replace(actual))
+                                assert prices.latest(BTC) is None
+                            finally:
+                                object.__setattr__(owned, "contract_price", actual)
+                            assert prices.latest(BTC) == original
+                            sequence = actual.frame_sequence
+                            try:
+                                object.__setattr__(actual, "frame_sequence", sequence + 1)
+                                assert prices.latest(BTC) is None
+                            finally:
+                                object.__setattr__(actual, "frame_sequence", sequence)
+                            assert prices.latest(BTC) == original
+                            # Same raw E cannot turn a later reception into a renewed print.
+                            peer.frozen_event_ms = original.event_ms
+                            peer.mode = "forming"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            duplicate = prices.latest(BTC)
+                            assert (
+                                duplicate is None
+                                or duplicate.received_mono_ns == original.received_mono_ns
+                            )
+                            peer.frozen_event_ms = None
+                            peer.mode = "forming"
+                            original = await _fresh(clock, prices, original.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Valid-looking event/Receipt DATA outside actual ingress grants nothing.
+                            raw = candles._symbols[BTC.symbol].frames[Timeframe.M1].contract_price
+                            assert raw is not None
+                            naked_event = replace(raw[1], event_ms=original.event_ms + 1)
+                            naked_receipt = replace(
+                                raw[2], mono_ns=clock.monotonic_ns(), utc_ns=clock.now_utc_ns()
+                            )
+                            assert (
+                                runtime.hub._supervisor._shared.ingest._native_contract_reception
+                                is None
+                            )
+                            candles.on_kline(naked_event, naked_receipt)
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            original = await _fresh(clock, prices, naked_event.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Handler ABA does not resurrect the older native print.
+                            handler = runtime.hub._owned_kline_handler
+                            before_direct_change = prices.latest(BTC)
+                            assert before_direct_change is not None
+                            try:
+                                runtime.hub._store._kline_handler = None
+                                with pytest.raises(
+                                    ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                                ):
+                                    prices.latest(BTC)
+                            finally:
+                                runtime.hub._store._kline_handler = handler
+                            assert prices.latest(BTC) == before_direct_change
+                            runtime.hub.set_kline_handler(None)
+                            missing_market = source._controller._capture().market
+                            assert missing_market is not None
+                            assert (
+                                missing_market.observations.series_source
+                                is MarketSeriesSource.DIAGNOSTIC_ONLY
+                            )
+                            assert prices.latest(BTC) is None
+                            runtime.hub.set_kline_handler(handler)
+                            restored_market = source._controller._capture().market
+                            assert restored_market is not None
+                            assert (
+                                restored_market.observations.series_source is MarketSeriesSource.NATIVE
+                            )
+                            assert prices.latest(BTC) is None
+                            try:
+                                runtime.hub._store._kline_handler = None
+                                with pytest.raises(
+                                    ValueError, match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$"
+                                ):
+                                    prices.latest(BTC)
+                            finally:
+                                runtime.hub._store._kline_handler = handler
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            recovered = await _fresh(clock, prices, original.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            assert recovered.received_mono_ns > original.received_mono_ns
+                            # Original PaperMarket owns age/future refusal, with the actual native view.
+                            saved = before_financial.latest[0]
+                            assert saved is not None
+                            prior = next(
+                                row for row in saved.transition.state.engines if row.profile.key == BTC
+                            )
+                            market_reader = PaperMarket(
+                                runtime.hub.view, clock, runtime.exchange_time, prices
+                            )
+                            maximum_age = initial_inputs[2].get(DATA_MAX_AGE_MARK_MS) * NS_PER_MS
+                            assert maximum_age == 4_000_000_000
+                            await asyncio.sleep(
+                                maximum_age / 1_000_000_000 + exchange_peer.PUSH_EVERY_S
+                            )
+                            aged = prices.latest(BTC)
+                            assert aged is not None
+                            assert aged.received_mono_ns == recovered.received_mono_ns
+                            with pytest.raises(
+                                ValueError,
+                                match=(
+                                    r"^market publication is stale or "
+                                    r"from another monotonic chronology$"
+                                ),
+                            ):
+                                market_reader.observation(
+                                    prior.profile,
+                                    prior,
+                                    market_reader.capture_clock(),
+                                    max_age_ns=maximum_age,
+                                )
+                            peer.frozen_event_ms = clock.now_utc_ns() // NS_PER_MS + 60_000
+                            peer.mode = "forming"
+                            future = await _fresh(clock, prices, recovered.event_ms)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            assert future.event_ms * NS_PER_MS > clock.now_utc_ns()
+                            with pytest.raises(ValueError, match=r"^future native market event$"):
+                                market_reader.observation(
+                                    prior.profile,
+                                    prior,
+                                    market_reader.capture_clock(),
+                                    max_age_ns=maximum_age,
+                                )
+                            # Reset the actual lineage through its original history invalidation.
+                            candles.request_recheck((BTC.symbol,))
+                            peer.frozen_event_ms = None
+                            peer.mode = "forming"
+                            recovered = await _fresh(clock, prices)
+                            peer.mode = "quiet"
+                            await asyncio.sleep(2 * exchange_peer.PUSH_EVERY_S)
+                            # Fresh PRICE repairs only its key; history stays closed for recheck.
+                            candles.request_recheck((BTC.symbol,))
+                            assert prices.latest(BTC) is None
+                            peer.mode = "forming"
+                            refreshed = await _fresh(clock, prices, recovered.event_ms)
+                            market = source._controller._capture().market
+                            assert market is not None
+                            assert _market_blocked(market, _SourceFamily.SERIES, (BTC.symbol, "1m"))
+                            assert not _market_blocked(
+                                market, _SourceFamily.SERIES, (BTC.symbol, "CONTRACT_PRICE")
+                            )
+                            assert refreshed.received_mono_ns > recovered.received_mono_ns
+                            assert prices.latest(InstrumentKey(ContractVenue.USD_M, "ETHUSDT")) is None
+                            assert candles.untrack(BTC.symbol)
+                            assert prices.latest(BTC) is None
+                            assert (
+                                await case.paper.native_flat_history()
+                            ).financial == before_financial.financial
+                            assert (await physical_census(case))[1:] == before_physical[1:]
+                        finally:
+                            peer.mode = "quiet"
+                            prices.close()
+                        with pytest.raises(
+                            PaperContractPriceUnavailableError,
+                            match=r"^PAPER_CONTRACT_ORIGINAL_OWNER_REQUIRED$",
+                        ):
+                            prices.latest(BTC)
+                        with pytest.raises(
+                            PaperContractPriceUnavailableError,
+                            match=r"^PAPER_CONTRACT_ORIGINAL_CONSTRUCTION_REQUIRED$",
+                        ):
+                            NativePaperContractPrices.__init__(prices, source, clock_bundle=case.clock)
+                case.peer_quiet[0] = False
+                case.peer_emitting[0] = True
+    
+        watch = _TransportWatch()
+        try:
+            with _transport_diagnostics(watch):
+>               run_async(scenario())
+
+tests/unit/service/test_native_paper_contract_prices.py:1103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_contract_prices.py:891: in scenario
+    _closed_reader_controls(source, prices, monkeypatch)
+tests/unit/service/test_native_paper_contract_prices.py:126: in _closed_reader_controls
+    prices.latest(BTC)
+src/trader/sys/service/paper_contract_prices.py:221: in latest
+    witness = read(context.candles, key.symbol)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/marketdata/candle_store.py:2435: in published
+    raw = current(store)
+          ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = <trader.marketdata.candle_store.CandleStore object at 0x7e207f17f520>
+
+    def current(store: CandleStore) -> dict[str, Any]:
+        if not observation_sealed:
+            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+        if (
+            any(
+                observation_home.get(name) is not image[0]
+                or image[0].__code__ is not image[1]
+                or image[0].__globals__ is not image[2]
+                for name, image in observation_roles
+            )
+            or any(
+                vars(kind).get(name) is not image[0] or image[0].__code__ is not image[1]
+                for name, image in observation_methods
+            )
+            or any(
+                vars(owner).get(name) is not image[0] or image[0].__code__ is not image[1]
+                for owner, name, image in observation_data
+            )
+            or any(
+                not _series_function_current(image)
+                for image in (
+                    *(image for _name, image in observation_roles),
+                    *(image for _name, image in observation_methods),
+                    *(image for _owner, _name, image in observation_data),
+                )
+            )
+        ):
+            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+        if (
+            type(store) is not kind
+            or kind.__mro__ != mro
+            or any(
+                vars(base).get(name) is not value for base, rows in layout for name, value in rows
+            )
+            or any(
+                fn.__code__ is not code or fn.__globals__ is not namespace
+                for fn, code, namespace in functions
+            )
+            or any(
+                data_kind.__mro__ != data_mro
+                or any(vars(base).get(name) is not value for base, name, value in rows)
+                for data_kind, data_mro, rows in data_layouts
+            )
+            or any(
+                vars(_SourceOperations).get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                for name, fn, code, namespace in _CONTRACT_SOURCE_OPERATIONS
+            )
+            or any(
+                namespace.get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(contents)
+                or any(
+                    cell.cell_contents is not original
+                    for cell, original in zip(fn.__closure__ or (), contents, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or any(type(key) is not str for key in fn.__kwdefaults__ or {})
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any(
+                    (fn.__kwdefaults__ or {}).get(key) is not original for key, original in kwitems
+                )
+                for name, fn, code, namespace, cells, contents, defaults, kwdefaults, kwitems in (
+                    _CONTRACT_VALUE_ROLES
+                )
+            )
+            or any(
+                vars(data_kind).get(name) is not fn
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                for data_kind, name, fn, code, namespace in _CONTRACT_DATA_ROLES
+            )
+        ):
+>           raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+E           ValueError: PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED
+
+src/trader/marketdata/candle_store.py:2311: ValueError
+_ test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_admin_clock_aliases_refus0')
+replacement = 'is_native_paper_market_bundle'
+
+    @pytest.mark.parametrize(
+        "replacement", ["is_native_paper_market_bundle", "native_paper_market_bundle_values"]
+    )
+    def test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ADMIN_ALIAS_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            # Original shared whole-process bound covers real GR1 setup, not a price deadline.
+            # Every original Writer/async observation call keeps its own functional 30s wait.
+            timeout_s=SEEDED_RUN_TIMEOUT_S,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 69, in <module>
+E             asyncio.run(scenario())
+E             ~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E             return runner.run(main)
+E                    ~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E             return self._loop.run_until_complete(task)
+E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E             return future.result()
+E                    ~~~~~~~~~~~~~^^
+E           File "<string>", line 39, in scenario
+E             assert "trader.sys.service.paper_contract_prices" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, sys.argv[1])\nsys.path.insert(0, str(Path(sys.argv[1]) / "src"))\nimport pytest\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.binance_read.rig import loopback_rig\nfrom tests.unit.ctl import test_market_loopback_hub as exchange_peer\nfrom tests.unit.service.test_native_paper_financial_source import actual_core\nfrom tests.unit.service.test_native_paper_initial_state import actual_initial_case\nfrom trader.admin.ctl import market_source as admin\nfrom trader.store.migrate import paper_database_settings\nfrom trader_domain.clock import SystemClock\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.venues import InstrumentKey\n\nalias = sys.argv[3]\nassert alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values")\ndirectory = Path(sys.argv[2])\ndirectory.mkdir()\ncalls = []\n\nwith loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:\n    assert type(rig.clock) is SystemClock\n    with actual_core(directory, rig.clock) as (settings, store, core):\n        store.open_paper(paper_database_settings(\n            Path(settings.bootstrap.paths.data_dir),\n            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,\n        ))\n        with pytest.MonkeyPatch.context() as patch:\n            async def scenario():\n                async with actual_initial_case((rig, streams, settings, store), patch) as case:\n                    async with case.wiring.paper_runtime(case.clock) as runtime:\n                        source = runtime.hub._store._source_operations._sink\n                        assert type(source) is admin.BinanceMarketSource\n                        assert source._bundle is case.clock\n                        assert "trader.sys.service.paper_contract_prices" not in sys.modules\n                        original = vars(admin)[alias]\n                        def donated(value):\n                            calls.append(True)\n                            return original(value)\n                        setattr(admin, alias, donated)\n                        try:\n                            from trader.sys.service.paper_contract_prices import (\n                                NativePaperContractPrices,\n                            )\n                            try:\n                                NativePaperContractPrices(source, clock_bundle=case.clock)\n                            except ValueError as error:\n                                assert str(error) == "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"\n                            else:\n                                raise AssertionError(\n                                    "an admin alias authenticated itself before first import"\n                                )\n                            assert calls == []\n                        finally:\n                            setattr(admin, alias, original)\n                        # SAME actual GR1/Clock/Source graph, never a constructor-shaped shell.\n                        healthy = NativePaperContractPrices(source, clock_bundle=case.clock)\n                        try:\n                            healthy.require_source(source, clock_bundle=case.clock)\n                            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")\n                            assert healthy.latest(key) is None\n                            assert calls == []\n                        finally:\n                            healthy.close()\n            asyncio.run(scenario())\nassert calls == []\nprint("NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED")\n', '/work', '/scratch/basetemp/test_admin_clock_aliases_refus0/child', 'is_native_paper_market_bundle'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 69, in <module>\n    asyncio.run(scenario())\n    ~~~~~~~~~~~^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File "<string>", line 39, in scenario\n    assert "trader.sys.service.paper_contract_prices" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_native_paper_contract_prices.py:1324: AssertionError
+_ test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_admin_clock_aliases_refus1')
+replacement = 'native_paper_market_bundle_values'
+
+    @pytest.mark.parametrize(
+        "replacement", ["is_native_paper_market_bundle", "native_paper_market_bundle_values"]
+    )
+    def test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph(
+        tmp_path: Path, replacement: str
+    ) -> None:
+        root = Path(__file__).resolve().parents[3]
+        result = run_bounded(
+            [
+                sys.executable,
+                "-I",
+                "-W",
+                "error",
+                "-c",
+                _PREIMPORT_ADMIN_ALIAS_CONTROL,
+                str(root),
+                str(tmp_path / "child"),
+                replacement,
+            ],
+            cwd=root,
+            env=dict(os.environ),
+            # Original shared whole-process bound covers real GR1 setup, not a price deadline.
+            # Every original Writer/async observation call keeps its own functional 30s wait.
+            timeout_s=SEEDED_RUN_TIMEOUT_S,
+        )
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', 'Traceback (most recent call last):
+E           File "<string>", line 69, in <module>
+E             asyncio.run(scenario())
+E             ~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+E             return runner.run(main)
+E                    ~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+E             return self._loop.run_until_complete(task)
+E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+E           File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+E             return future.result()
+E                    ~~~~~~~~~~~~~^^
+E           File "<string>", line 39, in scenario
+E             assert "trader.sys.service.paper_contract_prices" not in sys.modules
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         ')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\nimport asyncio\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, sys.argv[1])\nsys.path.insert(0, str(Path(sys.argv[1]) / "src"))\nimport pytest\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\nfrom tests.unit.binance_read.rig import loopback_rig\nfrom tests.unit.ctl import test_market_loopback_hub as exchange_peer\nfrom tests.unit.service.test_native_paper_financial_source import actual_core\nfrom tests.unit.service.test_native_paper_initial_state import actual_initial_case\nfrom trader.admin.ctl import market_source as admin\nfrom trader.store.migrate import paper_database_settings\nfrom trader_domain.clock import SystemClock\nfrom trader_domain.contract_family import ContractVenue\nfrom trader_domain.venues import InstrumentKey\n\nalias = sys.argv[3]\nassert alias in ("is_native_paper_market_bundle", "native_paper_market_bundle_values")\ndirectory = Path(sys.argv[2])\ndirectory.mkdir()\ncalls = []\n\nwith loopback_rig() as rig, exchange_peer.LoopbackStreams() as streams:\n    assert type(rig.clock) is SystemClock\n    with actual_core(directory, rig.clock) as (settings, store, core):\n        store.open_paper(paper_database_settings(\n            Path(settings.bootstrap.paths.data_dir),\n            busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,\n        ))\n        with pytest.MonkeyPatch.context() as patch:\n            async def scenario():\n                async with actual_initial_case((rig, streams, settings, store), patch) as case:\n                    async with case.wiring.paper_runtime(case.clock) as runtime:\n                        source = runtime.hub._store._source_operations._sink\n                        assert type(source) is admin.BinanceMarketSource\n                        assert source._bundle is case.clock\n                        assert "trader.sys.service.paper_contract_prices" not in sys.modules\n                        original = vars(admin)[alias]\n                        def donated(value):\n                            calls.append(True)\n                            return original(value)\n                        setattr(admin, alias, donated)\n                        try:\n                            from trader.sys.service.paper_contract_prices import (\n                                NativePaperContractPrices,\n                            )\n                            try:\n                                NativePaperContractPrices(source, clock_bundle=case.clock)\n                            except ValueError as error:\n                                assert str(error) == "PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED"\n                            else:\n                                raise AssertionError(\n                                    "an admin alias authenticated itself before first import"\n                                )\n                            assert calls == []\n                        finally:\n                            setattr(admin, alias, original)\n                        # SAME actual GR1/Clock/Source graph, never a constructor-shaped shell.\n                        healthy = NativePaperContractPrices(source, clock_bundle=case.clock)\n                        try:\n                            healthy.require_source(source, clock_bundle=case.clock)\n                            key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")\n                            assert healthy.latest(key) is None\n                            assert calls == []\n                        finally:\n                            healthy.close()\n            asyncio.run(scenario())\nassert calls == []\nprint("NATIVE_ADMIN_ALIAS_PREIMPORT_DONOR_ZERO_GENUINE_GRAPH_RESTORED")\n', '/work', '/scratch/basetemp/test_admin_clock_aliases_refus1/child', 'native_paper_market_bundle_values'], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 69, in <module>\n    asyncio.run(scenario())\n    ~~~~~~~~~~~^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File "<string>", line 39, in scenario\n    assert "trader.sys.service.paper_contract_prices" not in sys.modules\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+
+tests/unit/service/test_native_paper_contract_prices.py:1324: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_market_source_event_wall_measure.py::test_measure_wall_time_of_market_events
+FAILED tests/unit/marketdata/test_hub_candles.py::test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines
+FAILED tests/unit/marketdata/test_hub_candles.py::test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other
+FAILED tests/unit/marketdata/test_hub_candles.py::test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it
+FAILED tests/unit/marketdata/test_hub_candles.py::test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it
+FAILED tests/unit/marketdata/test_hub_candles.py::test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted
+FAILED tests/unit/marketdata/test_hub_candles.py::test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow
+FAILED tests/unit/marketdata/test_hub_candles.py::test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back
+FAILED tests/unit/marketdata/test_hub_candles.py::test_an_invalidation_makes_every_series_wait_for_a_new_read
+FAILED tests/unit/marketdata/test_hub_candles.py::test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest
+FAILED tests/unit/marketdata/test_hub_candles.py::test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle]
+FAILED tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values]
+14 failed, 349 passed in 444.05s (0:07:24)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T10:31:06.422188+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 268448, "steps": {"snapshot": {"exit": 0, "seconds": 68.2, "tail": "{\"files\": 2598, \"directories\": 203, \"skipped\": 0}", "files": 2598, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 448.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 349}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_market_source_event_wall_measure.py::test_measure_wall_time_of_market_events", "kind": "failed", "fingerprint": "fd137cd94269c35aba8f27fc235aafed1b43752c86778dfcb9b822d1ee406461", "lines": ["E       AssertionError: MEASURED {'rows': {'quality_rows': 65}, 'reports': [{'name': 'book_top', 'wall': {'median_us': 1615, 'min_us': 1389}, 'cumulative_top': [('test_market_source_event_wall_measure.py:N:run', 1, 18, 4063), ('state.py:N:apply_book_top', 1, 23, 3893), ('market_source.py:N:_complete', 1, 5, 3734), ('market_source.py:N:_source_complete', 1, 9, 3725), ('market_source.py:N:_consume',"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_an_invalidation_makes_every_series_wait_for_a_new_read", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/marketdata/test_hub_candles.py::test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind", "kind": "failed", "fingerprint": "a012699dc9d369fc820225e1435b09a37a9cd689c87d798955c6d1e79d3e699f", "lines": ["E           trader.risk.memory_store.InvalidCommit: clock provider original delegated owner required"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage", "kind": "failed", "fingerprint": "bd76bf0a9c1ef1e25b8f7fb6a8c43fb4767208a8c675e4ae841fa6ef614d9823", "lines": ["E           ValueError: PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle]", "kind": "failed", "fingerprint": "073b1a958e64d97bccf91ce6cfecad75c8379b039e47b7ee2d22514de798cf98", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             asyncio.run(scenario())", "E             ~~~~~~~~~~~^^^^^^^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E             return runner.run(main)", "E                    ~~~~~~~~~~^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E             return self._loop.run_until_complete(task)", "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E             return future.result()", "E                    ~~~~~~~~~~~~~^^", "E           File \"<string>\", line N, in scenario", "E             assert \"trader.sys.service.paper_contract_prices\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport sys\\nfrom pathlib import Path\\nsys.path.insert(0, sys.argv[1])\\nsys.path.insert(0, str(Path(sys.argv[1]) / \"src\"))\\nimport pytest\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.binance_read.rig import loopback_rig\\nfrom tests.unit.ctl import"]}, {"id": "tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values]", "kind": "failed", "fingerprint": "d3edf976c691db38de51a5164bca079a1c11e1b6f990dec39dacd48ee10d78f6", "lines": ["E       AssertionError: ('', 'Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             asyncio.run(scenario())", "E             ~~~~~~~~~~~^^^^^^^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E             return runner.run(main)", "E                    ~~~~~~~~~~^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "E             return self._loop.run_until_complete(task)", "E                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "E           File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "E             return future.result()", "E                    ~~~~~~~~~~~~~^^", "E           File \"<string>\", line N, in scenario", "E             assert \"trader.sys.service.paper_contract_prices\" not in sys.modules", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         AssertionError", "E         ')", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport asyncio\\nimport sys\\nfrom pathlib import Path\\nsys.path.insert(0, sys.argv[1])\\nsys.path.insert(0, str(Path(sys.argv[1]) / \"src\"))\\nimport pytest\\nfrom tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS\\nfrom tests.unit.binance_read.rig import loopback_rig\\nfrom tests.unit.ctl import"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_market_source_event_wall_measure.py::test_measure_wall_time_of_market_events
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_a_hub_without_history_settings_keeps_no_candles_and_reads_no_klines
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_candle_source_of_the_owner_and_the_history_settings_exclude_each_other
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_an_invalidation_makes_every_series_wait_for_a_new_read
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest
+  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle]
+  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values]
+RED DIAG-P5COST3-P2-A: pytest-A: 15 finding(s)

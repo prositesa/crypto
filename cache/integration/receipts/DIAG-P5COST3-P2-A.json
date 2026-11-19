@@ -1,0 +1,57 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-p2",
+ "label": "DIAG-P5COST3-P2-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST3-P2-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_wall_measure.py",
+  "tests/unit/marketdata/test_candle_series.py",
+  "tests/unit/marketdata/test_candle_store_captured.py",
+  "tests/unit/marketdata/test_candle_store_repair.py",
+  "tests/unit/marketdata/test_candle_store_stream.py",
+  "tests/unit/marketdata/test_hub_candles.py",
+  "tests/unit/marketdata/test_candle_keeper.py",
+  "tests/unit/ctl/test_stage_a_wiring.py",
+  "tests/unit/service/test_native_paper_contract_prices.py",
+  "tests/unit/ctl/test_market_source_wiring.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:30:37Z",
+  "head": "b447decfc57ce2252e269645e5204149b91f8aa5",
+  "tree": "e59f208e48ab6773a52df895e867c3b19ef87a79",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "47113863bed09721be9f124437dfe507e43d9963c038a8e14ae29463c94927f9"
+ },
+ "after": {
+  "utc": "2026-11-19T10:39:46Z",
+  "head": "b447decfc57ce2252e269645e5204149b91f8aa5",
+  "tree": "e59f208e48ab6773a52df895e867c3b19ef87a79",
+  "status_porcelain": [],
+  "tracked_files": 2597,
+  "tracked_index_sha256": "47113863bed09721be9f124437dfe507e43d9963c038a8e14ae29463c94927f9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_history_of_the_watch_set_is_loaded_by_itself_and_the_symbol_waits_for_it",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_a_symbol_that_joins_the_watch_set_gets_its_history_and_one_that_leaves_loses_it",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_kline_frames_of_the_watch_set_reach_the_store_and_others_are_counted",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_an_invalidation_makes_every_series_wait_for_a_new_read",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest",
+  "  - failed: tests/unit/marketdata/test_hub_candles.py::test_the_hub_stops_and_starts_again_with_its_bars_kept_and_nothing_left_behind",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[is_native_paper_market_bundle]",
+  "  - failed: tests/unit/service/test_native_paper_contract_prices.py::test_admin_clock_aliases_refuse_before_first_price_import_on_genuine_native_graph[native_paper_market_bundle_values]",
+  "RED DIAG-P5COST3-P2-A: pytest-A: 15 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

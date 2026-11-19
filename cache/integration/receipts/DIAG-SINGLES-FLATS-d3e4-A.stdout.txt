@@ -1,0 +1,859 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_paper_market_refresh.py -k never_primary_flat_market --tb=short
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 500, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/http/server.py", line 488, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 130, in do_GET
+    self.server.exchange.serve(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 253, in serve
+    self._write(handler, reply, path=recorded.path, with_symbol="symbol" in recorded.query)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/binance_read/fake_exchange.py", line 313, in _write
+    handler.wfile.write(reply.body)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FFEFEF                                                                   [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores _
+/usr/local/lib/python3.14/asyncio/selector_events.py:875: in __del__
+    _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+E   ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36 read=idle write=<idle, bufsize=0>>
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:873: in pytest_runtest_teardown
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:905: in pytest_runtest_teardown
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:188: in pytest_runtest_teardown
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x784a0cea2560>: None
+----------------------------- Captured stderr call -----------------------------
+Thread 0x00007849e0dfb6c0 [Thread-79 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007849cb7fe6c0 [Thread-66 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Current thread 0x00007849e27fc6c0 [Thread-50] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e3fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e2ffd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a00a376c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a012386c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a03a3d6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a01a396c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0323c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a02a3b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0e305380 [python] (most recent call first):
+  File "/work/src/trader_domain/candles.py", line 192 in _decimal_fault
+  File "/work/src/trader_domain/candles.py", line 369 in __post_init__
+  File "<string>", line 19 in __init__
+  File "/work/src/trader/marketdata/candle_series.py", line 73 in unpack_candle
+  File "/work/src/trader/marketdata/candle_series.py", line 169 in candle_at
+  File "/work/src/trader/marketdata/candle_series.py", line 179 in candles
+  File "/work/src/trader/marketdata/candle_series.py", line 185 in newest
+  File "/work/src/trader/marketdata/candle_store.py", line 549 in closed
+  File "/work/src/trader/admin/ctl/market_source.py", line 856 in _series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1198 in _series_updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1279 in _updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1289 in _source_complete
+  File "/work/src/trader_domain/market_source.py", line 812 in _complete
+  File "/work/src/trader/marketdata/candle_store.py", line 904 in _complete_source_series
+  File "/work/src/trader/marketdata/candle_store.py", line 1065 in add_history
+  File "/work/src/trader/marketdata/history.py", line 644 in _store_page
+  File "/work/src/trader/marketdata/history.py", line 531 in _read_one
+  File "/work/src/trader/marketdata/history.py", line 505 in read_series
+  File "/work/src/trader/marketdata/history.py", line 754 in _work
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 917 in test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ ERROR at teardown of test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores _
+/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py:287: in _init_core_attrs
+    self.core_schema = _getattr_no_parents(self._type, '__pydantic_core_schema__')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py:56: in _getattr_no_parents
+    raise AttributeError(attribute)
+E   AttributeError: __pydantic_core_schema__
+
+During handling of the above exception, another exception occurred:
+/usr/local/lib/python3.14/inspect.py:1695: in _check_class
+    if _shadowed_dict(type(entry)) is _sentinel and attr in entry.__dict__:
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+E   ResourceWarning: unclosed <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 38940), raddr=('127.0.0.1', 32781)>
+
+The above exception was the direct cause of the following exception:
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:873: in pytest_runtest_teardown
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:905: in pytest_runtest_teardown
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:188: in pytest_runtest_teardown
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 38940), raddr=('127.0.0.1', 32781)>: None
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007849e2ffd6c0 [Thread-120] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849cb7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e3fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a00a376c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a012386c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0223a6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a03a3d6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a02a3b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0323c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0e305380 [python] (most recent call first):
+  File "/work/src/trader/risk/memory_store.py", line 2951 in <genexpr>
+  File "/work/src/trader/risk/memory_store.py", line 2945 in originals
+  File "/work/src/trader/risk/memory_store.py", line 2818 in require_controller
+  File "/work/src/trader/admin/ctl/market_source.py", line 4253 in context
+  File "/work/src/trader/marketdata/candle_store.py", line 2225 in source_context
+  File "/work/src/trader/marketdata/candle_store.py", line 2318 in current
+  File "/work/src/trader/marketdata/candle_store.py", line 2325 in read
+  File "/work/src/trader/marketdata/candle_store.py", line 794 in _observation_reading
+  File "/work/src/trader/marketdata/candle_store.py", line 844 in _observe_series
+  File "/work/src/trader/marketdata/candle_store.py", line 900 in _complete_source_series
+  File "/work/src/trader/marketdata/candle_store.py", line 1065 in add_history
+  File "/work/src/trader/marketdata/history.py", line 644 in _store_page
+  File "/work/src/trader/marketdata/history.py", line 531 in _read_one
+  File "/work/src/trader/marketdata/history.py", line 505 in read_series
+  File "/work/src/trader/marketdata/history.py", line 754 in _work
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 938 in test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+=================================== FAILURES ===================================
+_ test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account _
+tests/unit/service/test_native_paper_market_refresh.py:847: in test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:819: in scenario
+    async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:769: in _actual_never_primary_flat
+    read_cases._active_case(inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:593: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:1116: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:511: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:698: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:120: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:694: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:968: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:630: in restore
+    physical.result()
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+src/trader/sys/service/paper_financial_source.py:4123: in bootstrap
+    await _FUNDING["refresh"](
+src/trader/sys/service/paper_funding.py:704: in refresh
+    observed = await origin.client.fetch_usdm_funding_history_observed(
+src/trader/adapters/binance/market_client.py:742: in fetch_usdm_funding_history_observed
+    observed = await self._get_observed(USD_M_FUNDING_HISTORY, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/binance/market_client.py:770: in _get_observed
+    raise self._translate(endpoint, error, symbol_given=symbol_given) from None
+E   trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1932230737,"events":[["DRAIN","START",132259460961152,766544],["BOOTSTRAP","START",132259460961152,895798443],["FUNDING_REFRESH","START",132259460961152,922150072],["OWNED_POINT","START",132259460961152,923067664],["OWNED_POINT","RETURN",132259460961152,924723977],["HISTORY_IO","START",132259460961152,925184000],["FAKE_HISTORY_GATE","START",132258744755904,927682730],["MARK_READ","START",132259460961152,1814072931],["MARK_READ","RETURN",132259460961152,1814118621]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+----------------------------- Captured stderr call -----------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 38798)
+_ test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores _
+tests/unit/service/test_native_paper_market_refresh.py:917: in test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:891: in scenario
+    async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:773: in _actual_never_primary_flat
+    await diagnostics._fresh_actual_manual_funding(actual, active.case)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:3135: in _fresh_actual_manual_funding
+    before_top = await _wait_actual_manual_top_gate(reads, key, deadline)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_effect_receiver.py:3098: in _wait_actual_manual_top_gate
+    assert reads.clock.monotonic_ns() < deadline, _actual_manual_top_gate_failure(
+E   AssertionError: no fresh actual manual top and open gate: {"data_unknown": false, "global": {"allows_entries": false, "clock_state": "OK", "codes": ["NTC.STALE_MARKET_DATA"], "complete": true, "connections": [["fstream/market", {"complete": true, "evidence": [["silence_ms", 6161], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": ["MD-01.CONNECTION_SILENT"], "state": "DISCONNECTED", "status": "FAIL"}], ["fstream/public", {"complete": true, "evidence": [["silence_ms", 5535], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": ["MD-01.CONNECTION_SILENT"], "state": "DISCONNECTED", "status": "FAIL"}]], "inputs": [{"complete": true, "evidence": [["samples", 523], ["lag_p95_ms", 208], ["excess_ms", 0], ["lag_plus_uncertainty_ms", 219]], "kind": "LATENCY", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["rtt_dapi_ms", 759], ["rtt_fapi_ms", 71]], "kind": "REST_RTT", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["samples", 210], ["loop_p99_ms", 601]], "kind": "LOOP_LAG", "reasons": ["MD-08.LOOP_LAG_WARN"], "state": "LAGGING", "status": "WARN"}, {"complete": true, "evidence": [["reconnects", 0], ["storm_n", 5]], "kind": "RECONNECTS", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [], "kind": "RESUME", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["scored", 61], ["counted", 61], ["bad", 61]], "kind": "BREADTH", "reasons": ["MD-52.BREADTH_FEED_FAULT"], "state": "STALE", "status": "FAIL"}], "reasons": ["MD-52.BREADTH_FEED_FAULT", "MD-08.LOOP_LAG_WARN"], "rest_state": "PASS", "state": "NO_TRADE"}, "hub_live_tasks": 24, "hub_running": true, "same_published_pass": true, "same_published_symbol": true, "scope": "ASSERT_FAILURE_DATA_ONLY_NOT_AUTHORITY_OR_PERFORMANCE", "snapshot_present": true, "symbol": {"book_judged": true, "codes": ["NTC.STALE_MARKET_DATA"], "complete": true, "excluded": false, "gate_open": false, "inputs": [{"complete": true, "evidence": [["silence_ms", 5535], ["limit_ms", 3000]], "kind": "CONNECTION", "reasons": ["MD-01.CONNECTION_SILENT"], "state": "DISCONNECTED", "status": "FAIL"}, {"complete": true, "evidence": [], "kind": "MARK", "reasons": ["MD-10.DEPENDENCY_DISCONNECTED"], "state": "DISCONNECTED", "status": "FAIL"}, {"complete": true, "evidence": [], "kind": "BOOK_TOP", "reasons": ["MD-10.DEPENDENCY_DISCONNECTED"], "state": "DISCONNECTED", "status": "FAIL"}, {"complete": true, "evidence": [["deviation_cbps", 270]], "kind": "PRICE", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["resyncs", 0], ["mismatch_streak", 0], ["verify_age_ms", 120]], "kind": "BOOK", "reasons": [], "state": "FRESH", "status": "PASS"}, {"complete": true, "evidence": [["frames", 3]], "kind": "CANDLES", "reasons": [], "state": "FRESH", "status": "PASS"}], "own_state": "DISCONNECTED", "provisional": false, "reasons": ["MD-01.CONNECTION_SILENT", "MD-10.DEPENDENCY_DISCONNECTED"], "state": "DISCONNECTED"}, "top_present": true, "top_receipt_advanced": true, "top_receipt_present": true}
+E   assert 16484303185726 < 16484189276223
+E    +  where 16484303185726 = monotonic_ns()
+E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x784a03a4a060>.monotonic_ns
+E    +      where <trader_domain.clock.SystemClock object at 0x784a03a4a060> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x784a03bf9550>.clock
+----------------------------- Captured stderr call -----------------------------
+Thread 0x00007849e0dfb6c0 [Thread-79 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Thread 0x00007849cb7fe6c0 [Thread-66 (proc] (most recent call first):
+  File "/usr/local/lib/python3.14/socket.py", line 729 in readinto
+  File "/usr/local/lib/python3.14/http/server.py", line 468 in handle_one_request
+  File "/usr/local/lib/python3.14/http/server.py", line 500 in handle
+  File "/usr/local/lib/python3.14/socketserver.py", line 766 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+
+Current thread 0x00007849e27fc6c0 [Thread-50] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e3fff6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e2ffd6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a00a376c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a012386c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a03a3d6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a01a396c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0323c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a02a3b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0e305380 [python] (most recent call first):
+  File "/work/src/trader_domain/candles.py", line 192 in _decimal_fault
+  File "/work/src/trader_domain/candles.py", line 369 in __post_init__
+  File "<string>", line 19 in __init__
+  File "/work/src/trader/marketdata/candle_series.py", line 73 in unpack_candle
+  File "/work/src/trader/marketdata/candle_series.py", line 169 in candle_at
+  File "/work/src/trader/marketdata/candle_series.py", line 179 in candles
+  File "/work/src/trader/marketdata/candle_series.py", line 185 in newest
+  File "/work/src/trader/marketdata/candle_store.py", line 549 in closed
+  File "/work/src/trader/admin/ctl/market_source.py", line 856 in _series
+  File "/work/src/trader/admin/ctl/market_source.py", line 1198 in _series_updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1279 in _updates
+  File "/work/src/trader/admin/ctl/market_source.py", line 1289 in _source_complete
+  File "/work/src/trader_domain/market_source.py", line 812 in _complete
+  File "/work/src/trader/marketdata/candle_store.py", line 904 in _complete_source_series
+  File "/work/src/trader/marketdata/candle_store.py", line 1065 in add_history
+  File "/work/src/trader/marketdata/history.py", line 644 in _store_page
+  File "/work/src/trader/marketdata/history.py", line 531 in _read_one
+  File "/work/src/trader/marketdata/history.py", line 505 in read_series
+  File "/work/src/trader/marketdata/history.py", line 754 in _work
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 917 in test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores _
+tests/unit/service/test_native_paper_market_refresh.py:938: in test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:924: in scenario
+    async with _actual_never_primary_flat(initial_inputs, monkeypatch) as actual:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:773: in _actual_never_primary_flat
+    await diagnostics._fresh_actual_manual_funding(actual, active.case)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:3163: in _fresh_actual_manual_funding
+    await _refresh_actual_manual_statistics(reads, key, case, before_top=before_top)
+tests/unit/service/test_native_paper_primary_effect_receiver.py:2951: in _refresh_actual_manual_statistics
+    assert _actual_manual_top_gate_ready(reads, key, before_top)
+E   AssertionError: assert False
+E    +  where False = _actual_manual_top_gate_ready(<tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x784a03bbd590>, InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), 16504938296190)
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007849e2ffd6c0 [Thread-120] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849cb7fe6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e3fff6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a00a376c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a012386c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0223a6c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a03a3d6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a02a3b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0323c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0e305380 [python] (most recent call first):
+  File "/work/src/trader/risk/memory_store.py", line 2951 in <genexpr>
+  File "/work/src/trader/risk/memory_store.py", line 2945 in originals
+  File "/work/src/trader/risk/memory_store.py", line 2818 in require_controller
+  File "/work/src/trader/admin/ctl/market_source.py", line 4253 in context
+  File "/work/src/trader/marketdata/candle_store.py", line 2225 in source_context
+  File "/work/src/trader/marketdata/candle_store.py", line 2318 in current
+  File "/work/src/trader/marketdata/candle_store.py", line 2325 in read
+  File "/work/src/trader/marketdata/candle_store.py", line 794 in _observation_reading
+  File "/work/src/trader/marketdata/candle_store.py", line 844 in _observe_series
+  File "/work/src/trader/marketdata/candle_store.py", line 900 in _complete_source_series
+  File "/work/src/trader/marketdata/candle_store.py", line 1065 in add_history
+  File "/work/src/trader/marketdata/history.py", line 644 in _store_page
+  File "/work/src/trader/marketdata/history.py", line 531 in _read_one
+  File "/work/src/trader/marketdata/history.py", line 505 in read_series
+  File "/work/src/trader/marketdata/history.py", line 754 in _work
+  File "/usr/local/lib/python3.14/asyncio/events.py", line 94 in _run
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2062 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/service/test_native_paper_market_refresh.py", line 938 in test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+_ test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary _
+tests/unit/service/test_native_paper_market_refresh.py:1055: in test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_market_refresh.py:1046: in scenario
+    saved = await case.financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2288: in observe_flat_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2440: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2371: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+----------------------------- Captured stderr call -----------------------------
+Current thread 0x00007849e3fff6c0 [Thread-183] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1385 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e2ffd6c0 [retained-job_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007849e27fc6c0 [asyncio_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a00a376c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a012386c0 [store-writer_0] (most recent call first):
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 116 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a01a396c0 [loopback-stream] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128 in run
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205 in run
+  File "/work/tests/unit/ctl/test_market_loopback_hub.py", line 282 in _run
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0223a6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0323c6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a02a3b6c0 [fake-exchange] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000784a0e305380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/typing.py", line 2495 in get_origin
+  File "/work/src/trader_domain/market_source.py", line 115 in _typed
+  File "/work/src/trader_domain/market_source.py", line 282 in _clone
+  File "/work/src/trader_domain/market_source.py", line 1448 in clone
+  File "/work/src/trader_domain/market_source.py", line 139 in _typed
+  File "/work/src/trader_domain/market_source.py", line 133 in <genexpr>
+  File "/work/src/trader_domain/market_source.py", line 133 in _typed
+  File "/work/src/trader_domain/market_source.py", line 311 in _checked_fields
+  File "/work/src/trader_domain/market_source.py", line 318 in __post_init__
+  File "<string>", line 14 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+ERROR tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+FAILED tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary
+4 failed, 20 deselected, 2 errors in 118.94s (0:01:58)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T11:53:12.667362+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 315128, "steps": {"snapshot": {"exit": 0, "seconds": 70.3, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 122.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 2, "failed": 4}, "deselected": 20, "failures": [{"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account", "kind": "failed", "fingerprint": "195e3245b60660c7e975da37030cb8982135de6032d01f30ceb8c846517dcf74", "lines": ["E   trader_domain.market_ports.MarketRestError: usdm_funding_history: TIMEOUT (transport:after_write:deadline_expired)", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1932230737,\"events\":[[\"DRAIN\",\"START\",132259460961152,766544],[\"BOOTSTRAP\",\"START\",132259460961152,895798443],[\"FUNDING_REFRESH\",\"START\",132259460961152,922150072],[\"OWNED_POINT\",\"START\",132259460961152,923067664],[\"OWNED_POINT\",\"RETURN\",132259460961152,924723977],[\"HISTORY_IO\",\"START\",132"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores", "kind": "failed", "fingerprint": "b0266d673aac3226a398801709e56d823fb98ec2d255a3f54c5af0cd8de63af7", "lines": ["E   AssertionError: no fresh actual manual top and open gate: {\"data_unknown\": false, \"global\": {\"allows_entries\": false, \"clock_state\": \"OK\", \"codes\": [\"NTC.STALE_MARKET_DATA\"], \"complete\": true, \"connections\": [[\"fstream/market\", {\"complete\": true, \"evidence\": [[\"silence_ms\", 6161], [\"limit_ms\", 3000]], \"kind\": \"CONNECTION\", \"reasons\": [\"MD-01.CONNECTION_SILENT\"], \"state\": \"DISCONNECTED\", \"statu", "E   assert 16484303185726 < 16484189276223", "E    +  where 16484303185726 = monotonic_ns()", "E    +    where monotonic_ns = <trader_domain.clock.SystemClock object at 0x?>.monotonic_ns", "E    +      where <trader_domain.clock.SystemClock object at 0x?> = <tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>.clock"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores", "kind": "error", "fingerprint": "4bdc5a6a7b28647c04ab63b85c6d840cbdbc09ce8c76fc9d0ba27c03e5a57020", "lines": ["E   ResourceWarning: unclosed transport <_SelectorSocketTransport fd=36 read=idle write=<idle, bufsize=0>>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores", "kind": "failed", "fingerprint": "715ab0d6a30910e97c539c8b7d06a8fcb494748c388de4a1aeea5fdb40dc6f0b", "lines": ["E   AssertionError: assert False", "E    +  where False = _actual_manual_top_gate_ready(<tests.unit.service.test_native_paper_order_records._NativeHubReads object at 0x?>, InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), 16504938296190)"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores", "kind": "error", "fingerprint": "0dc47b71ffc1831743af36a14e0c5dc5d81155960ca592b350e8b866bc30b825", "lines": ["E   AttributeError: __pydantic_core_schema__", "E   ResourceWarning: unclosed <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 38940), raddr=('127.0.0.1', 32781)>", "E   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=36, family=2, type=1, proto=6, laddr=('127.0.0.1', 38940), raddr=('127.0.0.1', 32781)>: None"]}, {"id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+  - error: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+  - error: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores
+  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary
+RED DIAG-SINGLES-FLATS-d3e4-A: pytest-A: 8 finding(s)

@@ -1,0 +1,543 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/contract/transport/test_lifecycle.py tests/hardening tests/safebox/approve tests/safebox/attestd/test_production_inputs.py tests/safebox/consent tests/safebox/frozen tests/safebox/gate tests/safebox/guard tests/safebox/test_bound_start.py tests/safebox/test_charter.py tests/safebox/test_existing_state_startup.py tests/safebox/test_ledger_genesis.py tests/safebox/test_root_initialization_transport.py tests/safebox/test_unrestored_root_runtime.py tests/safebox/vault/test_init_owner.py tests/safebox/vault/test_state_binding.py tests/safebox/vault/test_state_binding_custody.py tests/unit/adapters/binance/test_recon_reads.py tests/unit/adapters/binance/test_user_stream.py tests/unit/deploy/test_account_operation_policy_projection.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_brain_child_census.py tests/unit/deploy/test_brain_clock_daemon_relay.py tests/unit/deploy/test_brain_clock_observer.py tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_brain_helper_barrier.py tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_brain_installation_owner.py tests/unit/deploy/test_brain_native_census_diagnostic.py tests/unit/deploy/test_brain_runner_release_access.py tests/unit/deploy/test_brain_runtime_policy.py tests/unit/deploy/test_brain_status_cancel_native.py tests/unit/deploy/test_brain_version_cold_start.py tests/unit/deploy/test_brain_version_startup.py tests/unit/deploy/test_brain_worker_parent_death.py tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_entrypoint_static.py tests/unit/deploy/test_image_channel_profile.py tests/unit/deploy/test_image_context.py tests/unit/deploy/test_image_registry_metadata.py tests/unit/deploy/test_image_release_coupling.py tests/unit/deploy/test_image_role_kernel_view.py tests/unit/deploy/test_image_supervisor.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/deploy/test_safebox_init_root.py tests/unit/deploy/test_safebox_initialization.py tests/unit/deploy/test_safebox_pair_client.py tests/unit/deploy/test_safebox_proc_metadata.py tests/unit/deploy/test_safebox_role.py tests/unit/deploy/test_sbox_health.py tests/unit/deploy/test_sbox_source_preparation_kit.py tests/unit/deploy/test_si9_native_controls.py tests/unit/deploy/test_si9_route_b_controls.py tests/unit/deploy/test_si9b_no_healthcheck.py tests/unit/deploy/test_supervisor.py tests/unit/deploy/test_wrappers_static.py tests/unit/scaffold/test_anyio_native_transport_controls.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_precondition.py tests/unit/scaffold/test_linux_gate_retire.py tests/unit/scaffold/test_linux_gate_retire_program.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_linux_gate_serial.py tests/unit/scaffold/test_linux_si9_root_control.py tests/unit/scaffold/test_lock.py tests/unit/scaffold/test_root_namespace_view.py tests/unit/scaffold/test_sync_state.py tests/unit/test_laptop_consolidation.py
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_precondition.py", "kind": "collect", "fingerprint": "e370e7c160c71f5bfeee788b152fea239ec810396f0a26305f2383dfbaf23e9f", "lines": ["E   scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22"]}
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "source_sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1904, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1795085428032773986, "spec": {"present": true, "as_of_utc_ns": 1795085427698894681, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1795085427674923114, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 3000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1795085427738583247}, "top": {"present": true, "as_of_utc_ns": 1795085427684823112}, "depth": {"present": true, "as_of_utc_ns": 1795085427703248246, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+.............................................................HTTPX2_CANCEL_HANDOFF_DIAG {"caller_cancelled": true, "caller_done": true, "caller_outcome": "CANCELLED_OBSERVED", "client_rows": [{"is_closing": true, "native_socket_kind": true, "socket_fd": -1, "write_buffer_bytes": 0}], "client_rows_complete": true, "clock_units": "original_SystemClock_monotonic_ns", "connected_count": 1, "grade": "PRE_OWNED_CLEANUP_OBSERVATION_NOT_PERFORMANCE_ACCEPTANCE", "loop_closed": false, "peer": {"active_workers": 0, "actual_eof": true, "handler_finished": true, "peer_fd_now": -1, "peer_present": true, "registered_workers": 1, "server_connections": 1, "server_stopping": false, "state": {"closed_ns": 13156730997862, "entered_ns": 13156730625131, "errno": null, "fd_after_close": -1, "fd_before_close": 15, "received_bytes": 0, "recv_calls": 1, "terminal": "EOF", "terminal_ns": 13156730683135}, "thread_alive": false, "thread_present": true, "thread_registered": true}, "peer_wait_result": true, "times": {"before_owned_cleanup_ns": 13156731252471, "begin_ns": 13156715506121, "caller_cancel_observed_ns": 13156729450899, "cancel_scheduled_ns": 13156728687026, "client_aclose_begin_ns": 13156729451736, "client_aclose_end_ns": 13156729468643, "create_connection_return_ns": 13156728684436, "peer_wait_begin_ns": 13156729469583, "peer_wait_return_ns": 13156731243927}}
+HTTPX2_CANCEL_HANDOFF_CLEANUP {"cleanup_return_ns": 13156731479197, "client_rows": [{"is_closing": true, "native_socket_kind": true, "socket_fd": -1, "write_buffer_bytes": 0}], "client_rows_complete": true, "grade": "OWNED_CLEANUP_COMPLETED_NOT_PRE_CLEANUP_EOF_PROOF", "peer": {"active_workers": 0, "actual_eof": true, "handler_finished": true, "peer_fd_now": -1, "peer_present": true, "registered_workers": 1, "server_connections": 1, "server_stopping": false, "state": {"closed_ns": 13156730997862, "entered_ns": 13156730625131, "errno": null, "fd_after_close": -1, "fd_before_close": 15, "received_bytes": 0, "recv_calls": 1, "terminal": "EOF", "terminal_ns": 13156730683135}, "thread_alive": false, "thread_present": true, "thread_registered": true}}
+........... [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+..............s......................................................... [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+.....................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged", "kind": "failed", "fingerprint": "f3cb0857541960b105b5273bfbaf0783373669d671c9804b98983d996c7e541c", "lines": ["E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08', '_root", "E", "E         Common items:", "E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E          '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E          '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}", "E         Differing items:", "E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}", "E         {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'} != {'_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96'}", "E         {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'} != {'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a'}", "E", "E         Full diff:", "E           {", "E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         +     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E         +     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',", "E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E         -     '_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96',", "E         -     'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a',", "E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E         +     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',", "E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',", "E           }"]}
+................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container", "kind": "failed", "fingerprint": "ddf456e8da197bf9a3115f2ecc69671ecbdc6894ae840aea5a043dec3ed05937", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22"]}
+. [ 84%]
+........................................................................ [ 85%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[2222]", "kind": "failed", "fingerprint": "d2ce78eb92f942f7062dade05650045d8b57354e234880f05b80b95521feb2c0", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 2222"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[23]", "kind": "failed", "fingerprint": "e9dec4244153526b9104c5e16865fa869f71ad371ee310659ef53e3f1a418195", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 23"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[0]", "kind": "failed", "fingerprint": "0cd6abb9160417071e7ed55d0aade58cd1b5f953ae44822a202193a867755e34", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 0"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[True]", "kind": "failed", "fingerprint": "b296e468e217311d4dc1cd49a42ddd695d7f37a8d2ea3834497dad13d4c30033", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port True"]}
+........................................................... [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg", "kind": "failed", "fingerprint": "fbe684f9501f9e0e226c5fa823fde85cb4c92b9e392cf32922747da6bc2d08f4", "lines": ["E       scripts.linux_gate.InfraError: DATA unavailable", "E           AttributeError: 'object' object has no attribute 'target'"]}
+............... [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+................                                                         [100%]
+==================================== ERRORS ====================================
+_____ ERROR collecting tests/unit/scaffold/test_linux_gate_precondition.py _____
+tests/unit/scaffold/test_linux_gate_precondition.py:1447: in <module>
+    RouterTarget("root@172.31.0.4", 22, ""),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:7: in __init__
+    ???
+scripts/linux_gate.py:3324: in __post_init__
+    raise UsageError(
+E   scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22
+=================================== FAILURES ===================================
+_________ test_clean_fence_success_path_and_other_cases_are_unchanged __________
+
+    def test_clean_fence_success_path_and_other_cases_are_unchanged() -> None:
+        assert hashlib.sha256(gate._ROOT_ROLE_CLEAN.encode("utf-8")).hexdigest() == CLEAN_SHA256
+        source = Path(gate.__file__).read_text(encoding="utf-8")
+        found: dict[str, str] = {}
+        for node in ast.parse(source).body:
+            name = (
+                node.name
+                if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+                else node.target.id
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+                else None
+            )
+            if name in UNCHANGED:
+                segment = ast.get_source_segment(source, node)
+                assert segment is not None
+                found[name] = hashlib.sha256(segment.encode("utf-8")).hexdigest()
+>       assert found == UNCHANGED
+E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08', '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94', 'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9', '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e', '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632', '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5', '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa', '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d', 'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae', 'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1', 'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b', 'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09', '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430', '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5', '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67', '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13', '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752', '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab', 'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269', 'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc'} == {'_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5', '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632', '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa', '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d', 'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae', 'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1', 'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b', '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5', '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430', '_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96', 'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94', '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e', '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab', '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752', '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13', '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', 'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9', 'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc', 'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', 'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}
+E         
+E         Common items:
+E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E          '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',
+E          '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',
+E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}
+E         Differing items:
+E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}
+E         {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'} != {'_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96'}
+E         {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'} != {'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a'}
+E         
+E         Full diff:
+E           {
+E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E         +     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',
+E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',
+E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',
+E               '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',
+E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',
+E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',
+E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',
+E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',
+E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',
+E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',
+E         +     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',
+E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',
+E         -     '_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96',
+E         -     'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a',
+E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',
+E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',
+E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',
+E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',
+E         +     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',
+E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',
+E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',
+E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',
+E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',
+E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',
+E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',
+E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',
+E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',
+E           }
+
+tests/unit/scaffold/test_linux_gate_retire.py:324: AssertionError
+_ test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container _
+
+evidence = PosixPath('/scratch/basetemp/test_the_evidence_directory_is0/inventory/native-adv12-d856-failure')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b3356293460>
+capsys = <_pytest.capture.CaptureFixture object at 0x7b3352b183d0>
+
+    def test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container(
+        evidence: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        renamed = evidence.parent / "native-adv12-other-failure"
+        evidence.rename(renamed)
+        fake = _Trader(census=_census_answer())
+        assert _main(renamed, fake, monkeypatch, "--phase", "census") == EXIT_INFRA
+        assert fake.calls == []
+        assert "EVIDENCE" in capsys.readouterr().out
+        renamed.rename(evidence)
+        elsewhere = _Trader(census=_census_answer())
+>       link = RouterLink(RouterTarget("root@172.31.0.4", 22, ""), "ssh", "scp", elsewhere)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_retire.py:1146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterTarget(host='root@172.31.0.4', port=22, identity='', name='test')
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or not literal."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
+>           raise UsageError(
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
+            )
+E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22
+
+scripts/linux_gate.py:3324: UsageError
+_______ test_the_retirement_refuses_any_port_but_22_before_contact[2222] _______
+
+evidence = PosixPath('/scratch/basetemp/test_the_retirement_refuses_an0/inventory/native-adv12-d856-failure')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b33567ebb60>
+capsys = <_pytest.capture.CaptureFixture object at 0x7b3352a19650>, port = 2222
+
+    @pytest.mark.parametrize("port", [2222, 23, 0, True])
+    def test_the_retirement_refuses_any_port_but_22_before_contact(
+        evidence: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        port: int,
+    ) -> None:
+        """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
+        before = _snapshot(evidence)
+        elsewhere = _Trader(census=_census_answer())
+>       link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_retire.py:1713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterTarget(host='root@172.31.0.3', port=2222, identity='', name='test')
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or not literal."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
+>           raise UsageError(
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
+            )
+E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 2222
+
+scripts/linux_gate.py:3324: UsageError
+________ test_the_retirement_refuses_any_port_but_22_before_contact[23] ________
+
+evidence = PosixPath('/scratch/basetemp/test_the_retirement_refuses_an1/inventory/native-adv12-d856-failure')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b3350c85e10>
+capsys = <_pytest.capture.CaptureFixture object at 0x7b3352a44f50>, port = 23
+
+    @pytest.mark.parametrize("port", [2222, 23, 0, True])
+    def test_the_retirement_refuses_any_port_but_22_before_contact(
+        evidence: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        port: int,
+    ) -> None:
+        """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
+        before = _snapshot(evidence)
+        elsewhere = _Trader(census=_census_answer())
+>       link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_retire.py:1713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterTarget(host='root@172.31.0.3', port=23, identity='', name='test')
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or not literal."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
+>           raise UsageError(
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
+            )
+E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 23
+
+scripts/linux_gate.py:3324: UsageError
+________ test_the_retirement_refuses_any_port_but_22_before_contact[0] _________
+
+evidence = PosixPath('/scratch/basetemp/test_the_retirement_refuses_an2/inventory/native-adv12-d856-failure')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b33545acc90>
+capsys = <_pytest.capture.CaptureFixture object at 0x7b3352a95950>, port = 0
+
+    @pytest.mark.parametrize("port", [2222, 23, 0, True])
+    def test_the_retirement_refuses_any_port_but_22_before_contact(
+        evidence: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        port: int,
+    ) -> None:
+        """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
+        before = _snapshot(evidence)
+        elsewhere = _Trader(census=_census_answer())
+>       link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_retire.py:1713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterTarget(host='root@172.31.0.3', port=0, identity='', name='test')
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or not literal."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
+>           raise UsageError(
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
+            )
+E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 0
+
+scripts/linux_gate.py:3324: UsageError
+_______ test_the_retirement_refuses_any_port_but_22_before_contact[True] _______
+
+evidence = PosixPath('/scratch/basetemp/test_the_retirement_refuses_an3/inventory/native-adv12-d856-failure')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b3355d88280>
+capsys = <_pytest.capture.CaptureFixture object at 0x7b33511719d0>, port = True
+
+    @pytest.mark.parametrize("port", [2222, 23, 0, True])
+    def test_the_retirement_refuses_any_port_but_22_before_contact(
+        evidence: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        port: int,
+    ) -> None:
+        """Root OPEN1: the literal .3 host on another port, or a bool port, never reaches SSH."""
+        before = _snapshot(evidence)
+        elsewhere = _Trader(census=_census_answer())
+>       link = RouterLink(RouterTarget("root@172.31.0.3", port, ""), "ssh", "scp", elsewhere)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_retire.py:1713: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RouterTarget(host='root@172.31.0.3', port=True, identity='', name='test')
+
+    def __post_init__(self) -> None:
+        """Refuse a target outside the closed selector, on the product container or not literal."""
+        literal = ROUTER_TEST_TARGETS[validate_target(self.name)][0]
+        if not isinstance(self.host, str):
+            raise UsageError(f"router target {self.name} needs its literal login {literal}")
+        if _address(self.host) in ROUTER_PRODUCT_HOSTS:
+            raise UsageError(f"{self.host} is the product container: it is never a test target")
+        if self.host != literal or type(self.port) is not int or self.port != ROUTER_DEFAULT_PORT:
+>           raise UsageError(
+                f"router target {self.name} is exactly {literal} on port {ROUTER_DEFAULT_PORT}, "
+                f"never {self.host!r} on port {self.port!r}"
+            )
+E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port True
+
+scripts/linux_gate.py:3324: UsageError
+____ test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg ____
+
+_args = (<object object at 0x7b335e4f9a60>, 'L1', RouterJob(mode='pytest', leg='A', args=(), root_control='sbox-installed-adv1...9b_acceptance_json='', si9b_derivative_json=''), PosixPath('/scratch/basetemp/test_adv12_outer_dispatch_reco0/result'))
+
+    def failed(*_args: object) -> Any:
+        seen.append("installed")
+>       raise gate.InfraError("DATA unavailable")
+E       scripts.linux_gate.InfraError: DATA unavailable
+
+tests/unit/scaffold/test_linux_gate_router.py:3173: InfraError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_adv12_outer_dispatch_reco0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b33540c2040>
+
+    def test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """DATA failure seam exercises the real outer dispatch and summary writer."""
+        directory = tmp_path / "result"
+        directory.mkdir()
+        monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
+        monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
+        seen: list[str] = []
+    
+        def failed(*_args: object) -> Any:
+            seen.append("installed")
+            raise gate.InfraError("DATA unavailable")
+    
+        def ordinary(*_args: object) -> Any:
+            pytest.fail("the ADV-12 Root purpose reached the ordinary UID1000 runner")
+    
+        monkeypatch.setattr(gate, "_router_role_run", failed)
+        monkeypatch.setattr(gate, "_router_run", ordinary)
+        link = cast("gate.RouterLink", object())
+>       code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-adv12"), link)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/scaffold/test_linux_gate_router.py:3181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/linux_gate.py:8651: in router_main
+    return router_role_main(label, job, link)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+label = 'L1'
+job = RouterJob(mode='pytest', leg='A', args=(), root_control='sbox-installed-adv12', target='test', si9b_acceptance_json='', si9b_derivative_json='')
+link = <object object at 0x7b335e4f9a60>
+
+    def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
+        """A finite component report, never an accepted pytest leg or full phase."""
+        link = link or RouterLink.default(job.target)
+        run_dir = new_run_directory(validate_label(label), _root_role_cache() / "linux-gate")
+        try:
+            run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+        except (OSError, ValueError, InfraError) as error:
+            _write_json(
+                run_dir / "summary.json",
+                {
+                    "verdict": "INFRA",
+                    "qualification": "UNQUALIFIED",
+                    "error_class": type(error).__name__,
+                    "native_case": job.root_control,
+                    "pytest_leg_accepted": False,
+                    "phase_accepted": False,
+                    "head": git_head(),
+>                   "target": target_record(link.target),
+                                            ^^^^^^^^^^^
+                    **_precondition_infra(run_dir, error),
+                },
+            )
+E           AttributeError: 'object' object has no attribute 'target'
+
+scripts/linux_gate.py:8595: AttributeError
+=========================== short test summary info ============================
+SKIPPED [1] tests/safebox/gate/test_si5c_system.py:651: router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg
+ERROR tests/unit/scaffold/test_linux_gate_precondition.py - scripts.linux_gat...
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[2222]
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[23]
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[0]
+FAILED tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[True]
+FAILED tests/unit/scaffold/test_linux_gate_router.py::test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg
+7 failed, 8000 passed, 1 skipped, 1 error in 3790.27s (1:03:10)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T10:48:24.452458+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 529820, "steps": {"snapshot": {"exit": 0, "seconds": 73.5, "tail": "{\"files\": 2526, \"directories\": 207, \"skipped\": 0}", "files": 2526, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3796.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "failed": 7, "passed": 8000, "skipped": 1}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_linux_gate_precondition.py", "kind": "collect", "fingerprint": "e370e7c160c71f5bfeee788b152fea239ec810396f0a26305f2383dfbaf23e9f", "lines": ["E   scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged", "kind": "failed", "fingerprint": "f3cb0857541960b105b5273bfbaf0783373669d671c9804b98983d996c7e541c", "lines": ["E       AssertionError: assert {'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f', '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1', '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d', '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08', '_root", "E", "E         Common items:", "E         {'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E          'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E          '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E          '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E          '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E          '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E          '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E          '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E          '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E          '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E          '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E          '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E          '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E          '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E          '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E          '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E          'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E          'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E          'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E          'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f'}", "E         Differing items:", "E         {'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09'} != {'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2'}", "E         {'_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67'} != {'_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96'}", "E         {'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269'} != {'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a'}", "E", "E         Full diff:", "E           {", "E         +     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         +     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         +     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         +     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         +     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         +     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E         +     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E         +     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_NATIVE_NAMESPACE_SOURCE': '691bb052a6a9a01879f8cc46139d45136d2857d76eef98f8328b4658da2e21f5',", "E         -     '_ROOT_ROLE_MKRUN': 'aa648ba50640ea9b21beff8d9853575097bceb45c8ff1bc1f8fc06254271a632',", "E               '_ROOT_ROLE_START': '8d0e376f46278d6cecfc16e1163bc8e0d01fd61490d3f3add7efda55c878feaa',", "E               '_ROOT_ROLE_CLEAN': '88d9478a100adf39fff02a9ddae8bfe764110534d3f96ce6ced622139c73514d',", "E               'root_role_clean_command': '6211364fc9febbe5ebfba1ae688a9664cb271c3cd81e2b85d25546fb33f28fae',", "E               'root_role_start_command': 'f82d2d54ea7fe34f49cc9ee3922896961ec973e3a5105d9bc1a26ed0f952b7d1',", "E               'root_role_mkrun_command': '539e62b53781251261072eb435638a7ffb0ecd3d55b89bd6af2d8ee0c10b097b',", "E         +     'check_target': '3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09',", "E         +     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E               '_root_role_host_cleanup': '191685f933deed706efe7ebb162f65ac616865f92cdaa0e33b6ce54a2ab895c5',", "E         +     '_router_role_run': '6fa5d58934efb736ea80801f259d646432bd08af72a333ad26e0b4a8f7947a67',", "E         +     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         +     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_fetch': 'd253b25dc703fbda3472b9f8262371ec83534d131abefe8849550b53ea26b430',", "E         -     '_router_role_run': 'bbdb505544525e729ec3896d03af563a8f7db8237a9d892777ba3960f1a52c96',", "E         -     'router_role_inner_main': 'f825b94ee19645443ddcc5abe85638427f4b67eb484484a7e8e02136f81c655a',", "E         -     '_root_role_remove_marker': '1370e5960b0d28910470892bc98ab0e0e3eeac914c699557fb714b86f66f9f1d',", "E         -     '_root_role_uncertain': '702f1612c2c9da8ac52f5264e2f04bdf38cf820275eec000e2220c8647d6dc94',", "E         -     '_root_role_release': '00e66b452619b202c33fc754ea885b9b07404958c32c0a39215eb9082f5ee09e',", "E               '_root_role_namespace_census': '63c7d9425c6661d1d4220f551aba1ede0bd8be65fbd2cbe5dd80b25c004dc0ab',", "E         +     'router_role_inner_main': '03040af7b3b4e687dcdf78bc10181efbbca2aa65a4677e61d07d7bb05f0df269',", "E         -     '_root_role_capture_namespace': '18e7d7a582d21fc993d1b4fd8acfb7709851934d4f363c7893fc74877aa89752',", "E         -     '_root_role_inner_retire': 'a6f586049ff51b5351de6a74541020c1608cc29ebe4930280f3d9789f0b32f13',", "E         -     '_RootRoleFence': '88d1272e13d2f9054fcbafac2e47b4a31bd924b8e321a8f8519002b8373c0b08',", "E         -     '_RootRoleScope': 'f56d5f3bc9eb98a0e96077c3ce7162db5a62fe0ff3d8918b4b896e0e758c04b1',", "E         -     'RouterLock': '27858bb76e4cf0bd87f02fd4c4cea4e3f4f22b99f117c602c5c4f19f70fc01c9',", "E               'ROUTER_SIDE': '63673f02f7d5e5754c404c722981c6fd610ab67c1c9d2e9c3fd264ae220fe3cc',", "E         -     'validate_root_role_run': '37ed087172771406451025404f6493237df9f8cebf9e8b8cca34f4d2b3dcf48f',", "E         -     'check_target': 'e07d34fb7f71b64c8b047609829963400675be83efbf10c72b2b033b5e061fc2',", "E           }"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container", "kind": "failed", "fingerprint": "ddf456e8da197bf9a3115f2ecc69671ecbdc6894ae840aea5a043dec3ed05937", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.4' on port 22"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[2222]", "kind": "failed", "fingerprint": "d2ce78eb92f942f7062dade05650045d8b57354e234880f05b80b95521feb2c0", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 2222"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[23]", "kind": "failed", "fingerprint": "e9dec4244153526b9104c5e16865fa869f71ad371ee310659ef53e3f1a418195", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 23"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[0]", "kind": "failed", "fingerprint": "0cd6abb9160417071e7ed55d0aade58cd1b5f953ae44822a202193a867755e34", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port 0"]}, {"id": "tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[True]", "kind": "failed", "fingerprint": "b296e468e217311d4dc1cd49a42ddd695d7f37a8d2ea3834497dad13d4c30033", "lines": ["E           scripts.linux_gate.UsageError: router target test is exactly root@172.31.0.3 on port 22, never 'root@172.31.0.3' on port True"]}, {"id": "tests/unit/scaffold/test_linux_gate_router.py::test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg", "kind": "failed", "fingerprint": "fbe684f9501f9e0e226c5fa823fde85cb4c92b9e392cf32922747da6bc2d08f4", "lines": ["E       scripts.linux_gate.InfraError: DATA unavailable", "E           AttributeError: 'object' object has no attribute 'target'"]}], "skips": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1}, "skip_ids": {"router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": ["tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"]}}}}}
+  - step pytest-A failed with exit 1
+  - collect: tests/unit/scaffold/test_linux_gate_precondition.py
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_clean_fence_success_path_and_other_cases_are_unchanged
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_the_evidence_directory_is_named_and_the_target_is_the_fixed_test_container
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[2222]
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[23]
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[0]
+  - failed: tests/unit/scaffold/test_linux_gate_retire.py::test_the_retirement_refuses_any_port_but_22_before_contact[True]
+  - failed: tests/unit/scaffold/test_linux_gate_router.py::test_adv12_outer_dispatch_records_infra_without_accepting_a_pytest_leg
+RED PRE-T56-B4D1-A: pytest-A: 9 finding(s)

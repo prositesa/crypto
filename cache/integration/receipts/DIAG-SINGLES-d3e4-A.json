@@ -1,0 +1,45 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-sg-d3e4",
+ "label": "DIAG-SINGLES-d3e4-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SINGLES-d3e4-A",
+  "--",
+  "tests/architecture/test_venue_static.py",
+  "tests/unit/marketdata/test_static_rules.py",
+  "tests/unit/risk/test_market_source.py",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:28:12Z",
+  "head": "d3e43317691d35cc59882da2fde786c979d9bd05",
+  "tree": "27b57a74b3a3d34dd1773433501ae7c5845f4cfe",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d70dcf32be780105f205e1e0a7411544e4c01a5d4644838391e8fcb80737501c"
+ },
+ "after": {
+  "utc": "2026-11-19T10:46:58Z",
+  "head": "d3e43317691d35cc59882da2fde786c979d9bd05",
+  "tree": "27b57a74b3a3d34dd1773433501ae7c5845f4cfe",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d70dcf32be780105f205e1e0a7411544e4c01a5d4644838391e8fcb80737501c"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit -9",
+  "  - step pytest-A wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-SINGLES-d3e4-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

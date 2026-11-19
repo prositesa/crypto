@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/wt-sg-159a",
+ "label": "DIAG-SINGLES-FLATS-159a-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-SINGLES-FLATS-159a-A",
+  "--",
+  "tests/unit/service/test_native_paper_market_refresh.py",
+  "-k",
+  "never_primary_flat_market",
+  "--tb=short"
+ ],
+ "before": {
+  "utc": "2026-11-19T11:50:55Z",
+  "head": "159a09a3a05e5c5dbb7ca8c52feed4ccec454b90",
+  "tree": "aabc44d368fc6849e926941cff4b8e648d2ec0c4",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cd167a65e2d4ac3bcb6551994dded4f22b61df45aceec7bc1427b4657c32bdf4"
+ },
+ "after": {
+  "utc": "2026-11-19T11:55:45Z",
+  "head": "159a09a3a05e5c5dbb7ca8c52feed4ccec454b90",
+  "tree": "aabc44d368fc6849e926941cff4b8e648d2ec0c4",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "cd167a65e2d4ac3bcb6551994dded4f22b61df45aceec7bc1427b4657c32bdf4"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+  "  - failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "RED DIAG-SINGLES-FLATS-159a-A: pytest-A: 6 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

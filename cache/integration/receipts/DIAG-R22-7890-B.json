@@ -1,0 +1,46 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_84be7ae1-b49-2/.cache/runs/r22w2",
+ "label": "DIAG-R22-7890-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-R22-7890-B",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py",
+  "tests/unit/service/test_native_paper_service.py",
+  "tests/unit/service/test_default_paper_bootstrap.py",
+  "tests/unit/service/test_default_paper_full_path.py",
+  "tests/unit/service/test_native_paper_inputs.py",
+  "tests/unit/service/test_native_paper_protection.py",
+  "tests/unit/service/test_runtime_inputs.py",
+  "tests/architecture/test_venue_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:28:42Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "after": {
+  "utc": "2026-11-19T11:07:40Z",
+  "head": "7890b73b94586915c66b95fce1e780235edcebe3",
+  "tree": "6574c1303f5d40f4d158c3cdc5bf55cdf1eaae18",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "b7509c6e627bdc041c8ad1f86d81bebeccf6e6283ba1106ec31c4ba43c6e41ce"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-B failed with exit -9",
+  "  - step pytest-B wrote no pytest report (exit -9): its tests were not judged",
+  "RED DIAG-R22-7890-B: pytest-B: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "already locked"
+}

@@ -1,0 +1,39 @@
+{
+ "worktree": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/c3-t1",
+ "label": "DIAG-P5COST3-T1-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST3-T1-A",
+  "--",
+  "tests/unit/risk/test_market_source_event_cost.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T10:45:04Z",
+  "head": "f59da7b155497396981b48b2b7fe2d06161f3215",
+  "tree": "f4d24fdbbd29e2178298545f54da34b494653561",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "a885d520b8ae3ab2e0d99f40c00f2fdd75300536aaea5f527b252c754d8edeaf"
+ },
+ "after": {
+  "utc": "2026-11-19T10:46:45Z",
+  "head": "f59da7b155497396981b48b2b7fe2d06161f3215",
+  "tree": "f4d24fdbbd29e2178298545f54da34b494653561",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "a885d520b8ae3ab2e0d99f40c00f2fdd75300536aaea5f527b252c754d8edeaf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 1,
+ "result_lines": [
+  "  - step pytest-A failed with exit 1",
+  "  - failed: tests/unit/risk/test_market_source_event_cost.py::test_one_series_bar_copies_only_its_new_bar_and_unpacks_the_history_once",
+  "RED DIAG-P5COST3-T1-A: pytest-A: 2 finding(s)"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

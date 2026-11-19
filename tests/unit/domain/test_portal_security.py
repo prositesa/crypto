@@ -840,6 +840,9 @@ def test_the_default_policy_holds_the_plan_values() -> None:
     assert PortalRequestPolicy() == DEFAULT_REQUEST_POLICY
     assert DEFAULT_REQUEST_POLICY.host == HOST
     assert DEFAULT_REQUEST_POLICY.allowed_clients == (LAPTOP, TUNNEL)
+    assert (
+        PortalRequestPolicy(host=HOST, allowed_clients=(LAPTOP, TUNNEL)) == DEFAULT_REQUEST_POLICY
+    )
 
 
 def test_a_custom_policy_is_what_the_decision_consumes() -> None:

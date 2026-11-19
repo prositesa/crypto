@@ -242,5 +242,6 @@ REAL rows (keyword hits or named paragraphs with no fence mandate; unchanged):
   removal is GREEN, moves, renames, comments, docstrings, SHIM and REAL markers, string getattr, new donor tests,
   new registries, `vars()` images, `sys.__dict__` frame lookups) plus one mutant (without the `__code__` token the
   first control turns GREEN), so the control can fail (lesson 81).
-- `--census [--rev <rev>]` prints the whole-tree totals; at c0025ed99b: 5556 unjustified fence tokens in src/ and
-  140 donor-subject test functions, 0 SHIM.
+- `--census [--rev <rev>]` prints the whole-tree totals; at c0025ed99b: 5416 unjustified fence tokens in src/ and
+  140 donor-subject test functions in tests/ (census total 5556), 0 SHIM. Run against the carrier's whole history
+  since its merge-base with main (3283c60561) the guard is RED: net_new=5240 in 111 files.

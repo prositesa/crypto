@@ -2748,7 +2748,50 @@ async def _submit_or_preserve_refusal(
     diag_stacks: list[str] = []
     diag_start = [chain.active.case.paper.owner.clock.monotonic_ns()]
 
+    diag_clock = chain.active.case.paper.owner.clock
+    diag_timeline: list[tuple[str, str, int, object]] = []
+    diag_labels = {
+        RiskEngine._decide.__code__: "engine._decide",
+        native_module.NativePaperRiskRepository.expire_due_async.__code__: "repo.expire_due",
+        native_module.NativePaperRiskRepository.capture_source_async.__code__: "repo.capture_source",
+        native_module.NativePaperRiskRepository.commit_async.__code__: "repo.commit",
+        RiskCollector._collect.__code__: "collector._collect",
+        RiskCollector._capture_native_paper.__code__: "collector._capture_native",
+        RiskCollector._snapshot.__code__: "collector._snapshot",
+        RiskCollector._accounts.__code__: "collector._accounts",
+        RiskCollector._read.__code__: "collector._read",
+        RiskCollector._instrument.__code__: "collector._instrument",
+        _NativeHubReads.funding.__code__: "reads.funding",
+        diag_rt.NativePaperRuntime._observe.__code__: "runtime._observe",
+        diag_rt.NativePaperRuntime._capture.__code__: "runtime._capture",
+        diag_rt.NativePaperRuntime._publish.__code__: "runtime._publish",
+        OwnedMarketController._publish.__code__: "market._publish",
+    }
+
+    def diag_mark(code: CodeType, edge: str, value: object) -> None:
+        if len(diag_timeline) < 400:
+            diag_timeline.append(
+                (diag_labels[code], edge, diag_clock.monotonic_ns() - diag_start[0], value)
+            )
+
+    def diag_returned(code: CodeType, _offset: int, value: object) -> None:
+        if code in diag_labels:
+            shown = (
+                value if code is OwnedMarketController._publish.__code__ else type(value).__name__
+            )
+            diag_mark(code, "R", str(shown)[:80])
+
     def diag_entered(code: CodeType, _offset: int) -> None:
+        if code in diag_labels:
+            detail: object = None
+            if code is OwnedMarketController._publish.__code__:
+                delta = sys._getframe(1).f_locals.get("delta")
+                try:
+                    detail = str(delta.completion.invocation.family)
+                except Exception:  # noqa: BLE001
+                    detail = type(delta).__name__
+            diag_mark(code, "S", detail)
+            return
         if len(diag_stacks) >= 4:
             return
         exc = sys.exception()
@@ -2830,6 +2873,13 @@ async def _submit_or_preserve_refusal(
     diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, diag_entered)
     diag_monitor.set_local_events(diag_tool, diag_code, diag_monitor.events.PY_START)
     diag_monitor.set_local_events(diag_tool, diag_fault_code, diag_monitor.events.PY_START)
+    diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_RETURN, diag_returned)
+    for diag_timeline_code in diag_labels:
+        diag_monitor.set_local_events(
+            diag_tool,
+            diag_timeline_code,
+            diag_monitor.events.PY_START | diag_monitor.events.PY_RETURN,
+        )
     try:
         diag_result = await chain.intake.evaluate(
             chain.intent, _ActualPaperOccupancy(chain.records).occupied(chain.intent)
@@ -2837,6 +2887,9 @@ async def _submit_or_preserve_refusal(
     finally:
         diag_monitor.set_local_events(diag_tool, diag_code, 0)
         diag_monitor.set_local_events(diag_tool, diag_fault_code, 0)
+        for diag_timeline_code in diag_labels:
+            diag_monitor.set_local_events(diag_tool, diag_timeline_code, 0)
+        diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_RETURN, None)
         diag_monitor.register_callback(diag_tool, diag_monitor.events.PY_START, None)
         diag_monitor.free_tool_id(diag_tool)
     diag_verdict = None if diag_result.answer is None else diag_result.answer.verdict
@@ -2849,6 +2902,7 @@ async def _submit_or_preserve_refusal(
             f"binding={None if diag_verdict is None else diag_verdict.binding_constraint}; "
             f"gates={None if gates is None else ([c.value for c in gates.codes], gates.notes)}; "
             f"quiet_mono={_DIAG_QUIET[:1]}; evaluate_start_mono={diag_start[0]}; "
+            f"timeline_ms={[(a, e, t // 1_000_000, v) for a, e, t, v in diag_timeline]}; "
             f"revokes={len(diag_stacks)}\n" + "\n=====\n".join(diag_stacks)
         )
     report = await chain.engine.submit(chain.intent, deadline_ns=deadline)

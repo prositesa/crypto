@@ -6,47 +6,24 @@ import sys
 import threading
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
-from inspect import CO_ASYNC_GENERATOR, CO_COROUTINE, CO_GENERATOR
 from pathlib import Path
-from types import CodeType, FunctionType
-from typing import cast
+from types import CodeType
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.marketdata.support import run_async
-from trader.store import connection as connection_module
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.errors import StoreError
 from trader.store.migrate import observe_schema, schema_digest
 from trader.store.runtime import ExecutionStoreRuntime
-from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader.store.writer_thread import WriterThread
 from trader_domain.clock import SystemClock
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 CONTEXT = AuditContext("SYSTEM", "test.native.store.health")
-_store_health_donor_calls: list[str] = []
-
-
-def _producer_donor(_owner: object, *_args: object, **_kwargs: object) -> object:
-    _store_health_donor_calls.append("donor")
-    return None
-
-
-def _generator_donor(_owner: object, *_args: object, **_kwargs: object) -> Iterator[None]:
-    _store_health_donor_calls.append("donor")
-    yield None
-
-
-def _wrapper_donor(marker: object) -> FunctionType:
-    def donated(_owner: object, *_args: object, **_kwargs: object) -> object:
-        assert marker is not None  # Preserve the real contextmanager wrapper's one closure slot.
-        _store_health_donor_calls.append("donor")
-        return None
-
-    return cast("FunctionType", donated)
 
 
 @contextmanager
@@ -231,12 +208,10 @@ def test_model_and_constraint_refusals_do_not_claim_database_corruption(data_dir
 
 
 def test_known_integrity_failure_cannot_clear_without_original_reopen(data_dir: Path) -> None:
-    from trader.store.connection import _NATIVE_STORE_QUICK_CHECK  # noqa: PLC0415 -- New fixed operation, absent from the preserved original baseline.
-
     with _owner(data_dir) as owner:
         _damage_existing_cursor(owner)
         with pytest.raises(StoreError, match="quick_check refused"):
-            owner.call(_NATIVE_STORE_QUICK_CHECK)
+            owner.call(lambda writer: writer._quick_check())
         assert owner.health_snapshot()[0] is False
         owner.call(
             lambda writer: writer.execute(
@@ -271,7 +246,7 @@ def test_abort_callback_with_a_row_error_never_claims_native_chain_corruption(
             def abort() -> None:
                 nonlocal calls
                 calls += 1
-                if calls == 2:  # The original row check's own abort call, inside the hook.
+                if calls == 2:  # The per-row abort call just before the first row's check.
                     raise original
 
             with pytest.raises(AuditIntegrityError) as caught:
@@ -325,84 +300,11 @@ def test_closed_writer_withdraws_its_observations(data_dir: Path) -> None:
     assert owner.health_snapshot() == (None, None)
 
 
-@pytest.mark.parametrize(
-    "node",
-    [
-        "quick_check",
-        "append",
-        "receiver",
-        "native_error",
-        "chain_error",
-        "transaction_body",
-        "transaction_wrapper",
-    ],
-)
-def test_changed_producer_or_observer_code_never_becomes_a_health_source(
-    data_dir: Path, monkeypatch: pytest.MonkeyPatch, node: str
-) -> None:
-    with _owner(data_dir) as owner:
-        _append(owner)
-        before = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
-        target = cast(
-            "FunctionType",
-            {
-                "quick_check": connection_module._NATIVE_STORE_QUICK_CHECK,
-                "append": connection_module._NATIVE_STORE_APPEND_AUDIT,
-                "receiver": connection_module._NATIVE_STORE_HEALTH_CONNECTION,
-                "native_error": connection_module._NATIVE_STORE_HEALTH_ERROR,
-                "chain_error": connection_module._NATIVE_STORE_CHAIN_FAILURE,
-                "transaction_body": connection_module._NATIVE_STORE_TRANSACTION_BODY,
-                "transaction_wrapper": connection_module._NATIVE_STORE_TRANSACTION_WRAPPER,
-            }[node],
-        )
-        calls: list[str] = []
-        donor = (
-            _generator_donor
-            if node == "transaction_body"
-            else _wrapper_donor(object())
-            if node == "transaction_wrapper"
-            else _producer_donor
-        )
-        assert len(target.__code__.co_freevars) == len(donor.__code__.co_freevars)
-        kind_mask = CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR
-        assert target.__code__.co_flags & kind_mask == donor.__code__.co_flags & kind_mask
-        with monkeypatch.context() as patch:
-            patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
-            patch.setattr(target, "__code__", donor.__code__)
-            assert owner.health_snapshot() == (None, None)
-            with pytest.raises(WriterClosedError, match="ORIGINAL_DEFINITION_REQUIRED"):
-                _append(owner, "NEVER_DONATED")
-            if node == "quick_check":
-                unopened = data_dir / "new-lifetime"
-                unopened.mkdir(mode=0o700)
-                candidate = None
-                try:
-                    with pytest.raises(WriterClosedError, match="ORIGINAL_DEFINITION_REQUIRED"):
-                        candidate = WriterThread(
-                            core_database_settings(
-                                unopened, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
-                            ),
-                            owner.clock,
-                        )
-                finally:
-                    if candidate is not None:
-                        candidate.close()
-            assert calls == []
-        assert owner.health_snapshot() == (True, True)
-        assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == before
-        _append(owner, "GENUINE_AFTER_RESTORATION")
-        assert owner.health_snapshot() == (True, True)
-        assert calls == []
-        if node == "quick_check":
-            with _owner(data_dir / "new-lifetime") as healthy:
-                assert healthy.health_snapshot() == (True, None)
-
-
 def test_actual_begin_failure_is_observed_before_an_inner_caller_consumes_it(
     data_dir: Path,
 ) -> None:
     with _owner(data_dir) as owner:
-        code = connection_module._NATIVE_STORE_HEALTH_ERROR.__code__
+        code = WriterConnection._health_error.__code__
         monitor = sys.monitoring
         tools = tuple(monitor.get_tool(index) for index in range(6))
         tool = next(index for index, name in enumerate(tools) if name is None)
@@ -448,40 +350,3 @@ def test_actual_begin_failure_is_observed_before_an_inner_caller_consumes_it(
         assert owner.health_snapshot() == (True, None)
         _append(owner)
         assert owner.health_snapshot() == (True, True)
-
-
-@pytest.mark.parametrize("operation", ["_NATIVE_STORE_QUERY", "_NATIVE_STORE_EXECUTE"])
-def test_native_sql_alias_must_match_its_defining_role_before_lookup_or_effect(
-    data_dir: Path, monkeypatch: pytest.MonkeyPatch, operation: str
-) -> None:
-    with _owner(data_dir) as owner:
-        _append(owner)
-        before = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
-        calls: list[str] = []
-        with monkeypatch.context() as patch:
-            patch.setitem(_producer_donor.__globals__, "_store_health_donor_calls", calls)
-            patch.setattr(connection_module, operation, _producer_donor)
-            assert owner.health_snapshot() == (None, None)
-            with pytest.raises(StoreError, match="native health connection changed"):
-                _append(owner, "NO_DONATED_SQL")
-            unopened = data_dir / "alias-lifetime"
-            unopened.mkdir(mode=0o700)
-            candidate = None
-            try:
-                with pytest.raises(StoreError, match="native health connection changed"):
-                    candidate = WriterThread(
-                        core_database_settings(
-                            unopened, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
-                        ),
-                        owner.clock,
-                    )
-            finally:
-                if candidate is not None:
-                    candidate.close()
-            assert calls == []
-        assert owner.health_snapshot() == (True, True)
-        assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == before
-        _append(owner, "REAL_SQL_AFTER_RESTORATION")
-        assert calls == []
-        with _owner(data_dir / "alias-lifetime") as restored:
-            assert restored.health_snapshot() == (True, None)

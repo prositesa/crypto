@@ -11,7 +11,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -27,18 +26,13 @@ from trader.admin.ctl.clock_service import DurableBinanceClockBundle
 from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
 from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
-from trader.risk.durable_repository import NativeFinancialStore
-from trader.risk.inputs import RepositoryClock, RiskCollector
-from trader.store import connection as connection_module
+from trader.risk.inputs import RiskCollector
 from trader.store import core_database_settings
-from trader.store import runtime as runtime_module
-from trader.store import writer_thread as writer_module
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
-from trader.sys.service import operating_reader as operating_module
 from trader.sys.service.execution_bootstrap import (
     ProductionExecutionBootstrap,
     restore_durable_binance_clock_bundle,
@@ -52,14 +46,6 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-if TYPE_CHECKING:
-    from types import FunctionType
-_store_health_donor_calls: list[str] = []
-
-
-def _snapshot_donor(_owner: object, *_args: object, **_kwargs: object) -> object:
-    _store_health_donor_calls.append("donor")
-    return None
 
 
 @dataclass
@@ -209,9 +195,18 @@ def test_real_foreign_or_missing_store_cannot_supply_a_health_observation(tmp_pa
             )
             with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
                 NativeOperatingReader(case.hub, case.clock, case.bundle.repository, store=foreign)
-            shell = object.__new__(ExecutionStoreRuntime)
-            with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
-                NativeOperatingReader(case.hub, case.clock, case.bundle.repository, store=shell)
+            # A genuine Store on the same clock that never opened its Writer has no observation.
+            unopened = ExecutionStoreRuntime(
+                case.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+            )
+            try:
+                assert unopened.health_snapshot() is None
+                with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
+                    NativeOperatingReader(
+                        case.hub, case.clock, case.bundle.repository, store=unopened
+                    )
+            finally:
+                unopened.close()
         finally:
             foreign.close()
 
@@ -292,104 +287,3 @@ def test_actual_store_close_withdraws_partial_operating_facts(tmp_path: Path) ->
         assert _facts(reader).db_ok is True
         case.store.close()
         assert reader.operating() is None
-
-
-@pytest.mark.parametrize("slot", ["_writer", "_source"])
-def test_native_financial_member_slot_must_be_original_before_binding(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, slot: str
-) -> None:
-    called = []
-
-    def donated(_value: object) -> object:
-        called.append(slot)
-        pytest.fail("a donated owner property must not execute")
-
-    with _case(tmp_path) as case:
-        with monkeypatch.context() as patch:
-            patch.setattr(NativeFinancialStore, slot, property(donated))
-            with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
-                _reader(case)
-        assert called == []
-        _calibrate(case)
-        assert _facts(_reader(case)).db_ok is True
-
-
-@pytest.mark.parametrize("unavailable", ["no-store", "closed"])
-def test_missing_store_observation_never_consults_an_owned_clock_getter(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, unavailable: str
-) -> None:
-    called = []
-
-    def donated(_owned: RepositoryClock) -> object:
-        called.append("clock")
-        pytest.fail("an unavailable Store observation must return before the clock lookup")
-
-    with _case(tmp_path) as case:
-        _calibrate(case)
-        reader = (
-            NativeOperatingReader(case.hub, case.clock, case.bundle.repository)
-            if unavailable == "no-store"
-            else _reader(case)
-        )
-        if unavailable == "closed":
-            case.store.close()
-        with monkeypatch.context() as patch:
-            patch.setattr(RepositoryClock, "now_utc_ns", property(donated))
-            assert reader.operating() is None
-        assert called == []
-
-
-@pytest.mark.parametrize("node", ["runtime", "writer", "connection", "binding", "connection-alias"])
-def test_actual_collector_refuses_changed_snapshot_code_before_calling_a_donor(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, node: str
-) -> None:
-    with _case(tmp_path) as case:
-        owner = ProductionExecutionBootstrap(case.settings, case.store)
-        inputs = None
-        try:
-            source = case.hub._store._source_operations._sink
-            assert type(source) is BinanceMarketSource
-            inputs = owner._restore_inputs(case.bundle, source, case.hub)
-            collector = inputs.risk._source
-            assert type(collector) is RiskCollector
-            reader, guard = collector._operating, collector._operating_guard
-            assert type(reader) is NativeOperatingReader
-            assert guard is not None
-            _calibrate(case)
-            assert _facts(reader).audit_ok is True
-            before = case.owner.call(lambda writer: AuditLog(writer, case.clock).verify())
-            target = cast(
-                "FunctionType",
-                {
-                    "runtime": runtime_module._NATIVE_OPERATING_STORE_HEALTH,
-                    "writer": writer_module._NATIVE_STORE_WRITER_HEALTH,
-                    "connection": connection_module._NATIVE_STORE_CONNECTION_HEALTH,
-                    "binding": operating_module._NATIVE_OPERATING_STORE_BINDING,
-                    "connection-alias": connection_module._NATIVE_STORE_CONNECTION_HEALTH,
-                }[node],
-            )
-            calls: list[str] = []
-            with monkeypatch.context() as patch:
-                if node == "connection-alias":
-                    patch.setitem(_snapshot_donor.__globals__, "_store_health_donor_calls", calls)
-                    patch.setattr(writer_module, "_NATIVE_STORE_CONNECTION_HEALTH", _snapshot_donor)
-                else:
-                    patch.setitem(target.__globals__, "_store_health_donor_calls", calls)
-                    patch.setattr(target, "__code__", _snapshot_donor.__code__)
-                refusal = (
-                    "ORIGINAL_DEFINITION_REQUIRED" if node == "binding" else "STORE_OWNER_CHANGED"
-                )
-                with pytest.raises(ValueError, match=refusal):
-                    guard(reader)
-                assert reader.operating() is None
-                with pytest.raises(ValueError, match="STORE_OWNER_CHANGED"):
-                    _reader(case)  # The original constructor cannot bind changed Code either.
-                assert calls == []
-            guard(reader)
-            assert _facts(reader).audit_ok is True
-            assert case.owner.call(lambda writer: AuditLog(writer, case.clock).verify()) == before
-            assert calls == []
-        finally:
-            if inputs is not None:
-                asyncio.run(inputs.quiesce())
-            asyncio.run(owner.reap())

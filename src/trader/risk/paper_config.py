@@ -2401,6 +2401,10 @@ class NativePaperConfigurationOwner:
         self._observations: weakref.WeakKeyDictionary[
             asyncio.Task[object], _NativeConfigurationObservation
         ] = weakref.WeakKeyDictionary()
+        # The SAME entry's original READ lineage, paired by proof identity; never rebased.
+        self._observation_lineages: weakref.WeakKeyDictionary[
+            asyncio.Task[object], tuple[_NativeConfigurationObservation, object]
+        ] = weakref.WeakKeyDictionary()
 
     def _current(self) -> None:
         repository = self._repository
@@ -2454,7 +2458,10 @@ class NativePaperConfigurationOwner:
                 or observed.record is not record
                 or observed.epoch is not self._epoch
                 or self._repository._configuration is not self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
-                or self._repository._capture_root() is not observed.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                or (
+                    self._repository._capture_root() is not observed.root  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
+                    and not self._volatile_observation(task, observed)
+                )
                 or type(clock) is not SystemClock
                 or SystemClock.monotonic_ns is not _NATIVE_MONOTONIC
                 or type(now := _NATIVE_MONOTONIC(clock)) is not int
@@ -2547,6 +2554,7 @@ class NativePaperConfigurationOwner:
             deadline = work._capture.deadline_ns  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             if deadline is None:
                 raise PaperConfigurationUnavailable("native configuration horizon missing")  # noqa: TRY301 -- Concrete original owner/closed work boundary; original algorithms retained.
+            self._observation_lineages.pop(work._task, None)  # noqa: SLF001 -- No READ lineage pairs an activation observation.
             self._observations[work._task] = _NativeConfigurationObservation(  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                 work._before,  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
                 record,
@@ -2623,15 +2631,36 @@ class NativePaperConfigurationOwner:
             or proof.source is not result
         ):
             raise PaperConfigurationUnavailable("native configuration read task/root was replaced")
-        if current is not work._before:  # noqa: SLF001 -- Committed DATA is not a current configuration/ENTRY observation.
+        lineage = work._capture.lineage  # noqa: SLF001 -- The READ's own issued capture lineage, never rebased.
+        if current is not work._before and not _native_volatile_accepts(  # noqa: SLF001 -- Committed DATA is not a current configuration/ENTRY observation.
+            self._repository, lineage
+        ):
             self._observations.pop(task, None)
+            self._observation_lineages.pop(task, None)
             return
         self._observations[task] = proof
+        self._observation_lineages[task] = (proof, lineage)
 
     def begin_native_read(self) -> None:
         task = asyncio.current_task()
         if task is not None:
             self._observations.pop(task, None)
+            self._observation_lineages.pop(task, None)
+
+    def _volatile_observation(
+        self,
+        task: asyncio.Task[object] | None,
+        observed: _NativeConfigurationObservation,
+        current: object = None,
+    ) -> bool:
+        """The same entry's original READ lineage, joined only by the closed predicate."""
+        pair = None if task is None else self._observation_lineages.get(task)
+        return (
+            type(pair) is tuple
+            and len(pair) == len(("proof", "lineage"))
+            and pair[0] is observed
+            and _native_volatile_accepts(self._repository, pair[1], current)
+        )
 
     def check_executable(self, work: NativePaperWork) -> None:
         """Match the actual issued decision to its original same-task configuration read."""
@@ -2647,7 +2676,14 @@ class NativePaperConfigurationOwner:
             or observed is None
             or record is None
             or observed.record is not record
-            or observed.root is not work._before  # noqa: SLF001
+            or (
+                observed.root is not work._before  # noqa: SLF001
+                and not self._volatile_observation(
+                    work._task,  # noqa: SLF001
+                    observed,
+                    work._capture.lineage,  # noqa: SLF001 -- The decision's own issued anchor.
+                )
+            )
             or observed.epoch is not self._epoch
             or _NATIVE_MONOTONIC(clock) >= observed.deadline_ns
         ):
@@ -2734,6 +2770,7 @@ class NativePaperConfigurationOwner:
     def close(self) -> None:
         self._closed = True
         self._observations.clear()
+        self._observation_lineages.clear()
         if self._repository._configuration is self._epoch:  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
             self._epoch = object()
             self._repository._configuration = self._epoch  # noqa: SLF001 -- Concrete original owner/closed work boundary; original algorithms retained.
@@ -2790,6 +2827,123 @@ _NATIVE_PAPER_ACCOUNT_KEYS_DEFINITION = (
     _NATIVE_PAPER_ACCOUNT_KEYS.__code__,
     _NATIVE_PAPER_ACCOUNT_KEYS.__globals__,
 )
+
+_VOLATILE_ORIGIN_FIELDS = ("module", "namespace", "kind", "mro", "image", "operations", "helpers")
+_VOLATILE_WITNESS_FIELDS = ("module", "namespace", "completion", "roles")
+_VOLATILE_NAMES = ("_native_volatile_successor", "_capture_lineage")
+
+
+def _volatile_role_intact(role: object) -> bool:
+    """An original role tuple: function plus its Code/globals/closure cells/defaults."""
+    if type(role) is not tuple or len(role) < len(("fn", "code", "globals", "closure", "cells")):
+        return False
+    function, code, home, closure, cells = role[:5]
+    return (
+        type(function) is FunctionType
+        and function.__code__ is code
+        and function.__globals__ is home
+        and function.__closure__ is closure
+        and type(cells) is tuple
+        and len(closure or ()) == len(cells)
+        and all(
+            cell.cell_contents is value for cell, value in zip(closure or (), cells, strict=True)
+        )
+        and len(role) > len(("fn", "code", "globals", "closure", "cells", "defaults", "kw"))
+        and function.__defaults__ is role[5]
+        and function.__kwdefaults__ is role[6]
+    )
+
+
+def _make_native_volatile_operations() -> Callable[[], tuple[FunctionType, FunctionType]]:
+    """Freeze the EARLIER parent origin of the native census at this module's completion.
+
+    The parent package declares its origin metadata before any risk child is
+    imported. The returned accessor re-authenticates that parent, the issued
+    native witness and its census roles before asking the census for the closed
+    volatile predicate; the census itself rechecks every consumed definition.
+    """
+    parent = sys.modules.get("trader.risk")
+    if type(parent) is not ModuleType:
+        raise TypeError("native volatile predicate requires its earlier parent origin")
+    home = vars(parent)
+    metadata = home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA")
+    if (
+        type(metadata) is not tuple
+        or len(metadata) != len(_VOLATILE_ORIGIN_FIELDS)
+        or metadata[0] is not parent
+        or metadata[1] is not home
+        or type(metadata[5]) is not tuple
+    ):
+        raise TypeError("native volatile predicate requires its earlier parent origin")
+    require_role = next(
+        (
+            role
+            for name, role in metadata[5]
+            if name == "_require_native_operating_execution_origin"
+        ),
+        None,
+    )
+    if not _volatile_role_intact(require_role):
+        raise TypeError("native volatile predicate requires its earlier parent origin")
+    origin_role = cast("tuple[Callable[[], tuple[object, ...]], ...]", require_role)
+    role_check, kind = _volatile_role_intact, metadata[2]
+
+    def operations() -> tuple[FunctionType, FunctionType]:
+        if (
+            sys.modules.get("trader.risk") is not parent
+            or vars(parent) is not home
+            or home.get("_NATIVE_OPERATING_EXECUTION_ORIGIN_METADATA") is not metadata
+            or home.get("_require_native_operating_execution_origin") is not origin_role[0]
+            or not role_check(origin_role)
+        ):
+            raise PaperConfigurationUnavailable("native volatile parent origin changed")
+        witness = origin_role[0]()
+        child = sys.modules.get("trader.risk.native_paper")
+        if (
+            type(child) is not ModuleType
+            or type(witness) is not kind
+            or len(witness) != len(_VOLATILE_WITNESS_FIELDS)
+            or witness[0] is not child
+            or witness[1] is not vars(child)
+            or vars(child).get("_NATIVE_OPERATING_EXECUTION_ORIGIN") is not witness
+            or type(witness[3]) is not tuple
+            or len(witness[3]) != len(("check", "require"))
+            or not all(role_check(role) for role in witness[3])
+        ):
+            raise PaperConfigurationUnavailable("native volatile census witness changed")
+        require = cast("Callable[[object, str], object]", witness[3][1][0])
+        successor, capture = (require(witness[2], name) for name in _VOLATILE_NAMES)
+        if type(successor) is not FunctionType or type(capture) is not FunctionType:
+            raise PaperConfigurationUnavailable("native volatile predicate unavailable")
+        return successor, capture
+
+    return operations
+
+
+_NATIVE_VOLATILE_OPERATIONS = _make_native_volatile_operations()
+
+
+def _native_volatile_accepts(
+    repository: NativePaperRiskRepository, anchor: object, current: object = None
+) -> bool:
+    """The authenticated closed predicate (V) accepts ``current`` (default: now).
+
+    A refusal or a failed authentication is False; nothing is assigned or rebased.
+    """
+    try:
+        successor, capture = _NATIVE_VOLATILE_OPERATIONS()
+        return (
+            successor(
+                anchor,
+                capture(repository) if current is None else current,
+                repository._clock_controller,  # noqa: SLF001 -- V authenticates its issuance.
+                repository,
+                financial=True,
+            )
+            is None
+        )
+    except Exception:  # noqa: BLE001 -- Fail closed: a refused/failed predicate never accepts.
+        return False
 
 
 _CONFIGURATION_WORK_SEAL = object()

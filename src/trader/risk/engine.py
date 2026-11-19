@@ -49,7 +49,7 @@ from trader.risk.memory_store import (
     Stale,
     _model,
 )
-from trader.risk.native_paper import NativePaperRiskRepository
+from trader.risk.native_paper import NativePaperRiskRepository, _RootLineage
 from trader.risk.paper_prepared import (
     NativePaperPreparedEntry,
     _complete_native_paper_entry_engine,
@@ -718,6 +718,67 @@ def _increasing_view(repository: NativeRiskRepository, book: RiskBook) -> BookSn
 def _copied_stamp(stamp: AdmissionStamp) -> AdmissionStamp:
     """A separate copy for a provider; it never sees the engine's own stamp object."""
     return AdmissionStamp(stamp.book, stamp.revision, stamp.audit_head)
+
+
+_VOLATILE_OPERATION_NAMES: Final = ("_native_volatile_successor", "_capture_lineage")
+
+
+def _volatile_operations(
+    require: Callable[[object, str], object], token: object
+) -> tuple[FunctionType, FunctionType]:
+    """The closed volatile predicate and its lineage capture, from the census only.
+
+    ``require`` is the original authenticated execution-census accessor: it
+    rechecks every census Code/globals/closure/default before returning a name.
+    """
+    successor, capture = (require(token, name) for name in _VOLATILE_OPERATION_NAMES)
+    if type(successor) is not FunctionType or type(capture) is not FunctionType:
+        raise InvalidCommit("PAPER_VOLATILE_ORIGINAL_PREDICATE_REQUIRED")
+    return successor, capture
+
+
+def _volatile_anchor(repository: object, operations: list[FunctionType]) -> object:
+    """The native PAPER attempt's lineage anchor (None: pointer identity only)."""
+    if type(repository) is not NativePaperRiskRepository:
+        return None
+    if len(operations) != len(_VOLATILE_OPERATION_NAMES):
+        raise InvalidCommit("PAPER_VOLATILE_ORIGINAL_PREDICATE_REQUIRED")
+    return operations[1](repository)
+
+
+def _volatile_unchanged(
+    repository: NativeRiskRepository,
+    root: object,
+    lineage: object,
+    operations: list[FunctionType],
+) -> bool:
+    """Same Root, or a successor the authenticated closed predicate accepts.
+
+    A refused or failed predicate collects again; it never writes or rebases.
+    """
+    if lineage is None:
+        return repository._capture_root() is root  # noqa: SLF001 - pointer identity only
+    if (
+        type(repository) is not NativePaperRiskRepository
+        or type(lineage) is not _RootLineage
+        or lineage.root is not root
+        or len(operations) != len(_VOLATILE_OPERATION_NAMES)
+    ):
+        return False
+    successor, capture = operations
+    try:
+        return (
+            successor(
+                lineage,
+                capture(repository),
+                repository._clock_controller,  # noqa: SLF001 - V authenticates its issuance
+                repository,
+                financial=True,
+            )
+            is None
+        )
+    except Exception:  # noqa: BLE001 - a refused/failed predicate collects again; no write
+        return False
 
 
 def _bind(
@@ -2245,6 +2306,9 @@ class RiskEngine:
                 or (actual_native_current(), False)[1]
             ):
                 raise InvalidCommit("PAPER_OPERATING_ORIGINAL_RUNTIME_HELPERS_REQUIRED")
+            # The closed volatile predicate and its lineage capture come only from
+            # the authenticated defining census (Code/globals/closure/defaults).
+            native_volatile[:] = _volatile_operations(native_origin[3][1][0], native_origin[2])
             origin = preparation_home["_engine_metadata_origin"](_NATIVE_PAPER_ENTRY_PREPARATION)
             if origin is None:
                 raise InvalidCommit("PAPER_PREPARATION_UNISSUED_ENGINE_METADATA")
@@ -2259,6 +2323,7 @@ class RiskEngine:
             result: tuple[PreviewSource, FunctionType] | None = carrier.__func__(self)
             return result
 
+        native_volatile: list[FunctionType] = []
         repository = self._repository
         from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact native repository check; inputs cycle completes before use.
 
@@ -2269,11 +2334,13 @@ class RiskEngine:
             self._expire(original.book)
         stage = "snapshot"
         root: object = None
+        lineage: object = None
         try:
             root, expected = _stamp(repository, original.book)
             stage = "collection"
 
             native_collection = native_collection_source()
+            lineage = _volatile_anchor(repository, native_volatile)
             if native_collection is None:
                 packet = await self._source.collect(
                     _model(TradeIntent, original), _copied_stamp(expected)
@@ -2289,10 +2356,10 @@ class RiskEngine:
             if stage != "snapshot" and repository._capture_root() is not root:  # noqa: SLF001
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        if not _volatile_unchanged(repository, root, lineage, native_volatile):
             return _RETRY
         step = self._judge(original, packet, expected)
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        if not _volatile_unchanged(repository, root, lineage, native_volatile):
             return _RETRY
         return step
 

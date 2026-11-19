@@ -54,7 +54,16 @@ from trader.risk.durable_state import (
     decode_step,
     durable_state,
 )
-from trader.risk.market_source import OwnedMarketController
+from trader.risk.market_source import (
+    _CONTRACT_FENCE_ORIGINALS,
+    OwnedMarketController,
+    _compact_fences,
+    _FenceIndex,
+    _FencePoint,
+    _index_blocked,
+    _MarketRows,
+    _OwnedMarket,
+)
 from trader.risk.memory_store import (
     _HASH,
     AdmissionStamp,
@@ -108,6 +117,7 @@ from trader.risk.replay_scope import _snapshot_replay_scope
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
 from trader_domain import venues as native_quote_segments
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import ClockOffsetSnapshot, OffsetSample
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exchange_models import Side
@@ -123,6 +133,7 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.market_source import MarketControlKind, _SourceFamily
 from trader_domain.outage_model import classify_boot
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.paper_ports import PaperFillFacts, PaperSaved, encode_transition
@@ -2660,6 +2671,184 @@ class _WorkCapture:
     operating_state: object | None = None
     operating_deadline_ns: int | None = None
     operating_execution: tuple[object, ...] | None = None
+    lineage: _RootLineage | None = None
+
+
+_NATIVE_VOLATILE_REFUSALS: Final = (
+    "FIN_ROOT",
+    "FIN_INSTALL",
+    "CLOCK_PROVENANCE",
+    "CLOCK_INVALIDATED",
+    "CLOCK_LINEAGE",
+    "MARKET_PRESENCE",
+    "MARKET_FIXED_ROW",
+    "MARKET_FENCE",
+    "QUALITY_FENCE",
+    "QUALITY_HISTORY",
+)
+# The two QUALITY pass-protocol scopes: each pass closes its own scope with
+# QUALITY_CLOSED and its genuine completion repairs it (legacy and native).
+_NATIVE_VOLATILE_PASS_SCOPES: Final = (("PASS",), ("NATIVE_PASS",))
+_NATIVE_VOLATILE_MACHINE_COORDINATES: Final = 3  # machine, publication id, risk digest
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _RootLineage:
+    """One same-section Root/financial-installation observation; DATA, never a grant."""
+
+    root: _Root
+    digest: str
+    source: object
+    installation: tuple[object, ...] | None
+
+
+def _native_volatile_successor(  # noqa: C901, PLR0911, PLR0912 -- One closed ordered predicate; each clause returns its own fixed reason code.
+    anchor: _RootLineage,
+    current: _RootLineage,
+    controller: OwnedClockController,
+    owner: NativePaperRiskRepository,
+    *,
+    financial: bool,
+) -> str | None:
+    """Accept only an authenticated non-restricting refresh successor of ``anchor``.
+
+    None accepts; a fixed code of _NATIVE_VOLATILE_REFUSALS refuses. The
+    predicate only answers: it never assigns, rebases or retains a Root,
+    observation or lineage, and it grants no write, approval or readiness.
+    It acquires the publication lock through the original Clock provenance
+    check, so no caller may hold that lock.
+    """
+    if (
+        type(anchor) is not _RootLineage
+        or type(current) is not _RootLineage
+        or type(financial) is not bool
+    ):
+        return "FIN_ROOT"
+    before, after = anchor.root, current.root
+    if type(before) is not _Root or type(after) is not _Root:
+        return "FIN_ROOT"
+    if after is before:
+        return None
+    if financial:
+        if (
+            type(before.head) is not str
+            or type(after.head) is not str
+            or after.head != before.head
+            or after.books is not before.books
+            or after.receipts is not before.receipts
+            or after.contexts is not before.contexts
+            or after.records is not before.records
+        ):
+            return "FIN_ROOT"
+        prior, installed = anchor.installation, current.installation
+        if (
+            type(anchor.digest) is not str
+            or type(current.digest) is not str
+            or current.digest != anchor.digest
+            or current.source is not anchor.source
+            or (
+                installed is not prior
+                and (
+                    type(prior) is not tuple
+                    or type(installed) is not tuple
+                    or len(prior) != len(installed)
+                    or len(prior) < _NATIVE_VOLATILE_MACHINE_COORDINATES
+                    or type(prior[1]) is not str
+                    or type(installed[1]) is not str
+                    or installed[1] != prior[1]
+                    or type(prior[2]) is not str
+                    or type(installed[2]) is not str
+                    or installed[2] != prior[2]
+                )
+            )
+        ):
+            return "FIN_INSTALL"
+    if after.clock is not before.clock:
+        if not _require_owned_clock_publication(controller, owner, after.clock):
+            return "CLOCK_PROVENANCE"
+        prior_snapshot, snapshot = before.clock.snapshot, after.clock.snapshot
+        if (
+            type(before.clock) is not _OwnedClock
+            or type(prior_snapshot) is not ClockOffsetSnapshot
+            or type(snapshot) is not ClockOffsetSnapshot
+        ):
+            return "CLOCK_PROVENANCE"
+        if prior_snapshot.invalidated is not False or snapshot.invalidated is not False:
+            return "CLOCK_INVALIDATED"
+        prior_samples, samples = prior_snapshot.samples, snapshot.samples
+        if type(prior_samples) is not tuple or type(samples) is not tuple or not prior_samples:
+            return "CLOCK_LINEAGE"
+        last = prior_samples[-1]
+        if type(last) is not OffsetSample or not any(
+            type(sample) is OffsetSample
+            and type(sample.anchor_mono_ns) is int
+            and type(sample.server_time_ms) is int
+            and sample.anchor_mono_ns == last.anchor_mono_ns
+            and sample.server_time_ms == last.server_time_ms
+            for sample in samples
+        ):
+            return "CLOCK_LINEAGE"
+    if after.market is not before.market:
+        prior_market, market = before.market, after.market
+        if type(prior_market) is not _OwnedMarket or type(market) is not _OwnedMarket:
+            return "MARKET_PRESENCE"
+        prior_rows, rows = prior_market.observations, market.observations
+        if type(prior_rows) is not _MarketRows or type(rows) is not _MarketRows:
+            return "MARKET_PRESENCE"
+        if (
+            rows.source is not prior_rows.source
+            or rows.quality_policy is not prior_rows.quality_policy
+            or rows.book_policy is not prior_rows.book_policy
+            or rows.series_source is not prior_rows.series_source
+            or rows.last_invalidation is not prior_rows.last_invalidation
+            or type(rows.store_epoch) is not int
+            or type(prior_rows.store_epoch) is not int
+            or rows.store_epoch != prior_rows.store_epoch
+        ):
+            return "MARKET_FIXED_ROW"
+        prior_index, index = _compact_fences(prior_market.fences), _compact_fences(market.fences)
+        if type(prior_index) is not _FenceIndex or type(index) is not _FenceIndex:
+            return "MARKET_FENCE"
+        prior_states, states = prior_index.states, index.states
+        for key in (*prior_states, *states):
+            family, scope = key
+            prior_point, point = prior_states.get(key), states.get(key)
+            if (
+                type(prior_point) is _FencePoint
+                and type(point) is _FencePoint
+                and point.closed is prior_point.closed
+                and point.cause is prior_point.cause
+                and type(point.sequence) is int
+                and type(prior_point.sequence) is int
+                and point.sequence == prior_point.sequence
+            ):
+                continue
+            if family is not _SourceFamily.QUALITY:
+                return "MARKET_FENCE"
+            if (
+                type(scope) is not tuple
+                or any(type(part) is not str for part in scope)
+                or scope not in _NATIVE_VOLATILE_PASS_SCOPES
+                or type(point) is not _FencePoint
+                or type(point.sequence) is not int
+                or (prior_point is not None and type(prior_point) is not _FencePoint)
+                or point.sequence <= (0 if prior_point is None else prior_point.sequence)
+                or not (
+                    (point.closed is False and point.cause is None)
+                    or (point.closed is True and point.cause is MarketControlKind.QUALITY_CLOSED)
+                )
+            ):
+                return "QUALITY_FENCE"
+        if _index_blocked(index, _SourceFamily.QUALITY, ("*",)):
+            return "QUALITY_FENCE"
+        prior_native, native = prior_market.native_quality, market.native_quality
+        if (
+            prior_native is not None
+            and prior_native.continuation is not None
+            and (native is None or native.continuation is None)
+        ):
+            return "QUALITY_HISTORY"
+    return None
 
 
 _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
@@ -2804,8 +2993,44 @@ def _make_system_execution_originals() -> tuple[
             "_operating_preparation_current",
             "_operating_preparation_data",
             "_operating_runtime_baseline",
+            "_native_volatile_successor",
         )
         for operation in (cast("FunctionType", namespace[name]),)
+    )
+    # The closed volatile predicate's own consumed definitions, frozen at this
+    # defining completion: its holder, fence helpers and their nested lookups.
+    lineage_capture = NativePaperRiskRepository.__dict__["_capture_lineage"]
+    volatile_functions = tuple(
+        (fn, fn.__code__, fn.__globals__, fn.__closure__, fn.__defaults__, fn.__kwdefaults__)
+        for fn in (
+            cast("FunctionType", namespace["_native_volatile_successor"]),
+            lineage_capture,
+            *(operation for _name, operation, _code, _globals in _CONTRACT_FENCE_ORIGINALS),
+        )
+    )
+    fence_home = _compact_fences.__globals__
+    fence_originals = tuple(
+        (name, operation) for name, operation, _code, _globals in _CONTRACT_FENCE_ORIGINALS
+    )
+    volatile_aliases = tuple(
+        (name, namespace[name])
+        for name in (
+            "_RootLineage",
+            "_compact_fences",
+            "_index_blocked",
+            "_FenceIndex",
+            "_FencePoint",
+            "_MarketRows",
+            "_OwnedMarket",
+            "_OwnedClock",
+            "_SourceFamily",
+            "MarketControlKind",
+            "ClockOffsetSnapshot",
+            "OffsetSample",
+            "_NATIVE_VOLATILE_PASS_SCOPES",
+            "_NATIVE_VOLATILE_MACHINE_COORDINATES",
+            "_NATIVE_PAPER_MACHINE_INSTALLATIONS",
+        )
     )
     quote_functions = _native_quote_class_functions()
     operating_closures = tuple(
@@ -2852,6 +3077,7 @@ def _make_system_execution_originals() -> tuple[
         _Root,
         NativePaperRiskRepository,
         NativeMarketQuotes,
+        _RootLineage,
     ):
         vars(copyreg)["_slotnames"](kind)
     classes = tuple(
@@ -2874,6 +3100,7 @@ def _make_system_execution_originals() -> tuple[
             _Root,
             NativePaperRiskRepository,
             NativeMarketQuotes,
+            _RootLineage,
         )
     )
     metadata_aliases = tuple(
@@ -2949,6 +3176,17 @@ def _make_system_execution_originals() -> tuple[
                 )
                 for fn, closure, cells, defaults, kwdefaults in operating_closures
             )
+            or any(namespace.get(name) is not value for name, value in volatile_aliases)
+            or NativePaperRiskRepository.__dict__.get("_capture_lineage") is not lineage_capture
+            or any(
+                fn.__code__ is not expected
+                or fn.__globals__ is not scope
+                or fn.__closure__ is not closure
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                for fn, expected, scope, closure, defaults, kwdefaults in volatile_functions
+            )
+            or any(fence_home.get(name) is not value for name, value in fence_originals)
         ):
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATIONS_REQUIRED")
 
@@ -2972,7 +3210,11 @@ def _make_system_execution_originals() -> tuple[
         ):
             raise InvalidCommit("PAPER_SYSTEM_UNISSUED_EXECUTION_COMPLETION")
         check()
-        result = next((fn for label, fn, _code, _scope in operations if label == name), None)
+        result = (
+            lineage_capture
+            if name == "_capture_lineage"
+            else next((fn for label, fn, _code, _scope in operations if label == name), None)
+        )
         if result is None:
             raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_EXECUTION_OPERATION_REQUIRED")
         return result
@@ -3422,7 +3664,9 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER original task operation required")
         _stamp(expected)  # Original strict coordinates; retain original capture identity below.
-        before = owner._capture_root()  # noqa: SLF001 -- Exact original native owner/work custody.
+        # Root, digest, source and installation come from ONE publication section.
+        lineage = owner._capture_lineage()  # noqa: SLF001 -- Exact original native owner/work custody.
+        before = lineage.root
         if (
             not (
                 unit is None
@@ -3566,6 +3810,7 @@ class NativePaperWork:
             | None
         ) = None
         self._accounted_root: _Root | None = None
+        self._accounted_lineage: _RootLineage | None = None
         self._seal = seal
         self._expected = expected
         self._capture = _WorkCapture(
@@ -3595,6 +3840,7 @@ class NativePaperWork:
             read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
             seal=seal,
+            lineage=lineage,
         )
 
     def _issued(self) -> None:
@@ -3656,6 +3902,8 @@ class NativePaperWork:
             != captured.expected_coordinates
             or self._owner is not captured.owner
             or self._before is not captured.before
+            or type(captured.lineage) is not _RootLineage
+            or captured.lineage.root is not captured.before
             or self._task is not captured.task
             or self._backend is not captured.backend
             or self._config is not captured.configuration
@@ -3872,7 +4120,7 @@ class NativePaperWork:
             raise InvalidCommit("native PAPER source read is not a decision")
         return TypeAdapter(PreparedDecision).validate_json(self._unit_json, strict=True)
 
-    def _check_lifetime(self, *, caller: bool) -> _Root:
+    def _check_lifetime(self, *, caller: bool) -> _RootLineage:
         _system_execution_originals()
         NativePaperWork._issued(self)
         _require_owned_clock_controller(self._controller, self._owner)
@@ -3901,11 +4149,27 @@ class NativePaperWork:
             or (caller and asyncio.current_task() is not self._task)
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+        accounted, anchor = self._accounted_lineage, self._capture.lineage
         if self._accounted_root is not None and (
-            self._accounted_root.clock is not self._before.clock
-            or self._accounted_root.market is not self._before.market
+            reason := (
+                "FIN_ROOT"
+                if type(accounted) is not _RootLineage
+                or accounted.root is not self._accounted_root
+                or type(anchor) is not _RootLineage
+                else _native_volatile_successor(
+                    anchor,
+                    accounted,
+                    self._controller,
+                    owner,
+                    financial=False,
+                )
+            )
         ):
-            raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")
+            try:
+                raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")  # noqa: TRY301 -- Original literal line; diagnostic note only.
+            except InvalidCommit as refusal:
+                refusal.add_note(f"NATIVE_PAPER_VOLATILE_REFUSAL={reason}")
+                raise
         if (
             self._capture.read_deadline_ns is not None
             and self._controller._clock.monotonic_ns() >= self._capture.read_deadline_ns  # noqa: SLF001 -- Original actual READ owner/Clock; bound only restricts.
@@ -3923,7 +4187,7 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER original observation horizon expired")
 
-        return owner._capture_root()  # noqa: SLF001 -- Read the current Root only after full lifetime/horizon checks.
+        return owner._capture_lineage()  # noqa: SLF001 -- Read the current Root only after full lifetime/horizon checks.
 
     def _metadata_stale(self, current: _Root) -> bool:
         before = self._capture.before
@@ -3948,10 +4212,24 @@ class NativePaperWork:
     def check(self, *, caller: bool) -> None:
         _system_execution_originals()
         NativePaperWork._issued(self)
-        current = NativePaperWork._check_lifetime(self, caller=caller)
-        if current is not (
-            self._before if self._accounted_root is None else self._accounted_root
-        ) and (
+        lineage = NativePaperWork._check_lifetime(self, caller=caller)
+        current, accounted = lineage.root, self._accounted_root
+        reason: str | None = None
+        if current is not (self._before if accounted is None else accounted):
+            # Lifetime, Task, horizon and custody were checked first. Only the closed
+            # predicate may accept a successor; it never rebases the anchor below.
+            anchor = self._accounted_lineage if accounted is not None else self._capture.lineage
+            if accounted is None and self._kind is not NativePaperWorkKind.DECISION:
+                reason = "NOT_EVALUATED"
+            elif type(anchor) is not _RootLineage or anchor.root is not (
+                self._before if accounted is None else accounted
+            ):
+                reason = "FIN_ROOT"
+            else:
+                reason = _native_volatile_successor(
+                    anchor, lineage, self._controller, self._owner, financial=True
+                )
+        if reason is not None and (
             self._kind is not NativePaperWorkKind.READ
             or type(current) is not _Root
             or type(self._before) is not _Root
@@ -3965,7 +4243,11 @@ class NativePaperWork:
         ):
             if NativePaperWork._metadata_stale(self, current):
                 raise _NativePaperMetadataStale(self, current)
-            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
+            try:
+                raise InvalidCommit("native PAPER operation lifetime/root/task changed")  # noqa: TRY301 -- Original literal line; diagnostic note only.
+            except InvalidCommit as refusal:
+                refusal.add_note(f"NATIVE_PAPER_VOLATILE_REFUSAL={reason}")
+                raise
 
     def check_prewrite(self) -> bool:
         """Select only a no-effect Writer return after an actual strict guard refusal."""
@@ -3980,7 +4262,7 @@ class NativePaperWork:
                 or refusal.capture is not self._capture
                 or not NativePaperWork._metadata_stale(self, refusal.current)
                 or not NativePaperWork._metadata_stale(
-                    self, NativePaperWork._check_lifetime(self, caller=False)
+                    self, NativePaperWork._check_lifetime(self, caller=False).root
                 )
                 or self._physical_result is not None
                 or self._publication is not None
@@ -3996,7 +4278,7 @@ class NativePaperWork:
         """Construct DATA only inside the original owned Writer's no-effect branch."""
         _system_execution_originals()
         NativePaperWork._issued(self)
-        current = NativePaperWork._check_lifetime(self, caller=False)
+        current = NativePaperWork._check_lifetime(self, caller=False).root
         if (
             not NativePaperWork._metadata_stale(self, current)
             or self._physical_result is not None
@@ -4033,7 +4315,7 @@ class NativePaperWork:
                 or self._physical_commit is not None
                 or self._accounted_root is not None
                 or not NativePaperWork._metadata_stale(
-                    self, NativePaperWork._check_lifetime(self, caller=caller)
+                    self, NativePaperWork._check_lifetime(self, caller=caller).root
                 )
             ):
                 raise InvalidCommit("native PAPER actual no-effect Stale return required") from None
@@ -4113,6 +4395,13 @@ class NativePaperRiskRepository:
     def _capture_root(self) -> _Root:
         with self._publication:
             return self._root
+
+    def _capture_lineage(self) -> _RootLineage:
+        """Root, digest, source and machine installation in ONE short no-I/O section."""
+        with self._publication:
+            root, digest, source = self._root, self._digest, self._source
+            installation = _NATIVE_PAPER_MACHINE_INSTALLATIONS.get(self)
+        return _RootLineage(root, digest, source, installation)
 
     def bind_publisher(self, publisher: NativePaperPublisher) -> None:
         if (
@@ -4295,13 +4584,19 @@ class NativePaperRiskRepository:
             )
             self._root, self._digest = installed, receipt.digest
             self._machine_snapshot = machine
-            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+            installation = (
                 machine,
                 machine.publication_id,
                 machine.risk_digest,
                 machine.dispatches,
                 machine.orders,
                 machine.dispatch_states,
+            )
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = installation
+            # The installed lineage, built inline in the SAME publication section,
+            # is published before the accounted Root that selects it.
+            work._accounted_lineage = _RootLineage(  # noqa: SLF001 -- Original issued work/Store receipt custody.
+                installed, receipt.digest, self._source, installation
             )
             work._accounted_root = installed  # noqa: SLF001 -- Original issued work/Store receipt custody.
 
@@ -4494,13 +4789,19 @@ class NativePaperRiskRepository:
             self._machine_snapshot = machine
             if source is not None:
                 self._source = source
-            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = (
+            installation = (
                 machine,
                 machine.publication_id,
                 machine.risk_digest,
                 machine.dispatches,
                 machine.orders,
                 machine.dispatch_states,
+            )
+            _NATIVE_PAPER_MACHINE_INSTALLATIONS[self] = installation
+            # The installed lineage, built inline in the SAME publication section,
+            # is published before the accounted Root that selects it.
+            work._accounted_lineage = _RootLineage(  # noqa: SLF001 -- Actual registered FULL, not observer success.
+                installed, receipt.digest, self._source, installation
             )
             work._accounted_root = installed  # noqa: SLF001 -- Actual registered FULL, not observer success.
 

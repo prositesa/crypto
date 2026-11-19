@@ -2123,3 +2123,7 @@ Decision SYNC-CLEANUP-20261117. With the laptop at 0.9 GB free memory and one sy
 ## 2026-11-18 - Move HANDOFF's history into an archive file
 
 Decision HANDOFF-ARCHIVE-20261118. Measured: docs/HANDOFF.md had grown to 1.57 MB (about 392,000 tokens) that every assistant reads at session start, and 77% of it (1.2 MB) was the section of historical coordination checkpoints. The user approved («اي») moving the historical sections verbatim into docs/handoff-archive/ (nothing deleted; git also keeps it), leaving one pointer line per moved section, in line with the 2026-10-31 rule that HANDOFF says only what is true now. He also approved pruning Docker's unused anonymous volumes.
+
+## 2026-11-19 - Claude's weekly budget limit raised to 100%
+
+Decision BUDGET-LIMIT-100-20261119. The user told Claude 85437152 «فك حد الرصيد إلى ١٠٠٪؜» (lift the budget limit to 100%). This supersedes the 98% stop of HANDOVER-AT-98-20261112 for Claude: Claude works until the weekly all-models window is used up, while still committing and recording each finished piece continuously (SAVE-EVERY-LETTER) so that nothing is lost if the window ends mid-task. Codex's own 98% handover rule is unchanged.

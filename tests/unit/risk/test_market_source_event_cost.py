@@ -4,10 +4,12 @@ Monitoring only counts original synchronous Code entries on the owner thread; it
 no publication, completion, Clock, Source owner or permission. The pinned literals are the
 measured counts of this source (Docker leg A, Python 3.14.8; before the compiled plans
 DIAG-P5COST-MEASURE0-A: 32 class checks and 2443 starts per top; after them
-DIAG-P5COST-MEASURE2-A: 651 role-check generator starts and 131 row-key hashes per top;
-after the C-level role checks and the proxy row copy DIAG-P5COST-MEASURE4-A). A changed
-count is a reviewed cost change, never a grant and never a relaxed guard: every check point
-still verifies the live classes and every role once per call.
+DIAG-P5COST-MEASURE2-A: 1563 starts, 651 of them role-check generators, and 131 row-key
+hashes per top; after the C-level role checks and the proxy row copy
+DIAG-P5COST-MEASURE4-A: 26 role-check generators and one row-key hash per top, with the
+parent quality-origin check kept in its original text). A changed count is a reviewed cost
+change, never a grant and never a relaxed guard: every check point still verifies the live
+classes and every role once per call.
 """
 
 from __future__ import annotations
@@ -186,8 +188,8 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
     assert first == second
     # Six live plan checks: the quality origin and the before/after pair of the row pass,
     # once in the admin producer and once in the risk terminal copy. The role generators
-    # left are the binding fences and the keyword-default generators of the one role that
-    # has keyword defaults (get_type_hints); one row-key hash is the changed row itself.
+    # left are the binding fences and the keyword-default generators of the checked roles
+    # that have keyword defaults; the one row-key hash is the changed row itself.
     assert "_require_checked_market_class" not in vars(quality_source)
     assert _summary(first) == {
         "class_checks": 0,
@@ -196,9 +198,9 @@ def test_one_applied_book_top_has_pinned_deterministic_check_and_copy_costs() ->
         "type_hints": 0,
         "instrument_constructors": 1,
         "row_key_hashes": 1,
-        "role_generators": 22,
+        "role_generators": 26,
     }
-    assert sum(first.values()) <= 770
+    assert sum(first.values()) == 884
     assert world.finance() == finance
 
 
@@ -218,9 +220,9 @@ def test_mark_array_frame_cost_is_one_check_set_per_applied_symbol() -> None:
         "type_hints": 0,
         "instrument_constructors": 3,
         "row_key_hashes": 3,
-        "role_generators": 66,
+        "role_generators": 78,
     }
-    assert sum(first.values()) <= 2350
+    assert sum(first.values()) == 2647
     assert world.finance() == finance
 
 

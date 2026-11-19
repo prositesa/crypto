@@ -1570,6 +1570,112 @@ def _paper_hub_universe_originals() -> tuple[tuple[object, ...], object, Any, An
     return origin, origin[6], role[0], origin[2]
 
 
+def _build_native_paper_hub_view_reads(
+    kind: type[MarketHub], original: object
+) -> Callable[[object, MarketHub], tuple[MarketViewImpl, FunctionType, FunctionType]]:
+    """Freeze the original View class and its ``symbol``/``verdict`` at the Hub completion.
+
+    Only the defining completion below calls this, BEFORE it images its classes; the reader
+    is installed on the completion kind, so the parent HUB read origin declares and rechecks
+    it with the other completion surfaces. DATA reads only: no approval, binding or READY.
+    """
+    namespace = globals()
+    view_kind = MarketViewImpl
+    # Python 3.14 adds __annotate_func__ and __annotations_cache__ to a class namespace on
+    # its first class-annotation read, then nothing more (measured); materialize that
+    # interpreter cache before the image instead of tolerating changed fields later.
+    if type(view_kind.__annotations__) is not dict:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    absent = object()
+    lineage = view_kind.__mro__
+    layout = tuple(vars(view_kind).items())
+    access = tuple(
+        (base, name, vars(base).get(name, absent))
+        for base in lineage
+        for name in ("__getattribute__", "__getattr__")
+    )
+    view_storage, hub_storage = vars(view_kind)["__dict__"], vars(kind)["__dict__"]
+    symbol, verdict = vars(view_kind)["symbol"], vars(view_kind)["verdict"]
+    if (
+        type(view_storage) is not GetSetDescriptorType
+        or type(hub_storage) is not GetSetDescriptorType
+        or type(symbol) is not FunctionType
+        or type(verdict) is not FunctionType
+    ):
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    roles = tuple(
+        (
+            fn,
+            fn.__code__,
+            fn.__globals__,
+            fn.__closure__,
+            tuple(c.cell_contents for c in fn.__closure__ or ()),
+            fn.__defaults__,
+            fn.__kwdefaults__,
+        )
+        for fn in (symbol, verdict)
+    )
+    operands = tuple(
+        (fn.__globals__, name, fn.__globals__.get(name, absent))
+        for fn in (symbol, verdict)
+        for name in fn.__code__.co_names
+    )
+    reads = (symbol, verdict)
+
+    def view_reads(
+        candidate: object, hub: MarketHub
+    ) -> tuple[MarketViewImpl, FunctionType, FunctionType]:
+        """The View of ``hub`` with its original ``symbol``/``verdict``; else refuse.
+
+        The View class, both callbacks and their global operands are checked BEFORE any
+        Hub or View field is read, so a donated class slot or method never runs.
+        """
+        if candidate is not original:
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        if (
+            namespace.get("MarketViewImpl") is not view_kind
+            or len(view_kind.__mro__) != len(lineage)
+            or any(a is not b for a, b in zip(view_kind.__mro__, lineage, strict=True))
+            or len(vars(view_kind)) != len(layout)
+            or any(vars(view_kind).get(name, absent) is not value for name, value in layout)
+            or any(vars(base).get(name, absent) is not value for base, name, value in access)
+            or any(
+                fn.__code__ is not code
+                or fn.__globals__ is not home
+                or fn.__closure__ is not cells
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not value
+                    for c, value in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not keywords
+                for fn, code, home, cells, values, defaults, keywords in roles
+            )
+            or any(home.get(name, absent) is not value for home, name, value in operands)
+        ):
+            raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+        if type(hub) is not kind:
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        raw = hub_storage.__get__(hub, kind)
+        view = raw.get("_view") if type(raw) is dict else None
+        if type(view) is not view_kind:
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        own = view_storage.__get__(view, view_kind)
+        store, clock = raw.get("_store"), raw.get("_clock")
+        if (
+            type(own) is not dict
+            or store is None
+            or clock is None
+            or own.get("_store") is not store
+            or own.get("_clock") is not clock
+        ):
+            raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
+        return view, *reads
+
+    return view_reads
+
+
 def _complete_native_paper_hub_reads() -> tuple[  # noqa: PLR0915 -- The docstrings of its two defining closures (hub static rule) count as statements; no new logic.
     object, Callable[[object, MarketHub], NativePaperHubReads]
 ]:
@@ -1579,6 +1685,11 @@ def _complete_native_paper_hub_reads() -> tuple[  # noqa: PLR0915 -- The docstri
     namespace = globals()
     kind, holder, completion_kind = MarketHub, NativePaperHubReads, _NativePaperHubReadCompletion
     absent = object()
+    original = completion_kind()
+    # The original View reader joins the completion kind BEFORE its class image is taken, so
+    # this completion and the parent HUB read declaration both pin it like the readers above.
+    view_reads = _build_native_paper_hub_view_reads(kind, original)
+    type.__setattr__(completion_kind, "view_reads", view_reads)
     images = tuple(
         (owner, owner.__mro__, tuple(vars(owner).items()))
         for owner in (kind, holder, completion_kind, _SourceOperations)
@@ -1604,6 +1715,7 @@ def _complete_native_paper_hub_reads() -> tuple[  # noqa: PLR0915 -- The docstri
         operation_owner,
         _paper_hub_origin,
         _paper_hub_universe_originals,
+        view_reads,
         *(fn for fn in vars(holder).values() if type(fn) is FunctionType),
     )
     roles = tuple(
@@ -1619,7 +1731,6 @@ def _complete_native_paper_hub_reads() -> tuple[  # noqa: PLR0915 -- The docstri
     )
     if len(roles) != len(functions):
         raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
-    original = completion_kind()
     bindings = (
         ("MarketHub", kind),
         ("NativePaperHubReads", holder),

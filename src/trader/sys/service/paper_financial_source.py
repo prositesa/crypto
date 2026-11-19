@@ -7271,6 +7271,96 @@ def _primary_query_terminal_state(
     return "READY" if fresh and verified and not remaining and not unknown_working else "HELD"
 
 
+def _financial_read_origin(operation: str) -> tuple[object, ...]:
+    """The parent-declared native PAPER read origin, exactly as the Service checks it.
+
+    It reads only the lower package's own defining table, never a Hub instance, so a
+    consumer-side capture cannot authenticate a donated reader on both sides.
+    """
+    import sys  # noqa: PLC0415 -- Fixed own-package defining origin only.
+    from types import FunctionType, ModuleType  # noqa: PLC0415 -- Builtin types before module fields.
+    from typing import cast  # noqa: PLC0415 -- Typed fixed metadata after original guards.
+
+    from trader import marketdata as parent  # noqa: PLC0415 -- Same-package lower origin; no Core backedge.
+
+    if type(parent) is not ModuleType or sys.modules.get("trader.marketdata") is not parent:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    home = vars(parent)
+    rows = home.get("_NATIVE_PAPER_READ_ORIGIN_OPERATIONS")
+    definitions = home.get("_NATIVE_PAPER_READ_ORIGIN_DEFINITIONS")
+    if type(rows) is not tuple or type(definitions) is not tuple:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    expected = {
+        "_declare_native_paper_universe_read_origin",
+        "_declare_native_paper_hub_read_origin",
+        "_require_native_paper_universe_read_origin",
+        "_require_native_paper_hub_read_origin",
+    }
+    operations: dict[str, FunctionType] = {}
+    helpers = set()
+    absent = object()
+    for table, exported in ((rows, True), (definitions, False)):
+        for row in table:
+            if (
+                type(row) is not tuple
+                or len(row) != len(("name", "role"))
+                or type(row[0]) is not str
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            name, role = row
+            if type(role) is not tuple or len(role) != len(
+                (
+                    "function",
+                    "code",
+                    "namespace",
+                    "cells",
+                    "values",
+                    "defaults",
+                    "kwdefaults",
+                    "kwitems",
+                )
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            fn, code, namespace, cells, values, defaults, kwdefaults, kwitems = role
+            if (
+                type(fn) is not FunctionType
+                or fn.__code__ is not code
+                or fn.__globals__ is not namespace
+                or namespace is not home
+                or fn.__closure__ is not cells
+                or type(values) is not tuple
+                or len(fn.__closure__ or ()) != len(values)
+                or any(
+                    c.cell_contents is not v
+                    for c, v in zip(fn.__closure__ or (), values, strict=True)
+                )
+                or fn.__defaults__ is not defaults
+                or fn.__kwdefaults__ is not kwdefaults
+                or type(kwitems) is not tuple
+                or len(fn.__kwdefaults__ or {}) != len(kwitems)
+                or any((fn.__kwdefaults__ or {}).get(n, absent) is not v for n, v in kwitems)
+                or home.get(name) is not fn
+            ):
+                raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+            if exported:
+                if name in operations:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                operations[name] = cast("FunctionType", fn)
+            else:
+                if name in helpers:
+                    raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+                helpers.add(name)
+    if operations.keys() != expected or helpers != {
+        "_paper_read_function_role",
+        "_paper_read_check_role",
+        "_paper_read_parent_current",
+        "_paper_read_declare",
+        "_paper_read_require",
+    }:
+        raise RuntimeError("PAPER_READ_DEFINING_ORIGIN_REQUIRED")
+    return cast("tuple[object, ...]", operations[operation]())
+
+
 def _native_quote_actual_adapter(
     gateway: FunctionType, kind: type[object], source_context: FunctionType
 ) -> FunctionType:
@@ -7340,8 +7430,46 @@ def _native_quote_refresh_adapter(
     return refresh
 
 
+def _native_quote_view_adapter(
+    read_origin: Callable[[str], tuple[object, ...]] = _financial_read_origin,
+) -> FunctionType:
+    """The original Hub View ``symbol``/``verdict`` through the parent-declared read origin."""
+    raw_type, raw_dict, function_kind = type, dict, FunctionType
+    view_reader, error = "view_reads", NativePaperFinancialUnavailableError
+
+    def view_reads(hub: object, view: object) -> tuple[FunctionType, FunctionType]:
+        # The parent HUB read origin rechecks its declared completion surfaces first; the
+        # View reader frozen in that declaration then authenticates the original View class
+        # and both callbacks BEFORE either is retrieved or dispatched.
+        origin = read_origin("_require_native_paper_hub_read_origin")
+        completion = origin[6]
+        surfaces = cast(
+            "tuple[tuple[object, object, tuple[tuple[str, object], ...], object], ...]",
+            origin[9],
+        )
+        reader: object = None
+        for owner, _lineage, image, _access in surfaces:
+            if owner is raw_type(completion):
+                reader = raw_dict(image).get(view_reader)
+        if raw_type(reader) is not function_kind:
+            raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
+        actual_view, symbol, verdict = cast(
+            "Callable[[object, object], tuple[object, FunctionType, FunctionType]]", reader
+        )(completion, hub)
+        if actual_view is not view:
+            raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
+        return symbol, verdict
+
+    if view_reads.__class__ is not FunctionType:
+        raise error("PAPER_QUOTE_ORIGINAL_CALLBACK_REQUIRED")
+    return view_reads
+
+
 def _native_quote_quote_adapter(
-    actual: FunctionType, kind: type[object], segment_supplier: FunctionType
+    actual: FunctionType,
+    kind: type[object],
+    segment_supplier: FunctionType,
+    view_reads: FunctionType,
 ) -> FunctionType:
     """Raw quote currency and price AS REPORTED at exchange closeTime, never trade-event time."""
     raw_type, raw_vars, raw_get = type, vars, object.__getattribute__
@@ -7395,11 +7523,14 @@ def _native_quote_quote_adapter(
         validate(source, reading)
         if raw_get(hub, "__dict__").get("_view") is not view:
             raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
-        snapshot = raw_vars(raw_type(view))["symbol"](view, key.symbol)
+        # Original View slots are authenticated before retrieval, then the retained one runs.
+        read_symbol, _read_verdict = view_reads(hub, view)
+        snapshot = read_symbol(view, key.symbol)
         validate(source, reading)
         if raw_get(hub, "__dict__").get("_view") is not view:
             raise error("PAPER_QUOTE_ORIGINAL_OWNER_REQUIRED")
-        quality = raw_vars(raw_type(view))["verdict"](view, key.symbol)
+        _read_symbol, read_verdict = view_reads(hub, view)
+        quality = read_verdict(view, key.symbol)
         if (
             snapshot is None
             or snapshot.record.venue is not key.segment
@@ -7504,6 +7635,7 @@ def _make_native_quote_consumer_carrier(
     actual_reading: Callable[..., FunctionType] = _native_quote_actual_adapter,
     refreshing: Callable[..., FunctionType] = _native_quote_refresh_adapter,
     quoting: Callable[..., FunctionType] = _native_quote_quote_adapter,
+    viewing: Callable[[], FunctionType] = _native_quote_view_adapter,
 ) -> MethodType:
     """Capture lower defining metadata before this actual Source is declared.
 
@@ -7586,7 +7718,10 @@ def _make_native_quote_consumer_carrier(
         "_CONTRACT_SOURCE_CONTEXT"
     ]
     actual = actual_reading(gateway, kind, source_context)
-    refresh, quote = refreshing(actual, segment_supplier), quoting(actual, kind, segment_supplier)
+    refresh, quote = (
+        refreshing(actual, segment_supplier),
+        quoting(actual, kind, segment_supplier, viewing()),
+    )
     adapter_functions = functions(
         {"_native_quote_refresh": refresh, "_native_quote_quote": quote}, kind
     )
@@ -7710,6 +7845,8 @@ del (
     _native_quote_actual_adapter,
     _native_quote_refresh_adapter,
     _native_quote_quote_adapter,
+    _native_quote_view_adapter,
+    _financial_read_origin,
 )
 
 

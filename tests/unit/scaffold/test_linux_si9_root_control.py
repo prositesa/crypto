@@ -10,7 +10,10 @@ import json
 import os
 import select
 import signal
+import stat
 import symtable
+import sys
+from collections.abc import Iterator
 from contextlib import suppress
 from pathlib import Path
 from typing import Any, ClassVar
@@ -18,6 +21,8 @@ from typing import Any, ClassVar
 import pytest
 from scripts import linux_gate as gate
 from scripts import linux_si9_root_control as control
+
+from tests.unit.scaffold.test_hypothesis import REAP_TIMEOUT_S, run_bounded
 
 
 def _report() -> dict[str, Any]:
@@ -1492,3 +1497,489 @@ def test_route_b_drain_never_outlives_its_case_timer() -> None:
             control._route_b_drain(reader, timer)
     finally:
         control._retire((reader, writer, timer), 0, reaped=True)
+
+
+def derivative_fixture() -> tuple[str, dict[str, Any]]:
+    """Synthetic closed DATA grammar, never a generated archive or native receipt."""
+    inputs = {
+        "format": control.DERIVATIVE_INPUT_FORMAT,
+        "observation_sha256": "a" * 64,
+        "source_inputs": {
+            name: hashlib.sha256((gate.ROOT / name).read_bytes()).hexdigest()
+            for name in control.DERIVATIVE_SOURCE_NAMES
+        },
+        "data_id5": [1, 2, stat.S_IFDIR | 0o750, 1000, 1000],
+        "xfer_id9": [1, 3, stat.S_IFDIR | 0o755, 1000, 1000, 3, 4096, 1, 1],
+        "parent_id9": [
+            1,
+            4,
+            stat.S_IFREG | 0o644,
+            1000,
+            1000,
+            1,
+            control.DERIVATIVE_PARENT_BYTES,
+            1,
+            1,
+        ],
+    }
+    raw = control._derivative_canonical(inputs).decode("ascii")
+    context = control.derivative_context(
+        "native-20261112-000000", [1, 8, stat.S_IFDIR | 0o700, 0, 0], raw
+    )
+    builder = {
+        "format": "si9b.native-metadata-derivative.v1",
+        "source_inputs": inputs["source_inputs"],
+        "parent_archive_sha256": control.DERIVATIVE_PARENT_SHA256,
+        "parent_archive_bytes": control.DERIVATIVE_PARENT_BYTES,
+        "parent_manifest_digest": (
+            "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4"
+        ),
+        "parent_config_digest": (
+            "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521"
+        ),
+        "config_digest": "sha256:" + "b" * 64,
+        "manifest_digest": "sha256:" + "c" * 64,
+        "index_sha256": "d" * 64,
+        "docker_manifest_sha256": "e" * 64,
+        "archive_sha256": "f" * 64,
+        "archive_bytes": 123,
+        "archive_file": "variant.tar",
+        "output_identity": [1, 6, stat.S_IFREG | 0o600, 1],
+        "layer_count": 31,
+        "layers_sha256": "1" * 64,
+        "diff_ids_sha256": "2" * 64,
+        "free_bytes_before_generation": 5 * 1024**3,
+    }
+    encoded = json.dumps(builder, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+    source = {
+        name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
+        for name in ("linux_gate.py", "linux_si9_root_control.py")
+    }
+    ids = {name: inputs[name] for name in ("data_id5", "xfer_id9", "parent_id9")}
+    report = {
+        "format": control.DERIVATIVE_FORMAT,
+        "case": control.DERIVATIVE_CASE,
+        "qualification": control.DERIVATIVE_QUALIFICATION,
+        "source": source,
+        "source_inputs": inputs["source_inputs"],
+        "context": context,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "python_version": "3.14.8",
+        "machine": "aarch64",
+        "seconds": 600,
+        "elapsed_ns": 1,
+        "child_pid": 1234,
+        "wait_status": 0,
+        "reaped": True,
+        "before": ids,
+        "after": copy.deepcopy(ids),
+        "builder": builder,
+        "output": {
+            "directory_id9": [1, 5, stat.S_IFDIR | 0o700, 0, 0, 2, 4096, 1, 1],
+            "archive_id9": [1, 6, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1],
+            "receipt_id9": [1, 7, stat.S_IFREG | 0o600, 0, 0, 1, len(encoded), 1, 1],
+            "archive_sha256": builder["archive_sha256"],
+            "archive_bytes": 123,
+            "receipt_sha256": hashlib.sha256(encoded).hexdigest(),
+            "receipt_bytes": len(encoded),
+        },
+    }
+    outer = {
+        "machine": "aarch64",
+        "complete": True,
+        "router": {"run": context["run"]},
+        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+        "root_control": report,
+        "root_control_source": source,
+        "root_control_acceptance_sha256": None,
+        "root_control_derivative_json": raw,
+        "root_control_derivative_context": context,
+        "root_control_derivative_source": inputs["source_inputs"],
+    }
+    return raw, outer
+
+
+def test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance() -> None:
+    raw, result = derivative_fixture()
+    original = copy.deepcopy(result)
+    assert gate.root_control_findings(result) == []
+    assert result == original
+    assert (
+        control._derivative_data(control._derivative_canonical(result["root_control"]["builder"]))
+        == result["root_control"]["builder"]
+    )
+    assert control.derivative_inputs(raw)["format"] != control.ROUTE_B_RECEIPT_FORMAT
+    assert control.ROUTE_B_CASES == ("si9b-prepare", "si9b-observe", "si9b-retire")
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("format", "READY"),
+        ("source_inputs", {}),
+        ("observation_sha256", "a"),
+        ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+        (
+            "parent_id9",
+            [1, 4, stat.S_IFIFO | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1],
+        ),
+        ("destination", "/data/si9b-xfer"),
+        ("command", "build"),
+    ],
+)
+def test_derivative_inputs_refuse_open_or_nonphysical_data(field: str, bad: object) -> None:
+    raw, _result = derivative_fixture()
+    body = json.loads(raw)
+    body[field] = bad
+    with pytest.raises(control.ControlError):
+        control.derivative_inputs(control._derivative_canonical(body).decode("ascii"))
+
+
+@pytest.mark.parametrize(
+    ("path", "bad"),
+    [
+        (("elapsed_ns",), 600_000_000_000),
+        (("reaped",), 1),
+        (("wait_status",), 1),
+        (("qualification",), "READY"),
+        (("context", "destination"), "/data/si9b-xfer"),
+        (("before", "parent_id9"), []),
+        (("after", "xfer_id9"), []),
+        (("source_inputs",), {}),
+        (("source",), {}),
+        (("builder", "layer_count"), 30),
+        (("builder", "parent_archive_sha256"), "0" * 64),
+        (("builder", "archive_file"), "foreign.tar"),
+        (("output", "archive_sha256"), "0" * 64),
+        (("output", "receipt_sha256"), "0" * 64),
+        (("output", "archive_id9"), [1, 99, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1]),
+        (("output", "directory_id9"), [1, 5, stat.S_IFDIR | 0o777, 0, 0, 2, 4096, 1, 1]),
+    ],
+)
+def test_derivative_judge_refuses_each_changed_join(path: tuple[str, ...], bad: object) -> None:
+    _raw, result = derivative_fixture()
+    node = result["root_control"]
+    for part in path[:-1]:
+        node = node[part]
+    node[path[-1]] = bad
+    assert gate.root_control_findings(result)
+
+
+def test_derivative_destination_joins_run_inode_and_root_input() -> None:
+    raw, result = derivative_fixture()
+    context = result["root_control_derivative_context"]
+    same = control.derivative_context(context["run"], context["run_id5"], raw)
+    changed = list(context["run_id5"])
+    changed[1] += 1
+    other = control.derivative_context(context["run"], changed, raw)
+    body = json.loads(raw)
+    body["observation_sha256"] = "f" * 64
+    third = control.derivative_context(
+        context["run"], context["run_id5"], control._derivative_canonical(body).decode("ascii")
+    )
+    assert same == context
+    assert len({context["destination"], other["destination"], third["destination"]}) == 3
+    assert all(
+        Path(value["destination"]).parent == Path("/data") for value in (context, other, third)
+    )
+    with pytest.raises(control.ControlError):
+        control.derivative_context("../foreign", context["run_id5"], raw)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_held_files_reject_replacement_and_never_delete_it(tmp_path: Path) -> None:
+    path, displaced = tmp_path / "input", tmp_path / "original"
+    path.write_bytes(b"original")
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        parent = held.open(str(tmp_path), directory=True, count=5)
+        fd = held.open(path.name, parent)
+        assert control._derivative_hash(fd, timer, 1024) == (
+            hashlib.sha256(b"original").hexdigest(),
+            8,
+        )
+        held.verify()
+        path.rename(displaced)
+        path.write_bytes(b"foreign")
+        with pytest.raises(control.ControlError):
+            held.verify()
+        assert os.pread(fd, 8, 0) == b"original"
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+    assert path.read_bytes() == b"foreign"
+    assert displaced.read_bytes() == b"original"
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_final_read_keeps_the_original_expired_kernel_timer(tmp_path: Path) -> None:
+    path = tmp_path / "input"
+    path.write_bytes(b"bounded bytes")
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        fd = held.open(str(path))
+        control._derivative_hash(fd, timer, 1024)
+        os.lseek(fd, 1, os.SEEK_SET)
+        os.timerfd_settime_ns(timer, initial=1, interval=0)
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._derivative_hash(fd, timer, 1024)
+        assert os.lseek(fd, 0, os.SEEK_CUR) == 1
+        with pytest.raises(control.ControlError):
+            held.verify()
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess(tmp_path: Path) -> None:
+    path = tmp_path / "fifo"
+    os.mkfifo(path)
+    script = """
+import sys
+from scripts import linux_si9_root_control as control
+timer = control._timer(control.DERIVATIVE_SECONDS)
+held = control._DerivativeFiles(timer)
+try:
+    try:
+        held.open(sys.argv[1])
+    except control.ControlError:
+        print("transport-fifo-refused", flush=True)
+    else:
+        raise AssertionError("FIFO was admitted")
+finally:
+    control._retire((*held.fds, timer), 0, reaped=True)
+"""
+    done = run_bounded(
+        [sys.executable, "-c", script, str(path)],
+        cwd=gate.ROOT,
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout_s=REAP_TIMEOUT_S,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.strip() == "transport-fifo-refused"
+    assert stat.S_ISFIFO(path.lstat().st_mode)
+
+
+@pytest.fixture
+def actual_derivative_output(
+    tmp_path: Path,
+) -> Iterator[tuple[control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path]]:
+    """Real owned public bytes, deliberately not an OCI archive or native success receipt."""
+    directory = tmp_path / "si9b-nohc-causal-00000000"
+    directory.mkdir(mode=0o700)
+    directory.chmod(0o700)
+    archive, receipt = directory / "variant.tar", directory / "VARIANT.json"
+    payload = b"public output-custody fixture, not an image\n"
+    archive.write_bytes(payload)
+    archive.chmod(0o600)
+    info = archive.stat()
+    result: dict[str, Any] = {
+        "format": "TEST_ONLY_PUBLIC_BYTES",
+        "archive_sha256": hashlib.sha256(payload).hexdigest(),
+        "archive_bytes": len(payload),
+        "output_identity": [info.st_dev, info.st_ino, info.st_mode, info.st_nlink],
+    }
+    receipt.write_bytes(json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n")
+    receipt.chmod(0o600)
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        parent = held.open(str(directory), directory=True)
+        fds = (parent, held.open("variant.tar", parent), held.open("VARIANT.json", parent))
+        yield held, fds, result, directory
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_output_reads_actual_held_bytes_and_receipt(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    observed = control._derivative_output_data(held, fds, result)
+    assert (
+        observed["archive_sha256"]
+        == hashlib.sha256((directory / "variant.tar").read_bytes()).hexdigest()
+    )
+    assert (
+        observed["receipt_sha256"]
+        == hashlib.sha256((directory / "VARIANT.json").read_bytes()).hexdigest()
+    )
+    assert observed["archive_id9"] == control._derivative_id(os.fstat(fds[1]))
+    assert observed["receipt_id9"] == control._derivative_id(os.fstat(fds[2]))
+    assert observed["archive_bytes"] == result["archive_bytes"]
+    assert set(directory.iterdir()) == {directory / "variant.tar", directory / "VARIANT.json"}
+    # The actual wrapper still admits only real root ownership; no uid facts are substituted.
+    data_fd = held.open(str(directory.parent), directory=True, count=5)
+    context = {"destination": str(directory)}
+    if os.getuid() == 0 and os.getgid() == 0:
+        assert control._derivative_output(held, data_fd, context, result) == observed
+    else:
+        with pytest.raises(control.ControlError):
+            control._derivative_output(held, data_fd, context, result)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize(
+    "change", ["archive_hash", "archive_size", "inode", "receipt", "extra", "hardlink"]
+)
+def test_derivative_output_refuses_actual_custody_or_receipt_change(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+    change: str,
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    if change == "archive_hash":
+        result["archive_sha256"] = "0" * 64
+    elif change == "archive_size":
+        result["archive_bytes"] += 1
+    elif change == "inode":
+        result["output_identity"][1] += 1
+    elif change == "receipt":
+        (directory / "VARIANT.json").write_bytes(b"changed receipt\n")
+    elif change == "extra":
+        (directory / "foreign").write_bytes(b"unowned")
+    else:
+        os.link(directory / "variant.tar", directory.parent / "retained-hardlink")
+    with pytest.raises(control.ControlError):
+        control._derivative_output_data(held, fds, result)
+    assert (directory / "variant.tar").exists()
+    assert (directory / "VARIANT.json").exists()
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_output_rejects_replacement_after_actual_hash(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    original_hash = control._derivative_hash
+    replaced = False
+
+    def observed_hash(fd: int, timer: int, limit: int) -> tuple[str, int]:
+        nonlocal replaced
+        value = original_hash(fd, timer, limit)
+        if fd == fds[1]:
+            assert not replaced
+            replaced = True
+            archive = directory / "variant.tar"
+            saved = directory.parent / "original-archive"
+            archive.rename(saved)
+            archive.write_bytes(saved.read_bytes())
+            archive.chmod(0o600)
+        return value
+
+    monkeypatch.setattr(control, "_derivative_hash", observed_hash)
+    with pytest.raises(control.ControlError):
+        control._derivative_output_data(held, fds, result)
+    assert replaced
+    assert (directory.parent / "original-archive").exists()
+    assert (directory / "variant.tar").exists()
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize("expire", [False, True])
+def test_derivative_terminal_decision_follows_actual_non_timer_closes(
+    monkeypatch: pytest.MonkeyPatch, expire: bool
+) -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    original_close = os.close
+    calls: list[int] = []
+
+    def observed_close(fd: int) -> None:
+        calls.append(fd)
+        if fd != timer:
+            os.fstat(timer)  # SAME actual timer stays open throughout non-timer retirement.
+        if fd == reader and expire:
+            os.timerfd_settime_ns(timer, initial=1, interval=0)
+            assert select.select([timer], [], [], 2)[0] == [timer]
+        original_close(fd)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "close", observed_close)
+        if expire:
+            with pytest.raises(control.ControlError, match="RETIREMENT_UNCONFIRMED"):
+                control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+        else:
+            elapsed = control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+            assert 0 <= elapsed < control.DERIVATIVE_SECONDS * 1_000_000_000
+    assert calls == [reader, writer, timer]
+    for fd in (reader, writer, timer):
+        with pytest.raises(OSError, match="Bad file descriptor") as closed:
+            os.fstat(fd)
+        assert closed.value.errno == errno.EBADF
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize("body_fails", [False, True])
+@pytest.mark.parametrize("close_at", ["reader", "timer"])
+def test_derivative_cleanup_failure_preserves_original_error_and_never_retries(
+    monkeypatch: pytest.MonkeyPatch, body_fails: bool, close_at: str
+) -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    original_close = os.close
+    original_error = ValueError("original derivative body failure")
+    calls: list[int] = []
+
+    def ambiguous_close(fd: int) -> None:
+        calls.append(fd)
+        original_close(fd)
+        if fd == (reader if close_at == "reader" else timer):
+            raise OSError(errno.EIO, "injected failure after actual owned close")
+
+    def owner() -> None:
+        try:
+            if body_fails:
+                raise original_error
+        finally:
+            control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "close", ambiguous_close)
+        with pytest.raises((ValueError, control.ControlError)) as failed:
+            owner()
+    if body_fails:
+        assert failed.value is original_error
+    else:
+        assert isinstance(failed.value, control.ControlError)
+    assert any("SI9B_DERIVATIVE_CLEANUP_DEBT" in note for note in failed.value.__notes__)
+    assert failed.value.__cause__ is not None
+    assert calls == [reader, writer, timer]
+    for fd in (reader, writer, timer):
+        with pytest.raises(OSError, match="Bad file descriptor") as closed:
+            os.fstat(fd)
+        assert closed.value.errno == errno.EBADF
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_failed_body_retires_actual_original_child() -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    pid = os.fork()
+    if pid == 0:
+        os._exit(7)
+    original = ValueError("owned child body failed")
+
+    def failed_owner() -> None:
+        try:
+            raise original
+        finally:
+            control._derivative_retire((), pid, reaped=False, timer=timer)
+
+    with pytest.raises(ValueError, match="owned child body failed") as failed:
+        failed_owner()
+    assert failed.value is original
+    with pytest.raises(ChildProcessError):
+        os.waitpid(pid, os.WNOHANG)
+    with pytest.raises(OSError, match="Bad file descriptor") as closed:
+        os.fstat(timer)
+    assert closed.value.errno == errno.EBADF

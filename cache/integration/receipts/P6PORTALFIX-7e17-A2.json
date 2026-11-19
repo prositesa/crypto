@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_747d2e08-30f-3/_wf/pg-7e178df1",
+ "label": "P6PORTALFIX-7e17-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "P6PORTALFIX-7e17-A2",
+  "--",
+  "tests/architecture",
+  "tests/hardening",
+  "tests/safebox/frozen",
+  "tests/unit/dash/test_assets.py",
+  "tests/unit/dash/test_http_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T19:49:05Z",
+  "head": "7e178df12e1ec4c6d989ab03dfb8c8009cbc24d4",
+  "tree": "b0ec6b0681c7211d97ea3a737fb31716ea97e051",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "6e80e8652e7fca26ae5a3d194d3d58e0c9cd513186fbb0399cb7dfed36eec2f7"
+ },
+ "after": {
+  "utc": "2026-11-19T20:40:25Z",
+  "head": "7e178df12e1ec4c6d989ab03dfb8c8009cbc24d4",
+  "tree": "b0ec6b0681c7211d97ea3a737fb31716ea97e051",
+  "status_porcelain": [],
+  "tracked_files": 2558,
+  "tracked_index_sha256": "6e80e8652e7fca26ae5a3d194d3d58e0c9cd513186fbb0399cb7dfed36eec2f7"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN P6PORTALFIX-7e17-A2: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

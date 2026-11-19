@@ -1,0 +1,1617 @@
+{
+ "label": "PRE-P5COST4-f5f7b207-A-TAIL",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "error: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+  "failed: tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_actual_native_entry_owners_bind_without_issuing_an_operation",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[settings]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[market]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[wire]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[store]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[intents]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[waiter]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[financial_store]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[_lock]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_refuses_venue_field_descriptor_before_getter",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_actual_admission_owner_check_runs_on_original_writer_without_loop",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_actual_queued_writer_observes_admission_close_before_owner_return",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores[_paper-PAPER_RUNTIME_LIFETIME_CHANGED]",
+  "failed: tests/unit/service/test_native_paper_economic_operation.py::test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores[_store-PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED]",
+  "failed: tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[_require]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[classify_effect]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+  "failed: tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[unissued]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[foreign]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_binding]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_property]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_binding]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_property]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[expired]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[runtime]",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+  "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+  "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+  "failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+  "failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+  "failed: tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+  "failed: tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_source_rejects_unissued_checkpoint_before_fields",
+  "failed: tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math",
+  "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+  "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+  "failed: tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+  "failed: tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+  "failed: tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor[closure]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+  "failed: tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_settings_entry_and_original_legacy_writer_refuse_verdict_donors",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[tuple]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[nested]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[getter]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+  "failed: tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+  "failed: tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut[unchanged]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+  "failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "failed: tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+  "failed: tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]"
+ ],
+ "started_utc": "2026-11-19T19:25:30.589454+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 372848,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.2,
+   "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}",
+   "files": 2599,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 4298.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 1,
+     "failed": 155,
+     "passed": 567
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "fingerprint": "1a908d4ff72aba030dfffa991fd11f7e3411bfeda9c41827d75c06ca6ef4085e",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_ADMISSION_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "error",
+      "fingerprint": "0e0f6574e7b55ee984f5bfc8c0c60045a3b7e8263847ca8a486240c484a708e9",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=39>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "    |     result: TResult | None = func()",
+       "    |                              ~~~~^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "    |     lambda: runtest_hook(item=item, **kwds),",
+       "    |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "    |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "    |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "    |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "    |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "    |     raise exception",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "    |     teardown.throw(exception)",
+       "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+       "    |     yield",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "    |     teardown.throw(exception)",
+       "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+       "    |     return (yield)",
+       "    |             ^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "    |     teardown.throw(exception)",
+       "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_contract_prices.py::test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage",
+      "kind": "failed",
+      "fingerprint": "a59bdb836f3de957744a7a6c0c575e452f82f24b52d1e06b234c174e9a0c970f",
+      "lines": [
+       "E   AssertionError:"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_actual_native_entry_owners_bind_without_issuing_an_operation",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[settings]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[market]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[wire]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[store]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[intents]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[waiter]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[financial_store]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_owns_every_original_bootstrap_reference[_lock]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_native_plan_refuses_venue_field_descriptor_before_getter",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_actual_admission_owner_check_runs_on_original_writer_without_loop",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_actual_queued_writer_observes_admission_close_before_owner_return",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores[_paper-PAPER_RUNTIME_LIFETIME_CHANGED]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_economic_operation.py::test_actual_writer_owner_refuses_changed_runtime_or_store_and_restores[_store-PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_initial_state.py::test_genuine_fresh_s9_active_full_and_current_native_paper_market",
+      "kind": "failed",
+      "fingerprint": "a4e0aa8f48edd9cb3c3e9ff00711e5b55f24fffe9f3eb5fe99dc08f33d0c689b",
+      "lines": [
+       "E   AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_reduction_captures_once_without_public_reads_or_financial_write",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_scope_drains_before_caller_lifetime_ends",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_bad_entry_callback_refuses_entry_but_cannot_block_close",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_projects_same_cut_reconciliation_and_keeps_absent_flags_unknown",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_cancelled_observer_retains_collection_until_original_read_returns",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_censuses_every_book_key_before_any_public_refresh",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[_require]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_capture_return_reauthenticates_before_original_callbacks[classify_effect]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_core_operation_alias_refuses_before_scope_or_callback",
+      "kind": "failed",
+      "fingerprint": "b923439fcfe605cc305d7042ee344d63122bcd77a79a0d32ae2fce7e8aeab07d",
+      "lines": [
+       "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_replaced_parts_before_their_runtime_getter",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_rejects_changed_owner_lookup_before_original_body_self_reads",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_duplicate_construction_never_calls_donated_funding_constructor",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_uses_original_source_funding_instead_of_donated_owner_map",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_factory_health_uses_earlier_source_core_owner_and_rejects_same_clock_swap",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_real_service_close_drains_issued_scope_after_preview_field_replacement",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_sys]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[input_type]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_getter]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[source_lookup]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_source]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_repository]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_issued_engine_authenticates_before_source_lookup_or_candidate_hash[engine_hash]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_unissued_provider_row_refuses_before_donated_closure_values_length",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[funding]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[core_guard]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_funding_code_donation_at_original_quote_return_refuses_before_funding_call[store_canonical]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_inputs.py::test_constructor_transport_replacement_refuses_before_its_self_getter",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_retains_original_oms_debt",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[unissued]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[foreign]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_binding]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[holder_property]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_binding]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[pending_property]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[expired]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_bound_source_refuses_market_donors_before_effect_and_restores[runtime]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_changed_current_digest_refuses_before_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_call_cost_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_copy_contributor_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_stack_location_diagnostic",
+      "kind": "failed",
+      "fingerprint": "89759e6f56cc51cd0908f739bfa18ca75bb4394d9f27287fd062e0e8627c5e8e",
+      "lines": [
+       "E   ValueError: PAGE_ORIGINAL_CODE_UNKNOWN"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_full_keeps_legacy_refusal_and_pairs_guard_account",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_pair_rollback_has_no_full_then_restores",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_expiry_refuses_before_work_and_restores",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_never_primary_flat_market_cold_writer_reopens_without_genesis_or_primary",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+      "kind": "failed",
+      "fingerprint": "9c21f61a5071d2f3e4e3e90875101b634846670d0ca1488e83891c46eb0702da",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation",
+      "kind": "failed",
+      "fingerprint": "9c21f61a5071d2f3e4e3e90875101b634846670d0ca1488e83891c46eb0702da",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+      "kind": "failed",
+      "fingerprint": "9c21f61a5071d2f3e4e3e90875101b634846670d0ca1488e83891c46eb0702da",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_actual_primary_debts_are_refused_and_synthetic_completion_is_durable_and_reverified",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[quality]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[probe]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision[invalidate]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[quality]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[probe]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_stale_refusal_matrix_retires_without_recollection[invalidate]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_full_and_retain_effect_debt",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_tx2_post_full_source_error_keeps_sent_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_genuine_primary_reception_source_error_keeps_committed_order_and_cursor_debt",
+      "kind": "failed",
+      "fingerprint": "a59bdb836f3de957744a7a6c0c575e452f82f24b52d1e06b234c174e9a0c970f",
+      "lines": [
+       "E   AssertionError:"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_origin_refuses_missing_primary_fill_without_writes",
+      "kind": "failed",
+      "fingerprint": "55ab047541facd6edd9ef61ffe644751c524a62b1b50b726f2fdba2a0263645c",
+      "lines": [
+       "E   trader.store.audit_db.AuditIntegrityError: PAPER_PROTECTION_ORIGINAL_OBSERVATION_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_source_rejects_unissued_checkpoint_before_fields",
+      "kind": "failed",
+      "fingerprint": "b923439fcfe605cc305d7042ee344d63122bcd77a79a0d32ae2fce7e8aeab07d",
+      "lines": [
+       "E   trader.sys.service.paper_funding.PaperFundingUnavailableError: PAPER_FUNDING_OWNED_CLOCK_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_protection.py::test_actual_protection_missing_origin_retires_source_without_issued_loan",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_final_census_refuses_donated_reservation_roles_and_original_unknown_math",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_genuine_fresh_core_opens_paper_once_before_loader_and_returns_original_active_graph",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "9c21f61a5071d2f3e4e3e90875101b634846670d0ca1488e83891c46eb0702da",
+      "lines": [
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+       "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[store_open-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[parts_property-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[wiring_wrapper-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[generator_code-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_ports-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[binding_canonical-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_metadata-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_quiesce_code-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[clock_service_code-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-cold]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_service.py::test_defining_provider_changes_refuse_before_binding_and_restore_original_owner[source_descriptor-bound]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_store_replay_requires_defining_completion_before_first_import_donor",
+      "kind": "failed",
+      "fingerprint": "d868fb393c7ff9687bf5e2856f11e3cee39df1dec1eab768a3ba9ebe5f9b9ae9",
+      "lines": [
+       "E   subprocess.TimeoutExpired: Command '['/opt/venv/bin/python', '-I', '-W', 'error', '-c', '\\nimport importlib\\nimport sys\\nfrom pathlib import Path\\nfrom types import SimpleNamespace\\n\\nroot = Path(sys.argv[1])\\nsys.path[:0] = [str(root / \"src\"), str(root)]\\nproducer = importlib.import_module(\"trader_domain.risk_evaluate\")\\noriginal_getter = producer._native_paper_setting_check\\noriginal_role = "
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_once",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_debt",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_origin_is_readonly_current_machine_data",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_once",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_context_originals_refuse_before_first_consumer_donor[closure]",
+      "kind": "failed",
+      "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_property]",
+      "kind": "failed",
+      "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_real_paper_owner_original_static_home_refuses_descriptor_before_getter[home_subclass]",
+      "kind": "failed",
+      "fingerprint": "3d579eb38b2dd36802fef04ddec66b31b76d455378bb9b5d620b25cd35cfe87c",
+      "lines": [
+       "E   AssertionError: Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[none]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_history]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[missing_pair]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[copied_saved]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history[intervening_commit]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_source_error_accounts_and_retires_original_work",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[instance]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_journal.py::test_genuine_system_post_full_supplier_replacement_accounts_refusal_before_getter[class]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_settings_entry_and_original_legacy_writer_refuse_verdict_donors",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[code]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_worker_defining_completion_refuses_before_consumer_import[getter]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[tuple]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[nested]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[code]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_worker_completion_refuses_after_binding_and_restores[getter]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_system_port_refuses_unissued_and_changed_callbacks_before_binding",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_genuine_system_cross_worker_custody_refuses_copies_and_foreign_execution",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-envelope]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-h5]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_issued_defining_completions_refuse_matching_counterfeits[unissued-completion-before-import-writer]",
+      "kind": "failed",
+      "fingerprint": "18390e767156175bc2550962a9782cda6b4b697bd9e51a03603a912cd55d3af3",
+      "lines": [
+       "E   AssertionError: ('', 'Traceback (most recent call last):"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_has_no_decision_or_physical_effect",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[alias]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[code]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_native_paper_system_settings.py::test_actual_setting_input_read_refuses_donors_and_restores[property]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_funding_cut_currentness.py::test_continuous_original_mark_advances_without_retimestamping_the_issued_cut[unchanged]",
+      "kind": "failed",
+      "fingerprint": "d00aee1a021b061b903e4d7660aa1e2b6e69d83748b27fff217a8cc7ccf5b2ea",
+      "lines": [
+       "+ Exception Group Traceback (most recent call last):",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+       "  |     result: TResult | None = func()",
+       "  |                              ~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+       "  |     lambda: runtest_hook(item=item, **kwds),",
+       "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+       "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+       "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+       "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     raise exception",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call",
+       "  |     yield",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     return result.get_result()",
+       "  |            ~~~~~~~~~~~~~~~~~^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result",
+       "  |     raise exc.with_traceback(tb)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper",
+       "  |     res = yield",
+       "  |           ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     teardown.throw(exception)",
+       "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call",
+       "  |     return (yield)",
+       "  |             ^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+       "  |     res = hook_impl.function(*args)",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call",
+       "  |     collect_unraisable(item.config)",
+       "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+       "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+       "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)",
+       "  +-+---------------- 1 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/usr/local/lib/python3.14/asyncio/selector_events.py\", line N, in __del__",
+       "    |     _warn(f\"unclosed transport {self!r}\", ResourceWarning, source=self)",
+       "    |     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | ResourceWarning: unclosed transport <_SelectorSocketTransport fd=22>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while calling deallocator <function _SelectorTransport.__del__ at 0x?>: None",
+       "    |",
+       "    +---------------- 2 ----------------",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+       "    |     gc.collect()",
+       "    |     ~~~~~~~~~~^^",
+       "    | ResourceWarning: unclosed <socket.socket fd=22, family=2, type=1, proto=6, laddr=('127.0.0.1', 52762), raddr=('127.0.0.1', 41987)>",
+       "    |",
+       "    | The above exception was the direct cause of the following exception:",
+       "    |",
+       "    | Traceback (most recent call last):",
+       "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+       "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+       "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=22, family=2, type=1, proto=6, laddr=('127.0.0.1', 52762), raddr=('127.0.0.1', 41987)>: None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[cancel]",
+      "kind": "failed",
+      "fingerprint": "0841ea4e2fe213573c56e45fea07b07dc3a04c87a5e7c1074da16ae82e82c849",
+      "lines": [
+       "E   assert False",
+       "E   trader.store.errors.StoreError: HANDLE_CLOSED: native health connection changed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_configuration_actual_full_survives_observer_loss_without_active_permission[expire]",
+      "kind": "failed",
+      "fingerprint": "0841ea4e2fe213573c56e45fea07b07dc3a04c87a5e7c1074da16ae82e82c849",
+      "lines": [
+       "E   assert False",
+       "E   trader.store.errors.StoreError: HANDLE_CLOSED: native health connection changed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "0841ea4e2fe213573c56e45fea07b07dc3a04c87a5e7c1074da16ae82e82c849",
+      "lines": [
+       "E   assert False",
+       "E   trader.store.errors.StoreError: HANDLE_CLOSED: native health connection changed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "0841ea4e2fe213573c56e45fea07b07dc3a04c87a5e7c1074da16ae82e82c849",
+      "lines": [
+       "E   assert False",
+       "E   trader.store.errors.StoreError: HANDLE_CLOSED: native health connection changed"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_positive_diagnostic_profile",
+      "kind": "failed",
+      "fingerprint": "548af1cb1e4282240645ce2676c44fd5087f7e9599ed7cf39305121b328de86b",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError",
+       "E   trader.risk.paper_config.PaperConfigurationUnavailable: native configuration is not this current source"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[symbol-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "a419bc0ea287d04aa324cfb3c43fe1455858e95c97c2386ef9c343e6874d9a8d",
+      "lines": [
+       "E   AssertionError: donated view callback must not run"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_runtime_inputs.py::test_native_cache_authenticates_view_origin_before_getter_or_method_donor[verdict-PAPER_READ_DEFINING_ORIGIN_REQUIRED]",
+      "kind": "failed",
+      "fingerprint": "a419bc0ea287d04aa324cfb3c43fe1455858e95c97c2386ef9c343e6874d9a8d",
+      "lines": [
+       "E   AssertionError: donated view callback must not run"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[commit]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[body_rollback]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_paper_primary_effect_completion_v2_full.py::test_actual_query_v2_same_full_visibility_rollback_and_retirement[budget_cut]",
+      "kind": "failed",
+      "fingerprint": "bd5d40948d7f34c2c3b0f7c61c06b657f4ba7de299812a84a8bfb3612839aa2b",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_ECONOMIC_ORIGINAL_PRICE_LAYOUT_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

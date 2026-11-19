@@ -1,0 +1,34 @@
+{
+ "label": "PRE-P5COST4-f5f7b207-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit -9",
+  "step pytest-B wrote no pytest report (exit -9): its tests were not judged"
+ ],
+ "started_utc": "2026-11-19T18:18:02.713512+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 4202224,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 78.9,
+   "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}",
+   "files": 2599,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": -9,
+   "seconds": 6173.5,
+   "tail": "no report was written",
+   "report": null
+  }
+ }
+}

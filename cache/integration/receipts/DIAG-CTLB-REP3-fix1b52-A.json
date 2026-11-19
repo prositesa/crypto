@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-ctlb-full",
+ "label": "DIAG-CTLB-REP3-fix1b52-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CTLB-REP3-fix1b52-A",
+  "--",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-monotonic]",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-19T20:36:55Z",
+  "head": "1b52091229c7df86ac222dc265c4808c2f2e7e20",
+  "tree": "83c766a66d6fad9086a3b64e4b224094261eb262",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d1ee7308d695524de764506759d35b54db7aa8a82c0cf3db2be2671f89d619cf"
+ },
+ "after": {
+  "utc": "2026-11-19T20:39:03Z",
+  "head": "1b52091229c7df86ac222dc265c4808c2f2e7e20",
+  "tree": "83c766a66d6fad9086a3b64e4b224094261eb262",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "d1ee7308d695524de764506759d35b54db7aa8a82c0cf3db2be2671f89d619cf"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-CTLB-REP3-fix1b52-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

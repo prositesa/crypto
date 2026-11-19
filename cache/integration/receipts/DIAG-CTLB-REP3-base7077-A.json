@@ -1,0 +1,41 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-ctlb-base",
+ "label": "DIAG-CTLB-REP3-base7077-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-CTLB-REP3-base7077-A",
+  "--",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic",
+  "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-monotonic]",
+  "--tb=line"
+ ],
+ "before": {
+  "utc": "2026-11-19T20:34:46Z",
+  "head": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+  "tree": "82a5f4beba109a682a7fada453e9bf7df570fc47",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3d97ad637bc434b463c20a90c858aa464ad48c5a8a43c15f8496dbfc1555905b"
+ },
+ "after": {
+  "utc": "2026-11-19T20:36:47Z",
+  "head": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+  "tree": "82a5f4beba109a682a7fada453e9bf7df570fc47",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "3d97ad637bc434b463c20a90c858aa464ad48c5a8a43c15f8496dbfc1555905b"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-CTLB-REP3-base7077-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

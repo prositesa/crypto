@@ -1,5 +1,6 @@
 {
  "backup_refs": [
+  "sync-backup/win-naji/claude-p6v-impl",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-diag",
   "sync-backup/win-naji/claude/p5-fix-ctl-bridge-mutant",
   "sync-backup/win-naji/claude/p5-timing-target",
@@ -22,11 +23,11 @@
   "sync-backup/win-naji/worktree-wf_627fbda6-04c-4",
   "sync-backup/win-naji/worktree-wf_627fbda6-04c-5",
   "sync-backup/win-naji/worktree-wf_627fbda6-04c-6",
-  "sync-backup/win-naji/worktree-wf_6afc22ae-dc6-8",
+  "sync-backup/win-naji/worktree-wf_6afc22ae-dc6-10",
   "sync-backup/win-naji/worktree-wf_747d2e08-30f-1",
   "sync-backup/win-naji/worktree-wf_747d2e08-30f-2",
   "sync-backup/win-naji/worktree-wf_747d2e08-30f-3",
-  "sync-backup/win-naji/worktree-wf_747d2e08-30f-5",
+  "sync-backup/win-naji/worktree-wf_747d2e08-30f-6",
   "sync-backup/win-naji/worktree-wf_84be7ae1-b49-1",
   "sync-backup/win-naji/worktree-wf_84be7ae1-b49-2",
   "sync-backup/win-naji/worktree-wf_8c3d32dc-b76-1",
@@ -4303,6 +4304,11 @@
    "bytes": 954368,
    "path": "cache/claude-85437152/mypy-cofactor/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1105179,
+   "path": "cache/claude-85437152/p5-cost-repair-4/collect-f5f7.txt",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 59793,
@@ -223751,6 +223757,7 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/claude-p6v-impl",
   "sync-wip/win-naji/codex/p6-public-bootstrap-template",
   "sync-wip/win-naji/p07r6a-src",
   "sync-wip/win-naji/p5-stdlib3148-typing-input-b2"
@@ -223761,12 +223768,6 @@
    "commit": "92fffa40fe0c32719b404676d2e5044335d89750",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
-  },
-  {
-   "branch": "claude/p5-diag-cost4-t3",
-   "commit": "b64422c981c3205cdc13422f66c5544c7f1e887a",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\5c16bbc29a688ce1\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\c85-diag-cost4-t3"
   },
   {
    "branch": "claude/p5-cost-repair-4",
@@ -223821,18 +223822,6 @@
    "commit": "07681a1ce89a893f81c28ca1b52fc721790993cc",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p6trial"
-  },
-  {
-   "branch": "",
-   "commit": "f5f7b207b05e456f2373b6faced8044a061056bd",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pg-cost4-f5f7"
-  },
-  {
-   "branch": "",
-   "commit": "f5f7b207b05e456f2373b6faced8044a061056bd",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pg-cost4-f5f7-tail"
   },
   {
    "branch": "kimi/p6-brain-health",
@@ -225948,6 +225937,12 @@
   },
   {
    "branch": "",
+   "commit": "70778d3bf8038f019ec94984c83760493fc2a7e2",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-ctlb-base"
+  },
+  {
+   "branch": "",
    "commit": "1b52091229c7df86ac222dc265c4808c2f2e7e20",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\run-ctlb-full"
@@ -227597,6 +227592,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_627fbda6-04c-6"
   },
   {
+   "branch": "worktree-wf_6afc22ae-dc6-10",
+   "commit": "92fffa40fe0c32719b404676d2e5044335d89750",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_6afc22ae-dc6-10"
+  },
+  {
    "branch": "claude/p5-primary-receiver",
    "commit": "6815825e96b6868303a8658d72b82f4cac2f6d48",
    "dirty": false,
@@ -227633,42 +227634,6 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2"
   },
   {
-   "branch": "",
-   "commit": "30799d3587b43d6d06f248c8d59b97cf8d8ca95e",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-30799d35"
-  },
-  {
-   "branch": "",
-   "commit": "7863b7b33aa424912d60419950e3547c90ba4f48",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-7863b7b3"
-  },
-  {
-   "branch": "",
-   "commit": "7eaa134d0b33e033fea5f6afde9abbfa0a24136a",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-7eaa134d"
-  },
-  {
-   "branch": "",
-   "commit": "b62afc03e87f007cdabf5327ecd007b970332591",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-b62afc03"
-  },
-  {
-   "branch": "",
-   "commit": "c0025ed99b06384deaf5658d26d92537566daf8c",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-c0025ed9"
-  },
-  {
-   "branch": "",
-   "commit": "fe57b777e84231096fa178c1c67aa6df7bd1d71b",
-   "dirty": false,
-   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-2\\_wf\\pg-fe57b777"
-  },
-  {
    "branch": "p6-portal-fix-wf3",
    "commit": "7e178df12e1ec4c6d989ab03dfb8c8009cbc24d4",
    "dirty": false,
@@ -227685,6 +227650,18 @@
    "commit": "86f2db58e51a2acaea0f7b468634c6797c7eff6b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-3\\_wf\\pg-86f2db58"
+  },
+  {
+   "branch": "claude-p6v-impl",
+   "commit": "6d03f9079f2da70ccd4ab26e39eb46157795b0eb",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-6"
+  },
+  {
+   "branch": "",
+   "commit": "6d03f9079f2da70ccd4ab26e39eb46157795b0eb",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_747d2e08-30f-6\\_wf\\pg-6d03f907"
   },
   {
    "branch": "",

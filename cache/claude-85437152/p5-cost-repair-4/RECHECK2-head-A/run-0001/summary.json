@@ -1,0 +1,40 @@
+{
+ "label": "RECHECK2-head-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-19T20:41:37.579552+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 248040,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 70.4,
+   "tail": "{\"files\": 2599, \"directories\": 203, \"skipped\": 0}",
+   "files": 2599,
+   "directories": 203,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 30.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

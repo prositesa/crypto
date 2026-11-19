@@ -3126,6 +3126,72 @@ async def _wait_actual_manual_top_gate(
     return before
 
 
+DIAG_QUIET_NS: list[int] = [0]  # DIAG (revert): bounded Root-change trace after the peer quiets.
+DIAG_CLOCK: list[domain_clock.SystemClock] = []
+DIAG_ROOT_TRACE: list[dict[str, object]] = []
+DIAG_TASKS: list[asyncio.Future[None]] = []
+_DIAG_ROOT_FIELDS = ("head", "books", "receipts", "contexts", "records", "clock", "market")
+_DIAG_MARKET_FIELDS = ("governing", "observations", "fences", "native_quality")
+
+
+async def _diag_root_sampler(
+    case: InitialCase, reads: actor_cases._NativeHubReads, key: InstrumentKey, quiet_ns: int
+) -> None:
+    clock = case.paper.owner.clock
+    previous = case.owner._capture_root()
+    while (
+        clock.monotonic_ns() - quiet_ns < 60 * domain_clock.NS_PER_S and len(DIAG_ROOT_TRACE) < 24
+    ):
+        await asyncio.sleep(0.02)
+        root = case.owner._capture_root()
+        if root is previous:
+            continue
+        changed = [
+            name for name in _DIAG_ROOT_FIELDS if getattr(root, name) is not getattr(previous, name)
+        ]
+        market: list[str] = []
+        if "market" in changed and root.market is not None and previous.market is not None:
+            market = [
+                name
+                for name in _DIAG_MARKET_FIELDS
+                if getattr(root.market, name) is not getattr(previous.market, name)
+            ]
+        verdict = reads.hub.view.verdict(key.symbol)
+        DIAG_ROOT_TRACE.append(
+            {
+                "ms": (clock.monotonic_ns() - quiet_ns) // 1_000_000,
+                "changed": changed,
+                "market": market,
+                "gate_open": verdict.gate_open,
+                "state": verdict.state.value,
+                "reasons": [reason.value for reason in verdict.reasons[:4]],
+            }
+        )
+        previous = root
+
+
+def _diag_start(case: InitialCase, reads: actor_cases._NativeHubReads, key: InstrumentKey) -> None:
+    clock = case.paper.owner.clock
+    DIAG_QUIET_NS[0] = clock.monotonic_ns()
+    DIAG_CLOCK[:] = [clock]
+    DIAG_ROOT_TRACE.clear()
+    DIAG_TASKS.append(asyncio.ensure_future(_diag_root_sampler(case, reads, key, DIAG_QUIET_NS[0])))
+
+
+def diag_root_note() -> str:
+    """DIAG (revert): bounded Root-change trace since the fixture quieted the peer."""
+    return "DIAG-ROOT " + json.dumps(
+        {
+            "since_quiet_ms": (DIAG_CLOCK[0].monotonic_ns() - DIAG_QUIET_NS[0]) // 1_000_000
+            if DIAG_CLOCK
+            else None,
+            "trace": DIAG_ROOT_TRACE[:24],
+        },
+        sort_keys=True,
+        default=str,
+    )
+
+
 async def _fresh_actual_manual_funding(
     actual: system_cases._ActualSettingChain,
     case: InitialCase,
@@ -3176,6 +3242,7 @@ async def _fresh_actual_manual_funding(
             raise AssertionError("no fresh actual manual funding reception") from last
     finally:
         case.peer_quiet[0], case.peer_emitting[0] = True, False
+        _diag_start(case, reads, key)  # DIAG (revert)
     await asyncio.sleep(2 * loopback_peer.PUSH_EVERY_S)
     stable = bootstrap_cases._actual_native_mark(source)
     await asyncio.sleep(loopback_peer.PUSH_EVERY_S)

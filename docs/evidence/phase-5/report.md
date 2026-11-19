@@ -484,6 +484,8 @@ Current source `da0a4b1bb46ed6ae2e2a880580afc3fd1549b672` / tree `976ae67d406022
 
 R16 prepared registry amendment `4ea90182ea21787c478644d16211fed0f132ee5c7d0ae480c2ddb94232d78c91` authorizes only existing earlier Native Fn7 census/check-require authentication plus the same-point original Task-data validation factoring. Source4 custody preserves Surface4/row3, DATA9/issued10/operations4/namedroles8; original physical debt/weak lifetime/lease retirement unchanged. Its static RED7 and rejected Surface7 experiment remain UNQUALIFIED. This is no phase acceptance.
 
+Superseded 2026-11-20 (SIMPLIFY-SELF-TAMPER-FENCES-20261119; docs/spec/simplify-agents-supersede.md): the authorisation above of the existing earlier Native Fn7 census/check-require authentication is void. That census and its check/require authentication are in-process self-tamper fences; the simplification slices remove them and add no replacement fence. The original physical debt, weak-lifetime and lease-retirement statements and the same-point original Task-data validation stay as recorded; this note grants no acceptance.
+
 
 ### 2026-11-14: coherent MODEL/cold test setup integrated, exact follow-up pending
 

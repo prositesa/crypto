@@ -14,6 +14,7 @@ listener exists. No new manifest/environment knob is invented.
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import hashlib
 import importlib.util
@@ -36,15 +37,16 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
-    from types import ModuleType
+    from types import CodeType, ModuleType
 
     from deploy.router import supervisor as kernel_types
+    from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 ADV12_KEYOWNER: Final = LIB / "adv12_keyowner.py"
 ADV12_PINS: Final = LIB / "adv12_pins.py"
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "8aa667ea63997e556461d40c191d53646afc5cff0b50d46108b363f0d3a4db53"
+KERNEL_SHA: Final = "175e628808b31597f82c58fb546a7c35c130a6b877caf7802683872f9645ffba"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -194,6 +196,14 @@ class Kernel(Protocol):
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
+    _ProcCensus: type[kernel_types._ProcCensus]
+    _source_process: Callable[
+        [kernel_types._ProcCensus, int], tuple[tuple[int, int, int, int], tuple[int, ...]]
+    ]
+    _owned_pidfd: Callable[[int], int]
+    _release_selfcheck_argv: Callable[[str], tuple[str, ...]]
+    _release_file_identity: Callable[[os.stat_result], tuple[int, ...]]
+    _RELEASE_GUARD: tuple[Callable[[], None], CodeType]
     run_sbox_bootstrap: Callable[..., int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
@@ -3057,8 +3067,11 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
     *,
     strict_modes_no: bool,
     held: str = _HELD,
+    release_channel: bool = False,
 ) -> None:
     require_root()
+    if type(release_channel) is not bool:
+        raise ImageError("IMAGE release composition refused")
     if held not in {_HELD, _HELD_REFUSED}:
         raise ImageError("IMAGE held state refused")
     keys = k.take_root_key(FD3)
@@ -3150,6 +3163,12 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         if not pid_confirmed:
             instance.refuse_pid_receipt()
         _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
+        if release_channel:
+            guard = k._RELEASE_GUARD  # noqa: SLF001 -- Exact original producer before binding dispatch.
+            if guard[0].__code__ is not guard[1]:
+                raise ImageError("IMAGE release kernel source refused")
+            guard[0]()
+            instance.bind_release_channel()
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:
@@ -3896,7 +3915,7 @@ def _serve_workshop() -> int:
     return _workshop_idle()
 
 
-def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.
+def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915 -- Fixed native role/control refusal exits and owner retirement.
     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
     if Path(sys.argv[0]).name == "trader-release":
         sys.stderr.write("release channel integration required\n")
@@ -3942,6 +3961,11 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words and words[0] in _WRAPPERS:
                 return _wrapper(_WRAPPERS[words[0]], words[1:])
             k = load_kernel()
+            if words and words[0] == "--release-job":
+                if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+                    raise ImageError("IMAGE release declaring source refused")  # noqa: TRY301 -- Authenticate original dispatch before a foreign body; retain first cause.
+                _RELEASE_IMAGE_GUARD[0]()
+                return _release_job(k, words[1:])
             if words in {("--health",), ("--health-sbox",), ("--health-workshop",)}:
                 return _health(k, words)
             if words == ("--hup",):
@@ -3956,9 +3980,11 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                 declared = release_services(k, strict_modes_no=strict)
             except Exception:  # noqa: BLE001 -- Any release refusal; no key is taken yet.
                 # A refused release never stops SSH; Core stays HELD with a distinct state.
-                run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
+                run_services(
+                    k, None, strict_modes_no=strict, held=_HELD_REFUSED, release_channel=True
+                )
             else:
-                run_services(k, declared, strict_modes_no=strict)
+                run_services(k, declared, strict_modes_no=strict, release_channel=True)
         except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
             sys.stderr.write("IMAGE operation refused\n")
             return 78
@@ -3975,6 +4001,515 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
         sys.stderr.write("IMAGE role retirement unconfirmed\n")
         return 78
 
+
+_RELEASE_PAIR: Final = 2
+_RELEASE_JOB_WORDS: Final = 4
+_RELEASE_CONTEXT: Final = Path("/opt/trader/context-manifest.json")
+_RELEASE_PYTHON: Final = Path("/usr/local/bin/python3")
+_RELEASE_NATIVE_LIMIT: Final = 128 * 1024 * 1024
+_RELEASE_WIRE_LIMIT: Final = 256 * 1024
+_RELEASE_EXCHANGE_NS: Final = 5 * NS
+_RELEASE_CONTEXT_KEYS: Final = frozenset(
+    {"format", "image", "target", "source", "lock_sha256", "files"}
+)
+
+
+def _release_bytes(path: Path, maximum: int, *, mode: int | None = None) -> bytes:
+    for directory in (*reversed(path.parent.parents), path.parent):
+        info = directory.lstat()
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or directory.resolve(strict=True) != directory
+        ):
+            raise ImageError("IMAGE release file ancestry refused")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    primary: BaseException | None = None
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != 0
+            or before.st_nlink != 1
+            or before.st_mode & 0o022
+            or before.st_size > maximum
+            or (mode is not None and stat.S_IMODE(before.st_mode) != mode)
+            or path.lstat() != before
+        ):
+            raise ImageError("IMAGE release file refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        data = bytearray()
+        while len(data) <= maximum:
+            piece = os.read(descriptor, min(65536, maximum + 1 - len(data)))
+            if not piece:
+                break
+            data.extend(piece)
+        if len(data) > maximum or os.fstat(descriptor) != before or path.lstat() != before:
+            raise ImageError("IMAGE release file changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        return bytes(data)
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        try:
+            os.close(descriptor)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            if primary is None:
+                primary = failure
+            elif primary is not failure:
+                primary.add_note("IMAGE secondary cleanup failure: release file")
+            vars(primary)["release_cleanup_errors"] = (("release file", descriptor, failure),)
+            raise primary from None
+
+
+def _release_image_identity() -> dict[str, object]:
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    require_root()
+    document = _object(_release_bytes(_RELEASE_CONTEXT, MAX_ENV, mode=0o444))
+    if (
+        set(document) != _RELEASE_CONTEXT_KEYS
+        or document["format"] != "trader.image-context.v1"
+        or document["image"] != {"version": "0.2.1"}
+        or document["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+        or sys.platform != "linux"
+        or sys.implementation.cache_tag != "cpython-314"
+        or os.uname().machine != "aarch64"
+        or os.confstr("CS_GNU_LIBC_VERSION") != "glibc 2.41"
+    ):
+        raise ImageError("IMAGE native release target refused")
+    pins = document["files"]
+    if type(pins) is not dict:
+        raise ImageError("IMAGE release source pins refused")
+    namespace = Path("/usr/local/lib/python3.14/site-packages/deploy/router")
+    for name in (
+        "supervisor.py",
+        "supervisor_image.py",
+        "trader_release.py",
+        "release_manifest.py",
+    ):
+        record = pins.get(name)
+        if type(record) is not dict or set(record) != {"sha256", "size"}:
+            raise ImageError("IMAGE release source pin absent")
+        content = _release_bytes(LIB / name, MAX_ENV, mode=0o644)
+        if record != {"sha256": hashlib.sha256(content).hexdigest(), "size": len(content)}:
+            raise ImageError("IMAGE release source pin differs")
+        if (
+            name in {"trader_release.py", "release_manifest.py"}
+            and _release_bytes(namespace / name, MAX_ENV, mode=0o644) != content
+        ):
+            raise ImageError("IMAGE isolated release module differs")
+    resolved = _RELEASE_PYTHON.resolve(strict=True)
+    if resolved.parent != _RELEASE_PYTHON.parent:
+        raise ImageError("IMAGE release interpreter path refused")
+    interpreter = _release_bytes(resolved, _RELEASE_NATIVE_LIMIT)
+    return {
+        "image": "0.2.1",
+        "target": document["target"],
+        "python_sha256": hashlib.sha256(interpreter).hexdigest(),
+    }
+
+
+def _release_live_reply(payload: bytes, request_id: str) -> tuple[bool | None, int | None]:
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    value = _object(payload)
+    if (
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        != payload
+    ):
+        raise ImageError("IMAGE LIVE noncanonical response refused")
+    if type(value.get("v")) is not int or value["v"] != 1 or value.get("request_id") != request_id:
+        raise ImageError("IMAGE LIVE correlation refused")
+    if value.get("verb") == "refused":
+        if (
+            set(value) != {"v", "request_id", "verb", "code"}
+            or type(value["code"]) is not str
+            or value["code"]
+            not in {
+                "BAD_REQUEST",
+                "PEER_REFUSED",
+                "UNAVAILABLE",
+                "LIMIT",
+                "EDIT_ON_SAFE_BOX_PAGE",
+                "CONDITION_HOLDS",
+                "AUDIT_FAILED",
+                "REFUSED",
+            }
+        ):
+            raise ImageError("IMAGE LIVE refusal refused")
+        return None, None
+    if (
+        set(value) != {"v", "request_id", "verb", "as_of_utc_ns", "rows"}
+        or value["verb"] != "live.status"
+    ):
+        raise ImageError("IMAGE LIVE schema refused")
+    stamp = value["as_of_utc_ns"]
+    rows = value["rows"]
+    if type(stamp) is not int or not 0 <= stamp < 2**63 or type(rows) is not list or len(rows) != 1:
+        raise ImageError("IMAGE LIVE metadata refused")
+    row = rows[0]
+    names = ("live_authorized", "stop_live_this_process", "emergency_this_process")
+    if type(row) is not list or len(row) != len(names):
+        raise ImageError("IMAGE LIVE authority unavailable")
+    flags: list[bool] = []
+    for pair, name in zip(row, names, strict=True):
+        if (
+            type(pair) is not list
+            or len(pair) != _RELEASE_PAIR
+            or pair[0] != name
+            or type(pair[1]) is not bool
+        ):
+            raise ImageError("IMAGE LIVE flags refused")
+        flags.append(pair[1])
+    return flags[0], stamp
+
+
+def _release_live(k: Kernel) -> bool | None:  # noqa: C901, PLR0912, PLR0915 -- One original native-peer/frame/EOF/cleanup lifetime.
+    """Existing live.status only; this opens no Store, config, vault or authority."""
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    require_root()
+    parent: kernel_types.SafeDirectory | None = None
+    connection: socket.socket | None = None
+    view: kernel_types._ProcCensus | None = None
+    pidfd = -1
+    primary: BaseException | None = None
+    result: bool | None = None
+    previous = k.NativeClock.mono_ns()
+    deadline = previous + _RELEASE_EXCHANGE_NS
+    started_wall = k.NativeClock.wall_ns()
+
+    def remaining() -> float:
+        nonlocal previous
+        now = k.NativeClock.mono_ns()
+        if type(now) is not int or now < previous or now >= deadline:
+            raise ImageError("IMAGE LIVE deadline refused")
+        previous = now
+        return (deadline - now) / NS
+
+    def read(size: int) -> bytes:
+        if connection is None:
+            raise ImageError("IMAGE LIVE connection unavailable")
+        data = bytearray()
+        while len(data) < size:
+            connection.settimeout(remaining())
+            piece = connection.recv(size - len(data))
+            if not piece:
+                raise ImageError("IMAGE LIVE incomplete response")
+            data.extend(piece)
+        return bytes(data)
+
+    try:
+        parent = k.SafeDirectory(CORE_RUN, CORE_UID)
+        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        endpoint = CORE_RUN / "core.sock"
+        before = endpoint.lstat()
+        if not stat.S_ISSOCK(before.st_mode) or before.st_uid != CORE_UID:
+            raise ImageError("IMAGE LIVE endpoint refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        connection.settimeout(remaining())
+        connection.connect(str(endpoint))
+        pid, uid, _gid = struct.unpack(
+            "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        )
+        if pid <= 0 or uid != CORE_UID:
+            raise ImageError("IMAGE LIVE native peer refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        pidfd = k._owned_pidfd(pid)  # noqa: SLF001 -- Fixed original native peer/owned handle.
+        view = k._ProcCensus()  # noqa: SLF001 -- Original fixed proc metadata reader.
+        birth, uids = k._source_process(view, pid)  # noqa: SLF001
+        if uids != (CORE_UID,) * 4:
+            raise ImageError("IMAGE LIVE native generation refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        parent.check()
+        if endpoint.lstat() != before:
+            raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        request_id = "release-" + secrets.token_hex(16)
+        body = json.dumps(
+            {"v": 1, "request_id": request_id, "verb": "live.status"},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        connection.settimeout(remaining())
+        connection.sendall(len(body).to_bytes(4, "big") + body)
+        size = int.from_bytes(read(4), "big")
+        if not 0 < size <= _RELEASE_WIRE_LIMIT:
+            raise ImageError("IMAGE LIVE frame limit refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        payload = read(size)
+        connection.settimeout(remaining())
+        if connection.recv(1):
+            raise ImageError("IMAGE LIVE trailing response refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        after, uids = k._source_process(view, pid)  # noqa: SLF001
+        if after != birth or uids != (CORE_UID,) * 4 or select.select([pidfd], [], [], 0)[0]:
+            raise ImageError("IMAGE LIVE peer lifetime changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        parent.check()
+        if endpoint.lstat() != before:
+            raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+            raise ImageError("IMAGE release declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        _RELEASE_IMAGE_GUARD[0]()
+        result, stamp = _release_live_reply(payload, request_id)
+        if stamp is not None and not started_wall <= stamp <= k.NativeClock.wall_ns():
+            raise ImageError("IMAGE LIVE stale response refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+
+    except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+        primary = failure
+    finally:
+        cleanup_errors: list[tuple[str, BaseException]] = []
+        for label, resource in (
+            ("LIVE socket", connection),
+            ("LIVE parent", parent),
+            ("LIVE proc view", view),
+        ):
+            if resource is None:
+                continue
+            try:
+                resource.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+                cleanup_errors.append((label, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: " + label)
+        if pidfd >= 0:
+            try:
+                os.close(pidfd)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+                cleanup_errors.append(("LIVE pidfd", failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: LIVE pidfd")
+        if primary is not None and cleanup_errors:
+            vars(primary)["release_cleanup_errors"] = tuple(cleanup_errors)
+    if primary is not None:
+        raise primary
+    remaining()  # Cleanup is inside the original ONE deadline; no fresh budget on success.
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    return result
+
+
+def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original Root-to-Core same-birth exec boundary.
+    """One fixed IMAGE child, then exec Core in that SAME owned birth/group for selfcheck."""
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    require_root()
+    if len(words) != _RELEASE_JOB_WORDS:
+        raise ImageError("IMAGE release arguments refused")
+    operation, name, digest, request_id = words
+    if (
+        operation not in {"observe", "selfcheck"}
+        or _RELEASE_DIGEST.fullmatch(digest) is None
+        or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+        or re.fullmatch(r"(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})", name) is None
+    ):
+        raise ImageError("IMAGE release arguments refused")
+    identity = _release_image_identity()
+    # Imports only the actual root-owned namespace copies just matched to IMAGE context bytes.
+    from deploy.router import release_manifest as manifest_format  # noqa: PLC0415
+    from deploy.router import trader_release as native_release  # noqa: PLC0415
+
+    root = native_release.Directory(RELEASES, DEPLOY_UID, CORESOCK_GID)
+    candidate = None
+    primary: BaseException | None = None
+    try:
+        candidate = root.child(name)
+        bundle = candidate.read("bundle.tar", manifest_format.MAX_BUNDLE)
+        if manifest_format.digest(bundle) != digest:
+            raise ImageError("IMAGE release bundle binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        manifest_format.validate_bundle(bundle)
+        files, _ = manifest_format._tar_files(bundle)  # noqa: SLF001 -- Original accepted parser.
+        if candidate.read("manifest.json", manifest_format.MAX_MANIFEST) != files["manifest.json"]:
+            raise ImageError("IMAGE release manifest binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        try:
+            live = _release_live(k)
+        except (OSError, ValueError):
+            live = None
+        if operation == "observe":
+            answer = {
+                "bundle_sha256": digest,
+                **identity,
+                "live_authorized": live,
+                "schemas": None,
+                "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+            }
+            sys.stdout.write(json.dumps(answer, separators=(",", ":"), sort_keys=True) + "\n")
+            sys.stdout.flush()
+            return 0
+        if live is not False:
+            raise ImageError("IMAGE release LIVE posture unavailable")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        executable, executable_identity = _release_candidate_executable(k, candidate)
+        if executable != identity["python_sha256"]:
+            raise ImageError("IMAGE release interpreter differs")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+        argv = k._release_selfcheck_argv(name)  # noqa: SLF001 -- Fixed original L8 argv only.
+        prepared = {
+            "event": "root.selfcheck.prepared",
+            "bundle_sha256": digest,
+            "argv_sha256": native_release.argv_hash(argv),
+            "executable_sha256": executable,
+            "executable_identity": executable_identity,
+        }
+        candidate.check()
+        root.check()
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, int, BaseException]] = []
+        for label, directory in (("candidate directory", candidate), ("releases directory", root)):
+            if directory is None:
+                continue
+            descriptor = directory.fd
+            try:
+                directory.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                # Its original close may have retired the FD before raising: never retry it.
+                directory.fd = -1
+                errors.append((label, descriptor, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: " + label)
+        if errors:
+            if primary is None:
+                primary = ImageError("IMAGE cleanup unconfirmed")
+            vars(primary)["release_cleanup_errors"] = tuple(errors)
+            raise primary
+    spec = k.ServiceSpec("core", argv, RELEASES / name, core_groups())
+    # Original _child_exec closed fd3 before IMAGE exec; do not accept or deliver a new one.
+    try:
+        fcntl.fcntl(FD3, fcntl.F_GETFD)
+    except OSError as failure:
+        if failure.errno != errno.EBADF:
+            raise
+    else:
+        raise ImageError("IMAGE release key descriptor refused")
+    sys.stdout.write(json.dumps(prepared, separators=(",", ":"), sort_keys=True) + "\n")
+    sys.stdout.flush()
+    os.execve(spec.command()[0], spec.command(), spec.environment())  # noqa: S606 -- Same owned PID/group; fixed Core1001 command.
+    raise ImageError("IMAGE release exec returned")
+
+
+def _release_candidate_executable(  # noqa: PLR0915, C901, PLR0912 -- Finite original source and owned resource lifecycle.
+    k: Kernel, candidate: native_release_types.Directory
+) -> tuple[str, tuple[int, ...]]:
+    if _RELEASE_IMAGE_GUARD[0].__code__ is not _RELEASE_IMAGE_GUARD[1]:
+        raise ImageError("IMAGE release declaring source refused")
+    _RELEASE_IMAGE_GUARD[0]()
+    opened: list[native_release_types.Directory] = []
+    current = candidate
+    descriptor = -1
+    primary: BaseException | None = None
+    try:
+        for name in ("venv", "bin"):
+            info = os.stat(name, dir_fd=current.fd, follow_symlinks=False)
+            current = current.child(name, group=info.st_gid)
+            opened.append(current)
+        descriptor = os.open(
+            "python", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=current.fd
+        )
+        before = os.fstat(descriptor)
+        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+        expected = k._release_file_identity(before)  # noqa: SLF001 -- Shared exact original native file identity grammar.
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != DEPLOY_UID
+            or before.st_nlink != 1
+            or before.st_mode & 0o022
+            or not before.st_mode & stat.S_IXUSR
+            or before.st_size > _RELEASE_NATIVE_LIMIT
+        ):
+            raise ImageError("IMAGE candidate interpreter refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        content = bytearray()
+        while len(content) <= _RELEASE_NATIVE_LIMIT:
+            piece = os.read(descriptor, min(65536, _RELEASE_NATIVE_LIMIT + 1 - len(content)))
+            if not piece:
+                break
+            content.extend(piece)
+        current.check()
+        candidate.check()
+        if k._RELEASE_GUARD[0].__code__ is not k._RELEASE_GUARD[1]:  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+            raise ImageError("IMAGE kernel declaring source refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        k._RELEASE_GUARD[0]()  # noqa: SLF001 -- Finite original source and owned resource lifecycle.
+        if (
+            len(content) > _RELEASE_NATIVE_LIMIT
+            or k._release_file_identity(os.fstat(descriptor)) != expected  # noqa: SLF001
+            or k._release_file_identity(os.stat("python", dir_fd=current.fd, follow_symlinks=False))  # noqa: SLF001 -- Original fixed native file identity, no donor.
+            != expected
+        ):
+            raise ImageError("IMAGE candidate interpreter changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        return hashlib.sha256(content).hexdigest(), expected
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, int, BaseException]] = []
+        if descriptor >= 0:
+            owned, descriptor = descriptor, -1
+            try:
+                os.close(owned)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                errors.append(("candidate executable", owned, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: candidate executable")
+        for directory in reversed(opened):
+            owned = directory.fd
+            try:
+                directory.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                directory.fd = -1
+                errors.append(("interpreter directory", owned, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: interpreter directory")
+        if errors:
+            if primary is None:
+                primary = ImageError("IMAGE cleanup unconfirmed")
+            vars(primary)["release_cleanup_errors"] = tuple(errors)
+            raise primary
+
+
+def _release_current() -> None:
+    if globals().get("_release_current") is not _RELEASE_IMAGE_GUARD[0]:
+        raise ImageError("IMAGE release declaring source refused")
+    for name, function, code in _RELEASE_IMAGE_ORIGINALS:
+        if (
+            name not in globals()
+            or globals()[name] is not function
+            or function.__code__ is not code
+        ):
+            raise ImageError("IMAGE release declaring source refused")
+
+
+_RELEASE_IMAGE_ORIGINALS = tuple(
+    (name, globals()[name], globals()[name].__code__)
+    for name in (
+        "_release_bytes",
+        "_release_image_identity",
+        "_release_live_reply",
+        "_release_live",
+        "_release_job",
+        "_release_candidate_executable",
+        "_object",
+        "require_root",
+        "core_groups",
+    )
+)
+
+
+_RELEASE_IMAGE_GUARD = (_release_current, _release_current.__code__)
 
 _RUNTIME_POLICY: Final = _runtime_policy_module()
 

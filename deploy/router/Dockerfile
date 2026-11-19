@@ -70,6 +70,12 @@ RUN set -eux; \
     install -d -m 0700 -o deploy -g deploy /home/deploy
 
 COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+# Original L10 namespace imports stay available under isolated Python -I.
+RUN install -d -m 0755 -o root -g root /opt/trader \
+    /usr/local/lib/python3.14/site-packages/deploy/router
+COPY --chown=0:0 --chmod=0444 context-manifest.json /opt/trader/context-manifest.json
+COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/trader-vps/
+COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/python3.14/site-packages/deploy/router/
 # B10 AMENDMENT6. Provider uid1108/runner1138 stay unassigned: that account was
 # removed by the human on2026-10-23; the remaining uid identities never move.
 RUN set -eux; \
@@ -135,8 +141,8 @@ COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
 # PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
 COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
-# L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
-COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+# L10 uses the original closed receiver; unavailable facts keep installation HELD.
+COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release
 
 COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
 COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh

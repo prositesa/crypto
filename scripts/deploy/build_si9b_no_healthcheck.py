@@ -56,7 +56,7 @@ READER_PINS: Final = {
         "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"
     ),
     "scripts/deploy/build_image_context.py": (
-        "3967bad3784727b6dc6380f3daaa0e7cfc2984dd6ed259c52d0b92bed1571123"
+        "85a6b681bdf6a0567053030c1ed4065b5594a6f4b13c17d937461db91cdd4df9"
     ),
     "scripts/deploy/build_sbox_bootstrap.py": (
         "2dd0b66cabfdc209d8bb66cc9046b209248c76d24c771c9bde600c5482a6752d"

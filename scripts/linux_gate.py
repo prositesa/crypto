@@ -443,6 +443,9 @@ VENV_SCHEMA: Final = "linux-gate-router-venv-v1"
 # The jobs a router run can do: one leg, the spot check, both legs. Each leg and the spot check is
 # a part with its own fresh tree; the inner run of a part runs mode pytest (a leg) or arm64.
 ROUTER_MODES: Final = ("pytest", "arm64", "legs")
+RELEASE_NATIVE_CASE: Final = "release-native-observe-hold"
+RELEASE_MIN_EPOCH: Final = 315532800
+RELEASE_MAX_EPOCH: Final = 4102444800
 SPOT_PART: Final = "spot"
 ROUTER_PARTS: Final = (*LEGS, SPOT_PART)
 # The setup of a router run (the runner's unpacked snapshot, the cached venv) and of each part
@@ -2183,6 +2186,7 @@ class RouterJob:
                 "si9b-observe",
                 "si9b-retire",
                 "si9b-nohc-build",
+                RELEASE_NATIVE_CASE,
             }
             or self.mode != "pytest"
             or self.args
@@ -2196,6 +2200,7 @@ class RouterJob:
             "sbox-installed-role",
             "sbox-installed-metadata",
             "sbox-installed-adv12",
+            RELEASE_NATIVE_CASE,
         }:
             return "root-control-" + self.root_control
         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
@@ -2669,7 +2674,9 @@ class _RootRoleFence:
         ):
             raise InfraError("installed-role uncertainty marker changed")
 
-    def retire(self, scope: _RootRoleScope, *, metadata: bool = False) -> None:
+    def retire(
+        self, scope: _RootRoleScope, *, metadata: bool = False, release: bool = False
+    ) -> None:
         self.verify(scope)
         try:
             os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
@@ -2697,6 +2704,8 @@ class _RootRoleFence:
                 pass
             else:
                 raise InfraError("installed metadata prefix is not proven retired")
+        if release:
+            _release_prefix_absence(self.run)
         self.verify(scope)
         if scope.directory is None:
             raise InfraError("installed-role namespace is retired")
@@ -2708,6 +2717,21 @@ class _RootRoleFence:
         closing, self.fd = self.fd, -1
         if closing >= 0:
             os.close(closing)
+
+
+def _release_prefix_absence(run: str) -> None:
+    for raw in (
+        "/opt/trader",
+        "/run/trader-vps",
+        "/data/releases",
+        "/usr/local/lib/python3.14/site-packages/deploy",
+        "/scratch/release-native-observe-hold-" + run[-32:],
+    ):
+        try:
+            Path(raw).lstat()
+        except FileNotFoundError:
+            continue
+        raise InfraError("native release prefix is not proven retired")
 
 
 def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
@@ -3475,9 +3499,190 @@ def _role_git_bytes(*arguments: str) -> bytes:
             ["git", "-C", str(ROOT), *arguments],
             check=True,
             capture_output=True,
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
         ).stdout
     except (OSError, subprocess.CalledProcessError) as error:
         raise InfraError("installed-role Git input unavailable") from error
+
+
+_PUBLIC_SOURCE_FILE_LIMIT: Final = 20_000
+# Trusted opaque Git metadata only: Root packet 8845e821 / retained guard 26720f94.
+# Never read/hash/stat the refused object to populate this finite deny set.
+_PUBLIC_DENIED_OIDS: Final = frozenset({"007735c8c2f6a76bc7e5788597dbf8b32228b47f"})
+
+
+@dataclass(frozen=True)
+class _PublicSource:
+    """Complete Git metadata only; no working-tree file has been opened."""
+
+    head: str
+    tree: str
+    rows: tuple[tuple[str, str, str], ...]
+    public: tuple[tuple[str, str, str], ...]
+    index: bytes
+    ignored: bytes
+
+
+def _public_source_name(name: str) -> None:
+    """One portable literal leaf; refuse host aliases before touching any path."""
+    if not name.isascii() or not name.isprintable() or snapshot_refusal(name) == "unsafe path":
+        raise InfraError("public source path refused")
+    for part in name.split("/"):
+        if (
+            part.startswith("-")
+            or part.endswith((".", " "))
+            or any(char in part for char in ':*?"<>|')
+            or part.partition(".")[0].upper()
+            in {
+                "CON",
+                "PRN",
+                "AUX",
+                "NUL",
+                *(f"COM{i}" for i in range(10)),
+                *(f"LPT{i}" for i in range(10)),
+            }
+        ):
+            raise InfraError("public source host alias refused")
+
+
+def _public_metadata_rows(raw: bytes, *, index: bool = False) -> tuple[tuple[str, str, str], ...]:
+    """Strict NUL records; modes, names and opaque OIDs, never blob contents."""
+    if not raw or not raw.endswith(b"\0") or len(raw) > 16 * 1024 * 1024:
+        raise InfraError("public source metadata framing refused")
+    rows: dict[str, tuple[str, str, str]] = {}
+    aliases: set[str] = set()
+    try:
+        for record in raw[:-1].split(b"\0"):
+            fields, separator, encoded = record.partition(b"\t")
+            mode, middle, last = fields.decode("ascii").split(" ")
+            name = encoded.decode("ascii")
+            _public_source_name(name)
+            oid = middle if index else last
+            if (
+                not separator
+                or mode not in {"100644", "100755"}
+                or (last != "0" if index else middle != "blob")
+                or re.fullmatch(r"[0-9a-f]{40}", oid) is None
+                or name in rows
+                or name.lower() in aliases
+                or len(rows) >= _PUBLIC_SOURCE_FILE_LIMIT
+            ):
+                raise InfraError("public source metadata entry refused")
+            rows[name] = (name, mode, oid)
+            aliases.add(name.lower())
+    except (UnicodeError, ValueError) as error:
+        raise InfraError("public source metadata encoding refused") from error
+    for name in rows:
+        if any(
+            "/".join(name.split("/")[:i]).lower() in aliases for i in range(1, name.count("/") + 1)
+        ):
+            raise InfraError("public source file directory collision refused")
+    return tuple(rows[name] for name in sorted(rows))
+
+
+def _public_metadata_filter(
+    rows: tuple[tuple[str, str, str], ...],
+    ignored: bytes,
+    *,
+    denied_oids: frozenset[str] = frozenset(),
+) -> tuple[tuple[str, str, str], ...]:
+    """Two complete passes exclude denied names AND every alias, in either order."""
+    if any(re.fullmatch(r"[0-9a-f]{40}", oid) is None for oid in denied_oids):
+        raise InfraError("public source denied OID grammar refused")
+    names: set[str] = set()
+    if ignored:
+        if not ignored.endswith(b"\0"):
+            raise InfraError("public source ignored metadata refused")
+        try:
+            names = set(ignored[:-1].decode("ascii").split("\0"))
+        except UnicodeError as error:
+            raise InfraError("public source ignored encoding refused") from error
+        for name in names:
+            _public_source_name(name)
+        if not names <= {name for name, _mode, _oid in rows}:
+            raise InfraError("public source ignored inventory drift")
+    refused = {
+        name for name, _mode, _oid in rows if name in names or snapshot_refusal(name) is not None
+    }
+    blocked = denied_oids | {oid for name, _mode, oid in rows if name in refused}
+    return tuple(row for row in rows if row[0] not in refused and row[2] not in blocked)
+
+
+def _public_source_metadata(*, all_public: bool = False) -> _PublicSource:
+    """Fixed metadata commands finish before archive, cat-file, stat or source reads."""
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("public source Git identity refused")
+    tree = _role_git_bytes("rev-parse", head + "^{tree}").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", tree) is None:
+        raise InfraError("public source Git tree refused")
+    raw = _role_git_bytes("ls-tree", "-r", "--full-tree", "-z", head)
+    index = _role_git_bytes("ls-files", "--stage", "-z")
+    ignored = _role_git_bytes("ls-files", "--cached", "--ignored", "--exclude-standard", "-z")
+    untracked = _role_git_bytes("ls-files", "--others", "--exclude-standard", "-z")
+    rows = _public_metadata_rows(raw)
+    if _public_metadata_rows(index, index=True) != rows or untracked:
+        raise InfraError("public source index or name inventory drift")
+    public = _public_metadata_filter(rows, ignored, denied_oids=_PUBLIC_DENIED_OIDS)
+    if not public or (all_public and public != rows):
+        raise InfraError("full source archive requires entirely public metadata")
+    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+        raise InfraError("public source HEAD changed during metadata capture")
+    return _PublicSource(head, tree, rows, public, index, ignored)
+
+
+def _public_source_bytes(sealed: _PublicSource) -> dict[str, bytes]:
+    """Only admitted immutable OIDs reach a literal blob loader; no Git pathspec."""
+    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != sealed.head:
+        raise InfraError("public source HEAD changed before content capture")
+    if _public_source_metadata() != sealed:
+        raise InfraError("public source metadata changed before content capture")
+    source: dict[str, bytes] = {}
+    size = 0
+    for name, _mode, oid in sealed.public:
+        data = _role_git_bytes("cat-file", "blob", oid)
+        size += len(data)
+        if len(data) > 32 * 1024 * 1024 or size > 256 * 1024 * 1024:
+            raise InfraError("public source content bound refused")
+        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != oid:
+            raise InfraError("public source immutable OID changed")
+        source[name] = data
+    if _public_source_metadata() != sealed:
+        raise InfraError("public source metadata changed after content capture")
+    return source
+
+
+def _release_public_pack(
+    staging: Path, pack: Path, label: str, job: RouterJob, *, all_public: bool = False
+) -> tuple[dict[str, Any], _PublicSource, dict[str, bytes]]:
+    """Original pack writer over a fresh public-only immutable-OID snapshot."""
+    sealed = _public_source_metadata(all_public=all_public)
+    if job.root_control == RELEASE_NATIVE_CASE and "deploy/router/bootstrap.example.toml" not in {
+        row[0] for row in sealed.public
+    }:
+        raise InfraError("native release required public template unavailable")
+    source = _public_source_bytes(sealed)
+    with tempfile.TemporaryDirectory(prefix="release-public-", dir=staging) as temporary:
+        public = Path(temporary)
+        for name, data in source.items():
+            leaf = public.joinpath(*name.split("/"))
+            leaf.parent.mkdir(parents=True, exist_ok=True)
+            with leaf.open("xb") as output:
+                output.write(data)
+        counts = write_pack(
+            public, sorted(source), pack, job_document(label, job, venv=venv_key(public))
+        )
+    captured, _rows = _role_pack_inputs(pack)
+    if (
+        captured != source
+        or counts["files"] != len(source)
+        or counts["skipped"] != 0
+        or counts["refused"]
+        or _public_source_metadata() != sealed
+    ):
+        raise InfraError("release public pack identity refused")
+    return counts, sealed, source
 
 
 def _role_host_artifact(path: Path, limit: int) -> bytes:
@@ -3591,6 +3796,32 @@ def _role_packet_files(
 
 
 _ROLE_HELPER_IMPORTS: Final = {
+    "scripts/deploy/build_bundle.py": (
+        "_release_bundle_builder",
+        frozenset(
+            {
+                "__future__",
+                "argparse",
+                "configparser",
+                "importlib.metadata",
+                "io",
+                "json",
+                "os",
+                "re",
+                "stat",
+                "subprocess",
+                "sys",
+                "tarfile",
+                "tempfile",
+                "tomllib",
+                "dataclasses",
+                "email.parser",
+                "pathlib",
+                "typing",
+                "collections.abc",
+            }
+        ),
+    ),
     "scripts/deploy/build_image_context.py": (
         "_role_context_reader",
         frozenset(
@@ -3682,6 +3913,17 @@ def _role_captured_helper(
         fromlist: Sequence[str] = (),
         level: int = 0,
     ) -> ModuleType:
+        if (
+            relative == "scripts/deploy/build_bundle.py"
+            and not level
+            and imported == "deploy.router"
+            and tuple(fromlist) == ("release_manifest",)
+        ):
+            if dependencies is None or set(dependencies) != {"deploy.router.release_manifest"}:
+                raise InfraError("release captured builder dependency refused")
+            package = ModuleType("_release_captured_router")
+            package.__dict__["release_manifest"] = dependencies["deploy.router.release_manifest"]
+            return package
         if relative == "scripts/deploy/build_image_context.py" and not level:
             if imported == "deploy.router" and tuple(fromlist) == ("release_manifest",):
                 if dependencies is None or set(dependencies) != {
@@ -3724,15 +3966,27 @@ def _role_captured_helper(
 
 def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
     """Fresh committed B10 reader and its exact captured two-module dependency closure."""
-    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
-    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
-        raise InfraError("installed-role reader Git identity refused")
+    try:
+        sealed = _public_source_metadata(all_public=True)
+    except InfraError as error:
+        raise InfraError("installed-role reader Git identity changed") from error
+    head = sealed.head
     relatives = (
         "scripts/deploy/build_sbox_bootstrap.py",
         "deploy/router/release_manifest.py",
         "scripts/deploy/build_image_context.py",
     )
-    captured = {name: _role_git_bytes("show", head + ":" + name) for name in relatives}
+    admitted = {name: oid for name, _mode, oid in sealed.public}
+    if not set(relatives) <= set(admitted):
+        raise InfraError("installed-role reader source cohort refused")
+    captured = {name: _role_git_bytes("cat-file", "blob", admitted[name]) for name in relatives}
+    for name, data in captured.items():
+        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+        if (
+            len(data) > 32 * 1024 * 1024
+            or hashlib.sha1(blob, usedforsecurity=False).hexdigest() != admitted[name]
+        ):
+            raise InfraError("installed-role reader immutable source refused")
     builder = _role_captured_helper(relatives[0], captured[relatives[0]])
     verifier = _role_captured_helper(relatives[1], captured[relatives[1]])
     reader = _role_captured_helper(
@@ -3743,7 +3997,7 @@ def _role_windows_artifact_reader() -> tuple[ModuleType, str]:
             "deploy.router.release_manifest": verifier,
         },
     )
-    if _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip() != head:
+    if _public_source_metadata(all_public=True) != sealed:
         raise InfraError("installed-role reader Git identity changed")
     return reader, head
 
@@ -3834,7 +4088,8 @@ def _role_fresh_artifacts(  # noqa: C901, PLR0912 -- Closed original packet plus
         or record["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
     ):
         raise InfraError("installed-role current producer grammar refused")
-    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    sealed = _public_source_metadata(all_public=True)
+    head = sealed.head
     archive = _role_git_bytes("archive", "--format=zip", head)
     original: dict[str, bytes] = {}
     with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
@@ -4028,6 +4283,96 @@ def _role_prepare_courier(
         "source_sha256": document["source_sha256"],
         "package_files": sum(name.startswith("src/trader_safebox/") for name in source),
     }
+
+
+def _release_prepare_courier(
+    staging: Path, pack: Path, sealed: _PublicSource, source: Mapping[str, bytes]
+) -> dict[str, Any]:
+    """Dedicated public provenance; never a v2 full archive or retained native readiness."""
+    captured, rows = _role_pack_inputs(pack)
+    if captured != source or _public_source_metadata() != sealed:
+        raise InfraError("native release public source binding refused")
+    pins = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    recipe = _role_canonical(
+        {
+            "format": "linux-gate.release-native-inputs.v1",
+            "case": RELEASE_NATIVE_CASE,
+            "head": sealed.head,
+            "tree": sealed.tree,
+            "metadata": [list(row) for row in sealed.rows],
+            "ignored": sealed.ignored.decode("ascii").split("\0")[:-1] if sealed.ignored else [],
+            "source_files": pins,
+            "source_date_epoch": _release_source_epoch(sealed.head),
+        }
+    )
+    artifacts = {"release-inputs.json": recipe}
+    artifact_rows = {
+        name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        for name, data in artifacts.items()
+    }
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, data in artifacts.items():
+            member = _tar_member(name, size=len(data))
+            member.mode = 0o444
+            archive.addfile(member, io.BytesIO(data))
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    source_sha = hashlib.sha256(_role_canonical(pins)).hexdigest()
+    document = {
+        "format": "linux-gate.release-native-payload.v1",
+        "case": RELEASE_NATIVE_CASE,
+        "head": sealed.head,
+        "source_archive_sha256": pack_sha,
+        "source_files": pins,
+        "source_sha256": source_sha,
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    binding = {
+        "format": "linux-gate.release-native-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": binding["payload_sha256"],
+        "source_files": len(source),
+        "sidecar_files": 1,
+        "head": sealed.head,
+        "source_sha256": source_sha,
+        "root_control_source": {
+            name: pins["scripts/" + name] for name in ("linux_gate.py", "linux_si9_root_control.py")
+        },
+        "current_producer": {
+            "format": "linux-gate.release-native-inputs.v1",
+            "native_bundle": "UNBUILT_UNOBSERVED",
+            "tree": sealed.tree,
+        },
+    }
+
+
+def _release_source_epoch(head: str) -> int:
+    raw = _role_git_bytes("show", "-s", "--format=%ct", head).decode("ascii").strip()
+    if (
+        re.fullmatch(r"[0-9]{9,10}", raw) is None
+        or not RELEASE_MIN_EPOCH <= int(raw) <= RELEASE_MAX_EPOCH
+    ):
+        raise InfraError("release actual commit epoch refused")
+    return int(raw)
 
 
 _ROOT_ROLE_MKRUN: Final = r"""
@@ -4505,7 +4850,8 @@ try:
               "role_manifest_sha256"}
     if type(binding) is not dict or set(binding) != fields:
         refuse()
-    if binding["format"] != "linux-gate.role-bootstrap-binding.v1":
+    if binding["format"] not in ("linux-gate.role-bootstrap-binding.v1",
+                                  "linux-gate.release-native-bootstrap-binding.v1"):
         refuse()
     role_manifest = read(parent, "role-payload.json", 2097152, immutable=True)
     if hashlib.sha256(role_manifest).hexdigest() != binding["role_manifest_sha256"]:
@@ -5200,6 +5546,8 @@ class _InstalledRoleControl(Protocol):
     def _role_uid_preabsence(self, uids: frozenset[int] = ...) -> None: ...
 
     def _adv12_production_words(self) -> list[str]: ...
+
+    def run_native_release(self) -> dict[str, Any]: ...
 
 
 def _root_role_cache() -> Path:
@@ -7586,6 +7934,19 @@ def _precondition_comparison(
     }
 
 
+def _role_courier_inputs(
+    staging: Path, pack: Path, job: RouterJob, sealed: _PublicSource, captured: Mapping[str, bytes]
+) -> dict[str, Any]:
+    """The closed case's courier binding: the public release courier or the installed role's."""
+    if job.root_control == RELEASE_NATIVE_CASE:
+        return _release_prepare_courier(staging, pack, sealed, captured)
+    return (
+        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
+        if job.root_control == "sbox-installed-metadata"
+        else _role_prepare_courier(staging, pack, _root_role_cache())
+    )
+
+
 def _router_role_run(
     link: RouterLink,
     label: str,
@@ -7593,18 +7954,22 @@ def _router_role_run(
     run_dir: Path,
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
     check_link(link, job)
+    release = job.root_control == RELEASE_NATIVE_CASE
+    if not release and job.root_control not in {
+        "sbox-installed-role",
+        "sbox-installed-metadata",
+        "sbox-installed-adv12",
+    }:
+        raise InfraError("native courier closed case refused")
+    sealed = _public_source_metadata(all_public=not release)  # BEFORE any source content.
     staging = run_dir / "courier"
     staging.mkdir()
     check_target(link, staging)
     pack = staging / ROUTER_PACK
-    counts = write_pack(
-        ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
+    counts, sealed, captured = _release_public_pack(
+        staging, pack, label, job, all_public=not release
     )
-    inputs = (
-        _role_prepare_courier(staging, pack, _root_role_cache(), metadata=True)
-        if job.root_control == "sbox-installed-metadata"
-        else _role_prepare_courier(staging, pack, _root_role_cache())
-    )
+    inputs = _role_courier_inputs(staging, pack, job, sealed, captured)
     source, _rows = _role_pack_inputs(pack)
     before_head = _role_git_bytes("rev-parse", "HEAD")
     before_index = _role_git_bytes("ls-files", "--stage", "-z")
@@ -7612,19 +7977,23 @@ def _router_role_run(
     run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
     # S2 (lesson 75; Root Q2/Q3, R1/R2): the read-only census of the literal Root .3 after the
     # unchanged check_target and the exact pack, BEFORE the first router effect. A refusal
-    # creates nothing, so no host CLEAN and no source-guard row follow.
-    remote_precondition_census(
-        link,
-        staging,
-        case=job.root_control,
-        declare=lambda: _precondition_declared_role(job.root_control, source),
-        bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
-        evidence=run_dir / PRECONDITION_EVIDENCE,
-    )
+    # creates nothing, so no host CLEAN and no source-guard row follow. Its declaration
+    # table covers exactly the installed-role cases; the release case has none.
+    if job.root_control in _ROOT_ROLE_CASES:
+        remote_precondition_census(
+            link,
+            staging,
+            case=job.root_control,
+            declare=lambda: _precondition_declared_role(job.root_control, source),
+            bind=lambda: _precondition_binding_role(run, job.root_control, inputs, source),
+            evidence=run_dir / PRECONDITION_EVIDENCE,
+        )
     creation: dict[str, Any] = {}
     result: dict[str, Any] | None = None
     removed = False
     try:
+        if _public_source_metadata(all_public=not release) != sealed:
+            raise InfraError("native courier metadata changed before upload")
         code, output = link.remote(root_role_mkrun_command(run), cwd=staging)
         if code != 0:
             raise InfraError("installed-role protected directory creation failed")
@@ -7649,7 +8018,7 @@ def _router_role_run(
                 removed = _root_role_host_cleanup(link, run, creation, run_dir)
             except (OSError, InfraError) as error:
                 cleanup_failure = error
-        after = {name: (ROOT / name).read_bytes() for name in source}
+        after = _public_source_bytes(sealed)
         held = (
             after == source
             and tuple(snapshot_files(ROOT)) == before_names
@@ -7851,7 +8220,27 @@ def _root_role_namespace_census(run: str) -> bytes:
         scope.close()
 
 
-def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected lifecycle
+def _root_role_case(
+    module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
+) -> dict[str, Any]:
+    if case == RELEASE_NATIVE_CASE:
+        report = module.run_native_release()
+        fence.retire(scope, release=True)
+    elif case == "sbox-installed-metadata":
+        report = module.run_installed_role(metadata=True)
+        fence.retire(scope, metadata=True)
+    elif case == "sbox-installed-adv12":
+        report = module.run_installed_role(adv12=True)
+        fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+    elif case == "sbox-installed-role":
+        report = module.run_installed_role()
+        fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+    else:
+        raise InfraError("native courier closed case refused")
+    return report
+
+
+def router_role_inner_main(run: str) -> int:
     """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
     run = validate_root_role_run(run)
     base = Path(ROOT_ROLE_RUNS) / run
@@ -7860,7 +8249,12 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected li
     job, files, _key = load_job(base / "source" / ROUTER_JOB)  # a read: it names the target
     if (
         job.root_control
-        not in {"sbox-installed-role", "sbox-installed-metadata", "sbox-installed-adv12"}
+        not in {
+            "sbox-installed-role",
+            "sbox-installed-metadata",
+            "sbox-installed-adv12",
+            RELEASE_NATIVE_CASE,
+        }
         or job.mode != "pytest"
         or job.args
     ):
@@ -7881,23 +8275,17 @@ def router_role_inner_main(run: str) -> int:  # noqa: PLR0915 - one protected li
         lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
         # The pure definitions module loads first, so S3 reads ITS declaration and readers.
         module = _root_role_module()
-        census = _root_role_precondition_census(run, job.root_control, module)
+        census = (
+            _root_role_precondition_census(run, job.root_control, module)
+            if job.root_control in _ROOT_ROLE_CASES
+            else None
+        )
         fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
         pins = {
             name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
             for name in ("linux_gate.py", "linux_si9_root_control.py")
         }
-        report = (
-            module.run_installed_role(metadata=True)
-            if job.root_control == "sbox-installed-metadata"
-            else module.run_installed_role(adv12=True)
-            if job.root_control == "sbox-installed-adv12"
-            else module.run_installed_role()
-        )
-        if job.root_control == "sbox-installed-metadata":
-            fence.retire(scope, metadata=True)
-        else:
-            fence.retire(scope)  # Original native ECHILD and fixed prefix absence.
+        report = _root_role_case(module, job.root_control, fence, scope)
         result = {
             "machine": os.uname().machine,
             "root_control": report,
@@ -8558,6 +8946,192 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912 -- Strict closed grammar
     return []
 
 
+def _release_child_findings(child: object, uid: int, gid: int) -> bool:
+    if type(child) is not dict:
+        return True
+    if any(type(child.get(key)) is not int or child[key] <= 0 for key in ("pid", "start_ticks")):
+        return True
+    expected = {
+        "pid": child["pid"],
+        "start_ticks": child["start_ticks"],
+        "uid": [uid] * 4,
+        "gid": [gid] * 4,
+        "groups": [],
+        "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+        "no_new_privs": True,
+        "wait_status": 0,
+    }
+    return _role_canonical(child) != _role_canonical(expected)
+
+
+def _release_reply_findings(reply: object, digest: str) -> bool:
+    if type(reply) is not dict or set(reply) != {
+        "format",
+        "request_id",
+        "operation",
+        "candidate",
+        "bundle_sha256",
+        "state",
+        "reason",
+        "observation",
+    }:
+        return True
+    if (
+        type(reply["request_id"]) is not str
+        or re.fullmatch(r"[0-9a-f]{32}", reply["request_id"]) is None
+        or type(reply["candidate"]) is not str
+        or re.fullmatch(r"stage-[0-9a-f]{32}", reply["candidate"]) is None
+    ):
+        return True
+    observed = reply["observation"]
+    if type(observed) is not dict or set(observed) != {
+        "bundle_sha256",
+        "image",
+        "target",
+        "python_sha256",
+        "live_authorized",
+        "schemas",
+        "reason",
+    }:
+        return True
+    if (
+        type(observed["python_sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", observed["python_sha256"]) is None
+        or (
+            observed["live_authorized"] is not None
+            and type(observed["live_authorized"]) is not bool
+        )
+    ):
+        return True
+    expected = {
+        "format": "trader.native-release.v1",
+        "request_id": reply["request_id"],
+        "operation": "observe",
+        "candidate": reply["candidate"],
+        "bundle_sha256": digest,
+        "state": "HOLD",
+        "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+        "observation": {
+            "bundle_sha256": digest,
+            "image": "0.2.1",
+            "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
+            "python_sha256": observed["python_sha256"],
+            "live_authorized": observed["live_authorized"],
+            "schemas": None,
+            "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+        },
+    }
+    return _role_canonical(reply) != _role_canonical(expected)
+
+
+def _release_inputs_refused(inputs: Mapping[str, Any]) -> bool:
+    source_pins = inputs.get("root_control_source")
+    return (
+        type(inputs.get("source_files")) is not int
+        or inputs["source_files"] <= 0
+        or type(inputs.get("head")) is not str
+        or re.fullmatch(r"[0-9a-f]{40}", inputs["head"]) is None
+        or type(inputs.get("source_sha256")) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", inputs["source_sha256"]) is None
+        or type(source_pins) is not dict
+        or set(source_pins) != {"linux_gate.py", "linux_si9_root_control.py"}
+        or any(
+            type(pin) is not str or re.fullmatch(r"[0-9a-f]{64}", pin) is None
+            for pin in source_pins.values()
+        )
+    )
+
+
+def release_native_findings(
+    result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
+) -> list[str]:
+    """Exact partial-HOLD evidence only; no pytest, observed schema0 or release acceptance."""
+    failure = ["the closed native release did not provide exact partial-HOLD evidence"]
+    report = result.get("root_control")
+    if (
+        type(report) is not dict
+        or result.get("complete") is not True
+        or _release_inputs_refused(inputs)
+    ):
+        return failure
+    pid = report.get("root_pid")
+    if (
+        any(
+            type(report.get(name)) is not str or re.fullmatch(r"[0-9a-f]{64}", report[name]) is None
+            for name in ("bundle_sha256", "context_sha256")
+        )
+        or type(pid) is not int
+        or pid <= 0
+    ):
+        return failure
+    if (
+        _release_child_findings(report.get("build_child"), 1000, 1000)
+        or _release_child_findings(report.get("consumer_child"), 1003, 1004)
+        or _release_reply_findings(report.get("root_reply"), report["bundle_sha256"])
+    ):
+        return failure
+    image = report.get("image_child")
+    if type(image) is not dict or any(
+        type(image.get(key)) is not int or image[key] <= 0 for key in ("pid", "start_ticks")
+    ):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.release-native-observe-hold.v1",
+        "case": RELEASE_NATIVE_CASE,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": pid,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs.get("head"),
+        "source_sha256": inputs.get("source_sha256"),
+        "source_files": inputs.get("source_files"),
+        "source_before_after_held": True,
+        "declared_candidate_schemas": {"core.db": [0, 0], "market.db": [0, 0]},
+        "observed_schemas": None,
+        "root_reply": report["root_reply"],
+        "build_child": report["build_child"],
+        "consumer_child": report["consumer_child"],
+        "image_child": {
+            "pid": image["pid"],
+            "start_ticks": image["start_ticks"],
+            "uid": [0] * 4,
+            "wait_status": 0,
+            "eof": True,
+            "reaped": True,
+        },
+        "bundle_sha256": report["bundle_sha256"],
+        "context_sha256": report["context_sha256"],
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/scratch/release-native-observe-hold-" + validate_root_role_run(run)[-32:],
+            "/data/releases",
+            "/run/trader-vps",
+            "/opt/trader",
+            "/usr/local/lib/python3.14/site-packages/deploy",
+            "/usr/local/lib/trader-vps",
+        ],
+        "platform_facts_constructed": False,
+        "selfcheck_accepted": False,
+        "activation_accepted": False,
+        "full_native_image_accepted": False,
+        "phase_accepted": False,
+    }
+    steps = {
+        "snapshot": {"exit": 0, "files": inputs.get("source_files")},
+        "root-control": {"exit": 0},
+        "snapshot-after": {"exit": 0, "files": inputs.get("source_files")},
+    }
+    if (
+        _role_canonical(report) != _role_canonical(expected)
+        or _role_canonical(result.get("steps", {})) != _role_canonical(steps)
+        or result.get("root_control_source") != inputs.get("root_control_source")
+        or result.get("machine") != ROUTER_MACHINE
+    ):
+        return failure
+    return []
+
+
 def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     """The strict findings of a complete router run: it must have run on aarch64; the spot check
     is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
@@ -8597,11 +9171,15 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         return EXIT_INFRA
-    findings = root_role_findings(
-        result or {},
-        counts["role_inputs"],
-        metadata=job.root_control == "sbox-installed-metadata",
-        adv12=job.root_control == "sbox-installed-adv12",
+    findings = (
+        release_native_findings(result or {}, counts["role_inputs"], run)
+        if job.root_control == RELEASE_NATIVE_CASE
+        else root_role_findings(
+            result or {},
+            counts["role_inputs"],
+            metadata=job.root_control == "sbox-installed-metadata",
+            adv12=job.root_control == "sbox-installed-adv12",
+        )
     )
     if not removed:
         findings.append("the owned namespace was not proven retired")
@@ -8614,7 +9192,9 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             "qualification": "UNQUALIFIED"
             if findings
             else (
-                "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
+                "NATIVE_RELEASE_PARTIAL_HOLD_COMPONENT_ONLY"
+                if job.root_control == RELEASE_NATIVE_CASE
+                else "INSTALLED_ARM_METADATA_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-metadata"
                 else "INSTALLED_ARM_ADV12_COMPONENT_ONLY"
                 if job.root_control == "sbox-installed-adv12"
@@ -8647,6 +9227,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "sbox-installed-role",
         "sbox-installed-metadata",
         "sbox-installed-adv12",
+        RELEASE_NATIVE_CASE,
     }:
         return router_role_main(label, job, link)
     link = link or RouterLink.default(job.target)
@@ -8744,6 +9325,7 @@ def _parser() -> argparse.ArgumentParser:
             "si9b-observe",
             "si9b-retire",
             "si9b-nohc-build",
+            RELEASE_NATIVE_CASE,
         ),
         default="",
     )

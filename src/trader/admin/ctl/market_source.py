@@ -5,7 +5,6 @@ payloads or ENTRY permission. Legacy judgment UTC and REST host times remain
 unmapped. No public frame/provider/sequence can be donated for installation.
 """
 
-import sys as _quality_sys
 from _thread import LockType
 from collections import deque as _nq_deque
 from collections.abc import Callable, Mapping
@@ -19,13 +18,11 @@ from types import (
     MappingProxyType,
     MemberDescriptorType,
     MethodType,
-    ModuleType,
 )
 from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from pydantic import BaseModel
 
-import trader_domain as _quality_parent
 from trader.adapters.binance import market_client as _quote_statistics_client_module
 from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient
@@ -215,10 +212,12 @@ from trader_domain.market_source import (
     _NativeQualityRun,
     _NativeQualityUpdate,
     _NativeQualityValidate,
+    _prepare_instrument_pass,
+    _prepare_quality_pass,
+    _prepare_schedule_pass,
     _ProducerCompletion,
     _ProducerInvocation,
     _ProducerSlot,
-    _QualityPassOperations,
     _RiskListingUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
@@ -847,10 +846,7 @@ class BinanceMarketSource:
         fact = next(row for row in facts if row.timeframe is timeframe)
         price = None
         if timeframe is Timeframe.M1:
-            read, code, namespace = _CONTRACT_CANDLE_READ_ROLE
-            if read.__code__ is not code or read.__globals__ is not namespace:
-                raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
-            price = read(store, symbol)
+            price = _CONTRACT_CANDLE_READ_ROLE[0](store, symbol)
         return OwnedSeries(
             InstrumentKey(segment, symbol),
             timeframe,
@@ -1071,18 +1067,6 @@ class BinanceMarketSource:
         return tuple(rows)
 
     def _instrument_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        function, code, home = _QUALITY_OPERATIONS_ROLE
-        if (
-            type(function) is not FunctionType
-            or function is not _quality_operations
-            or function.__code__ is not code
-            or function.__globals__ is not home
-            or function.__closure__ is not None
-            or function.__defaults__ is not None
-            or function.__kwdefaults__ is not None
-        ):
-            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-        operations = function()
         symbol = invocation.key[0]
         store = self._store()
         snapshot, links = store.snapshot(symbol), store.links(symbol)
@@ -1091,7 +1075,7 @@ class BinanceMarketSource:
             return ()
         observed = store._source_points.get(symbol, tracked)  # noqa: SLF001 - same original synchronous Store input
         return (
-            operations.prepare_instrument(
+            _prepare_instrument_pass(
                 symbol,
                 snapshot,
                 (links.top, links.mark, links.book),
@@ -1100,31 +1084,11 @@ class BinanceMarketSource:
         )
 
     def _schedule_updates(self, _invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
-        function, code, home = _QUALITY_OPERATIONS_ROLE
-        if (
-            type(function) is not FunctionType
-            or function is not _quality_operations
-            or function.__code__ is not code
-            or function.__globals__ is not home
-            or function.__closure__ is not None
-            or function.__defaults__ is not None
-            or function.__kwdefaults__ is not None
-        ):
-            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-        operations = function()
         keeper = self._hub_required()._schedule  # noqa: SLF001 - same original synchronous keeper
         schedule, mono = keeper._source_schedule, keeper._source_schedule_mono  # noqa: SLF001
-        if (
-            schedule is not None
-            and mono is not None
-            and OwnedSession is not operations.schedule_session_type()
-        ):
-            raise TypeError("the original schedule session constructor is required")
         sessions = () if schedule is None or mono is None else self._sessions()
         return (
-            operations.prepare_schedule(
-                schedule, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED, sessions
-            ),
+            _prepare_schedule_pass(schedule, mono, OriginalTimeBasis.HOST_UTC_UNMAPPED, sessions),
         )
 
     def _connection_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
@@ -1182,14 +1146,7 @@ class BinanceMarketSource:
 
     def _series_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         if invocation.callsite == "CandleStore.on_kline.contract_price":
-            operation, code, namespace = _CONTRACT_PRICE_UPDATE_ROLE
-            if (
-                operation is not _contract_price_update
-                or operation.__code__ is not code
-                or operation.__globals__ is not namespace
-            ):
-                raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
-            return operation(self, invocation)
+            return _contract_price_update(self, invocation)
         store = self._hub_required()._candle_store  # noqa: SLF001 - fixed native producer/controller private protocol
         terminal = None if store is None else store._source_series_terminal  # noqa: SLF001 - fixed native producer/controller private protocol
         if terminal is None or terminal[0] is not invocation:
@@ -1208,10 +1165,7 @@ class BinanceMarketSource:
             fact = next(row for row in facts if row.timeframe is frame)
             price = None
             if frame is Timeframe.M1:
-                read, code, namespace = _CONTRACT_CANDLE_READ_ROLE
-                if read.__code__ is not code or read.__globals__ is not namespace:
-                    raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
-                price = read(store, symbol)
+                price = _CONTRACT_CANDLE_READ_ROLE[0](store, symbol)
             rows.append(
                 _SeriesPassUpdate(
                     InstrumentKey(segment, symbol),
@@ -1241,19 +1195,7 @@ class BinanceMarketSource:
         candidate = store._quality_candidate  # noqa: SLF001 - fixed native producer/controller private protocol
         if candidate is None or store._quality_source_invocation is not invocation:  # noqa: SLF001 - fixed native producer/controller private protocol
             return ()
-        function, code, home = _QUALITY_OPERATIONS_ROLE
-        if (
-            type(function) is not FunctionType
-            or function is not _quality_operations
-            or function.__code__ is not code
-            or function.__globals__ is not home
-            or function.__closure__ is not None
-            or function.__defaults__ is not None
-            or function.__kwdefaults__ is not None
-        ):
-            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-        quality = function()
-        rows: list[_MarketUpdate] = [quality.prepare(candidate)]
+        rows: list[_MarketUpdate] = [_prepare_quality_pass(candidate)]
         invalidation = store.last_invalidation
         if invalidation is not None:
             rows.append(
@@ -4456,123 +4398,3 @@ def _contract_price_update(  # noqa: C901, PLR0911 -- Keep independent exact raw
         actual, connection=name, generation=stream["generation"], frame_sequence=frame.sequence
     )
     return (_SeriesContractPriceUpdate(value.key, value),)
-
-
-_CONTRACT_PRICE_UPDATE_ROLE = (
-    _contract_price_update,
-    _contract_price_update.__code__,
-    _contract_price_update.__globals__,
-)
-
-
-def _quality_operations() -> _QualityPassOperations:
-    if (
-        type(_quality_parent) is not ModuleType
-        or _quality_sys.modules.get("trader_domain") is not _quality_parent
-    ):
-        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-    _quality_home = vars(_quality_parent)
-    _quality_operation = None
-    for _quality_table_name, _quality_names in (
-        (
-            "_QUALITY_COPY_ORIGIN_OPERATIONS",
-            {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
-        ),
-        (
-            "_QUALITY_COPY_ORIGIN_DEFINITIONS",
-            {
-                "_quality_copy_function_role",
-                "_quality_copy_check_role",
-                "_quality_copy_parent_current",
-                "_quality_copy_declare",
-                "_quality_copy_require",
-            },
-        ),
-    ):
-        _quality_table = _quality_home.get(_quality_table_name)
-        if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
-            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-        _quality_seen = set()
-        for _quality_row in _quality_table:
-            if (
-                type(_quality_row) is not tuple
-                or len(_quality_row) != len(("name", "role"))
-                or type(_quality_row[0]) is not str
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            _quality_name, _quality_role = _quality_row
-            if (
-                _quality_name not in _quality_names
-                or _quality_name in _quality_seen
-                or type(_quality_role) is not tuple
-                or len(_quality_role)
-                != len(
-                    ("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems")
-                )
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            _quality_seen.add(_quality_name)
-            (
-                _quality_fn,
-                _quality_code,
-                _quality_namespace,
-                _quality_cells,
-                _quality_values,
-                _quality_defaults,
-                _quality_kwdefaults,
-                _quality_kwitems,
-            ) = _quality_role
-            if (
-                type(_quality_fn) is not FunctionType
-                or _quality_fn.__code__ is not _quality_code
-                or _quality_fn.__globals__ is not _quality_namespace
-                or _quality_namespace is not _quality_home
-                or _quality_fn.__closure__ is not _quality_cells
-                or type(_quality_values) is not tuple
-                or len(_quality_fn.__closure__ or ()) != len(_quality_values)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(
-                                getattr,
-                                _quality_fn.__closure__ or (),
-                                ("cell_contents",) * len(_quality_values),
-                            ),
-                        ),
-                        map(id, _quality_values),
-                    )
-                )
-                or _quality_fn.__defaults__ is not _quality_defaults
-                or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
-                or type(_quality_kwitems) is not tuple
-                # Each generator runs only when its iterable is not empty, exactly as before.
-                or (
-                    _quality_fn.__kwdefaults__
-                    and any(type(n) is not str for n in _quality_fn.__kwdefaults__)
-                )
-                or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
-                or (
-                    _quality_kwitems
-                    and any(
-                        (_quality_fn.__kwdefaults__ or {}).get(n) is not v
-                        for n, v in _quality_kwitems
-                    )
-                )
-                or _quality_home.get(_quality_name) is not _quality_fn
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            if _quality_name == "_require_quality_copy_origin":
-                _quality_operation = _quality_fn
-    if _quality_operation is None:
-        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-    return cast("_QualityPassOperations", _quality_operation())
-
-
-_QUALITY_OPERATIONS_ROLE = (
-    _quality_operations,
-    _quality_operations.__code__,
-    _quality_operations.__globals__,
-)

@@ -114,7 +114,6 @@ def _returned_root_flags(pair: list[object]) -> dict[str, bool]:
     }
     if type(before.market) is _OwnedMarket and type(after.market) is _OwnedMarket:
         result.update(
-            same_market_governing=before.market.governing is after.market.governing,
             same_market_observations=before.market.observations is after.market.observations,
             same_market_fences=before.market.fences is after.market.fences,
             same_market_native_quality=before.market.native_quality is after.market.native_quality,

@@ -146,6 +146,38 @@ def test_a_real_financial_winner_during_terminal_original_copy_stales_source_wit
     assert row.snapshot.top is None, "a pre-winner candidate must not be rebased onto the winner"
 
 
+def test_a_fence_closure_published_between_staging_and_cas_survives_the_row_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Copy-on-write lost-update protection: the row candidate is built from the staged Root's
+    # fences, so a closure published before the Root CAS must survive the install attempt.
+    world = native_world()
+    world.load()
+    repo = world.bundle.repository
+    sibling = "ETHUSDT"
+    finance = world.finance()
+    original = ContractRecord.model_validate
+    closed: list[bool] = []
+
+    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+        if not closed:
+            closed.append(True)
+            assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
+            repo._publication.release()
+            world.source.writer.close_control(MarketControlKind.LINK_LOST, symbols=(sibling,))
+        return original(value, **kwargs)
+
+    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+    _top(world)
+    assert closed == [True]
+    market = repo._capture_root().market
+    assert market is not None
+    assert source_module._market_blocked(market, _SourceFamily.INSTRUMENT, (sibling,))
+    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    assert row.snapshot.top is None, "a candidate from the older Root must not be installed"
+    assert world.finance() == finance
+
+
 def test_source_publication_stales_actual_inflight_financial_root_preparation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -170,7 +202,7 @@ def test_source_publication_stales_actual_inflight_financial_root_preparation(
     assert world.finance() == before
 
 
-def test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_identity() -> None:
+def test_ordinary_point_shares_unmodified_owned_rows_and_fences() -> None:
     world = native_world()
     world.load()
     repo = world.bundle.repository
@@ -182,7 +214,6 @@ def test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_ident
     after = repo._capture_root()
     assert after.market is not None
     assert after is not before
-    assert after.market.governing is before.market.governing
     assert after.market.observations.instruments[sibling] is original
     assert after.market.fences is before.market.fences
 
@@ -254,9 +285,9 @@ def test_copy_failure_before_source_swap_never_installs_the_candidate(
     world.load()
     repo = world.bundle.repository
     finance, clock = world.finance(), repo._capture_root().clock
-    # Since 5301590e44 an instrument update is copied through the issued raw pass
-    # (_QualityPassOperations.copy_row -> _copy_instrument_pass), not _copy_market_value.
-    # Fail inside that actual copy at its first model field read, which no role fences.
+    # An instrument update is copied through the raw pass
+    # (_copy_row_pass -> _copy_instrument_pass), not _copy_market_value.
+    # Fail inside that actual copy at its first model field read.
     original = domain_market_source._model_fields
     copy_code = domain_market_source._copy_instrument_pass.__code__
     failures: list[str] = []

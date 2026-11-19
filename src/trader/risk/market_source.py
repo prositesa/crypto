@@ -5,23 +5,17 @@ Inspection keeps historical originals; private closure lineage determines their
 association. This component does not implement the complete source ENTRY fence.
 """
 
-import sys as _quality_sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from types import FunctionType, MappingProxyType, ModuleType
+from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, cast
 
-import trader_domain as _quality_parent
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import BookPolicy, GlobalVerdict, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
-    _CONTRACT_SERIES_WITH_PRICE,
-    _CONTRACT_SERIES_WITH_PRICE_ROLE,
     _NATIVE_QUALITY_LEASE_DISCARD,
     _READ_NATIVE_QUALITY_OPERATIONS,
-    _SERIES_PASS_COPY,
-    _SERIES_PASS_COPY_ROLE,
     MarketControlKind,
     MarketSeriesSource,
     MarketSourceFrame,
@@ -37,6 +31,9 @@ from trader_domain.market_source import (
     _BookUpdate,
     _ConnectionUpdate,
     _copy_market_value,
+    _copy_quality_update,
+    _copy_row_pass,
+    _copy_series_pass,
     _InstrumentPassUpdate,
     _InstrumentUpdate,
     _InvalidationUpdate,
@@ -48,12 +45,12 @@ from trader_domain.market_source import (
     _NativeQualityUpdate,
     _ProducerCompletion,
     _ProducerInvocation,
-    _QualityPassOperations,
     _QualityPassUpdate,
     _QualityUpdate,
     _RiskListingUpdate,
     _SchedulePassUpdate,
     _ScheduleUpdate,
+    _series_with_contract_price,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
     _SeriesPassUpdate,
@@ -133,7 +130,6 @@ class _NativeQualityState:
 
 @dataclass(frozen=True, slots=True)
 class _OwnedMarket:
-    governing: object
     observations: _MarketRows
     fences: _MarketFence | _FenceIndex | None
     native_quality: _NativeQualityState | None
@@ -213,15 +209,7 @@ def _changed(rows: _MarketRows, update: _MarketUpdate) -> _MarketRows:  # noqa: 
         original = rows.series.get((update.key, Timeframe.M1))
         if original is None:
             raise ValueError("a scalar cannot fabricate a native series owner")
-        operation, code, namespace = _CONTRACT_SERIES_WITH_PRICE_ROLE
-        if (
-            operation is not _CONTRACT_SERIES_WITH_PRICE
-            or operation.__code__ is not code
-            or operation.__globals__ is not namespace
-            or namespace.get("_series_with_contract_price") is not operation
-        ):
-            raise TypeError("the defining original scalar projection is required")
-        point = _CONTRACT_SERIES_WITH_PRICE(original, update.value)
+        point = _series_with_contract_price(original, update.value)
         return replace(rows, series=_row_change(rows.series, (update.key, Timeframe.M1), point))
     if type(update) is _ListingUpdate:
         return replace(
@@ -385,7 +373,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(object(), rows, None, _NativeQualityState(None, _NativeQualityHistory())),
+            _OwnedMarket(rows, None, _NativeQualityState(None, _NativeQualityHistory())),
         )
         repository = self._repository
         with repository._publication:  # noqa: SLF001
@@ -465,11 +453,11 @@ class OwnedMarketController:
                     predecessor=fences,
                 )
             # Repeated identical head closure shares its unresolved cause, but
-            # still gets a new governing identity and Root, including ABA.
+            # still gets a new Root, including ABA.
             native = market.native_quality
             if native_history_block and native is not None:
                 native = _NativeQualityState(native.last_winner, None)
-            closed = _OwnedMarket(object(), rows, fences, native)
+            closed = _OwnedMarket(rows, fences, native)
             result = _Root(
                 latest.head,
                 latest.books,
@@ -497,7 +485,7 @@ class OwnedMarketController:
         if type(delta.updates) is tuple and any(
             type(item) is _NativeQualityUpdate for item in delta.updates
         ):
-            return _NQ_NATIVE_PUBLISH(self, owner, expected_root, delta)
+            return self._publish_native(owner, expected_root, delta)
         completed = delta.completion
         invocation = completed.invocation
         operations = invocation.operations
@@ -505,7 +493,6 @@ class OwnedMarketController:
             operations not in self._operations
             or not operations._valid(completed)  # noqa: SLF001
             or invocation.expected_root is not expected_root
-            or delta.updates is not completed.updates
             or type(delta.updates) is not tuple
         ):
             return MarketSourcePublishStatus.STALE
@@ -514,62 +501,17 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         rows = market.observations
         for patch in delta.updates:
+            owned: _MarketUpdate
             if type(patch) is _SeriesPassUpdate:
-                # The one checked terminal copy of a series pass; it may reuse only exactly
-                # equal bars of this actual owned row, rechecked live at this event.
-                series, code, home, cells, contents, defaults, kwdefaults, kwitems = (
-                    _SERIES_PASS_COPY_ROLE
-                )
-                if (
-                    series is not _SERIES_PASS_COPY
-                    or type(series) is not FunctionType
-                    or series.__code__ is not code
-                    or series.__globals__ is not home
-                    or series.__closure__ is not cells
-                    or len(series.__closure__ or ()) != len(contents)
-                    or not all(
-                        map(
-                            int.__eq__,
-                            map(
-                                id,
-                                map(
-                                    getattr,
-                                    series.__closure__ or (),
-                                    ("cell_contents",) * len(contents),
-                                ),
-                            ),
-                            map(id, contents),
-                        )
-                    )
-                    or series.__defaults__ is not defaults
-                    or series.__kwdefaults__ is not kwdefaults
-                    or kwitems
-                    or home.get("_SERIES_PASS_COPY") is not _SERIES_PASS_COPY
-                ):
-                    raise TypeError("the defining series pass copy is required")
-                rows = _changed(rows, series(rows.series, patch))
-                continue
-            function, code, home = _QUALITY_OPERATIONS_ROLE
-            operation = (
-                function
-                if (
-                    type(function) is FunctionType
-                    and function is _quality_operations
-                    and function.__code__ is code
-                    and function.__globals__ is home
-                    and function.__closure__ is None
-                    and function.__defaults__ is None
-                    and function.__kwdefaults__ is None
-                )
-                else None
-            )
-            owned = (
-                cast("Callable[[], _QualityPassOperations]", operation)().copy(patch)
-                if type(patch) is _QualityPassUpdate
-                else cast("Callable[[], _QualityPassOperations]", operation)().copy_row(patch)
-                if type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate
-                else _copy_market_value(patch, type(patch))
-            )
+                # The one strict terminal copy of a series pass; it reuses only exactly
+                # equal bars of this owned row.
+                owned = _copy_series_pass(rows.series, patch)
+            elif type(patch) is _QualityPassUpdate:
+                owned = _copy_quality_update(patch)
+            elif type(patch) is _InstrumentPassUpdate or type(patch) is _SchedulePassUpdate:
+                owned = _copy_row_pass(patch)
+            else:
+                owned = _copy_market_value(patch, type(patch))
             rows = _changed(rows, owned)
         # An ordinary row tick needs no new fence-history node. Only genuine
         # repair resolves its own matching previously closed association.
@@ -587,9 +529,6 @@ class OwnedMarketController:
                     predecessor=None,
                 ),
             )
-        governing = market.governing
-        if blocked or invocation.family is _SourceFamily.QUALITY:
-            governing = object()
         candidate = _Root(
             expected_root.head,
             expected_root.books,
@@ -597,7 +536,7 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(governing, rows, fences, market.native_quality),
+            _OwnedMarket(rows, fences, market.native_quality),
         )
         repository = self._repository
         if invocation.family is _SourceFamily.RISK_LISTING:
@@ -654,12 +593,9 @@ class OwnedMarketController:
             return MarketSourcePublishStatus.STALE
         native = market.native_quality
         rows = market.observations
-        native_kind, _native_run, native_validate, _native_lease = native_metadata
-
+        native_validate = native_metadata[2]
         if (
             _market_blocked(market, _SourceFamily.QUALITY, ("*",))
-            or type(owner) is not native_kind
-            or vars(native_kind).get("_validate_native_quality_update") is not native_validate
             or not native_validate(owner, invocation, native_update)
             or native is None
             or native.continuation is None
@@ -669,11 +605,6 @@ class OwnedMarketController:
         publication = copy_native_quality_pass(native_update.publication)
         history = _copy_native_history(native_update.post_history)
         native = _NativeQualityState(_AcceptedNativeQuality(publication, history), history)
-        native_ready = native_validate(owner, invocation, native_update)
-        native_final = _native_completion_lease(
-            owner, invocation, completed, updates, native_metadata
-        )
-        native_ready = native_ready and native_final is not None
         native_check = native_lease[1]
         # An ordinary row tick needs no new fence-history node. Only genuine
         # repair resolves its own matching previously closed association.
@@ -691,9 +622,6 @@ class OwnedMarketController:
                     predecessor=None,
                 ),
             )
-        governing = market.governing
-        if blocked or family is _SourceFamily.QUALITY:
-            governing = object()
         candidate = _Root(
             expected_root.head,
             expected_root.books,
@@ -701,28 +629,27 @@ class OwnedMarketController:
             expected_root.contexts,
             expected_root.records,
             expected_root.clock,
-            _OwnedMarket(governing, rows, fences, native),
+            _OwnedMarket(rows, fences, native),
         )
-        result = _store_native_candidate(
-            native_lease, expected_root, candidate, (native_ready, native_check)
-        )
+        result = _store_native_candidate(self._repository, expected_root, candidate, native_check)
         _discard_native_attempt(native_lease)
         return result
 
 
 def _store_native_candidate(
-    lease: "_NativeOperationLease",
+    repository: "NativeRiskRepository",
     expected_root: "_Root",
     candidate: "_Root",
-    final: tuple[bool, Callable[[], bool]],
+    native_check: Callable[[], bool],
 ) -> MarketSourcePublishStatus:
-    native_ready, native_check = final
-    store, publication = lease[6], lease[7]
-    with publication:
-        # First establish original storage and native string keys. The lookup
-        # and store below do not call a live descriptor/hash/equality protocol.
-        if native_ready and native_check() and store.get("_root") is expected_root:
-            store["_root"] = candidate
+    """Copy-on-write install: the claimed invocation is current and the Root unchanged.
+
+    The candidate was built from ``expected_root``'s rows, fences and native quality, so the
+    pointer CAS under the publication lock refuses a lost update over a newer Root.
+    """
+    with repository._publication:  # noqa: SLF001 - actual same-root controller
+        if native_check() and repository._root is expected_root:  # noqa: SLF001
+            repository._root = candidate  # noqa: SLF001
             return MarketSourcePublishStatus.PUBLISHED
         return MarketSourcePublishStatus.STALE
 
@@ -734,25 +661,15 @@ def _native_completion_lease(
     updates: object,
     metadata: _NativeQualityOperations,
 ) -> "_NativeOperationLease | None":
-    kind, run, validate, lease = metadata
-    if (
-        type(owner) is not kind
-        or vars(kind).get("_run_native_quality") is not run
-        or vars(kind).get("_validate_native_quality_update") is not validate
-    ):
-        return None
-    return lease(owner, invocation, completed, updates)
+    return metadata[3](owner, invocation, completed, updates)
 
 
 def _discard_native_attempt(lease: "_NativeOperationLease") -> None:
     lease[_NATIVE_QUALITY_LEASE_DISCARD]()
 
 
-_NQ_NATIVE_PUBLISH: Callable[
-    [OwnedMarketController, object, object, _MarketDelta], MarketSourcePublishStatus
-] = vars(OwnedMarketController)["_publish_native"]
-
-
+# SHIM-UNTIL-S17: paper_contract_prices and admin/ctl/market_source (S05) unpack these
+# (name, function, Code, globals) rows; plain DATA, no checker here.
 _CONTRACT_FENCE_ORIGINALS = tuple(
     (name, operation, operation.__code__, operation.__globals__)
     for name in ("_market_blocked", "_compact_fences", "_index_blocked", "_covers")
@@ -776,117 +693,4 @@ _CONTRACT_REDUCER_ROLES = tuple(
         "_covers",
     )
     for operation in (cast("FunctionType", globals()[name]),)
-)
-
-
-def _quality_operations() -> _QualityPassOperations:
-    if (
-        type(_quality_parent) is not ModuleType
-        or _quality_sys.modules.get("trader_domain") is not _quality_parent
-    ):
-        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-    _quality_home = vars(_quality_parent)
-    _quality_operation = None
-    for _quality_table_name, _quality_names in (
-        (
-            "_QUALITY_COPY_ORIGIN_OPERATIONS",
-            {"_declare_quality_copy_origin", "_require_quality_copy_origin"},
-        ),
-        (
-            "_QUALITY_COPY_ORIGIN_DEFINITIONS",
-            {
-                "_quality_copy_function_role",
-                "_quality_copy_check_role",
-                "_quality_copy_parent_current",
-                "_quality_copy_declare",
-                "_quality_copy_require",
-            },
-        ),
-    ):
-        _quality_table = _quality_home.get(_quality_table_name)
-        if type(_quality_table) is not tuple or len(_quality_table) != len(_quality_names):
-            raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-        _quality_seen = set()
-        for _quality_row in _quality_table:
-            if (
-                type(_quality_row) is not tuple
-                or len(_quality_row) != len(("name", "role"))
-                or type(_quality_row[0]) is not str
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            _quality_name, _quality_role = _quality_row
-            if (
-                _quality_name not in _quality_names
-                or _quality_name in _quality_seen
-                or type(_quality_role) is not tuple
-                or len(_quality_role)
-                != len(
-                    ("fn", "code", "home", "cells", "contents", "defaults", "kwdefaults", "kwitems")
-                )
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            _quality_seen.add(_quality_name)
-            (
-                _quality_fn,
-                _quality_code,
-                _quality_namespace,
-                _quality_cells,
-                _quality_values,
-                _quality_defaults,
-                _quality_kwdefaults,
-                _quality_kwitems,
-            ) = _quality_role
-            if (
-                type(_quality_fn) is not FunctionType
-                or _quality_fn.__code__ is not _quality_code
-                or _quality_fn.__globals__ is not _quality_namespace
-                or _quality_namespace is not _quality_home
-                or _quality_fn.__closure__ is not _quality_cells
-                or type(_quality_values) is not tuple
-                or len(_quality_fn.__closure__ or ()) != len(_quality_values)
-                # The same exact identity test at C level: equal id() of two live objects is `is`.
-                or not all(
-                    map(
-                        int.__eq__,
-                        map(
-                            id,
-                            map(
-                                getattr,
-                                _quality_fn.__closure__ or (),
-                                ("cell_contents",) * len(_quality_values),
-                            ),
-                        ),
-                        map(id, _quality_values),
-                    )
-                )
-                or _quality_fn.__defaults__ is not _quality_defaults
-                or _quality_fn.__kwdefaults__ is not _quality_kwdefaults
-                or type(_quality_kwitems) is not tuple
-                # Each generator runs only when its iterable is not empty, exactly as before.
-                or (
-                    _quality_fn.__kwdefaults__
-                    and any(type(n) is not str for n in _quality_fn.__kwdefaults__)
-                )
-                or len(_quality_fn.__kwdefaults__ or {}) != len(_quality_kwitems)
-                or (
-                    _quality_kwitems
-                    and any(
-                        (_quality_fn.__kwdefaults__ or {}).get(n) is not v
-                        for n, v in _quality_kwitems
-                    )
-                )
-                or _quality_home.get(_quality_name) is not _quality_fn
-            ):
-                raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-            if _quality_name == "_require_quality_copy_origin":
-                _quality_operation = _quality_fn
-    if _quality_operation is None:
-        raise TypeError("QUALITY_COPY_DEFINING_ORIGIN_REQUIRED")
-    return cast("_QualityPassOperations", _quality_operation())
-
-
-_QUALITY_OPERATIONS_ROLE = (
-    _quality_operations,
-    _quality_operations.__code__,
-    _quality_operations.__globals__,
 )

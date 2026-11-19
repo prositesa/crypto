@@ -3164,7 +3164,10 @@ async def _fresh_actual_manual_funding(
     _mark_preparation(timeline, "fresh_validation_return")
 
 
-@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+# Remedy V: a QUALITY pass or an owned Clock probe is a non-restricting refresh,
+# accepted by the closed volatile predicate (test_genuine_decision_accepts_volatile_
+# refresh_in_every_write_window). Only the restricting invalidation stays Stale.
+@pytest.mark.parametrize("metadata_change", ["invalidate"])
 def test_genuine_prewrite_metadata_stale_has_no_full_retires_and_recollects_current_decision(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
 ) -> None:
@@ -3336,7 +3339,7 @@ def _actual_negative_work_retired(case: InitialCase, work: NativePaperWork) -> N
     assert not case.runtime._job.uncollected
 
 
-@pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
+@pytest.mark.parametrize("metadata_change", ["invalidate"])
 def test_genuine_stale_refusal_matrix_retires_without_recollection(
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
 ) -> None:
@@ -3408,6 +3411,201 @@ def test_genuine_stale_refusal_matrix_retires_without_recollection(
                             stale.set()
                             full.set()
                             await _join_stale_subject(subject, errors[0] if errors else None)
+
+    asyncio.run(scenario())
+
+
+class _VolatileWindows:
+    """Hold the first DECISION at three actual windows; observe only, never replace.
+
+    prewrite: original _publish_native_decision entry, before its pre-write check.
+    committed: _account_physical entry, after the FULL COMMIT, before accounting.
+    accounted: _account_physical return, before the caller's post-FULL check.
+    """
+
+    def __init__(self) -> None:
+        self.publish = PaperRepository._publish_native_decision
+        self.account = native_work.NativePaperRiskRepository._account_physical
+        self.decide = RiskEngine._decide
+        self.loop = asyncio.get_running_loop()
+        self.reached = {name: asyncio.Event() for name in ("prewrite", "committed", "accounted")}
+        self.release = {name: threading.Event() for name in self.reached}
+        self.selected: list[NativePaperWork] = []
+        self.returns: list[tuple[NativePaperWork, object]] = []
+        self.decisions: list[int] = []
+
+    def _hold(self, name: str) -> None:
+        if self.reached[name].is_set():
+            return
+        self.loop.call_soon_threadsafe(self.reached[name].set)
+        assert self.release[name].wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000), f"bounded {name} gate"
+
+    def started(self, actual: CodeType, _offset: int) -> None:
+        if actual is self.decide.__code__:
+            self.decisions.append(len(self.decisions))
+            return
+        work = sys._getframe(1).f_locals["work"]
+        if type(work) is not NativePaperWork or work._kind is not NativePaperWorkKind.DECISION:
+            return
+        if actual is self.publish.__code__ and not self.selected:
+            self.selected.append(work)
+        if self.selected and work is self.selected[0]:
+            self._hold("prewrite" if actual is self.publish.__code__ else "committed")
+
+    def returned(self, actual: CodeType, _offset: int, value: object) -> None:
+        work = sys._getframe(1).f_locals["work"]
+        if type(work) is not NativePaperWork or work._kind is not NativePaperWorkKind.DECISION:
+            return
+        if actual is self.publish.__code__:
+            assert len(self.returns) < 8, "bounded original decision return census exceeded"
+            self.returns.append((work, value))
+        elif self.selected and work is self.selected[0]:
+            self._hold("accounted")
+
+
+@contextmanager
+def _genuine_decision_volatile_gates() -> Iterator[_VolatileWindows]:
+    windows = _VolatileWindows()
+    codes = (windows.publish.__code__, windows.account.__code__)
+    monitor = sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    events = monitor.events
+    monitor.use_tool_id(tool, "genuine-decision-volatile-windows")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, events.PY_START, windows.started) is None
+        assert monitor.register_callback(tool, events.PY_RETURN, windows.returned) is None
+        for code in codes:
+            monitor.set_local_events(tool, code, events.PY_START | events.PY_RETURN)
+        monitor.set_local_events(tool, windows.decide.__code__, events.PY_START)
+        yield windows
+    finally:
+        subject_error = sys.exception()
+        for event in windows.release.values():
+            event.set()
+        try:
+            for code in (*codes, windows.decide.__code__):
+                monitor.set_local_events(tool, code, 0)
+            monitor.register_callback(tool, events.PY_START, None)
+            monitor.register_callback(tool, events.PY_RETURN, None)
+            monitor.free_tool_id(tool)
+            assert PaperRepository._publish_native_decision is windows.publish
+            assert native_work.NativePaperRiskRepository._account_physical is windows.account
+            assert RiskEngine._decide is windows.decide
+            assert tuple(monitor.get_tool(index) for index in range(6)) == before
+        except Exception:
+            if subject_error is None:
+                raise
+
+
+async def _advance_genuine_refresh(
+    actual: system_cases._ActualSettingChain, case: InitialCase
+) -> None:
+    """One original legacy QUALITY pass and one owned Clock probe; no financial change."""
+    source = actual.original.plans._owned().market
+    hub = source._hub_required()
+    assert hub._store._source_operations._sink is source
+    assert source._controller is case.owner.market_source()
+    before = case.owner._capture_root()
+    passes = hub._publisher.passes
+    hub._publisher.run_pass()
+    assert hub._publisher.passes == passes + 1
+    assert await case.clock.service.refresh_once() is ClockRefreshResult.INSTALLED
+    current = case.owner._capture_root()
+    assert current.market is not before.market
+    assert current.clock is not before.clock
+    assert current.head == before.head
+    assert all(
+        getattr(current, name) is getattr(before, name)
+        for name in ("books", "receipts", "contexts", "records")
+    )
+
+
+async def _one_accepted_volatile_full(
+    case: InitialCase, windows: _VolatileWindows, intake: object, prior: tuple[object, ...]
+) -> None:
+    """One collection, one FULL consumed by its caller; the accounted children retained."""
+    answer = getattr(intake, "answer", None)
+    assert answer is not None
+    assert answer.approval is not None, answer.verdict
+    answer.approval.verify()
+    assert windows.decisions == [0], "one collection, no Retry"
+    (work,) = windows.selected
+    assert [pair[0] for pair in windows.returns] == [work]
+    result = windows.returns[0][1]
+    assert type(result) is PaperDecisionCalculation
+    assert result.after is not None
+    assert type(result.result) is Committed
+    accounted, current = work._accounted_root, case.owner._capture_root()
+    assert accounted is not None
+    assert work._accounted_lineage is not None
+    assert work._accounted_lineage.root is accounted
+    assert all(
+        getattr(current, name) is getattr(accounted, name)
+        for name in ("books", "receipts", "contexts", "records")
+    )
+    assert current.clock is not accounted.clock
+    assert current.market is not accounted.market
+    assert work._consumed
+    assert not case.owner._closed
+    assert case.runtime.repository is case.owner
+    assert not case.owner._works
+    assert not case.runtime._job.uncollected
+    after = await physical_census(case)
+    added = [row for row in after[1] if row not in prior[1]]
+    assert [row[1] for row in added] == [PAPER_RISK_EVENT_KIND]
+
+
+def test_genuine_decision_accepts_volatile_refresh_in_every_write_window(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A QUALITY pass and an owned Clock probe in each window never revoke or Stale.
+
+    Removing V from the pre-write check makes the first return a no-effect Stale;
+    removing it from G7 or the post-FULL check revokes the runtime.
+    """
+
+    async def scenario() -> None:
+        errors: list[BaseException] = []
+        with _preserve_stale_control_error(errors):
+            async with (
+                read_cases._active_case(initial_inputs, monkeypatch) as active,
+                system_cases._actual_setting_chain(
+                    active, initial_inputs, observe_cost=False
+                ) as actual,
+            ):
+                case, original = (active.case, actual.original)
+                await _fresh_actual_manual_funding(actual, case)
+                prior = await physical_census(case)
+                with _genuine_decision_volatile_gates() as windows:
+                    reached, release = windows.reached, windows.release
+                    selected = windows.selected
+                    subject = asyncio.create_task(
+                        original.intake.evaluate(
+                            original.intent,
+                            actor_cases._ActualPaperOccupancy(actual.records).occupied(
+                                original.intent
+                            ),
+                        )
+                    )
+                    try:
+                        for window in ("prewrite", "committed", "accounted"):
+                            await read_cases._stage(case, reached[window], subject)
+                            (work,) = selected
+                            assert work._task is subject
+                            assert (work._accounted_root is None) is (window != "accounted")
+                            await _advance_genuine_refresh(actual, case)
+                            release[window].set()
+                        intake = await subject
+                    except BaseException as error:
+                        errors.append(error)
+                        raise
+                    finally:
+                        for event in release.values():
+                            event.set()
+                        await _join_stale_subject(subject, errors[0] if errors else None)
+                await _one_accepted_volatile_full(case, windows, intake, prior)
 
     asyncio.run(scenario())
 

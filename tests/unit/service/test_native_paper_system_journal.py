@@ -521,9 +521,14 @@ async def _actual_setting_chain(
     *,
     observe_cost: bool = True,
     observe_pages: bool = False,
+    emitting: bool = False,
 ) -> AsyncIterator[_ActualSettingChain]:
     async with actor_cases._controlled_manual_chain(
-        active, initial, observe_cost=observe_cost, observe_pages=observe_pages
+        active,
+        initial,
+        observe_cost=observe_cost,
+        observe_pages=observe_pages,
+        emitting=emitting,
     ) as original:
         case = active.case
         records = NativePaperOrderRecords(case.runtime, original.admission)
@@ -647,7 +652,7 @@ def test_genuine_manual_p4_system_setting_publishes_full_and_original_outcome_on
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
         ):
             original = actual.original
             case = active.case
@@ -745,7 +750,7 @@ def test_genuine_setting_observer_cancel_after_full_retains_install_and_sent_deb
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
         ):
             original = actual.original
             key = DispatchKey(original.intent.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
@@ -873,7 +878,7 @@ def test_genuine_created_system_origin_is_readonly_current_machine_data(
     async def scenario() -> None:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -1042,7 +1047,7 @@ def test_genuine_created_system_closes_and_reopens_same_sqlite_for_original_o2_o
     async def create() -> tuple[DispatchRecord, PaperSaved, tuple[tuple[str, PaperRiskEvent], ...]]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -1549,7 +1554,7 @@ def test_genuine_leverage_outcome_closes_sqlite_and_restores_same_paired_history
     async def commit_setting() -> tuple[PaperSaved, bytes, bytes, object, object]:
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
-            _actual_setting_chain(active, initial_inputs) as actual,
+            _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
         ):
             original = actual.original
             assert original.intent.origin is IntentOrigin.MANUAL
@@ -1926,7 +1931,7 @@ async def _exercise_genuine_system_source_error(
 ) -> None:
     async with (
         read_cases._active_case(initial_inputs, monkeypatch) as active,
-        _actual_setting_chain(active, initial_inputs) as actual,
+        _actual_setting_chain(active, initial_inputs, emitting=True) as actual,
     ):
         original = actual.original
         deadline = active.case.paper.owner.clock.monotonic_ns() + FUNCTIONAL_NS

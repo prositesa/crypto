@@ -816,6 +816,8 @@ they stay where Claude Code keeps them and on claude.ai.
 
 2026-11-14 repeated safety-check roles: Bind repeated guards to their owned control-flow role, order and adjacency, including after awaited cleanup. Mutation controls must accept the healthy baseline first and reject moved or neutralized guards without changing raw capability findings.
 
+- A hostile inherited `__new__` fixture may leave CPython's native constructor slot changed after the Python attribute is removed. Isolate that real class mutation in an original bounded child, retain its refusal/effect/FD observations, and keep healthy-before/after controls in the pristine parent. Namespace restoration is not a native-slot-reset proof; never repair C memory, reload product definitions or weaken the source guard to make the fixture pass.
+
 2026-11-17 Core fixture and retained-absence lessons: An async fixture opens and closes a real synchronous Core/Store context through retained off-loop work. Observer cancellation must drain the same worker and close the same manager once before propagation; keep the original Store off-loop guard, assertions, DATA and functional budgets. This fixture lesson follows the already-recorded fix75c8f6b4b6; it is not retroactive same-fix-commit credit. A binding census and its validation use the SAME missing-value sentinel: absence is distinct from an explicit None or donated global. Fix a mismatched default, never remove the protected name, learn a new expected value or treat absence as permission. When many cases fail at one shared startup boundary, run one existing healthy control after the concrete repair before dispatching the other failed cases; preserve every earlier failure and passing receipt.
 
 - A newly admitted provider canary withdraws only its prior provider/account/model readiness before sending. A successful completion revalidates the SAME original native STATUS receipt identity and the live installation/session/account/model/context/deadline before restoring readiness. Refusing readiness preserves the original budget debit, journaled completion, visible owner errors and pending/future retirement; a retired or replaced receipt never gains a legacy fallback.
@@ -974,11 +976,52 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 
 - A resumed context must authenticate the nested delegates its original body calls, including class and instance shadows, before dispatch. A held-source fallback uses only a reauthenticated original refusal path or its pre-await fixed held exception; it never invokes the changed delegate. AST guards for a specific contextmanager validate that exact decorator without relaxing the generic decorator ban. Changed finite source-table inputs keep their original prefix/order and gain only the owned suffix.
 
+- Authenticate a selected source verifier BEFORE its first dynamic lookup/call. Use a finite
+  independent declaring/importer witness for its class binding, function, CodeType, globals,
+  closure and actual receiver; invoking the verifier to prove itself is already too late.
+  Preserve original generic matchers and qualify the actual consumer again after protected
+  awaits. This finite ASGI proof grants no standalone or all-heap authority.
+
+- Before a negative `__code__` assignment, measure both original and donor closure/freevars,
+  argument kind and native flags. Python 3.14 includes `CO_METHOD` and `CO_HAS_DOCSTRING`;
+  compile a compatible literal at the proper module/class scope with the proper docstring,
+  never fabricate flags. Install only bounded recording DATA in the actual defining globals
+  and restore the original key/value or absence before the genuine healthy control.
+
+- An original ASGI Runtime may handle a typed pre-entry HOLD and return fixed 503 normally.
+  Follow that actual outer control flow; observe the original refusal error argument without
+  replacing the method when an identity witness is needed. Do not demand an escaped error or
+  claim that an unreached body primary ran. Keep actual primary, no-second-start and physical
+  task/FD retirement oracles, and keep source checks separate from runtime acceptance.
+
+- Before an import-time origin capsule captures function globals, every consumed module
+  binding must already have its final declared value. Compile the actual original function
+  CodeType and inspect its complete co_names against the finite module declaration graph;
+  reject forward definitions and later rebindings, including fallback/admission delegates.
+  Topologically reorder the SAME capsule statements, preserving their full expression census
+  and function bodies. Never accept an undefined sentinel, add a matcher exclusion or recapture
+  current values at request time to repair bad initialization. Prove original/normalized
+  positives and same-raw forward-order mutants, then qualify the actual failed healthy path.
+
 2026-11-13 pipe-reader fixture cleanup: retire only the original untransferred stdin writer before awaiting its reader peer; the reader closes its own descriptor. Preserve the first subject failure through secondary cleanup and always join retained tasks. Fixture-induced EOF never proves native helper completion or clears production debt; prove this with a real-pipe control and keep original timeouts/assertions.
 
 2026-11-13 failure-only fixture observability: preserve the exact first failure and capture only bounded task state, structural frames and closed labels before cleanup changes the evidence. Keep exception text, locals and raw private requests out of observations. An observer runs after failure and cannot be credited as its cure; retain the original timeouts, assertions and actual failed receipts.
 
 - A negative native-cleanup fixture must reach an actual grant/session before its HOLD oracle. Keep the original preflight frame budget when shortening only a later cleanup fault: one shared frame setting may cover genuine source checks before the target exists. Preserve the cleanup bound and all product limits, add explicit subject-reach witnesses, and retain earlier pre-subject failures as failures rather than relabeling them as successful negative tests.
+
+2026-11-14 package-resource ownership: retain original cleanup/native operations and actual field access before IO, and use those retained operations after source refusal. Protect every acquired FD through constructor/receipt allocation failures and seal the consumed internal __new__/__init__ hooks before invocation. Attempt all owned retirement, preserve the first failure and cleanup debt, and qualify these paths with actual open/read interposition plus healthy restoration; never dispatch a changed cleanup alias after detecting it.
+
+
+2026-11-14 static-portal architecture fixtures: A generic plain-function selector remains strict.
+Select the original _Input.of classmethod and PortalSecurity.static contextmanager only through
+their two finite exact decorator contexts. Match raw app findings against the existing APP and
+DISABLE rows, and security findings against its existing HTTP policy row; a similarly named
+grant table is not interchangeable. Check the actual original scanner/table path before claiming
+same-RAW causal proof. Correct the fixture without adding permissions or changing product bodies.
+
+A finite decorated selector keeps the original empty type-parameter guard and complete
+sync-plus-async duplicate-name census. Permit only its exact original decorator, and
+require the selected original synchronous declaration; causal controls cover each guard.
 
 
 2026-11-14 actual market observer failures: Observe each native writer mode on the original

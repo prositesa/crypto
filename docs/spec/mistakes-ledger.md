@@ -647,6 +647,76 @@ Before-edit claimcc1b9/actualdiagnosisaf9/Gate independent source cross-check se
 
 The HTTP role-data fixture repair on0e5f retained actual diagnostics healthy1 cf1ff and remaining73 b015 as separate receipts; it did not record its new global-closure defect class in AGENTS in the same repair commit. This documentation-only follow-up adds the missing finite fixture lesson in section4: compare every replaced DATA binding with its declaring-source globals before first healthy execution, derive only the bounded ASGI companion from the original with all other bindings fixed, and retain separate native UID1001/1002/1003 positive-cohort debt. Existing lesson47 remains intact. No product source, permission, API, closure credit, test replay, gate waiver or general resealing permission is added. Original whole/healthy failures and the actual1+73 receipts keep their original source identities.
 
+### 2026-11-14 follow-up: first verifier dispatch and native code donors
+
+The source repair f3da102060 was already committed and pushed before the explicit two-file
+lesson companion arrived. This follow-up preserves that history; it receives no same-fix
+commit credit and changes no product specification, source guard, matcher or permission.
+
+Independent source review f6cb21 found that http_source_check invoked _Definition.check
+before authenticating that selected verifier. Review59ae2 found one-cell donor code assigned
+to zero-cell originals and a pre-entry guard-code oracle that expected an escaped error even
+though original Runtime handles it with SAFE503. These were source findings, not measured
+runtime failures. The raw declaring/importer witness now checks class/function/code/globals/
+closure and finite receiver origins before first dispatch; generic matcher bodies remain
+byte-exact. Genuine ASGI alias/code controls keep primary, zero-foreign, restoration and
+physical retirement observations.
+
+The compile-only preflight e71a14 also refused different native CO_METHOD/CO_HAS_DOCSTRING
+flags. Proper literal module/class donors and docstrings now match the original freevars,
+flags and argument counts without CodeType flag fabrication; final proof ea748386 is source
+compilation only. Current static4 b45a0998 and qualified original pure-AST883db pass; CPdd0182
+freezes source f3da102060 with whole-module inverses, prior85 qualification and18 new cases.
+All103 remain UNRUN; independent delta/current pre-gate/actual ASGI/native/default/fullPhase6
+acceptance remain open. Earlier static, AST-selector, code-flag and preparation refusals are
+retained at arabic-http-verifier-first-call-author-v1. The corresponding finite rules are
+added in AGENTS section4 here, without an acceptance or general resealing claim.
+
+### 2026-11-14 Phase6: origin capsules captured undeclared module bindings
+
+Actual DIAG-P6-ARABIC-HTTP-FIRST1-A on frozen f3da102060 failed the one original
+static-local-after-Core-close case, 0PASS1FAIL/CLEAN (ROOTec4d15c7; pytest6.13s).
+_HTTP_STATIC_CHECK.original refused before asset lookup; its fallback then refused through
+_HTTP_REQUEST_REFUSED.original. Original source review329e/currentPG90 were bounded source
+checks and did not prove successful healthy initialization. No remaining102 were launched.
+
+Root compile-only diagnosis28692885 found exactly five forward captures: REQUEST_REFUSED
+before PUBLIC_REFUSED, REQUEST_FAILED before PUBLIC_FAILED, ADMIT before STATIC_METADATA,
+STATIC_CHECK before ASSET_CHECK and STATIC_SELECT before ASSET_SELECT. _Operation.of had
+correctly retained the then-absent global, so the unchanged identity matcher later refused.
+The source repair reorders the same22 capsule expressions with every product function/class
+body unchanged. A finite native CodeType.co_names/module-binding graph checks all15 local
+capsules, original/normalized source and five same-raw forward-order mutants. The matcher,
+namespace identity and exclusion rules stay byte-exact; no sentinel acceptance or request-time
+recapture is allowed. The automated graph and this AGENTS rule are in the same repair commit.
+
+Whole inverses, old103 payloads and fixed-input qualification remain required. Repaired
+source-only checks are not a runtime cure: the original failed1 must run first under Root's
+next window, then uncollected/new/concretely affected scope. Native/default/TLS/cohort/full
+phase acceptance remains open, and the actual failure and earlier static/source evidence
+are retained at arabic-http-actual1-operation-order-source2-author-v1 and the original receipt.
+
+
+### 2026-11-14 Root: static architecture callers selected the wrong decorator and grant table
+
+Original HTTP remaining108 on54165 was RED92PASS16FAIL/CLEAN7b789805. All16 failures were in
+architecture controls: seven selected a genuine classmethod with a plain-function helper, one
+did the same for a contextmanager, and eight used the browser-policy table for app imports/POST
+instead of the existing APP+DISABLE rows. The narrow repair keeps the generic selector, scanner,
+all original grants, all product bodies and actual HTTP test payloads unchanged. It selects only
+the two exact decorated contexts and existing identity-owned rows for the measured subject, with
+causal decorator drift and no-new-authority controls. Original failure receipts and passing92
+remain source-specific. Static/runtime acceptance of this correction is pending at source edit;
+evidence is under portal-http-runtime-next-v1/arabic-http-actual16-architecture1-author-v1.
+
+Independent review of frozen6455/e701 found the decorated helper omitted the original
+type-parameter guard and counted only synchronous declarations. This bounded source finding
+remains recorded as OPEN on that source. The correction preserves the generic helper, counts
+both native AST declaration kinds, requires the single synchronous original and empty type
+parameters, and adds paired type-parameter, async-duplicate and async-only mutants. No product,
+original grant or actual HTTP payload changed. Static/source review and actual runtime remain
+separate; the public-template alias blocker still prevents new full-snapshot gate preparation.
+
 
 ### 2026-11-14 Root: two market metadata observers assumed an unexecuted call and live return local
 

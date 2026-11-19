@@ -43,6 +43,10 @@ _ABSENT: Final = object()
 _CUSTODY: Final = DeviceCustody
 _POLICY: Final = retained.PortalRequestPolicy
 _FACTS: Final = retained.RequestFacts
+# Immutable builtin constructors are independent of mutable exception-subclass storage.
+_NATIVE_ERROR_BASE: Final = RuntimeError
+_NATIVE_ERROR_NEW: Final = RuntimeError.__new__
+_NATIVE_ERROR_INIT: Final = BaseException.__init__
 
 
 class AdmissionReason(StrEnum):
@@ -135,6 +139,23 @@ class _Definition:
             raise _SourceHeldError
 
 
+# This raw declaring capsule never calls the verifier it authenticates. The
+# ASGI importer retains this table binding only after this module is complete.
+_HTTP_DEFINITION_ORIGIN: Final = (
+    _Definition,
+    type.__getattribute__(_Definition, "__mro__"),
+    tuple(type.__getattribute__(_Definition, "__dict__").items()),
+    _Definition.check,
+    _Definition.check.__code__,
+    _Definition.check.__globals__,
+    tuple(
+        (key, _Definition.check.__globals__.get(key, _ABSENT))
+        for key in _Definition.check.__code__.co_names
+    ),
+    _Definition.check.__closure__,
+)
+
+
 _OPERATIONS: Final = MappingProxyType(
     {
         name: _Definition.of(_CUSTODY, name)
@@ -221,6 +242,22 @@ class PortalSecurity:
             definition.check()
         if retained.PortalRequestPolicy is not _POLICY or retained.RequestFacts is not _FACTS:
             raise _SourceHeldError
+        if (
+            CustodyHeldError is not _HTTP_STATIC_ERRORS[-1][0]
+            or type(CustodyHeldError) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(CustodyHeldError, "__mro__")
+            != (CustodyHeldError, RuntimeError, Exception, BaseException, object)
+            or any(
+                name in type.__getattribute__(CustodyHeldError, "__dict__")
+                for name in ("__new__", "__init__")
+            )
+        ):
+            raise _SourceHeldError
+        static_held = _NATIVE_ERROR_NEW(CustodyHeldError, "PORTAL_STATIC_SOURCE_HELD")
+        _NATIVE_ERROR_INIT(static_held, "PORTAL_STATIC_SOURCE_HELD")
         try:
             native_policy = _POLICY(policy.host, policy.allowed_clients)
         except (ValueError, TypeError):
@@ -409,6 +446,93 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             hold()
 
+    def _static_error_current(self) -> CustodyHeldError:
+        """A fresh operation-local error; no owner retains request traceback history."""
+        if type(self) is not PortalSecurity:
+            raise _SourceHeldError
+        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
+        if (
+            type(error_class) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(error_class, "__mro__")
+            != (error_class, RuntimeError, Exception, BaseException, object)
+        ):
+            raise _SourceHeldError
+        # Native allocation never dispatches a mutable subclass constructor. Class
+        # storage is inspected only after an independent typed error exists.
+        held_error = _NATIVE_ERROR_NEW(
+            cast("type[CustodyHeldError]", error_class), "PORTAL_STATIC_SOURCE_HELD"
+        )
+        _NATIVE_ERROR_INIT(held_error, "PORTAL_STATIC_SOURCE_HELD")
+        if CustodyHeldError is not error_class or any(
+            name in type.__getattribute__(error_class, "__dict__")
+            for name in ("__new__", "__init__")
+        ):
+            raise held_error
+        return held_error
+
+    def _static_current(self, facts: retained.RequestFacts) -> None:
+        self._check()
+        if type(facts) is not _FACTS or facts.kind is not retained.RequestKind.STATIC:
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        try:
+            native = _FACTS(**{item.name: getattr(facts, item.name) for item in fields(_FACTS)})
+        except (TypeError, ValueError):
+            self._refuse(retained.RequestRefusal.MALFORMED)
+        decision = retained.check_request(native, self._policy, None)
+        if decision.reason is not None:
+            self._refuse(decision.reason)
+        self._check()
+
+    @contextmanager
+    def static(self, facts: retained.RequestFacts) -> Iterator[None]:
+        """Original STATIC metadata on both sides of one actual consumption."""
+        _HTTP_STATIC_ERROR_CURRENT.check()
+        held_error = _HTTP_STATIC_ERROR_CURRENT.function(self)
+        guard, code, namespace, bindings, closure = _HTTP_STATIC_GUARD
+        if (
+            guard is not _static_scope
+            or guard.__code__ is not code
+            or guard.__globals__ is not namespace
+            or guard.__closure__ is not closure
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise held_error
+        try:
+            guard(self, facts, held_error)
+        except _EXPECTED_SOURCE:
+            raise held_error from None
+        try:
+            yield None
+        except BaseException as primary:
+            try:
+                if (
+                    guard is not _static_scope
+                    or guard.__code__ is not code
+                    or guard.__globals__ is not namespace
+                    or guard.__closure__ is not closure
+                    or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+                ):
+                    raise held_error
+                guard(self, facts, held_error)
+            except (AdmissionRefusedError, *_EXPECTED_SOURCE):
+                BaseException.add_note(primary, "PORTAL_STATIC_POSTCHECK_REFUSED_OR_HELD")
+            raise
+        if (
+            guard is not _static_scope
+            or guard.__code__ is not code
+            or guard.__globals__ is not namespace
+            or guard.__closure__ is not closure
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise held_error
+        try:
+            guard(self, facts, held_error)
+        except _EXPECTED_SOURCE:
+            raise held_error from None
+
     def _read_current(self, facts: retained.RequestFacts, cookie: object) -> None:
         self._check()
         for owner, name, function, code, bindings in _READ_SOURCES:
@@ -563,6 +687,55 @@ class PortalSecurity:
         return changed
 
 
+def _static_scope(
+    security: PortalSecurity, facts: retained.RequestFacts, held_error: CustodyHeldError
+) -> None:
+    """Authenticate only original STATIC delegates before invoking the current check."""
+    for error_class, original_mro, bindings in _HTTP_STATIC_ERRORS:
+        actual_mro = type.__getattribute__(error_class, "__mro__")
+        namespace = type.__getattribute__(error_class, "__dict__")
+        if (
+            len(actual_mro) != len(original_mro)
+            or any(
+                actual is not original
+                for actual, original in zip(actual_mro, original_mro, strict=True)
+            )
+            or len(namespace) != len(bindings)
+            or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        ):
+            raise held_error
+    for definition, closure, contents in _HTTP_STATIC_PATH:
+        function = definition.function
+        namespace = definition.namespace
+        original = (
+            namespace.get(definition.name, _ABSENT)
+            if definition.owner is None
+            else inspect.getattr_static(definition.owner, definition.name, _ABSENT)
+        )
+        if (
+            original is not function
+            or function.__code__ is not definition.code
+            or function.__globals__ is not namespace
+            or any(namespace.get(key, _ABSENT) is not value for key, value in definition.bindings)
+            or (
+                definition.owner is PortalSecurity
+                and inspect.getattr_static(security, definition.name, _ABSENT) is not function
+            )
+            or function.__closure__ is not closure
+        ):
+            raise held_error
+        cells = function.__closure__ or ()
+        try:
+            authentic = len(cells) == len(contents) and all(
+                cell.cell_contents is value for cell, value in zip(cells, contents, strict=True)
+            )
+        except ValueError:
+            authentic = False
+        if not authentic:
+            raise held_error
+    _HTTP_STATIC_CURRENT.function(security, facts)
+
+
 def _health_scope(
     security: PortalSecurity, facts: retained.RequestFacts
 ) -> tuple[Callable[[], None], Callable[[], NoReturn]]:
@@ -707,6 +880,70 @@ _HTTP_HEALTH_FACTORY: Final = (
     ),
     _health_scope.__closure__,
 )
+_HTTP_STATIC_CURRENT: Final = _Definition.of(PortalSecurity, "_static_current")
+_HTTP_STATIC_ERRORS: Final = tuple(
+    (
+        error_class,
+        type.__getattribute__(error_class, "__mro__"),
+        tuple(type.__getattribute__(error_class, "__dict__").items()),
+    )
+    for error_class in (SecurityEvent, AdmissionRefusedError, _SourceHeldError, CustodyHeldError)
+)
+_HTTP_STATIC_ERROR_CURRENT: Final = _Definition.of(PortalSecurity, "_static_error_current")
+_HTTP_STATIC_GENERATOR: Final = _Definition.of(PortalSecurity.static, "__wrapped__").function
+_HTTP_STATIC_PATH: Final = tuple(
+    (
+        definition,
+        definition.function.__closure__,
+        tuple(cell.cell_contents for cell in definition.function.__closure__ or ()),
+    )
+    for definition in (
+        _HTTP_STATIC_CURRENT,
+        _Definition.of(PortalSecurity, "_check"),
+        _Definition.of(PortalSecurity, "_refuse"),
+        _Definition.of(_Definition, "check"),
+        _Definition(
+            None,
+            "_status",
+            cast("FunctionType", _status),
+            _status.__code__,
+            _status.__globals__,
+            tuple(
+                (key, _status.__globals__.get(key, _ABSENT)) for key in _status.__code__.co_names
+            ),
+        ),
+        _Definition.of(SecurityEvent, "__init__"),
+        _Definition.of(AdmissionRefusedError, "__init__"),
+        _Definition.of(_SourceHeldError, "__init__"),
+        _Definition.of(PortalSecurity, "static"),
+        # Only the cyclic table name is excluded here. The complete original
+        # body/global binding is independently captured below and by app._SOURCES
+        # after module import; HTTP checks it before STATIC entry and after awaits.
+        _Definition(
+            PortalSecurity.static,
+            "__wrapped__",
+            _HTTP_STATIC_GENERATOR,
+            _HTTP_STATIC_GENERATOR.__code__,
+            _HTTP_STATIC_GENERATOR.__globals__,
+            tuple(
+                (key, _HTTP_STATIC_GENERATOR.__globals__.get(key, _ABSENT))
+                for key in _HTTP_STATIC_GENERATOR.__code__.co_names
+                if key != "_HTTP_STATIC_GUARD"
+            ),
+        ),
+        _HTTP_STATIC_ERROR_CURRENT,
+    )
+)
+_HTTP_STATIC_GUARD: Final = (
+    _static_scope,
+    _static_scope.__code__,
+    _static_scope.__globals__,
+    tuple(
+        (key, _static_scope.__globals__.get(key, _ABSENT))
+        for key in _static_scope.__code__.co_names
+    ),
+    _static_scope.__closure__,
+)
 _HTTP_METHOD_SOURCES: Final = tuple(
     _Definition.of(PortalSecurity, name)
     for name in (
@@ -719,12 +956,17 @@ _HTTP_METHOD_SOURCES: Final = tuple(
         "paired_write",
         "_health_current",
         "healthz",
+        "_static_current",
+        "static",
+        "_static_error_current",
     )
 )
 _HTTP_WRITE_BODY: Final = _Definition.of(PortalSecurity.paired_write, "__wrapped__")
 _HTTP_WRITE_CLOSURE: Final = PortalSecurity.paired_write.__closure__
 _HTTP_HEALTH_BODY: Final = _Definition.of(PortalSecurity.healthz, "__wrapped__")
 _HTTP_HEALTH_CLOSURE: Final = PortalSecurity.healthz.__closure__
+_HTTP_STATIC_BODY: Final = _Definition.of(PortalSecurity.static, "__wrapped__")
+_HTTP_STATIC_CLOSURE: Final = PortalSecurity.static.__closure__
 _HTTP_JSON_SOURCES: Final = tuple(
     (
         name,
@@ -787,7 +1029,79 @@ def http_source_declarations() -> None:
 
 def http_source_check(security: PortalSecurity) -> None:
     """Same actual owner/delegates, not a cached paired or metadata verdict."""
+    owner: object
+    verifier: object
+    owner, mro, class_bindings, verifier, code, namespace, bindings, closure = (
+        _HTTP_DEFINITION_ORIGIN
+    )
+    # Native/raw inspection precedes every dynamic _Definition.check lookup.
+    # Complete class storage also retains native instance method lookup, while
+    # the finite actual receivers reject instance-level check shadows.
+    if (
+        _Definition is not owner
+        or type(owner) is not type
+        or type(verifier) is not FunctionType
+        or type.__getattribute__(owner, "__mro__") is not mro
+        or len(type.__getattribute__(owner, "__dict__")) != len(class_bindings)
+        or any(
+            type.__getattribute__(owner, "__dict__").get(key, _ABSENT) is not value
+            for key, value in class_bindings
+        )
+        or inspect.getattr_static(owner, "check", _ABSENT) is not verifier
+        or verifier.__code__ is not code
+        or verifier.__globals__ is not namespace
+        or verifier.__closure__ is not closure
+        or any(namespace.get(key, _ABSENT) is not value for key, value in bindings)
+        or any(
+            type(definition) is not owner
+            or inspect.getattr_static(definition, "check", _ABSENT) is not verifier
+            for definition in (
+                _HTTP_STATIC_ERROR_CURRENT,
+                *_HTTP_METHOD_SOURCES,
+                _HTTP_WRITE_BODY,
+                _HTTP_HEALTH_BODY,
+                _HTTP_STATIC_BODY,
+                _HTTP_JSON_LOADS,
+                _HTTP_HEADERS,
+                *_GRAMMAR,
+                *_OPERATIONS.values(),
+            )
+        )
+    ):
+        # A verifier cannot attest to its own first invocation. This source-only
+        # refusal uses the independent native error boundary, never that verifier
+        # or a mutable error constructor/header callback.
+        error_class: object = _HTTP_STATIC_ERRORS[-1][0]
+        if (
+            type(error_class) is not type
+            or _NATIVE_ERROR_BASE is not RuntimeError
+            or _NATIVE_ERROR_NEW is not RuntimeError.__new__
+            or _NATIVE_ERROR_INIT is not BaseException.__init__
+            or type.__getattribute__(error_class, "__mro__")
+            != (error_class, RuntimeError, Exception, BaseException, object)
+        ):
+            raise _SourceHeldError
+        held_error = _NATIVE_ERROR_NEW(
+            cast("type[CustodyHeldError]", error_class), "PORTAL_HTTP_VERIFIER_SOURCE_HELD"
+        )
+        _NATIVE_ERROR_INIT(held_error, "PORTAL_HTTP_VERIFIER_SOURCE_HELD")
+        raise held_error
+    _HTTP_STATIC_ERROR_CURRENT.check()
+    _HTTP_STATIC_ERROR_CURRENT.function(security)
     http_source_declarations()
+    _HTTP_STATIC_BODY.check()
+    if (
+        PortalSecurity.static.__closure__ is not _HTTP_STATIC_CLOSURE
+        or _HTTP_STATIC_CLOSURE is None
+        or len(_HTTP_STATIC_CLOSURE) != 1
+    ):
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
+    try:
+        static_body = _HTTP_STATIC_CLOSURE[0].cell_contents
+    except ValueError as error:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD") from error
+    if static_body is not _HTTP_STATIC_BODY.function:
+        raise CustodyHeldError("PORTAL_HTTP_DECLARATIONS_HELD")
     if type(security) is not PortalSecurity or any(
         inspect.getattr_static(security, definition.name, _ABSENT) is not definition.function
         for definition in _HTTP_METHOD_SOURCES

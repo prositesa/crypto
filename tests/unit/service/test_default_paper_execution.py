@@ -5,8 +5,6 @@ from __future__ import annotations
 import _asyncio
 import _thread
 import asyncio
-import cProfile
-import gc
 import json
 import sys
 import time
@@ -462,19 +460,7 @@ def _observe_original_universe_producers(owner: NativePaperExecution) -> Iterato
 _DIAG_RIGS: list[object] = []
 
 
-def _diag4_short(path: str) -> str:
-    for marker, prefix in (("/work/", ""), ("/site-packages/", "site:"), ("/lib/python3.14/", "std:")):
-        if marker in path:
-            return prefix + path.split(marker, 1)[1]
-    return path.rsplit("/", 1)[-1]
-
-
-def _diag4_label(code: object) -> str:
-    if isinstance(code, CodeType):
-        text = f"{code.co_qualname} {_diag4_short(code.co_filename)}:{code.co_firstlineno}"
-    else:
-        text = f"C:{str(code)[:100]}"
-    return text[:170]
+_DIAG_SOURCES: list[object] = []
 
 
 def _diag4_ints(value: object) -> dict[str, int]:
@@ -491,230 +477,290 @@ def _diag4_ints(value: object) -> dict[str, int]:
     return found
 
 
-class _Diag4LoopProfile:
-    """DIAG4 (never merged): where the event-loop thread's time goes during start_execution.
+def _diag5_field(value: object, name: str) -> object:
+    try:
+        found: object = object.__getattribute__(value, name)
+    except (AttributeError, TypeError):
+        return None
+    return found
 
-    Measured on CPython 3.14 (scratch probe, 2026-11-19): cProfile.Profile.enable() takes
-    sys.monitoring tool 2 interpreter-wide and records EVERY thread (the loopback peers run in
-    their own threads). The profile is therefore enabled with builtins=False (no CALL events; C
-    time stays in its Python caller) and its own C callbacks are re-registered behind a gate that
-    forwards only events of the loop thread. Nothing of the product is replaced or wrapped: the
-    gate wraps only the profiler's callbacks. Local PY_START events (own tool) time-stamp the
-    original start/readiness/key-wait code objects; a gc callback times collections; a poller
-    reads the existing read-only verdict view. Every observer is retired in disarm().
+
+class _Diag5Attribution:
+    """DIAG5 / S0 (never merged): unprofiled attribution of the start_execution window.
+
+    One own sys.monitoring tool with LOCAL PY_START/PY_RETURN events only, on fixed original Code
+    objects (PY_UNWIND is global-only on 3.14 and is not used: a start whose return never comes is
+    counted UNKNOWN). Owners are labelled by identity against the actual public and execution
+    hubs/sources, read from the ephemeral entry frame; no frame, argument or value is retained.
+    One retained original SystemClock monotonic callable stamps every interval. A 50 ms poller
+    reads the existing read-only verdict views; its rows are kept only on change, capped at 800.
+    Every observer is retired in disarm(); the subject exception is preserved by the caller.
     """
 
-    def __init__(self, owner: NativePaperExecution) -> None:
+    ROW_CAP = 800
+    FAMILIES = ("resume", "source_complete", "run_pass", "ingest_handle")
+
+    def __init__(self, service: object, owner: NativePaperExecution) -> None:
+        from trader.marketdata.book_sync import BookSynchroniser  # noqa: PLC0415
+        from trader.marketdata.candle_keeper import CandleKeeper  # noqa: PLC0415
+        from trader.marketdata.candle_store import CandleStore  # noqa: PLC0415
+        from trader.marketdata.ingest import FrameIngest  # noqa: PLC0415
+        from trader.marketdata.publisher import VerdictPublisher  # noqa: PLC0415
+        from trader.marketdata.state import MarketStateStore  # noqa: PLC0415
+        from trader_domain.market_quality import InputKind  # noqa: PLC0415
+        from trader_domain.market_source import _SourceOperations  # noqa: PLC0415
+
         self.loop_ident = _thread.get_ident()
-        self.mono = owner._clock.monotonic_ns  # one retained original SystemClock monotonic callable
-        self.hub = owner._hub
-        self.keys = tuple(key.symbol for key in owner._keys)
-        self.wait_ns = owner._wait_ns
+        self.mono = owner._clock.monotonic_ns  # one retained original SystemClock callable
         self.monitor = sys.monitoring
-        self.status = "NOT_ARMED"
-        self.errors: list[str] = []
-        self.profile: cProfile.Profile | None = None
-        self.profile_enabled = False
-        self.gated_events: list[str] = []
-        self.profile_mask = -1
-        self.timing_tool: int | None = None
-        self.timing_codes = (
+        self.frame_of = sys._getframe
+        self.wait_ns = owner._wait_ns
+        self.keys = tuple(key.symbol for key in owner._keys)
+        self.loop_lag_kind = InputKind.LOOP_LAG
+        exec_hub = owner._hub
+        runtime: Any = getattr(service, "market_runtime", None)
+        exec_source = getattr(runtime, "native_source", None)
+        public_source = _DIAG_SOURCES[-1] if _DIAG_SOURCES else None
+        public_hub = _diag5_field(public_source, "_hub")
+        self.hubs: tuple[tuple[str, object], ...] = (("exec", exec_hub), ("public", public_hub))
+        self.sources = (("exec", exec_source), ("public", public_source))
+        self.binding = {
+            "exec_source_hub_is_exec_hub": _diag5_field(exec_source, "_hub") is exec_hub,
+            "public_hub_present": public_hub is not None,
+            "public_hub_is_exec_hub": public_hub is exec_hub,
+            "public_source_is_exec_source": public_source is exec_source,
+        }
+        self.stores = tuple((label, _diag5_field(hub, "_store")) for label, hub in self.hubs)
+        self.publishers = tuple(
+            (label, _diag5_field(hub, "_publisher")) for label, hub in self.hubs
+        )
+        self.component_kinds = (
+            (MarketStateStore, "store"),
+            (VerdictPublisher, "publisher"),
+            (CandleStore, "candle_store"),
+            (CandleKeeper, "candle_keeper"),
+            (BookSynchroniser, "book_sync"),
+        )
+        self.ops_kind, self.ingest_kind, self.publisher_kind = (
+            _SourceOperations,
+            FrameIngest,
+            VerdictPublisher,
+        )
+        self.family_codes = (
+            paper_execution._execution_resume.__code__,
+            _SourceOperations._complete.__code__,
+            VerdictPublisher.run_pass.__code__,
+            FrameIngest.handle.__code__,
+        )
+        self.phase_codes = (
             ("hub.start", MarketHub.start.__code__),
             ("hub.wait_until_ready", MarketHub.wait_until_ready.__code__),
             ("execution._start", NativePaperExecution._start.__code__),
             ("execution._start_market", NativePaperExecution._start_market.__code__),
             ("execution._wait_public_keys", NativePaperExecution._wait_public_keys.__code__),
         )
+        self.status = "NOT_ARMED"
+        self.errors: list[str] = []
+        self.tool: int | None = None
+        self.preflight: dict[str, object] = {}
         self.first_start: dict[str, int] = {}
-        self.start_counts: dict[str, int] = {}
-        self.gc_loop_ns, self.gc_loop_counts, self.gc_other = (0, [0, 0, 0, 0], 0)
-        self.gc_open: int | None = None
-        self.gc_installed = False
+        self.start_rows: list[tuple[str, str, int]] = []
+        self.phase = 0
+        self.key_wait_cpu_ns: int | None = None
+        self.stack: list[list[Any]] = []
+        self.stats: dict[tuple[str, str, str, int], list[int]] = {}
+        self.unknown = [0, 0, 0, 0]
+        self.returns_without_start = [0, 0, 0, 0]
+        self.other_thread = [0, 0, 0, 0]
+        self.max_depth = 0
+        self.callback_errors = 0
         self.t0 = self.t1 = 0
-        self.cpu0 = self.cpu1 = self.proc0 = self.proc1 = 0
-        self.counters_before: dict[str, dict[str, int]] = {}
-        self.counters_after: dict[str, dict[str, int]] = {}
-        self.stats: list[Any] = []
+        self.cpu0 = self.cpu1 = 0
+        self.counters_before: dict[str, dict[str, dict[str, int]]] = {}
+        self.counters_after: dict[str, dict[str, dict[str, int]]] = {}
         self.polls, self.max_poll_gap_ns = (0, 0)
         self.last_poll: int | None = None
-        self.first_open: list[int | None] = [None] * len(self.keys)
-        self.open_polls = [0] * len(self.keys)
-        self.last_sig: list[object] = [None] * len(self.keys)
-        self.transitions: list[list[tuple[int, object, int | None]]] = [[] for _ in self.keys]
-        self.dropped = [0] * len(self.keys)
-        self.final: list[object] = [None] * len(self.keys)
-        self.max_age_ns: object = None
+        self.rows: list[tuple[int, object]] = []
+        self.rows_dropped = 0
+        self.last_signature: object = None
+        self.first_open: int | None = None
+        self.lags: list[tuple[int, float]] = []
         self.outcome = "NO_EXCEPTION"
 
     def note(self, where: str, error: BaseException) -> None:
         if len(self.errors) < 12:
             self.errors.append(f"{where}:{type(error).__name__}:{str(error)[:120]}")
 
-    def counters(self) -> dict[str, dict[str, int]]:
-        hub: Any = self.hub
+    def hub_counters(self, hub: object) -> dict[str, dict[str, int]]:
         found: dict[str, dict[str, int]] = {}
-        for name, read in (
-            ("store", lambda: hub._store.counters),
-            ("clock_sync", lambda: hub._clock_sync.counters),
-            ("book_sync", lambda: hub._sync.counters),
-            ("candles", lambda: None if hub._candle_store is None else hub._candle_store.counters),
-            ("keeper", lambda: None if hub._candle_keeper is None else hub._candle_keeper.counters),
+        if hub is None:
+            return found
+        for name, field in (
+            ("store", "_store"),
+            ("clock_sync", "_clock_sync"),
+            ("book_sync", "_sync"),
+            ("candles", "_candle_store"),
+            ("keeper", "_candle_keeper"),
         ):
             try:
-                found[name] = _diag4_ints(read())
+                found[name] = _diag4_ints(_diag5_field(_diag5_field(hub, field), "counters"))
             except Exception as error:  # noqa: BLE001 - diagnostic read only
                 self.note(f"counters.{name}", error)
         try:
-            found["publisher"] = {"passes": int(hub._publisher.passes)}
+            found["publisher"] = {"passes": int(_diag5_field(_diag5_field(hub, "_publisher"), "passes"))}  # type: ignore[call-overload]
         except Exception as error:  # noqa: BLE001 - diagnostic read only
             self.note("counters.publisher", error)
         return found
 
+    def label_of(self, family: int, slf: object) -> tuple[str, str]:
+        if family == 0:
+            return ("exec", "-")
+        if family == 1:
+            if type(slf) is not self.ops_kind:
+                return ("?", "?")
+            sink = _diag5_field(slf, "_sink")
+            hub_label = next((label for label, src in self.sources if src is not None and sink is src), "other")
+            component = _diag5_field(slf, "_owner")
+            name = next((label for kind, label in self.component_kinds if type(component) is kind), "other")
+            return (hub_label, name)
+        if family == 2:
+            return (next((label for label, pub in self.publishers if pub is not None and slf is pub), "other"), "-")
+        store = _diag5_field(slf, "_store") if type(slf) is self.ingest_kind else None
+        return (next((label for label, st in self.stores if st is not None and store is st), "other"), "-")
+
     def started(self, code: CodeType, _offset: int) -> None:
-        for label, original in self.timing_codes:
-            if code is original:
-                self.start_counts[label] = self.start_counts.get(label, 0) + 1
-                if label not in self.first_start:
-                    self.first_start[label] = self.mono()
+        try:
+            if _thread.get_ident() != self.loop_ident:
+                for index, original in enumerate(self.family_codes):
+                    if code is original:
+                        self.other_thread[index] += 1
                 return
+            now = self.mono()
+            for index, original in enumerate(self.family_codes):
+                if code is original:
+                    slf = self.frame_of(1).f_locals.get("self")
+                    hub_label, component = self.label_of(index, slf)
+                    self.stack.append([index, hub_label, component, self.phase, now, 0])
+                    self.max_depth = max(self.max_depth, len(self.stack))
+                    return
+            for label, original in self.phase_codes:
+                if code is original:
+                    slf = self.frame_of(1).f_locals.get("self")
+                    hub_label = next((name for name, hub in self.hubs if hub is not None and slf is hub), "-")
+                    if len(self.start_rows) < 32:
+                        self.start_rows.append((label, hub_label, now))
+                    if label not in self.first_start:
+                        self.first_start[label] = now
+                    if label == "execution._wait_public_keys" and self.phase == 0:
+                        self.phase = 1
+                        self.key_wait_cpu_ns = time.thread_time_ns()
+                    return
+        except Exception as error:  # noqa: BLE001 - diagnostic callback
+            self.callback_errors += 1
+            self.note("started", error)
 
-    def gc_event(self, phase: str, info: dict[str, int]) -> None:
-        if _thread.get_ident() != self.loop_ident:
-            if phase == "start":
-                self.gc_other += 1
-            return
-        if phase == "start":
-            self.gc_open = self.mono()
-            return
-        if self.gc_open is not None:
-            self.gc_loop_ns += self.mono() - self.gc_open
-            self.gc_open = None
-            generation = info.get("generation")
-            self.gc_loop_counts[generation if generation in (0, 1, 2) else 3] += 1
-
-    def gate(self) -> None:
-        monitor, events = self.monitor, self.monitor.events
-        if monitor.get_tool(2) != "cProfile":
-            raise RuntimeError("DIAG4_PROFILER_NOT_ON_TOOL_2")
-        ident, loop_ident = _thread.get_ident, self.loop_ident
-        self.profile_mask = monitor.get_events(2)
-        # builtins=False keeps CALL in the mask (measured: 3.14 mask 24607) but its C callback then
-        # records nothing; dropping CALL (and with it C_RETURN/C_RAISE) only removes that cost.
-        monitor.set_events(2, self.profile_mask & ~events.CALL)
-        for name in ("PY_START", "PY_RESUME"):
-            event = getattr(events, name)
-            old = monitor.register_callback(2, event, None)
-            if old is None:
-                continue
-
-            def two(
-                code: object,
-                offset: int,
-                _f: Callable[..., object] = old,
-                _g: Callable[[], int] = ident,
-                _t: int = loop_ident,
-            ) -> None:
-                if _g() == _t:
-                    _f(code, offset)
-
-            monitor.register_callback(2, event, two)
-            self.gated_events.append(name)
-        for name in ("PY_RETURN", "PY_YIELD", "PY_UNWIND", "PY_THROW"):
-            event = getattr(events, name)
-            old = monitor.register_callback(2, event, None)
-            if old is None:
-                continue
-
-            def three(
-                code: object,
-                offset: int,
-                value: object,
-                _f: Callable[..., object] = old,
-                _g: Callable[[], int] = ident,
-                _t: int = loop_ident,
-            ) -> None:
-                if _g() == _t:
-                    _f(code, offset, value)
-
-            monitor.register_callback(2, event, three)
-            self.gated_events.append(name)
+    def returned(self, code: CodeType, _offset: int, _value: object) -> None:
+        try:
+            index = next((i for i, original in enumerate(self.family_codes) if code is original), None)
+            if index is None:
+                return
+            if _thread.get_ident() != self.loop_ident:
+                return
+            now = self.mono()
+            stack = self.stack
+            if not any(entry[0] == index for entry in stack):
+                self.returns_without_start[index] += 1
+                return
+            while stack[-1][0] != index:
+                lost = stack.pop()
+                self.unknown[lost[0]] += 1
+            family, hub_label, component, phase, began, child = stack.pop()
+            duration = now - began
+            row = self.stats.setdefault((self.FAMILIES[family], hub_label, component, phase), [0, 0, 0, 0])
+            row[0] += 1
+            row[1] += duration
+            row[2] += duration - child
+            row[3] = max(row[3], duration)
+            if stack:
+                stack[-1][5] += duration
+        except Exception as error:  # noqa: BLE001 - diagnostic callback
+            self.callback_errors += 1
+            self.note("returned", error)
 
     def arm(self) -> None:
         monitor = self.monitor
-        self.counters_before = self.counters()
+        self.counters_before = {label: self.hub_counters(hub) for label, hub in self.hubs}
+        start_event, return_event = (monitor.events.PY_START, monitor.events.PY_RETURN)
         try:
-            gc.callbacks.append(self.gc_event)
-            self.gc_installed = True
+            tool = next(i for i in range(6) if monitor.get_tool(i) is None)
+            monitor.use_tool_id(tool, "diag5-attribution")
+            self.tool = tool
+            monitor.register_callback(tool, start_event, self.started)
+            monitor.register_callback(tool, return_event, self.returned)
+            for code in self.family_codes:
+                monitor.set_local_events(tool, code, start_event | return_event)
+            for _label, code in self.phase_codes:
+                monitor.set_local_events(tool, code, start_event)
+            self.preflight = {
+                "python": sys.version.split()[0],
+                "tool": tool,
+                "family_masks_ok": all(
+                    monitor.get_local_events(tool, code) == start_event | return_event
+                    for code in self.family_codes
+                ),
+                "phase_masks_ok": all(
+                    monitor.get_local_events(tool, code) == start_event for _l, code in self.phase_codes
+                ),
+                "global_mask": monitor.get_events(tool),
+            }
+            self.status = "ARMED"
         except Exception as error:  # noqa: BLE001 - diagnostic only
-            self.note("gc.arm", error)
-        try:
-            tool = next(i for i in range(6) if i != 2 and monitor.get_tool(i) is None)
-            monitor.use_tool_id(tool, "diag4-startup-timing")
-            self.timing_tool = tool
-            monitor.register_callback(tool, monitor.events.PY_START, self.started)
-            for _label, code in self.timing_codes:
-                monitor.set_local_events(tool, code, monitor.events.PY_START)
-        except Exception as error:  # noqa: BLE001 - diagnostic only
-            self.note("timing.arm", error)
+            self.note("arm", error)
+            self.status = "ARM_FAILED"
         self.t0 = self.mono()
-        self.cpu0, self.proc0 = (time.thread_time_ns(), time.process_time_ns())
-        profile = cProfile.Profile()
-        try:
-            profile.enable(subcalls=True, builtins=False)
-        except Exception as error:  # noqa: BLE001 - diagnostic only
-            self.note("profile.enable", error)
-            self.status = "PROFILER_UNAVAILABLE"
-            return
-        self.profile, self.profile_enabled = (profile, True)
-        try:
-            self.gate()
-        except Exception as error:  # noqa: BLE001 - an ungated profile would mix threads: stop it
-            self.note("profile.gate", error)
-            profile.disable()
-            self.profile_enabled = False
-            self.status = "PROFILER_GATE_FAILED"
-            return
-        self.status = "PROFILING"
+        self.cpu0 = time.thread_time_ns()
 
     def disarm(self, subject: BaseException | None) -> None:
         monitor = self.monitor
-        if self.profile is not None and self.profile_enabled:
-            try:
-                self.profile.disable()
-                self.profile_enabled = False
-                if self.status == "PROFILING":
-                    self.status = "PROFILED"
-            except Exception as error:  # noqa: BLE001 - diagnostic only
-                self.note("profile.disable", error)
         self.t1 = self.mono()
-        self.cpu1, self.proc1 = (time.thread_time_ns(), time.process_time_ns())
-        if self.timing_tool is not None:
+        self.cpu1 = time.thread_time_ns()
+        if self.tool is not None:
             try:
-                for _label, code in self.timing_codes:
-                    monitor.set_local_events(self.timing_tool, code, 0)
-                monitor.register_callback(self.timing_tool, monitor.events.PY_START, None)
-                monitor.free_tool_id(self.timing_tool)
+                for code in self.family_codes:
+                    monitor.set_local_events(self.tool, code, 0)
+                for _label, code in self.phase_codes:
+                    monitor.set_local_events(self.tool, code, 0)
+                monitor.register_callback(self.tool, monitor.events.PY_START, None)
+                monitor.register_callback(self.tool, monitor.events.PY_RETURN, None)
+                monitor.free_tool_id(self.tool)
+                self.status = "RETIRED" if self.status == "ARMED" else self.status
             except Exception as error:  # noqa: BLE001 - diagnostic only
-                self.note("timing.disarm", error)
-        if self.gc_installed:
-            try:
-                gc.callbacks.remove(self.gc_event)
-            except Exception as error:  # noqa: BLE001 - diagnostic only
-                self.note("gc.disarm", error)
-        self.counters_after = self.counters()
-        if self.profile is not None:
-            try:
-                self.stats = list(self.profile.getstats())
-            except Exception as error:  # noqa: BLE001 - diagnostic only
-                self.note("profile.getstats", error)
+                self.note("disarm", error)
+        for entry in self.stack:
+            self.unknown[entry[0]] += 1
+        self.stack.clear()
+        self.counters_after = {label: self.hub_counters(hub) for label, hub in self.hubs}
         if subject is not None:
             text = subject.args[0] if subject.args and isinstance(subject.args[0], str) else ""
             self.outcome = f"{type(subject).__name__}:{text[:80]}"
 
-    async def poll_verdicts(self) -> None:
-        view: Any = self.hub.view
-        store = view._store
-        self.max_age_ns = view._verdict_max_age_ns
+    def global_fields(self, hub: object) -> object:
+        if hub is None:
+            return None
+        view: Any = _diag5_field(hub, "_view")
+        verdict = view.global_verdict()
+        lag = next((item for item in verdict.inputs if item.kind is self.loop_lag_kind), None)
+        return (
+            str(verdict.state.value),
+            tuple(str(reason.value) for reason in verdict.reasons[:6]),
+            None
+            if lag is None
+            else (str(lag.state.value), lag.number("samples"), lag.number("loop_p99_ms")),
+        )
+
+    async def poll(self) -> None:
+        exec_hub: Any = self.hubs[0][1]
+        public_hub = self.hubs[1][1]
         while True:
             await asyncio.sleep(0.05)
             now = self.mono()
@@ -722,41 +768,48 @@ class _Diag4LoopProfile:
             if self.last_poll is not None:
                 self.max_poll_gap_ns = max(self.max_poll_gap_ns, now - self.last_poll)
             self.last_poll = now
-            for index, symbol in enumerate(self.keys):
-                age: int | None = None
-                try:
-                    verdict = view.verdict(symbol)
-                    stored = store.stored_verdict(symbol)
-                    signature: object = (
-                        verdict.gate_open is True,
-                        str(getattr(verdict.state, "value", "?")),
-                        tuple(str(getattr(reason, "value", "?")) for reason in verdict.reasons[:6]),
-                        "stored" if stored is not None else "no_stored",
-                        None if stored is None else stored.gate_open is True,
+            try:
+                verdicts = []
+                for symbol in self.keys:
+                    verdict = exec_hub.view.verdict(symbol)
+                    verdicts.append(
+                        (
+                            symbol,
+                            verdict.gate_open is True,
+                            str(verdict.state.value),
+                            tuple(str(reason.value) for reason in verdict.reasons[:6]),
+                        )
                     )
-                    if stored is not None:
-                        age = (now - stored.as_of_mono_ns) // 1_000_000
-                    opened = verdict.gate_open is True
-                except Exception as error:  # noqa: BLE001 - diagnostic read only
-                    signature, opened = (("ERR", type(error).__name__), False)
-                if opened:
-                    self.open_polls[index] += 1
-                    if self.first_open[index] is None:
-                        self.first_open[index] = now
-                if signature != self.last_sig[index]:
-                    self.last_sig[index] = signature
-                    if len(self.transitions[index]) < 24:
-                        self.transitions[index].append((now, signature, age))
-                    else:
-                        self.dropped[index] += 1
-                self.final[index] = (now, signature, age)
+                    if verdict.gate_open is True and self.first_open is None:
+                        self.first_open = now
+                signature: object = (
+                    tuple(verdicts),
+                    self.global_fields(exec_hub),
+                    self.global_fields(public_hub),
+                )
+            except Exception as error:  # noqa: BLE001 - diagnostic read only
+                signature = ("ERR", type(error).__name__, str(error)[:80])
+            if signature != self.last_signature:
+                self.last_signature = signature
+                if len(self.rows) < self.ROW_CAP:
+                    self.rows.append((now, signature))
+                else:
+                    self.rows_dropped += 1
+
+    async def sample_lag(self) -> None:
+        while True:
+            began = self.mono()
+            await asyncio.sleep(0.05)
+            ended = self.mono()
+            self.lags.append((ended, (ended - began) / 1e9 - 0.05))
 
     def report(self) -> None:  # noqa: C901, PLR0912, PLR0915 - one bounded diagnostic print
         emit = print
         wall_ns = self.t1 - self.t0
-        wall = wall_ns / 1e9 if wall_ns > 0 else 0.0
         start_ns = self.first_start.get("execution._start")
         deadline_ns = None if start_ns is None else start_ns + self.wait_ns
+        key_ns = self.first_start.get("execution._wait_public_keys")
+        hub_start = next((when for label, hub, when in self.start_rows if label == "hub.start" and hub == "exec"), None)
 
         def off(value: int | None) -> str:
             if value is None:
@@ -766,215 +819,76 @@ class _Diag4LoopProfile:
                 text += f" (deadline{(value - deadline_ns) / 1e9:+.3f}s)"
             return text
 
-        emit("DIAG4_STATUS", self.status, "outcome", self.outcome, "errors", self.errors, flush=True)
+        emit("DIAG5_STATUS", self.status, "outcome", self.outcome, "errors", self.errors,
+             "callback_errors", self.callback_errors, flush=True)
+        emit("DIAG5_PREFLIGHT", self.preflight, "binding", self.binding, flush=True)
+        phase0_wall = (key_ns if key_ns is not None else self.t1) - self.t0
+        phase1_wall = 0 if key_ns is None else self.t1 - key_ns
+        cpu_key = self.key_wait_cpu_ns
         emit(
-            "DIAG4_WINDOW",
+            "DIAG5_WINDOW",
             {
-                "wall_s": round(wall, 3),
+                "wall_s": round(wall_ns / 1e9, 3),
                 "wait_ns": self.wait_ns,
                 "deadline": off(deadline_ns),
-                "gated_events": self.gated_events,
-                "profile_mask": self.profile_mask,
-                "loop_thread_cpu_s": round((self.cpu1 - self.cpu0) / 1e9, 3),
-                "process_cpu_s": round((self.proc1 - self.proc0) / 1e9, 3),
-                "gc_loop_s": round(self.gc_loop_ns / 1e9, 3),
-                "gc_loop_counts_g0_g1_g2_other": self.gc_loop_counts,
-                "gc_other_threads": self.gc_other,
+                "pre_key_wall_s": round(phase0_wall / 1e9, 3),
+                "key_wait_wall_s": round(phase1_wall / 1e9, 3),
+                "loop_cpu_s": round((self.cpu1 - self.cpu0) / 1e9, 3),
+                "loop_cpu_pre_key_s": None if cpu_key is None else round((cpu_key - self.cpu0) / 1e9, 3),
+                "loop_cpu_key_wait_s": None if cpu_key is None else round((self.cpu1 - cpu_key) / 1e9, 3),
+                "max_depth": self.max_depth,
+                "unknown": dict(zip(self.FAMILIES, self.unknown, strict=True)),
+                "returns_without_start": dict(zip(self.FAMILIES, self.returns_without_start, strict=True)),
+                "other_thread_starts": dict(zip(self.FAMILIES, self.other_thread, strict=True)),
             },
             flush=True,
         )
-        for label, _code in self.timing_codes:
-            first = self.first_start.get(label)
-            emit("DIAG4_PHASE", label, "first", off(first), "starts", self.start_counts.get(label, 0), flush=True)
-        emit(
-            "DIAG4_VERDICT_POLLS",
-            self.polls,
-            "max_gap_s",
-            round(self.max_poll_gap_ns / 1e9, 3),
-            "verdict_max_age_ns",
-            self.max_age_ns,
-            flush=True,
-        )
-        for index, symbol in enumerate(self.keys):
-            first_open = self.first_open[index]
+        for label, hub, when in self.start_rows:
+            emit("DIAG5_PHASE", label, hub, off(when), flush=True)
+        walls = (phase0_wall, phase1_wall)
+        for (family, hub, component, phase), (count, total, exclusive, longest) in sorted(self.stats.items()):
+            wall = walls[phase]
             emit(
-                "DIAG4_KEY",
-                symbol,
-                "first_gate_open",
-                "never within window" if first_open is None else off(first_open),
-                "open_polls",
-                self.open_polls[index],
-                "transitions_dropped",
-                self.dropped[index],
+                f"DIAG5_FAMILY {family} hub={hub} part={component} phase={'key_wait' if phase else 'pre_key'}"
+                f" n={count} sum_s={total / 1e9:.3f} excl_s={exclusive / 1e9:.3f}"
+                f" mean_ms={total / count / 1e6:.3f} max_ms={longest / 1e6:.1f}"
+                f" incl_per_wall_s={(total / wall) if wall > 0 else 0:.3f}"
+                f" excl_per_wall_s={(exclusive / wall) if wall > 0 else 0:.3f}",
                 flush=True,
             )
-            for when, signature, age in self.transitions[index]:
-                emit("DIAG4_KEY_STATE", symbol, off(when), signature, "stored_age_ms", age, flush=True)
-            final = self.final[index]
-            if isinstance(final, tuple):
-                emit("DIAG4_KEY_FINAL", symbol, off(final[0]), final[1], "stored_age_ms", final[2], flush=True)
-        for group in sorted(set(self.counters_before) | set(self.counters_after)):
-            before, after = (self.counters_before.get(group, {}), self.counters_after.get(group, {}))
-            delta = {
-                name: value - before.get(name, 0)
-                for name, value in after.items()
-                if value != before.get(name, 0)
+        emit("DIAG5_KEY_FIRST_GATE_OPEN", off(self.first_open), "polls", self.polls,
+             "max_poll_gap_s", round(self.max_poll_gap_ns / 1e9, 3), "rows", len(self.rows),
+             "rows_dropped", self.rows_dropped, flush=True)
+        for when, signature in self.rows:
+            emit("DIAG5_VERDICT", off(when), signature, flush=True)
+        for label in sorted(set(self.counters_before) | set(self.counters_after)):
+            for group in sorted(set(self.counters_before.get(label, {})) | set(self.counters_after.get(label, {}))):
+                before = self.counters_before.get(label, {}).get(group, {})
+                after = self.counters_after.get(label, {}).get(group, {})
+                delta = {name: value - before.get(name, 0) for name, value in after.items() if value != before.get(name, 0)}
+                emit("DIAG5_COUNTERS", label, group, "delta", delta, flush=True)
+        lags = self.lags
+
+        def summary(rows: list[tuple[int, float]]) -> dict[str, object]:
+            values = sorted(lag for _when, lag in rows)
+            return {
+                "n": len(values),
+                "max_s": round(values[-1], 3) if values else None,
+                "p99_s": round(values[max(0, -(-99 * len(values) // 100) - 1)], 3) if values else None,
+                "over_1_s": sum(1 for lag in values if lag > 1.0),
+                "over_2_s": sum(1 for lag in values if lag > 2.0),
             }
-            emit("DIAG4_COUNTERS", group, "delta", delta, "after", after, flush=True)
-        stats = self.stats
-        if not stats:
-            emit("DIAG4_PROFILE none", flush=True)
-            return
-        total = sum(entry.inlinetime for entry in stats)
-        idle = sum(
-            entry.inlinetime
-            for entry in stats
-            if isinstance(entry.code, CodeType)
-            and entry.code.co_name == "select"
-            and entry.code.co_filename.endswith("selectors.py")
-        )
-        busy = total - idle
+
         emit(
-            "DIAG4_BUSY",
+            "DIAG5_LAG",
             {
-                "profiled_total_s": round(total, 3),
-                "idle_in_selector_select_s": round(idle, 3),
-                "busy_s": round(busy, 3),
-                "busy_share_of_wall": round(busy / wall, 4) if wall > 0 else None,
-                "profiled_share_of_wall": round(total / wall, 4) if wall > 0 else None,
-                "entries": len(stats),
+                "all": summary(lags),
+                "since_exec_hub_start": summary([row for row in lags if hub_start is not None and row[0] >= hub_start]),
+                "key_wait": summary([row for row in lags if key_ns is not None and row[0] >= key_ns]),
+                "top8": [(off(when), round(lag, 3)) for when, lag in sorted(lags, key=lambda row: -row[1])[:8]],
             },
             flush=True,
         )
-
-        def share(value: float) -> str:
-            return f"{100 * value / busy:.2f}%" if busy > 0 else "n/a"
-
-        by_tt = sorted(stats, key=lambda entry: -entry.inlinetime)
-        for rank, entry in enumerate(by_tt[:40]):
-            emit(
-                f"DIAG4_TT {rank:02d} busy_share={share(entry.inlinetime)} tt={entry.inlinetime:.3f}s"
-                f" ct={entry.totaltime:.3f}s n={entry.callcount} rec={entry.reccallcount} {_diag4_label(entry.code)}",
-                flush=True,
-            )
-        by_ct = sorted(stats, key=lambda entry: -entry.totaltime)
-        for rank, entry in enumerate(by_ct[:40]):
-            emit(
-                f"DIAG4_CT {rank:02d} busy_share={share(entry.totaltime)} ct={entry.totaltime:.3f}s"
-                f" tt={entry.inlinetime:.3f}s n={entry.callcount} rec={entry.reccallcount} {_diag4_label(entry.code)}",
-                flush=True,
-            )
-        files: dict[str, list[float]] = {}
-        for entry in stats:
-            code = entry.code
-            name = _diag4_short(code.co_filename) if isinstance(code, CodeType) else "C"
-            row = files.setdefault(name, [0.0, 0.0])
-            row[0] += entry.inlinetime
-            row[1] += entry.callcount
-        ranked_files = sorted(files.items(), key=lambda item: -item[1][0])[:30]
-        for rank, (name, (file_tt, calls)) in enumerate(ranked_files):
-            emit(f"DIAG4_FILE {rank:02d} busy_share={share(file_tt)} tt={file_tt:.3f}s n={int(calls)} {name[:150]}", flush=True)
-        by_code = {id(entry.code): entry for entry in stats}
-        callers: dict[int, list[tuple[Any, Any]]] = {}
-        for entry in stats:
-            for sub in entry.calls or ():
-                callers.setdefault(id(sub.code), []).append((entry, sub))
-        printed = [0]
-
-        def tree(entry: Any, depth: int, prefix: str) -> None:
-            for sub in sorted(entry.calls or (), key=lambda item: -item.totaltime)[:8]:
-                if printed[0] >= 140 or busy <= 0 or sub.totaltime < 0.01 * busy:
-                    return
-                printed[0] += 1
-                child = by_code.get(id(sub.code))
-                emit(
-                    f"DIAG4_TREE {prefix}{depth} busy_share={share(sub.totaltime)} edge_ct={sub.totaltime:.3f}s"
-                    f" edge_tt={sub.inlinetime:.3f}s edge_n={sub.callcount}"
-                    f" callers={len(callers.get(id(sub.code), ()))} {_diag4_label(sub.code)}",
-                    flush=True,
-                )
-                if child is not None and depth < 5:
-                    tree(child, depth + 1, prefix + "  ")
-
-        roots = [
-            entry
-            for entry in stats
-            if isinstance(entry.code, CodeType)
-            and entry.code.co_qualname in ("BaseEventLoop._run_once", "Handle._run")
-            and entry.code.co_filename.endswith(("asyncio/base_events.py", "asyncio/events.py"))
-        ]
-        for root in roots:
-            emit(
-                f"DIAG4_ROOT ct={root.totaltime:.3f}s tt={root.inlinetime:.3f}s n={root.callcount} {_diag4_label(root.code)}",
-                flush=True,
-            )
-        for root in roots:
-            if root.code.co_qualname == "Handle._run":
-                tree(root, 0, "")
-        selected = (
-            ("marketdata/supervisor.py", "_LinkRunner._read"),
-            ("marketdata/ingest.py", "FrameIngest.handle"),
-            ("marketdata/ingest.py", "FrameIngest._book_top"),
-            ("marketdata/ingest.py", "FrameIngest._depth"),
-            ("marketdata/state.py", "MarketStateStore.apply_book_top"),
-            ("marketdata/state.py", "MarketStateStore.apply_mark"),
-            ("marketdata/state.py", "MarketStateStore._apply_one_mark"),
-            ("marketdata/state.py", "MarketStateStore.apply_session"),
-            ("marketdata/state.py", "MarketStateStore.apply_kline"),
-            ("marketdata/state.py", "MarketStateStore.publish_verdicts"),
-            ("marketdata/candle_store.py", "CandleStore.on_kline"),
-            ("marketdata/candle_store.py", "CandleStore._complete_source_series"),
-            ("marketdata/session.py", "MarketHub._run_publisher"),
-            ("marketdata/publisher.py", "VerdictPublisher.run_pass"),
-            ("marketdata/session.py", "MarketHub._publish"),
-            ("marketdata/events.py", "EventBroker.publish"),
-            ("trader_domain/market_source.py", "_SourceOperations._complete"),
-            ("admin/ctl/market_source.py", "BinanceMarketSource._source_complete"),
-            ("admin/ctl/market_source.py", "BinanceMarketSource._instrument_updates"),
-            ("admin/ctl/market_source.py", "BinanceMarketSource._consume"),
-            ("risk/market_source.py", "OwnedMarketController._publish"),
-            ("risk/memory_store.py", "*.probe_once"),
-            ("marketdata/clock_sync.py", "ClockSync._round"),
-            ("sys/service/paper_execution.py", "NativePaperExecution._read_events"),
-            ("sys/service/paper_execution.py", "NativePaperExecution._wait_public_keys"),
-            ("sys/service/paper_execution.py", "NativePaperExecution._current"),
-            ("trader_domain/market_source.py", "_CheckedValue.__post_init__"),
-            ("trader_domain/market_source.py", "_typed"),
-            ("trader_domain/market_source.py", "_clone"),
-            ("trader_domain/market_source.py", "_require_checked_market_plan"),
-        )
-        for suffix, qualname in selected:
-            matched = [
-                entry
-                for entry in stats
-                if isinstance(entry.code, CodeType)
-                and entry.code.co_filename.endswith(suffix)
-                and (
-                    entry.code.co_qualname == qualname
-                    or (qualname.startswith("*.") and entry.code.co_qualname.endswith(qualname[1:]))
-                )
-            ]
-            if not matched:
-                emit("DIAG4_SEL NOT_SEEN", suffix, qualname, flush=True)
-            for entry in matched[:3]:
-                emit(
-                    f"DIAG4_SEL busy_share={share(entry.totaltime)} ct={entry.totaltime:.3f}s tt={entry.inlinetime:.3f}s"
-                    f" n={entry.callcount} rec={entry.reccallcount} {_diag4_label(entry.code)}",
-                    flush=True,
-                )
-                for caller, edge in sorted(callers.get(id(entry.code), ()), key=lambda pair: -pair[1].totaltime)[:6]:
-                    emit(
-                        f"DIAG4_SEL_CALLER   edge_ct={edge.totaltime:.3f}s edge_tt={edge.inlinetime:.3f}s"
-                        f" edge_n={edge.callcount} from {_diag4_label(caller.code)}",
-                        flush=True,
-                    )
-        for rank, entry in enumerate(by_tt[:20]):
-            for caller, edge in sorted(callers.get(id(entry.code), ()), key=lambda pair: -pair[1].totaltime)[:4]:
-                emit(
-                    f"DIAG4_TT_CALLER {rank:02d} edge_tt={edge.inlinetime:.3f}s edge_ct={edge.totaltime:.3f}s"
-                    f" edge_n={edge.callcount} from {_diag4_label(caller.code)}",
-                    flush=True,
-                )
 
 
 @asynccontextmanager
@@ -992,6 +906,7 @@ async def _owner_case(
             input_cases._offloop_actual_core(tmp_path, rig.clock) as (settings, store, _core),
             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
         ):
+            _DIAG_SOURCES.append(source)
             with _extra_key_profile(rig) if two_keys else nullcontext():
                 service = NativePaperService(
                     settings,
@@ -1723,9 +1638,6 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
     async def scenario() -> None:
         async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
             rig = _DIAG_RIGS[-1]
-            loop = asyncio.get_running_loop()
-            lags: list[float] = []
-
             def exchange_info_seen() -> tuple[int, int]:
                 futures, coin_m = getattr(rig, 'futures'), getattr(rig, 'coin_m')
                 return (
@@ -1733,16 +1645,10 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
                     len(coin_m.requests_for('/dapi/v1/exchangeInfo')) if coin_m is not None else -1,
                 )
 
-            async def lag_sampler() -> None:
-                while True:
-                    began = loop.time()
-                    await asyncio.sleep(0.05)
-                    lags.append(loop.time() - began - 0.05)
-
-            seen_before, started = exchange_info_seen(), loop.time()
-            sampler = asyncio.create_task(lag_sampler())
-            profile = _Diag4LoopProfile(owner)
-            poller = asyncio.create_task(profile.poll_verdicts())
+            profile = _Diag5Attribution(service, owner)
+            sampler = asyncio.create_task(profile.sample_lag())
+            poller = asyncio.create_task(profile.poll())
+            seen_before = exchange_info_seen()
             subject: BaseException | None = None
             try:
                 with _observe_original_universe_producers(owner):
@@ -1760,29 +1666,12 @@ def test_actual_service_primary_submit_has_original_answer_and_unchanged_parent(
                 await asyncio.gather(poller, sampler, return_exceptions=True)
                 try:
                     profile.report()
+                    print('DIAG5_EXCHANGE_INFO', seen_before, exchange_info_seen(), flush=True)
                 except Exception as report_error:
-                    print('DIAG4_REPORT_ERROR', type(report_error).__name__, str(report_error)[:200], flush=True)
+                    with suppress(Exception):
+                        print('DIAG5_REPORT_ERROR', type(report_error).__name__, str(report_error)[:200], flush=True)
                     if subject is None:
                         raise
-                print(
-                    'DIAG2_TIMING',
-                    {
-                        'elapsed_s': round(loop.time() - started, 3),
-                        'exchange_info_requests_before': seen_before,
-                        'exchange_info_requests_after': exchange_info_seen(),
-                        'lag_samples': len(lags),
-                        'lag_max_s': round(max(lags), 3) if lags else None,
-                        'lag_p99_s': (
-                            round(sorted(lags)[max(0, -(-99 * len(lags) // 100) - 1)], 3)
-                            if lags
-                            else None
-                        ),
-                        'lag_over_0_5_s': sum(1 for lag in lags if lag > 0.5),
-                        'lag_over_1_s': sum(1 for lag in lags if lag > 1.0),
-                        'lag_top5_s': sorted((round(lag, 3) for lag in lags), reverse=True)[:5],
-                    },
-                    flush=True,
-                )
             intent = _actual_new_intent(owner)
             deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
             report = await service.submit(intent, deadline_ns=deadline)

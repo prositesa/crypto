@@ -222,6 +222,7 @@ from trader_domain.market_source import (
     _RiskListingUpdate,
     _SeriesBindingUpdate,
     _SeriesContractPriceUpdate,
+    _SeriesPassUpdate,
     _SeriesUpdate,
     _SourceFamily,
     _SourceOperations,
@@ -1194,10 +1195,40 @@ class BinanceMarketSource:
         if terminal is None or terminal[0] is not invocation:
             return ()
         rows: list[_MarketUpdate] = []
+        symbol = invocation.key[0]
         for frame in terminal[1]:
-            point = self._series(invocation.key[0], frame)
-            if point is not None:
-                rows.append(_SeriesUpdate(point.key, frame, point))
+            # The same synchronous Store reads as _series, in its order, handed over as
+            # DATA: the risk terminal's one checked copy detaches them (no producer copy).
+            if self._series_source() is not MarketSeriesSource.NATIVE or store is None:
+                continue
+            segment, coverage = store.venue_of(symbol), store.coverage(symbol, frame)
+            facts = store.series_facts(symbol)
+            if segment is None or coverage is None or facts is None:
+                continue
+            fact = next(row for row in facts if row.timeframe is frame)
+            price = None
+            if frame is Timeframe.M1:
+                read, code, namespace = _CONTRACT_CANDLE_READ_ROLE
+                if read.__code__ is not code or read.__globals__ is not namespace:
+                    raise ValueError("PAPER_CONTRACT_ORIGINAL_CANDLE_REQUIRED")
+                price = read(store, symbol)
+            rows.append(
+                _SeriesPassUpdate(
+                    InstrumentKey(segment, symbol),
+                    frame,
+                    store.closed(symbol, frame),
+                    coverage.count,
+                    coverage.first_open_ms,
+                    coverage.last_open_ms,
+                    coverage.gaps,
+                    coverage.incomplete,
+                    fact,
+                    None
+                    if (observed := store.series_observation(symbol, frame)) is None
+                    else observed.monotonic_after_ns,
+                    price,
+                )
+            )
         if store is None or store._source_series_terminal is not terminal:  # noqa: SLF001 - fixed native producer/controller private protocol
             return ()
         return tuple(rows)

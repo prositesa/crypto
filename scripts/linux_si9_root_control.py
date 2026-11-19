@@ -129,6 +129,10 @@ ROLE_LIBRARY_MODES = {
     "safebox_state.py": 0o644,
     "adv12_keyowner.py": 0o644,
     "adv12_pins.py": 0o644,
+    # PR201's release receiver library (Dockerfile COPY --chown=0:0 --chmod=0644 into this
+    # library): the installed-role courier lays out every IMAGE library file (Q-B11).
+    "trader_release.py": 0o644,
+    "release_manifest.py": 0o644,
 }
 ROLE_REQUIRED_SOURCE = frozenset(
     {

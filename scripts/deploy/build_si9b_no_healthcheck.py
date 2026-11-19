@@ -50,7 +50,7 @@ PARENT_HEALTHCHECK: Final = {
 }
 READER_PINS: Final = {
     "scripts/container_checks.py": (
-        "9fce01d814e4c6f200505df4b3811edafb50b3c99891dfc5dc1053decc91111f"
+        "dab19923d3eff4049d569cf2fc3489175f39e5760ae495238ced9f17b89cd2e8"
     ),
     "scripts/router_test_image.py": (
         "934e10685d814e5d8c174b879034a1ee08729e2ea508d66b56647f4c83f11b0f"

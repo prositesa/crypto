@@ -2607,18 +2607,7 @@ def _complete_quote_statistics_origins(  # noqa: PLR0915 -- The docstrings of it
                 )
                 or raw_any((actual.get(name) is not value for name, value in layout))
             ):
-                d_elem = raw_len(owner.__mro__) == raw_len(mro) and all(
-                    a is b for a, b in zip(owner.__mro__, mro, strict=False)
-                )
-                d_changed = sorted(str(n)[:60] for n, v in layout if actual.get(n) is not v)[:8]
-                d_added = sorted(str(k)[:60] for k in actual if k not in fixed)[:8]
-                raise error(
-                    fault_unreadable,
-                    "24h statistics defining DATA changed [DIAG owner="
-                    f"{owner.__qualname__[:60]} mro_same={owner.__mro__ is mro} "
-                    f"mro_elem_same={d_elem} len={raw_len(actual)}/{raw_len(layout)} "
-                    f"cache={cache is not None} changed={d_changed} added={d_added}]",
-                )
+                raise error(fault_unreadable, "24h statistics defining DATA changed")
         for fn, code, home, closure, cells, defaults, keywords in functions:
             if (
                 fn.__code__ is not code

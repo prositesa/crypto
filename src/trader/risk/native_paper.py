@@ -2703,12 +2703,13 @@ class _RootLineage:
 
 
 def _native_volatile_successor(  # noqa: C901, PLR0911, PLR0912 -- One closed ordered predicate; each clause returns its own fixed reason code.
-    anchor: _RootLineage,
-    current: _RootLineage,
+    anchor: object,
+    current: object,
     controller: OwnedClockController,
     owner: NativePaperRiskRepository,
     *,
-    financial: bool,
+    financial: object,
+    live: object = True,
 ) -> str | None:
     """Accept only an authenticated non-restricting refresh successor of ``anchor``.
 
@@ -2717,11 +2718,18 @@ def _native_volatile_successor(  # noqa: C901, PLR0911, PLR0912 -- One closed or
     observation or lineage, and it grants no write, approval or readiness.
     It acquires the publication lock through the original Clock provenance
     check, so no caller may hold that lock.
+
+    ``live``: ``current`` was captured now, so its Clock must be the owned
+    controller's latest publication (C1). A historical ``current`` (an accounted
+    or issued capture lineage, built in the owner's own publication section) is
+    not required to still be the latest one: a later genuine probe supersedes it.
+    It keeps the exact owned type, source and the sample lineage (C2).
     """
     if (
         type(anchor) is not _RootLineage
         or type(current) is not _RootLineage
         or type(financial) is not bool
+        or type(live) is not bool
     ):
         return "FIN_ROOT"
     before, after = anchor.root, current.root
@@ -2764,11 +2772,13 @@ def _native_volatile_successor(  # noqa: C901, PLR0911, PLR0912 -- One closed or
         ):
             return "FIN_INSTALL"
     if after.clock is not before.clock:
-        if not _require_owned_clock_publication(controller, owner, after.clock):
+        if live and not _require_owned_clock_publication(controller, owner, after.clock):
             return "CLOCK_PROVENANCE"
         prior_snapshot, snapshot = before.clock.snapshot, after.clock.snapshot
         if (
             type(before.clock) is not _OwnedClock
+            or type(after.clock) is not _OwnedClock
+            or after.clock.source is not before.clock.source
             or type(prior_snapshot) is not ClockOffsetSnapshot
             or type(snapshot) is not ClockOffsetSnapshot
         ):
@@ -4194,6 +4204,7 @@ class NativePaperWork:
                     self._controller,
                     owner,
                     financial=False,
+                    live=False,
                 )
             )
         ):

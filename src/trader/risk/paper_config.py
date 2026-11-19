@@ -2928,6 +2928,7 @@ def _native_volatile_accepts(
 ) -> bool:
     """The authenticated closed predicate (V) accepts ``current`` (default: now).
 
+    A supplied ``current`` is an issued historical capture lineage (not live).
     A refusal or a failed authentication is False; nothing is assigned or rebased.
     """
     try:
@@ -2939,6 +2940,7 @@ def _native_volatile_accepts(
                 repository._clock_controller,  # noqa: SLF001 -- V authenticates its issuance.
                 repository,
                 financial=True,
+                live=current is None,
             )
             is None
         )

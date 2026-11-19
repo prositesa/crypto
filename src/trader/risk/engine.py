@@ -688,6 +688,7 @@ class _Reading:
     snapshot: BookSnapshot
     phase: ReservationPhase | None
     packet: PreviewPacket
+    seen: object
 
 
 _RETRY: Final = _Retry()
@@ -706,6 +707,31 @@ def _require(condition: object) -> None:
 def _stamp(repository: NativeRiskRepository, book: RiskBook) -> tuple[object, AdmissionStamp]:
     root = repository._capture_root()  # noqa: SLF001 - immutable pointer capture only
     return root, repository._current(root, book)  # noqa: SLF001 - scalar coordinates, no graph read
+
+
+def _seen(
+    repository: NativeRiskRepository, book: RiskBook
+) -> tuple[object, AdmissionStamp, object]:
+    """One attempt's Root, stamp and the view a later moment of the attempt must still see.
+
+    Native PAPER: the book stamp and the durable financial coordinate, so only a real financial
+    race (a risk, journal or economic FULL) collects again; a clock, market or quality
+    publication never does (PRICE-MOVES-LIMIT-ORDERS-20261119). The native FULL judges what
+    NOW forbids trading by content (trader.risk.commit_admission). Other repositories (LIVE and
+    legacy, which have no commit-time content admission yet) keep whole-Root identity until
+    LIVE work starts.
+    """
+    root, stamp = _stamp(repository, book)
+    if type(repository) is NativePaperRiskRepository:
+        return root, stamp, (stamp, repository._financial_coordinate())  # noqa: SLF001
+    return root, stamp, root
+
+
+def _moved_since(repository: NativeRiskRepository, book: RiskBook, seen: object) -> bool:
+    """Whether the view ``seen`` (from ``_seen``) is no longer current."""
+    if type(repository) is NativePaperRiskRepository:
+        return _seen(repository, book)[2] != seen
+    return repository._capture_root() is not seen  # noqa: SLF001 - LIVE/legacy Root identity
 
 
 def _increasing_view(repository: NativeRiskRepository, book: RiskBook) -> BookSnapshot:
@@ -1269,7 +1295,7 @@ class RiskEngine:
         if bound is None:
             raise InvalidCommit("native retained entry lost its exact receipt")
         for _attempt in range(_ATTEMPTS):
-            root, expected = _stamp(repository, original.book)
+            root, expected, seen = _seen(repository, original.book)
             snapshot = _increasing_view(repository, original.book)
             if (
                 snapshot.stamp == expected
@@ -1277,13 +1303,13 @@ class RiskEngine:
             ):
                 # Already published TX1 is retry data, not a new recheck/dispatch grant.
                 # Native commit still requires its exact receipt/root/event/Store record.
-                if repository._capture_root() is root:  # noqa: SLF001
+                if not _moved_since(repository, original.book, seen):
                     return root
                 continue
             read = await self._reread(original, bound[1])
             if not isinstance(read, _Reading):
                 raise InvalidCommit("native retained entry cannot revalidate current inputs")
-            if repository._capture_root() is not read.root:  # noqa: SLF001
+            if _moved_since(repository, original.book, read.seen):
                 continue
             if (
                 known.after != read.snapshot.stamp
@@ -1291,7 +1317,7 @@ class RiskEngine:
                 or _moved(original, known, read.packet, read.snapshot)
             ):
                 raise InvalidCommit("native retained entry governing inputs changed")
-            if repository._capture_root() is read.root:  # noqa: SLF001
+            if not _moved_since(repository, original.book, read.seen):
                 return read.root
         raise InvalidCommit("native retained entry lost every current-input race")
 
@@ -2268,9 +2294,9 @@ class RiskEngine:
         else:
             self._expire(original.book)
         stage = "snapshot"
-        root: object = None
+        seen: object = None
         try:
-            root, expected = _stamp(repository, original.book)
+            _root, expected, seen = _seen(repository, original.book)
             stage = "collection"
 
             native_collection = native_collection_source()
@@ -2286,13 +2312,13 @@ class RiskEngine:
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            if stage != "snapshot" and repository._capture_root() is not root:  # noqa: SLF001
+            if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             return _Plain(self._evaluate_fault(original, stage), _UNREAD_MOMENT, _Citations())
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        if _moved_since(repository, original.book, seen):
             return _RETRY
         step = self._judge(original, packet, expected)
-        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only
+        if _moved_since(repository, original.book, seen):
             return _RETRY
         return step
 
@@ -2584,7 +2610,7 @@ class RiskEngine:
         read = await self._reread(original, under)
         if not isinstance(read, _Reading):
             return read
-        if repository._capture_root() is not read.root:  # noqa: SLF001 - moved: collect again
+        if _moved_since(repository, original.book, read.seen):  # moved: collect again
             return _RETRY
         try:
             moved = (
@@ -2603,10 +2629,10 @@ class RiskEngine:
                 await repository.expire_due_async(original.book)
         else:
             self._expire(original.book)
-        if repository._capture_root() is not read.root:  # noqa: SLF001 - the expiry wrote
+        if _moved_since(repository, original.book, read.seen):  # the expiry wrote
             return _RETRY
         step = self._judge(original, read.packet, read.expected, under)
-        return _RETRY if repository._capture_root() is not read.root else step  # noqa: SLF001
+        return _RETRY if _moved_since(repository, original.book, read.seen) else step
 
     def _due(self, ledger: ReservationLedger, under: _Under) -> bool:
         """Whether the expiry would tombstone the prior's own reservation at the owned
@@ -2918,8 +2944,9 @@ class RiskEngine:
         repository = self._repository
         stage = "snapshot"
         root: object = None
+        seen: object = None
         try:
-            root, expected = _stamp(repository, original.book)
+            root, expected, seen = _seen(repository, original.book)
             snapshot = _increasing_view(repository, original.book)
             if snapshot.stamp != expected:
                 return _RETRY
@@ -2941,12 +2968,11 @@ class RiskEngine:
             stage = "binding"
             _bind(packet, content_hash(original), expected, original.book)
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
-            moved = repository._capture_root() is not root  # noqa: SLF001 - pointer identity
-            if moved and stage != "snapshot":
+            if stage != "snapshot" and _moved_since(repository, original.book, seen):
                 return _RETRY
             fault = self._evaluate_fault(original, stage)
             return _Plain(fault, _UNREAD_MOMENT, _Citations(), under)
-        return _Reading(root, expected, snapshot, phase, packet)
+        return _Reading(root, expected, snapshot, phase, packet, seen)
 
     # --- previews ---------------------------------------------------------------------------
 
@@ -2978,7 +3004,7 @@ class RiskEngine:
             request_hash = content_hash(original)
             repository = self._repository
             stage = "snapshot"
-            root, expected = _stamp(repository, original.book)
+            _root, expected, seen = _seen(repository, original.book)
             supplied_intent = _model(TradeIntent, original)
             supplied_stamp = _copied_stamp(expected)
             stage = "collection"
@@ -2987,7 +3013,7 @@ class RiskEngine:
             )
             stage = "binding"
             _bind(packet, request_hash, expected, original.book)
-            _require(repository._capture_root() is root)  # noqa: SLF001
+            _require(not _moved_since(repository, original.book, seen))
             if classify_effect(original, packet.inputs) is IntentEffect.RISK_REDUCING:
                 # Do not read full state/H1, limits, market, guard or statistics.
                 stage = "reduction"
@@ -2997,7 +3023,7 @@ class RiskEngine:
                 if offline_guard is not None:
                     _require(type(self._source) is RiskCollector)
                 view = _increase_view(repository, original, packet, expected)
-                _require(repository._capture_root() is root)  # noqa: SLF001
+                _require(not _moved_since(repository, original.book, seen))
                 state = view.state
                 if state is not None:
                     state = _model(RiskState, state)
@@ -3030,7 +3056,7 @@ class RiskEngine:
                     )
             stage = "result"
             result = _public(answer)
-            _require(repository._capture_root() is root)  # noqa: SLF001
+            _require(not _moved_since(repository, original.book, seen))
         except Exception:  # noqa: BLE001 - decision boundary; BaseException/cancellation propagate
             return _fault(original, stage)
         else:
@@ -3737,7 +3763,7 @@ async def _read_native_paper_setting_inputs(
     ):
         raise InvalidCommit("PAPER_SETTINGS_INPUT_OBSERVATION_REFUSED")
     deadline = min(deadline_ns, now + wait * 1_000_000)
-    root, expected = _stamp(repository, RiskBook.PAPER)
+    _root, expected, seen = _seen(repository, RiskBook.PAPER)
     async with _setting_asyncio.timeout((deadline - now) / 1_000_000_000):
         packet = await _collect_preview_packet(
             engine, _model(TradeIntent, original), _copied_stamp(expected), None
@@ -3777,7 +3803,7 @@ async def _read_native_paper_setting_inputs(
         _setting_asyncio.current_task() is not task
         or engine._repository is not repository  # noqa: SLF001 - same actual original owner
         or engine._source is not source  # noqa: SLF001 - same actual original source
-        or repository._capture_root() is not root  # noqa: SLF001 - original pointer only
+        or _moved_since(repository, RiskBook.PAPER, seen)
         or repository._publisher is not publisher  # noqa: SLF001 - actual native owner
         or current[0] is not runtime
         or current[1] is not metadata

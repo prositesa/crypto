@@ -17,6 +17,8 @@ PURE_BUILTINS = CONTAINERS | {"len", "bytes", "bytearray"}
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
 # pathlib constructors are pure: equal literal str segments give equal values on one platform.
 PATH_TYPES = {"pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PosixPath"}
+# Names a validation-only __post_init__ never uses: they assign, delete or reach around it.
+POST_INIT_BANNED = {"setattr", "delattr", "vars", "exec", "eval", "globals", "locals", "object", "super", "__import__", "compile"}
 
 
 
@@ -239,10 +241,140 @@ def findings(source, path, added=None, read_module=None):
     def builtin(node, allowed):
         return isinstance(node, ast.Name) and node.id in allowed and binding(node.id, scope_of.get(node, tree)) is None
 
-    def data_constructor(node):
+    def bound_names(entry):
+        # Every name one AST node binds: definitions, imports, targets, handlers, globals.
+        if isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return [entry.name]
+        if isinstance(entry, (ast.Import, ast.ImportFrom)):
+            return [item.asname or item.name.split(".")[0] for item in entry.names]
+        if isinstance(entry, ast.Assign):
+            return [name for target in entry.targets for name in names(target)]
+        if isinstance(entry, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor, ast.comprehension)):
+            return names(entry.target)
+        if isinstance(entry, ast.withitem):
+            return names(entry.optional_vars) if entry.optional_vars is not None else []
+        if isinstance(entry, ast.Delete):
+            return [n.id for target in entry.targets for n in ast.walk(target) if isinstance(n, ast.Name)]
+        if isinstance(entry, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+            return [entry.name] if entry.name else []
+        if isinstance(entry, (ast.Global, ast.Nonlocal)):
+            return list(entry.names)
+        if isinstance(entry, ast.TypeAlias):
+            return names(entry.name)
+        return []
+
+    def sole_binding(module, name):
+        # The single binding of a name anywhere in its module, at module level, else None.
+        rows = [entry for entry in ast.walk(module) if name in bound_names(entry)]
+        return rows[0] if len(rows) == 1 and rows[0] in module.body else None
+
+    def class_identity(node):
+        # A project class named through import bindings: its identity is an independent
+        # oracle. A subscript, call or attribute of a subject value never resolves here,
+        # and the class name has exactly one binding (its ClassDef) in its module.
+        if not isinstance(node, (ast.Name, ast.Attribute)):
+            return False
+        ref = reference(node)
+        cls = declaration(ref)
+        if cls is None or ref.split(".")[0] not in PROJECT_ROOTS:
+            return False
+        return sole_binding(parsed_module(ref.rsplit(".", 1)[0]), cls.name) is cls
+
+    def plain_default(value, module, seen=frozenset()):
+        # A field default that an explicit argument replaces: literal data only, never a
+        # call (field(), factory) or a descriptor; a name is one module constant of such data.
+        if isinstance(value, ast.Constant):
+            return True
+        if isinstance(value, ast.Tuple):
+            return all(plain_default(x, module, seen) for x in value.elts)
+        if isinstance(value, (ast.UnaryOp, ast.BinOp)):
+            return all(plain_default(x, module, seen) for x in ast.iter_child_nodes(value) if isinstance(x, ast.expr))
+        if isinstance(value, ast.Name) and value.id not in seen:
+            entry = sole_binding(module, value.id)
+            if not isinstance(entry, (ast.Assign, ast.AnnAssign)) or entry.value is None:
+                return False
+            targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
+            if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+                return False
+            return plain_default(entry.value, module, seen | {value.id})
+        return False
+
+    def validation_only(function, fields, module):
+        # __post_init__(self) may read its fields and raise. It never assigns or deletes an
+        # attribute or item, defines code, touches a dunder, or passes the instance on:
+        # `self` appears only as self.<field> or getattr(self, <field literal or field loop>).
+        args = function.args
+        if (function.decorator_list or args.posonlyargs or args.kwonlyargs or args.vararg or args.kwarg
+                or args.defaults or len(args.args) != 1):
+            return False
+        me = args.args[0].arg
+        if any("getattr" in bound_names(entry) for entry in ast.walk(module)):
+            return False
+        inner = {child: parent for parent in ast.walk(function) for child in ast.iter_child_nodes(parent)}
+
+        def field_name(arg):
+            if isinstance(arg, ast.Constant):
+                return isinstance(arg.value, str) and arg.value in fields
+            if not isinstance(arg, ast.Name):
+                return False
+            binders = [entry for entry in ast.walk(function) if arg.id in bound_names(entry)]
+            if len(binders) != 1 or not isinstance(binders[0], ast.For):
+                return False
+            loop = binders[0]
+            if not isinstance(loop.target, ast.Name) or not isinstance(loop.iter, (ast.Tuple, ast.List)) or loop.orelse:
+                return False
+            if not all(isinstance(x, ast.Constant) and isinstance(x.value, str) and x.value in fields for x in loop.iter.elts):
+                return False
+            return any(arg is x for statement in loop.body for x in ast.walk(statement))
+
+        def read(node):
+            parent = inner.get(node)
+            if isinstance(parent, ast.Attribute) and parent.value is node:
+                ok = parent.attr in fields
+            elif (isinstance(parent, ast.Call) and isinstance(parent.func, ast.Name) and parent.func.id == "getattr"
+                    and len(parent.args) == 2 and not parent.keywords and parent.args[0] is node):
+                ok = field_name(parent.args[1])
+            else:
+                return False
+            above = inner.get(parent)
+            # A field value is read, never used as a receiver of a method or a call.
+            if isinstance(above, ast.Attribute) and above.value is parent:
+                return False
+            if isinstance(above, ast.Call) and above.func is parent:
+                return False
+            return ok
+
+        for node in ast.walk(function):
+            if node is function:
+                continue
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda, ast.Global, ast.Nonlocal,
+                                 ast.Delete, ast.Import, ast.ImportFrom, ast.Yield, ast.YieldFrom, ast.Await)):
+                return False
+            if isinstance(node, (ast.Attribute, ast.Subscript)) and not isinstance(node.ctx, ast.Load):
+                return False
+            if isinstance(node, ast.Attribute) and node.attr.startswith("__") and node.attr.endswith("__"):
+                return False
+            if isinstance(node, ast.Name) and node.id in POST_INIT_BANNED:
+                return False
+            if isinstance(node, ast.Name) and node.id == "getattr":
+                parent = inner.get(node)
+                if not (isinstance(parent, ast.Call) and parent.func is node and parent.args
+                        and isinstance(parent.args[0], ast.Name) and parent.args[0].id == me):
+                    return False
+            if isinstance(node, ast.Name) and node.id == me and (not isinstance(node.ctx, ast.Load) or not read(node)):
+                return False
+        return True
+
+    def data_constructor(node, credit=False):
+        # credit=True asks whether the call is an independent constructed pin. It also admits
+        # field defaults (all replaced by the call) and one validation-only __post_init__, and
+        # refuses a metaclass or a module-level setattr on the class. Detection of oracle
+        # rows (credit=False) keeps its original class set: no new finding comes from here.
         ref = reference(node.func)
         cls = declaration(ref)
         if cls is None or cls.bases or len(cls.decorator_list) != 1:
+            return False
+        if credit and cls.keywords:
             return False
         constructor_module = parsed_module(ref.rsplit(".", 1)[0])
         for entry in ast.walk(constructor_module):
@@ -250,6 +382,9 @@ def findings(source, path, added=None, read_module=None):
                 targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
                 if any(cls.name in names(target) or ast.unparse(target).startswith(cls.name + ".") for target in targets):
                     return False
+            if (credit and isinstance(entry, ast.Call) and isinstance(entry.func, ast.Name) and entry.func.id in {"setattr", "delattr"}
+                    and entry.args and isinstance(entry.args[0], ast.Name) and entry.args[0].id == cls.name):
+                return False
         decorator = cls.decorator_list[0]
         if not isinstance(decorator, ast.Call) or decorator.args:
             return False
@@ -285,18 +420,27 @@ def findings(source, path, added=None, read_module=None):
         if any(k is None or k in {"eq", "init"} and not (isinstance(v, ast.Constant) and v.value is True) for k, v in options.items()):
             return False
         fields = []
+        post_init = None
         for entry in cls.body:
             if isinstance(entry, ast.Expr) and isinstance(entry.value, ast.Constant) and isinstance(entry.value.value, str):
                 continue
             if isinstance(entry, ast.Pass):
                 continue
+            # A credited pin allows one validation-only __post_init__; any other method can
+            # change construction, equality or attribute reads and is not proved here.
+            if credit and isinstance(entry, ast.FunctionDef) and entry.name == "__post_init__" and post_init is None:
+                post_init = entry
+                continue
             if not isinstance(entry, ast.AnnAssign) or not isinstance(entry.target, ast.Name):
                 return False
             if any(isinstance(n, (ast.Name, ast.Attribute)) and getattr(n, "id", getattr(n, "attr", "")) in {"ClassVar", "InitVar"} for n in ast.walk(entry.annotation)):
                 return False
-            if entry.value is not None:
+            # A default is credited only because the call below must replace every one.
+            if entry.value is not None and not (credit and plain_default(entry.value, module)):
                 return False
             fields.append(entry.target.id)
+        if post_init is not None and not validation_only(post_init, fields, module):
+            return False
         if any(k.arg is None for k in node.keywords) or any(isinstance(x, ast.Starred) for x in node.args):
             return False
         supplied = [*fields[:len(node.args)], *(k.arg for k in node.keywords)]
@@ -325,7 +469,7 @@ def findings(source, path, added=None, read_module=None):
             return all(x is not None and independent(x, seen) for x in [*node.keys, *node.values])
         if isinstance(node, (ast.UnaryOp, ast.BinOp)):
             return all(independent(x, seen) for x in ast.iter_child_nodes(node) if isinstance(x, ast.expr))
-        if isinstance(node, ast.Call) and (builtin(node.func, PURE_BUILTINS) or data_constructor(node)):
+        if isinstance(node, ast.Call) and (builtin(node.func, PURE_BUILTINS) or data_constructor(node, credit=True)):
             return all(independent(x, seen) for x in [*node.args, *(k.value for k in node.keywords)])
         return False
 
@@ -334,11 +478,45 @@ def findings(source, path, added=None, read_module=None):
             return node.args[0]
         return node
 
+    def mapping_oracle(node):
+        # {literal key: literal or project class identity, ...}: an independent expectation
+        # for a whole mapping constant. A key is never a reference (enum, class or subject).
+        return (isinstance(node, ast.Dict) and bool(node.keys)
+                and all(k is not None and independent(k) for k in node.keys)
+                and all(independent(v) or class_identity(v) for v in node.values))
+
+    def literal_selector(node):
+        # The canonical text of a literal mapping key: str/int constants, proved Enum
+        # members, and tuples of these. Anything else selects no pinned entry.
+        if isinstance(node, ast.Constant) and type(node.value) in {str, int}:
+            return f"{type(node.value).__name__}:{node.value!r}"
+        if isinstance(node, ast.Tuple) and node.elts:
+            parts = [literal_selector(x) for x in node.elts]
+            return "(" + ",".join(parts) + ")" if all(parts) else None
+        member = enum_ref(node) if isinstance(node, (ast.Name, ast.Attribute)) else None
+        return "enum:" + member if member else None
+
+    def entry_key(node):
+        # SUBJECT[<literal key>]: one entry of a subject constant, pinned on its own.
+        if not isinstance(node, ast.Subscript):
+            return None
+        k = key(node.value)
+        selector = literal_selector(node.slice)
+        return f"{k}[{selector}]" if k and selector else None
+
+    def entry_pin(a, b, identity):
+        # The entry is the actual; the expectation is an independent literal, or (also by
+        # `is`) a project class named through import bindings, never a subject read.
+        entry = entry_key(a)
+        if entry and (class_identity(b) or (not identity and independent(b))):
+            return {entry}
+        return set()
+
     def paired(a, b):
         a, b = unwrap(a), unwrap(b)
         found = set()
         ka = key(a)
-        if ka and independent(b):
+        if ka and (independent(b) or mapping_oracle(b)):
             found.add(ka)
         # Pin a proved Enum's data representation only to an independent literal.
         # This pins its serialized value, not every use of the Enum member object.
@@ -449,17 +627,21 @@ def findings(source, path, added=None, read_module=None):
         # Credit only a direct assertion before an evident unconditional stop.
         direct = reachable_direct(node, scope)
         cmp = node.test
-        if not all(isinstance(op, ast.Eq) for op in cmp.ops):
+        equal = all(isinstance(op, ast.Eq) for op in cmp.ops)
+        # An `is` chain pins only a literal-key entry to a project class identity.
+        if not equal and not all(isinstance(op, (ast.Eq, ast.Is)) for op in cmp.ops):
             continue
         operands = [cmp.left, *cmp.comparators]
         found = set()
         for a in operands:
             for b in operands:
                 if a is not b:
-                    found.update(paired(a, b))
+                    if equal:
+                        found.update(paired(a, b))
+                    found.update(entry_pin(a, b, not equal))
         if direct:
             pins[scope].update(found)
-            keys = [key(x) for x in operands]
+            keys = [key(x) for x in operands] if equal else []
             pairs = [(a, b) for a in keys for b in keys if a and b and a != b]
             edges[scope].extend(pairs)
             if scope is tree or collected(scope):
@@ -483,6 +665,10 @@ def findings(source, path, added=None, read_module=None):
     def is_pinned(k, node):
         known = global_pins | pins[scope_of[node]]
         if k in known:
+            return True
+        # A literal-key read of a subject mapping is pinned when that same entry is.
+        parent = parents.get(node)
+        if isinstance(parent, ast.Subscript) and parent.value is node and entry_key(parent) in known:
             return True
         return bool(enum_ref(node) and (k + ".value" in known or k + ".name" in known))
 
@@ -591,7 +777,39 @@ def selfcheck():
         "trader_domain.codes": "from enum import Enum\nclass Reason(Enum):\n    ERROR = 'error'\n",
         "trader_domain.evil": "from enum import Enum\nclass Reason(Enum):\n    ERROR='error'\n    def __eq__(self, other):\n        return True\n",
         "scripts.deploy.defaults": "from dataclasses import dataclass, field\n@dataclass(frozen=True)\nclass Pin:\n    limit: int = field(default_factory=factory)\n",
+        # Policy is the credited shape; each other class is Policy with one mutant.
+        "scripts.deploy.policy": (
+            "from dataclasses import dataclass, field\nDAY = 86400\nTWICE = 1\nTWICE = 2\n"
+            "@dataclass(frozen=True, slots=True)\nclass Policy:\n    \"\"\"Validated.\"\"\"\n    ttl: int = 600\n    days: int = 30 * DAY\n"
+            "    hosts: tuple[str, ...] = ('a', 'b')\n    def __post_init__(self) -> None:\n        for what in ('ttl', 'days'):\n"
+            "            _check(getattr(self, what), what)\n        if not _hosts(self.hosts) or self.ttl > self.days:\n            raise ValueError('policy')\n"
+            "@dataclass(slots=True)\nclass Loose:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        _check(self.ttl, 'ttl')\n"
+            "@dataclass(frozen=True)\nclass Forced:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        object.__setattr__(self, 'ttl', 600)\n"
+            "@dataclass(frozen=True)\nclass Assigned:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        self.ttl = 600\n"
+            "@dataclass(frozen=True)\nclass Setter:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        setattr(self, 'ttl', 600)\n"
+            "@dataclass(frozen=True)\nclass Escaping:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        _fix(self)\n"
+            "@dataclass(frozen=True)\nclass Mutating:\n    ttl: tuple[str, ...] = ('a',)\n    def __post_init__(self) -> None:\n        self.ttl.clear()\n"
+            "@dataclass(frozen=True)\nclass Reflect:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        _check(getattr(self, '__class__'), 'ttl')\n"
+            "@dataclass(frozen=True)\nclass LoopReflect:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        for what in ('ttl', '__class__'):\n            _check(getattr(self, what), what)\n"
+            "@dataclass(frozen=True)\nclass GetMethod:\n    ttl: tuple[str, ...] = ('a',)\n    def __post_init__(self) -> None:\n        getattr(self.ttl, 'clear')()\n"
+            "@dataclass(frozen=True)\nclass Executing:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        exec('self.ttl = 600')\n"
+            "@dataclass(frozen=True)\nclass Dunder:\n    ttl: int = 600\n    def __post_init__(self) -> None:\n        _instance().__setattr__('ttl', 600)\n"
+            "@dataclass(frozen=True)\nclass Hidden:\n    ttl: int = 600\n    extra: int = field(default=1, init=False)\n"
+            "@dataclass(frozen=True)\nclass Described:\n    ttl: int = Desc()\n"
+            "@dataclass(frozen=True)\nclass Rebound:\n    ttl: int = TWICE\n"
+            "@dataclass(frozen=True)\nclass Equal:\n    ttl: int = 600\n    def __eq__(self, other):\n        return True\n"
+            "@dataclass(frozen=True)\nclass Meta(metaclass=Cached):\n    ttl: int = 600\n"
+            "@dataclass(frozen=True)\nclass Patched:\n    ttl: int = 600\nsetattr(Patched, '__eq__', lambda self, other: True)\n"
+            "def _check(value, what):\n    if value is None:\n        raise ValueError(what)\ndef _hosts(value):\n    return bool(value)\n"
+        ),
+        "scripts.deploy.registry": (
+            "from types import MappingProxyType\nclass Alpha:\n    pass\nclass Beta:\n    pass\nclass Twice:\n    pass\nTwice = Alpha\n"
+            "PAIRS = MappingProxyType({('a', 1): Alpha, ('b', 1): Beta})\n"
+        ),
     }
+    policy = "from scripts.deploy import policy as subject\n"
+    registry = "from scripts.deploy import registry as subject\n"
+    full = "ttl=600, days=30 * 86400, hosts=('a', 'b')"
     checks = {
         "direct": (prefix + "rows = [subject.LIMIT]\n", True),
         "literal_pin": (prefix + "assert subject.LIMIT == 3\nrows = [subject.LIMIT]\n", False),
@@ -664,6 +882,48 @@ def selfcheck():
         "path_unbound_name": ("" + prefix + "assert subject.LIB == Path('/usr/lib/x')\nrows=[subject.LIB]\n", True),
         "path_shadowed": ("from pathlib import Path\nPath = fake\n" + prefix + "assert subject.LIB == Path('/x')\nrows=[subject.LIB]\n", True),
         "if_result_disguise": (prefix + "def test_a():\n    if subject.LIMIT == actual:\n        result = True\n    else:\n        result = False\n    assert result\n", True),
+        # (1) a constructed frozen dataclass constant, every init field written by the test.
+        "constructed_full_pin": (policy + f"assert subject.DEFAULT == subject.Policy({full})\nrows=[subject.DEFAULT]\n", False),
+        "constructed_local_plan": (policy + f"def test_default():\n    plan = subject.Policy({full})\n    assert plan == subject.DEFAULT\nrows=[subject.DEFAULT]\n", False),
+        "constructed_positional": (policy + "assert subject.DEFAULT == subject.Policy(600, 30 * 86400, ('a', 'b'))\nrows=[subject.DEFAULT]\n", False),
+        "constructed_nested": (policy + f"assert subject.DEFAULTS == (subject.Policy({full}),)\nrows=[subject.DEFAULTS]\n", False),
+        "constructed_missing_field": (policy + "assert subject.DEFAULT == subject.Policy(ttl=600, days=30 * 86400)\nrows=[subject.DEFAULT]\n", True),
+        "constructed_subject_defaults": (policy + "assert subject.DEFAULT == subject.Policy()\nrows=[subject.DEFAULT]\n", True),
+        "constructed_subject_value": (policy + "assert subject.DEFAULT == subject.Policy(ttl=subject.TTL, days=1, hosts=('a',))\nrows=[subject.DEFAULT]\n", True),
+        "constructed_spread": (policy + "assert subject.DEFAULT == subject.Policy(**values)\nrows=[subject.DEFAULT]\n", True),
+        "constructed_class_from_subject": (policy + f"assert subject.DEFAULT == type(subject.DEFAULT)({full})\nrows=[subject.DEFAULT]\n", True),
+        # Detection keeps its original constructor set: a subject value passed into such a
+        # call is an input, as before this extension (no new finding on a GREEN carrier).
+        "constructed_detection_scope_unchanged": (policy + "key = subject.Policy(ttl=subject.TTL, days=1, hosts=('a',))\n", False),
+        **{f"constructed_{name.lower()}": (policy + f"assert subject.DEFAULT == subject.{name}(ttl=600)\nrows=[subject.DEFAULT]\n", True)
+           for name in ("Loose", "Forced", "Assigned", "Setter", "Escaping", "Mutating", "Reflect", "LoopReflect", "GetMethod",
+                        "Executing", "Dunder", "Hidden", "Described", "Rebound", "Equal", "Meta", "Patched")},
+        # (2) a whole mapping constant against {literal key: literal or project class}.
+        "mapping_pin": (registry + "assert dict(subject.PAIRS) == {('a', 1): subject.Alpha, ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", False),
+        "mapping_pin_imported": ("from scripts.deploy.registry import Alpha, Beta\n" + registry + "assert subject.PAIRS == {('a', 1): Alpha, ('b', 1): Beta}\nrows=[subject.PAIRS]\n", False),
+        "mapping_value_from_subject": (registry + "assert dict(subject.PAIRS) == {('a', 1): subject.PAIRS['a', 1], ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_value_type_of": (registry + "assert dict(subject.PAIRS) == {('a', 1): type(record), ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_value_alias_of_subject": (registry + "ALIAS = subject.PAIRS['a', 1]\nassert dict(subject.PAIRS) == {('a', 1): ALIAS, ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_nonliteral_key": (registry + "assert dict(subject.PAIRS) == {key: subject.Alpha, ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_enum_key": ("from trader_domain.codes import Reason\n" + registry + "assert Reason.ERROR.value == 'error'\nassert dict(subject.PAIRS) == {(Reason.ERROR, 1): subject.Alpha}\nrows=[subject.PAIRS]\n", True),
+        "mapping_subject_key": (registry + "assert dict(subject.PAIRS) == {subject.KEY: subject.Alpha, ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_rebound_class": (registry + "assert dict(subject.PAIRS) == {('a', 1): subject.Twice, ('b', 1): subject.Beta}\nrows=[subject.PAIRS]\n", True),
+        "mapping_local_class": (registry + "class Alpha:\n    pass\nassert dict(subject.PAIRS) == {('a', 1): Alpha}\nrows=[subject.PAIRS]\n", True),
+        "mapping_builtin_class": (registry + "assert dict(subject.PAIRS) == {('a', 1): int}\nrows=[subject.PAIRS]\n", True),
+        # (3) one literal-key entry against an independent literal or project class identity.
+        "entry_class_identity": (registry + "assert subject.PAIRS['a', 1] is subject.Alpha\n", False),
+        "entry_pins_its_reads": ("from scripts.deploy.registry import Alpha\n" + registry + "def test_entry():\n    assert subject.PAIRS['a', 1] is Alpha\nrows=[subject.PAIRS['a', 1]]\n", False),
+        "entry_literal": (prefix + "assert subject.LIMITS['a'] == 3\nrows=[subject.LIMITS['a']]\n", False),
+        "entry_enum_key": ("from trader_domain.codes import Reason\n" + registry + "assert Reason.ERROR.value == 'error'\nassert subject.PAIRS[Reason.ERROR, 1] is subject.Alpha\n", False),
+        "entry_type_of": (registry + "assert subject.PAIRS['a', 1] is type(record)\n", True),
+        "entry_value_from_subject": (registry + "assert subject.PAIRS['a', 1] is subject.PAIRS['b', 1]\n", True),
+        "entry_nonliteral_key": (registry + "assert subject.PAIRS[key, 1] is subject.Alpha\n", True),
+        "entry_subject_key": (registry + "assert subject.PAIRS[subject.KEY] is subject.Alpha\n", True),
+        "entry_is_not": (registry + "assert subject.PAIRS['a', 1] is not subject.Alpha\n", True),
+        "entry_identity_to_value": (registry + "EXPECTED = 3\nassert subject.PAIRS['a', 1] is EXPECTED\n", True),
+        "entry_rebound_class": (registry + "assert subject.PAIRS['a', 1] is subject.Twice\n", True),
+        "entry_other_entry": (registry + "assert subject.PAIRS['a', 1] is subject.Alpha\nrows=[subject.PAIRS['b', 1]]\n", True),
+        "entry_not_whole": (registry + "assert subject.PAIRS['a', 1] is subject.Alpha\nrows=[subject.PAIRS]\n", True),
     }
     for name, (source, expected) in checks.items():
         got = findings(source, name, {1} if name == "added_only" else None, modules.get)

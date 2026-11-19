@@ -219,7 +219,7 @@ def literal_pass_findings(tree, lines, where_prefix, wanted=None):
 
 # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
 # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
-ORACLE_HELPER_SHA256 = "e84448772033c67fc0927c5d41ad23431b7fc0ad75e2a15ff6871bf4699a7934"
+ORACLE_HELPER_SHA256 = "1c3527a1e9f110477dee72d8867aea2bbce97258f21681a90d8a57b2e985827b"
 
 
 def load_oracle_guard():

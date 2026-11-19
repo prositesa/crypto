@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_paper_runtime.py::test_native_configuration_local_monitoring_diagnostic tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_hub_read_copy_and_foreign_hub_refuse_with_original_restored tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_actual_suppliers_cannot_disable_guard_and_same_function_code_fence[native_method-monotonic] --tb=line
+.F..                                                                     [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>
+     +  where <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> = NativePaperConfigView(book=<RiskBook.PAPER: 'PAPER'>, availability=<PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'>, activation=None, publication_id=None).availability
+     +  and   <PaperConfigAvailability.ACTIVE: 'ACTIVE'> = PaperConfigAvailability.ACTIVE
+/work/tests/unit/service/test_paper_runtime.py:1484: AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+1 failed, 3 passed in 49.67s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-19T20:19:00.985774+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 280456, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 2597, \"directories\": 203, \"skipped\": 0}", "files": 2597, "directories": 203, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 53.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled", "kind": "failed", "fingerprint": "a4e0aa8f48edd9cb3c3e9ff00711e5b55f24fffe9f3eb5fe99dc08f33d0c689b", "lines": ["E   AssertionError: assert <PaperConfigAvailability.UNAVAILABLE: 'UNAVAILABLE'> is <PaperConfigAvailability.ACTIVE: 'ACTIVE'>"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_paper_runtime.py::test_native_configuration_production_default_500_unprofiled
+RED DIAG-CTLB-REP2-base7077-A: pytest-A: 2 finding(s)

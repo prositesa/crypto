@@ -954,7 +954,8 @@ class MarketHub:
 
     if TYPE_CHECKING:
 
-        async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead: ...
+        async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
+            """Read the 24h statistics of a listed TRADING USD-M symbol (installed below)."""
 
     if TYPE_CHECKING:
 
@@ -1375,6 +1376,8 @@ from trader_domain.market_quality import Admission as _PaperReadAdmission  # noq
 
 @dataclass(frozen=True, slots=True, eq=False)
 class NativePaperHubReads:
+    """The fixed public readers of one Hub and its tracker, linked to their originals."""
+
     clock: Clock
     tracker: UniverseTracker
     listing: Callable[[MarketHub, ContractVenue], Listing | None]
@@ -1410,6 +1413,7 @@ def _bind_native_paper_hub_reads(
     original_listing, original_wait, original_admission, original_age, original_max_age = originals
 
     def linked(receiver: MarketHub) -> None:
+        """Refuse unless ``receiver`` is the bound Hub and its tracker is still the bound one."""
         if (
             receiver is not hub
             or current.__code__ is not current_role[0]
@@ -1420,15 +1424,18 @@ def _bind_native_paper_hub_reads(
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
 
     def linked_tracker(receiver: UniverseTracker) -> None:
+        """Refuse unless ``receiver`` is the bound tracker of the bound Hub."""
         if receiver is not tracker:
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
         linked(hub)
 
     def read_listing(receiver: MarketHub, venue: ContractVenue) -> Listing | None:
+        """The original listing read of the linked Hub."""
         linked(receiver)
         return original_listing(receiver, venue)
 
     async def read_wait(receiver: MarketHub, within_s: float) -> Readiness:
+        """The original readiness wait of the linked Hub, linked again after the wait."""
         linked(receiver)
         result = await original_wait(receiver, within_s)
         linked(receiver)
@@ -1437,14 +1444,17 @@ def _bind_native_paper_hub_reads(
     def read_admission(
         receiver: UniverseTracker, record: _PaperReadRecord, now: int
     ) -> _PaperReadAdmission:
+        """The original admission of ``record`` by the linked tracker."""
         linked_tracker(receiver)
         return original_admission(receiver, record, now)
 
     def read_age(receiver: UniverseTracker, venue: ContractVenue, now: int) -> int | None:
+        """The original listing age of ``venue`` from the linked tracker."""
         linked_tracker(receiver)
         return original_age(receiver, venue, now)
 
     def read_max_age(receiver: UniverseTracker) -> int:
+        """The original maximum listing age of the linked tracker."""
         linked_tracker(receiver)
         return original_max_age(receiver)
 
@@ -1560,7 +1570,7 @@ def _paper_hub_universe_originals() -> tuple[tuple[object, ...], object, Any, An
     return origin, origin[6], role[0], origin[2]
 
 
-def _complete_native_paper_hub_reads() -> tuple[
+def _complete_native_paper_hub_reads() -> tuple[  # noqa: PLR0915 -- The docstrings of its two defining closures (hub static rule) count as statements; no new logic.
     object, Callable[[object, MarketHub], NativePaperHubReads]
 ]:
     from types import FunctionType, GetSetDescriptorType  # noqa: PLC0415 -- Defining EOF completion only.
@@ -1623,6 +1633,7 @@ def _complete_native_paper_hub_reads() -> tuple[
     )
 
     def current(hub: MarketHub) -> UniverseTracker:
+        """The tracker of ``hub`` after its bindings, class shapes and slots are rechecked."""
         if any(namespace.get(name) is not value for name, value in bindings):
             raise RuntimeError("PAPER_HUB_ORIGINAL_READS_REQUIRED")
         if any(
@@ -1673,6 +1684,7 @@ def _complete_native_paper_hub_reads() -> tuple[
     current_role = (current.__code__, current.__globals__, current.__closure__)
 
     def require(candidate: object, hub: MarketHub) -> NativePaperHubReads:
+        """``candidate`` when it is the completed original readers of ``hub``; else refuse."""
         # The original private completed identity is checked before reading it.
         if (
             candidate is not original
@@ -2073,6 +2085,7 @@ def _build_quote_statistics_create(
     def create(
         hub: object, port: QuoteStatistics24hRest | None, clock: Clock
     ) -> _QuoteStatisticsOrigin | None:
+        """Register the statistics origin of ``hub`` (None without a port)."""
         check, check_shape, family = (verifier, verifier_shape, sealed)
         fail, unavailable = (error, fault_unreadable)
         if (
@@ -2111,6 +2124,7 @@ def _build_quote_statistics_create(
         return origin
 
     def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        """Seal the completed original statistics functions once."""
         nonlocal sealed
         sealed = complete_seal(sealed, values, 1)
 
@@ -2151,6 +2165,7 @@ def _build_quote_statistics_require(
     def require(
         hub: object, *, expected: _QuoteStatisticsOrigin | None = None
     ) -> _QuoteStatisticsOrigin:
+        """The registered original statistics origin of ``hub``, or refuse."""
         check, check_shape, family = (verifier, verifier_shape, sealed)
         fail, unavailable = (error, fault_unreadable)
         if (
@@ -2207,6 +2222,7 @@ def _build_quote_statistics_require(
         return original_origin
 
     def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        """Seal the completed original statistics functions once."""
         nonlocal sealed
         sealed = complete_seal(sealed, values, 1)
 
@@ -2222,6 +2238,7 @@ def _build_quote_statistics_fingerprint() -> FunctionType:
     )
 
     def fingerprint(reading: HubQuoteStatistics24hRead) -> tuple[object, ...]:
+        """The identity tuple of one measured 24h statistics read."""
         if raw_type(reading) is not read_kind or raw_type(reading.observation) is not observed_kind:
             raise error(fault_unreadable, "24h statistics original measured DATA required")
         observed = reading.observation
@@ -2280,6 +2297,7 @@ def _build_quote_statistics_quote_statistics_24h_snapshot(
     async def quote_statistics_24h_snapshot(
         self: MarketHub, symbol: str
     ) -> HubQuoteStatistics24hRead:
+        """Read the 24h statistics of a listed TRADING USD-M symbol through the origin."""
         check, check_shape, family = (verifier, verifier_shape, sealed)
         fail, unavailable, rejected = (error, fault_unreadable, fault_rejected)
         kind_of, allowed, record_type = (raw_type, venue_usdm, record_kind)
@@ -2335,6 +2353,7 @@ def _build_quote_statistics_quote_statistics_24h_snapshot(
         return result
 
     def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        """Seal the completed original statistics functions once."""
         nonlocal sealed
         sealed = complete_seal(sealed, values, 2)
 
@@ -2393,6 +2412,7 @@ def _build_quote_statistics_quote_statistics_24h_metadata(
         )
 
     def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        """Seal the completed original statistics functions once."""
         nonlocal sealed
         sealed = complete_seal(sealed, values, 1)
 
@@ -2447,13 +2467,14 @@ def _build_quote_statistics_validate_quote_statistics_24h_read(
             raise fail(unavailable, "24h statistics actual same-Hub read required")
 
     def seal(values: tuple[_StatisticsFunction, ...]) -> None:
+        """Seal the completed original statistics functions once."""
         nonlocal sealed
         sealed = complete_seal(sealed, values, 2)
 
     return (cast("FunctionType", _validate_quote_statistics_24h_read), seal)
 
 
-def _complete_quote_statistics_origins(
+def _complete_quote_statistics_origins(  # noqa: PLR0915 -- The docstrings of its two defining closures (hub static rule) count as statements; no new logic.
     builders: _StatisticsBuilders = (
         _build_quote_statistics_create,
         _build_quote_statistics_require,
@@ -2559,6 +2580,7 @@ def _complete_quote_statistics_origins(
     )
 
     def originals() -> None:
+        """Refuse unless the statistics DATA slots and defining bindings are unchanged."""
         if read_kind.__hash__ is not read_hash or read_kind.__eq__ is not read_equal:
             raise error(fault_unreadable, "24h statistics measured DATA identity slots changed")
         if (
@@ -2625,6 +2647,7 @@ def _complete_quote_statistics_origins(
     layouts = (*layouts, (kind, tuple(vars(kind).items()), kind.__mro__))
 
     def image(fn: FunctionType) -> _StatisticsFunction:
+        """The identity image of ``fn``: code, globals, closure cells and defaults."""
         return (
             fn,
             fn.__code__,

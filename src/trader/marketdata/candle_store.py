@@ -1715,6 +1715,7 @@ def _series_observation_fence(functions: Sequence[object]) -> Callable[[], None]
     )
 
     def require_originals() -> None:
+        """Refuse unless every held series observation function is its unchanged original."""
         for image in images:
             function = image[0]
             if (
@@ -1823,6 +1824,7 @@ def _series_clock_origin(clock: Clock) -> _SeriesClock:
     native_fields, error = type.__getattribute__, ValueError
 
     def require_lookup() -> None:
+        """Refuse unless the held originals and every recorded clock class member are unchanged."""
         require_originals()
         for base, rows in layout:
             fields = native_fields(base, "__dict__")
@@ -2028,6 +2030,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
     completion_error, source_error = RuntimeError, ValueError
 
     def seal_observation_methods(source_role: object | None = None) -> None:
+        """Seal the original observation methods once, then accept the one Source completion."""
         nonlocal observation_methods, observation_sealed
         if source_role is None:
             if observation_sealed:
@@ -2123,6 +2126,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
     )
 
     def body(value: OwnedContractPrice) -> tuple[object, ...]:
+        """The comparable field tuple of one owned contract price."""
         return (
             value.key.segment,
             value.key.symbol,
@@ -2138,6 +2142,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
         )
 
     def source_context(sink: object) -> _ContractSourceView | None:
+        """The original admin Source's contract view of ``sink``, after its roles are rechecked."""
         module = module_cache.get("trader.admin.ctl.market_source")
         if module is None or native_type(module) is not module_kind:
             raise source_error("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
@@ -2220,6 +2225,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
         return cast("_ContractSourceView | None", original_operation(sink))
 
     def current(store: CandleStore) -> dict[str, Any]:
+        """The raw fields of ``store`` after the original observation, layout and role checks."""
         if not observation_sealed:
             raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
         if (
@@ -2315,6 +2321,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
         return raw
 
     def read(store: CandleStore, symbol: str) -> OwnedContractPrice | None:
+        """The owned M1 contract price held for ``symbol`` if it matches its event and candle."""
         raw = current(store)
         sym = raw["_symbols"].get(symbol)
         if type(sym) is not _Sym:
@@ -2347,6 +2354,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
         return price
 
     def stage(store: CandleStore, sym: _Sym, frame: _Frame, candle: Candle) -> None:
+        """Hold and publish the pending raw M1 contract price of ``candle`` if newer than held."""
         raw = current(store)
         pending = raw["_source_raw_contract"]
         if candle.timeframe is not Timeframe.M1 or pending is None or pending[2] is not candle:
@@ -2420,6 +2428,7 @@ def _make_contract_candle_ports() -> tuple[  # noqa: C901, PLR0915 -- Defining c
     def published(
         store: CandleStore, symbol: str
     ) -> tuple[OwnedContractPrice, tuple[object, ...], object] | None:
+        """The published M1 contract price of ``symbol``, its body and binding, while current."""
         raw = current(store)
         sym = raw["_symbols"].get(symbol)
         if type(sym) is not _Sym or read(store, symbol) is None:

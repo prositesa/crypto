@@ -2297,6 +2297,15 @@ class NativePaperFinancialSource:
         _economic_originals()
         projection = native_paper_projection(source)
         cut = projection.cut
+        # VEN-1: the registered guard on pool.segment precedes the USD-M branch below; a pool
+        # of another venue is the same refusal as any other non-empty or foreign cut.
+        require_binance_segment = self._segment_guard
+        try:
+            _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
+        except ValueError:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_FLAT_MARKET_COMPLETE_EMPTY_CUT_REQUIRED"
+            ) from None
         if (
             machine.orders
             or machine.dispatches

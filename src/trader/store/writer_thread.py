@@ -15,19 +15,8 @@ from typing import TYPE_CHECKING
 
 from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
-from trader.store.connection import (
-    _NATIVE_STORE_CONNECTION_HEALTH,
-    _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION,
-    _NATIVE_STORE_HEALTH_CONNECTION,
-    _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION,
-    _NATIVE_STORE_HEALTH_ERROR,
-    _NATIVE_STORE_HEALTH_ERROR_DEFINITION,
-    _NATIVE_STORE_IO_CODES,
-    _NATIVE_STORE_QUICK_CHECK,
-    _NATIVE_STORE_QUICK_CHECK_DEFINITION,
-)
 from trader.store.database_file import resolve_database_file
-from trader.store.errors import StoreError
+from trader.store.errors import StoreError, StoreRefusal
 from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
 from trader.store.reader_thread import ReaderThread
 from trader_domain.clock import NS_PER_S
@@ -111,12 +100,7 @@ class WriterThread:
         store = Store(self.clock) if self._factory is None else self._factory()
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
-            if _NATIVE_STORE_QUICK_CHECK is not _NATIVE_STORE_QUICK_CHECK_DEFINITION[0] or any(
-                method.__code__ is not code or method.__globals__ is not globals_
-                for method, code, globals_ in _NATIVE_STORE_IO_CODES
-            ):
-                raise WriterClosedError("STORE_HEALTH_ORIGINAL_DEFINITION_REQUIRED")  # noqa: TRY301 -- Retain original Store-close cleanup boundary; no helper extraction.
-            _NATIVE_STORE_QUICK_CHECK(writer)
+            writer._quick_check()  # noqa: SLF001 -- S1 of the Store's own handle, before migrate.
             observed = migrate(writer, self.clock)
             self._database = resolve_database_file(self.settings.path, create=False)
             self._store, self._writer = store, writer
@@ -131,26 +115,18 @@ class WriterThread:
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._writer is None or threading.get_ident() != self._owner:
             raise WriterClosedError("WRITER_NOT_OWNED")
-        if (
-            _NATIVE_STORE_HEALTH_CONNECTION is not _NATIVE_STORE_HEALTH_CONNECTION_DEFINITION[0]
-            or _NATIVE_STORE_HEALTH_ERROR is not _NATIVE_STORE_HEALTH_ERROR_DEFINITION[0]
-            or any(
-                method.__code__ is not code or method.__globals__ is not globals_
-                for method, code, globals_ in _NATIVE_STORE_IO_CODES
-            )
-        ):
-            raise WriterClosedError("STORE_HEALTH_ORIGINAL_DEFINITION_REQUIRED")
-        _NATIVE_STORE_HEALTH_CONNECTION(self._writer)
+        if self._writer.closed:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "native health connection required")
         try:
             require_full(self._writer)
         except sqlite3.Error as error:
-            _NATIVE_STORE_HEALTH_ERROR(self._writer, error)
+            self._writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             raise
         self._work_depth += 1
         try:
             return operation(self._writer)
         except sqlite3.Error as error:
-            _NATIVE_STORE_HEALTH_ERROR(self._writer, error)
+            self._writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             raise
         finally:
             self._work_depth -= 1
@@ -201,23 +177,10 @@ class WriterThread:
 
     def health_snapshot(self) -> tuple[bool | None, bool | None]:
         """Metadata only; never joins the Writer queue or refreshes an outcome."""
-        namespace = object.__getattribute__(self, "__dict__")
-        writer = namespace.get("_writer")
-        if (
-            type(self) is not WriterThread
-            or namespace.get("_closed") is not False
-            or writer is None
-            or writer is not namespace.get("_health_writer")
-        ):
+        writer = self._writer
+        if self._closed or writer is None or writer is not self._health_writer:
             return None, None
-        if _NATIVE_STORE_CONNECTION_HEALTH is not _NATIVE_STORE_CONNECTION_HEALTH_DEFINITION[
-            0
-        ] or any(
-            method.__code__ is not code or method.__globals__ is not globals_
-            for method, code, globals_ in _NATIVE_STORE_IO_CODES
-        ):
-            return None, None
-        return _NATIVE_STORE_CONNECTION_HEALTH(writer)
+        return writer._health_snapshot()  # noqa: SLF001 -- The Store's own health observation.
 
     def audit_connection_is_owned(self, writer: WriterConnection) -> bool:
         return not self._closed and self._writer is writer and threading.get_ident() == self._owner
@@ -233,7 +196,7 @@ class WriterThread:
             return self._audit_prefix.observe()
         except (AuditIntegrityError, MigrationError, StoreError, sqlite3.Error) as error:
             if isinstance(error, sqlite3.Error):
-                _NATIVE_STORE_HEALTH_ERROR(writer, error)
+                writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             self._audit_prefix.invalidate()
             return None  # No proof; the original reader verifier/checks still decide.
 
@@ -290,7 +253,7 @@ class WriterThread:
             return writer.configuration_mark()
         except (MigrationError, StoreError, sqlite3.Error) as error:
             if isinstance(error, sqlite3.Error):
-                _NATIVE_STORE_HEALTH_ERROR(writer, error)
+                writer._health_error(error)  # noqa: SLF001 -- The Store's own health latch.
             return None  # No proof; the consumer keeps its configuration unavailable.
 
     def observe_configuration(self, deadline_ns: int) -> tuple[int, int, int, int] | None:
@@ -396,11 +359,3 @@ class WriterThread:
                 self._executor.submit(self._close).result()
         finally:
             self._executor.shutdown(wait=True, cancel_futures=False)
-
-
-_NATIVE_STORE_WRITER_HEALTH = WriterThread.health_snapshot
-_NATIVE_STORE_WRITER_HEALTH_DEFINITION = (
-    _NATIVE_STORE_WRITER_HEALTH,
-    _NATIVE_STORE_WRITER_HEALTH.__code__,
-    _NATIVE_STORE_WRITER_HEALTH.__globals__,
-)

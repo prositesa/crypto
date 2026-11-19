@@ -626,7 +626,7 @@ class StatusBindingV2:
             _count(self.cli_uid, _MAX_NS) == 0
             or _count(self.runner_uid, _MAX_NS) != self.cli_uid + 30
             or type(self.purpose) is not str
-            or self.purpose != "STARTUP"
+            or self.purpose not in {"STARTUP", "VERIFIED_VERSION"}
             or _count(self.context_generation, _MAX_NS) == 0
         ):
             raise StatusProtocolError("invalid current STATUS binding")

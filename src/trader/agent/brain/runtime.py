@@ -203,7 +203,7 @@ class CurrentStatusIntent:
 
     def __post_init__(self) -> None:
         current_status_operation_id_of(self.operation)
-        if self.operation.purpose != "STARTUP":
+        if self.operation.purpose not in {"STARTUP", "VERIFIED_VERSION"}:
             raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
         if (
             type(self.context_ref) is not str
@@ -737,9 +737,7 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         self._installation_owner = owner
-        self._installation_holds.update(
-            provider for provider, spec in self._specs.items() if spec.tree_sha256 is None
-        )
+        self._installation_holds.update(self._specs)
 
     def _installation_owned(self, owner: InstallationAdmissionOwner) -> None:
         if (
@@ -873,8 +871,8 @@ class BrainRuntime:
             raise InstallationHeldError
         for provider in providers:
             self._specs[provider] = specs[provider]
-            if specs[provider].tree_sha256 is not None:
-                self._installation_holds.discard(provider)
+            # Native commit stays held until the SAME owner fsyncs ACCEPTED.
+            self._installation_holds.add(provider)
             self._installation_waiting.add(provider)
         self._wake.set()
 

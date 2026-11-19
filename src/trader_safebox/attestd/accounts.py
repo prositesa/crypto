@@ -801,7 +801,7 @@ def _decode_current_status(
     if (
         row["format"] != "brain.account-current-status-context.v1"
         or type(row["purpose"]) is not str
-        or row["purpose"] != "STARTUP"
+        or row["purpose"] not in {"STARTUP", "VERIFIED_VERSION"}
         or type(row["provider_id"]) is not str
         or row["provider_id"] != profile.provider
         or type(row["runner_uid"]) is not int

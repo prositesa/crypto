@@ -1,7 +1,7 @@
-"""Same-owner STARTUP STATUS admission; never a synthetic sign-in or paid call.
+"""Same-owner current STATUS admission; never a synthetic sign-in or paid call.
 
 The original runtime owns all sending, host capacity, reports and uncertain debt.
-This owner has no pump/task and makes no installation/version/default selection.
+VERSION requires the same native history's qualified, permanently consumed event.
 """
 
 from __future__ import annotations
@@ -20,11 +20,15 @@ from trader.agent.brain.runtime import (
 )
 from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader.sys.service.brain_admin import SettingsFile
+from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_status_current import (
     CoreStatusCurrentProducer,
+    StartupStatusSeed,
     StatusCurrentUnavailableError,
+    VersionStatusSeed,
 )
 from trader_domain.brain_ids import current_status_operation_id_of
+from trader_domain.brain_records import VersionStatusConsumptionRecordV1
 from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
@@ -46,7 +50,7 @@ def _method(owner: object, name: str, source: FunctionType) -> bool:
 
 
 class CurrentStatusOwner:
-    """Original four-owner binding, one stable attempt, no SID authority."""
+    """Original owners and native history, one stable attempt, no SID authority."""
 
     def __init__(
         self,
@@ -54,6 +58,7 @@ class CurrentStatusOwner:
         files: SettingsFile,
         contexts: AccountContextPublisher,
         producer: CoreStatusCurrentProducer,
+        history: NativeHistory,
     ) -> None:
         _definitions()
         if (
@@ -61,10 +66,13 @@ class CurrentStatusOwner:
             or type(files) is not SettingsFile
             or type(contexts) is not AccountContextPublisher
             or type(producer) is not CoreStatusCurrentProducer
+            or type(history) is not NativeHistory
+            or history.runtime is not runtime
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
         self.runtime, self.files, self.contexts, self.producer = runtime, files, contexts, producer
-        self._original = runtime, files, contexts, producer
+        self.history = history
+        self._original = runtime, files, contexts, producer, history
         self._journal, self._clock = runtime.journal, runtime.clock
         self._started = self._closed = self._bound = False
         self._waiting: dict[ProviderId, Session] = {}
@@ -84,7 +92,7 @@ class CurrentStatusOwner:
 
     def check_binding(self) -> None:
         _definitions()
-        runtime, files, contexts, producer = self._original
+        runtime, files, contexts, producer, history = self._original
         if (
             type(self) is not CurrentStatusOwner
             or (
@@ -92,6 +100,7 @@ class CurrentStatusOwner:
                 or self.files is not files
                 or self.contexts is not contexts
                 or self.producer is not producer
+                or self.history is not history
             )
             or type(self._journal) is not BrainJournal
             or runtime.journal is not self._journal
@@ -109,13 +118,14 @@ class CurrentStatusOwner:
             instance = next(
                 (
                     actual
-                    for actual in (self, runtime, files, contexts, producer, self._journal)
+                    for actual in (self, runtime, files, contexts, producer, history, self._journal)
                     if type(actual) is owner
                 ),
                 None,
             )
             if instance is not None and not _method(instance, name, source):
                 raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        NativeHistory.check_binding(history)
         SettingsFile.check(files)
         policy, models = SettingsFile.preview(files, files.values)
         if runtime.settings != policy or runtime._models != models:  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
@@ -163,23 +173,27 @@ class CurrentStatusOwner:
             try:
                 if not BrainRuntime.current_status_idle(self.runtime, session):
                     continue
-                seed = CoreStatusCurrentProducer.prepare_startup(self.producer, session)
+                seed = CurrentStatusOwner._prepare(self, session)
             except (StatusCurrentUnavailableError, InstallationHeldError):
                 continue
             # Operation IDs consume strict native DATA; purpose/time refresh cannot remint.
             current_status_operation_id_of(seed.operation)
             operation = seed.operation
-            attempt_key = canonical_sha256(
-                (
-                    operation.provider.value,
-                    operation.account_id,
-                    operation.account_add_record_hash,
-                    operation.activation_record_hash,
-                    operation.context_generation,
-                    operation.start_nonce,
-                    operation.boot_id,
-                    operation.time_namespace,
-                    operation.stable_installation_sha256,
+            attempt_key = (
+                seed.transition.event_id()
+                if type(seed) is VersionStatusSeed
+                else canonical_sha256(
+                    (
+                        operation.provider.value,
+                        operation.account_id,
+                        operation.account_add_record_hash,
+                        operation.activation_record_hash,
+                        operation.context_generation,
+                        operation.start_nonce,
+                        operation.boot_id,
+                        operation.time_namespace,
+                        operation.stable_installation_sha256,
+                    )
                 )
             )
             del self._waiting[provider]
@@ -195,6 +209,8 @@ class CurrentStatusOwner:
             )
             try:
                 CoreStatusCurrentProducer.bind_startup(self.producer, seed, intent)
+                if type(seed) is VersionStatusSeed:
+                    CurrentStatusOwner._consume_version(self, seed, intent)
                 BrainRuntime.admit_current_status(self.runtime, self, session, intent)
             except BaseException as primary:
                 try:
@@ -205,6 +221,52 @@ class CurrentStatusOwner:
                     )
                     self.runtime._broken = True  # noqa: SLF001 -- Exact existing same-owner composition/lifecycle, never caller metadata authority.
                 raise
+
+    def _prepare(self, session: Session) -> StartupStatusSeed:
+        startup = CoreStatusCurrentProducer.prepare_startup(self.producer, session)
+        transition = NativeHistory.transition(self.history, session.provider_id)
+        if transition is None:
+            return startup
+        return CoreStatusCurrentProducer.prepare_version(
+            self.producer,
+            session,
+            self.history,
+            transition,
+        )
+
+    def _consume_version(self, seed: VersionStatusSeed, intent: CurrentStatusIntent) -> None:
+        CoreStatusCurrentProducer.revalidate_seed(self.producer, seed)
+        AccountContextPublisher.check_current_status(self.contexts, intent)
+        operation, transition = intent.operation, seed.transition
+        record = VersionStatusConsumptionRecordV1(
+            at_utc_ns=self.clock.now_utc_ns(),
+            provider_id=operation.provider,
+            source_event_id=transition.event_id(),
+            previous_installation_sha256=transition.previous_installation_sha256,
+            stable_installation_sha256=transition.stable_installation_sha256,
+            old_accepted_record_hash=transition.old_accepted_record_hash,
+            old_retired_record_hash=transition.old_retired_record_hash,
+            new_accepted_record_hash=transition.new_accepted_record_hash,
+            purpose="VERIFIED_VERSION",
+            account_id=operation.account_id,
+            account_add_record_hash=operation.account_add_record_hash,
+            activation_record_hash=operation.activation_record_hash,
+            context_generation=operation.context_generation,
+            start_nonce=operation.start_nonce,
+            boot_id=operation.boot_id,
+            time_namespace=operation.time_namespace,
+            operation_id=intent.operation_id,
+            context_ref=intent.context_ref,
+            context_sha256=intent.context_sha256,
+            observed_installation_sha256=intent.observed_installation_sha256,
+            issued_mono_ns=intent.issued_mono_ns,
+            expires_mono_ns=intent.expires_mono_ns,
+        )
+        NativeHistory.consume(self.history, record)
+        # The native returned permit and original seed are rechecked after fsync.
+        CoreStatusCurrentProducer.revalidate_seed(self.producer, seed)
+        AccountContextPublisher.check_current_status(self.contexts, intent)
+        NativeHistory.check_operation(self.history, intent)
 
     def check_intent(self, session: Session, intent: CurrentStatusIntent) -> None:
         CurrentStatusOwner.check_binding(self)
@@ -240,14 +302,16 @@ class CurrentStatusOwner:
     def prune_retired(self) -> None:
         """Pure ownership/definition checks only; no settings/file/Clock IO here."""
         _definitions()
-        runtime, _files, contexts, producer = self._original
+        runtime, _files, contexts, producer, history = self._original
         if (
             type(self) is not CurrentStatusOwner
             or self.runtime is not runtime
             or self.contexts is not contexts
             or self.producer is not producer
+            or self.history is not history
         ):
             raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        NativeHistory.check_binding(history)
         CoreStatusCurrentProducer.prune_retired(producer)
 
     def begin_close(self) -> None:
@@ -273,6 +337,8 @@ _DEFINITIONS = tuple(
                 "start",
                 "notify_startup",
                 "poll",
+                "_prepare",
+                "_consume_version",
                 "check_intent",
                 "retire_intent",
                 "check_completed",
@@ -311,10 +377,15 @@ _DEFINITIONS = tuple(
                 "_owner",
                 "_startup_selection",
                 "_observe_startup",
+                "prepare_version",
+                "_observe_version",
+                "_revalidate_version_seed",
+                "_check_version_intent",
                 "prune_retired",
             ),
         ),
-        (BrainJournal, ("replay",)),
+        (NativeHistory, ("check_binding", "transition", "consume", "check_operation")),
+        (BrainJournal, ("replay", "append")),
     )
     for name in names
     for source in (getattr_static(owner, name),)

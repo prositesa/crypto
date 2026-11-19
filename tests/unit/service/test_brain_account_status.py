@@ -173,7 +173,7 @@ def rig(
                 )
                 runtime._installation_resume(installed, dict(runtime._specs), pinned)
                 assert pinned
-                assert not runtime._installation_holds
+                assert runtime._installation_holds == set(runtime._specs) - pinned  # Unpinned.
             controller = BrainAdmin(base, runtime, settings_file, contexts=publisher)
         current = connect(runtime, Channel(journal))
         account = add(controller)

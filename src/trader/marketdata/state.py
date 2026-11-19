@@ -237,6 +237,19 @@ class _Meta:
     resyncs: int = 0
 
 
+def _session_changed(previous: SessionState | None, state: SessionState) -> bool:
+    """A different session of the group (type or bounds), not another push of the same one.
+
+    ``event_ms`` is the stream's reception time (None for a REST schedule row): a later push
+    of the SAME session refreshes its row and never closes the SESSION scope.
+    """
+    return previous is None or (previous.session_type, previous.start_ms, previous.end_ms) != (
+        state.session_type,
+        state.start_ms,
+        state.end_ms,
+    )
+
+
 def _check_connection(connection: str | None) -> None:
     if connection is not None and (
         type(connection) is not str
@@ -679,7 +692,7 @@ class MarketStateStore:
             (event.state.group.value,),
             "MarketStateStore.apply_session",
             control=MarketControlKind.SESSION_CHANGED
-            if self._sessions.get(event.state.group, (None, 0))[0] != event.state
+            if _session_changed(self._sessions.get(event.state.group, (None, 0))[0], event.state)
             else None,
         )
         try:

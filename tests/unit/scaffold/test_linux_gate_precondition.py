@@ -644,6 +644,31 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
     assert digest == gate._precondition_declaration_sha256(loaded)
 
 
+def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() -> None:
+    """Lesson 75 / Root Q8: every Root case _root_role_case dispatches has a declaration row (S2
+    before mkrun, S3 before the fence) or refuses at both sites; none is skipped. The release
+    case (PR201) has no reviewed declaration yet, so it is outside the declared set."""
+    source = Path(gate.__file__).read_text(encoding="utf-8")
+    [node] = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == "_root_role_case"
+    ]
+    dispatched: set[str] = set()
+    for compare in ast.walk(node):
+        if isinstance(compare, ast.Compare) and ast.unparse(compare.left) == "case":
+            [right] = compare.comparators
+            value = (
+                right.value
+                if isinstance(right, ast.Constant)
+                else getattr(gate, ast.unparse(right))
+            )
+            dispatched.add(value)
+    assert dispatched == {*CASES, gate.RELEASE_NATIVE_CASE}
+    assert set(control.ROLE_PRECONDITIONS) == gate._ROOT_ROLE_CASES
+    assert dispatched - {gate.RELEASE_NATIVE_CASE} == gate._ROOT_ROLE_CASES
+
+
 def _mutated(old: str, new: str) -> bytes:
     text = Path(control.__file__).read_text(encoding="utf-8")
     assert text.count(old) >= 1
@@ -729,6 +754,12 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
     # Train56 integration: S1 is now main's closed-target-selector code (PR206) byte for byte
     # (_router_run, target_answer_problems, check_target), and router_main is main's with this
     # lease's one sbox-installed-adv12 dispatch name, as before.
+    # p6-version (PR201; coordinator decision 2026-11-19, option B): router_main is train56's
+    # (634f39a2) plus exactly one name, RELEASE_NATIVE_CASE, in its closed root-control
+    # dispatch set; nothing else changed.
+    # d856 freeze: the run these segments were frozen for is RETIRED (.cache/p6-full-closure/
+    # claude-si9-operating-inventory-20261109/native-adv12-d856-retire/retire-report.json:
+    # verdict RETIRED, retained [], root_census_ack_sha256 b47d7131...).
     assert {
         name: _segment(name)
         for name in (
@@ -740,7 +771,7 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
         )
     } == {
         "_router_run": "4ed0d002a22da1cd2a47d32dbf3921cd75e0684a55be6ea1422c86a516fbd4a4",
-        "router_main": "634f39a20f791bbd5457786665053b6abefec307a46d8bd97c1c13d59078f096",
+        "router_main": "29b2028b4b76d09950a4751754292dcb56e8c53be86313fcf8a6de9d07b82460",
         "target_command": "13ee5a0df51e9388769f5d271d90cd17b205715655b61fb24f08ae2eaa00ba6d",
         "target_answer_problems": (
             "4eb4278c1e2fcaffa3db79908e38c486332804ed875d54d58191a125c799f06c"
@@ -748,9 +779,13 @@ def test_s1_is_untouched_and_s2_s3_sit_before_their_effects() -> None:
         "check_target": "3043cd6bfc48060f98e9c790743f11c6d69d3d38eb724a31ddd4fde3dce8ef09",
     }
     s2 = _call_order("_router_role_run")
+    # PR201: the pack is written inside _release_public_pack (its write_pack over the immutable
+    # public Git objects), so that call holds the pack-writing position of this order.
+    assert "write_pack" in _call_order("_release_public_pack")
+    assert "write_pack" not in s2
     order = [
         "check_target",
-        "write_pack",
+        "_release_public_pack",
         "validate_root_role_run",
         "remote_precondition_census",
         "root_role_mkrun_command",
@@ -1229,21 +1264,44 @@ class _S2:
     head: str
 
 
+def _packed_git_objects() -> tuple[bytes, bytes, dict[str, bytes]]:
+    """Git object DATA of the PACKED files (the router tests' _public_metadata_data pattern):
+    ls-tree and ls-files --stage records with the actual blob OIDs, and those blobs."""
+    tree, index, blobs = bytearray(), bytearray(), {}
+    for name in PACKED:
+        data = (gate.ROOT / name).read_bytes()
+        oid = hashlib.sha1(
+            b"blob " + str(len(data)).encode("ascii") + b"\0" + data, usedforsecurity=False
+        ).hexdigest()
+        tree.extend(f"100644 blob {oid}\t{name}\0".encode("ascii"))
+        index.extend(f"100644 {oid} 0\t{name}\0".encode("ascii"))
+        blobs[oid] = data
+    return bytes(tree), bytes(index), blobs
+
+
 @pytest.fixture
 def s2(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> _S2:
     """The real _router_role_run and router_role_main with the pack of the two control files;
     the courier payload, upload, fetch and CLEAN are recorded fakes, and the host Git inputs
-    are closed DATA (the router tests' seam): a Docker leg runs on a snapshot without .git."""
+    are closed DATA (the router tests' seam): a Docker leg runs on a snapshot without .git.
+    The composed courier packs the immutable public Git objects (PR201): the metadata commands
+    and the cat-file blob reads of the PACKED files are answered from the same closed DATA."""
     run_dir = tmp_path / "run"
     run_dir.mkdir()
     head = "a" * 40
+    tree, index, blobs = _packed_git_objects()
     git: dict[tuple[str, ...], bytes] = {
         ("rev-parse", "HEAD"): (head + "\n").encode("ascii"),
-        ("ls-files", "--stage", "-z"): b"DATA index\0",
         ("rev-parse", head + "^{tree}"): ("b" * 40 + "\n").encode("ascii"),
+        ("ls-tree", "-r", "--full-tree", "-z", head): tree,
+        ("ls-files", "--stage", "-z"): index,
+        ("ls-files", "--cached", "--ignored", "--exclude-standard", "-z"): b"",
+        ("ls-files", "--others", "--exclude-standard", "-z"): b"",
     }
 
     def git_data(*arguments: str) -> bytes:
+        if len(arguments) == 3 and arguments[:2] == ("cat-file", "blob") and arguments[2] in blobs:
+            return blobs[arguments[2]]
         if arguments not in git:
             raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
         return git[arguments]
@@ -1368,9 +1426,21 @@ def test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualif
     s2: _S2, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     real_git = gate._role_git_bytes
+    real_binding = gate._precondition_binding_role
+    binding_active = False
+
+    def binding(run: str, case: str, inputs: Any, source: Any) -> dict[str, Any]:
+        nonlocal binding_active
+        binding_active = True
+        try:
+            return real_binding(run, case, inputs, source)
+        finally:
+            binding_active = False
 
     def git(*arguments: str) -> bytes:
-        if arguments[-1].endswith("^{tree}"):
+        # Only the S2 binding's tree read fails: the composed courier reads the same tree
+        # first, in its public source metadata, before any pack exists (PR201).
+        if binding_active and arguments[-1].endswith("^{tree}"):
             raise gate.InfraError("DATA tree unavailable")
         return real_git(*arguments)
 
@@ -1378,6 +1448,7 @@ def test_r2_record_only_binding_and_declaration_failures_stay_green_and_unqualif
         raise ValueError("DATA malformed packed declaration")
 
     monkeypatch.setattr(gate, "_role_git_bytes", git)
+    monkeypatch.setattr(gate, "_precondition_binding_role", binding)
     monkeypatch.setattr(gate, "_precondition_declaration", declaration)
     _healthy_start(s2)
     code, summary = _main(s2)
@@ -1525,6 +1596,41 @@ def test_infra_without_any_record_keeps_todays_summary(
         "head": gate.git_head(),
         "target": gate.target_record(TARGET),
     }
+
+
+def test_s2_release_case_without_a_declaration_refuses_before_mkrun(
+    s2: _S2, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The release case reaches the S2 site with its pack and courier inputs (both DATA fakes
+    here: the role pack writer and the recorded courier) and refuses there: no census is sent,
+    no record is written and no router effect follows. A skipped census would reach mkrun."""
+    real_pack = gate._release_public_pack
+
+    def pack(
+        staging: Path, path: Path, label: str, _job: RouterJob, *, all_public: bool = False
+    ) -> tuple[dict[str, Any], Any, dict[str, bytes]]:
+        del all_public
+        return real_pack(
+            staging, path, label, RouterJob("pytest", "A", (), control.ROLE_CASE), all_public=True
+        )
+
+    def inputs(
+        staging: Path, path: Path, _job: RouterJob, _sealed: object, _captured: object
+    ) -> dict[str, Any]:
+        return gate._role_prepare_courier(staging, path, gate._root_role_cache())
+
+    monkeypatch.setattr(gate, "_release_public_pack", pack)
+    monkeypatch.setattr(gate, "_role_courier_inputs", inputs)
+    code, summary = _main(s2, gate.RELEASE_NATIVE_CASE)
+    assert code == EXIT_INFRA
+    assert s2.router.kinds == ["probe"]
+    assert not (s2.run_dir / gate.PRECONDITION_EVIDENCE).exists()
+    assert (summary["verdict"], summary["error_class"], summary["native_case"]) == (
+        "INFRA",
+        "PreconditionRefusedError",
+        gate.RELEASE_NATIVE_CASE,
+    )
+    assert summary["precondition_refusals"] == ["DECLARATION"]
 
 
 # --- S3: the census of the control process before the fence ---------------------------------
@@ -1719,6 +1825,25 @@ def test_s3_mandatory_refusals_happen_before_the_fence(
     record, _error = _refused_before_the_fence(env, capsys, words)
     if override == "production-present":
         assert record["native"]["adv12_production_paths"] == ["ABSENT", "PRESENT", "ABSENT"]
+
+
+def test_s3_release_case_without_a_declaration_refuses_before_the_fence(
+    s3_env: Callable[..., _S3], capsys: pytest.CaptureFixture[str]
+) -> None:
+    env = s3_env(gate.RELEASE_NATIVE_CASE, _module())
+    with pytest.raises(gate.PreconditionRefusedError) as refused:
+        gate.router_role_inner_main(env.run)
+    assert refused.value.words == ("DECLARATION",)
+    # No census record, no fence, no prefix or child; the lock is released by the finally.
+    assert env.events == [
+        "owner",
+        "publish",
+        "lock",
+        "module",
+        "inner-retire fence=False lock=True",
+    ]
+    assert gate.PRECONDITION_RECORD_LINE not in capsys.readouterr().out
+    assert not (Path(gate.ROOT_ROLE_RUNS) / env.run / gate.ROUTER_RESULT).exists()
 
 
 # Every native reader call in _root_role_native_words order (three prefix parents).

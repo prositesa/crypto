@@ -176,7 +176,6 @@ def pinned_portal_disable_stream_grants(
     return tuple(
         grant
         for grant in rows
-        if any(grant is owned for owned in PORTAL_DISABLE_GRANTS)
-        and grant.rule == "SCOPE-STREAM"
+        if grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_PORTAL_DISABLE_STREAM
     )

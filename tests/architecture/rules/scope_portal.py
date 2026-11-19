@@ -5,7 +5,9 @@ L12 owns only the four named local pairing-network findings below. The fixed
 portal listener authenticates the actual deploy peer before request consumption.
 L12/FN2 also pins the seven exact browser request-method DATA rows below; they
 grant no HTTP send or private stream.
-The scope scanner and every existing restricted grant remain unchanged.
+L12/B11 also owns the two native Core display read findings in PORTAL_CORE_GRANTS.
+The scope scanner and every existing restricted grant remain unchanged; no general
+network, credential, process or trading capability is added.
 """
 
 from tests.architecture.rules.scope import Grant
@@ -83,3 +85,26 @@ def pinned_portal_http_stream_grants(
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_PORTAL_HTTP_STREAM
     )
+
+
+# L12/B11: one native read of the closed private Core display family.
+# Identity/count, endpoint, peer-before-bytes, frame/EOF and cleanup guards are
+# mandatory in test_tripwires; the socket import grants no second transport.
+PORTAL_CORE_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_dash/core.py",
+        "SCOPE-NET",
+        "imports socket",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "Only SO_PEERCRED for actual Core UID1001 from actual portal UID1002; protected "
+        "selected core.sock and native descriptor identity precede private request bytes.",
+    ),
+    Grant(
+        "src/trader_dash/core.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        EARLY_PORTAL_PLANS[0] + " L12; " + EARLY_PORTAL_PLANS[1] + " B11",
+        "One selected protected native Core Unix endpoint; exact private-portal/v1 read, "
+        "bounded existing framing, correlation, EOF, peer rechecks and owned cleanup.",
+    ),
+)

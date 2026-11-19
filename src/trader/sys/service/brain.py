@@ -51,6 +51,7 @@ from trader.sys.service.brain_installation import (
 )
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
+from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
@@ -645,6 +646,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         runtime.bind_invocations(invocations)
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
+        admin.bind_portal_projection(BrainPortalProjection(runtime, settings_file))
         canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)
         admin.bind_canary(canary)
         canary_schedule = AutomaticCanaryOwner(canary)

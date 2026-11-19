@@ -1289,10 +1289,13 @@ sys.exit(7 if sys.argv[1] == "failed" else 0)
     else:
         try:
             try:
-                stat = Path("/proc", str(observed["child"]), "stat").read_text(encoding="ascii")
-            except FileNotFoundError:
+                stat = Path("/proc", str(observed["child"]), "stat").read_text(encoding="utf-8")
+            except (FileNotFoundError, ProcessLookupError):
+                # ENOENT: /proc/<child> was already removed at open. ESRCH: the open found the
+                # entry but the original task was reaped before read(). Both mean it is gone.
                 pass
             else:
+                assert stat.isascii()
                 current_birth = int(stat.rsplit(")", 1)[1].split()[19])
                 if current_birth == observed["birth"]:
                     terminal = bool(select.select([descriptor], [], [], _RUNNER_REAP_TIMEOUT_S)[0])

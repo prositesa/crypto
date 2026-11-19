@@ -3136,6 +3136,23 @@ def _actual_manual_top_gate_failure(
                 }
             )
         detail["hub_links"] = links
+        sockets = []
+        for declared in actor_cases.DIAG_PEERS[-1:]:
+            for counters, due in list(declared.sockets.values())[-6:]:  # type: ignore[attr-defined]
+                last = due.get("diag_last_top")
+                sockets.append(
+                    {
+                        "names": sorted(counters)[:4],
+                        "calls": due.get("diag_calls"),
+                        "tops": due.get("diag_tops"),
+                        "last_top_age_ms": None if last is None else (now - last) // 1_000_000,
+                        "log": [
+                            ((now - at) // 1_000_000, kind, count, ahead // 1_000_000)
+                            for at, kind, count, ahead in due.get("diag_log", [])[-30:]
+                        ],
+                    }
+                )
+        detail["peer_sockets"] = sockets
     except Exception as error:  # noqa: BLE001 -- DIAG only.
         detail["hub_links"] = f"unknown {type(error).__name__}: {str(error)[:120]}"
     return "no fresh actual manual top and open gate: " + json.dumps(detail, sort_keys=True)

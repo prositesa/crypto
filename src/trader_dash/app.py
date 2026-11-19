@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import re
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +20,7 @@ from urllib.parse import parse_qsl
 
 from fastapi import FastAPI
 
+from trader_dash import core as core_source
 from trader_dash import devices as device_source
 from trader_dash import security as security_source
 from trader_dash.core import PortalCoreClient, PortalCoreRefusedError
@@ -35,14 +37,16 @@ from trader_dash.security import (
     http_source_check,
     http_source_declarations,
 )
+from trader_domain import brain_adminwire as aw
 from trader_domain import brain_portal_view as view_source
 from trader_domain import portal_security as policy
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
 from trader_domain.brain_portal_view import PortalRead, private_view_bytes
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_domain.portal_devices import device_cookie_from_header
+from trader_domain.portal_http_prelude import WriteMethod
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Sequence
@@ -53,6 +57,7 @@ if TYPE_CHECKING:
 _ABSENT: Final = object()
 _BODY_TIMEOUT_S: Final = 5
 _INTEGER_CHARS: Final = len(str(MAX_INT64))
+_SETTINGS_SHA: Final = re.compile(SHA256_PATTERN)
 _HEADER_TOKEN: Final = cast("Pattern[str]", inspect.getattr_static(policy, "_TOKEN"))
 # Engineering envelope, not an account or product-row limit. Native selectors
 # still retain every original PortalRead field bound and page refusal.
@@ -183,7 +188,11 @@ class _Input:
         path = scope["path"]
         facts = policy.RequestFacts(
             method=scope["method"],
-            kind=policy.RequestKind.WRITE if path == PAIR_PATH else policy.RequestKind.READ,
+            kind=(
+                policy.RequestKind.WRITE
+                if path == PAIR_PATH or _disable_route(path)
+                else policy.RequestKind.READ
+            ),
             host=headers.get("host"),
             origin=headers.get("origin"),
             sec_fetch_site=headers.get("sec-fetch-site"),
@@ -192,6 +201,14 @@ class _Input:
             client_ip=client[0],
         )
         return cls(facts, path, scope.get("query_string", b""), headers.get("cookie"), headers)
+
+
+def _disable_route(path: str) -> bool:
+    return (
+        path.startswith("/api/v1/brains/")
+        and path.endswith("/disable")
+        and "/" not in path[len("/api/v1/brains/") : -len("/disable")]
+    )
 
 
 async def _body(receive: Receive, limit: int) -> bytes:
@@ -298,6 +315,35 @@ class _HTTP:
         reply = self._security.initial_pair(value.facts, value.path, body)
         return _Reply(canonical_bytes({"csrf": reply.csrf}), pair=reply)
 
+    async def _request(self, value: _Input, receive: Receive) -> _Reply:
+        if value.path == PAIR_PATH:
+            return await self._pair(value, receive)
+        if _disable_route(value.path):
+            return await self._disable(value, receive)
+        return await self._get(value, receive)
+
+    async def _disable(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+            if value.query:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            body = await _body(receive, MAX_BODY_BYTES)
+            self._check()
+            fields = _security_operation("_read_body")(
+                self._security, body, frozenset({"if_settings_sha256"})
+            )
+            digest: object = fields["if_settings_sha256"]
+            if type(digest) is not str or _SETTINGS_SHA.fullmatch(digest) is None:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            provider = ProviderId(value.path[len("/api/v1/brains/") : -len("/disable")])
+            reply = await self._client.disable(
+                self._security, value.facts, value.cookie, provider, digest
+            )
+            core_source._disable_sources()  # noqa: SLF001 -- Recheck the original closed wire after the actual cleanup await, before class/bytes consumption.
+            self._check()
+            if type(reply) is aw.AdminRefusedV2:
+                return _Reply(_SAFE_BODY, status=409)
+            return _Reply(canonical_bytes(reply.model_dump(mode="json")))
+
     def _pair_current(self, reply: PrivateDeviceReply) -> None:
         _held(condition=reply.set_cookie is not None)
         if reply.set_cookie is None:
@@ -326,8 +372,12 @@ class _HTTP:
         ):
             self._check()
             if reply.pair is None:
-                with self._security.paired_read(value.facts, value.cookie):
-                    await send(cast("Message", message))
+                if value.facts.kind is policy.RequestKind.WRITE:
+                    with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+                        await send(cast("Message", message))
+                else:
+                    with self._security.paired_read(value.facts, value.cookie):
+                        await send(cast("Message", message))
             else:
                 self._pair_current(reply.pair)
                 await send(cast("Message", message))
@@ -340,6 +390,9 @@ class _HTTP:
             _security_operation("_initial_metadata")(
                 self._security, value.facts, value.path, PAIR_PATH
             )
+        elif _disable_route(value.path):
+            with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+                pass
         else:
             with self._security.paired_read(value.facts, value.cookie):
                 pass
@@ -377,9 +430,7 @@ class _HTTP:
             self._check()
             value = self._admit(scope)
             self._busy = acquired = True
-            reply = await (
-                self._pair(value, receive) if value.path == PAIR_PATH else self._get(value, receive)
-            )
+            reply = await self._request(value, receive)
             await self._send(value, reply, actual_send)
         except AdmissionRefusedError as error:
             if started:
@@ -833,6 +884,8 @@ _SOURCES: Final = tuple(
                 "_check",
                 "_read_current",
                 "paired_read",
+                "paired_write",
+                "_ordinary",
                 "_cookie",
                 "_call",
                 "initial_pair",
@@ -844,7 +897,9 @@ _SOURCES: Final = tuple(
             ),
         ),
         (PortalSecurity.paired_read, ("__wrapped__",)),
-        (PortalCoreClient, ("__init__", "read", "begin_close", "close")),
+        (PortalSecurity.paired_write, ("__wrapped__",)),
+        (PortalCoreClient, ("__init__", "read", "disable", "begin_close", "close")),
+        (core_source, ("_disable_sources",)),
         (PortalPairingServer, ("__init__", "start", "wait", "close")),
         (DeviceCustody, ("close",)),
         (device_source, ("open_portal_devices",)),
@@ -857,7 +912,9 @@ _SOURCES: Final = tuple(
                 "_check",
                 "begin_close",
                 "_get",
+                "_request",
                 "_pair",
+                "_disable",
                 "_pair_current",
                 "_send",
                 "_admit",
@@ -905,6 +962,7 @@ _FUNCTIONS: Final = tuple(
         _held,
         _sources,
         _security_operation,
+        _disable_route,
         _body,
         _query,
         _error,

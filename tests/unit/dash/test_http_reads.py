@@ -51,32 +51,36 @@ _HTTP_NATIVE_GETEUID = os.geteuid if sys.platform == "linux" else None
 
 
 def _http_role_sources() -> tuple[app._Operation, ...]:
-    """Adapt one retained role expectation; this is not native authority proof."""
+    """Adapt only original read/disable roles; this is not native authority proof."""
     assert _HTTP_NATIVE_GETEUID is not None
     assert os.geteuid is _HTTP_NATIVE_GETEUID
     role_data = core_module._PORTAL_UID
     assert type(role_data) is int
     assert role_data == _HTTP_NATIVE_GETEUID()
     assert core_module._CORE_UID is role_data
-    reads = [
+    operations = [
         row
         for row in _HTTP_ORIGINAL_SOURCES
-        if row.owner is PortalCoreClient and row.name == "read"
+        if row.owner is PortalCoreClient and row.name in ("read", "disable")
     ]
-    assert len(reads) == 1
-    original = reads[0]
-    role_bindings = [value for key, value in original.bindings if key == "_PORTAL_UID"]
-    assert len(role_bindings) == 1
-    assert type(role_bindings[0]) is int
-    assert role_bindings[0] == 1002
-    adapted = replace(
-        original,
-        bindings=tuple(
-            (binding[0], role_data) if binding[0] == "_PORTAL_UID" else binding
-            for binding in original.bindings
-        ),
+    assert [row.name for row in operations] == ["read", "disable"]
+    adapted: dict[str, app._Operation] = {}
+    for original in operations:
+        role_bindings = [value for key, value in original.bindings if key == "_PORTAL_UID"]
+        assert len(role_bindings) == 1
+        assert type(role_bindings[0]) is int
+        assert role_bindings[0] == 1002
+        adapted[original.name] = replace(
+            original,
+            bindings=tuple(
+                (binding[0], role_data) if binding[0] == "_PORTAL_UID" else binding
+                for binding in original.bindings
+            ),
+        )
+    return tuple(
+        adapted[row.name] if any(row is owned for owned in operations) else row
+        for row in _HTTP_ORIGINAL_SOURCES
     )
-    return tuple(adapted if row is original else row for row in _HTTP_ORIGINAL_SOURCES)
 
 
 def _http_prior_sources() -> tuple[app._Operation, ...]:

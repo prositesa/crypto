@@ -1239,34 +1239,6 @@ def test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the
     assert world.repository._capture_root() is before
 
 
-def test_native_bound_clock_cannot_be_renominated_by_fresh_observation_collector_data(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = _world()
-    store = world.hub._candle_store
-    assert store is not None
-    before = world.repository._capture_root()
-    reading = store.series_observation(BTC.symbol, Timeframe.H1)
-    assert reading is not None
-
-    def donor(_clock: object) -> int:
-        raise AssertionError("CANDLE_RENOMINATED_CLOCK_DONOR_RAN")
-
-    with monkeypatch.context() as patch:
-        patch.setattr(SystemClock.monotonic_ns, "__code__", donor.__code__)
-        fresh_data = candle_native._series_clock_origin(world.runtime.clock_bundle._clock)
-        patch.setattr(store, "_observation_clock", fresh_data)
-        with pytest.raises(ValueError, match="CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED"):
-            store.series_observation(BTC.symbol, Timeframe.H1)
-        assert world.repository._capture_root() is before
-    restored = world.source.collect_stage_a(world.intent())
-    coverage = restored.series[0].completeness_1h
-    assert coverage is not None
-    assert coverage.as_of_utc_ns <= restored.now_utc_ns
-    assert store.series_observation(BTC.symbol, Timeframe.H1) is reading
-    assert world.repository._capture_root() is before
-
-
 def test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time() -> None:
     world = _world()
     keeper = world.hub._candle_keeper

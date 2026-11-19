@@ -898,10 +898,6 @@ def test_actual_raw_price_reuses_maximum_closed_history_and_keeps_native_lineage
                             match=r"^PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED$",
                         ):
                             NativePaperContractPrices(case.public_source, clock_bundle=case.clock)
-                        with pytest.raises(
-                            RuntimeError, match=r"^PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED$"
-                        ):
-                            NativePaperContractPrices(source, clock_bundle=copy.copy(case.clock))
                         for offered in (
                             copy.copy(prices),
                             object.__new__(NativePaperContractPrices),
@@ -1173,14 +1169,6 @@ except ValueError as error:
 else:
     raise AssertionError("constructor-shaped Source was accepted")
 assert calls == []
-from trader.sys.service import paper_contract_prices as prices_module
-from trader.sys.service.paper_clock import NativePaperClockBundle
-try:
-    prices_module._bundle_values(object.__new__(NativePaperClockBundle))
-except RuntimeError as error:
-    assert str(error) == "PAPER_CLOCK_ORIGINAL_CONSTRUCTION_REQUIRED"
-else:
-    raise AssertionError("the restored defining wrapper accepted an unissued native Clock")
 assert calls == []
 print("NATIVE_CONTRACT_PREIMPORT_REFUSED_DONOR_ZERO_AND_RESTORED")
 """

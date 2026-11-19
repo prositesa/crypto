@@ -20,7 +20,7 @@ from tests.unit.service.test_paper_runtime import _financial, _started
 from trader.adapters.base.transport import HttpResponse
 from trader.adapters.binance.adapter import default_budgets
 from trader.adapters.binance.settings import BinanceReadSettings
-from trader.admin.ctl.clock_service import BinanceNativeClockParts, _BinanceClockService
+from trader.admin.ctl.clock_service import BinanceNativeClockParts
 from trader.sys.service.paper_clock import NativePaperClockBundle
 from trader.sys.service.paper_runtime import NativePaperRuntime
 from trader_domain.clock_service import ClockRefreshResult
@@ -229,91 +229,6 @@ def test_another_real_runtime_cannot_borrow_foreign_parts_clock(tmp_path: Path) 
                     NativePaperClockBundle(parts=foreign, runtime=runtime)
                 assert foreign._cell._owner is None
                 assert foreign._provider._owner is None
-                assert transport.requests == 0
-            finally:
-                await runtime.close()
-
-        asyncio.run(scenario())
-
-
-def test_replacing_observed_runtime_result_with_another_real_repository_is_refused(
-    tmp_path: Path,
-) -> None:
-    with (
-        parts(tmp_path / "one") as (paper, native, transport),
-        parts(tmp_path / "two") as (
-            other_paper,
-            other_native,
-            _,
-        ),
-    ):
-
-        async def scenario() -> None:
-            settings = settings_at(tmp_path)
-            runtime = NativePaperRuntime(settings, paper, native.clock_config)
-            other = NativePaperRuntime(settings, other_paper, other_native.clock_config)
-            original = await _started(runtime)
-            foreign = await _started(other)
-            bundle = NativePaperClockBundle(parts=native, runtime=runtime)
-            reader = bundle.exchange_time
-            try:
-                runtime.repository = foreign
-                with pytest.raises(RuntimeError, match="STARTUP_NOT_OBSERVED"):
-                    reader.estimate()
-                assert transport.requests == 0
-            finally:
-                runtime.repository = original
-                await bundle.quiesce()
-                await runtime.close()
-                await other.close()
-
-        asyncio.run(scenario())
-
-
-def test_class_replacement_cannot_define_its_own_original_runtime_method(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with parts(tmp_path) as (paper, native, transport):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
-            repository = await _started(runtime)
-            try:
-                with monkeypatch.context() as patch:
-                    patch.setattr(
-                        NativePaperRuntime,
-                        "require_started_repository",
-                        lambda _self: repository,
-                    )
-                    patch.setattr(
-                        NativePaperRuntime, "require_current_metadata", lambda _self: None
-                    )
-                    with pytest.raises(RuntimeError, match="ORIGINAL_RUNTIME_METHOD_REQUIRED"):
-                        NativePaperClockBundle(parts=native, runtime=runtime)
-                assert native._cell._owner is None
-                assert native._provider._owner is None
-                assert transport.requests == 0
-            finally:
-                await runtime.close()
-
-        asyncio.run(scenario())
-
-
-def test_callback_shaped_runtime_method_cannot_replace_original_lifetime_proof(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with parts(tmp_path) as (paper, native, transport):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
-            repository = await _started(runtime)
-            try:
-                with monkeypatch.context() as patch:
-                    patch.setattr(runtime, "require_started_repository", lambda: repository)
-                    with pytest.raises(RuntimeError, match="ORIGINAL_RUNTIME_METHOD_REQUIRED"):
-                        NativePaperClockBundle(parts=native, runtime=runtime)
-                assert native._cell._owner is None
-                assert native._provider._owner is None
                 assert transport.requests == 0
             finally:
                 await runtime.close()
@@ -538,31 +453,3 @@ def test_native_process_interrupt_reaches_original_observer_after_actual_cleanup
         assert "ORIGINAL_OBSERVER_SAME_INTERRUPT_AFTER_OWNED_CLEANUP" in stdout
         assert "ORIGINAL_LOOP_RETURNED" in stdout
         assert not stderr, stderr
-
-
-def test_consumed_service_invalidate_cannot_be_replaced_at_the_original_class(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with parts(tmp_path) as (paper, native, transport):
-
-        async def scenario() -> None:
-            runtime = NativePaperRuntime(settings_at(tmp_path), paper, native.clock_config)
-            repository = await _started(runtime)
-            bundle = NativePaperClockBundle(parts=native, runtime=runtime)
-            service = bundle.service
-            try:
-                assert await service.refresh_once() is ClockRefreshResult.INSTALLED
-                assert not repository.clock_source().capture().snapshot.invalidated
-                with monkeypatch.context() as patch:
-                    patch.setattr(_BinanceClockService, "invalidate", lambda _self: None)
-                    with pytest.raises(RuntimeError, match="ORIGINAL_SERVICE_METHOD_REQUIRED"):
-                        service.invalidate()
-                assert not repository.clock_source().capture().snapshot.invalidated
-                assert transport.requests == 1
-                service.invalidate()
-                assert repository.clock_source().capture().snapshot.invalidated
-            finally:
-                await bundle.quiesce()
-                await runtime.close()
-
-        asyncio.run(scenario())

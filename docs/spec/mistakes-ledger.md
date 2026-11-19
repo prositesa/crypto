@@ -907,3 +907,20 @@ Rule: a bool field re-read after an await is narrowed by mypy (warn_unreachable)
 through a small non-narrowing method (_is_closed) instead of a tuple-wrapping trick, and never drop the post-await
 check to silence the unreachable error. A MIXED test keeps its REAL half with a real fault (a failed original
 recovery Task), not a donated field.
+
+### 2026-11-20 W1-S03 review repair: a removed fence wrapper took plain real checks with it
+
+Removing _owner_current from _NativeUncertainty.uncertainty_ns and _NativeOccupancy.occupied also removed the
+running-loop and closed/retiring check that the wrapper performed through _current, and removing the resume guard of
+recover_before_s9 also removed its once-only refusal after a released successful recovery
+(PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED). Neither change was listed, although the report claimed the loop
+identity was kept at every guard point. An exact-type self-tamper check (PAPER_SERVICE_ORIGINAL_EXECUTION_REQUIRED)
+and a dead _bound field survived in the edited code, the mutants of the new controls were described but never run,
+and the report counted 12 failing execution ids where its own receipt listed 13. Repair: owner._current(retiring=True)
+restored in both adapters, the once-only refusal restored as one plain elif, the exact-type check and _bound removed,
+and REAL controls added for the unstarted _admit refusal, the once-only recovery and the closed refusal with its
+retirement readers, each killed by a run mutant.
+
+Rule: before deleting a fence wrapper, list every plain real check it also performed (loop identity, closed,
+once-only, ownership) and keep each one inline; a behaviour change with no stated cause is a finding even when
+idempotence still holds. Copy failing-id counts from the receipt, never from memory (lesson 55).

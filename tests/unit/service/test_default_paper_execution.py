@@ -54,7 +54,7 @@ from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Iterator
+    from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
     from pathlib import Path
     from threading import Event
 
@@ -1217,6 +1217,106 @@ def test_failed_original_pre_s9_recovery_drains_the_original_task(
         assert closing.done()
         assert closing.result() == (failure,)
         assert not owner._requests
+
+    run_async(scenario())
+
+
+async def _paper_order_rows(owner: NativePaperExecution) -> int:
+    paper = owner._runtime._paper
+    assert paper is not None
+
+    def read(writer: WriterConnection) -> int:
+        assert writer is paper.owner._writer
+        ((count,),) = writer.query("SELECT COUNT(*) FROM paper_order")
+        assert type(count) is int
+        return count
+
+    rows: int = await paper.owner.run(read)
+    return rows
+
+
+def test_unstarted_execution_refuses_every_entry_before_any_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+            assert not owner.started
+            intent = _actual_new_intent(owner)
+            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            before = await _paper_order_rows(owner)
+            machine = owner._repository.machine_snapshot()
+            entries: tuple[Callable[..., Awaitable[object]], ...] = (
+                owner.submit,
+                owner.evaluate,
+                owner.prepare_settings,
+            )
+            for entry in entries:
+                with pytest.raises(
+                    NativePaperExecutionUnavailable,
+                    match="PAPER_EXECUTION_ORIGINAL_MANUAL_REQUEST_REQUIRED",
+                ):
+                    await entry(intent, deadline_ns=deadline)
+                assert not owner._requests
+            assert await _paper_order_rows(owner) == before
+            assert owner._records.record(key) is None
+            assert owner._repository.machine_snapshot() == machine
+            assert owner._last_market is None
+            assert not owner._hub.running
+            assert service.execution == (False, 0)
+
+    run_async(scenario())
+
+
+def test_released_original_recovery_refuses_a_second_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch) as (service, owner):
+            # Service start ran the one original pre-S9 recovery and released it.
+            recovery = owner._recovery
+            assert recovery is not None
+            assert recovery.done()
+            assert recovery not in owner._requests
+            with pytest.raises(
+                NativePaperExecutionUnavailable,
+                match="PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED",
+            ):
+                await owner.recover_before_s9()
+            assert owner._recovery is recovery
+            assert not owner._requests
+            assert service.execution == (False, 0)
+
+    run_async(scenario())
+
+
+def test_closed_execution_refuses_entries_and_keeps_its_retirement_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch) as (_service, owner):
+            intent = _actual_new_intent(owner)
+            deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            await owner.close()
+            closing = owner._closing
+            assert closing is not None
+            assert closing.done()
+            result = closing.result()
+            with pytest.raises(NativePaperExecutionUnavailable, match="PAPER_EXECUTION_CLOSED"):
+                owner.state()
+            with pytest.raises(NativePaperExecutionUnavailable, match="PAPER_EXECUTION_CLOSED"):
+                await owner.submit(intent, deadline_ns=deadline)
+            with pytest.raises(NativePaperExecutionUnavailable, match="PAPER_EXECUTION_CLOSED"):
+                await owner.recover_before_s9()
+            with pytest.raises(NativePaperExecutionUnavailable, match="PAPER_EXECUTION_CLOSED"):
+                await owner.start()
+            assert owner._startup is None
+            assert not owner._requests
+            assert owner.pending == 0
+            assert owner.observation_error is None
+            assert await owner.drain() is result
+            assert owner._closing is closing
+            assert not owner._hub.running
 
     run_async(scenario())
 

@@ -1019,12 +1019,8 @@ def _execution_market_present(value: object) -> TypeGuard[_ExecutionMarket]:
 def _service_execution_owner(owner: NativePaperService) -> NativePaperExecution | None:
     _service_inputs(owner)
     owner._current()  # noqa: SLF001 -- Actual original service lifetime.
-    execution = _raw_storage(owner).get("_execution")
-    if execution is None:
-        return None
-    if type(execution) is not paper_execution.NativePaperExecution:
-        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_REQUIRED")
-    return execution
+    # Only _publish_service_inputs writes _execution, from the service's own staged tuple.
+    return cast("NativePaperExecution | None", _raw_storage(owner).get("_execution"))
 
 
 def _required_service_execution(owner: NativePaperService) -> NativePaperExecution:

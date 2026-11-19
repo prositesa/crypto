@@ -86,8 +86,10 @@ class _NativeUncertainty:
         self._bundle = bundle
 
     def uncertainty_ns(self) -> int | None:
-        if self._owner() is None:
+        owner = self._owner()
+        if owner is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_UNCERTAINTY_OWNER_RETIRED")
+        owner._current(retiring=True)  # noqa: SLF001 -- Same loop; retiring allowed.
         values = native_paper_market_bundle_values(self._bundle)
         if values["_clock"] is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_NATIVE_CLOCK_REQUIRED")
@@ -101,8 +103,10 @@ class _NativeOccupancy:
         self._records = records
 
     def occupied(self, _intent: TradeIntent) -> OccupiedInstruments:
-        if self._owner() is None:
+        owner = self._owner()
+        if owner is None:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_OCCUPANCY_OWNER_RETIRED")
+        owner._current(retiring=True)  # noqa: SLF001 -- Same loop; retiring allowed.
         owners: dict[InstrumentKey, IntentOrigin] = {}
         for key in self._records.load_keys():
             row = self._records.record(key)
@@ -175,7 +179,7 @@ class NativePaperExecution:
         self._dirty, self._observed_dirty = 0, -1
         self._last_error: BaseException | None = None
         self._last_market: PaperSaved | None = None
-        self._started, self._closed, self._bound = False, False, False
+        self._started, self._closed = False, False
         self._intake = IntentIntake(preview.risk)
         self._plans = NativePaperPlans(
             runtime=runtime,
@@ -228,7 +232,6 @@ class NativePaperExecution:
             runtime=runtime, records=self._records, plans=self._plans
         )
         financial.bind_entry(self._records, self._plans, self._prices)
-        self._bound = True
 
     def _current(self, *, retiring: bool = False) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -251,6 +254,9 @@ class NativePaperExecution:
             self._recovery = self._loop.create_task(self._engine.resume())
             self._requests.add(self._recovery)
             self._recovery.add_done_callback(_task_finished)
+        elif self._recovery not in self._requests:
+            # Once only: a successful recovery was released; a failed one stays retained.
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED")
         recovery = self._recovery
         await asyncio.shield(recovery)
         self._current()

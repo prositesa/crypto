@@ -110,6 +110,7 @@ try:
 finally:
     release_lock()
 (CANON / ".cache" / "integration" / "receipts" / f"{label}.stdout.txt").write_text(run.stdout, encoding="utf-8")
+(CANON / ".cache" / "integration" / "receipts" / f"{label}.stderr.txt").write_text(run.stderr or "", encoding="utf-8")
 same = "error" not in after and all(before[k] == after[k] for k in ("head", "tree", "status_porcelain", "tracked_index_sha256"))
 receipt = {"worktree": wt, "label": label, "command": ["scripts/linux_gate.py", *args], "before": before, "after": after,
            "scope": scope if not diagnostic else "DIAGNOSTIC_NOT_QUALIFYING", "exit": run.returncode, "result_lines": [l for l in run.stdout.splitlines() if l.startswith(("GREEN", "RED", "  -"))][-12:],
@@ -122,5 +123,7 @@ if "error" not in after:
     (out / "receipt.json").write_text(text, encoding="utf-8")
 (CANON / ".cache" / "integration" / "receipts" / f"{label}.json").write_text(text, encoding="utf-8")
 sys.stdout.write(run.stdout[-3000:])
+if run.returncode != 0 and run.stderr.strip():
+    sys.stdout.write("STDERR (last 1500 chars):\n" + run.stderr[-1500:] + "\n")
 print("RECEIPT", receipt["identity"], before["head"][:9], label, "(DIAGNOSTIC, not qualifying)" if diagnostic else "")
 sys.exit(run.returncode)

@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/run-p5-repairb-t3a",
+ "label": "DIAG-P5-REPAIRB-T3-A2",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "A",
+  "--target",
+  "test",
+  "--label",
+  "DIAG-P5-REPAIRB-T3-A2",
+  "--",
+  "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent"
+ ],
+ "before": {
+  "utc": "2026-11-19T06:28:36Z",
+  "head": "3ba204134194cbe6d4a420c5060d2d032efb915c",
+  "tree": "8085becef9d25c4e46ebe489c6161e2c0a3f0c58",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "aa5af779da7759dfb35b0be0d281f35cb1d9cd6adf0078988e4d85857ad2a41d"
+ },
+ "after": {
+  "utc": "2026-11-19T06:28:36Z",
+  "head": "3ba204134194cbe6d4a420c5060d2d032efb915c",
+  "tree": "8085becef9d25c4e46ebe489c6161e2c0a3f0c58",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "aa5af779da7759dfb35b0be0d281f35cb1d9cd6adf0078988e4d85857ad2a41d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 2,
+ "result_lines": [],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

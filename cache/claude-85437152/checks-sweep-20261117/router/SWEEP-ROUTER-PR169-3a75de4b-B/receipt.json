@@ -1,0 +1,42 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-sweepr-pr169",
+ "label": "SWEEP-ROUTER-PR169-3a75de4b-B",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "SWEEP-ROUTER-PR169-3a75de4b-B",
+  "--",
+  "tests/architecture",
+  "tests/contract/venue/test_fake_fidelity_bybit.py",
+  "tests/hardening",
+  "tests/unit/adapters/bybit/test_signed_reads.py",
+  "tests/unit/adapters/bybit/test_user_stream.py",
+  "tests/unit/deploy/test_wrappers_static.py"
+ ],
+ "before": {
+  "utc": "2026-11-19T04:29:21Z",
+  "head": "3a75de4b3d21c9f856065b7af2eb8fe35562c795",
+  "tree": "8546ab2921166c245cfc80a3018e4b15e67ce269",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "91f91cf1b3c40d977e899312de927de27aabd044f5d2ab19fa1343392d15687d"
+ },
+ "after": {
+  "utc": "2026-11-19T06:19:36Z",
+  "head": "3a75de4b3d21c9f856065b7af2eb8fe35562c795",
+  "tree": "8546ab2921166c245cfc80a3018e4b15e67ce269",
+  "status_porcelain": [],
+  "tracked_files": 2486,
+  "tracked_index_sha256": "91f91cf1b3c40d977e899312de927de27aabd044f5d2ab19fa1343392d15687d"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN SWEEP-ROUTER-PR169-3a75de4b-B: router pytest-B: strict checks passed; pytest-B {'passed': 3189}; .cache/linux-gate/SWEEP-ROUTER-PR169-3a75de4b-B/run-0001"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

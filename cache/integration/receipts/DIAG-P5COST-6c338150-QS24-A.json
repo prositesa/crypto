@@ -1,0 +1,37 @@
+{
+ "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/c85-p5cost-legs-6c338150",
+ "label": "DIAG-P5COST-6c338150-QS24-A",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "DIAG-P5COST-6c338150-QS24-A",
+  "--",
+  "tests/unit/marketdata/test_hub_quote_statistics_24h.py::test_clock_property_definition_change_is_refused_without_getter_redispatch"
+ ],
+ "before": {
+  "utc": "2026-11-19T06:23:18Z",
+  "head": "6c33815067e278424bf0e67a07502681d90a022e",
+  "tree": "5245799f064e2fdb35b183ed89bf323b4e01dcc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5aea8b59c9791f07c51dc88b1f600ab009388cef8a809afb80961f3521a4a9b9"
+ },
+ "after": {
+  "utc": "2026-11-19T06:26:12Z",
+  "head": "6c33815067e278424bf0e67a07502681d90a022e",
+  "tree": "5245799f064e2fdb35b183ed89bf323b4e01dcc5",
+  "status_porcelain": [],
+  "tracked_files": 2596,
+  "tracked_index_sha256": "5aea8b59c9791f07c51dc88b1f600ab009388cef8a809afb80961f3521a4a9b9"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P5COST-6c338150-QS24-A: pytest-A"
+ ],
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "worktree_lock": "locked"
+}

@@ -533,6 +533,10 @@ class NativePaperService:
         self._quote_inputs: NativeQuoteInputs | None = None
         self._preview_inputs: NativePaperInputs | None = None
         self._execution: NativePaperExecution | None = None
+        self._staged_market: MarketRuntime | None = None
+        self._staged_inputs: (
+            tuple[NativeQuoteInputs, NativePaperInputs, NativePaperExecution] | None
+        ) = None
         self._contexts = AsyncExitStack()
         self._startup: asyncio.Task[NativePaperRuntime | None] | None = None
         self._retirement: asyncio.Task[None] | None = None
@@ -585,6 +589,41 @@ class NativePaperService:
             deadline_ns=deadline,
         )
 
+    async def _stage_inputs(
+        self,
+        inputs: _Inputs,
+        runtime: NativePaperRuntime,
+        repository: NativePaperRiskRepository,
+    ) -> None:
+        """Construct the same private consumers before recovery, without publication."""
+        _service_inputs(self)
+        _store, _parts, wiring = _providers()
+        self._staged_market = await self._contexts.enter_async_context(
+            cast(
+                "AbstractAsyncContextManager[MarketRuntime]",
+                wiring.operations["market"](wiring.declaration, inputs.wiring, self._clock),
+            )
+        )
+        self._current()
+        _runtime_operation(runtime, "bind_native_protection")(
+            runtime,
+            clock_bundle=self._clock,
+            market=(
+                _quote_source := wiring.operations["native_source"](
+                    wiring.declaration, self._staged_market
+                )
+            ),
+        )
+        self._current()
+        # Starting/watching the actual native Hub belongs to the production
+        # caller's original public-data ordering, not an invented readiness loop.
+        _service_quote_inputs(self, repository, _quote_source, runtime)
+        staged = _staged_service_inputs(self)
+        if staged is None:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_STAGED_INPUTS_REQUIRED")
+        await _service_execution_operation("recover")(staged[2])
+        _service_inputs(self)
+
     async def _start(self) -> NativePaperRuntime | None:  # noqa: C901 -- One original preparation/runtime/S9/activation lifetime; no retry or alternate authority path.
         inputs = self._current()
         if self._financial is None:
@@ -624,6 +663,8 @@ class NativePaperService:
             )
             await clock_service.calibrate_adapter()
         self._current()
+        await self._stage_inputs(inputs, runtime, repository)
+        self._current()
         try:
             deadline = inputs.clock.monotonic_ns() + self._report_wait * NS_PER_MS
             await _runtime_operation(runtime, "restore_startup_risk")(runtime, deadline_ns=deadline)
@@ -643,27 +684,8 @@ class NativePaperService:
         self._current()
         if activated.availability is not PaperConfigAvailability.ACTIVE:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONFIGURATION_HELD")
-        _store, _parts, wiring = _providers()
-        self._market = await self._contexts.enter_async_context(
-            cast(
-                "AbstractAsyncContextManager[MarketRuntime]",
-                wiring.operations["market"](wiring.declaration, inputs.wiring, self._clock),
-            )
-        )
-        self._current()
-        _runtime_operation(runtime, "bind_native_protection")(
-            runtime,
-            clock_bundle=self._clock,
-            market=(
-                _quote_source := wiring.operations["native_source"](
-                    wiring.declaration, self._market
-                )
-            ),
-        )
-        self._current()
-        # Starting/watching the actual native Hub belongs to the production
-        # caller's original public-data ordering, not an invented readiness loop.
-        return _service_quote_inputs(self, repository, _quote_source, runtime)
+        _publish_service_inputs(self)
+        return runtime
 
     async def start(self) -> NativePaperRuntime | None:
         """Observe one retained owner; None never means READY or another constructor."""
@@ -821,14 +843,13 @@ class NativePaperService:
             errors.append(failure)
         await self._preparation.reap()
         await _close_service_execution(self, errors)
-        await _quiesce_service_preview_inputs(self)
+        quotes = await _quiesce_service_preview_inputs(self)
         if self._financial is not None:
             # The Source owns retained work before Runtime._job exists too.
             # A failed drain keeps all borrowed clocks, contexts and HTTP alive.
             await _source_operation("quiesce_economic")(self._financial)
         try:
             _service_inputs(self)
-            quotes = self._quote_inputs
             if quotes is not None:
                 runtime = self._runtime
                 await _source_operation("_native_quote_operation")(
@@ -878,13 +899,17 @@ class NativePaperService:
         await asyncio.shield(self._retirement)
 
 
-async def _quiesce_service_preview_inputs(owner: NativePaperService) -> None:
+async def _quiesce_service_preview_inputs(owner: NativePaperService) -> NativeQuoteInputs | None:
     _service_inputs(owner)
     fields = _raw_storage(owner)
     preview = _native_inputs_for_service(owner)
-    if preview is not None:
-        require_native_paper_inputs(preview, fields.get("_runtime"), fields.get("_quote_inputs"))
-        await preview.quiesce()
+    if preview is None:
+        return None
+    _service, state, _entry = _native_inputs_core_current(preview)
+    quotes = state.parts.quotes
+    require_native_paper_inputs(preview, fields.get("_runtime"), quotes)
+    await preview.quiesce()
+    return quotes
 
 
 def _service_quote_inputs(
@@ -905,7 +930,6 @@ def _service_quote_inputs(
     constructor = _source_operation("_native_quote_operation")("_native_market_quotes")
     quotes = constructor(source, None, repository, inputs.clock)
     _service_inputs(owner)
-    _raw_storage(owner)["_quote_inputs"] = quotes
     financial = _raw_storage(owner).get("_financial")
     if type(financial) is not NativePaperFinancialSource:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_FINANCIAL_REQUIRED")
@@ -925,15 +949,61 @@ def _service_quote_inputs(
     )
     _service_inputs(owner)
     require_native_paper_inputs(preview, runtime, quotes)
-    _raw_storage(owner)["_preview_inputs"] = preview
-    market = _raw_storage(owner).get("_market")
+    market = _raw_storage(owner).get("_staged_market")
     if not _execution_market_present(market) or _raw_storage(owner).get("_clock") is None:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
+    _store, _parts, wiring = _providers()
+    if wiring.operations["native_source"](wiring.declaration, market) is not source:
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
     execution = _service_execution_operation("construct")(
         runtime, preview, _raw_storage(owner)["_clock"], financial, market.hub
     )
-    _raw_storage(owner)["_execution"] = execution
+    _raw_storage(owner)["_staged_inputs"] = (quotes, preview, execution)
     return runtime
+
+
+def _staged_service_inputs(
+    owner: NativePaperService, *, retiring: bool = False
+) -> tuple[NativeQuoteInputs, NativePaperInputs, NativePaperExecution] | None:
+    _service_inputs(owner)
+    raw = _raw_storage(owner)
+    staged = raw.get("_staged_inputs")
+    if staged is None:
+        return None
+    market = raw.get("_staged_market")
+    if (
+        type(staged) is not tuple
+        or len(staged) != len(("quotes", "preview", "execution"))
+        or not _execution_market_present(market)
+    ):
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_STAGED_INPUTS_REQUIRED")
+    quotes, preview, execution = staged
+    require_native_paper_inputs(preview, raw.get("_runtime"), quotes)
+    _store, _parts, wiring = _providers()
+    if wiring.operations["native_source"](wiring.declaration, market) is not preview.parts.market:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_EXECUTION_MARKET_REQUIRED")
+    _service_execution_operation("require")(
+        execution,
+        raw.get("_runtime"),
+        preview,
+        raw.get("_clock"),
+        raw.get("_financial"),
+        market.hub,
+        retiring=retiring,
+    )
+    return quotes, preview, execution
+
+
+def _publish_service_inputs(owner: NativePaperService) -> None:
+    """Publish only the same staged objects after original S9 and activation."""
+    staged = _staged_service_inputs(owner)
+    if staged is None:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_STAGED_INPUTS_REQUIRED")
+    raw = _raw_storage(owner)
+    raw["_market"] = raw["_staged_market"]
+    raw["_quote_inputs"], raw["_preview_inputs"], raw["_execution"] = staged
+    raw["_staged_inputs"] = None
+    raw["_staged_market"] = None
 
 
 type _NativeInputOriginRow = tuple[weakref.ReferenceType[object], Any, Any, Any]
@@ -986,10 +1056,14 @@ def _service_execution_owner(
 
 async def _close_service_execution(owner: NativePaperService, errors: list[BaseException]) -> None:
     _service_inputs(owner)
-    execution = _raw_storage(owner).get("_execution")
+    staged = _staged_service_inputs(owner, retiring=True)
+    execution = _raw_storage(owner).get("_execution") if staged is None else staged[2]
     if execution is not None:
         try:
-            await _service_execution_operation("close")(execution)
+            retained: tuple[BaseException, ...] = await _service_execution_operation("drain")(
+                execution
+            )
+            errors.extend(retained)
         except BaseException as failure:
             errors.append(failure)
             raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
@@ -1324,7 +1398,10 @@ def _complete_native_input_core(
     owned: Callable[..., object],
     original: Callable[..., dict[str, object]],
 ) -> tuple[
-    Callable[..., object],
+    Callable[
+        ...,
+        tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]],
+    ],
     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
     Callable[[object], object],
 ]:
@@ -1751,7 +1828,10 @@ def _complete_service_lifetime() -> tuple[
     Callable[[NativePaperService, _Inputs], None],
     Callable[..., _Inputs | None],
     Callable[[], None],
-    Callable[..., object],
+    Callable[
+        ...,
+        tuple[object, paper_inputs.NativePaperInputState, Callable[[object | None], None]],
+    ],
     Callable[[NativePaperService, NativePaperInputParts], NativePaperInputs],
     Callable[[NativePaperService], NativePaperInputs | None],
     Callable[[object], object],
@@ -1774,6 +1854,8 @@ def _complete_service_lifetime() -> tuple[
         "_quote_inputs",
         "_preview_inputs",
         "_execution",
+        "_staged_inputs",
+        "_staged_market",
         "_contexts",
         "_startup",
         "_retirement",
@@ -1836,6 +1918,8 @@ def _complete_service_lifetime() -> tuple[
     )
     quote_bindings: tuple[tuple[str, Callable[..., object]], ...] = (
         ("_service_quote_inputs", _service_quote_inputs),
+        ("_publish_service_inputs", _publish_service_inputs),
+        ("_staged_service_inputs", _staged_service_inputs),
         ("_execution_market_present", _execution_market_present),
         ("_service_execution_operation", _service_execution_operation),
         ("_close_service_execution", _close_service_execution),
@@ -2506,6 +2590,8 @@ def _complete_native_paper_service() -> tuple[
         ("_service_bridge_operation", _service_bridge_operation),
         ("_service_hub_reads", _service_hub_reads),
         ("_service_quote_inputs", _service_quote_inputs),
+        ("_publish_service_inputs", _publish_service_inputs),
+        ("_staged_service_inputs", _staged_service_inputs),
         ("_execution_market_present", _execution_market_present),
         ("_service_execution_operation", _service_execution_operation),
         ("_close_service_execution", _close_service_execution),

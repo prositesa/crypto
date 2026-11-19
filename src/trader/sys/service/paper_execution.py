@@ -102,6 +102,8 @@ if TYPE_CHECKING:
     _CleanupErrors = tuple[type[BaseExceptionGroup[BaseException]], tuple[type[BaseException], ...]]
 
 
+_RETIREMENT_ANCHOR = object()
+
 _ISSUED: weakref.WeakKeyDictionary[
     NativePaperExecution, tuple[weakref.ReferenceType[object] | None, ...]
 ] = weakref.WeakKeyDictionary()
@@ -254,6 +256,9 @@ class NativePaperExecution:
     their Source, Hub, clock or Store may be disposed.
     """
 
+    _startup: asyncio.Task[None] | None
+    _recovery: asyncio.Task[tuple[ExecutionReport, ...]] | None
+
     def __init__(
         self,
         runtime: NativePaperRuntime,
@@ -296,10 +301,10 @@ class NativePaperExecution:
         self._lock = asyncio.Lock()
         self._wake = asyncio.Event()
         self._subscription: EventSubscription | None = None
-        self._startup: asyncio.Task[None] | None = None
+        self._startup = self._recovery = None
         self._events: asyncio.Task[None] | None = None
         self._market: asyncio.Task[None] | None = None
-        self._closing: asyncio.Task[None] | None = None
+        self._closing: asyncio.Task[tuple[BaseException, ...]] | None = None
         self._requests: set[asyncio.Task[object]] = set()
         self._dirty, self._observed_dirty = 0, -1
         self._last_error: BaseException | None = None
@@ -383,6 +388,7 @@ class NativePaperExecution:
                 )
             ),
             None,
+            None,
         )
 
     def _current(self, *, retiring: bool = False) -> None:
@@ -412,10 +418,10 @@ class NativePaperExecution:
         )
         if (
             expected is None
-            or len(expected) != len(values)
+            or len(expected) != len(values) + 1
             or any(
                 (None if reference is None else reference()) is not value
-                for reference, value in zip(expected, values, strict=True)
+                for reference, value in zip(expected[:-1], values, strict=True)
             )
         ):
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_UNISSUED_OWNER")
@@ -456,6 +462,52 @@ class NativePaperExecution:
         ):
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ADAPTER_OWNER_CHANGED")
         native_paper_market_bundle_values(self._bundle)
+
+    async def _recover_before_s9(self) -> None:
+        """Retain original journal recovery without starting public market operations."""
+        held = _hold_execution_definition()
+        candidate: object = _execution_resume
+        if not _is_resume_function(candidate):
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        guard: _ResumeExecution = (
+            candidate,
+            candidate.__code__,
+            candidate.__globals__,
+            NativePaperExecutionUnavailable,
+        )
+        resume, code, home, error = guard
+        if (
+            resume.__code__ is not code
+            or resume.__globals__ is not home
+            or resume.__closure__ is not None
+            or resume.__defaults__ is not None
+            or resume.__kwdefaults__ is not None
+        ):
+            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        resume(held, self, retiring=False, error=error)
+        if self._recovery is None:
+            if self._requests:
+                raise error("PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED")
+            self._recovery = self._loop.create_task(ExecEngine.resume(self._engine))
+            self._requests.add(self._recovery)
+            self._recovery.add_done_callback(_task_finished)
+        elif not any(task is self._recovery for task in self._requests):
+            raise error("PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED")
+        recovery = self._recovery
+        await asyncio.shield(recovery)
+        resume, code, home, error = guard
+        if (
+            resume.__code__ is not code
+            or resume.__globals__ is not home
+            or resume.__closure__ is not None
+            or resume.__defaults__ is not None
+            or resume.__kwdefaults__ is not None
+        ):
+            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        resume(held, self, retiring=False, error=error)
+        if self._recovery is not recovery:
+            raise error("PAPER_EXECUTION_ORIGINAL_RECOVERY_TASK_REQUIRED")
+        self._requests.discard(recovery)
 
     async def start(self) -> None:
         held = _hold_execution_definition()
@@ -565,7 +617,7 @@ class NativePaperExecution:
             len(self._keys) * 4 + 3,
             FeedPolicy.CONFLATE_BY_KEY,
         )
-        _ISSUED[self] = (*_ISSUED[self][:-1], weakref.ref(self._subscription))
+        _ISSUED[self] = (*_ISSUED[self][:-2], weakref.ref(self._subscription), _ISSUED[self][-1])
         self._events = self._loop.create_task(self._read_events(held, guard))
         self._events.add_done_callback(_task_finished)
         await self._wait_public_keys(deadline, held, guard)
@@ -1004,7 +1056,9 @@ class NativePaperExecution:
     @property
     def pending(self) -> int:
         _owner_current(self, retiring=True)
-        return sum(not task.done() for task in self._requests)
+        reference = _ISSUED[self][-1]
+        retirement = None if reference is None else reference()
+        return sum(task is not retirement and not task.done() for task in self._requests)
 
     async def close(self) -> None:
         held = _hold_execution_definition()
@@ -1027,18 +1081,92 @@ class NativePaperExecution:
         ):
             raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
         resume(held, self, retiring=True, error=error)
-        if self._closing is None:
+        native_group = BaseExceptionGroup
+        errors = await NativePaperExecution._drain(self)
+        if errors:
+            raise native_group("PAPER execution retained operation failures", errors)
+
+    async def _drain(self) -> tuple[BaseException, ...]:
+        """Return prior errors only after this owner's original physical retirement."""
+        held = _hold_execution_definition()
+        candidate: object = _execution_resume
+        if not _is_resume_function(candidate):
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        guard: _ResumeExecution = (
+            candidate,
+            candidate.__code__,
+            candidate.__globals__,
+            NativePaperExecutionUnavailable,
+        )
+        resume, resume_code, resume_home, error = guard
+        if (
+            resume.__code__ is not resume_code
+            or resume.__globals__ is not resume_home
+            or resume.__closure__ is not None
+            or resume.__defaults__ is not None
+            or resume.__kwdefaults__ is not None
+        ):
+            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        resume(held, self, retiring=True, error=error)
+        issued = _ISSUED[self]
+        reference = issued[-1]
+        storage = object.__getattribute__(self, "__dict__")
+        anchored = storage.get(_RETIREMENT_ANCHOR)
+        changed = False
+        if reference is None:
+            if anchored is not None:
+                raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
+            changed = self._closing is not None
             self._closed = True
-            self._closing = self._loop.create_task(self._close(held, guard, self._requests))
-            self._closing.add_done_callback(_task_finished)
-        await asyncio.shield(self._closing)
+            start: asyncio.Future[None] = self._loop.create_future()
+            closing = self._loop.create_task(
+                NativePaperExecution._close(self, held, guard, self._requests, start)
+            )
+            # The already-issued row owns this exact Task, before any callback
+            # or awaited retirement. The existing requests set retains its work.
+            _ISSUED[self] = (*issued[:-1], weakref.ref(closing))
+            storage[_RETIREMENT_ANCHOR] = closing
+            self._requests.add(closing)
+            if not changed:
+                self._closing = closing
+            closing.add_done_callback(_task_finished)
+            start.set_result(None)
+        else:
+            retained = reference()
+            if type(retained) is not asyncio.Task or anchored is not retained:
+                raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
+            closing = retained
+            changed = self._closing is not closing
+        result: tuple[BaseException, ...] = await asyncio.shield(closing)
+        resume, resume_code, resume_home, error = guard
+        if (
+            resume.__code__ is not resume_code
+            or resume.__globals__ is not resume_home
+            or resume.__closure__ is not None
+            or resume.__defaults__ is not None
+            or resume.__kwdefaults__ is not None
+        ):
+            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        resume(held, self, retiring=True, error=error)
+        reference = _ISSUED[self][-1]
+        if (
+            changed
+            or self._closing is not closing
+            or object.__getattribute__(self, "__dict__") is not storage
+            or storage.get(_RETIREMENT_ANCHOR) is not closing
+            or reference is None
+            or reference() is not closing
+        ):
+            raise error("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
+        return result
 
     async def _close(
         self,
         held: _HeldExecution,
         guard: _ResumeExecution,
         requests: set[asyncio.Task[object]],
-    ) -> None:
+        start: asyncio.Future[None],
+    ) -> tuple[BaseException, ...]:
         resume, resume_code, resume_home, error = guard
         errors: list[BaseException] = []
         cleanup_guard, cleanup_code, cleanup_home = held[2][:3]
@@ -1051,7 +1179,19 @@ class NativePaperExecution:
         ):
             raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
         resume(held, self, retiring=True, error=error)
-        native_isinstance, native_base = isinstance, BaseException
+        await asyncio.shield(start)
+        resume, resume_code, resume_home, error = guard
+        if (
+            resume.__code__ is not resume_code
+            or resume.__globals__ is not resume_home
+            or resume.__closure__ is not None
+            or resume.__defaults__ is not None
+            or resume.__kwdefaults__ is not None
+        ):
+            raise error("PAPER_EXECUTION_RETAINED_RESUME_CHANGED")
+        resume(held, self, retiring=True, error=error)
+        retirement = _execution_retirement_task(self)
+        native_isinstance, native_base, native_tuple = isinstance, BaseException, tuple
         original_exception = _exception_test(native_isinstance, native_base)
 
         failure_types: _CleanupErrors = (
@@ -1066,7 +1206,7 @@ class NativePaperExecution:
             dict.fromkeys(
                 task
                 for task in (self._startup, self._events, self._market, *requests)
-                if task is not None
+                if task is not None and task is not retirement
             )
         )
         if tasks:
@@ -1088,7 +1228,11 @@ class NativePaperExecution:
                 )
             raise error("PAPER_EXECUTION_RETAINED_CLEANUP_CHANGED")
         cleanup_guard(held, self, guard, errors, failure_types)
-        if self._startup is not None or requests:
+        if (
+            self._recovery is not None
+            or self._startup is not None
+            or any(task is not retirement for task in requests)
+        ):
             try:
                 await NativePaperFinancialSource.quiesce_economic(self._financial)
             except native_base as failure:
@@ -1116,8 +1260,7 @@ class NativePaperExecution:
         self._admission.close()
         self._settings.close()
         self._prices.close()
-        if errors:
-            raise native_group("PAPER execution retained operation failures", errors)
+        return native_tuple(errors)
 
 
 def _execution_cleanup_resume(
@@ -1177,6 +1320,15 @@ def _execution_resume(
                     raise error("PAPER_EXECUTION_RETAINED_DEFINITION_CHANGED")
     held[1][0]()
     held[0][0](owner, retiring=retiring)
+
+
+def _execution_retirement_task(owner: NativePaperExecution) -> asyncio.Task[object]:
+    _owner_current(owner, retiring=True)
+    retirement = asyncio.current_task()
+    reference = _ISSUED[owner][-1]
+    if retirement is None or reference is None or reference() is not retirement:
+        raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ORIGINAL_RETIREMENT_TASK_REQUIRED")
+    return retirement
 
 
 def _exception_test(
@@ -1502,7 +1654,9 @@ _execution_metadata = _make_execution_metadata()
 _EXECUTION_API = (
     ("construct", _construct_execution),
     ("start", NativePaperExecution.start),
+    ("recover", vars(NativePaperExecution)["_recover_before_s9"]),
     ("close", NativePaperExecution.close),
+    ("drain", vars(NativePaperExecution)["_drain"]),
     ("require", _require_execution),
     ("state", _execution_state),
     ("submit", NativePaperExecution.submit),

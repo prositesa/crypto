@@ -12,7 +12,9 @@ import gc
 import sys
 from _thread import get_ident
 from contextlib import contextmanager
+from functools import partial
 from time import perf_counter_ns
+from types import FunctionType
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
@@ -253,3 +255,100 @@ def test_measure_per_part_event_costs() -> None:
             next(iter(market.observations.series.values())).closed
         )
     raise AssertionError("MEASURED " + repr({"timings": timings, "reports": reports}))
+
+
+def _old_role_forms(roles: tuple[tuple[Any, ...], ...]) -> None:
+    """The generator forms of the role check before the C-level rewrite (A/B only)."""
+    for _binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+        if (
+            type(fn) is not FunctionType
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or len(fn.__closure__ or ()) != len(contents)
+            or any(
+                c.cell_contents is not v
+                for c, v in zip(fn.__closure__ or (), contents, strict=True)
+            )
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not kwdefaults
+            or any(type(n) is not str for n in fn.__kwdefaults__ or {})
+            or len(fn.__kwdefaults__ or {}) != len(kwitems)
+            or any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems)
+        ):
+            raise TypeError("old form refused a genuine role")
+
+
+def _new_role_forms(roles: tuple[tuple[Any, ...], ...]) -> None:
+    """The C-level forms of the role check after the rewrite (A/B only)."""
+    for _binding, fn, code, home, cells, contents, defaults, kwdefaults, kwitems in roles:
+        if (
+            type(fn) is not FunctionType
+            or fn.__code__ is not code
+            or fn.__globals__ is not home
+            or fn.__closure__ is not cells
+            or len(fn.__closure__ or ()) != len(contents)
+            or not all(
+                map(
+                    int.__eq__,
+                    map(id, map(getattr, fn.__closure__ or (), ("cell_contents",) * len(contents))),
+                    map(id, contents),
+                )
+            )
+            or fn.__defaults__ is not defaults
+            or fn.__kwdefaults__ is not kwdefaults
+            or (fn.__kwdefaults__ and any(type(n) is not str for n in fn.__kwdefaults__))
+            or len(fn.__kwdefaults__ or {}) != len(kwitems)
+            or (kwitems and any((fn.__kwdefaults__ or {}).get(n) is not v for n, v in kwitems))
+        ):
+            raise TypeError("new form refused a genuine role")
+
+
+def _best_us(action: Callable[[], object], repeats: int, trials: int = 9) -> float:
+    """Minimum per-call wall time over trials, collector off: the least disturbed sample."""
+    collecting = gc.isenabled()
+    gc.collect()
+    gc.disable()
+    try:
+        best = None
+        for _ in range(trials):
+            started = perf_counter_ns()
+            for _ in range(repeats):
+                action()
+            elapsed = perf_counter_ns() - started
+            best = elapsed if best is None else min(best, elapsed)
+    finally:
+        if collecting:
+            gc.enable()
+    assert best is not None
+    return best / repeats / 1000
+
+
+def test_measure_role_check_forms_and_row_map_copy_ab() -> None:
+    """Same-process A/B of the old and new forms on the actual retained role rows."""
+    world = _captured_world()
+    operations = quality_parent._require_quality_copy_origin()
+    row_roles = _cell(_cell(operations.copy_row, "current"), "roles")[0]
+    require_roles = _cell(quality_source._require_quality_pass_update, "operation_roles")
+    generic = (None, *_cell(quality_source._clone, "generic_role"))
+    groups = {"row_17": row_roles, "require_9": require_roles, "clone_generic_1": (generic,)}
+    forms: dict[str, float] = {}
+    for name, roles in groups.items():
+        _old_role_forms(roles)
+        _new_role_forms(roles)
+        forms[f"{name}_old_us"] = _best_us(partial(_old_role_forms, roles), 2000)
+        forms[f"{name}_new_us"] = _best_us(partial(_new_role_forms, roles), 2000)
+    top = _top_action(world)
+    top()
+    root = world.bundle.repository._capture_root()
+    assert root.market is not None
+    instruments = root.market.observations.instruments
+    assert dict(instruments) == instruments.copy()  # type: ignore[attr-defined]
+    rows = {
+        "instrument_rows": len(instruments),
+        "dict_proxy_us": _best_us(lambda: dict(instruments), 2000),
+        "proxy_copy_us": _best_us(instruments.copy, 2000),  # type: ignore[attr-defined]
+        "book_top_best_us": _best_us(top, 50),
+        "mark_frame_3_best_us": _best_us(_mark_action(world), 20),
+    }
+    raise AssertionError("MEASURED_AB " + repr({"forms": forms, "rows": rows}))

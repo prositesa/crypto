@@ -54,3 +54,6 @@ evidence it starts from; nothing here waives a gate, review or user-only act.
 ## Designs prepared on 2026-11-18 (read-only)
 - P5_COST_REPAIR_DESIGN.md: recommended repair B (compiled verification plans, no caches), tests, native qualification.
 - SHARD_GATE_DESIGN.md: router-gate --shards N, with prerequisites (node-id recording, git_head in linked worktrees, one snapshot for all shards).
+
+## Tool ready (2026-11-19)
+- _wf/claude-85437152/pin_gen.py: static (AST-only) pin-test generator for self-oracle findings; validated PR202 6/6 resolved -> pre-gate GREEN, lane p7 4/4; refuses computed values, auto(), custom enum bases, pydantic/dataclass fields; plain Enum/Flag members re-exported through another module are UNSATISFIED by the guard. Apply once on the final train carrier after integration.

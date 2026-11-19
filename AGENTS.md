@@ -965,3 +965,12 @@ Literal selector preparation (2026-11-14): validate every supplied parameter ID 
 2026-11-13 failure-only fixture observability: preserve the exact first failure and capture only bounded task state, structural frames and closed labels before cleanup changes the evidence. Keep exception text, locals and raw private requests out of observations. An observer runs after failure and cannot be credited as its cure; retain the original timeouts, assertions and actual failed receipts.
 
 - A negative native-cleanup fixture must reach an actual grant/session before its HOLD oracle. Keep the original preflight frame budget when shortening only a later cleanup fault: one shared frame setting may cover genuine source checks before the target exists. Preserve the cleanup bound and all product limits, add explicit subject-reach witnesses, and retain earlier pre-subject failures as failures rather than relabeling them as successful negative tests.
+
+
+2026-11-14 actual market observer failures: Observe each native writer mode on the original
+WriterConnection.open return, on its owning thread; a particular higher-level query call is not
+evidence that every mode ran that query. Preserve real FULL then NORMAL values and close/reader
+checks. Python 3.14 Future.result clears its own self before its return profile event: retain the
+exact Future and cancellation object at the original call event, correlate them with the genuine
+caller at return, clear the retained pair, then inject the one-shot Clock fault. Do not weaken
+production currentness, poisoning, deadlines or cleanup to repair an observer.

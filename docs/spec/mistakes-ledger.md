@@ -616,3 +616,18 @@ Before-edit claim797692fc permits only two existing test files. Native46118 uses
 The original normal affected54 on8fb completed11764PASS23FAIL/CLEAN, ROOTce905/raw452861. All23 reached factory recover_statuses before the intended subject. Its unchanged native checks require a status child, but older opted-in file profiles provided only calls/login. The pre-expensive-gate dependency qualification did not cover every caller fixture closure. Unchanged test bodies do not imply unchanged prerequisites when factory behavior changes. The public error suppresses its cause, so no measured inner FileNotFoundError is invented.
 
 Before-edit claimcc1b9/actualdiagnosisaf9/Gate independent source cross-check select four caller files only. Production/recovery import existing status_files and opt in five/two functions; three IR18 functions request their existing complete alias. Pack uses the self-contained existing owned_status_files under the same fixture alias because its files name is a product module. Ten marks/import-only deltas, all function/helper/class business source+AST/assertions/parameterization held;39functions69cases. Source33/sharedfixtureimplementations/MF321 and native UID/mode/FD/fsync/product checks remain exact. Static002cd94 PASS4; prior import-sort refusal4eaf and proof-helper refusal91bc retained. Root source-only reviewf3c6da6637e6cbf636458408cb8b8c5b08836bde73b36f7280d59bfe9f58f6f9. Failed23 only next; exacttyped dispatcher excludes earlier reader/publisher/PackTrue passes and all11764passes are preserved. Original normal54 remainsRED even if focused23 laterPASS; full/native/default/release/merge/Phase6 acceptance remainOPEN. Claim-v1 summary matcher safely refused before tracked writes; v2 is the publishedcc1b9 claim.
+
+
+### 2026-11-14 Root: two market metadata observers assumed an unexecuted call and live return local
+
+Original LinuxA FIRST46 on a886cb93 was RED44PASS2FAIL/CLEAN, result586b559e. The positive
+observer saw the explicit FULL query but NORMAL validation uses direct SQLite operations;
+both original writer opens had already occurred. The new final-Clock control read Future.result
+self at its return event, after Python3.14 had explicitly cleared it, and failed before arming
+the intended fault. The test-only repair queries both genuine returned writers on their worker
+thread and correlates the exact original Future call with its actual return and caller. Existing
+FULL/NORMAL values, poison, primary identity, retirement and no-resurrection assertions remain;
+all product source bytes and other44 passed case inputs remain held. Runtime repair is UNRUN
+at this source change. Original log and fixture bytes remain in
+.cache/p6-full-closure/canary-schedule-20261113/startup-vertical-source-lease-v1/
+native-market-schema-actual2-test1-repair-v1; original failure receipt is never relabelled GREEN.

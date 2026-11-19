@@ -2861,38 +2861,6 @@ def _native_volatile_successor(  # noqa: C901, PLR0911, PLR0912 -- One closed or
     return None
 
 
-def _native_volatile_detail(anchor: object, current: object) -> str:
-    """Bounded diagnostic DATA for a refusal note only; never an input to any guard."""
-    try:
-        if type(anchor) is not _RootLineage or type(current) is not _RootLineage:
-            return "lineage"
-        before, after = anchor.root.market, current.root.market
-        rows: list[str] = []
-        if after is not before and type(before) is _OwnedMarket and type(after) is _OwnedMarket:
-            prior = _compact_fences(before.fences).states
-            states = _compact_fences(after.fences).states
-            for key in sorted(set(prior) | set(states), key=repr):
-                old, new = prior.get(key), states.get(key)
-                if old != new and len(rows) < 6:  # noqa: PLR2004 -- Bounded note.
-                    rows.append(f"{key[0].value}:{'/'.join(key[1])}:{old}->{new}")
-            rows.extend(
-                name
-                for name in (
-                    "source",
-                    "quality_policy",
-                    "book_policy",
-                    "series_source",
-                    "last_invalidation",
-                    "store_epoch",
-                )
-                if getattr(after.observations, name) is not getattr(before.observations, name)
-                and getattr(after.observations, name) != getattr(before.observations, name)
-            )
-        return ";".join(rows)[:600]
-    except Exception:  # noqa: BLE001 -- A diagnostic note never replaces the refusal.
-        return "unknown"
-
-
 _SYSTEM_WORK: ContextVar[NativePaperWork | None] = ContextVar(
     "native_paper_system_work", default=None
 )
@@ -4192,30 +4160,18 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER operation lifetime/root/task changed")
         accounted, anchor = self._accounted_lineage, self._capture.lineage
+        # G7: the accounted Root (installed over the latest clock/market) must be a
+        # non-restricting successor of this work's own anchor; both are historical.
         if self._accounted_root is not None and (
-            reason := (
-                "FIN_ROOT"
-                if type(accounted) is not _RootLineage
-                or accounted.root is not self._accounted_root
-                or type(anchor) is not _RootLineage
-                else _native_volatile_successor(
-                    anchor,
-                    accounted,
-                    self._controller,
-                    owner,
-                    financial=False,
-                    live=False,
-                )
+            type(accounted) is not _RootLineage
+            or accounted.root is not self._accounted_root
+            or type(anchor) is not _RootLineage
+            or _native_volatile_successor(
+                anchor, accounted, self._controller, owner, financial=False, live=False
             )
+            is not None
         ):
-            try:
-                raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")  # noqa: TRY301 -- Original literal line; diagnostic note only.
-            except InvalidCommit as refusal:
-                refusal.add_note(f"NATIVE_PAPER_VOLATILE_REFUSAL={reason}")
-                refusal.add_note(
-                    "NATIVE_PAPER_VOLATILE_DETAIL=" + _native_volatile_detail(anchor, accounted)
-                )
-                raise
+            raise InvalidCommit("native PAPER observer clock/market was invalidated after FULL")
         if (
             self._capture.read_deadline_ns is not None
             and self._controller._clock.monotonic_ns() >= self._capture.read_deadline_ns  # noqa: SLF001 -- Original actual READ owner/Clock; bound only restricts.
@@ -4289,20 +4245,8 @@ class NativePaperWork:
             or current.records is not self._before.records
         ):
             if NativePaperWork._metadata_stale(self, current):
-                stale = _NativePaperMetadataStale(self, current)
-                stale.add_note(f"NATIVE_PAPER_VOLATILE_REFUSAL={reason}")
-                stale.add_note(
-                    "NATIVE_PAPER_VOLATILE_DETAIL=" + _native_volatile_detail(anchor, lineage)
-                )
-                raise stale
-            try:
-                raise InvalidCommit("native PAPER operation lifetime/root/task changed")  # noqa: TRY301 -- Original literal line; diagnostic note only.
-            except InvalidCommit as refusal:
-                refusal.add_note(f"NATIVE_PAPER_VOLATILE_REFUSAL={reason}")
-                refusal.add_note(
-                    "NATIVE_PAPER_VOLATILE_DETAIL=" + _native_volatile_detail(anchor, lineage)
-                )
-                raise
+                raise _NativePaperMetadataStale(self, current)
+            raise InvalidCommit("native PAPER operation lifetime/root/task changed")
 
     def check_prewrite(self) -> bool:
         """Select only a no-effect Writer return after an actual strict guard refusal."""
